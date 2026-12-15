@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * Bases (airtable-17): the sheets the tables list opens for them, a chunk of
@@ -88,6 +89,8 @@ export function BaseGroups({
   onOpen(id: string): void
   searching: boolean
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const known = new Set(bases.map((b) => b.id))
   const groups = bases
     .filter((b) => !only || b.id === only)
@@ -95,7 +98,7 @@ export function BaseGroups({
     .filter((g) => g.tables.length > 0 || !searching)
   return (
     <>
-      <div role="group" aria-label="Bases" data-base-switcher="" className="-mx-1 mb-1 flex gap-1.5 overflow-x-auto px-1 py-1">
+      <div role="group" aria-label={i18nT("bases")} data-base-switcher="" className="-mx-1 mb-1 flex gap-1.5 overflow-x-auto px-1 py-1">
         {[null, ...bases].map((b) => (
           <button
             key={b?.id ?? "all"}
@@ -106,7 +109,7 @@ export function BaseGroups({
             className="chip h-7 shrink-0 cursor-pointer gap-1.5 text-ink-2 transition-colors hover:bg-press hover:text-ink aria-pressed:bg-brand/10 aria-pressed:text-ink focus-visible:focus-halo"
           >
             {b?.icon ? <span aria-hidden="true">{b.icon}</span> : null}
-            {b ? b.name : "All bases"}
+            {b ? b.name : i18nT("allBases")}
           </button>
         ))}
       </div>
@@ -119,7 +122,7 @@ export function BaseGroups({
             <TableGlyph icon={b.icon} id={b.id} size="sm" />
             <button
               type="button"
-              aria-label={`Open ${b.name}`}
+              aria-label={i18nT("open2", { value0: (b.name) })}
               onClick={() => onOpen(b.id)}
               data-touch-target=""
               className="inline-flex min-w-0 items-center gap-1 rounded-md text-ui font-semibold text-ink outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand"
@@ -131,7 +134,7 @@ export function BaseGroups({
             {/* Says what it counts: a bare "1" at the row's end did not (DESIGN-REVIEWER-3 item 11). */}
             <span className="ml-auto shrink-0 text-meta text-ink-3">{plural(inBase.length, "table")}</span>
           </div>
-          {inBase.length ? <ul className="-mx-3">{inBase.map(row)}</ul> : <p className="py-2 pl-[34px] text-ui-sm text-ink-3">No tables yet</p>}
+          {inBase.length ? <ul className="-mx-3">{inBase.map(row)}</ul> : <p className="py-2 pl-[34px] text-ui-sm text-ink-3">{i18nT("noTablesYet")}</p>}
         </section>
       ))}
     </>
@@ -226,16 +229,18 @@ function Problem({ words }: { words: string | null }) {
 
 /** Its icon: one of ours, or any typed. */
 function IconPick({ value, onChange }: { value: string; onChange(v: string): void }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <fieldset>
-      <legend className={labelClass}>Icon</legend>
+      <legend className={labelClass}>{i18nT("icon")}</legend>
       <div className="flex flex-wrap items-center gap-1.5">
         {ICONS.map((i) => (
           <button
             key={i}
             type="button"
             aria-pressed={value === i}
-            aria-label={`Icon ${i}`}
+            aria-label={i18nT("icon2", { value0: (i) })}
             data-touch-target=""
             onClick={() => onChange(value === i ? "" : i)}
             className="inline-flex size-9 items-center justify-center rounded-lg text-lg ring-1 ring-inset ring-line transition-colors hover:bg-hover focus-visible:focus-halo aria-pressed:bg-brand-muted aria-pressed:ring-brand"
@@ -244,7 +249,7 @@ function IconPick({ value, onChange }: { value: string; onChange(v: string): voi
           </button>
         ))}
         {/* 112px, through cn(): appended as a plain class, w-28 lost to inputClass's w-full by the built CSS's order, and the box ran the sheet's width (DESIGN-REVIEWER-3 item 8). */}
-        <input aria-label="Or type an emoji" value={ICONS.includes(value) ? "" : value} maxLength={8} onChange={(e) => onChange(e.target.value.trim())} placeholder="Or type one" className={cn(inputClass, "w-28")} />
+        <input aria-label={i18nT("orTypeAnEmoji")} value={ICONS.includes(value) ? "" : value} maxLength={8} onChange={(e) => onChange(e.target.value.trim())} placeholder={i18nT("orTypeOne")} className={cn(inputClass, "w-28")} />
       </div>
     </fieldset>
   )
@@ -260,28 +265,30 @@ function AudiencePick({
   level: BaseItem["general_level"]
   onChange(v: BaseItem["visibility"], l: BaseItem["general_level"]): void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const card = "flex cursor-pointer items-start gap-3 rounded-xl p-3 ring-1 ring-inset ring-line transition-colors hover:bg-hover has-[:checked]:bg-brand-muted has-[:checked]:ring-brand has-[:focus-visible]:focus-halo"
   return (
     <fieldset className="space-y-2" data-base-audience="">
-      <legend className={labelClass}>Who sees it</legend>
+      <legend className={labelClass}>{i18nT("whoSeesIt")}</legend>
       <label className={card}>
         <input type="radio" name="base-audience" className="sr-only" checked={visibility === "private"} onChange={() => onChange("private", level)} />
         <Lock className="mt-0.5 size-4 shrink-0 text-ink-3" aria-hidden />
         <span>
-          <span className="block text-ui font-medium text-ink">Only you</span>
-          <span className="block text-ui-sm text-ink-3">Admins can still open it. Tables you add stay yours.</span>
+          <span className="block text-ui font-medium text-ink">{i18nT("onlyYou")}</span>
+          <span className="block text-ui-sm text-ink-3">{i18nT("adminsCanStillOpenIt")}</span>
         </span>
       </label>
       <label className={card}>
         <input type="radio" name="base-audience" className="sr-only" checked={visibility === "workspace"} onChange={() => onChange("workspace", level)} />
         <Globe className="mt-0.5 size-4 shrink-0 text-ink-3" aria-hidden />
         <span>
-          <span className="block text-ui font-medium text-ink">Everyone in the workspace</span>
-          <span className="block text-ui-sm text-ink-3">They see the tables shown to the workspace. A private table stays private.</span>
+          <span className="block text-ui font-medium text-ink">{i18nT("everyoneInTheWorkspace")}</span>
+          <span className="block text-ui-sm text-ink-3">{i18nT("theySeeTheTablesShown")}</span>
         </span>
       </label>
       {visibility === "workspace" ? (
-        <div role="radiogroup" aria-label="What the workspace can do" className="ml-1 flex gap-1.5 pt-1">
+        <div role="radiogroup" aria-label={i18nT("whatTheWorkspaceCanDo")} className="ml-1 flex gap-1.5 pt-1">
           {(["edit", "view"] as const).map((l) => (
             <button
               key={l}
@@ -292,7 +299,7 @@ function AudiencePick({
               data-touch-target=""
               className="chip h-8 cursor-pointer px-3 text-ui-sm text-ink-2 transition-colors hover:bg-press aria-checked:bg-brand-muted aria-checked:text-ink focus-visible:focus-halo"
             >
-              {l === "edit" ? "Can add tables" : "Can only view"}
+              {l === "edit" ? i18nT("canAddTables") : i18nT("canOnlyView")}
             </button>
           ))}
         </div>
@@ -331,6 +338,8 @@ export function Sheets({ deps, home, sheet, bases, onSheet }: { deps: BaseDeps; 
 
 /** New base: a name, an icon and who sees it. */
 export function NewBase({ deps, onClose }: { deps: BaseDeps; onClose(): void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [name, setName] = React.useState("")
   const [icon, setIcon] = React.useState("")
   const [visibility, setVisibility] = React.useState<BaseItem["visibility"]>("private")
@@ -354,17 +363,15 @@ export function NewBase({ deps, onClose }: { deps: BaseDeps; onClose(): void }) 
   }
   return (
     <SheetDialog
-      title="New base"
-      description="A base groups tables, with its own home, snapshots and who sees it."
+      title={i18nT("newBase2")}
+      description={i18nT("aBaseGroupsTablesWith")}
       onClose={onClose}
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
-            Cancel
-          </Button>
+            {i18nT("cancel")}</Button>
           <Button onClick={() => void make()} busy={busy} disabled={!name.trim()} data-base-make="">
-            Make base
-          </Button>
+            {i18nT("makeBase")}</Button>
         </>
       }
     >
@@ -377,8 +384,8 @@ export function NewBase({ deps, onClose }: { deps: BaseDeps; onClose(): void }) 
         }}
       >
         <label className="block">
-          <span className={labelClass}>Name</span>
-          <input autoFocus value={name} maxLength={120} onChange={(e) => setName(e.target.value)} placeholder="Marketing launch" className={inputClass} aria-label="Base name" />
+          <span className={labelClass}>{i18nT("name")}</span>
+          <input autoFocus value={name} maxLength={120} onChange={(e) => setName(e.target.value)} placeholder={i18nT("marketingLaunch")} className={inputClass} aria-label={i18nT("baseName")} />
         </label>
         <IconPick value={icon} onChange={setIcon} />
         <AudiencePick
@@ -444,6 +451,8 @@ export function tableRestoreWords(t: RestoreAnswer["tables"][number]): string {
 
 /** A base's home: its tables, a short guide, and its menu. */
 export function BaseHome({ deps, id, onClose, onMove }: { deps: BaseDeps; id: string; onClose(): void; onMove(t: DataTable): void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [home, setHome] = React.useState<Home | null>(null)
   const [missing, setMissing] = React.useState<string | null>(null)
   const [page, setPage] = React.useState<Page>("home")
@@ -463,8 +472,8 @@ export function BaseHome({ deps, id, onClose, onMove }: { deps: BaseDeps; id: st
 
   if (!home) {
     return (
-      <SheetDialog title={missing ? "This base can't be opened" : "Opening the base…"} onClose={onClose} footer={<Button variant="secondary" onClick={onClose}>Close</Button>}>
-        {missing ? <Problem words={missing === "base not found" ? "It isn't there, or it isn't shown to you." : missing} /> : <div className="h-24 animate-shimmer rounded-xl bg-sunken" role="status" aria-label="Loading the base" />}
+      <SheetDialog title={missing ? i18nT("thisBaseCanTBe") : i18nT("openingTheBase")} onClose={onClose} footer={<Button variant="secondary" onClick={onClose}>{i18nT("closeAction")}</Button>}>
+        {missing ? <Problem words={missing === "base not found" ? "It isn't there, or it isn't shown to you." : missing} /> : <div className="h-24 animate-shimmer rounded-xl bg-sunken" role="status" aria-label={i18nT("loadingTheBase")} />}
       </SheetDialog>
     )
   }
@@ -477,18 +486,18 @@ export function BaseHome({ deps, id, onClose, onMove }: { deps: BaseDeps; id: st
   const empty = home.tables === 0 && home.table_list.length === 0
   const remove = () =>
     deps.confirm({
-      title: `Delete the base “${home.name}”?`,
-      description: "It holds no table, so nothing else goes with it.",
-      confirmText: "Delete base",
+      title: i18nT("deleteTheBase", { value0: (home.name) }),
+      description: i18nT("itHoldsNoTableSo"),
+      confirmText: i18nT("deleteBase"),
       destructive: true,
       onConfirm: async () => {
         try {
           await deps.call.post(`/bases/${encodeURIComponent(home.id)}/delete`, undefined, deps.own)
-          deps.toast({ title: "Base deleted" })
+          deps.toast({ title: i18nT("baseDeleted") })
           deps.refresh()
           onClose()
         } catch (e) {
-          deps.toast({ title: "Couldn't delete the base", description: wordsOf(refusalOf(e)), variant: "destructive" })
+          deps.toast({ title: i18nT("couldnTDeleteTheBase"), description: wordsOf(refusalOf(e)), variant: "destructive" })
         }
       },
     })
@@ -508,32 +517,26 @@ export function BaseHome({ deps, id, onClose, onMove }: { deps: BaseDeps; id: st
       // full-width brand Done was the loudest thing in the home (DESIGN-REVIEWER-3 item 6).
       footer={
         <Button variant="secondary" onClick={onClose}>
-          Done
-        </Button>
+          {i18nT("done")}</Button>
       }
     >
       <div data-base-home={home.id} className="space-y-5">
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Base actions" data-touch-group="32">
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label={i18nT("baseActions")} data-touch-group="32">
           {home.can_change ? (
             <button type="button" className={item} data-touch-target="" onClick={() => setPage("share")}>
-              <Share2 className="size-3.5" aria-hidden /> Share
-            </button>
+              <Share2 className="size-3.5" aria-hidden /> {i18nT("share")}</button>
           ) : null}
           <button type="button" className={item} data-touch-target="" onClick={() => setPage("snapshots")}>
-            <Camera className="size-3.5" aria-hidden /> Snapshots
-          </button>
+            <Camera className="size-3.5" aria-hidden /> {i18nT("snapshots")}</button>
           <button type="button" className={item} data-touch-target="" onClick={() => setPage("duplicate")}>
-            <Copy className="size-3.5" aria-hidden /> Duplicate
-          </button>
+            <Copy className="size-3.5" aria-hidden /> {i18nT("duplicate")}</button>
           {home.can_change && !home.is_default ? (
             <button type="button" className={item} data-touch-target="" onClick={() => setPage("edit")}>
-              <Pencil className="size-3.5" aria-hidden /> Rename
-            </button>
+              <Pencil className="size-3.5" aria-hidden /> {i18nT("rename")}</button>
           ) : null}
           {home.can_change && !home.is_default && empty ? (
             <button type="button" className={cn(item, "text-danger-ink hover:text-danger-ink")} data-touch-target="" onClick={remove}>
-              <Trash2 className="size-3.5" aria-hidden /> Delete
-            </button>
+              <Trash2 className="size-3.5" aria-hidden /> {i18nT("delete")}</button>
           ) : null}
         </div>
 
@@ -543,28 +546,27 @@ export function BaseHome({ deps, id, onClose, onMove }: { deps: BaseDeps; id: st
         <details open={empty} className="group rounded-xl bg-sunken px-4 text-ui-sm text-ink-2" data-base-guide="">
           <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 font-medium text-ink outline-none focus-visible:focus-halo [&::-webkit-details-marker]:hidden">
             <Layers className="size-3.5 shrink-0 text-brand" aria-hidden />
-            Start here
-            <ChevronRight className="ml-auto size-3.5 shrink-0 text-ink-3 transition-transform duration-[140ms] ease-out group-open:rotate-90 motion-reduce:transition-none" aria-hidden />
+            {i18nT("startHere")}<ChevronRight className="ml-auto size-3.5 shrink-0 text-ink-3 transition-transform duration-[140ms] ease-out group-open:rotate-90 motion-reduce:transition-none" aria-hidden />
           </summary>
           <ul className="list-disc space-y-1 pb-3 pl-5">
-            <li>A base keeps related tables together, with one home, its own snapshots and copies.</li>
+            <li>{i18nT("aBaseKeepsRelatedTables")}</li>
             <li>
               {home.visibility === "workspace"
-                ? "Everyone in the workspace sees this base and the tables in it that are shown to the workspace. A private table stays private."
-                : "Only you (and admins) can see this base. Tables in it stay yours until you share the base."}
+                ? i18nT("everyoneInTheWorkspaceSees")
+                : i18nT("onlyYouAndAdminsCan")}
             </li>
-            <li>{home.can_add ? "Add a table from the tables list's New table, or move one here from its More menu." : "You can open its tables, but not add any."}</li>
-            <li>Take a snapshot before a big change: restoring one brings rows back as they were.</li>
+            <li>{home.can_add ? i18nT("addATableFromThe") : i18nT("youCanOpenItsTables")}</li>
+            <li>{i18nT("takeASnapshotBeforeA")}</li>
           </ul>
         </details>
 
-        <section aria-label="Tables in this base">
+        <section aria-label={i18nT("tablesInThisBase")}>
           <h3 className="mb-1.5 text-ui-sm font-medium text-ink-3">
             {home.tables > home.table_list.length
-              ? `The first ${plural(home.table_list.length, "table")} by name, of ${home.tables.toLocaleString()} you open: search the list for the rest`
+              ? i18nT("theFirstByNameOf", { value0: (plural(home.table_list.length, i18nT("theFirstByNameOfTable"), i18nT("theFirstByNameOfTables"))), value1: (home.tables.toLocaleString()) })
               : home.table_list.length
                 ? plural(home.table_list.length, "table")
-                : "No tables yet"}
+                : i18nT("noTablesYet")}
           </h3>
           <ul className="-mx-2">
             {home.table_list.map((t) => (
@@ -573,12 +575,11 @@ export function BaseHome({ deps, id, onClose, onMove }: { deps: BaseDeps; id: st
                 <button type="button" onClick={() => deps.openTable(t.id)} className="flex min-w-0 flex-1 items-center gap-3 rounded-md py-2 text-left outline-none focus-visible:focus-halo pointer-coarse:min-h-11">
                   <TableGlyph icon={t.icon} id={t.id} size="sm" />
                   <span className="truncate text-ui font-medium text-ink">{t.name}</span>
-                  {t.visibility === "private" ? <span className="text-meta text-ink-3">Private</span> : null}
+                  {t.visibility === "private" ? <span className="text-meta text-ink-3">{i18nT("private")}</span> : null}
                 </button>
                 {t.can_manage ? (
-                  <Button variant="ghost" size="sm" onClick={() => onMove(t)} aria-label={`Move ${t.name} to another base`}>
-                    Move
-                  </Button>
+                  <Button variant="ghost" size="sm" onClick={() => onMove(t)} aria-label={i18nT("moveToAnotherBase", { value0: (t.name) })}>
+                    {i18nT("move")}</Button>
                 ) : null}
               </li>
             ))}
@@ -591,15 +592,18 @@ export function BaseHome({ deps, id, onClose, onMove }: { deps: BaseDeps; id: st
 
 
 function BackButton({ onBack }: { onBack(): void }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <Button variant="secondary" onClick={onBack}>
-      Back
-    </Button>
+      {i18nT("back")}</Button>
   )
 }
 
 /** Share: who sees it. Closing it says what it closes, and asks first. */
 function ShareBase({ deps, home, onBack, onClose, onDone }: { deps: BaseDeps; home: Home; onBack(): void; onClose(): void; onDone(): void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [visibility, setVisibility] = React.useState(home.visibility)
   const [level, setLevel] = React.useState(home.general_level)
   const [busy, setBusy] = React.useState(false)
@@ -613,7 +617,7 @@ function ShareBase({ deps, home, onBack, onClose, onDone }: { deps: BaseDeps; ho
     setProblem(null)
     try {
       await deps.call.post(`/bases/${encodeURIComponent(home.id)}/update`, { visibility, general_level: level, confirm: confirm || undefined }, deps.own)
-      deps.toast({ title: visibility === "workspace" ? "The workspace sees this base" : "Only you see this base now" })
+      deps.toast({ title: visibility === "workspace" ? i18nT("theWorkspaceSeesThisBase") : i18nT("onlyYouSeeThisBase") })
       onDone()
       onBack()
     } catch (e) {
@@ -626,8 +630,8 @@ function ShareBase({ deps, home, onBack, onClose, onDone }: { deps: BaseDeps; ho
   }
   return (
     <SheetDialog
-      title={`Share “${home.name}”`}
-      description="Who sees this base. Each table in it still opens by its own setting."
+      title={i18nT("share2", { value0: (home.name) })}
+      description={i18nT("whoSeesThisBaseEach")}
       onClose={onClose}
       footer={
         <>
@@ -636,12 +640,10 @@ function ShareBase({ deps, home, onBack, onClose, onDone }: { deps: BaseDeps; ho
             // Names the change it makes: "Close it" beside Back read as closing the sheet (DESIGN-REVIEWER-3 item 12).
             // Only a close to the workspace is ever confirmed (business/Base Update: workspace to private).
             <Button variant="destructive" busy={busy} onClick={() => void save(true)} data-base-confirm="">
-              Make it private
-            </Button>
+              {i18nT("makeItPrivate")}</Button>
           ) : (
             <Button busy={busy} disabled={same} onClick={() => void save(false)}>
-              Save
-            </Button>
+              {i18nT("save")}</Button>
           )}
         </>
       }
@@ -667,6 +669,8 @@ function ShareBase({ deps, home, onBack, onClose, onDone }: { deps: BaseDeps; ho
 
 /** Snapshots: take one by name; restore one, its preview first. */
 function Snapshots({ deps, home, onBack, onClose, onDone }: { deps: BaseDeps; home: Home; onBack(): void; onClose(): void; onDone(): void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [list, setList] = React.useState<Snapshot[] | null>(null)
   const [name, setName] = React.useState("")
   const [busy, setBusy] = React.useState(false)
@@ -690,8 +694,8 @@ function Snapshots({ deps, home, onBack, onClose, onDone }: { deps: BaseDeps; ho
     try {
       const taken = dataOf<Snapshot & { skipped: number }>(await deps.call.post(at, { name: name.trim() }, deps.own))
       deps.toast({
-        title: `Snapshot “${taken.name}” taken`,
-        description: taken.skipped ? `${plural(taken.skipped, "table")} you can only view ${taken.skipped === 1 ? "was" : "were"} left out.` : undefined,
+        title: i18nT("snapshotTaken", { value0: (taken.name) }),
+        description: taken.skipped ? i18nT("youCanOnlyViewLeft", { value0: (plural(taken.skipped, i18nT("youCanOnlyViewLeftTable"), i18nT("youCanOnlyViewLeftTables"))), value1: ((taken.skipped === 1 ? i18nT("youCanOnlyViewLeftWas") : i18nT("youCanOnlyViewLeftWere"))) }) : undefined,
       })
       setName("")
       void read()
@@ -723,17 +727,15 @@ function Snapshots({ deps, home, onBack, onClose, onDone }: { deps: BaseDeps; ho
     const moves = answer.tables.some((t) => (t.result?.rows ?? 0) > 0)
     return (
       <SheetDialog
-        title={`Restore “${snap.name}”?`}
-        description={`Rows go back to how they were ${deps.ago(snap.at)}. Columns stay as they are now.`}
+        title={i18nT("restore3", { value0: (snap.name) })}
+        description={i18nT("rowsGoBackToHow", { value0: (deps.ago(snap.at)) })}
         onClose={onClose}
         footer={
           <>
             <Button variant="secondary" onClick={() => setPreview(null)}>
-              Back
-            </Button>
+              {i18nT("back")}</Button>
             <Button busy={busy} disabled={!moves} onClick={() => void restore(snap, true)} data-snapshot-restore="">
-              Restore
-            </Button>
+              {i18nT("restore")}</Button>
           </>
         }
       >
@@ -748,7 +750,7 @@ function Snapshots({ deps, home, onBack, onClose, onDone }: { deps: BaseDeps; ho
             </li>
           ))}
         </ul>
-        {answer.skipped ? <p className="mt-3 text-ui-sm text-ink-3">{plural(answer.skipped, "table")} you don&apos;t manage {answer.skipped === 1 ? "stays as it is" : "stay as they are"}.</p> : null}
+        {answer.skipped ? <p className="mt-3 text-ui-sm text-ink-3">{plural(answer.skipped, "table")} {i18nT("youDonTManage")}{" "}{answer.skipped === 1 ? i18nT("staysAsItIs") : i18nT("stayAsTheyAre")}.</p> : null}
         <Problem words={problem} />
       </SheetDialog>
     )
@@ -756,8 +758,8 @@ function Snapshots({ deps, home, onBack, onClose, onDone }: { deps: BaseDeps; ho
 
   return (
     <SheetDialog
-      title="Snapshots"
-      description={`Saved moments of “${home.name}”'s tables. Restoring one brings rows back; columns stay.`}
+      title={i18nT("snapshots")}
+      description={i18nT("savedMomentsOfSTables", { value0: (home.name) })}
       onClose={onClose}
       footer={<BackButton onBack={onBack} />}
     >
@@ -769,18 +771,17 @@ function Snapshots({ deps, home, onBack, onClose, onDone }: { deps: BaseDeps; ho
             void take()
           }}
         >
-          <input value={name} maxLength={120} onChange={(e) => setName(e.target.value)} placeholder="Before the Q3 clean-up" aria-label="Snapshot name" className={inputClass} />
+          <input value={name} maxLength={120} onChange={(e) => setName(e.target.value)} placeholder={i18nT("beforeTheQ3CleanUp")} aria-label={i18nT("snapshotName")} className={inputClass} />
           {/* As tall as the 36px field beside it (DESIGN-REVIEWER-3 item 9). */}
           <Button type="submit" busy={busy} disabled={!name.trim()} className="h-9 shrink-0" data-snapshot-take="">
-            <Camera className="size-3.5" aria-hidden /> Take
-          </Button>
+            <Camera className="size-3.5" aria-hidden /> {i18nT("take")}</Button>
         </form>
       ) : null}
       <Problem words={problem} />
       {list === null ? (
-        <div className="mt-4 h-16 animate-shimmer rounded-xl bg-sunken" role="status" aria-label="Loading snapshots" />
+        <div className="mt-4 h-16 animate-shimmer rounded-xl bg-sunken" role="status" aria-label={i18nT("loadingSnapshots")} />
       ) : list.length === 0 ? (
-        <p className="mt-4 text-ui-sm text-ink-3">No snapshots yet.{home.can_add ? " Name one above to keep this moment." : ""}</p>
+        <p className="mt-4 text-ui-sm text-ink-3">{i18nT("noSnapshotsYet")}{home.can_add ? i18nT("nameOneAboveToKeep") : ""}</p>
       ) : (
         <ul className="-mx-2 mt-3" data-snapshot-list="">
           {list.map((s) => (
@@ -789,9 +790,8 @@ function Snapshots({ deps, home, onBack, onClose, onDone }: { deps: BaseDeps; ho
                 <span className="block truncate text-ui font-medium text-ink">{s.name}</span>
                 <span className="block truncate text-meta text-ink-3">{[deps.ago(s.at), s.by_name, plural(s.tables, "table")].filter(Boolean).join(" · ")}</span>
               </span>
-              <Button variant="secondary" size="sm" disabled={busy} onClick={() => void restore(s, false)} aria-label={`Restore ${s.name}`}>
-                Restore…
-              </Button>
+              <Button variant="secondary" size="sm" disabled={busy} onClick={() => void restore(s, false)} aria-label={i18nT("restore2", { value0: (s.name) })}>
+                {i18nT("restore4")}</Button>
             </li>
           ))}
         </ul>
@@ -802,6 +802,8 @@ function Snapshots({ deps, home, onBack, onClose, onDone }: { deps: BaseDeps; ho
 
 /** Duplicate: a copy of the tables the person opens, in a private base of theirs. */
 function DuplicateBase({ deps, home, onBack, onClose }: { deps: BaseDeps; home: Home; onBack(): void; onClose(): void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [name, setName] = React.useState(`Copy of ${home.name}`)
   const [rows, setRows] = React.useState(true)
   const [busy, setBusy] = React.useState(false)
@@ -828,27 +830,25 @@ function DuplicateBase({ deps, home, onBack, onClose }: { deps: BaseDeps; home: 
   if (copied) return <MadeNotes deps={deps} made={copied} onClose={onClose} />
   return (
     <SheetDialog
-      title={`Duplicate “${home.name}”`}
-      description="Copies the tables you can open into a new base that only you see."
+      title={i18nT("duplicate2", { value0: (home.name) })}
+      description={i18nT("copiesTheTablesYouCan")}
       onClose={onClose}
       footer={
         <>
           <BackButton onBack={onBack} />
           <Button busy={busy} onClick={() => void copy()} data-base-duplicate="">
-            Duplicate
-          </Button>
+            {i18nT("duplicate")}</Button>
         </>
       }
     >
       <label className="block">
-        <span className={labelClass}>Name</span>
-        <input value={name} maxLength={120} onChange={(e) => setName(e.target.value)} aria-label="Name of the copy" className={inputClass} />
+        <span className={labelClass}>{i18nT("name")}</span>
+        <input value={name} maxLength={120} onChange={(e) => setName(e.target.value)} aria-label={i18nT("nameOfTheCopy")} className={inputClass} />
       </label>
       {/* The house checkbox, with its touch reach: a native box here was the app's only one (DESIGN-REVIEWER-3 item 5). */}
       <label className="mt-3 flex items-center gap-2 text-ui text-ink">
         <Checkbox checked={rows} onCheckedChange={(v) => setRows(v === true)} />
-        Copy the rows too (up to 50,000)
-      </label>
+        {i18nT("copyTheRowsTooUp")}</label>
       <Problem words={problem} />
     </SheetDialog>
   )
@@ -856,10 +856,12 @@ function DuplicateBase({ deps, home, onBack, onClose }: { deps: BaseDeps; home: 
 
 /** What a copy or a generated base didn't bring, then its home. */
 function MadeNotes({ deps, made, onClose }: { deps: BaseDeps; made: Copied; onClose(): void }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <SheetDialog
-      title={`“${made.base.name}” is ready`}
-      description={`${plural(Object.keys(made.tables).length, "table")}, ${plural(made.rows, "row")}. Some things didn't come:`}
+      title={i18nT("isReady2", { value0: (made.base.name) })}
+      description={i18nT("someThingsDidnTCome", { value0: (plural(Object.keys(made.tables).length, i18nT("someThingsDidnTComeTable"), i18nT("someThingsDidnTComeTables"))), value1: (plural(made.rows, i18nT("someThingsDidnTComeRow"), i18nT("someThingsDidnTComeRows"))) })}
       onClose={onClose}
       footer={
         <Button
@@ -868,8 +870,7 @@ function MadeNotes({ deps, made, onClose }: { deps: BaseDeps; made: Copied; onCl
             deps.openBase(made.base.id)
           }}
         >
-          Open the base
-        </Button>
+          {i18nT("openTheBase")}</Button>
       }
     >
       <ul className="space-y-1 text-ui-sm text-ink-2" data-base-notes="">
@@ -887,6 +888,8 @@ function MadeNotes({ deps, made, onClose }: { deps: BaseDeps; made: Copied; onCl
 
 /** Rename: its name, icon and description. */
 function EditBase({ deps, home, onBack, onClose, onDone }: { deps: BaseDeps; home: Home; onBack(): void; onClose(): void; onDone(): void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [name, setName] = React.useState(home.name)
   const [icon, setIcon] = React.useState(home.icon ?? "")
   const [description, setDescription] = React.useState(home.description ?? "")
@@ -908,26 +911,25 @@ function EditBase({ deps, home, onBack, onClose, onDone }: { deps: BaseDeps; hom
   }
   return (
     <SheetDialog
-      title="Rename the base"
+      title={i18nT("renameTheBase")}
       onClose={onClose}
       footer={
         <>
           <BackButton onBack={onBack} />
           <Button busy={busy} disabled={!name.trim()} onClick={() => void save()}>
-            Save
-          </Button>
+            {i18nT("save")}</Button>
         </>
       }
     >
       <div className="space-y-4">
         <label className="block">
-          <span className={labelClass}>Name</span>
-          <input autoFocus value={name} maxLength={120} onChange={(e) => setName(e.target.value)} aria-label="Base name" className={inputClass} />
+          <span className={labelClass}>{i18nT("name")}</span>
+          <input autoFocus value={name} maxLength={120} onChange={(e) => setName(e.target.value)} aria-label={i18nT("baseName")} className={inputClass} />
         </label>
         <IconPick value={icon} onChange={setIcon} />
         <label className="block">
-          <span className={labelClass}>Description</span>
-          <input value={description} maxLength={500} onChange={(e) => setDescription(e.target.value)} aria-label="Base description" placeholder="What it's for" className={inputClass} />
+          <span className={labelClass}>{i18nT("description")}</span>
+          <input value={description} maxLength={500} onChange={(e) => setDescription(e.target.value)} aria-label={i18nT("baseDescription")} placeholder={i18nT("whatItSFor")} className={inputClass} />
         </label>
       </div>
       <Problem words={problem} />
@@ -937,6 +939,8 @@ function EditBase({ deps, home, onBack, onClose, onDone }: { deps: BaseDeps; hom
 
 /** Move to base: the bases the person may add to; a move that closes the table says so first. */
 export function MoveToBase({ deps, table, bases, onClose }: { deps: BaseDeps; table: DataTable; bases: BaseItem[]; onClose(): void }) {
+    const { t: i18nT } = useTranslation();
+  
   const from = baseOf(table)
   const open = bases.filter((b) => b.can_add && b.id !== from)
   const [to, setTo] = React.useState(open[0]?.id ?? "")
@@ -950,7 +954,7 @@ export function MoveToBase({ deps, table, bases, onClose }: { deps: BaseDeps; ta
     setProblem(null)
     try {
       await deps.call.post(`/tables/${encodeURIComponent(table.id)}/move`, { base_id: to, confirm: confirm || undefined }, deps.own)
-      deps.toast({ title: `Moved to “${target?.name ?? "the base"}”` })
+      deps.toast({ title: i18nT("movedTo2", { value0: (target?.name ?? i18nT("theBase")) }) })
       deps.refresh()
       onClose()
     } catch (e) {
@@ -963,30 +967,27 @@ export function MoveToBase({ deps, table, bases, onClose }: { deps: BaseDeps; ta
   }
   return (
     <SheetDialog
-      title={`Move “${table.name}”`}
-      description="To a base you can add tables to. Who opens the table is still its own setting."
+      title={i18nT("move3", { value0: (table.name) })}
+      description={i18nT("toABaseYouCan")}
       onClose={onClose}
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
-            Cancel
-          </Button>
+            {i18nT("cancel")}</Button>
           {loses ? (
             <Button variant="destructive" busy={busy} onClick={() => void move(true)} data-move-confirm="">
-              Move anyway
-            </Button>
+              {i18nT("moveAnyway")}</Button>
           ) : (
             <Button busy={busy} disabled={!to} onClick={() => void move(false)} data-move-table="">
-              Move
-            </Button>
+              {i18nT("move")}</Button>
           )}
         </>
       }
     >
       {open.length === 0 ? (
-        <p className="text-ui-sm text-ink-3">There&apos;s no other base you can add tables to. Make one from New table › New base.</p>
+        <p className="text-ui-sm text-ink-3">{i18nT("thereSNoOtherBase")}</p>
       ) : (
-        <div role="radiogroup" aria-label="Base to move to" className="-mx-1 space-y-1">
+        <div role="radiogroup" aria-label={i18nT("baseToMoveTo")} className="-mx-1 space-y-1">
           {open.map((b) => (
             <button
               key={b.id}
@@ -1009,8 +1010,8 @@ export function MoveToBase({ deps, table, bases, onClose }: { deps: BaseDeps; ta
       )}
       {loses ? (
         <ul role="alert" data-move-loses="" className="mt-3 space-y-1 rounded-lg bg-warning/10 px-3 py-2 text-ui-sm text-ink">
-          {loses.workspace ? <li>People in the workspace who open it today won&apos;t see it in “{target?.name}”.</li> : null}
-          {loses.maker ? <li>Its maker can&apos;t open “{target?.name}”, so they lose it.</li> : null}
+          {loses.workspace ? <li>{i18nT("peopleInTheWorkspaceWho")}{target?.name}”.</li> : null}
+          {loses.maker ? <li>{i18nT("itsMakerCanTOpen")}{target?.name}{i18nT("soTheyLoseIt")}</li> : null}
         </ul>
       ) : null}
       <Problem words={problem} />
@@ -1020,6 +1021,8 @@ export function MoveToBase({ deps, table, bases, onClose }: { deps: BaseDeps; ta
 
 /** A base from a sentence (AI edition): 2 to 4 linked tables with example rows, the asker's and private. */
 export function GenerateBase({ deps, onClose }: { deps: BaseDeps; onClose(): void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [prompt, setPrompt] = React.useState("")
   const [busy, setBusy] = React.useState(false)
   const [problem, setProblem] = React.useState<string | null>(null)
@@ -1045,17 +1048,15 @@ export function GenerateBase({ deps, onClose }: { deps: BaseDeps; onClose(): voi
   if (made) return <MadeNotes deps={deps} made={made} onClose={onClose} />
   return (
     <SheetDialog
-      title="A base from a sentence"
-      description="AI makes 2 to 4 linked tables with example rows, in a new base only you see."
+      title={i18nT("aBaseFromASentence")}
+      description={i18nT("aIMakes2To4")}
       onClose={() => !busy && onClose()}
       footer={
         <>
           <Button variant="secondary" disabled={busy} onClick={onClose}>
-            Cancel
-          </Button>
+            {i18nT("cancel")}</Button>
           <Button busy={busy} disabled={!prompt.trim()} onClick={() => void go()} data-base-generate="">
-            Build base
-          </Button>
+            {i18nT("buildBase")}</Button>
         </>
       }
     >
@@ -1066,15 +1067,14 @@ export function GenerateBase({ deps, onClose }: { deps: BaseDeps; onClose(): voi
         rows={3}
         disabled={busy}
         onChange={(e) => setPrompt(e.target.value)}
-        aria-label="Describe the base"
-        placeholder="A small CRM: companies, their contacts and the deals with each"
+        aria-label={i18nT("describeTheBase")}
+        placeholder={i18nT("aSmallCRMCompaniesTheir")}
         className="w-full resize-none rounded-lg bg-raised px-2.5 py-2 text-ui text-ink shadow-e1 outline-none placeholder:text-ink-3 focus:focus-halo"
       />
       {busy ? (
         <p role="status" className="mt-3 flex items-center gap-2 text-ui-sm text-ink-2" data-base-building="">
           <span className="size-3 animate-shimmer rounded-[4px] bg-agent-muted" aria-hidden />
-          Building the tables and their links. This can take up to a minute; keep this open.
-        </p>
+          {i18nT("buildingTheTablesAndTheir")}</p>
       ) : null}
       <Problem words={problem} />
     </SheetDialog>

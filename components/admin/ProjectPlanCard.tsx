@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The workspace's own project statuses and labels (linear-15), kept by its admins under Settings > Permissions,
 // beside who changes tasks. Each status sits in one of the five categories (planned, in progress, paused, done,
@@ -46,6 +47,8 @@ function PlanRow({ item, what, glyph, tools, onSave, onDelete }: {
   onSave: (change: { name?: string; color?: string }) => Promise<void>
   onDelete: () => Promise<void>
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [name, setName] = useState(item.name)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -85,7 +88,7 @@ function PlanRow({ item, what, glyph, tools, onSave, onDelete }: {
           dense
           value={name}
           maxLength={NAME_MOST}
-          aria-label={what === "status" ? "Status name" : "Label name"}
+          aria-label={what === "status" ? i18nT("statusName") : i18nT("labelName")}
           data-escape-own={name !== item.name ? "" : undefined}
           disabled={busy}
           onChange={(e) => setName(e.target.value)}
@@ -105,7 +108,7 @@ function PlanRow({ item, what, glyph, tools, onSave, onDelete }: {
           variant="ghost"
           size="icon"
           className={cn(TAP, "text-muted-foreground hover:text-danger-ink")}
-          aria-label={`Delete ${item.name}`}
+          aria-label={i18nT("delete2", { value0: (item.name) })}
           disabled={busy}
           onClick={() => void act(onDelete, `“${item.name}” couldn't be deleted. Try again.`)}
         >
@@ -129,6 +132,8 @@ function AddRow({ what, start, glyph, onAdd, onClose }: {
   onAdd: (name: string, color: string) => Promise<void>
   onClose: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [name, setName] = useState("")
   const [color, setColor] = useState(start)
   const [error, setError] = useState<string | null>(null)
@@ -142,7 +147,7 @@ function AddRow({ what, start, glyph, onAdd, onClose }: {
       await onAdd(next, color)
       setName("")
     } catch (e) {
-      setError(apiErrorMessage(e, `That ${what} couldn't be added. Try again.`))
+      setError(apiErrorMessage(e, i18nT("thatCouldnTBeAdded", { value0: (what) })))
     } finally {
       setBusy(false)
     }
@@ -151,15 +156,15 @@ function AddRow({ what, start, glyph, onAdd, onClose }: {
     <div className="md:ml-6">
       <div className="flex items-center gap-1">
         {glyph && <span className="hidden size-6 shrink-0 items-center justify-center md:flex">{glyph(color)}</span>}
-        <ColorPicker value={color} disabled={busy} label={`the new ${what}`} onChange={setColor} />
+        <ColorPicker value={color} disabled={busy} label={i18nT("theNew", { value0: (what) })} onChange={setColor} />
         <Input
           dense
           autoFocus
           value={name}
           maxLength={NAME_MOST}
-          aria-label={`New ${what} name`}
+          aria-label={i18nT("newName", { value0: (what) })}
           data-escape-own=""
-          placeholder={what === "status" ? "Name, e.g. In review" : "Name, e.g. Revenue"}
+          placeholder={what === "status" ? i18nT("nameEGInReview") : i18nT("nameEGRevenue")}
           disabled={busy}
           onChange={(e) => setName(e.target.value)}
           onKeyDown={fieldKeyDown((e) => {
@@ -172,11 +177,9 @@ function AddRow({ what, start, glyph, onAdd, onClose }: {
           className="h-11 min-w-0 flex-1 md:h-8"
         />
         <Button type="button" size="sm" className="h-11 md:h-8" disabled={!tidy(name)} busy={busy} onClick={() => void add()}>
-          Add
-        </Button>
+          {i18nT("add")}</Button>
         <Button type="button" variant="ghost" size="sm" className="h-11 md:h-8" onClick={onClose}>
-          Cancel
-        </Button>
+          {i18nT("cancel")}</Button>
       </div>
       {error && (
         <p role="alert" className="px-2 pt-1 text-xs text-danger-ink">
@@ -188,6 +191,8 @@ function AddRow({ what, start, glyph, onAdd, onClose }: {
 }
 
 export default function ProjectPlanCard({ plan, http }: { plan: PlanRegistryEdits; http: Http }) {
+    const { t: i18nT } = useTranslation();
+  
   const { registry, failed } = plan
   const [adding, setAdding] = useState<string | null>(null)
   const [moving, setMoving] = useState<{ category: string; error: string | null } | null>(null)
@@ -203,7 +208,7 @@ export default function ProjectPlanCard({ plan, http }: { plan: PlanRegistryEdit
         <SettingsCardError what={`the project ${what}`} onRetry={() => plan.retry()} />
       </SettingsCard>
     ) : (
-      <SettingsCard aria-label={`Loading the project ${what}`}>
+      <SettingsCard aria-label={i18nT("loadingTheProject", { value0: (what) })}>
         <SettingsRowsSkeleton rows={3} control="field" />
       </SettingsCard>
     )
@@ -224,8 +229,8 @@ export default function ProjectPlanCard({ plan, http }: { plan: PlanRegistryEdit
     <>
       <SettingsSection
         id="projects-statuses"
-        title="Project statuses"
-        description="The steps a project moves through. Each counts as one of five categories, so a project in “Beta” is still In progress to filters, the overview and reports."
+        title={i18nT("projectStatuses")}
+        description={i18nT("theStepsAProjectMoves")}
       >
         {!registry ? (
           waiting("statuses")
@@ -241,20 +246,20 @@ export default function ProjectPlanCard({ plan, http }: { plan: PlanRegistryEdit
                   <div className="flex items-center gap-2 text-ui-sm font-medium text-foreground">
                     <ProjectStatusGlyph status={c.kind} size={14} />
                     {c.name}
-                    <span className="text-xs font-normal text-ink-3">built-in</span>
+                    <span className="text-xs font-normal text-ink-3">{i18nT("builtIn2")}</span>
                     <Button
                       type="button"
                       variant="ghost"
                       size="icon"
                       className={cn(TAP, "ml-auto")}
-                      aria-label={`Add a status to ${c.name}`}
+                      aria-label={i18nT("addAStatusTo", { value0: (c.name) })}
                       disabled={statusesFull}
                       onClick={() => setAdding(c.key)}
                     >
                       <Plus className="size-4" />
                     </Button>
                   </div>
-                  <ul role="list" aria-label={`${c.name} statuses`} className="space-y-1">
+                  <ul role="list" aria-label={i18nT("statuses2", { value0: (c.name) })} className="space-y-1">
                     {mine.map((s, i) => (
                       <PlanRow
                         key={`${s.id}:${s.name}`}
@@ -268,10 +273,10 @@ export default function ProjectPlanCard({ plan, http }: { plan: PlanRegistryEdit
                         }}
                         tools={
                           <>
-                            <Button type="button" variant="ghost" size="icon" className={TAP} aria-label="Move up" disabled={busy || i === 0} onClick={() => void move(c.key, ids, i, i - 1)}>
+                            <Button type="button" variant="ghost" size="icon" className={TAP} aria-label={i18nT("moveUp2")} disabled={busy || i === 0} onClick={() => void move(c.key, ids, i, i - 1)}>
                               <ChevronUp className="size-4" />
                             </Button>
-                            <Button type="button" variant="ghost" size="icon" className={TAP} aria-label="Move down" disabled={busy || i === mine.length - 1} onClick={() => void move(c.key, ids, i, i + 1)}>
+                            <Button type="button" variant="ghost" size="icon" className={TAP} aria-label={i18nT("moveDown2")} disabled={busy || i === mine.length - 1} onClick={() => void move(c.key, ids, i, i + 1)}>
                               <ChevronDown className="size-4" />
                             </Button>
                           </>
@@ -303,13 +308,12 @@ export default function ProjectPlanCard({ plan, http }: { plan: PlanRegistryEdit
 
       <SettingsSection
         id="projects-labels"
-        title="Project labels"
-        description="Labels any project can carry, up to 20 each. Deleting one takes it off its projects, and Undo puts it back."
+        title={i18nT("projectLabels")}
+        description={i18nT("labelsAnyProjectCanCarry")}
         action={
           <Button type="button" variant="outline" size="sm" className={cn(sectionActionClass, "gap-1")} disabled={!registry || labelsFull} onClick={() => setAdding("label")}>
             <Plus className="size-4" />
-            Add a label
-          </Button>
+            {i18nT("addALabel")}</Button>
         }
       >
         {!registry ? (
@@ -317,7 +321,7 @@ export default function ProjectPlanCard({ plan, http }: { plan: PlanRegistryEdit
         ) : (
           <SettingsCard>
             <div className="set-row space-y-1">
-              <ul role="list" aria-label="Project labels" className="space-y-1">
+              <ul role="list" aria-label={i18nT("projectLabels")} className="space-y-1">
                 {labels.map((l) => (
                   <PlanRow
                     key={`${l.id}:${l.name}`}
@@ -332,7 +336,7 @@ export default function ProjectPlanCard({ plan, http }: { plan: PlanRegistryEdit
                 ))}
               </ul>
               {labels.length === 0 && adding !== "label" && (
-                <p className="text-sm text-ink-2">No labels yet. Add one here, or make one from a project&apos;s Labels picker.</p>
+                <p className="text-sm text-ink-2">{i18nT("noLabelsYetAddOne")}</p>
               )}
               {adding === "label" && !labelsFull && (
                 <AddRow what="label" start={nextLabelColor(labels.length)} onAdd={(name, color) => plan.addLabel({ name, color })} onClose={() => setAdding(null)} />

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { Fingerprint, Lock } from "@/lib/icons";
 import { signInRefusal } from "@/lib/auth/signInRefusal";
@@ -60,9 +61,11 @@ function AuthErrorMessage() {
  * because the visitor may be signed in and on their way through to the app.
  */
 function SignInChecking() {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <AuthShell side={<SignInSide />}>
-      <AuthPlaceholder label="Checking whether you're signed in" providers fields={1} buttons={1} />
+      <AuthPlaceholder label={i18nT("checkingWhetherYouReSigned")} providers fields={1} buttons={1} />
     </AuthShell>
   );
 }
@@ -76,10 +79,12 @@ type SignInTab = "standard" | "directory"
  * goes on into the form. Without a directory there is one form and no tabs.
  */
 function SignInTabs({ tabbed, value, onValueChange, children }: { tabbed: boolean; value: SignInTab; onValueChange: (tab: SignInTab) => void; children: React.ReactNode }) {
+    const { t: i18nT } = useTranslation();
+  
   if (!tabbed) return <>{children}</>
   return (
     <Tabs value={value} onValueChange={(v) => onValueChange(v === "directory" ? "directory" : "standard")} className="space-y-6">
-      <TabsList aria-label="Sign in with" className="grid h-auto w-full grid-cols-2 gap-1 rounded-md">
+      <TabsList aria-label={i18nT("signInWith")} className="grid h-auto w-full grid-cols-2 gap-1 rounded-md">
         <TabsTrigger value="standard" className="h-9 rounded-sm">{SIGN_IN_LABELS.accountTab}</TabsTrigger>
         <TabsTrigger value="directory" className="h-9 rounded-sm">{SIGN_IN_LABELS.directoryTab}</TabsTrigger>
       </TabsList>
@@ -94,6 +99,8 @@ function SignInPanel({ tabbed, value, children }: { tabbed: boolean; value: Sign
 }
 
 export default function SignInPage() {
+    const { t: i18nT } = useTranslation();
+  
 
   const [isLoading, setIsLoading] = useState(false);
   const [isDemoLoading, setIsDemoLoading] = useState(false);
@@ -236,7 +243,7 @@ export default function SignInPage() {
         // drew the sign-in page under a visitor already on their way in.
         return;
       }
-      setDemoError(result.msg || "The demo isn't available right now. Try again in a few minutes.");
+      setDemoError(result.msg || i18nT("theDemoIsnTAvailable"));
     } catch (error) {
       console.error('Demo login error:', error);
       setDemoError("The demo didn't start. Try again.");
@@ -391,7 +398,7 @@ export default function SignInPage() {
       });
     } catch (error) {
       console.error('Email login error:', error);
-      setEmailError("Signing in didn't finish. Try again.");
+      setEmailError(i18nT("signingInDidnTFinish"));
     } finally {
       setIsLoading(false);
     }
@@ -406,7 +413,7 @@ export default function SignInPage() {
       followLoginOutcome(result, (failure) => setLdapError(failure.msg));
     } catch (error) {
       console.error('LDAP login error:', error);
-      setLdapError("Signing in didn't finish. Try again.");
+      setLdapError(i18nT("signingInDidnTFinish"));
     } finally {
       setIsLoading(false);
     }
@@ -419,9 +426,8 @@ export default function SignInPage() {
   if (!hasAnyAuthMethod && !isDemoEnabled) {
     return (
       <AuthShell side={<SignInSide />}>
-        <AuthHeading title="There's no way to sign in yet" art={<SpotPlug size={96} />}>
-          Every sign-in method is turned off on this server. Ask whoever runs it to turn one on.
-        </AuthHeading>
+        <AuthHeading title={i18nT("thereSNoWayTo")} art={<SpotPlug size={96} />}>
+          {i18nT("everySignInMethodIs")}</AuthHeading>
       </AuthShell>
     );
   }
@@ -436,7 +442,7 @@ export default function SignInPage() {
     e.preventDefault();
     setEmailError("");
     if (!email.trim()) {
-      setEmailError("Enter the email you sign in with.");
+      setEmailError(i18nT("enterTheEmailYouSign2"));
       return;
     }
     setEmailStep({ step: "password", back: false });
@@ -464,7 +470,7 @@ export default function SignInPage() {
             />
           ) : (
           <>
-          <AuthHeading display title={workspace ? <>Sign in to <span translate="no">{workspace}</span></> : "Sign in"}>
+          <AuthHeading display title={workspace ? <>{i18nT("signInTo")}{" "}<span translate="no">{workspace}</span></> : i18nT("signIn")}>
             {workspaceHost && (
               <span className="inline-flex items-center gap-1.5 text-sm">
                 <Lock className="h-3.5 w-3.5 text-faint-foreground" aria-hidden="true" />
@@ -516,8 +522,7 @@ export default function SignInPage() {
                         onClick={handlePasskeyLogin}
                       >
                         <Fingerprint aria-hidden="true" />
-                        Sign in with a passkey
-                      </Button>
+                        {i18nT("signInWithAPasskey")}</Button>
                     )}
                   </div>
                   {/* A cancelled passkey is nobody's fault: a quiet line, no red. */}
@@ -537,7 +542,7 @@ export default function SignInPage() {
                   <AuthField
                     id="signin-email"
                     name="email"
-                    label="Email address"
+                    label={i18nT("emailAddress")}
                     type="email"
                     placeholder="you@company.com"
                     value={email}
@@ -555,8 +560,7 @@ export default function SignInPage() {
                       the demo signs in this one is only "not yet": its
                       spinner said it was busy too. */}
                   <Button type="submit" size="lg" variant={isDemoEnabled ? "secondary" : "default"} className={authControl} busy={isLoading} disabled={isDemoLoading}>
-                    Continue with email
-                  </Button>
+                    {i18nT("continueWithEmail")}</Button>
                 </form>
               ) : (
                 <form key="password-step" onSubmit={handleEmailLogin} className="auth-step-in space-y-4">
@@ -567,7 +571,7 @@ export default function SignInPage() {
                     ref={passwordRef}
                     id="signin-password"
                     name="password"
-                    label="Password"
+                    label={i18nT("password")}
                     value={password}
                     onChange={(e) => {
                       setPassword(e.target.value);
@@ -584,19 +588,17 @@ export default function SignInPage() {
                     shakeKey={refusals}
                     aside={
                       <Link href="/forgot-password" className="rounded-sm text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70">
-                        Forgot password?
-                      </Link>
+                        {i18nT("forgotPassword")}</Link>
                     }
                   />
 
                   {adminPasswordOnly && (
                     <p className="auth-hint">
-                      Passwords are off on this workspace. Only admins can sign in with one.
-                    </p>
+                      {i18nT("passwordsAreOffOnThis")}</p>
                   )}
 
                   <Button type="submit" size="lg" variant={isDemoEnabled ? "secondary" : "default"} className={authControl} busy={isLoading}>
-                    {isLoading ? "Signing in…" : "Sign in"}
+                    {isLoading ? i18nT("signingIn") : i18nT("signIn")}
                   </Button>
                 </form>
               ))}
@@ -609,7 +611,7 @@ export default function SignInPage() {
               <AuthField
                 id="ldap-user"
                 name="username"
-                label="Directory username or email"
+                label={i18nT("directoryUsernameOrEmail")}
                 type="text"
                 value={ldapUser}
                 onChange={(e) => setLdapUser(e.target.value)}
@@ -623,7 +625,7 @@ export default function SignInPage() {
               <PasswordField
                 id="ldap-password"
                 name="password"
-                label="Directory password"
+                label={i18nT("directoryPassword")}
                 value={ldapPass}
                 onChange={(e) => setLdapPass(e.target.value)}
                 required
@@ -635,7 +637,7 @@ export default function SignInPage() {
               />
 
               <Button type="submit" size="lg" variant={isDemoEnabled ? "secondary" : "default"} className={authControl} busy={isLoading}>
-                {isLoading ? "Signing in…" : "Sign in with directory"}
+                {isLoading ? i18nT("signingIn") : i18nT("signInWithDirectory")}
               </Button>
             </form>
             </SignInPanel>
@@ -653,16 +655,14 @@ export default function SignInPage() {
                 busy={busy}
                 onClick={() => void handleDemoLogin()}
               >
-                Try the demo, no sign-up needed
-              </Button>
+                {i18nT("tryTheDemoNoSign")}</Button>
 
               {demoError && (
                 <p role="alert" className="auth-field-error">{demoError}</p>
               )}
 
               <p className="auth-hint">
-                A shared workspace with sample people and work in it. It starts over every night.
-              </p>
+                {i18nT("aSharedWorkspaceWithSample")}</p>
             </div>
           )}
           </div>

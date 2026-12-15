@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useEffect, useState, type ReactNode } from "react"
 import Image from "next/image"
@@ -60,6 +61,8 @@ const holdZoomFoot = () => holdOverlayFoot("calc(60px + env(safe-area-inset-bott
  * the download itself (onCantPreview).
  */
 export function CantPreview({ name, media }: { name: string; media: Pick<StageMedia, "mime" | "tone" | "onDownload" | "onCantPreview"> }) {
+      const { t: i18nT } = useTranslation();
+    
     const dark = media.tone !== "light"
     const told = media.onCantPreview
     useEffect(() => {
@@ -77,12 +80,11 @@ export function CantPreview({ name, media }: { name: string; media: Pick<StageMe
         >
             <FileGlyph name={name} fileType={media.mime} size={40} />
             <p className="max-w-full truncate text-ui font-medium">{name}</p>
-            <p className={cn("text-ui-sm", dark ? "text-white/60" : "text-ink-3")}>Can&apos;t preview this file</p>
+            <p className={cn("text-ui-sm", dark ? "text-white/60" : "text-ink-3")}>{i18nT("canTPreviewThisFile")}</p>
             {told ? null : (
                 <Button size="sm" onClick={media.onDownload} className="mt-1 gap-1.5">
                     <Download className="size-3.5" aria-hidden="true" />
-                    Download
-                </Button>
+                    {i18nT("download")}</Button>
             )}
         </div>
     )
@@ -90,6 +92,8 @@ export function CantPreview({ name, media }: { name: string; media: Pick<StageMe
 
 /** An image to zoom; one that doesn't load is its card. */
 function StageImage({ fileName, media }: { fileName: string; media: StageMedia }) {
+      const { t: i18nT } = useTranslation();
+    
     // Which file failed: the stage stays mounted from one file to the next.
     const [failed, setFailed] = useState<string | null>(null)
     if (failed === media.key) return <CantPreview name={fileName} media={media} />
@@ -116,7 +120,7 @@ function StageImage({ fileName, media }: { fileName: string; media: StageMedia }
                             )}
                             ref={media.foot ? holdZoomFoot : undefined}
                             role="toolbar"
-                            aria-label="Image zoom controls"
+                            aria-label={i18nT("imageZoomControls")}
                             data-touch-group=""
                         >
                             <Button
@@ -125,7 +129,7 @@ function StageImage({ fileName, media }: { fileName: string; media: StageMedia }
                                 size="icon"
                                 onClick={() => zoomIn()}
                                 className="size-7 rounded-[14px] text-white/80 hover:text-white focus-visible:ring-2 focus-visible:ring-white/50"
-                                aria-label="Zoom in"
+                                aria-label={i18nT("zoomIn")}
                             >
                                 <ZoomIn className="h-4 w-4" />
                             </Button>
@@ -135,7 +139,7 @@ function StageImage({ fileName, media }: { fileName: string; media: StageMedia }
                                 size="icon"
                                 onClick={() => zoomOut()}
                                 className="size-7 rounded-[14px] text-white/80 hover:text-white focus-visible:ring-2 focus-visible:ring-white/50"
-                                aria-label="Zoom out"
+                                aria-label={i18nT("zoomOut")}
                             >
                                 <ZoomOut className="h-4 w-4" />
                             </Button>
@@ -145,7 +149,7 @@ function StageImage({ fileName, media }: { fileName: string; media: StageMedia }
                                 size="icon"
                                 onClick={() => resetTransform()}
                                 className="size-7 rounded-[14px] text-white/80 hover:text-white focus-visible:ring-2 focus-visible:ring-white/50"
-                                aria-label="Reset zoom"
+                                aria-label={i18nT("resetZoom")}
                             >
                                 <RotateCcw className="h-4 w-4" />
                             </Button>

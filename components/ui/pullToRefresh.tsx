@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react"
 import { feedback } from "@/lib/ui/feedback"
@@ -187,6 +188,8 @@ const C = 2 * Math.PI * R
  * only while there is a pull (state not idle), so a scrolled list never has it.
  */
 export function PullIndicator({ state, distance, ringRef }: { state: PullState; distance: number; ringRef?: RefObject<HTMLDivElement | null> }) {
+    const { t: i18nT } = useTranslation();
+  
   if (state === "idle") return null
   const progress = state === "pulling" ? pullProgress(distance) : 1
   // Centred in what the content uncovered.
@@ -241,7 +244,7 @@ export function PullIndicator({ state, distance, ringRef }: { state: PullState; 
           </>
         )}
       </svg>
-      {state === "refreshing" && <span className="ptr-label motion-safe:hidden">Refreshing…</span>}
+      {state === "refreshing" && <span className="ptr-label motion-safe:hidden">{i18nT("refreshing")}</span>}
     </div>
   )
 }

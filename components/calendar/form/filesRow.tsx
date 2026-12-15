@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { Button } from "@/components/ui/button"
@@ -30,6 +31,8 @@ const notOffline = () => false
  * may change the event has the form.
  */
 export function FilesRow({ files, onChange }: { files: EventFile[]; onChange: (files: EventFile[]) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const sheet = useSheetMode()
   const [open, setOpen] = React.useState(false)
   const [uploading, setUploading] = React.useState<string | null>(null)
@@ -44,8 +47,7 @@ export function FilesRow({ files, onChange }: { files: EventFile[]; onChange: (f
     <SearchPart.View
       fallback={
         <div className="flex items-center justify-center gap-2 py-6 text-meta text-ink-3" role="status">
-          <Loader2 className="size-4 animate-spin" aria-hidden="true" /> Opening…
-        </div>
+          <Loader2 className="size-4 animate-spin" aria-hidden="true" /> {i18nT("opening2")}</div>
       }
       render={(m) => (
         <m.EntityLinkSearch
@@ -62,8 +64,7 @@ export function FilesRow({ files, onChange }: { files: EventFile[]; onChange: (f
   const add = (
     <Button type="button" variant="ghost" size="sm" disabled={full || offline} className={inlineAdd} onPointerEnter={warmSearch} onFocus={warmSearch} onClick={sheet ? () => setOpen(true) : undefined}>
       <Plus className="size-3.5" aria-hidden="true" />
-      Add from OneCamp
-    </Button>
+      {i18nT("addFromOneCamp")}</Button>
   )
   const upload = async (picked: File[]) => {
     setUploading(picked.length === 1 ? picked[0].name : `${picked.length} files`)
@@ -88,8 +89,8 @@ export function FilesRow({ files, onChange }: { files: EventFile[]; onChange: (f
             <Drawer open={open} onOpenChange={setOpen}>
               <DrawerContent data-files-sheet="">
                 <DrawerHeader className="px-5 pb-1 pt-2">
-                  <DrawerTitle className="text-sm font-[510] leading-5">Add from OneCamp</DrawerTitle>
-                  <DrawerDescription className="text-meta text-ink-3">A doc, a board or a task you can open.</DrawerDescription>
+                  <DrawerTitle className="text-sm font-[510] leading-5">{i18nT("addFromOneCamp")}</DrawerTitle>
+                  <DrawerDescription className="text-meta text-ink-3">{i18nT("aDocABoardOr")}</DrawerDescription>
                 </DrawerHeader>
                 <div className="px-2 pb-3">{open ? search : null}</div>
               </DrawerContent>
@@ -99,7 +100,7 @@ export function FilesRow({ files, onChange }: { files: EventFile[]; onChange: (f
           <Popover open={open} onOpenChange={setOpen}>
             <PopoverTrigger asChild>{add}</PopoverTrigger>
             {open ? (
-              <PopoverContent align="start" className="w-[20rem] p-0" aria-label="Add from OneCamp">
+              <PopoverContent align="start" className="w-[20rem] p-0" aria-label={i18nT("addFromOneCamp")}>
                 {search}
               </PopoverContent>
             ) : null}
@@ -107,7 +108,7 @@ export function FilesRow({ files, onChange }: { files: EventFile[]; onChange: (f
         )}
         <Button type="button" variant="ghost" size="sm" {...busyWith(uploading ? "upload" : null, "upload")} disabled={full || offline} className={inlineAdd} onClick={() => input.current?.click()}>
           <Upload className="size-3.5" aria-hidden="true" />
-          {uploading ? `Uploading ${uploading}…` : "Upload"}
+          {uploading ? i18nT("uploading5", { value0: (uploading) }) : i18nT("upload")}
         </Button>
         <input
           ref={input}
@@ -125,9 +126,9 @@ export function FilesRow({ files, onChange }: { files: EventFile[]; onChange: (f
         />
       </div>
       {offline ? (
-        <p className="text-meta text-ink-3">You&apos;re offline. Link a doc, a board or a task once you&apos;re back.</p>
+        <p className="text-meta text-ink-3">{i18nT("youReOfflineLinkA")}</p>
       ) : full ? (
-        <p className="text-meta text-ink-3">An event carries up to {MAX_EVENT_FILES} files. Take one off to add another.</p>
+        <p className="text-meta text-ink-3">{i18nT("anEventCarriesUpTo")}{" "}{MAX_EVENT_FILES} {i18nT("filesTakeOneOffTo")}</p>
       ) : null}
     </div>
   )

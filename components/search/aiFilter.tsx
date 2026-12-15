@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * Filter with AI (jira-13, linear-31; the AI edition only): the words in the
@@ -35,6 +36,8 @@ export function AIFilter({ runs, textNow, onText }: {
   /** Writes the text into the field (the page's filter chips' own writer). */
   onText: (text: string) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [busy, setBusy] = React.useState(false)
   if (!runs) return null
   const onClick = async () => {
@@ -47,7 +50,7 @@ export function AIFilter({ runs, textNow, onText }: {
       // Typed on while it was asked: what is in the field now stays.
       if (textNow().trim() !== words) return
       if (used === true && typeof text === "string" && text.trim()) onText(text.trim())
-      else toast({ title: "No filters in those words", description: "They're searched as you typed them." })
+      else toast({ title: i18nT("noFiltersInThoseWords"), description: i18nT("theyReSearchedAsYou") })
     } catch (e) {
       toast({ variant: "destructive", title: failure(e) })
     } finally {
@@ -64,13 +67,13 @@ export function AIFilter({ runs, textNow, onText }: {
       // the spark's place, as every busy Button does (app/interaction.css).
       busy={busy}
       onClick={() => void onClick()}
-      aria-label="Filter with AI"
-      title="Turn these words into filters"
+      aria-label={i18nT("filterWithAI")}
+      title={i18nT("turnTheseWordsIntoFilters")}
       className="gap-1 text-ink-2"
     >
       <Spark size={14} className="text-agent" />
       {/* On a phone the sparkle alone: the row stays one line. */}
-      <span className="max-sm:hidden">Filter with AI</span>
+      <span className="max-sm:hidden">{i18nT("filterWithAI")}</span>
     </Button>
   )
 }

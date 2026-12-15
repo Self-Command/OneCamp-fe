@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { drawnSelected } from "@/components/minimal-tiptap/utils"
@@ -60,6 +61,8 @@ function useEmbed(src: string): { embed: Embed | null; settled: boolean } {
  * (the grip below, or ↑ ↓ on it); a video keeps its shape.
  */
 export function WebEmbedView({ node, editor, selected, updateAttributes, getPos }: NodeViewProps) {
+    const { t: i18nT } = useTranslation();
+  
   const src = typeof node.attrs.src === "string" ? node.attrs.src : ""
   const { embed, settled } = useEmbed(src)
   const online = useOnline()
@@ -81,17 +84,16 @@ export function WebEmbedView({ node, editor, selected, updateAttributes, getPos 
       <NodeViewWrapper data-web-embed="" contentEditable={false} className="select-none">
         {editable ? (
           <LinkField
-            label="Paste a link to embed"
+            label={i18nT("pasteALinkToEmbed")}
             action="Embed"
             selected={selected}
-            hint="YouTube, Vimeo, Loom, Figma, Google Docs, Sheets, Slides and Maps, Gists, CodePen, Excalidraw, Miro, Spotify and posts on X, and any site your admin added."
+            hint={i18nT("youTubeVimeoLoomFigmaGoogle")}
             check={(href) =>
               embedFor(href, adminHostsNow()) ? null : (
                 <>
-                  That site can&apos;t be shown in a doc.{" "}
+                  {i18nT("thatSiteCanTBe")}{" "}
                   <button type="button" className="font-medium text-brand-text underline-offset-2 hover:underline" onClick={() => toBookmark(href)}>
-                    Make it a bookmark
-                  </button>
+                    {i18nT("makeItABookmark")}</button>
                 </>
               )
             }
@@ -110,7 +112,7 @@ export function WebEmbedView({ node, editor, selected, updateAttributes, getPos 
         <div className={cn("flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-[12px] bg-sunken px-4 py-3 text-ui-sm", drawnSelected(editor, selected) && "ring-2 ring-brand ring-offset-2 ring-offset-sheet")}>
           {settled ? <Globe className="size-4 shrink-0 text-ink-3" aria-hidden="true" /> : <Loader2 className="size-4 shrink-0 animate-spin text-ink-3 motion-reduce:animate-none" aria-hidden="true" />}
           <span className="min-w-0 flex-1 basis-56 text-ink-2">
-            {settled ? "This link can't be shown here." : "Opening the embed…"}{" "}
+            {settled ? i18nT("thisLinkCanTBe") : i18nT("openingTheEmbed")}{" "}
             {safe ? (
               <a href={src} target="_blank" rel="noopener noreferrer nofollow" className="break-all text-brand-text underline-offset-2 hover:underline">
                 {src}
@@ -119,8 +121,7 @@ export function WebEmbedView({ node, editor, selected, updateAttributes, getPos 
           </span>
           {settled && editable && safe ? (
             <button type="button" onClick={() => toBookmark(src)} className="h-7 shrink-0 rounded-lg px-2.5 text-ui-sm font-medium text-ink-2 outline-none hover:bg-hover hover:text-ink focus-visible:ring-2 focus-visible:ring-brand max-sm:ml-4.5 max-sm:h-11">
-              Make it a bookmark
-            </button>
+              {i18nT("makeItABookmark")}</button>
           ) : null}
         </div>
       </NodeViewWrapper>
@@ -163,7 +164,7 @@ export function WebEmbedView({ node, editor, selected, updateAttributes, getPos 
           <iframe
             data-node-media
             src={embed.src}
-            title={`${embed.name} embed`}
+            title={i18nT("embed", { value0: (embed.name) })}
             sandbox={embed.sandbox}
             allow={embed.allow}
             referrerPolicy={embed.referrerPolicy}
@@ -175,7 +176,7 @@ export function WebEmbedView({ node, editor, selected, updateAttributes, getPos 
         {!loaded || !online ? (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center gap-2 text-ui-sm text-ink-3">
             {online ? <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <WifiOff className="size-4" aria-hidden="true" />}
-            {online ? `Loading ${embed.name}…` : `You're offline. The ${embed.name} embed shows when you're back online.`}
+            {online ? i18nT("loading5", { value0: (embed.name) }) : i18nT("youReOfflineTheEmbed", { value0: (embed.name) })}
           </div>
         ) : null}
         <a
@@ -193,7 +194,7 @@ export function WebEmbedView({ node, editor, selected, updateAttributes, getPos 
           role="separator"
           tabIndex={0}
           aria-orientation="horizontal"
-          aria-label={`Height of the ${embed.name} embed`}
+          aria-label={i18nT("heightOfTheEmbed", { value0: (embed.name) })}
           aria-valuemin={MIN}
           aria-valuemax={MAX}
           aria-valuenow={height}

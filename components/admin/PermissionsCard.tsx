@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // PermissionsCard — admin UI for the generic capability-permission policies.
 // Each delegatable capability (create workflows, invite members, …) can be
@@ -73,6 +74,8 @@ function PermissionRow({ policy, onSaved }: { policy: CapabilityPolicy; onSaved:
 }
 
 export default function PermissionsCard() {
+      const { t: i18nT } = useTranslation();
+    
     const [policies, setPolicies] = useState<CapabilityPolicy[]>([])
     const [loading, setLoading] = useState(true)
     // A failed load is said as such: it left the section blank under its
@@ -98,7 +101,7 @@ export default function PermissionsCard() {
     let body: React.ReactNode
     if (loading) {
         body = (
-            <SettingsCard aria-label="Loading the member permissions">
+            <SettingsCard aria-label={i18nT("loadingTheMemberPermissions")}>
                 <SettingsRowsSkeleton rows={4} control="button" />
             </SettingsCard>
         )
@@ -120,13 +123,12 @@ export default function PermissionsCard() {
 
     return (
         <SettingsSection
-            title="Member permissions"
-            description="Who can use each capability on their own. Changes save as you make them."
+            title={i18nT("memberPermissions")}
+            description={i18nT("whoCanUseEachCapability")}
         >
             <p data-permissions-note="" className="flex items-center gap-2 text-xs text-muted-foreground text-pretty">
                 <ShieldCheck className="size-4 shrink-0 text-agent-ink" aria-hidden="true" />
-                Members always act within their own access. Agents act within their sponsor&apos;s.
-            </p>
+                {i18nT("membersAlwaysActWithinTheir")}</p>
             {body}
         </SettingsSection>
     )

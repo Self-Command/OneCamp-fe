@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Find and replace on a board (miro-05 to_win 2 and 3): every match on the board's words and frame names, listed
 // frames first, lit on the canvas (the current one stronger, and in view once the typing settles), a row or Enter
@@ -74,6 +75,8 @@ export default function FindPanel({
   /** What Find keeps clear while it dims the rest, by id, each time that changes; null once it doesn't dim (V-271). */
   onKept?: (ids: ReadonlySet<string> | null) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const offerUndo = useUndoToast(undefined, undoneNote)
   const sheet = useSheetMode()
@@ -232,7 +235,7 @@ export default function FindPanel({
     if (which.length < 2) return
     const locked = mine.length < which.length ? "Locked things keep their words." : undefined
     if (!changed) {
-      toast({ title: "Nothing was replaced", description: locked })
+      toast({ title: i18nT("nothingWasReplaced"), description: locked })
       return
     }
     // Its Undo writes the old words back as one more step, wherever they are still the ones Replace wrote.
@@ -264,14 +267,14 @@ export default function FindPanel({
             onChange={(e) => setReplacement(e.target.value)}
             onKeyDown={(e) => keys(e, "replace")}
             data-escape-own=""
-            placeholder="Replace with"
-            aria-label="Replace with"
+            placeholder={i18nT("replaceWith")}
+            aria-label={i18nT("replaceWith")}
             className={FIELD}
           />
-          <FindIconButton aria-label="Replace" onClick={() => replace(at0 >= 0 ? [matches[at0]] : [])} disabled={at0 < 0 || !convert}>
+          <FindIconButton aria-label={i18nT("replace")} onClick={() => replace(at0 >= 0 ? [matches[at0]] : [])} disabled={at0 < 0 || !convert}>
             <Replace aria-hidden="true" />
           </FindIconButton>
-          <FindIconButton aria-label="Replace all" onClick={() => replace(matches)} disabled={!n || !convert}>
+          <FindIconButton aria-label={i18nT("replaceAll")} onClick={() => replace(matches)} disabled={!n || !convert}>
             <ReplaceAll aria-hidden="true" />
           </FindIconButton>
         </div>
@@ -281,7 +284,7 @@ export default function FindPanel({
   return (
     <BoardSidePanel {...SIDE_PANELS.find(editable)} footer={footer} onClose={onClose}>
       {veilHost && createPortal(<BoardVeil api={api} kept={kept} above={roomAbove} data-find-veil={kept?.length ?? 0} />, veilHost)}
-      <div role="search" aria-label="Find on board" className="sticky top-0 z-10 flex flex-col gap-1 bg-pop pb-1.5">
+      <div role="search" aria-label={i18nT("findOnBoard")} className="sticky top-0 z-10 flex flex-col gap-1 bg-pop pb-1.5">
         <div className="flex items-center gap-1">
           <input
             ref={field}
@@ -293,17 +296,17 @@ export default function FindPanel({
             }}
             onKeyDown={(e) => keys(e, "find")}
             data-escape-own=""
-            placeholder="Find on board"
-            aria-label="Find on board"
+            placeholder={i18nT("findOnBoard")}
+            aria-label={i18nT("findOnBoard")}
             className={FIELD}
           />
-          <FindIconButton aria-label="Match case" pressed={caseSensitive} onClick={() => setCaseSensitive((v) => !v)}>
+          <FindIconButton aria-label={i18nT("matchCase")} pressed={caseSensitive} onClick={() => setCaseSensitive((v) => !v)}>
             <CaseSensitive aria-hidden="true" />
           </FindIconButton>
-          <FindIconButton aria-label="Whole word" pressed={wholeWord} onClick={() => setWholeWord((v) => !v)}>
+          <FindIconButton aria-label={i18nT("wholeWord")} pressed={wholeWord} onClick={() => setWholeWord((v) => !v)}>
             <WholeWord aria-hidden="true" />
           </FindIconButton>
-          <FindIconButton aria-label="Dim the rest" pressed={dim} onClick={() => setDim((v) => !v)}>
+          <FindIconButton aria-label={i18nT("dimTheRest")} pressed={dim} onClick={() => setDim((v) => !v)}>
             <SunDim aria-hidden="true" />
           </FindIconButton>
         </div>
@@ -312,16 +315,16 @@ export default function FindPanel({
           <p className="flex-1 text-meta tabular-nums text-ink-3" aria-live="polite" data-board-find-count="">
             {count}
           </p>
-          <FindIconButton aria-label="Previous match" onClick={() => step(-1)} disabled={!n}>
+          <FindIconButton aria-label={i18nT("previousMatch")} onClick={() => step(-1)} disabled={!n}>
             <ChevronUp aria-hidden="true" />
           </FindIconButton>
-          <FindIconButton aria-label="Next match" onClick={() => step(1)} disabled={!n}>
+          <FindIconButton aria-label={i18nT("nextMatch")} onClick={() => step(1)} disabled={!n}>
             <ChevronDown aria-hidden="true" />
           </FindIconButton>
         </div>
       </div>
       {n > 0 && (
-        <ol className="grid gap-px" aria-label="Matches">
+        <ol className="grid gap-px" aria-label={i18nT("matches")}>
           {matches.slice(0, LISTED).map((m, i) => {
             const frame = m.frameId && m.kind !== "frame" ? byId.get(m.frameId)?.name : null
             return (
@@ -346,10 +349,10 @@ export default function FindPanel({
               </li>
             )
           })}
-          {n > LISTED && <li className="px-2 py-2 text-meta text-ink-3">{`${(n - LISTED).toLocaleString()} more: step through them with Enter`}</li>}
+          {n > LISTED && <li className="px-2 py-2 text-meta text-ink-3">{i18nT("moreStepThroughThemWith", { value0: ((n - LISTED).toLocaleString()) })}</li>}
         </ol>
       )}
-      {query && n === 0 && <p className="px-2 py-6 text-center text-ui-sm text-ink-3">Nothing on this board says that.</p>}
+      {query && n === 0 && <p className="px-2 py-6 text-center text-ui-sm text-ink-3">{i18nT("nothingOnThisBoardSays")}</p>}
     </BoardSidePanel>
   )
 }

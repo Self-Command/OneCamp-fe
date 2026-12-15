@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
@@ -43,6 +44,8 @@ export function YourAnswer({
   proposeFrom?: { start: Date; end: Date }
   className?: string
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const saved = note ?? ""
   const [draft, setDraft] = useState(saved)
   useEffect(() => setDraft(saved), [saved])
@@ -54,7 +57,7 @@ export function YourAnswer({
     if (given === "needs_action" || next === saved) return
     const ok = await onAnswer(given, next)
     if (ok === null) setDraft(saved)
-    else if (!ok) toast({ title: "Couldn't save your note. Try again.", variant: "destructive" })
+    else if (!ok) toast({ title: i18nT("couldnTSaveYourNote"), variant: "destructive" })
   }
 
   return (
@@ -78,8 +81,8 @@ export function YourAnswer({
               }
             }}
             data-escape-own={draft !== saved ? "" : undefined}
-            placeholder={`Add a note for ${organiserName}`}
-            aria-label="Your note with your answer"
+            placeholder={i18nT("addANoteFor", { value0: (organiserName) })}
+            aria-label={i18nT("yourNoteWithYourAnswer")}
             className="h-8"
           />
           {proposal ? (
@@ -89,7 +92,7 @@ export function YourAnswer({
             />
           ) : proposing && proposeFrom ? (
             <Proposals.View
-              fallback={<div role="status" aria-label="Opening the times" className="h-[7.75rem] rounded-lg bg-sunken" />}
+              fallback={<div role="status" aria-label={i18nT("openingTheTimes")} className="h-[7.75rem] rounded-lg bg-sunken" />}
               render={(m) => <m.ProposeTime from={proposeFrom} onPropose={(p) => onAnswer(given, undefined, p)} onClose={() => setProposing(false)} />}
             />
           ) : proposeFrom ? (
@@ -104,8 +107,7 @@ export function YourAnswer({
               data-propose-open=""
             >
               <Clock aria-hidden="true" />
-              Propose a new time
-            </Button>
+              {i18nT("proposeANewTime")}</Button>
           ) : null}
         </>
       ) : null}

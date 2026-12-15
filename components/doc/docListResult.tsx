@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import Link from "next/link"
@@ -80,6 +81,8 @@ export function DocListResult({
     onClearFilters,
     canEdit,
 }: DocListResultProps) {
+      const { t: i18nT } = useTranslation();
+    
     const when = tab === "recent" ? "viewed" : "edited"
     const asRows = view === "list" || tab === "archived"
 
@@ -101,9 +104,9 @@ export function DocListResult({
             return (
                 <EmptyState
                     illustration={<SpotSearch />}
-                    title="No docs match these filters"
+                    title={i18nT("noDocsMatchTheseFilters")}
                     className="pt-10"
-                    action={onClearFilters && <Button variant="secondary" size="sm" onClick={onClearFilters}>Clear filters</Button>}
+                    action={onClearFilters && <Button variant="secondary" size="sm" onClick={onClearFilters}>{i18nT("clearFilters")}</Button>}
                 />
             )
         }
@@ -182,6 +185,8 @@ export function DocListResult({
  * a phone it is a 56 px row with a brand + tile.
  */
 export function NewDocCard() {
+      const { t: i18nT } = useTranslation();
+    
     const { create, busy } = useCreateDoc()
     return (
         <div
@@ -203,7 +208,7 @@ export function NewDocCard() {
                 <span className="inline-flex size-10 items-center justify-center rounded-lg bg-brand text-brand-foreground sm:hidden" aria-hidden="true">
                     {busy === "blank" ? <Loader2 className="size-4 animate-spin" /> : <Plus className="size-4" />}
                 </span>
-                <span className="sm:mt-1.5">Blank doc</span>
+                <span className="sm:mt-1.5">{i18nT("blankDoc")}</span>
             </button>
             <div className="mt-1 flex flex-col max-sm:hidden">
                 {QUICK_DOC_TEMPLATES.map((t) => {
@@ -228,7 +233,7 @@ export function NewDocCard() {
                     href="/app/templates?kind=doc"
                     className="flex h-8 items-center gap-1 rounded-lg px-2 text-ui-sm font-medium text-brand-text outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-brand"
                 >
-                    All templates <ArrowRight className="size-3.5" aria-hidden="true" />
+                    {i18nT("allTemplates")}{" "}<ArrowRight className="size-3.5" aria-hidden="true" />
                 </Link>
             </div>
         </div>
@@ -237,6 +242,8 @@ export function NewDocCard() {
 
 /** No docs here at all (D03): the spot, the line, three templates in a row and the one primary. */
 function DocsEmpty({ space, title = EMPTY.mine.title, description = EMPTY.mine.description }: { space?: "workspace"; title?: string; description?: string }) {
+      const { t: i18nT } = useTranslation();
+    
     const { create, busy } = useCreateDoc()
     return (
         <div data-docs-empty="" className="mx-auto flex w-full max-w-[520px] flex-col items-center px-6 pt-12 text-center max-sm:min-h-[60dvh] max-sm:justify-center">
@@ -266,7 +273,7 @@ function DocsEmpty({ space, title = EMPTY.mine.title, description = EMPTY.mine.d
                 })}
             </div>
             <Button size="sm" className="mt-5 gap-1.5" onClick={() => void create({ space })} {...busyWith(busy, "blank")}>
-                <Plus className="size-3.5" aria-hidden="true" /> {space === "workspace" ? "New workspace doc" : "New doc"}
+                <Plus className="size-3.5" aria-hidden="true" /> {space === "workspace" ? i18nT("newWorkspaceDoc") : i18nT("newDoc")}
             </Button>
         </div>
     )

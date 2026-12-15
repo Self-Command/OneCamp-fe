@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * The board's React tray (components/board/boardReact, miro-24): the six reactions, this person's hand and the queue of
@@ -12,11 +13,13 @@ import { REACTIONS } from "@/lib/reactions/set"
 import { REACTION_NAMES } from "@/lib/reactions/names"
 
 export default function BoardReactTray({ hereKey, onDone }: { hereKey: string; onDone: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const control = usePresenceControl(hereKey)
   const up = control?.hand?.up ?? false
   return (
     <>
-      <div role="group" aria-label="Reactions" className="flex items-center justify-between gap-0.5">
+      <div role="group" aria-label={i18nT("reactions")} className="flex items-center justify-between gap-0.5">
         {REACTIONS.map((emoji) => (
           <button
             key={emoji}
@@ -47,7 +50,7 @@ export default function BoardReactTray({ hereKey, onDone }: { hereKey: string; o
         <span aria-hidden="true" className="text-base leading-none">
           ✋
         </span>
-        {up ? "Lower hand" : "Raise hand"}
+        {up ? i18nT("lowerHand") : i18nT("raiseHand")}
       </button>
       <HandQueue docId={hereKey} busKey={hereKey} divider="before" />
     </>

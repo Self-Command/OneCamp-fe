@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // What a task waits on, and what waits on it, in the task's panel. Open the
 // other task, take a dependency off, add one from the project's tasks (finish
@@ -55,6 +56,8 @@ export function TaskDependencies({
   blocking: DependencyTask[]
   onOpen: (taskUUID: string) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const setDependency = useTaskDependencies(projectUUID)
   const { options } = useProjectStatuses(projectUUID)
   const [open, setOpen] = React.useState(false)
@@ -76,13 +79,13 @@ export function TaskDependencies({
   return (
     <div className="mb-4">
       <div className="mb-2 flex items-center justify-between gap-2">
-        <h3 className={panelSection}>Dependencies</h3>
+        <h3 className={panelSection}>{i18nT("dependencies")}</h3>
         {busy && <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />}
       </div>
       <div className="grid gap-3">
         {waitingOn.length > 0 && (
           <DependencyGroup
-            title={stillOpen > 0 ? `Waiting on (${stillOpen} still open)` : "Waiting on"}
+            title={stillOpen > 0 ? i18nT("waitingOnStillOpen", { value0: (stillOpen) }) : i18nT("waitingOn")}
             tasks={waitingOn}
             options={options}
             canEdit={canEdit}
@@ -96,7 +99,7 @@ export function TaskDependencies({
         )}
         {blocking.length > 0 && (
           <DependencyGroup
-            title="Blocking"
+            title={i18nT("blocking")}
             tasks={blocking}
             options={options}
             canEdit={canEdit}
@@ -109,7 +112,7 @@ export function TaskDependencies({
           />
         )}
         {waitingOn.length === 0 && blocking.length === 0 && !canEdit && (
-          <p className="text-sm text-muted-foreground">It doesn&apos;t wait on another task.</p>
+          <p className="text-sm text-muted-foreground">{i18nT("itDoesnTWaitOn")}</p>
         )}
         {canEdit && (
           <ProjectTaskPick
@@ -122,10 +125,9 @@ export function TaskDependencies({
               void change(taskUUID, t.task_uuid, false)
             }}
           >
-            <Button type="button" variant="ghost" size="sm" className={cn(inlineAdd, "w-fit")} disabled={busy} title="A task this one can't start without. The timeline draws it as an arrow.">
+            <Button type="button" variant="ghost" size="sm" className={cn(inlineAdd, "w-fit")} disabled={busy} title={i18nT("aTaskThisOneCan")}>
               <Plus className="h-3.5 w-3.5" aria-hidden />
-              Add a task it waits on
-            </Button>
+              {i18nT("addATaskItWaits")}</Button>
           </ProjectTaskPick>
         )}
       </div>
@@ -221,6 +223,8 @@ function DependencyWayEditor({
   busy: boolean
   onSave: (way: DependencyWay) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [open, setOpen] = React.useState(false)
   const [kind, setKind] = React.useState<DependencyKind>(way.kind)
   const [lagText, setLagText] = React.useState("")
@@ -253,7 +257,7 @@ function DependencyWayEditor({
           type="button"
           disabled={busy}
           title={waySentence(way, waiting, on)}
-          aria-label={`${waySentence(way, waiting, on)} Change how`}
+          aria-label={i18nT("changeHow", { value0: (waySentence(way, waiting, on)) })}
           className={cn(chip, "transition-colors hover:bg-press hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring")}
         >
           {short}
@@ -271,7 +275,7 @@ function DependencyWayEditor({
           }}
         >
           <div className="grid gap-1.5">
-            <Label id={`${lagId}-kind`}>Kind</Label>
+            <Label id={`${lagId}-kind`}>{i18nT("kind")}</Label>
             <RadioGroup value={kind} onValueChange={(v) => setKind(v as DependencyKind)} className="grid-cols-2 gap-1" aria-labelledby={`${lagId}-kind`}>
               {DEPENDENCY_KINDS.map((k) => (
                 <label key={k} className="flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-md px-1.5 py-1.5 text-sm hover:bg-accent/50">
@@ -282,7 +286,7 @@ function DependencyWayEditor({
             </RadioGroup>
           </div>
           <div className="grid gap-1.5">
-            <Label htmlFor={lagId}>Lag in days</Label>
+            <Label htmlFor={lagId}>{i18nT("lagInDays")}</Label>
             <Input
               id={lagId}
               type="number"
@@ -298,15 +302,13 @@ function DependencyWayEditor({
             />
           </div>
           <p id={`${lagId}-says`} aria-live="polite" className={cn("rounded-md bg-muted/60 px-2.5 py-2 text-xs", lag === null ? "text-danger-ink" : "text-muted-foreground")}>
-            {lag === null ? `A whole number of days, up to ${MAX_LAG} either way.` : waySentence({ kind, lag }, waiting, on)}
+            {lag === null ? i18nT("aWholeNumberOfDays", { value0: (MAX_LAG) }) : waySentence({ kind, lag }, waiting, on)}
           </p>
           <div className="flex justify-end gap-2">
             <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(false)}>
-              Cancel
-            </Button>
+              {i18nT("cancel")}</Button>
             <Button type="submit" size="sm" disabled={lag === null}>
-              Save
-            </Button>
+              {i18nT("save")}</Button>
           </div>
         </form>
       </PopoverContent>

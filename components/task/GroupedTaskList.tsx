@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { fieldKeyDown } from "@/lib/keys/ime"
@@ -146,6 +147,8 @@ export function GroupedTaskList({
   /** Where the groups hidden are remembered: the saved view the list is on (a view is one list's, linear-30); unset, they last the page. */
   collapseKey?: string
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const box = React.useRef<HTMLDivElement>(null)
   const store = React.useContext(ListSelectionContext)
   // Whether it holds a selection: one attribute on the list that the rows' select slots read in CSS, so the first X draws no other row (H3-c).
@@ -239,7 +242,7 @@ export function GroupedTaskList({
     const key = groups.find((g) => g.tasks.some((t) => t.task_uuid === task.task_uuid))?.key
     if (key) setPinned((p) => new Map(p).set(task.task_uuid, key))
     void update([task], { field: "status", value, options }).then((r) => {
-      if (r.failed) toast({ title: "Couldn't change the status", description: "It's back where it was.", tone: "error" })
+      if (r.failed) toast({ title: i18nT("couldnTChangeTheStatus"), description: i18nT("itSBackWhereIt"), tone: "error" })
     })
     settle(task.task_uuid, hold)
   })
@@ -263,13 +266,12 @@ export function GroupedTaskList({
       if (done)
         void import("@/components/ui/toast").then(({ ToastAction }) =>
           toast({
-            title: "Done",
+            title: i18nT("done"),
             description: task.task_name,
             duration: 5000,
             action: (
               <ToastAction altText="Undo" onClick={() => setStatus({ ...task, task_status: "done", task_custom_status: "" }, before, STATUS_HOLD)}>
-                Undo
-              </ToastAction>
+                {i18nT("undo")}</ToastAction>
             ),
           }),
         )
@@ -291,11 +293,10 @@ export function GroupedTaskList({
   if (tasks.length === 0 && filtered) {
     return (
       <div data-filtered-empty="" className="flex h-[120px] flex-col items-center justify-center gap-2">
-        <p className="text-sm text-ink-2">No tasks match these filters</p>
+        <p className="text-sm text-ink-2">{i18nT("noTasksMatchTheseFilters")}</p>
         {onClearFilters && (
           <button type="button" onClick={onClearFilters} className="h-6 rounded-sm px-2 text-xs font-[510] text-ink-2 hover:bg-hover hover:text-foreground">
-            Clear filters
-          </button>
+            {i18nT("clearFilters")}</button>
         )}
       </div>
     )
@@ -308,7 +309,7 @@ export function GroupedTaskList({
   // counts them; in a shorter list's first draw, the rows filled so far (filling, above).
   let room = shownRows > WINDOW_ABOVE ? (plans ? Infinity : FIRST_ROWS) : filling ? (fill?.rows ?? FIRST_ROWS) : Infinity
   const list = (
-    <div ref={box} data-grouped-list="" data-task-sequence="" aria-label="Tasks" className="group/list relative" style={keyW ? ({ "--key-w": `${keyW}ch` } as React.CSSProperties) : undefined}>
+    <div ref={box} data-grouped-list="" data-task-sequence="" aria-label={i18nT("tasks")} className="group/list relative" style={keyW ? ({ "--key-w": `${keyW}ch` } as React.CSSProperties) : undefined}>
       {drawn.map((g) => {
         // Shut: hidden, or a group heading its sub-groups (its count, no rows of its own, and no "+").
         const isCollapsed = shut.has(g.key)
@@ -339,8 +340,7 @@ export function GroupedTaskList({
                     <span className="hue-moss inline-flex size-5 items-center justify-center rounded-md bg-hue-tint text-hue [animation:work-check-fill_220ms_var(--ease-spring)_both]">
                       <StatusGlyph status="done" size={12} />
                     </span>
-                    Nothing due today
-                  </div>
+                    {i18nT("nothingDueToday")}</div>
                 )}
                 {shown.map((t, i) => i < cut && draws(t.task_uuid) && (
                   <TaskRow
@@ -369,7 +369,7 @@ export function GroupedTaskList({
                     onClick={() => setMore((m) => new Set(m).add(g.key))}
                     className="flex h-9 w-full items-center border-b border-line pl-[66px] text-left text-ui-sm text-ink-3 hover:bg-hover hover:text-ink-2"
                   >
-                    Show {hidden} more
+                    {i18nT("show")}{" "}{hidden} more
                   </button>
                 )}
               </div>
@@ -390,6 +390,8 @@ export function GroupedTaskList({
 
 /** A group's 36 px header (work.md W18): chevron, glyph, name, count that ticks, and "+" on hover. Memoised: a window's step draws none. */
 const GroupHeader = React.memo(function GroupHeader({ group, partial, collapsed, onToggle, onAdd }: { group: TaskGroup; partial: boolean; collapsed: boolean; onToggle: (key: string) => void; onAdd?: (key: string) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   // A sub-group's header (linear-30): set in under its group's, its glyph left to the group's.
   const sub = !!group.parent
   return (
@@ -421,7 +423,7 @@ const GroupHeader = React.memo(function GroupHeader({ group, partial, collapsed,
           </span>
         ) : null}
         <span className={cn("truncate text-ui-sm font-[510]", group.danger ? "text-danger-ink" : "text-foreground")}>{group.label}</span>
-        <span title={partial ? "Counts the tasks loaded so far" : undefined} data-group-count="">
+        <span title={partial ? i18nT("countsTheTasksLoadedSo") : undefined} data-group-count="">
           <CountTick value={groupCount(group.count ?? group.tasks.length, partial)} className="text-ui-sm text-ink-3" />
         </span>
       </button>
@@ -430,7 +432,7 @@ const GroupHeader = React.memo(function GroupHeader({ group, partial, collapsed,
         <button
           type="button"
           onClick={() => onAdd(group.key)}
-          aria-label={`New task in ${group.label}`}
+          aria-label={i18nT("newTaskIn", { value0: (group.label) })}
           className="inline-flex size-6 items-center justify-center rounded-sm text-ink-3 [@media(hover:hover)]:opacity-0 transition-opacity hover:bg-hover hover:text-foreground focus-visible:opacity-100 group-hover/head:opacity-100"
         >
           <Plus className="size-3.5" />
@@ -442,6 +444,8 @@ const GroupHeader = React.memo(function GroupHeader({ group, partial, collapsed,
 
 /** The 40 px editable row "+" puts at the top of a group: Enter creates, Esc cancels. */
 function InlineAdd({ group, onSubmit, onCancel }: { group: TaskGroup; onSubmit: (name: string) => Promise<void>; onCancel: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [name, setName] = React.useState("")
   const [busy, setBusy] = React.useState(false)
   return (
@@ -474,8 +478,8 @@ function InlineAdd({ group, onSubmit, onCancel }: { group: TaskGroup; onSubmit: 
           }
         })}
         onBlur={() => !name.trim() && onCancel()}
-        placeholder="Task title"
-        aria-label={`New task in ${group.label}`}
+        placeholder={i18nT("taskTitle")}
+        aria-label={i18nT("newTaskIn", { value0: (group.label) })}
         className="h-7 min-w-0 flex-1 rounded-md bg-raised px-2 text-sm shadow-e1 outline-none placeholder:text-ink-3 focus-halo"
       />
       <span className="kbd" aria-hidden="true">↵</span>
@@ -523,6 +527,8 @@ const TaskRow = React.memo(function TaskRow({
   setsize?: number
   posinset?: number
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const { task, editable } = cells
   const dispatch = useDispatch()
   const store = React.useContext(ListSelectionContext)
@@ -603,7 +609,7 @@ const TaskRow = React.memo(function TaskRow({
         }}
       >
         {live || selected ? (
-          <Checkbox ref={focused === "box" ? takeFocus : undefined} checked={selected} onCheckedChange={() => store?.toggle(task.task_uuid)} aria-label={`Select ${task.task_name}`} />
+          <Checkbox ref={focused === "box" ? takeFocus : undefined} checked={selected} onCheckedChange={() => store?.toggle(task.task_uuid)} aria-label={i18nT("select3", { value0: (task.task_name) })} />
         ) : (
           // While the list holds a selection, an empty box as the Checkbox draws it, and a real
           // control with the row's name (a screen reader finds every row's), with the Checkbox's
@@ -613,7 +619,7 @@ const TaskRow = React.memo(function TaskRow({
             type="button"
             role="checkbox"
             aria-checked={false}
-            aria-label={`Select ${task.task_name}`}
+            aria-label={i18nT("select3", { value0: (task.task_name) })}
             tabIndex={-1}
             data-row-box=""
             // A press (a finger's tap comes as one) leaves the focus where it is: a focus here hands on to the
@@ -631,6 +637,8 @@ const TaskRow = React.memo(function TaskRow({
 
 /** A row's cells, memoised apart from its frame, which alone draws again for the row's highlight, focus, pointer or place in a window. */
 const RowCells = React.memo(function RowCells({ task, keyed, options, props, editable, justDone, sortedBy, fields, nameOf, onComplete, onStatus, onPriority, onManageStatuses }: CellProps) {
+    const { t: i18nT } = useTranslation();
+  
   const [statusOpen, setStatusOpen] = React.useState(false)
   const status = statusOptionOf(task, options) ?? options[0]
   const done = isClosedStatus(task.task_status)
@@ -644,7 +652,7 @@ const RowCells = React.memo(function RowCells({ task, keyed, options, props, edi
       {has("priority") && (
         editable ? (
           <PriorityMenu current={task.task_priority} onPick={(v) => onPriority(task, v)}>
-            <button type="button" aria-label={`Priority of ${task.task_name}`} className="inline-flex size-6 shrink-0 items-center justify-center rounded-sm hover:bg-hover">
+            <button type="button" aria-label={i18nT("priorityOf", { value0: (task.task_name) })} className="inline-flex size-6 shrink-0 items-center justify-center rounded-sm hover:bg-hover">
               <TaskPriorityCell priority={task.task_priority} label="tip" />
             </button>
           </PriorityMenu>

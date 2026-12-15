@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 
@@ -52,13 +53,15 @@ export function PublicGone({
   /** PublicFrame's credit. */
   credit?: boolean
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const body = (
     <LoadFailureState
       kind={kind}
       noun={noun}
       goneDetail={detail}
       onRetry={onRetry}
-      back={back ?? (HOME ? { label: "About OneCamp", href: HOME } : undefined)}
+      back={back ?? (HOME ? { label: i18nT("aboutOneCamp"), href: HOME } : undefined)}
       more={more}
       headingLevel={1}
       className="pt-0"

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { SearchField } from "@/components/search/searchField"
 import { useCallback, useEffect, useMemo, useState } from "react"
@@ -38,6 +39,8 @@ const NO_DMS: UserDMInterface[] = []
 const dmKey = (dm: UserDMInterface) => dm.dm_grouping_id
 
 export const ChatUserList = ({ chatId }: { chatId: string }) => {
+      const { t: i18nT } = useTranslation();
+    
     const dispatch = useDispatch()
 
     const latestChats = useFetch<UserProfileInterface>(GetEndpointUrl.GetUserLatestChatList)
@@ -134,7 +137,7 @@ export const ChatUserList = ({ chatId }: { chatId: string }) => {
                     onChange={handleDmSearchOnChange}
                     value={dmSearchText}
                     // It finds a conversation by who is in it, not a message.
-                    placeholder="Find a conversation…"
+                    placeholder={i18nT("findAConversation")}
                 />
             </div>
 
@@ -226,16 +229,16 @@ export const ChatUserList = ({ chatId }: { chatId: string }) => {
                 {showSearchEmpty && (
                     <EmptyState
                         illustration={<SpotSearch />}
-                        title={`No conversations with “${dmSearchText}”`}
-                        description="Try part of a name, or start a new conversation."
+                        title={i18nT("noConversationsWith", { value0: (dmSearchText) })}
+                        description={i18nT("tryPartOfAName")}
                     />
                 )}
                 {/* No DMs at all said nothing: an empty column under the search. */}
                 {!dmSearchText && latestChats.data && (latestChats.data.data?.user_dms?.length ?? 0) === 0 && userChatListState.length === 0 && (
                     <EmptyState
                         illustration={<SpotWelcome />}
-                        title="No direct messages yet"
-                        description="Message anyone in the workspace with New message."
+                        title={i18nT("noDirectMessagesYet")}
+                        description={i18nT("messageAnyoneInTheWorkspace")}
                     />
                 )}
                 {sections && <sections.HeldRows />}

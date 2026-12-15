@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * How many suggestions wait on a doc, by its title (docs C5): a chip that
@@ -13,6 +14,8 @@ import { useDocProposals } from "@/services/proposalService"
 import { isOpen } from "./sync"
 
 export default function SuggestionsChip({ docId }: SlotProps) {
+    const { t: i18nT } = useTranslation();
+  
   const { proposals } = useDocProposals(docId)
   const bus = useDocBus()
   const open = proposals.filter(isOpen).length
@@ -25,7 +28,7 @@ export default function SuggestionsChip({ docId }: SlotProps) {
       data-suggestions-chip=""
       {...ix("chip")}
       onClick={() => bus.emit("openPanel", { kind: "suggestions" })}
-      aria-label={`${label} waiting. Show them`}
+      aria-label={i18nT("waitingShowThem", { value0: (label) })}
       className="chip h-[22px] gap-1 px-2 text-xs text-success-ink"
     >
       {open}{" "}

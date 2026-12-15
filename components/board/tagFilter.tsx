@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Filter by tag (miro-07 5), from the board's menu: pick tags, and every note
 // without one of them fades back behind a veil while the notes with them stay
@@ -31,6 +32,8 @@ export function TagVeil({ api, tags }: { api: ExcalidrawImperativeAPI; tags: rea
  * keep, to open the panel again, and Clear.
  */
 export function TagFilterPill({ api, tags, onOpen, onClear }: { api: ExcalidrawImperativeAPI; tags: readonly string[]; onOpen: () => void; onClear: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const all = useSceneElements<SceneElement>(api)
   const kept = React.useMemo(() => notesTagged(all, tags), [all, tags])
   return (
@@ -42,7 +45,7 @@ export function TagFilterPill({ api, tags, onOpen, onClear }: { api: ExcalidrawI
       <button
         type="button"
         onClick={onOpen}
-        aria-label={`Filtered by ${tags.join(", ")}: ${kept.length === 1 ? "1 note" : `${kept.length} notes`}. Change the filter`}
+        aria-label={i18nT("filteredByChangeTheFilter", { value0: (tags.join(", ")), value1: ((kept.length === 1 ? i18nT("filteredByChangeTheFilter1Note") : i18nT("filteredByChangeTheFilterNotes", { value0: (kept.length) }))) })}
         className="flex h-8 min-w-0 items-center gap-1.5 rounded-lg px-2 text-ui-sm text-ink outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand"
       >
         <Filter className="size-3.5 shrink-0 text-ink-3" aria-hidden="true" />
@@ -51,7 +54,7 @@ export function TagFilterPill({ api, tags, onOpen, onClear }: { api: ExcalidrawI
           {kept.length}
         </span>
       </button>
-      <Button variant="ghost" size="icon" aria-label="Clear the filter" title="Clear the filter" onClick={onClear}>
+      <Button variant="ghost" size="icon" aria-label={i18nT("clearTheFilter")} title={i18nT("clearTheFilter")} onClick={onClear}>
         <X />
       </Button>
     </div>

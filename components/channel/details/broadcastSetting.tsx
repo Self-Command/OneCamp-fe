@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useState } from "react"
 import axiosInstance, { OWN_ERRORS } from "@/lib/axiosInstance"
@@ -23,6 +24,8 @@ interface Rules {
  * to those who may change it, as the server says (rules.manages).
  */
 export function BroadcastSetting({ channelId }: { channelId: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const key = `/conversations/channel/${encodeURIComponent(channelId)}/broadcasts`
   const rules = useFetch<{ data: Rules }>(channelId ? key : "")
   const { toast } = useToast()
@@ -35,9 +38,9 @@ export function BroadcastSetting({ channelId }: { channelId: string }) {
     try {
       await axiosInstance.put(key, { members }, OWN_ERRORS)
       await rules.mutate()
-      toast({ title: members === null ? "Back to the workspace's setting" : members ? "Members can notify everyone here" : "Only managers notify everyone here" })
+      toast({ title: members === null ? i18nT("backToTheWorkspaceS") : members ? i18nT("membersCanNotifyEveryoneHere") : i18nT("onlyManagersNotifyEveryoneHere") })
     } catch (e) {
-      toast({ title: "The setting wasn't saved", description: apiErrorMessage(e, "Try again in a moment."), variant: "destructive" })
+      toast({ title: i18nT("theSettingWasnTSaved"), description: apiErrorMessage(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
     } finally {
       setSaving(false)
     }
@@ -45,11 +48,11 @@ export function BroadcastSetting({ channelId }: { channelId: string }) {
 
   return (
     <Row
-      label="Allow @here and @channel"
+      label={i18nT("allowHereAndChannel")}
       controlId="details-broadcasts"
       description={r.own
-        ? <>Members {r.members_may ? "can" : "can't"} notify everyone here. <Button variant="link" size="sm" className="h-auto p-0" disabled={saving} onClick={() => void save(null)}>Use the workspace&apos;s</Button></>
-        : `The workspace's setting: members ${r.members_may ? "can" : "can't"} notify everyone here. Managers always can.`}
+        ? <>{i18nT("members")}{" "}{r.members_may ? "can" : "can't"} {i18nT("notifyEveryoneHere")}{" "}<Button variant="link" size="sm" className="h-auto p-0" disabled={saving} onClick={() => void save(null)}>{i18nT("useTheWorkspaceS")}</Button></>
+        : i18nT("theWorkspaceSSettingMembers", { value0: ((r.members_may ? i18nT("theWorkspaceSSettingMembersCan") : i18nT("theWorkspaceSSettingMembersCanT"))) })}
     >
       <Switch id="details-broadcasts" checked={r.members_may} disabled={saving} onCheckedChange={(v) => void save(v)} />
     </Row>

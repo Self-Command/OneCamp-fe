@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * How a project estimates (linear-05): in hours, as before, or in points on
@@ -34,6 +35,8 @@ function sizesLine(k: ScaleChoice, s: ScaleSetting): string {
 }
 
 export default function EstimatesDialog({ projectId, onClose, onSaved }: { projectId: string; onClose: () => void; onSaved: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const read = useEstimates(projectId)
   const answer = read.data?.data
   const [draft, setDraft] = useState<ScaleSetting | null>(null)
@@ -54,7 +57,7 @@ export default function EstimatesDialog({ projectId, onClose, onSaved }: { proje
       onSaved()
       onClose()
     } catch (err) {
-      setError(apiErrorMessage(err, "The estimates couldn't be saved. Try again."))
+      setError(apiErrorMessage(err, i18nT("theEstimatesCouldnTBe")))
     } finally {
       setSaving(false)
     }
@@ -62,24 +65,22 @@ export default function EstimatesDialog({ projectId, onClose, onSaved }: { proje
 
   return (
     <ResponsiveDialog
-      title="Estimates"
-      description="How this project's tasks are sized. The backlog, burndowns and capacity count in it; hours and the time logged stay on every task."
+      title={i18nT("estimates")}
+      description={i18nT("howThisProjectSTasks")}
       onClose={onClose}
       footer={
         <>
           <Button variant="ghost" size="sm" onClick={onClose}>
-            Cancel
-          </Button>
+            {i18nT("cancel")}</Button>
           <Button size="sm" disabled={!setting} busy={saving} onClick={() => void save()}>
-            Save
-          </Button>
+            {i18nT("save")}</Button>
         </>
       }
     >
       {setting && answer ? (
         <div className="grid gap-4 pb-2" data-estimates-form="">
           <div className="grid gap-1.5">
-            <Label id={ids.kind}>Estimate in</Label>
+            <Label id={ids.kind}>{i18nT("estimateIn")}</Label>
             <RadioGroup aria-labelledby={ids.kind} value={setting.kind} onValueChange={(v) => set({ kind: v as ScaleSetting["kind"] })} disabled={saving}>
               {[{ kind: "hours" as const, name: "Hours", line: "How long each task should take." }, ...answer.kinds.map((k) => ({ kind: k.kind, name: k.name, line: sizesLine(k, setting) }))].map((o) => (
                 <label key={o.kind} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-2 hover:bg-hover sm:min-h-10" data-scale-kind={o.kind}>
@@ -95,16 +96,14 @@ export default function EstimatesDialog({ projectId, onClose, onSaved }: { proje
           {points ? (
             <div className="grid">
               <label htmlFor={ids.extended} className="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-ui-sm text-foreground sm:min-h-10">
-                The two larger sizes ({points.more.map((n, i) => points.names?.[points.sizes.length + i] ?? String(n)).join(" and ")})
+                {i18nT("theTwoLargerSizes")}{points.more.map((n, i) => points.names?.[points.sizes.length + i] ?? String(n)).join(" and ")})
                 <Switch id={ids.extended} checked={setting.extended} onCheckedChange={(v) => set({ extended: v })} disabled={saving} />
               </label>
               <label htmlFor={ids.zero} className="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-ui-sm text-foreground sm:min-h-10">
-                Zero is a size
-                <Switch id={ids.zero} checked={setting.allow_zero} onCheckedChange={(v) => set({ allow_zero: v })} disabled={saving} />
+                {i18nT("zeroIsASize")}<Switch id={ids.zero} checked={setting.allow_zero} onCheckedChange={(v) => set({ allow_zero: v })} disabled={saving} />
               </label>
               <label htmlFor={ids.unestimated} className="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-ui-sm text-foreground sm:min-h-10">
-                A task with no estimate counts as one point
-                <Switch id={ids.unestimated} checked={setting.count_unestimated} onCheckedChange={(v) => set({ count_unestimated: v })} disabled={saving} />
+                {i18nT("aTaskWithNoEstimate")}<Switch id={ids.unestimated} checked={setting.count_unestimated} onCheckedChange={(v) => set({ count_unestimated: v })} disabled={saving} />
               </label>
             </div>
           ) : null}
@@ -117,7 +116,7 @@ export default function EstimatesDialog({ projectId, onClose, onSaved }: { proje
       ) : read.isError ? (
         <ErrorState compact subject="the project's estimates" onRetry={() => void read.mutate()} />
       ) : (
-        <div role="status" aria-label="Loading the project's estimates">
+        <div role="status" aria-label={i18nT("loadingTheProjectSEstimates")}>
           <SkeletonRows rows={5} />
         </div>
       )}

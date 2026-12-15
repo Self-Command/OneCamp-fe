@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A running timer follows the person around the app: its task, its clock, and
 // a stop button, so a timer is never forgotten in a task they closed.
@@ -20,6 +21,8 @@ import { stopTimer, useElapsed, useRunningTimer } from "@/hooks/useTaskTime"
  * bottom middle, over a channel's composer.
  */
 export function RunningTimerChip({ className = "" }: { className?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const { running } = useRunningTimer()
   const elapsed = useElapsed(running?.entry.started_at)
   const router = useAppRouter()
@@ -29,7 +32,7 @@ export function RunningTimerChip({ className = "" }: { className?: string }) {
 
   return (
     <CornerCard side="left" order={0}>
-    <div role="status" aria-label={`Timer running on ${running.task_name}`} className={`flex max-w-[calc(100vw-2rem)] items-center gap-2 rounded-full bg-pop py-1 pl-3 pr-1 text-ink shadow-e3 ${className}`}>
+    <div role="status" aria-label={i18nT("timerRunningOn", { value0: (running.task_name) })} className={`flex max-w-[calc(100vw-2rem)] items-center gap-2 rounded-full bg-pop py-1 pl-3 pr-1 text-ink shadow-e3 ${className}`}>
       <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-destructive motion-reduce:animate-none" aria-hidden />
       <button type="button" onClick={() => router.push(`/app/task/${running.entry.task_uuid}`)} className="min-w-0 truncate text-sm hover:underline">
         {running.task_name}
@@ -39,7 +42,7 @@ export function RunningTimerChip({ className = "" }: { className?: string }) {
         size="icon"
         variant="ghost"
         className="h-7 w-7 shrink-0 rounded-full"
-        aria-label="Stop the timer"
+        aria-label={i18nT("stopTheTimer")}
         disabled={busy}
         onClick={async () => {
           setBusy(true)
@@ -47,7 +50,7 @@ export function RunningTimerChip({ className = "" }: { className?: string }) {
             await stopTimer(running.entry.task_uuid)
           } catch (e) {
             saysWriteFailure(e)
-            toast({ title: "Couldn't stop the timer", description: apiErrorMessage(e, "Try again in a moment."), variant: "destructive" })
+            toast({ title: i18nT("couldnTStopTheTimer"), description: apiErrorMessage(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
           } finally {
             setBusy(false)
           }

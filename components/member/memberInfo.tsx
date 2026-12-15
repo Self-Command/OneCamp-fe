@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { addressOrHandleOf, displayNameOf } from "@/lib/personName"
 import React from "react"
@@ -43,6 +44,8 @@ const MemberInfo: React.FC<MemberPropInfoInterface> = ({
     handleRemoveMember,
     roleControl,
 }) => {
+      const { t: i18nT } = useTranslation();
+    
     const { src: imageSrc } = useUserAvatar(userInfo.user_profile_object_key)
     const botKind = useBotKind(userInfo.user_uuid, userInfo.is_bot)
     const nameInitial = getNameInitials(displayNameOf(userInfo))
@@ -65,17 +68,17 @@ const MemberInfo: React.FC<MemberPropInfoInterface> = ({
         const name = displayNameOf(userInfo)
         if (userInfo.user_is_admin) {
             confirm({
-                title: `Remove ${name} as a team admin?`,
-                description: "They stay in the team, but can no longer add or remove its members or admins.",
-                confirmText: "Remove admin",
+                title: i18nT("removeAsATeamAdmin", { value0: (name) }),
+                description: i18nT("theyStayInTheTeam"),
+                confirmText: i18nT("removeAdmin"),
                 destructive: true,
                 onConfirm: () => handleRemoveAdmin(userInfo.user_uuid),
             })
         } else {
             confirm({
-                title: `Make ${name} a team admin?`,
-                description: "They can add and remove the team's members, and make others admins or take it away.",
-                confirmText: "Make admin",
+                title: i18nT("makeATeamAdmin", { value0: (name) }),
+                description: i18nT("theyCanAddAndRemove"),
+                confirmText: i18nT("makeAdmin"),
                 onConfirm: () => handleMakeAdmin(userInfo.user_uuid),
             })
         }
@@ -120,7 +123,7 @@ const MemberInfo: React.FC<MemberPropInfoInterface> = ({
                                     "flex h-4 w-4 items-center justify-center rounded-full",
                                     "bg-warning text-white ring-2 ring-background",
                                 )}
-                                aria-label="Admin"
+                                aria-label={i18nT("admin")}
                             >
                                 <Crown className="h-2.5 w-2.5 fill-current" />
                             </div>
@@ -136,8 +139,7 @@ const MemberInfo: React.FC<MemberPropInfoInterface> = ({
                             )}
                             {isSelf && (
                                 <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-2xs font-medium bg-muted text-muted-foreground">
-                                    You
-                                </span>
+                                    {i18nT("you")}</span>
                             )}
                         </div>
                         {secondLine && <span className="truncate text-xs text-muted-foreground">{secondLine}</span>}
@@ -168,7 +170,7 @@ const MemberInfo: React.FC<MemberPropInfoInterface> = ({
                                 // disabled button never shows its tooltip.
                                 aria-disabled={!isAdmin || !!blockedUUID}
                                 aria-label={
-                                    userInfo.user_is_admin ? "Remove admin role" : "Make admin"
+                                    userInfo.user_is_admin ? i18nT("removeAdminRole2") : i18nT("makeAdmin")
                                 }
                             >
                                 <Crown
@@ -178,7 +180,7 @@ const MemberInfo: React.FC<MemberPropInfoInterface> = ({
                             </Button>
                         </TooltipTrigger>
                         <TooltipContent side="top" className="text-xs">
-                            {userInfo.user_is_admin ? "Remove admin role" : "Make admin"}
+                            {userInfo.user_is_admin ? i18nT("removeAdminRole2") : i18nT("makeAdmin")}
                         </TooltipContent>
                     </Tooltip>
                     )}
@@ -195,13 +197,13 @@ const MemberInfo: React.FC<MemberPropInfoInterface> = ({
                                     className="h-8 w-8 text-muted-foreground hover:text-danger-ink"
                                     onClick={handleLogOutClick}
                                     // One's own row leaves; anyone else's takes them off.
-                                    aria-label={isSelf ? "Leave" : "Remove member"}
+                                    aria-label={isSelf ? i18nT("leave") : i18nT("removeMember")}
                                 >
                                     <LogOut className="h-4 w-4" />
                                 </Button>
                             </TooltipTrigger>
                             <TooltipContent side="top" className="text-xs">
-                                {isSelf ? "Leave" : "Remove member"}
+                                {isSelf ? i18nT("leave") : i18nT("removeMember")}
                             </TooltipContent>
                         </Tooltip>
                     )}

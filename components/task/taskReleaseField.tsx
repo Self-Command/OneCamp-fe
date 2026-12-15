@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The task panel's Release row (jira-04 Head B): the releases of its project
 // the task is in, any number of them. GET /task/release/{task} reads them with
@@ -41,6 +42,8 @@ export function TaskReleaseField({ taskUUID, projectId, http, toast }: {
   /** The panel's toast, which says a refused change. */
   toast: (t: { title: string; description: string; tone: "error" }) => unknown
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const calls = React.useMemo(() => taskReleaseCalls(http), [http])
   const load = React.useCallback(() => calls.get(taskUUID), [calls, taskUUID])
   const read = useKeptRead<TaskReleases>(taskUUID && projectId ? taskReleasePath(taskUUID) : null, load)
@@ -54,14 +57,14 @@ export function TaskReleaseField({ taskUUID, projectId, http, toast }: {
     try {
       read.keep(await calls.set(taskUUID, ids))
     } catch (e) {
-      toast({ title: "The releases didn't change", description: apiErrorMessage(e, "Nothing changed. Try again."), tone: "error" })
+      toast({ title: i18nT("theReleasesDidnTChange"), description: apiErrorMessage(e, i18nT("nothingChangedTryAgain")), tone: "error" })
     }
     setBusy(false)
   }
 
   return (
     <TaskPicksRow
-      label="Release"
+      label={i18nT("release2")}
       none="No release"
       chosen={field.releases.map((r) => ({ id: r.id, label: r.name }))}
       options={releaseOptions(field)}

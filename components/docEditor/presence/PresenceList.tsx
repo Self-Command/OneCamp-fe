@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * "Here now", the list the presence stack opens (B8; loaded on first open):
@@ -23,6 +24,8 @@ import type { ActiveUser } from "@/components/docEditor/ActiveUsersBar"
 const WHAT: Record<string, string> = { editing: "Editing", viewing: "Viewing", idle: "Idle" }
 
 export default function PresenceList({ users, onDone }: { users: ActiveUser[]; onDone(): void }) {
+    const { t: i18nT } = useTranslation();
+  
   const bus = useDocBus()
   const presence = usePresence(bus.docId)
   const control = usePresenceControl(bus.key)
@@ -49,7 +52,7 @@ export default function PresenceList({ users, onDone }: { users: ActiveUser[]; o
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-ui font-[450] text-ink">
                   {u.name}
-                  {you && <span className="ml-1.5 text-meta font-normal text-ink-3">You</span>}
+                  {you && <span className="ml-1.5 text-meta font-normal text-ink-3">{i18nT("you")}</span>}
                 </span>
                 {state && (
                   <span className={cn("flex items-center gap-1 text-meta", state === "idle" ? "text-camp-sun-ink" : "text-ink-3")} data-presence-state={state}>
@@ -61,23 +64,22 @@ export default function PresenceList({ users, onDone }: { users: ActiveUser[]; o
               {!you && control && client !== undefined && (
                 <span className="flex shrink-0 items-center gap-0.5">
                   <RowButton
-                    label={`Jump to ${u.name}`}
+                    label={i18nT("jumpTo", { value0: (u.name) })}
                     onClick={() => {
                       onDone()
                       control.jump(client)
                     }}
                   >
-                    Jump to
-                  </RowButton>
+                    {i18nT("jumpTo2")}</RowButton>
                   <RowButton
-                    label={followed ? `Stop following ${u.name}` : `Follow ${u.name}`}
+                    label={followed ? i18nT("stopFollowing2", { value0: (u.name) }) : i18nT("follow2", { value0: (u.name) })}
                     pressed={followed}
                     onClick={() => {
                       onDone()
                       control.follow(followed ? null : client)
                     }}
                   >
-                    {followed ? "Following" : "Follow"}
+                    {followed ? i18nT("following2") : i18nT("follow")}
                   </RowButton>
                 </span>
               )}
@@ -96,8 +98,7 @@ export default function PresenceList({ users, onDone }: { users: ActiveUser[]; o
             }}
             className="flex h-9 w-full items-center justify-center rounded-lg text-ui font-medium text-brand-text outline-none transition-colors duration-[140ms] hover:bg-brand-muted focus-visible:ring-2 focus-visible:ring-brand"
           >
-            Bring everyone here
-          </button>
+            {i18nT("bringEveryoneHere")}</button>
         </>
       )}
     </>

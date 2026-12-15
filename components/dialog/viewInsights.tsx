@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A resource's last 28 days in its "Viewed by" (docs C6-3): how many members
 // opened it and how often, its published page's visitors apart, and its
@@ -53,16 +54,17 @@ export function useViewInsights(endpoint: string | undefined, idParam: string, r
  * area hue, and where to stop your own views being recorded.
  */
 export function InsightsStrip({ load, hue }: { load: InsightsLoad; hue?: CampHue }) {
+    const { t: i18nT } = useTranslation();
+  
   const windowId = React.useId()
   if (load.state === "loading") return <div data-view-insights="loading" className="h-[76px] animate-pulse rounded-lg bg-sunken" />
   if (load.state === "failed" || !load.insights?.days) {
     return (
       <p data-view-insights="failed" className="text-xs text-ink-3">
-        Couldn&apos;t load the last 28 days. The list below is still right.{" "}
+        {i18nT("couldnTLoadTheLast")}{" "}
         {load.state === "failed" ? (
           <button type="button" onClick={load.retry} className={QUIET_LINK}>
-            Try again
-          </button>
+            {i18nT("tryAgain")}</button>
         ) : null}
       </p>
     )
@@ -72,18 +74,17 @@ export function InsightsStrip({ load, hue }: { load: InsightsLoad; hue?: CampHue
   return (
     <section data-view-insights="" aria-labelledby={windowId} className="rounded-lg bg-sunken px-4 py-3">
       <h3 id={windowId} className="mb-2 text-xs font-[510] text-ink-2">
-        Last 28 days
-      </h3>
+        {i18nT("last28Days")}</h3>
       <div className="flex items-start justify-between gap-4">
         <dl className="flex min-w-0 flex-wrap gap-x-6 gap-y-2">
           <div>
-            <dt className="text-xs text-ink-2">Members</dt>
+            <dt className="text-xs text-ink-2">{i18nT("members")}</dt>
             <dd className="text-title-3 font-semibold tabular-nums text-foreground">{i.members.toLocaleString()}</dd>
             <dd className="text-xs text-ink-3">{plural(i.member_views, "view", "views")}</dd>
           </div>
           {i.page_views > 0 && (
             <div>
-              <dt className="text-xs text-ink-2">Page visitors</dt>
+              <dt className="text-xs text-ink-2">{i18nT("pageVisitors")}</dt>
               <dd className="text-title-3 font-semibold tabular-nums text-foreground">{i.visitor_days.toLocaleString()}</dd>
               <dd className="text-xs text-ink-3">{plural(i.page_views, "view", "views")}</dd>
             </div>
@@ -91,21 +92,22 @@ export function InsightsStrip({ load, hue }: { load: InsightsLoad; hue?: CampHue
         </dl>
         <Sparkline values={daily} color={hue ? `var(--camp-${hue})` : undefined} className="mt-1 block h-8 w-28 shrink-0 overflow-visible" />
       </div>
-      {i.page_views > 0 && <p className="mt-2 text-xs text-ink-3">Page visitors are counted per day, without keeping who they are.</p>}
+      {i.page_views > 0 && <p className="mt-2 text-xs text-ink-3">{i18nT("pageVisitorsAreCountedPer")}</p>}
       <Link href="/app/settings/notifications#notifications-doc-views" className={`mt-1 inline-block ${QUIET_LINK}`}>
-        Change whether your views are recorded
-      </Link>
+        {i18nT("changeWhetherYourViewsAre")}</Link>
     </section>
   )
 }
 
 /** The resource's newest changes from the record, after its viewers; nothing when there are none. */
 export function RecentChanges({ load }: { load: InsightsLoad | null }) {
+    const { t: i18nT } = useTranslation();
+  
   const events = load?.state === "ready" ? (load.insights.events ?? []) : []
   if (events.length === 0) return null
   return (
-    <section data-recent-changes="" aria-label="Recent changes" className="mt-3 border-t border-line pt-3">
-      <h3 className="px-2 pb-1 text-xs font-[510] text-ink-2">Recent changes</h3>
+    <section data-recent-changes="" aria-label={i18nT("recentChanges")} className="mt-3 border-t border-line pt-3">
+      <h3 className="px-2 pb-1 text-xs font-[510] text-ink-2">{i18nT("recentChanges")}</h3>
       <ul className="flex flex-col">
         {events.map((e, n) => (
           <ChangeRow key={`${e.at}-${n}`} event={e} />

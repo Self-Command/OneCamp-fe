@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useMemo } from "react"
 import { BadgeCheck } from "@/lib/icons"
@@ -31,6 +32,8 @@ import { StatusRulesPanel } from "@/components/work/approvals/StatusRulesPanel"
  * task_arrived (none of the ready-made rules hear it). The cap stays the project's.
  */
 export function ProjectRulesDialog({ projectId, onClose, arrival = false }: { projectId: string; onClose: () => void; arrival?: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   const { payload, error, isLoading, save, setActive, remove, refresh, url } = useProjectRules(projectId)
   const { options: statuses } = useProjectStatuses(projectId)
   const members = useFetch<ProjectInfoRawInterface>(`${GetEndpointUrl.GetProjectMembers}/${projectId}`, undefined, { revalidateOnFocus: false })
@@ -88,9 +91,9 @@ export function ProjectRulesDialog({ projectId, onClose, arrival = false }: { pr
       runs={{ use: useRuleRuns, url, canUndo: true }}
       templates={arrival ? undefined : payload?.templates}
       extra={{
-        label: "Statuses",
+        label: i18nT("statuses"),
         icon: BadgeCheck,
-        description: "What moving a task into each status takes: who may, what it must have, who approves. It holds on the board, the list, the API and in rules.",
+        description: i18nT("whatMovingATaskInto"),
         body: <StatusRulesPanel projectId={projectId} statuses={statuses} people={people.filter((p) => !p.agent)} />,
       }}
       words={{

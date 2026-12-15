@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * The hub's empty, caught-up and failed states (hub.md A9, L7): start-aligned
@@ -77,6 +78,8 @@ export function HubEmpty({
 
 /** A failed load (A9): a sunken r12 card with the sentence and a ghost Try again. */
 export function HubError({ text, onRetry }: { text: string; onRetry?: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   // Said here, so the request's toast stays quiet (lib/http/loadFailure).
   useSaysLoadFailure()
   return (
@@ -84,8 +87,7 @@ export function HubError({ text, onRetry }: { text: string; onRetry?: () => void
       <p className="min-w-0 flex-1 text-xs text-ink-2">{text}</p>
       {onRetry ? (
         <button type="button" onClick={onRetry} data-touch-target="" className="h-7 rounded-md px-2.5 text-xs font-medium text-ink-2 hover:bg-hover hover:text-foreground">
-          Try again
-        </button>
+          {i18nT("tryAgain")}</button>
       ) : null}
     </div>
   )

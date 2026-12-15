@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The "Who can see" dialog (WA2b): a sheet on a phone. Its parts are the
 // share dialogs' (AccessCard, ShareTokenInvite, ShareUserRow), so choosing who
@@ -44,6 +45,8 @@ export default function TaskVisibilityDialog({
   onOpenTask,
   onClose,
 }: TaskVisibilityProps & { onClose: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const read = useFetch<{ data: TaskRestriction }>(restrictionPath(taskUUID))
   const { toast } = useToast()
   const [saving, setSaving] = useState(false)
@@ -58,7 +61,7 @@ export default function TaskVisibilityDialog({
         await read.mutate({ data: got }, { revalidate: false })
         onChanged(got.restricted)
       } catch (e) {
-        toast({ title: "Couldn't change who can see this task", description: apiErrorMessage(e, "Nothing changed. Try again."), tone: "error" })
+        toast({ title: "Couldn't change who can see this task", description: apiErrorMessage(e, i18nT("nothingChangedTryAgain")), tone: "error" })
       } finally {
         setSaving(false)
       }
@@ -79,14 +82,13 @@ export default function TaskVisibilityDialog({
       <div className="grid justify-items-start gap-2 py-2" role="alert">
         <p className="text-ui-sm text-ink-2">{apiErrorMessage(read.isError, "Couldn't read who can see this task.")}</p>
         <Button variant="secondary" size="sm" onClick={() => void read.mutate()}>
-          Try again
-        </Button>
+          {i18nT("tryAgain")}</Button>
       </div>
     )
   } else if (!now) {
     body = (
       <div className="flex h-24 items-center justify-center text-ink-3" aria-busy="true">
-        <Loader2 className="size-4 animate-spin" aria-label="Loading who can see this task" />
+        <Loader2 className="size-4 animate-spin" aria-label={i18nT("loadingWhoCanSeeThis")} />
       </div>
     )
   } else {
@@ -105,28 +107,27 @@ export default function TaskVisibilityDialog({
           label={restricted ? CHOICES[1].label : CHOICES[0].label}
           description={
             withTask
-              ? "It's kept to the people of the task it's part of."
+              ? i18nT("itSKeptToThe")
               : restricted
-                ? "Its project's admins, its assignee, whoever made it and the people below."
+                ? i18nT("itsProjectSAdminsIts")
                 : CHOICES[0].description
           }
           options={CHOICES}
           value={restricted ? "people" : "project"}
           disabled={!may || saving}
           onChange={(v) => void save(v === "people", [])}
-          aside={saving ? <Loader2 className="size-4 shrink-0 animate-spin text-ink-3" aria-label="Saving" /> : undefined}
+          aside={saving ? <Loader2 className="size-4 shrink-0 animate-spin text-ink-3" aria-label={i18nT("saving2")} /> : undefined}
         />
         {restricted && withTask ? (
           <Button variant="secondary" size="sm" className="justify-self-start" onClick={() => onOpenTask(withTask)}>
-            Open the task it&apos;s part of
-          </Button>
+            {i18nT("openTheTaskItS")}</Button>
         ) : null}
         {restricted && !withTask ? (
           <div className="grid gap-2">
-            <ShareHeading>People added</ShareHeading>
+            <ShareHeading>{i18nT("peopleAdded")}</ShareHeading>
             {may ? <ShareTokenInvite search={search} from="project" roles={SEE} defaultRole="see" existing={existing} onInvite={async (picked) => save(true, [...people, ...picked.map((p) => p.id)])} /> : null}
             {people.length === 0 ? (
-              <p className="text-ui-sm text-ink-3">{may ? "No one else yet. Add people from the project." : "No one else."}</p>
+              <p className="text-ui-sm text-ink-3">{may ? i18nT("noOneElseYetAdd") : i18nT("noOneElse")}</p>
             ) : (
               <div className="grid">
                 {people.map((id) => {
@@ -152,13 +153,12 @@ export default function TaskVisibilityDialog({
 
   return (
     <ResponsiveDialog
-      title="Who can see this task"
+      title={i18nT("whoCanSeeThisTask2")}
       description={taskName}
       onClose={onClose}
       footer={
         <Button variant="ghost" size="sm" onClick={onClose}>
-          Done
-        </Button>
+          {i18nT("done")}</Button>
       }
     >
       {body}

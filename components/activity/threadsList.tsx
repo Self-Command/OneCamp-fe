@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
@@ -59,6 +60,8 @@ const rootOf = (t: FollowedThread) => t.root
  * scrolls, and a thread the first page has now is shown once, as it says.
  */
 export default function ThreadsList({ unreadOnly, onShowAll, pane }: { unreadOnly: boolean; onShowAll: () => void; pane?: InboxPane }) {
+      const { t: i18nT } = useTranslation();
+    
     const me = useFetchOnlyOnce<UserProfileInterface>(GetEndpointUrl.SelfProfile).data?.data?.user_uuid
     const { compact, densitySwitch } = useInboxDensity()
     const { toast } = useToast()
@@ -101,7 +104,7 @@ export default function ThreadsList({ unreadOnly, onShowAll, pane }: { unreadOnl
             } catch (error) {
                 void mutate()
                 setOlder((prev) => ({ ...prev, threads: withRead({ threads: prev.threads, unread: 0 }, t.root, !read).threads }))
-                toast({ title: read ? "Couldn't mark it read" : "Couldn't mark it unread", description: apiErrorMessage(error, "Try again in a moment."), variant: "destructive" })
+                toast({ title: read ? "Couldn't mark it read" : i18nT("couldnTMarkItUnread"), description: apiErrorMessage(error, i18nT("tryAgainInAMoment")), variant: "destructive" })
             }
         },
         [first, mutate, toast],
@@ -131,16 +134,15 @@ export default function ThreadsList({ unreadOnly, onShowAll, pane }: { unreadOnl
                 ) : first && visible.length === 0 && unreadOnly && all.length > 0 ? (
                     <HubEmpty
                         spot="check"
-                        title="Nothing unread"
-                        description="Everything here has been read."
+                        title={i18nT("nothingUnread")}
+                        description={i18nT("everythingHereHasBeenRead")}
                         action={
                             <Button variant="ghost" size="sm" onClick={onShowAll}>
-                                Show all
-                            </Button>
+                                {i18nT("showAll")}</Button>
                         }
                     />
                 ) : first && visible.length === 0 ? (
-                    <HubEmpty spot="message" title="No threads you follow" description="A thread you reply in or follow shows here once someone replies." />
+                    <HubEmpty spot="message" title={i18nT("noThreadsYouFollow")} description={i18nT("aThreadYouReplyIn")} />
                 ) : null
             }
         >
@@ -201,6 +203,8 @@ export function ThreadRow({
     onOpenInPanel?: (target: PanelTarget) => void
     onToggleRead: (t: FollowedThread, read: boolean) => void
 }) {
+      const { t: i18nT } = useTranslation();
+    
     const by = thread.message.by
     const name = nameFor(by, me)
     const place = placeOf(thread, me)
@@ -224,7 +228,7 @@ export function ThreadRow({
 
     const sentence = (
         <>
-            <b className="font-medium text-foreground">{name}</b> in <b className="font-medium text-foreground">{place}</b>
+            <b className="font-medium text-foreground">{name}</b> {i18nT("in")}{" "}<b className="font-medium text-foreground">{place}</b>
         </>
     )
     const preview = parts.length ? (
@@ -240,7 +244,7 @@ export function ThreadRow({
             )}
         </>
     ) : thread.message.files ? (
-        <span className="text-ink-3">{thread.message.files === 1 ? "A file" : `${thread.message.files} files`}</span>
+        <span className="text-ink-3">{thread.message.files === 1 ? i18nT("aFile") : i18nT("fileCount", { value0: (thread.message.files) })}</span>
     ) : null
     // On a phone the sentence wraps to its two lines, and the count of replies
     // gives way to what's new, which is the row's news.
@@ -297,7 +301,7 @@ export function ThreadRow({
             tools={
                 <>
                     <HubToolButton
-                        label={thread.unread ? "Mark read" : "Mark unread"}
+                        label={thread.unread ? i18nT("markRead") : i18nT("markUnread")}
                         shortcut="U"
                         onClick={(e) => {
                             e.preventDefault()
@@ -309,8 +313,8 @@ export function ThreadRow({
                     {href ? (
                         <Link
                             href={href}
-                            aria-label="Open"
-                            title="Open"
+                            aria-label={i18nT("open")}
+                            title={i18nT("open")}
                             onClick={() => onToggleRead(thread, true)}
                             className="grid size-6 place-items-center rounded-sm text-ink-3 transition-colors hover:bg-hover hover:text-foreground [&_svg]:size-3.5"
                         >

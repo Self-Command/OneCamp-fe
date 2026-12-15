@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from "@/lib/utils/i18n";
 
 import type { MouseEvent } from "react";
 import { BlockedBadge } from "@/components/task/BlockedBadge";
@@ -13,6 +14,8 @@ import type { CalendarEventTask } from "@/types/calendar";
  * `onLink` is the card's way of opening a task. Nothing when it waits on none.
  */
 export function BlockWaits({ task, onLink }: { task: CalendarEventTask; onLink?: (e: MouseEvent<HTMLAnchorElement>, uuid: string) => void }) {
+      const { t: i18nT } = useTranslation();
+    
     const n = task.task_blocked_open ?? 0;
     if (!n) return null;
     const first = task.task_blocked_by?.[0];
@@ -23,7 +26,7 @@ export function BlockWaits({ task, onLink }: { task: CalendarEventTask; onLink?:
             </span>
             {first?.task_name ? (
                 <span className="min-w-0 truncate">
-                    Waiting on{" "}
+                    {i18nT("waitingOn")}{" "}
                     <a
                         href={workRoute({ task: first.task_uuid })}
                         onClick={onLink ? (e) => onLink(e, first.task_uuid) : undefined}
@@ -32,7 +35,7 @@ export function BlockWaits({ task, onLink }: { task: CalendarEventTask; onLink?:
                     >
                         {first.task_name}
                     </a>
-                    {n > 1 ? ` and ${n - 1} more` : ""}
+                    {n > 1 ? i18nT("andMore", { value0: (n - 1) }) : ""}
                 </span>
             ) : (
                 <span>{waitingOn(n)}</span>

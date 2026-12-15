@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * The Archive section: how much has been archived, each kind's rule, and the
@@ -152,6 +153,8 @@ function RowsSkeleton({ label, rows = 3 }: { label: string; rows?: number }) {
  * springs back with the reason if the server refuses.
  */
 function RuleRow({ policy, onSaved, menu }: { policy: ArchivePolicy; onSaved: () => void; menu: React.ReactNode }) {
+    const { t: i18nT } = useTranslation();
+  
   const e = archiveEntity(policy.entity_type)
   const [days, setDays] = useState(policy.retention_days)
   const { status, run } = useSaveStatus()
@@ -174,11 +177,9 @@ function RuleRow({ policy, onSaved, menu }: { policy: ArchivePolicy; onSaved: ()
       <div className="min-w-0 flex-1">
         <p className="archive-sentence flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm">
           <span>
-            Archive <span className="font-medium">{e.label.toLowerCase()}</span> older than
-          </span>
+            {i18nT("archive")}{" "}<span className="font-medium">{e.label.toLowerCase()}</span> {i18nT("olderThan")}</span>
           <label htmlFor={id} className="sr-only">
-            How old {e.label.toLowerCase()} must be before they are archived
-          </label>
+            {i18nT("howOld")}{" "}{e.label.toLowerCase()} {i18nT("mustBeBeforeTheyAre")}</label>
           <select
             id={id}
             value={days}
@@ -192,7 +193,7 @@ function RuleRow({ policy, onSaved, menu }: { policy: ArchivePolicy; onSaved: ()
               </option>
             ))}
           </select>
-          <span>{policy.auto_archive ? ", every hour." : ", only when you run it."}</span>
+          <span>{policy.auto_archive ? i18nT("everyHour") : i18nT("onlyWhenYouRunIt")}</span>
           <SavedTick status={status} />
         </p>
         {status.state === "error" && status.error ? (
@@ -209,6 +210,8 @@ function RuleRow({ policy, onSaved, menu }: { policy: ArchivePolicy; onSaved: ()
 }
 
 const ArchiveCard = () => {
+    const { t: i18nT } = useTranslation();
+  
   const dispatch = useDispatch()
   const policiesFetch = useFetch<{ policies: ArchivePolicy[] }>(AdminGet.GetArchivePolicies)
   const jobsFetch = useFetch<{ jobs: ArchiveJob[] }>(GetEndpointUrl.GetArchiveJobs)
@@ -248,15 +251,15 @@ const ArchiveCard = () => {
       // server says how many as "left" (backend UNDO ruling, 9 Dec 2026), so the toast never says all are back then.
       const left = Number(res.data?.left ?? 0)
       const title = `Restored ${items(Number(res.data?.count ?? 0))}`
-      if (left > 0) toast({ title, description: `${n(left)} stayed archived: deleted again after this run.`, tone: "info" })
-      else toast({ title, description: "They are back where they were.", tone: "success" })
+      if (left > 0) toast({ title, description: i18nT("stayedArchivedDeletedAgainAfter", { value0: (n(left)) }), tone: "info" })
+      else toast({ title, description: i18nT("theyAreBackWhereThey"), tone: "success" })
       void jobsFetch.mutate()
       void policiesFetch.mutate()
       void statsFetch.mutate()
     } catch (err: unknown) {
       toast({
-        title: "Couldn't restore what this run archived",
-        description: archiveProblem(err, "Try again in a moment."),
+        title: i18nT("couldnTRestoreWhatThis"),
+        description: archiveProblem(err, i18nT("tryAgainInAMoment")),
         variant: "destructive",
       })
       // Part of it may be back: the run reads as partly restored.
@@ -270,19 +273,18 @@ const ArchiveCard = () => {
 
   return (
     // No title of its own: the page frame names the section.
-    <section aria-label="Archive" data-archive="" className={SETTINGS_STACK}>
+    <section aria-label={i18nT("archive")} data-archive="" className={SETTINGS_STACK}>
       <div data-archive-actions="" className="flex items-center justify-between gap-3">
-        <p className="max-w-[60ch] text-xs text-ink-2">Archived items are hidden, not deleted, and can be restored, unless a rule deletes files for good.</p>
+        <p className="max-w-[60ch] text-xs text-ink-2">{i18nT("archivedItemsAreHiddenNot")}</p>
         <Button variant="secondary" size="sm" className="h-11 shrink-0 md:h-7" onClick={() => dispatch(openUI({ key: "archiveRestore" }))}>
           <RotateCcw aria-hidden="true" />
-          Restore items
-        </Button>
+          {i18nT("restoreItems")}</Button>
       </div>
 
-      <SettingsSection title="Archived so far">
+      <SettingsSection title={i18nT("archivedSoFar")}>
         {statsFetch.isLoading && !stats ? (
-          <SettingsCard aria-label="Loading the counts">
-            <ul role="status" aria-label="Loading the counts" className="grid grid-cols-2 gap-x-6 gap-y-4 p-4 md:grid-cols-3">
+          <SettingsCard aria-label={i18nT("loadingTheCounts")}>
+            <ul role="status" aria-label={i18nT("loadingTheCounts")} className="grid grid-cols-2 gap-x-6 gap-y-4 p-4 md:grid-cols-3">
               {ARCHIVE_ENTITY_ORDER.map((t) => (
                 <li key={t} aria-hidden="true" className="flex items-center gap-3">
                   <Skeleton className="size-7 shrink-0 rounded-lg" />
@@ -298,7 +300,7 @@ const ArchiveCard = () => {
           <ErrorState compact subject="the counts" detail={reasonOf(statsFetch.isError)} onRetry={() => void statsFetch.mutate()} />
         ) : (
           <SettingsCard>
-            <ul aria-label="Archived so far" className="grid grid-cols-2 gap-x-6 gap-y-4 p-4 md:grid-cols-3">
+            <ul aria-label={i18nT("archivedSoFar")} className="grid grid-cols-2 gap-x-6 gap-y-4 p-4 md:grid-cols-3">
               {ARCHIVE_ENTITY_ORDER.map((type) => (
                 <li key={type} className="flex items-center gap-3">
                   <KindMark type={type} />
@@ -313,22 +315,22 @@ const ArchiveCard = () => {
         )}
       </SettingsSection>
 
-      <SettingsSection title="Rules" description="When each kind of thing goes to the archive. Changing a number saves it.">
+      <SettingsSection title={i18nT("rules")} description={i18nT("whenEachKindOfThing")}>
         {policiesFetch.isLoading && !policiesFetch.data ? (
-          <RowsSkeleton label="Loading the archive rules" />
+          <RowsSkeleton label={i18nT("loadingTheArchiveRules")} />
         ) : policiesFetch.isError && !policiesFetch.data ? (
           <ErrorState compact subject="the archive rules" detail={reasonOf(policiesFetch.isError)} onRetry={() => void policiesFetch.mutate()} />
         ) : policies.length === 0 ? (
           <SettingsCard>
             <EmptyState
               icon={Archive}
-              title="No archive rules on this server"
-              description="Rules say how old posts, messages, tasks and files must be before they move to the archive."
+              title={i18nT("noArchiveRulesOnThis")}
+              description={i18nT("rulesSayHowOldPosts")}
             />
           </SettingsCard>
         ) : (
           <SettingsCard>
-            <ul aria-label="Archive rules" className="set-rows">
+            <ul aria-label={i18nT("archiveRules")} className="set-rows">
               {policies.map((policy) => {
                 const e = archiveEntity(policy.entity_type)
                 return (
@@ -337,15 +339,13 @@ const ArchiveCard = () => {
                     policy={policy}
                     onSaved={() => void policiesFetch.mutate()}
                     menu={
-                      <RowMenu label={`Actions for ${e.label}`}>
+                      <RowMenu label={i18nT("actionsFor", { value0: (e.label) })}>
                         <DropdownMenuItem onSelect={() => dispatch(openUI({ key: "archiveRunJob", data: { entityLabel: e.label, entityType: policy.entity_type } }))}>
                           <PlayCircle aria-hidden="true" />
-                          Archive now…
-                        </DropdownMenuItem>
+                          {i18nT("archiveNow2")}</DropdownMenuItem>
                         <DropdownMenuItem onSelect={() => dispatch(openUI({ key: "archiveEditPolicy", data: policy }))}>
                           <Settings2 aria-hidden="true" />
-                          Edit the rule…
-                        </DropdownMenuItem>
+                          {i18nT("editTheRule")}</DropdownMenuItem>
                       </RowMenu>
                     }
                   />
@@ -357,29 +357,28 @@ const ArchiveCard = () => {
       </SettingsSection>
 
       <SettingsSection
-        title="History"
+        title={i18nT("history")}
         action={
           <Button variant="ghost" size="sm" className="h-11 md:h-7" onClick={() => void jobsFetch.mutate()}>
             <RefreshCw aria-hidden="true" />
-            Refresh
-          </Button>
+            {i18nT("refresh")}</Button>
         }
       >
         {jobsFetch.isLoading && !jobsFetch.data ? (
-          <RowsSkeleton label="Loading the archive history" />
+          <RowsSkeleton label={i18nT("loadingTheArchiveHistory")} />
         ) : jobsFetch.isError && !jobsFetch.data ? (
           <ErrorState compact subject="the archive history" detail={reasonOf(jobsFetch.isError)} onRetry={() => void jobsFetch.mutate()} />
         ) : jobs.length === 0 ? (
           <SettingsCard>
             <EmptyState
               icon={History}
-              title="Nothing archived yet"
-              description="Each run is listed here, by a rule's hourly pass or by Archive now, with what it moved and how to put it back."
+              title={i18nT("nothingArchivedYet")}
+              description={i18nT("eachRunIsListedHere")}
             />
           </SettingsCard>
         ) : (
           <SettingsCard>
-            <ul aria-label="Archive history" className="set-rows">
+            <ul aria-label={i18nT("archiveHistory")} className="set-rows">
               {jobs.slice(0, 20).map((job) => {
                 const e = archiveEntity(job.entity_type)
                 const took = duration(job)
@@ -402,24 +401,22 @@ const ArchiveCard = () => {
                             <span className="text-danger-ink">{n(job.items_failed)} failed</span>
                           </>
                         )}
-                        {took && <span className="tabular-nums">{` · took ${took}`}</span>}
+                        {took && <span className="tabular-nums">{i18nT("took", { value0: (took) })}</span>}
                       </p>
                       {job.error_message && <p className="mt-1 break-words text-xs text-danger-ink">{job.error_message}</p>}
                     </div>
                     {undoable &&
                       (undoingJobId === job.id ? (
-                        <RefreshCw className="size-4 animate-spin text-ink-3" aria-label="Restoring" />
+                        <RefreshCw className="size-4 animate-spin text-ink-3" aria-label={i18nT("restoring")} />
                       ) : (
-                        <RowMenu label={`Actions for the ${e.label.toLowerCase()} run`}>
+                        <RowMenu label={i18nT("actionsForTheRun", { value0: (e.label.toLowerCase()) })}>
                           <DropdownMenuItem onSelect={() => void handleUndoJob(job.id)}>
                             <Undo2 aria-hidden="true" />
-                            Restore what this run archived
-                          </DropdownMenuItem>
+                            {i18nT("restoreWhatThisRunArchived")}</DropdownMenuItem>
                           <DropdownMenuSeparator />
                           <DropdownMenuItem onSelect={() => dispatch(openUI({ key: "archiveRestore" }))}>
                             <RotateCcw aria-hidden="true" />
-                            Restore single items…
-                          </DropdownMenuItem>
+                            {i18nT("restoreSingleItems")}</DropdownMenuItem>
                         </RowMenu>
                       ))}
                   </li>

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * BriefingCard — "Your briefing" on the home screen.
@@ -83,6 +84,8 @@ function isOverdue(due?: string): boolean {
 }
 
 function BriefingCard() {
+    const { t: i18nT } = useTranslation();
+  
   const router = useAppRouter()
   const channels = useSelector((s: RootState) => s.users.userSidebar.userChannels)
   const { data: selfProfile } = useFetchOnlyOnce<SelfProfile>(GetEndpointUrl.SelfProfile)
@@ -204,10 +207,9 @@ function BriefingCard() {
         <span aria-hidden className="avatar-agent grid size-6 place-items-center rounded-[32%] text-white">
           <Sparkles className="size-3.5" />
         </span>
-        <h2 id="briefing-title" className="text-heading font-semibold">Your briefing</h2>
+        <h2 id="briefing-title" className="text-heading font-semibold">{i18nT("yourBriefing")}</h2>
         <Button variant="ghost" size="xs" className="ml-auto" onClick={() => router.push("/app/ai/memory")}>
-          Open memory
-        </Button>
+          {i18nT("openMemory")}</Button>
       </div>
 
       {/* Your day — cross-connector agenda (calendar / PRs / email). Renders
@@ -215,8 +217,7 @@ function BriefingCard() {
       {dayItems.length > 0 && (
         <div className={cn("py-3 border-b border-border/50 bg-muted/20", homeInset)}>
           <p className="mb-2 text-xs font-medium text-muted-foreground">
-            Your day
-          </p>
+            {i18nT("yourDay")}</p>
           <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1">
             {dayItems.map((d: BriefingDayItem, i: number) => {
               const Icon = DAY_ICON[d.source] || Sparkles
@@ -255,8 +256,7 @@ function BriefingCard() {
         {hasOpenItems && (
           <div className={cn("py-4", homeInset)}>
             <p className="mb-2 text-xs font-medium text-muted-foreground">
-              Your open items
-            </p>
+              {i18nT("yourOpenItems")}</p>
             <ul className="space-y-1">
               {openItems.map((it) => {
                 const Icon = MEMORY_KIND_ICON[it.kind] || HelpCircle
@@ -279,7 +279,7 @@ function BriefingCard() {
                               }`}
                             >
                               <Clock className="h-3 w-3" />
-                              {overdue ? "overdue" : "due"} {dueDay(it.due_at)}
+                              {overdue ? i18nT("overdue4") : "due"} {dueDay(it.due_at)}
                             </span>
                           )}
                           {it.scope_label && (
@@ -302,8 +302,7 @@ function BriefingCard() {
         {hasHighlights && (
           <div className={cn("py-4", homeInset)}>
             <p className="mb-2 text-xs font-medium text-muted-foreground">
-              Recent highlights
-            </p>
+              {i18nT("recentHighlights")}</p>
             <ul className="space-y-1">
               {highlights.slice(0, allHighlights ? undefined : 5).map((h, i) => {
                 const HighlightIcon = HIGHLIGHT_ICON[h.content_type] || FileText
@@ -346,7 +345,7 @@ function BriefingCard() {
             </ul>
             {highlights.length > 5 && !allHighlights ? (
               <Button variant="ghost" size="xs" className="mt-1" onClick={() => setAllHighlights(true)}>
-                Show {highlights.length - 5} more
+                {i18nT("show")}{" "}{highlights.length - 5} more
               </Button>
             ) : null}
           </div>

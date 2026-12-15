@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * ImportInviteDialog — "Invite the N people who came across".
@@ -53,6 +54,8 @@ interface Props {
 }
 
 export function ImportInviteDialog({ jobId, label, open, onOpenChange }: Props) {
+    const { t: i18nT } = useTranslation();
+  
   const { data, isError, isLoading, mutate } = useFetch<ImportPeople>(open ? importPeopleKey(jobId) : "", undefined, undefined, OWN_ERRORS)
   const people = useMemo(() => data?.people ?? [], [data])
   const seats = data?.seats ?? { used: 0, limit: 0, left: null }
@@ -108,17 +111,15 @@ export function ImportInviteDialog({ jobId, label, open, onOpenChange }: Props) 
         <DialogHeader>
           {/* No tile beside the title: a hue is identity, and a dialog is not
               one (design v3, §1.5). It was an orange icon, then a sun tile. */}
-          <DialogTitle>Invite the people who came across</DialogTitle>
+          <DialogTitle>{i18nT("inviteThePeopleWhoCame")}</DialogTitle>
           <DialogDescription>
-            {label ? `From ${label}. ` : ""}
-            Their tasks, comments and messages are already here under their names. When they join with this
-            address, all of it is theirs.
-          </DialogDescription>
+            {label ? i18nT("from3", { value0: (label) }) : ""}
+            {i18nT("theirTasksCommentsAndMessages")}</DialogDescription>
         </DialogHeader>
 
         {isLoading && !data ? (
           // The list's own rows: a box, a name and an address, at the rows' padding.
-          <ul role="status" aria-label="Loading the people" className="set-card cx-imp-list">
+          <ul role="status" aria-label={i18nT("loadingThePeople")} className="set-card cx-imp-list">
             {Array.from({ length: 4 }).map((_, i) => (
               <li key={i} aria-hidden="true" className="flex items-center gap-3 px-3 py-2">
                 <Skeleton className="size-4 shrink-0 rounded-sm" />
@@ -132,7 +133,7 @@ export function ImportInviteDialog({ jobId, label, open, onOpenChange }: Props) 
         ) : isError && !data ? (
           <ErrorState compact subject="the people from this import" onRetry={() => void mutate()} />
         ) : run ? (
-          <ul className="space-y-2 text-sm" aria-label="What happened">
+          <ul className="space-y-2 text-sm" aria-label={i18nT("whatHappened")}>
             {inviteSummary(run, data?.email).map((line) => (
               <li key={line} className="break-words">{line}</li>
             ))}
@@ -148,14 +149,12 @@ export function ImportInviteDialog({ jobId, label, open, onOpenChange }: Props) 
             {emailText && <p className="text-sm text-muted-foreground">{emailText}</p>}
             {people.length > MANY_TO_INVITE && count === 0 && (
               <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
-                {people.length} people came across, so nobody is ticked: choose who to invite.
-                <Button
+                {people.length} {i18nT("peopleCameAcrossSoNobody")}<Button
                   variant="link"
                   className="h-auto p-0"
                   onClick={() => data && setSelected(roomSelection(data.people, data.seats, data.email))}
                 >
-                  Tick as many as there&apos;s room for
-                </Button>
+                  {i18nT("tickAsManyAsThere")}</Button>
               </p>
             )}
             {people.length === 0 ? (
@@ -163,11 +162,11 @@ export function ImportInviteDialog({ jobId, label, open, onOpenChange }: Props) 
               <EmptyState
                 icon={Users}
                 hue={ADMIN_GROUP_HUE.workspace}
-                title="Nobody left to invite"
-                description="Everyone who came across is already here or invited."
+                title={i18nT("nobodyLeftToInvite")}
+                description={i18nT("everyoneWhoCameAcrossIs")}
               />
             ) : (
-              <ul className="set-card cx-imp-list" aria-label="People who came across">
+              <ul className="set-card cx-imp-list" aria-label={i18nT("peopleWhoCameAcross")}>
                 {people.map((p) => {
                   const on = selected.has(p.user_id)
                   const blocked = !on && !roomForAnother(count, seats)
@@ -178,7 +177,7 @@ export function ImportInviteDialog({ jobId, label, open, onOpenChange }: Props) 
                           checked={on}
                           disabled={blocked || sending}
                           onCheckedChange={(v) => toggle(p.user_id, v === true)}
-                          aria-label={`Invite ${p.name}`}
+                          aria-label={i18nT("invite", { value0: (p.name) })}
                         />
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-sm font-medium">{p.name}</span>
@@ -196,14 +195,13 @@ export function ImportInviteDialog({ jobId, label, open, onOpenChange }: Props) 
 
         <DialogFooter className="gap-2 sm:gap-0">
           {run ? (
-            <Button onClick={() => onOpenChange(false)}>Done</Button>
+            <Button onClick={() => onOpenChange(false)}>{i18nT("done")}</Button>
           ) : (
             <>
               <Button variant="outline" onClick={() => onOpenChange(false)} disabled={sending}>
-                Not now
-              </Button>
+                {i18nT("notNow")}</Button>
               <Button onClick={send} disabled={count === 0} busy={sending}>
-                {sending ? `Inviting ${progress.done} of ${progress.total}…` : `Invite ${count} ${count === 1 ? "person" : "people"}`}
+                {sending ? i18nT("invitingOf", { value0: (progress.done), value1: (progress.total) }) : i18nT("invite2", { value0: (count), value1: ((count === 1 ? i18nT("invite2Person") : i18nT("invite2People"))) })}
               </Button>
             </>
           )}

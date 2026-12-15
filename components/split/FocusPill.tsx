@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useSelector } from "react-redux"
 import { selectSplit, useSplitActions } from "@/hooks/useSplitView"
@@ -10,6 +11,8 @@ import { isCallPane } from "@/lib/split"
  * out of sight (the moss dot breathes). The top bar that held it is gone.
  */
 export function FocusPill() {
+    const { t: i18nT } = useTranslation();
+  
   const run = useSplitActions()
   const { panes, focused } = useSelector(selectSplit)
   if (focused === null || panes.length === 0) return null
@@ -18,16 +21,15 @@ export function FocusPill() {
     <div className="inline-flex items-center gap-1" data-focus-pill="">
       <span className="inline-flex h-6 items-center gap-1.5 rounded-[6px] bg-press px-2 text-2xs font-medium text-ink-2">
         {callHidden && <span aria-hidden className="shell-call-dot" />}
-        {callHidden ? "On a call" : "One view"}
+        {callHidden ? i18nT("onACall") : i18nT("oneView")}
       </span>
       <button
         type="button"
         onClick={() => run({ type: "focus" })}
-        title="Show every view (Ctrl+Alt+Enter)"
+        title={i18nT("showEveryViewCtrlAlt")}
         className="h-6 rounded-[6px] px-2 text-2xs font-medium text-ink-2 transition-colors duration-[140ms] hover:bg-hover hover:text-ink hover:duration-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
       >
-        Show all
-      </button>
+        {i18nT("showAll")}</button>
     </div>
   )
 }

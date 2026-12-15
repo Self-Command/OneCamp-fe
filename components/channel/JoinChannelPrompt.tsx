@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // What someone who isn't in a channel sees where the message box would be:
 // why they can't write, and the button that fixes it. It said "you are not the
@@ -17,14 +18,15 @@ interface Props {
 }
 
 export function JoinChannelPrompt({ channelName, onJoin, joining = false, className }: Props) {
+    const { t: i18nT } = useTranslation();
+  
   const name = channelName ? `#${channelName}` : "this channel"
   return (
     <div className={cn("flex w-full flex-col items-center justify-center gap-2 text-center", className)}>
       <p className="text-sm text-muted-foreground">
-        You&apos;re not in {name} yet. Join to send messages here.
-      </p>
+        {i18nT("youReNotIn")}{" "}{name} {i18nT("yetJoinToSendMessages")}</p>
       <Button onClick={onJoin} busy={joining}>
-        {joining ? "Joining…" : `Join ${name}`}
+        {joining ? i18nT("joining") : i18nT("join2", { value0: (name) })}
       </Button>
     </div>
   )

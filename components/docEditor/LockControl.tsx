@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { KeyRound, Lock } from "@/lib/icons"
@@ -40,6 +41,8 @@ async function changeLock(docId: string, lock: DocLock) {
  * someone with full access lifts it.
  */
 export default function LockDialog({ docId, onClose }: { docId: string; onClose(): void }) {
+    const { t: i18nT } = useTranslation();
+  
   const doc = useDoc(docId)
   const facts = usePageFacts(docId)
   const lock = (doc?.doc_lock_level || facts.lock || "") as DocLock
@@ -59,14 +62,14 @@ export default function LockDialog({ docId, onClose }: { docId: string; onClose(
       toast({ title: said })
       onClose()
     } catch (e) {
-      setError(saidHere(e, "The lock didn't change. Try again."))
+      setError(saidHere(e, i18nT("theLockDidnTChange")))
     } finally {
       setBusy(false)
     }
   }
   const unlockForMe = () => {
     setFacts(docId, { unlockedForMe: true })
-    toast({ title: "Unlocked for you", description: "Until you leave this page." })
+    toast({ title: i18nT("unlockedForYou"), description: i18nT("untilYouLeaveThisPage") })
     onClose()
   }
   const lockAgainForMe = () => {
@@ -79,29 +82,27 @@ export default function LockDialog({ docId, onClose }: { docId: string; onClose(
     return (
       <ChromeSheet
         onClose={onClose}
-        title="Lock this page"
+        title={i18nT("lockThisPage")}
         data-doc-lock-dialog=""
         footer={
           <>
             <Button variant="ghost" size="sm" onClick={onClose}>
-              Cancel
-            </Button>
+              {i18nT("cancel")}</Button>
             <Button size="sm" disabled={choice === "hard" && !full} busy={busy} onClick={() => void go(choice, "Page locked")}>
-              Lock page
-            </Button>
+              {i18nT("lockPage")}</Button>
           </>
         }
       >
         <ChoiceCards
-          label="How to lock it"
+          label={i18nT("howToLockIt")}
           value={choice}
           onChange={setChoice}
           choices={[
-            { value: "soft", label: "Lock edits", description: "A guard against accidental changes. Anyone who can edit can unlock it." },
+            { value: "soft", label: i18nT("lockEdits"), description: i18nT("aGuardAgainstAccidentalChanges") },
             {
               value: "hard",
-              label: "Lock for everyone",
-              description: "Only people with full access can edit it or unlock it. Everyone else can still read and comment.",
+              label: i18nT("lockForEveryone"),
+              description: i18nT("onlyPeopleWithFullAccess3"),
               disabled: !full,
               note: full ? undefined : "Needs full access.",
             },
@@ -115,7 +116,7 @@ export default function LockDialog({ docId, onClose }: { docId: string; onClose(
     return (
       <ChromeSheet
         onClose={onClose}
-        title="This page is locked"
+        title={i18nT("thisPageIsLocked")}
         description={who}
         data-doc-lock-dialog="soft"
         footer={
@@ -123,35 +124,30 @@ export default function LockDialog({ docId, onClose }: { docId: string; onClose(
             <>
               {facts.unlockedForMe ? (
                 <Button variant="ghost" size="sm" onClick={lockAgainForMe}>
-                  Lock it again for me
-                </Button>
+                  {i18nT("lockItAgainForMe")}</Button>
               ) : (
                 <Button variant="ghost" size="sm" onClick={unlockForMe}>
-                  Unlock for me
-                </Button>
+                  {i18nT("unlockForMe")}</Button>
               )}
               <Button size="sm" busy={busy} onClick={() => void go("", "Page unlocked")}>
-                Unlock for everyone
-              </Button>
+                {i18nT("unlockForEveryone")}</Button>
             </>
           ) : (
             <Button variant="ghost" size="sm" onClick={onClose}>
-              Close
-            </Button>
+              {i18nT("closeAction")}</Button>
           )
         }
       >
         <p className="text-ui-sm text-ink-2">
           {facts.unlockedForMe
-            ? "It's unlocked for you until you leave this page. Everyone else still sees it locked."
-            : "It's locked against accidental edits. Anyone who can edit can unlock it for themselves or for everyone."}
+            ? i18nT("itSUnlockedForYou")
+            : i18nT("itSLockedAgainstAccidental")}
         </p>
         {full ? (
           <p className="text-ui-sm text-ink-3">
-            Need it held for everyone?{" "}
+            {i18nT("needItHeldForEveryone")}{" "}
             <Button variant="link" size="sm" className="h-auto p-0 align-baseline" disabled={busy} onClick={() => void go("hard", "Locked for everyone")}>
-              Lock it for everyone
-            </Button>
+              {i18nT("lockItForEveryone")}</Button>
           </p>
         ) : null}
         <InlineError>{error}</InlineError>
@@ -161,30 +157,27 @@ export default function LockDialog({ docId, onClose }: { docId: string; onClose(
   return (
     <ChromeSheet
       onClose={onClose}
-      title="Locked for everyone"
+      title={i18nT("lockedForEveryone")}
       description={who}
       data-doc-lock-dialog="hard"
       footer={
         full ? (
           <>
             <Button variant="ghost" size="sm" disabled={busy} onClick={() => void go("soft", "It's an edit lock now")}>
-              Make it an edit lock
-            </Button>
+              {i18nT("makeItAnEditLock")}</Button>
             <Button size="sm" busy={busy} onClick={() => void go("", "Page unlocked")}>
-              Unlock for everyone
-            </Button>
+              {i18nT("unlockForEveryone")}</Button>
           </>
         ) : (
           <Button variant="ghost" size="sm" onClick={onClose}>
-            Close
-          </Button>
+            {i18nT("closeAction")}</Button>
         )
       }
     >
       <p className="text-ui-sm text-ink-2">
         {full
-          ? "Only people with full access can edit it while it's locked. Everyone else can read it and comment."
-          : "Only people with full access can edit it or unlock it. You can still read it and comment. Ask its owner if it needs a change."}
+          ? i18nT("onlyPeopleWithFullAccess")
+          : i18nT("onlyPeopleWithFullAccess2")}
       </p>
       <InlineError>{error}</InlineError>
     </ChromeSheet>
@@ -196,6 +189,8 @@ export default function LockDialog({ docId, onClose }: { docId: string; onClose(
  * "Unlocked for you". It opens the lock dialog.
  */
 export function LockChip({ docId }: SlotProps) {
+    const { t: i18nT } = useTranslation();
+  
   const doc = useDoc(docId)
   const facts = usePageFacts(docId)
   const bus = useDocBus()
@@ -214,7 +209,7 @@ export function LockChip({ docId }: SlotProps) {
       )}
     >
       <Icon aria-hidden="true" className="size-3" />
-      {mine ? "Unlocked for you" : "Locked"}
+      {mine ? i18nT("unlockedForYou") : i18nT("locked")}
     </button>
   )
 }

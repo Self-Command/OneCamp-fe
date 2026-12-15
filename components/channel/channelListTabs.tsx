@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useCallback, useEffect, useState } from "react"
 import { Hash, Plus } from "@/lib/icons"
@@ -19,6 +20,8 @@ const TABS = [
 ] as const
 
 export function ChannelListTabs() {
+      const { t: i18nT } = useTranslation();
+    
     const pathname = usePathname()
     const searchParams = useSearchParams()
     const router = useRouter()
@@ -54,14 +57,14 @@ export function ChannelListTabs() {
             value={selectedTab}
             onValueChange={handleTabChange}
             icon={Hash}
-            title="Channels"
+            title={i18nT("channels")}
             actions={
                 // On a phone the top bar's "+" makes a channel; this one is for
                 // the desktop frame, which has no such bar. The phone showed both.
                 <Button
                     variant="ghost"
                     size="icon"
-                    aria-label="New channel"
+                    aria-label={i18nT("newChannel")}
                     className="max-sm:hidden"
                     onClick={() => dispatch(openUI({ key: "createChannel" }))}
                 >

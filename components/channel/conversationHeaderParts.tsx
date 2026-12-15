@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import Link from "next/link"
@@ -25,13 +26,14 @@ export const HEADER_ICON = "size-7 rounded-md p-0 text-ink-3 hover:bg-hover hove
  * of the Details sheet.
  */
 export function NotificationSubmenu({ value, onChange, busy }: { value: string; onChange: (v: string) => void; busy?: boolean }) {
+      const { t: i18nT } = useTranslation();
+    
     const muted = value === NotificationType.NotificationBlock
     return (
         <DropdownMenuSub>
             <DropdownMenuSubTrigger>
                 {muted ? <BellOff className="text-ink-3" aria-hidden="true" /> : <Bell className="text-ink-3" aria-hidden="true" />}
-                Notifications
-                <span className="ml-auto max-w-[7rem] truncate pl-3 text-meta text-ink-3">{value === NotificationType.NotificationMention ? "Mentions" : muted ? "Muted" : "Everything"}</span>
+                {i18nT("notifications")}<span className="ml-auto max-w-[7rem] truncate pl-3 text-meta text-ink-3">{value === NotificationType.NotificationMention ? i18nT("mentions") : muted ? i18nT("muted") : i18nT("everything")}</span>
             </DropdownMenuSubTrigger>
             <DropdownMenuSubContent className="pop-surface w-64 p-1">
                 <DropdownMenuRadioGroup value={value} onValueChange={(v) => !busy && v !== value && onChange(v)}>
@@ -53,13 +55,15 @@ export function NotificationSubmenu({ value, onChange, busy }: { value: string; 
  * "Join". Reduced motion keeps the dot and drops the ring.
  */
 export function HuddleButton({ href, live, onOpen, compact = false }: { href: string; live: boolean; onOpen?: (e: React.MouseEvent) => void; compact?: boolean }) {
+      const { t: i18nT } = useTranslation();
+    
     if (live) {
         return (
             <Link
                 href={href}
                 onClick={onOpen}
-                aria-label="Join the huddle in progress"
-                title="Join the huddle in progress"
+                aria-label={i18nT("joinTheHuddleInProgress")}
+                title={i18nT("joinTheHuddleInProgress")}
                 data-huddle-live=""
                 className={cn(
                     "inline-flex h-7 items-center gap-2 rounded-md bg-camp-moss-tint px-2.5 text-ui-sm font-medium text-camp-moss-ink transition-colors duration-[180ms] hover:bg-[color-mix(in_oklab,var(--camp-moss-tint)_85%,var(--camp-moss))]",
@@ -70,15 +74,15 @@ export function HuddleButton({ href, live, onOpen, compact = false }: { href: st
                     <span className="absolute inset-0 rounded-full bg-camp-moss motion-safe:animate-live-halo" />
                     <span className="relative size-2 rounded-full bg-camp-moss" />
                 </span>
-                {compact ? null : "Join"}
+                {compact ? null : i18nT("join")}
             </Link>
         )
     }
     return (
         <Button asChild size="sm" variant="secondary" className="h-7 gap-1.5 px-2.5 [&_svg]:size-3.5">
-            <Link href={href} onClick={onOpen} aria-label="Start a huddle" title="Start a huddle">
+            <Link href={href} onClick={onOpen} aria-label={i18nT("startAHuddle")} title={i18nT("startAHuddle")}>
                 <Headphones aria-hidden="true" />
-                {compact ? null : "Huddle"}
+                {compact ? null : i18nT("huddle")}
             </Link>
         </Button>
     )
@@ -89,18 +93,20 @@ export function HuddleButton({ href, live, onOpen, compact = false }: { href: st
  * until you join, dismiss it, or the call ends. It enters with pill-in.
  */
 export function HuddleBanner({ href, onOpen }: { href: string; onOpen?: (e: React.MouseEvent) => void }) {
+      const { t: i18nT } = useTranslation();
+    
     const [dismissed, setDismissed] = React.useState(false)
     if (dismissed) return null
     return (
         <div data-huddle-banner="" role="status" className="mx-5 mt-3 flex h-11 shrink-0 animate-pill-in items-center gap-3 rounded-xl bg-sunken pl-4 pr-2 text-ui text-ink">
             <Headphones className="size-4 text-camp-moss" aria-hidden="true" />
             <span className="min-w-0 flex-1 truncate">
-                <span className="font-medium">A huddle is on</span> <span className="text-ink-2">· drop in to talk</span>
+                <span className="font-medium">{i18nT("aHuddleIsOn")}</span> <span className="text-ink-2">{i18nT("dropInToTalk")}</span>
             </span>
             <Button asChild size="sm">
-                <Link href={href} onClick={onOpen}>Join</Link>
+                <Link href={href} onClick={onOpen}>{i18nT("join")}</Link>
             </Button>
-            <Button type="button" size="icon-sm" variant="ghost" aria-label="Dismiss" title="Dismiss" onClick={() => setDismissed(true)} className={HEADER_ICON}>
+            <Button type="button" size="icon-sm" variant="ghost" aria-label={i18nT("dismiss")} title={i18nT("dismiss")} onClick={() => setDismissed(true)} className={HEADER_ICON}>
                 <X aria-hidden="true" />
             </Button>
         </div>
@@ -120,13 +126,15 @@ export interface StackPerson {
  * members.
  */
 export function MemberStack({ people, count, onClick }: { people: StackPerson[]; count: number; onClick: () => void }) {
+      const { t: i18nT } = useTranslation();
+    
     const shown = people.slice(0, 4)
     return (
         <button
             type="button"
             onClick={onClick}
-            aria-label={`${count} ${count === 1 ? "member" : "members"}. Show members`}
-            title="Members"
+            aria-label={i18nT("showMembers", { value0: (count), value1: ((count === 1 ? i18nT("showMembersMember") : i18nT("showMembersMembers"))) })}
+            title={i18nT("members")}
             className="flex h-7 items-center gap-1.5 rounded-md pl-1 pr-1.5 transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
             {shown.length > 0 && (

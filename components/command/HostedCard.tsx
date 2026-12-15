@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A late answer's card in the corner host (GlobalCommandHost): the card, and a
 // press on it through the server's check (services/cardPressService pressCard,
@@ -22,6 +23,8 @@ export interface HostedCardProps {
 }
 
 export default function HostedCard({ response, onReplace }: HostedCardProps) {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   // The press made on this card, held until the card changes: an app answers
   // later (nothing at once), and the card says Sent until that answer takes its place.
@@ -39,7 +42,7 @@ export default function HostedCard({ response, onReplace }: HostedCardProps) {
     } catch (error) {
       saysWriteFailure(error)
       // Why, in the server's words: an expired card says to run the command again.
-      toast({ variant: "destructive", title: "Action failed", description: apiErrorMessage(error) || undefined })
+      toast({ variant: "destructive", title: i18nT("actionFailed"), description: apiErrorMessage(error) || undefined })
       setPress(null)
     }
   }

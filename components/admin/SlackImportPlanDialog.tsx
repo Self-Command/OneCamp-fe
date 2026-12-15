@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * SlackImportPlanDialog — runs the planning pass on a freshly uploaded
@@ -70,6 +71,8 @@ export function capFromInput(raw: string): { mb: number } | { error: string } {
 const n = (v: number) => v.toLocaleString("en")
 
 export const SlackImportPlanDialog: React.FC<Props> = ({ jobId, open, onOpenChange, onComplete, onChanged }) => {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const ids = useId()
 
@@ -142,13 +145,13 @@ export const SlackImportPlanDialog: React.FC<Props> = ({ jobId, open, onOpenChan
     setRunning(true)
     try {
       await runSlackImport(jobId, currentOptions())
-      toast({ title: "Import started" })
+      toast({ title: i18nT("importStarted") })
       onComplete()
       onOpenChange(false)
     } catch (err) {
       // The request shows no toast of its own: this is the one.
       toast({
-        title: "Couldn't start the import",
+        title: i18nT("couldnTStartTheImport"),
         description: importProblemOf(err).message,
         variant: "destructive",
       })
@@ -179,19 +182,18 @@ export const SlackImportPlanDialog: React.FC<Props> = ({ jobId, open, onOpenChan
     <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent className="sm:max-w-2xl max-h-[85vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Plan and run the import</DialogTitle>
+          <DialogTitle>{i18nT("planAndRunTheImport")}</DialogTitle>
           <DialogDescription>
-            What the export holds, counted from the uploaded file. Change the options if you need to, then run it.
-            Nothing is imported until you press <strong>Run import</strong>.
+            {i18nT("whatTheExportHoldsCounted")}{" "}<strong>{i18nT("runImport")}</strong>.
           </DialogDescription>
         </DialogHeader>
 
         <ImportStepper steps={SLACK_STEPS} current={1} />
 
         {planning && !plan && (
-          <div role="status" aria-label="Reading the export" className="space-y-2 py-2">
+          <div role="status" aria-label={i18nT("readingTheExport")} className="space-y-2 py-2">
             <SkeletonRows rows={5} avatar={false} lines={1} />
-            <p className="text-xs text-muted-foreground">Reading the export. This can take a minute on a large file.</p>
+            <p className="text-xs text-muted-foreground">{i18nT("readingTheExportThisCan")}</p>
           </div>
         )}
 
@@ -199,23 +201,23 @@ export const SlackImportPlanDialog: React.FC<Props> = ({ jobId, open, onOpenChan
           <div className="space-y-4 py-2">
             <dl className="space-y-1.5">
               <div className={fieldRow("center", "mb-0")}>
-                <dt className={fieldLabel}>People</dt>
+                <dt className={fieldLabel}>{i18nT("people")}</dt>
                 <dd className="text-sm">{people}</dd>
               </div>
               <div className={fieldRow("center", "mb-0")}>
-                <dt className={fieldLabel}>Channels</dt>
+                <dt className={fieldLabel}>{i18nT("channels")}</dt>
                 <dd className={cn("text-sm", plan.channel_conflict > 0 && "text-warning-ink")}>{channels}</dd>
               </div>
               <div className={fieldRow("center", "mb-0")}>
-                <dt className={fieldLabel}>Messages</dt>
+                <dt className={fieldLabel}>{i18nT("messages")}</dt>
                 <dd className="text-sm">{n(plan.message_count)}</dd>
               </div>
               <div className={fieldRow("center", "mb-0")}>
-                <dt className={fieldLabel}>Threads</dt>
+                <dt className={fieldLabel}>{i18nT("threads")}</dt>
                 <dd className="text-sm">{n(plan.thread_count)}</dd>
               </div>
               <div className={fieldRow("center", "mb-0")}>
-                <dt className={fieldLabel}>Files</dt>
+                <dt className={fieldLabel}>{i18nT("files2")}</dt>
                 <dd className="text-sm">{`${n(plan.file_count)} (${readableBytes(plan.file_bytes)})`}</dd>
               </div>
             </dl>
@@ -224,14 +226,12 @@ export const SlackImportPlanDialog: React.FC<Props> = ({ jobId, open, onOpenChan
               <div role="status" className="cx-imp-note flex flex-wrap items-center gap-2 text-sm">
                 {planning ? (
                   <span className="flex items-center gap-1.5 text-muted-foreground">
-                    <LoaderCircle className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> Counting again…
-                  </span>
+                    <LoaderCircle className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> {i18nT("countingAgain")}</span>
                 ) : (
                   <>
-                    <span className="text-muted-foreground">These counts are from before your changes.</span>
+                    <span className="text-muted-foreground">{i18nT("theseCountsAreFromBefore")}</span>
                     <Button size="sm" variant="outline" className="h-8" onClick={() => setAttempt((a) => a + 1)} disabled={!!capError}>
-                      Count again
-                    </Button>
+                      {i18nT("countAgain")}</Button>
                   </>
                 )}
               </div>
@@ -253,25 +253,24 @@ export const SlackImportPlanDialog: React.FC<Props> = ({ jobId, open, onOpenChan
 
             <section aria-labelledby={`${ids}-options`} className="space-y-2">
               <h3 id={`${ids}-options`} className="text-sm font-medium">
-                Options
-              </h3>
+                {i18nT("options")}</h3>
               <SettingsList>
                 <SwitchRow
-                  label="Skip system messages"
-                  description={"Leaves out each channel’s joins, leaves, topic changes, renames and archiving. Kept, they arrive as quiet lines in its history, which never notify anyone or count as unread."}
+                  label={i18nT("skipSystemMessages")}
+                  description={i18nT("leavesOutEachChannelS")}
                   checked={skipSubtypes}
                   disabled={running}
                   onChange={setSkipSubtypes}
                 />
                 <SettingRow
-                  label="Channel name prefix (optional)"
-                  description="Put in front of every imported channel's name. Useful when importing into a OneCamp that already has channels of the same names."
+                  label={i18nT("channelNamePrefixOptional")}
+                  description={i18nT("putInFrontOfEvery")}
                   controlId={`${ids}-prefix`}
                 >
                   <Input
                     id={`${ids}-prefix`}
                     aria-describedby={`${ids}-prefix-desc`}
-                    placeholder="slack-…"
+                    placeholder={i18nT("slack")}
                     value={channelPrefix}
                     onChange={(e) => setChannelPrefix(e.target.value)}
                     disabled={running}
@@ -281,8 +280,8 @@ export const SlackImportPlanDialog: React.FC<Props> = ({ jobId, open, onOpenChan
                   />
                 </SettingRow>
                 <SettingRow
-                  label="Skip files larger than (MB)"
-                  description="Larger files are left out with a warning. Up to 10,240 MB; 1,024 MB unless changed."
+                  label={i18nT("skipFilesLargerThanMB")}
+                  description={i18nT("largerFilesAreLeftOut")}
                   controlId={`${ids}-cap`}
                 >
                   <div className="flex flex-col items-start gap-1 sm:items-end">
@@ -318,24 +317,23 @@ export const SlackImportPlanDialog: React.FC<Props> = ({ jobId, open, onOpenChan
               <p className="break-words text-sm text-danger-ink">{problem.message}</p>
               {/* An import that moved on has nothing to plan again here. */}
               {!jobChanged(problem) && (
-                <Button size="sm" variant="outline" onClick={() => setAttempt((a) => a + 1)}>Try again</Button>
+                <Button size="sm" variant="outline" onClick={() => setAttempt((a) => a + 1)}>{i18nT("tryAgain")}</Button>
               )}
             </div>
           ) : (
             <div className="space-y-3 py-6 text-center">
-              <p className="text-sm text-muted-foreground">Couldn&apos;t make a plan from the export.</p>
-              <Button size="sm" variant="outline" onClick={() => setAttempt((a) => a + 1)}>Try again</Button>
+              <p className="text-sm text-muted-foreground">{i18nT("couldnTMakeAPlan")}</p>
+              <Button size="sm" variant="outline" onClick={() => setAttempt((a) => a + 1)}>{i18nT("tryAgain")}</Button>
             </div>
           )
         )}
 
         <DialogFooter>
           <Button variant="outline" onClick={() => handleClose(false)} disabled={running}>
-            Close
-          </Button>
+            {i18nT("closeAction")}</Button>
           <Button onClick={handleRun} disabled={!planReady || !!capError} busy={running}>
             <PlayCircle className="h-4 w-4 mr-1.5" />
-            {running ? "Starting…" : "Run import"}
+            {running ? i18nT("starting") : i18nT("runImport")}
           </Button>
         </DialogFooter>
       </DialogContent>

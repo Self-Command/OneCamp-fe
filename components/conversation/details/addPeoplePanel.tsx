@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useMemo, useState } from "react"
 import { Button } from "@/components/ui/button"
@@ -37,6 +38,8 @@ export function AddPeoplePanel({ place, present, onAdded, onCancel, onPrivateCha
     /** "Make a private channel instead", with the people chosen. */
     onPrivateChannel: (chosen: UserProfileDataInterface[]) => void
 }) {
+      const { t: i18nT } = useTranslation();
+    
     const [chosen, setChosen] = useState<UserProfileDataInterface[]>([])
     const [share, setShare] = useState<Share>("none")
     const [busy, setBusy] = useState(false)
@@ -58,7 +61,7 @@ export function AddPeoplePanel({ place, present, onAdded, onCancel, onPrivateCha
             const opened = await addPeople(place, chosen.map((u) => u.user_uuid), share)
             onAdded(opened, chosen)
         } catch (e) {
-            setError(apiErrorMessage(e, "They weren't added. Try again in a moment."))
+            setError(apiErrorMessage(e, i18nT("theyWerenTAddedTry")))
         } finally {
             setBusy(false)
         }
@@ -69,11 +72,11 @@ export function AddPeoplePanel({ place, present, onAdded, onCancel, onPrivateCha
         <div data-add-people="" className="space-y-3 px-3 py-3">
             <PeoplePicker place={place} chosen={chosen} onToggle={toggle} />
             {chosen.length > 0 && (
-                <ul aria-label="People to add" className="flex flex-wrap gap-1.5">
+                <ul aria-label={i18nT("peopleToAdd")} className="flex flex-wrap gap-1.5">
                     {chosen.map((u) => (
                         <li key={u.user_uuid} className="chip min-w-0 pr-0.5">
                             <span className="truncate">{displayNameOf(u)}</span>
-                            <Button variant="ghost" size="icon-xs" aria-label={`Don't add ${displayNameOf(u)}`} onClick={() => toggle(u)} className="size-5 shrink-0">
+                            <Button variant="ghost" size="icon-xs" aria-label={i18nT("donTAdd", { value0: (displayNameOf(u)) })} onClick={() => toggle(u)} className="size-5 shrink-0">
                                 <X className="size-3" />
                             </Button>
                         </li>
@@ -82,8 +85,8 @@ export function AddPeoplePanel({ place, present, onAdded, onCancel, onPrivateCha
             )}
             {chosen.length > 0 && (
                 <fieldset className="space-y-1.5">
-                    <legend className="pb-1 text-meta font-medium text-ink-2">Share earlier messages?</legend>
-                    <RadioGroup value={share} onValueChange={(v) => setShare(v as Share)} aria-label="Share earlier messages" className="gap-0 divide-y divide-line rounded-lg border border-line">
+                    <legend className="pb-1 text-meta font-medium text-ink-2">{i18nT("shareEarlierMessages")}</legend>
+                    <RadioGroup value={share} onValueChange={(v) => setShare(v as Share)} aria-label={i18nT("shareEarlierMessages2")} className="gap-0 divide-y divide-line rounded-lg border border-line">
                         {options.map((o) => (
                             <label key={o.share} data-share-choice={o.share} data-interactive="row" aria-disabled={o.empty || undefined} className="flex min-h-12 cursor-pointer items-center gap-3 px-3 py-2 aria-disabled:cursor-not-allowed">
                                 <RadioGroupItem value={o.share} disabled={o.empty} aria-label={o.label} />
@@ -94,20 +97,20 @@ export function AddPeoplePanel({ place, present, onAdded, onCancel, onPrivateCha
                             </label>
                         ))}
                     </RadioGroup>
-                    {choices.isError && !choices.data && <p className="text-meta text-ink-3">The counts didn&apos;t load. You can still choose.</p>}
+                    {choices.isError && !choices.data && <p className="text-meta text-ink-3">{i18nT("theCountsDidnTLoad")}</p>}
                 </fieldset>
             )}
             {total >= CHANNEL_FROM && (
                 <div data-channel-offer="" className="space-y-2 rounded-lg bg-sunken px-3 py-2.5">
-                    <p className="text-meta text-ink-2">That&apos;s {total} people. A private channel may suit them better: it has a name, and people can join and leave it.</p>
-                    <Button variant="secondary" size="sm" onClick={() => onPrivateChannel(chosen)}>Make a private channel instead</Button>
+                    <p className="text-meta text-ink-2">{i18nT("thatS")}{" "}{total} {i18nT("peopleAPrivateChannelMay")}</p>
+                    <Button variant="secondary" size="sm" onClick={() => onPrivateChannel(chosen)}>{i18nT("makeAPrivateChannelInstead")}</Button>
                 </div>
             )}
             {error && <p role="alert" className="text-meta text-danger-ink">{error}</p>}
             <div className="flex justify-end gap-2">
-                <Button variant="ghost" size="sm" onClick={onCancel}>Cancel</Button>
+                <Button variant="ghost" size="sm" onClick={onCancel}>{i18nT("cancel")}</Button>
                 <Button size="sm" onClick={() => void submit()} disabled={!chosen.length} busy={busy}>
-                    {busy ? "Adding…" : addLabel}
+                    {busy ? i18nT("adding") : addLabel}
                 </Button>
             </div>
         </div>
@@ -120,15 +123,17 @@ function PeoplePicker({ place, chosen, onToggle }: {
     chosen: UserProfileDataInterface[]
     onToggle: (user: UserProfileDataInterface) => void
 }) {
+      const { t: i18nT } = useTranslation();
+    
     const users = useFetch<UserListInterfaceResp>(`${ChatGet.UserListNotBelongToDm}/${encodeURIComponent(place.id)}`)
     const picked = useMemo(() => new Set(chosen.map((u) => u.user_uuid)), [chosen])
     return (
         <Combobox multiple>
-            <ComboboxField aria-label="People to add" placeholder={chosen.length ? "Choose someone else" : "Choose people"} />
-            <ComboboxContent label="People to add" portalled={false}>
-                <ComboboxInput placeholder="Find someone…" />
+            <ComboboxField aria-label={i18nT("peopleToAdd")} placeholder={chosen.length ? i18nT("chooseSomeoneElse") : i18nT("choosePeople")} />
+            <ComboboxContent label={i18nT("peopleToAdd")} portalled={false}>
+                <ComboboxInput placeholder={i18nT("findSomeone")} />
                 <ComboboxList>
-                    <ComboboxEmpty>{users.isLoading ? "Loading people…" : "Nobody else to add"}</ComboboxEmpty>
+                    <ComboboxEmpty>{users.isLoading ? i18nT("loadingPeople") : i18nT("nobodyElseToAdd")}</ComboboxEmpty>
                     {(users.data?.users ?? []).map((user) => (
                         <UserComboboxItem
                             key={user.user_uuid}

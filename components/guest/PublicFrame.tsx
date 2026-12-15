@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 
@@ -62,6 +63,8 @@ export function PublicFrame({
   mainClassName,
   children,
 }: PublicFrameProps) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <div data-public-frame="" data-fill={fill || undefined} className={cn("public-frame flex w-full flex-col text-ink", fill ? "h-dvh" : "min-h-dvh", className)}>
       <PublicHeader title={title} titleFromSm={titleFromSm} workspaceName={workspaceName} actions={actions} header={header} band={band} />
@@ -73,8 +76,7 @@ export function PublicFrame({
             <>
               {credit && <span aria-hidden="true">·</span>}
               <a href={reportHref} className="hover:text-ink hover:underline">
-                Report this page
-              </a>
+                {i18nT("reportThisPage")}</a>
             </>
           ) : null}
           {footer}

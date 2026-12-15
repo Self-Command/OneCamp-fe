@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { lazyPart } from "@/lib/lazy/lazyPart"
 
@@ -10,17 +11,19 @@ import { lazyPart } from "@/lib/lazy/lazyPart"
 
 /** Their room while their code comes: three cards' worth, so the page doesn't jump. */
 function Coming() {
-  return <div role="status" aria-label="Loading appearance, calendar and sign-in" aria-busy="true" className="min-h-[640px]" />
+    const { t: i18nT } = useTranslation();
+  
+  return <div role="status" aria-label={i18nT("loadingAppearanceCalendarAndSign")} aria-busy="true" className="min-h-[640px]" />
 }
 
 /** Their code couldn't come: said in their place, as the invite form says it, with a way to try again. */
 function Failed({ retry }: { retry: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <div role="alert" className="flex flex-wrap items-center gap-3 text-ui-sm text-ink-2">
-      Couldn&apos;t open appearance, calendar and sign-in. Check your connection.
-      <button type="button" onClick={retry} className="font-medium text-brand-text underline-offset-[3px] hover:underline">
-        Try again
-      </button>
+      {i18nT("couldnTOpenAppearanceCalendar")}<button type="button" onClick={retry} className="font-medium text-brand-text underline-offset-[3px] hover:underline">
+        {i18nT("tryAgain")}</button>
     </div>
   )
 }

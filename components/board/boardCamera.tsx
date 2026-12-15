@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Fit board, Fit selection and Back to where you were (miro-01 items 2 and 3). On a computer three keys at the start of
 // Excalidraw's zoom and undo cluster (a portal, as the map's button at its end: components/board/boardMap; at the start
@@ -105,6 +106,8 @@ function useClusterStart(cluster: Element | null) {
 export type HideCursors = { hidden: boolean; hide: (on: boolean) => void }
 
 export default function BoardCamera({ api, host, guest = false, cursors }: { api: CameraApi; host: HTMLElement | null; guest?: boolean; cursors?: HideCursors }) {
+    const { t: i18nT } = useTranslation();
+  
   const cluster = useExcalidrawPart(host, ZOOM_CLUSTER)
   const start = useClusterStart(cluster)
   const board = useExcalidrawPart(host, CONTAINER)
@@ -143,24 +146,22 @@ export default function BoardCamera({ api, host, guest = false, cursors }: { api
     return createPortal(
       <>
         {canGoBack ? (
-          <button type="button" data-board-camera="back" aria-label="Back to where you were" title="Back to where you were" onClick={back} className={cn(KEY, BACK)}>
+          <button type="button" data-board-camera="back" aria-label={i18nT("backToWhereYouWere")} title={i18nT("backToWhereYouWere")} onClick={back} className={cn(KEY, BACK)}>
             <ArrowLeft aria-hidden="true" />
-            Back
-          </button>
+            {i18nT("back")}</button>
         ) : (
           // Back's room, unseen and out of the flow: the bottom row lays the cluster out with it (lib/board/bottomRow),
           // so Back's coming after a jump moves neither the row, the facilitation bar nor the open map.
           <span aria-hidden="true" {...{ [CLUSTER_ROOM]: "" }} className={cn(KEY, BACK, "invisible absolute")}>
             <ArrowLeft />
-            Back
-          </span>
+            {i18nT("back")}</span>
         )}
-        <button type="button" data-board-camera="fit" aria-label="Fit board" title="Fit board (Shift+1)" aria-keyshortcuts="Shift+1" disabled={!drawn.any} onClick={() => fitBoard(api, host)} className={KEY}>
+        <button type="button" data-board-camera="fit" aria-label={i18nT("fitBoard")} title={i18nT("fitBoardShift1")} aria-keyshortcuts="Shift+1" disabled={!drawn.any} onClick={() => fitBoard(api, host)} className={KEY}>
           <Maximize aria-hidden="true" />
         </button>
         {/* Never a key that can't be pressed: where the board can only be viewed, Shift+2 fits the board. */}
         {drawn.select && (
-          <button type="button" data-board-camera="fit-selection" aria-label="Fit selection" title="Fit selection (Shift+2)" aria-keyshortcuts="Shift+2" disabled={!drawn.picked} onClick={() => fitSelection(api, host)} className={KEY}>
+          <button type="button" data-board-camera="fit-selection" aria-label={i18nT("fitSelection")} title={i18nT("fitSelectionShift2")} aria-keyshortcuts="Shift+2" disabled={!drawn.picked} onClick={() => fitSelection(api, host)} className={KEY}>
             <SquareDashedMousePointer aria-hidden="true" />
           </button>
         )}

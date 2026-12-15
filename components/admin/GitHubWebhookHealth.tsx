@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * GitHubWebhookHealth — surfaces inbound GitHub webhook health stats.
@@ -66,6 +67,8 @@ export function deliverySentence(h?: Pick<WebhookHealth, "completed_24h" | "fail
 }
 
 const GitHubWebhookHealth: React.FC = () => {
+    const { t: i18nT } = useTranslation();
+  
   // Refresh every 60s. The endpoint is a cheap aggregate so polling
   // doesn't impose meaningful load even at a fleet level. SWR's
   // refreshWhenHidden / refreshWhenOffline defaults (false) mean a
@@ -88,20 +91,19 @@ const GitHubWebhookHealth: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-2">
         {/* No tile beside a title, like "Linked repositories" above it. */}
         <h3 id="github-webhook-health" className="text-sm font-medium">
-          Webhook deliveries
-        </h3>
+          {i18nT("webhookDeliveries")}</h3>
         {/* A dot and a word, not a pill with an icon. */}
         {!isError && h && total > 0 && (
           h.failed_24h > 0 ? (
-            <StateWord tone="danger">{h.failed_24h} failed in 24 hours</StateWord>
+            <StateWord tone="danger">{h.failed_24h} {i18nT("failedIn24Hours")}</StateWord>
           ) : (
-            <StateWord tone="success">Healthy</StateWord>
+            <StateWord tone="success">{i18nT("healthy")}</StateWord>
           )
         )}
       </div>
 
       {isLoading ? (
-        <div role="status" aria-label="Loading the webhook deliveries" className="space-y-1.5">
+        <div role="status" aria-label={i18nT("loadingTheWebhookDeliveries")} className="space-y-1.5">
           <Skeleton className="h-3 w-3/4" />
           <Skeleton className="h-3 w-1/2" />
         </div>
@@ -119,16 +121,14 @@ const GitHubWebhookHealth: React.FC = () => {
             // A glyph and a line in code type, not a tinted bordered box.
             <p className="flex min-w-0 items-center gap-2 text-xs">
               <AlertTriangle className="size-3.5 shrink-0 text-danger-ink" aria-hidden="true" />
-              <span className="shrink-0 font-medium text-foreground">Last error</span>
+              <span className="shrink-0 font-medium text-foreground">{i18nT("lastError")}</span>
               <code className="min-w-0 truncate font-mono text-muted-foreground" title={h.last_error_message}>
                 {h.last_error_message}
               </code>
             </p>
           )}
           <p className="text-xs text-muted-foreground text-pretty">
-            A failed delivery is tried again when GitHub sends its next one. Failures that keep coming usually mean
-            a stale webhook secret or revoked access to the repository.
-          </p>
+            {i18nT("aFailedDeliveryIsTried")}</p>
         </>
       )}
     </section>

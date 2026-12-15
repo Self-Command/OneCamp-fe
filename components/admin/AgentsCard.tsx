@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import React, { useState } from "react"
 import dynamic from "next/dynamic"
@@ -125,12 +126,14 @@ const AgentOverviewStrip: React.FC<{ stats: WorkspaceAgentStats; outcomes?: Reco
 // runs yet) with a tooltip, so an admin scanning the list sees which agents are
 // healthy without opening each one. Complements the aggregate overview strip.
 const AgentHealthDot: React.FC<{ health?: AgentHealth }> = ({ health }) => {
+    const { t: i18nT } = useTranslation();
+  
   if (!health || health.total_runs === 0) {
     return (
       <span
         className="inline-block h-2 w-2 shrink-0 rounded-full bg-muted-foreground/30"
-        title="No runs yet"
-        aria-label="Agent health: no runs yet"
+        title={i18nT("noRunsYet")}
+        aria-label={i18nT("agentHealthNoRunsYet")}
       />
     )
   }
@@ -146,7 +149,7 @@ const AgentHealthDot: React.FC<{ health?: AgentHealth }> = ({ health }) => {
     <span
       className={cn("inline-block h-2 w-2 shrink-0 rounded-full", color)}
       title={label}
-      aria-label={`Agent health: ${label}`}
+      aria-label={i18nT("agentHealth", { value0: (label) })}
     />
   )
 }
@@ -155,10 +158,12 @@ const AgentHealthDot: React.FC<{ health?: AgentHealth }> = ({ health }) => {
 // (green/amber/red), so an owner sees which agents are proven vs untested while
 // scanning the list. Absent when the agent has no active tests.
 const AgentEvalBadge: React.FC<{ summary?: AgentEvalSummary }> = ({ summary }) => {
+    const { t: i18nT } = useTranslation();
+  
   if (!summary || summary.scenario_count === 0) return null
   if (summary.scored === 0) {
     return (
-      <Badge variant="secondary" className="text-2xs" title={`${summary.scenario_count} test(s), not run yet`}>
+      <Badge variant="secondary" className="text-2xs" title={i18nT("testSNotRunYet", { value0: (summary.scenario_count) })}>
         {summary.scenario_count} test{summary.scenario_count === 1 ? "" : "s"}
       </Badge>
     )
@@ -178,18 +183,16 @@ const AgentEvalBadge: React.FC<{ summary?: AgentEvalSummary }> = ({ summary }) =
       <Badge
         variant="secondary"
         className="text-2xs text-muted-foreground"
-        title={`Was ${summary.passed}/${summary.scored} passing before this agent was edited. Tests rerun automatically.`}
+        title={i18nT("wasPassingBeforeThisAgent", { value0: (summary.passed), value1: (summary.scored) })}
       >
-        {rate}% · rechecking
-      </Badge>
+        {rate}{i18nT("rechecking")}</Badge>
     )
   }
 
   const tone = rate >= 90 ? "text-success-ink" : rate >= 70 ? "text-warning-ink" : "text-danger-ink"
   return (
-    <Badge variant="secondary" className={cn("text-2xs", tone)} title={`${summary.passed}/${summary.scored} tests passing`}>
-      {rate}% tests
-    </Badge>
+    <Badge variant="secondary" className={cn("text-2xs", tone)} title={i18nT("testsPassing", { value0: (summary.passed), value1: (summary.scored) })}>
+      {rate}{i18nT("tests")}</Badge>
   )
 }
 
@@ -204,6 +207,8 @@ const AgentEvalBadge: React.FC<{ summary?: AgentEvalSummary }> = ({ summary }) =
 // Absent until somebody has actually decided. An agent whose writes all run
 // unattended proposes nothing and correctly shows no badge here.
 const AgentOutcomeBadge: React.FC<{ outcome?: AgentOutcome }> = ({ outcome }) => {
+    const { t: i18nT } = useTranslation();
+  
   // IGNORED BEATS THE RATE, for the same reason stale beats the score above.
   // "3 of 4 kept" is a fine number to print next to an agent whose proposals
   // nobody is answering any more, and it tells the reader the opposite of what
@@ -215,10 +220,9 @@ const AgentOutcomeBadge: React.FC<{ outcome?: AgentOutcome }> = ({ outcome }) =>
       <Badge
         variant="secondary"
         className="text-2xs text-muted-foreground"
-        title={`${outcome.expired} proposal${outcome.expired === 1 ? "" : "s"} expired with nobody deciding. This agent may not be worth running.`}
+        title={i18nT("proposalExpiredWithNobodyDeciding", { value0: (outcome.expired), value1: ((outcome.expired === 1 ? "" : i18nT("proposalExpiredWithNobodyDecidingS"))) })}
       >
-        proposals ignored
-      </Badge>
+        {i18nT("proposalsIgnored")}</Badge>
     )
   }
   const rate = Math.round(outcome.acceptance_rate * 100)
@@ -227,7 +231,7 @@ const AgentOutcomeBadge: React.FC<{ outcome?: AgentOutcome }> = ({ outcome }) =>
     <Badge
       variant="secondary"
       className={cn("text-2xs", tone)}
-      title={`People approved ${outcome.approved} of ${outcome.decided} thing${outcome.decided === 1 ? "" : "s"} this agent proposed`}
+      title={i18nT("peopleApprovedOfThingThis", { value0: (outcome.approved), value1: (outcome.decided), value2: ((outcome.decided === 1 ? "" : i18nT("peopleApprovedOfThingThisS"))) })}
     >
       {outcome.approved}/{outcome.decided} kept
     </Badge>
@@ -247,6 +251,8 @@ const AgentsCard = ({
   creating: creatingProp,
   onCreatingChange,
 }: { creating?: boolean; onCreatingChange?: (open: boolean) => void } = {}) => {
+    const { t: i18nT } = useTranslation();
+  
   const { data, isLoading, isError, mutate } = useFetch<{ data: Agent[] }>(GetEndpointUrl.GetAgents)
   const { data: overview } = useFetch<{ data: WorkspaceAgentStats }>(`${GetEndpointUrl.GetAgents}/overview`)
   const { data: health } = useFetch<{ data: Record<string, AgentHealth> }>(`${GetEndpointUrl.GetAgents}/health`)
@@ -272,15 +278,15 @@ const AgentsCard = ({
 
   const handleDelete = async (a: Agent) => {
     confirm({
-      title: `Delete the agent "${a.name}"?`,
-      description: "It stops working right away and is removed for everyone. This can't be undone.",
-      confirmText: "Delete agent",
+      title: i18nT("deleteTheAgent", { value0: (a.name) }),
+      description: i18nT("itStopsWorkingRightAway"),
+      confirmText: i18nT("deleteAgent"),
       destructive: true,
       onConfirm: async () => {
         setBusyId(a.id)
         try {
           await deleteAgent(a.id)
-          toast({ title: `${a.name} deleted` })
+          toast({ title: i18nT("deleted", { value0: (a.name) }) })
           mutate()
         } catch {
           // interceptor surfaces the error
@@ -309,20 +315,19 @@ const AgentsCard = ({
 
   return (
     <SettingsSection
-      title="Agents"
-      description="Give an agent instructions and a few tools, and it does real work in your workspace, only ever within your own permissions."
+      title={i18nT("agents")}
+      description={i18nT("giveAnAgentInstructionsAnd")}
       action={
         heldByPage ? undefined : (
           <Button size="sm" className={sectionActionClass} onClick={() => setCreating(true)}>
             <Plus />
-            New agent
-          </Button>
+            {i18nT("newAgent")}</Button>
         )
       }
     >
         {isLoading ? (
           // Agent rows are a name with its badges, who it acts as, and its tools.
-          <SectionListSkeleton label="Loading agents" rows={2} lines={3} trailing="switch" />
+          <SectionListSkeleton label={i18nT("loadingAgents")} rows={2} lines={3} trailing="switch" />
         ) : isError ? (
           <ErrorState compact subject="the agents" detail={apiErrorMessage(isError, "Try again in a moment.")} onRetry={() => void mutate()} />
         ) : agents.length === 0 ? (
@@ -330,8 +335,8 @@ const AgentsCard = ({
             <EmptyState
               icon={Sparkles}
               hue={ADMIN_GROUP_HUE.ai}
-              title="No agents yet"
-              description="For example: a standup agent that sums up #standup each morning and opens a task for any blocker."
+              title={i18nT("noAgentsYet")}
+              description={i18nT("forExampleAStandupAgent")}
               // The way to make one, where the reader is looking (design v3
               // §1.7): the empty card said what an agent could be and then
               // left the reader to find New agent in the page header.
@@ -339,8 +344,7 @@ const AgentsCard = ({
               action={
                 <Button variant="secondary" size="sm" onClick={() => setCreating(true)}>
                   <Plus />
-                  New agent
-                </Button>
+                  {i18nT("newAgent")}</Button>
               }
               className="py-6"
             />
@@ -368,9 +372,9 @@ const AgentsCard = ({
                 TRIGGER_LABEL[a.trigger_type] || a.trigger_type,
               ].filter(Boolean)
               const tags: { label: string; title?: string; warn?: boolean }[] = [
-                ...(a.dm_able ? [{ label: "DM" }] : []),
-                ...(a.agui_endpoint ? [{ label: "Remote", title: "Reasons at " + a.agui_endpoint + ". This workspace supplies the tools, the rules and the record." }] : []),
-                ...(a.run_in_background ? [{ label: "Background", title: "Answers mentions & DMs as durable background runs with live status" }] : []),
+                ...(a.dm_able ? [{ label: i18nT("dM") }] : []),
+                ...(a.agui_endpoint ? [{ label: i18nT("remote"), title: "Reasons at " + a.agui_endpoint + ". This workspace supplies the tools, the rules and the record." }] : []),
+                ...(a.run_in_background ? [{ label: i18nT("background"), title: i18nT("answersMentionsDMsAsDurable") }] : []),
                 // "Plans first" or "Acts on its own" (lib/agentAutonomy AUTONOMY); nothing for asking first, the default.
                 ...autonomyChip(a.autonomy),
                 ...((a.max_daily_tokens ?? 0) > 0 ? [{ label: `${fmtTokens(a.max_daily_tokens as number)}/day` }] : []),
@@ -388,35 +392,32 @@ const AgentsCard = ({
                           <span className="text-heading truncate">{a.name}</span>
                           <PrincipalTag kind="ai" />
                           <AgentHealthDot health={h} />
-                          {!a.is_active && <StatusWord className="text-xs">Paused</StatusWord>}
-                          {a.last_error && <StatusWord tone="danger" className="text-xs">Last run failed</StatusWord>}
+                          {!a.is_active && <StatusWord className="text-xs">{i18nT("paused")}</StatusWord>}
+                          {a.last_error && <StatusWord tone="danger" className="text-xs">{i18nT("lastRunFailed")}</StatusWord>}
                         </div>
                         {/* Whose permissions bound it: the sentence the product is sold on. */}
                         <p className="mt-0.5 truncate text-2xs text-muted-foreground">
                           {a.created_by_name ? (
-                            <>Acts as <span className="text-foreground/80">{a.created_by_name}</span>, and can do no more than they can.</>
+                            <>{i18nT("actsAs")}{" "}<span className="text-foreground/80">{a.created_by_name}</span>{i18nT("andCanDoNoMore")}</>
                           ) : (
-                            <>The person who authorised this agent is no longer in the workspace.</>
+                            <>{i18nT("thePersonWhoAuthorisedThis")}</>
                           )}
                         </p>
                       </div>
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" className="-mr-2 -mt-1 size-8 shrink-0 text-muted-foreground" aria-label={`More for ${a.name}`}>
+                          <Button variant="ghost" size="icon" className="-mr-2 -mt-1 size-8 shrink-0 text-muted-foreground" aria-label={i18nT("moreFor", { value0: (a.name) })}>
                             <MoreHorizontal className="h-4 w-4" />
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem onSelect={() => setViewingRuns(a)}>
-                            <History className="h-4 w-4" /> Run history
-                          </DropdownMenuItem>
+                            <History className="h-4 w-4" /> {i18nT("runHistory")}</DropdownMenuItem>
                           <DropdownMenuItem onSelect={() => setPublishing(a)}>
-                            <LayoutTemplate className="h-4 w-4" /> Save as a template
-                          </DropdownMenuItem>
+                            <LayoutTemplate className="h-4 w-4" /> {i18nT("saveAsATemplate")}</DropdownMenuItem>
                           <DropdownMenuSeparator />
                           <DropdownMenuItem className="text-danger-ink focus:text-danger-ink" disabled={busyId === a.id} onSelect={() => handleDelete(a)}>
-                            <Trash2 className="h-4 w-4" /> Delete
-                          </DropdownMenuItem>
+                            <Trash2 className="h-4 w-4" /> {i18nT("delete")}</DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </div>
@@ -441,13 +442,12 @@ const AgentsCard = ({
                         disabled={busyId === a.id}
                         onSave={(v) => handleToggle(a, v)}
                         what={(v) => (v ? `${a.name} is running` : `${a.name} is paused`)}
-                        aria-label={`${a.name} can act`}
+                        aria-label={i18nT("canAct", { value0: (a.name) })}
                       />
-                      <span aria-hidden="true">Can act</span>
+                      <span aria-hidden="true">{i18nT("canAct2")}</span>
                     </label>
-                    <Button variant="ghost" size="sm" className="h-8" aria-label={`Open ${a.name}`} onClick={() => setEditing(a)}>
-                      Open
-                    </Button>
+                    <Button variant="ghost" size="sm" className="h-8" aria-label={i18nT("open2", { value0: (a.name) })} onClick={() => setEditing(a)}>
+                      {i18nT("open")}</Button>
                   </div>
                 </li>
               )

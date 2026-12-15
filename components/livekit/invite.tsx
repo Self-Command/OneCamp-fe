@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Invite among a call's status pills: the pill, its panel, and the link with
 // its Copy. An instant meeting's and a room's (InstantMeetingView), and a
@@ -83,6 +84,8 @@ export const InvitePill = forwardRef<HTMLButtonElement, ComponentProps<"button">
  * Copy takes it whole; a long press still selects all of it.
  */
 export function InviteLinkRow({ link, label }: { link: string; label: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const [copied, setCopied] = useState(false)
   const copy = async () => {
     try {
@@ -90,7 +93,7 @@ export function InviteLinkRow({ link, label }: { link: string; label: string }) 
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     } catch {
-      callToast({ title: "Couldn't copy the link", description: "Select it and copy it yourself.", variant: "destructive" })
+      callToast({ title: i18nT("couldnTCopyTheLink"), description: i18nT("selectItAndCopyIt"), variant: "destructive" })
     }
   }
   return (
@@ -100,7 +103,7 @@ export function InviteLinkRow({ link, label }: { link: string; label: string }) 
       </div>
       <Button size="sm" variant="secondary" onClick={() => void copy()}>
         {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
-        {copied ? "Copied" : "Copy"}
+        {copied ? i18nT("copied") : i18nT("copy2")}
       </Button>
     </div>
   )

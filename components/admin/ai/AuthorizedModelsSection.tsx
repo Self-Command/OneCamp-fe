@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * AuthorizedModelsSection — admin allowlist of models members may pick from.
@@ -63,6 +64,8 @@ const ModelLimitsEditor: React.FC<{
   onSaved: (limits: { context_window_tokens: number; max_output_tokens: number }) => void
   onClose: () => void
 }> = ({ model, workspaceWindow, onSaved, onClose }) => {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const [saving, setSaving] = useState(false)
   const [detecting, setDetecting] = useState(false)
@@ -83,15 +86,15 @@ const ModelLimitsEditor: React.FC<{
       if (found.max_output_tokens > 0) setOutput(String(found.max_output_tokens))
       if (found.context_window_tokens > 0 || found.max_output_tokens > 0) {
         toast({
-          title: "Detected from the provider",
-          description: `${found.context_window_tokens > 0 ? `${formatTokens(found.context_window_tokens)} context` : "Output limit"}${found.source ? ` (from ${found.source})` : ""}. Review and save.`,
+          title: i18nT("detectedFromTheProvider"),
+          description: i18nT("reviewAndSave", { value0: (found.context_window_tokens > 0 ? i18nT("context", { value0: (formatTokens(found.context_window_tokens)) }) : i18nT("outputLimit")), value1: (found.source ? i18nT("from2", { value0: (found.source) }) : "") }),
         })
       } else {
         // Not an error: several providers genuinely do not publish this.
-        toast({ title: "Nothing to detect", description: found.note || "This provider did not report limits." })
+        toast({ title: i18nT("nothingToDetect"), description: found.note || i18nT("thisProviderDidNotReport") })
       }
     } catch (e) {
-      toast({ title: "Couldn't detect the limits", description: apiErrorMessage(e, "The provider couldn't be reached."), variant: "destructive" })
+      toast({ title: i18nT("couldnTDetectTheLimits"), description: apiErrorMessage(e, i18nT("theProviderCouldnTBe")), variant: "destructive" })
     } finally {
       setDetecting(false)
     }
@@ -111,7 +114,7 @@ const ModelLimitsEditor: React.FC<{
       (o !== 0 && (o < MODEL_LIMIT_BOUNDS.maxOutput.min || o > MODEL_LIMIT_BOUNDS.maxOutput.max))
     if (bad) {
       toast({
-        title: "Check those numbers",
+        title: i18nT("checkThoseNumbers"),
         description: `Context window: 0 or ${MODEL_LIMIT_BOUNDS.contextWindow.min}–${MODEL_LIMIT_BOUNDS.contextWindow.max}. Max output: 0 or ${MODEL_LIMIT_BOUNDS.maxOutput.min}–${MODEL_LIMIT_BOUNDS.maxOutput.max}.`,
         variant: "destructive",
       })
@@ -123,14 +126,14 @@ const ModelLimitsEditor: React.FC<{
       onSaved({ context_window_tokens: w, max_output_tokens: o })
       onClose()
       toast({
-        title: "Limits saved",
+        title: i18nT("limitsSaved"),
         description:
           w === 0
             ? `${model.label || model.model} now uses the workspace context window.`
             : `${model.label || model.model} now uses a ${formatTokens(w)} context window.`,
       })
     } catch (e) {
-      toast({ title: "Couldn't save the limits", description: apiErrorMessage(e), variant: "destructive" })
+      toast({ title: i18nT("couldnTSaveTheLimits"), description: apiErrorMessage(e), variant: "destructive" })
     } finally {
       setSaving(false)
     }
@@ -139,42 +142,36 @@ const ModelLimitsEditor: React.FC<{
   return (
     <div className="mt-3 space-y-2 border-t border-border pt-3">
       <p className="text-xs text-muted-foreground">
-        Leave blank to inherit the workspace context window ({formatTokens(workspaceWindow)}). Set these when this
-        model&apos;s
-        window differs from that: otherwise long threads are trimmed to the wrong size, and on local models the
-        model is also <em>run</em> at the wrong size.
-      </p>
+        {i18nT("leaveBlankToInheritThe")}{formatTokens(workspaceWindow)}{i18nT("setTheseWhenThisModel")}{" "}<em>run</em> {i18nT("atTheWrongSize")}</p>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
         <div className="flex-1 space-y-1">
           <Label className="text-xs" htmlFor={`win-${model.id}`}>
-            Context window (tokens)
-          </Label>
+            {i18nT("contextWindowTokens")}</Label>
           <Input
             id={`win-${model.id}`}
             inputMode="numeric"
             value={window_}
             onChange={(e) => setWindow(e.target.value)}
-            placeholder="inherit"
+            placeholder={i18nT("inherit")}
           />
         </div>
         <div className="flex-1 space-y-1">
           <Label className="text-xs" htmlFor={`out-${model.id}`}>
-            Max output (tokens)
-          </Label>
+            {i18nT("maxOutputTokens")}</Label>
           <Input
             id={`out-${model.id}`}
             inputMode="numeric"
             value={output}
             onChange={(e) => setOutput(e.target.value)}
-            placeholder="inherit"
+            placeholder={i18nT("inherit")}
           />
         </div>
         <div className="flex shrink-0 gap-2">
           <Button size="sm" variant="outline" onClick={detect} disabled={saving || detecting}>
-            {detecting ? "Detecting…" : "Detect"}
+            {detecting ? i18nT("detecting") : "Detect"}
           </Button>
           <Button size="sm" onClick={save} disabled={detecting} busy={saving}>
-            {saving ? "Saving…" : "Save"}
+            {saving ? i18nT("saving") : i18nT("save")}
           </Button>
           <Button
             size="sm"
@@ -182,8 +179,7 @@ const ModelLimitsEditor: React.FC<{
             disabled={saving || detecting}
             onClick={onClose}
           >
-            Cancel
-          </Button>
+            {i18nT("cancel")}</Button>
         </div>
       </div>
     </div>
@@ -191,6 +187,8 @@ const ModelLimitsEditor: React.FC<{
 }
 
 const AuthorizedModelsSection: React.FC<{ config: AIConfig }> = ({ config }) => {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const [models, setModels] = useState<AuthorizedModel[]>([])
   const [loading, setLoading] = useState(true)
@@ -227,7 +225,7 @@ const AuthorizedModelsSection: React.FC<{ config: AIConfig }> = ({ config }) => 
   const handleAdd = async () => {
     const model = modelName.trim()
     if (!providerId || !model) {
-      toast({ title: "Pick a provider and enter a model", variant: "destructive" })
+      toast({ title: i18nT("pickAProviderAndEnter"), variant: "destructive" })
       return
     }
     setBusy(true)
@@ -236,9 +234,9 @@ const AuthorizedModelsSection: React.FC<{ config: AIConfig }> = ({ config }) => 
       setModelName("")
       setLabel("")
       await load()
-      toast({ title: "Model authorised", description: `${model} is now available to members` })
+      toast({ title: i18nT("modelAuthorised"), description: i18nT("isNowAvailableToMembers", { value0: (model) }) })
     } catch (e) {
-      toast({ title: "Couldn't authorise the model", description: apiErrorMessage(e), variant: "destructive" })
+      toast({ title: i18nT("couldnTAuthoriseTheModel"), description: apiErrorMessage(e), variant: "destructive" })
     } finally {
       setBusy(false)
     }
@@ -249,7 +247,7 @@ const AuthorizedModelsSection: React.FC<{ config: AIConfig }> = ({ config }) => 
     try {
       await setAuthorizedModelEnabled(m.id, enabled, OWN_ERRORS)
     } catch (e) {
-      toast({ title: enabled ? "Couldn't turn the model on" : "Couldn't turn the model off", description: apiErrorMessage(e), variant: "destructive" })
+      toast({ title: enabled ? i18nT("couldnTTurnTheModel") : i18nT("couldnTTurnTheModel2"), description: apiErrorMessage(e), variant: "destructive" })
       throw e
     }
     setModels((list) => list.map((x) => (x.id === m.id ? { ...x, enabled } : x)))
@@ -260,9 +258,9 @@ const AuthorizedModelsSection: React.FC<{ config: AIConfig }> = ({ config }) => 
   const confirm = useConfirm()
   const askRevoke = (m: AuthorizedModel) =>
     confirm({
-      title: `Revoke the model ${m.label || m.model}?`,
-      description: "Members can no longer pick it, and everyone using it now moves to the workspace's default model.",
-      confirmText: "Revoke model",
+      title: i18nT("revokeTheModel", { value0: (m.label || m.model) }),
+      description: i18nT("membersCanNoLongerPick"),
+      confirmText: i18nT("revokeModel"),
       destructive: true,
       onConfirm: () => handleRevoke(m),
     })
@@ -272,9 +270,9 @@ const AuthorizedModelsSection: React.FC<{ config: AIConfig }> = ({ config }) => 
     try {
       await revokeAuthorizedModel(m.id, OWN_ERRORS)
       setModels((list) => list.filter((x) => x.id !== m.id))
-      toast({ title: "Model revoked", description: `${m.label || m.model} is no longer selectable` })
+      toast({ title: i18nT("modelRevoked"), description: i18nT("isNoLongerSelectable", { value0: (m.label || m.model) }) })
     } catch (e) {
-      toast({ title: "Couldn't revoke the model", description: apiErrorMessage(e), variant: "destructive" })
+      toast({ title: i18nT("couldnTRevokeTheModel"), description: apiErrorMessage(e), variant: "destructive" })
     } finally {
       setBusy(false)
     }
@@ -283,17 +281,17 @@ const AuthorizedModelsSection: React.FC<{ config: AIConfig }> = ({ config }) => 
   return (
     <SettingsSection
       level={3}
-      title="Member-selectable models"
+      title={i18nT("memberSelectableModels")}
       description={`Models members can choose for their own AI assistant, besides the workspace default (${config.chat_model || "not set"}). Revoking one puts the members on it back on the default.`}
     >
       {/* One list: the form to add one is its first row, each model a row. */}
       <div className="divide-y divide-border rounded-lg border border-border">
       <div className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-end">
         <div className="flex-1 space-y-1">
-          <Label className="text-xs">Provider</Label>
+          <Label className="text-xs">{i18nT("provider")}</Label>
           <Select value={providerId} onValueChange={setProviderId}>
             <SelectTrigger>
-              <SelectValue placeholder="Select a provider" />
+              <SelectValue placeholder={i18nT("selectAProvider")} />
             </SelectTrigger>
             <SelectContent>
               {enabledProviders.map((p) => (
@@ -305,25 +303,24 @@ const AuthorizedModelsSection: React.FC<{ config: AIConfig }> = ({ config }) => 
           </Select>
         </div>
         <div className="flex-1 space-y-1">
-          <Label className="text-xs">Model</Label>
+          <Label className="text-xs">{i18nT("model")}</Label>
           <Input
             value={modelName}
             onChange={(e) => setModelName(e.target.value)}
-            placeholder="e.g. gpt-4o-mini, llama3.2:3b"
+            placeholder={i18nT("eGGpt4oMini")}
           />
         </div>
         <div className="flex-1 space-y-1">
-          <Label className="text-xs">Label (optional)</Label>
-          <Input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Friendly name" />
+          <Label className="text-xs">{i18nT("labelOptional")}</Label>
+          <Input value={label} onChange={(e) => setLabel(e.target.value)} placeholder={i18nT("friendlyName")} />
         </div>
         <Button onClick={handleAdd} disabled={!providerId} busy={busy} className="shrink-0">
           <Plus />
-          Authorise
-        </Button>
+          {i18nT("authorise")}</Button>
       </div>
 
       {loading ? (
-        <div role="status" aria-label="Loading the member-selectable models" className="px-4 py-3">
+        <div role="status" aria-label={i18nT("loadingTheMemberSelectableModels")} className="px-4 py-3">
           <Skeleton className="h-3.5 w-1/3 rounded" />
         </div>
       ) : loadFailed && models.length === 0 ? (
@@ -332,8 +329,8 @@ const AuthorizedModelsSection: React.FC<{ config: AIConfig }> = ({ config }) => 
         <EmptyState
           icon={Sparkles}
           hue={ADMIN_GROUP_HUE.ai}
-          title="No other models yet"
-          description="Members use the workspace default until you authorise more."
+          title={i18nT("noOtherModelsYet")}
+          description={i18nT("membersUseTheWorkspaceDefault")}
           className="py-6"
         />
       ) : (
@@ -349,8 +346,7 @@ const AuthorizedModelsSection: React.FC<{ config: AIConfig }> = ({ config }) => 
                     </Badge>
                     {!m.provider_enabled && (
                       <Badge variant="destructive" className="text-2xs">
-                        provider disabled
-                      </Badge>
+                        {i18nT("providerDisabled")}</Badge>
                     )}
                   </div>
                   {m.label !== "" && <p className="truncate text-xs text-muted-foreground">{m.model}</p>}
@@ -365,24 +361,24 @@ const AuthorizedModelsSection: React.FC<{ config: AIConfig }> = ({ config }) => 
                     onClick={() => setExpandedId(expandedId === m.id ? null : m.id)}
                     className="h-7 gap-1 px-2 text-xs text-muted-foreground"
                     aria-expanded={expandedId === m.id}
-                    aria-label={`Edit token limits for ${m.label || m.model}`}
+                    aria-label={i18nT("editTokenLimitsFor", { value0: (m.label || m.model) })}
                   >
                     <SlidersHorizontal className="h-3.5 w-3.5" />
-                    {m.context_window_tokens > 0 ? `${formatTokens(m.context_window_tokens)} context` : "Limits"}
+                    {m.context_window_tokens > 0 ? i18nT("context", { value0: (formatTokens(m.context_window_tokens)) }) : "Limits"}
                   </Button>
                   <InstantSwitch
                     checked={m.enabled}
                     disabled={busy}
                     onSave={(v) => handleToggle(m, v)}
                     what={(v) => `${m.label || m.model} is ${v ? "offered" : "no longer offered"}`}
-                    aria-label={`Offer ${m.label || m.model}`}
+                    aria-label={i18nT("offer", { value0: (m.label || m.model) })}
                   />
                   <Button
                     variant="ghost"
                     size="icon"
                     disabled={busy}
                     onClick={() => askRevoke(m)}
-                    aria-label={`Revoke ${m.label || m.model}`}
+                    aria-label={i18nT("revoke2", { value0: (m.label || m.model) })}
                   >
                     <Trash2 className="h-4 w-4 text-danger-ink" />
                   </Button>

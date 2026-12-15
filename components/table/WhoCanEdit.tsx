@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * Who edits a table's rows (V-170), in its Share dialog, for its managers:
@@ -59,6 +60,8 @@ export function editingChange(e: TableEditing, to: EditingMode): TableEditingCha
 const personOf = (p: TableEditor): UserProfileDataInterface => ({ user_uuid: p.user_id, user_name: p.name, user_email_id: p.email, user_profile_object_key: "" })
 
 export function WhoCanEdit({ tableId, editing: given, isPrivate }: { tableId: string; editing: TableEditing; isPrivate: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   // The server's answer to this dialog's last change, until the bundle brings a newer one.
   const [answer, setAnswer] = React.useState<{ to: TableEditing; over: TableEditing } | null>(null)
   const shown = answer && answer.over === given ? answer.to : given
@@ -89,12 +92,12 @@ export function WhoCanEdit({ tableId, editing: given, isPrivate }: { tableId: st
     if (!narrows) return void commit(to, change)
     const chosen = change.remove?.length ?? 0
     confirm({
-      title: "Change who edits this table?",
+      title: i18nT("changeWhoEditsThisTable"),
       description:
         to === "people"
           ? "From now, everyone but its owner and admins only views and comments, until you choose the people who edit."
           : `From now, only its owner and admins edit its rows. Everyone else${chosen ? `, the ${chosen === 1 ? "person" : `${chosen} people`} chosen to edit it too,` : ""} only views and comments.`,
-      confirmText: "Change who edits",
+      confirmText: i18nT("changeWhoEdits"),
       onConfirm: () => commit(to, change),
     })
   }
@@ -102,15 +105,15 @@ export function WhoCanEdit({ tableId, editing: given, isPrivate }: { tableId: st
   if (isPrivate) {
     return (
       <section className="mb-4 space-y-2" data-who-can-edit="private">
-        <ShareHeading>Who can edit</ShareHeading>
+        <ShareHeading>{i18nT("whoCanEdit")}</ShareHeading>
         <AccessCard
           tile={
             <AccessTile>
               <Lock aria-hidden="true" />
             </AccessTile>
           }
-          label="Only its owner and admins"
-          description="Only they open a private table. Share it with the workspace to choose who edits it."
+          label={i18nT("onlyItsOwnerAndAdmins")}
+          description={i18nT("onlyTheyOpenAPrivate")}
         />
       </section>
     )
@@ -119,7 +122,7 @@ export function WhoCanEdit({ tableId, editing: given, isPrivate }: { tableId: st
   const choice = CHOICES.find((c) => c.value === mode)!
   return (
     <section className="mb-4 space-y-2" data-who-can-edit={mode}>
-      <ShareHeading>Who can edit</ShareHeading>
+      <ShareHeading>{i18nT("whoCanEdit")}</ShareHeading>
       <AccessCard
         tile={
           <AccessTile key={mode} className="content-pop-in">

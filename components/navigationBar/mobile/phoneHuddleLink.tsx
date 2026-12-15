@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import Link from "next/link"
 import { Headphones } from "@/lib/icons"
@@ -12,10 +13,12 @@ import { cn } from "@/lib/utils/helpers/cn"
  * presents: PhoneHuddleButton decides whether there is a huddle to offer.
  */
 export function PhoneHuddleLink({ href, live }: { href: string; live: boolean }) {
+      const { t: i18nT } = useTranslation();
+    
     return (
         <Link
             href={href}
-            aria-label={live ? "Join the huddle in progress" : "Start a huddle"}
+            aria-label={live ? i18nT("joinTheHuddleInProgress") : i18nT("startAHuddle")}
             data-phone-huddle={live ? "live" : ""}
             data-press="icon"
             className="grid size-11 place-items-center rounded-md focus-visible:outline-2 focus-visible:outline-ring"

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * The palette's Ask mode (design v3, shell P2): the answer to what was typed,
@@ -81,6 +82,8 @@ function SourceGlyph({ type }: { type: SourceRef["content_type"] }) {
 }
 
 export function PaletteAskView({ query, askNonce, continueNonce, selfId, onNavigate, onContinued }: PaletteAskProps) {
+    const { t: i18nT } = useTranslation();
+  
   const dispatch = useDispatch()
   const { askStream, isStreaming, streamText, error } = useAskAIStream()
   const [asked, setAsked] = React.useState("")
@@ -152,7 +155,7 @@ export function PaletteAskView({ query, askNonce, continueNonce, selfId, onNavig
   if (!asked) {
     return (
       <div className="palette-answer" data-palette-ask="">
-        <p className="text-ink-2">Ask about your workspace: what was decided, who owns what, what is blocking a launch.</p>
+        <p className="text-ink-2">{i18nT("askAboutYourWorkspaceWhat")}</p>
         <Provenance />
       </div>
     )
@@ -163,8 +166,7 @@ export function PaletteAskView({ query, askNonce, continueNonce, selfId, onNavig
       {thinking && (
         <div className="flex items-center gap-2 text-xs text-ink-3" role="status">
           <span className="palette-dots" aria-hidden="true"><i /><i /><i /></span>
-          Reading what you can open…
-        </div>
+          {i18nT("readingWhatYouCanOpen")}</div>
       )}
       {streamText && (
         <p>
@@ -174,19 +176,17 @@ export function PaletteAskView({ query, askNonce, continueNonce, selfId, onNavig
       )}
       {failed && (
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-2" role="alert">
-          <span>OneCamp AI couldn&apos;t answer.</span>
+          <span>{i18nT("oneCampAICouldnTAnswer")}</span>
           <button type="button" className="inline-flex items-center gap-1 font-medium text-brand-text hover:underline" onClick={() => void ask(asked)}>
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            Retry
-          </button>
+            {i18nT("retry")}</button>
           <span aria-hidden="true">·</span>
           <button type="button" className="font-medium text-brand-text hover:underline" onClick={() => continueInPanel(session.current)}>
-            Open the AI panel
-          </button>
+            {i18nT("openTheAIPanel")}</button>
         </div>
       )}
       {done && sources.length > 0 && (
-        <div className="palette-sources" aria-label="Sources">
+        <div className="palette-sources" aria-label={i18nT("sources")}>
           {sources.slice(0, 6).map((s, i) => {
             const href = sourceHref(s, selfId)
             const body = (
@@ -220,11 +220,12 @@ export function withBold(text: string): React.ReactNode[] {
 
 /** The governance line: what the answer was made from, and that it is kept. */
 function Provenance() {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <div className="palette-provenance">
       <Shield className="h-3 w-3 text-agent" aria-hidden="true" />
-      Answered from what you can open · on the record
-    </div>
+      {i18nT("answeredFromWhatYouCan")}</div>
   )
 }
 

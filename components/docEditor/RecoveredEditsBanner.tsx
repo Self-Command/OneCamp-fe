@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import type { RecoveredEdits } from "@/hooks/useCollaborationProvider"
@@ -26,6 +27,8 @@ import { cn } from "@/lib/utils/helpers/cn"
  * it.
  */
 export function RecoveredEditsBanner({ recovered, onDismiss, className }: { recovered: RecoveredEdits; onDismiss: (at: number) => void; className?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   // The recovery (its time) each was for: a newer one starts uncopied.
   const [copiedAt, setCopiedAt] = React.useState<number | null>(null)
   const [byHandAt, setByHandAt] = React.useState<number | null>(null)
@@ -63,10 +66,10 @@ export function RecoveredEditsBanner({ recovered, onDismiss, className }: { reco
     if (copied) onDismiss(at)
     else
       confirm({
-        title: "Discard your recovered edits?",
-        description: "They were never added to the doc, and nothing else keeps them. Copy them first to put them back.",
-        confirmText: "Discard recovered edits",
-        cancelText: "Keep them",
+        title: i18nT("discardYourRecoveredEdits"),
+        description: i18nT("theyWereNeverAddedTo"),
+        confirmText: i18nT("discardRecoveredEdits"),
+        cancelText: i18nT("keepThem"),
         destructive: true,
         onConfirm: () => onDismiss(at),
       })
@@ -80,19 +83,18 @@ export function RecoveredEditsBanner({ recovered, onDismiss, className }: { reco
       className={cn("mx-5 my-2 flex flex-wrap items-center gap-3 rounded-[12px] bg-raised px-3.5 py-2 text-ui-sm text-ink shadow-e1", className)}
     >
       <span className="min-w-0 flex-[1_1_16rem]">
-        This doc changed while you were away, so your unsaved edits weren&apos;t added to it.{" "}
-        {byHand ? "Your browser didn't let us copy them. They're selected below: copy them from there." : "Copy them to put them back."}
+        {i18nT("thisDocChangedWhileYou")}{" "}
+        {byHand ? i18nT("yourBrowserDidnTLet") : i18nT("copyThemToPutThem")}
       </span>
       <button type="button" data-touch-target="" onClick={copy} className={cn(btn, "bg-brand text-brand-foreground shadow-primary")}>
-        {copied ? "Copied" : "Copy your edits"}
+        {copied ? i18nT("copied") : i18nT("copyYourEdits")}
       </button>
       <button type="button" data-touch-target="" onClick={dismiss} className={cn(btn, "text-ink-3 hover:text-ink")}>
-        Dismiss
-      </button>
+        {i18nT("dismiss")}</button>
       {byHand && (
         <textarea
           readOnly
-          aria-label="Your recovered edits"
+          aria-label={i18nT("yourRecoveredEdits")}
           value={recovered.text}
           ref={selected}
           rows={4}

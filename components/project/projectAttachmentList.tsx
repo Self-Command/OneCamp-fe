@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 
@@ -20,6 +21,8 @@ interface ProjectAttachmentsProps {
  * the camera among its choices). Same behaviour as the desktop tab.
  */
 export function ProjectAttachmentList({ projectId, searchQuery }: ProjectAttachmentsProps) {
+      const { t: i18nT } = useTranslation();
+    
     const p = useProjectFiles(projectId)
     // The project's links, which the tab draws below (LinkedItemsSection; SWR
     // shares the read): a project with only links has no "no files" tray.
@@ -52,12 +55,11 @@ export function ProjectAttachmentList({ projectId, searchQuery }: ProjectAttachm
                     {p.canAdd ? (
                         <div className="flex items-center justify-between pb-1" data-files-phone-bar="">
                             <span className="text-meta text-ink-3 tabular-nums">
-                                {shown.length === 0 ? "No files yet" : shown.length === 1 ? "1 file" : `${shown.length} files`}
+                                {shown.length === 0 ? i18nT("noFilesYet") : shown.length === 1 ? i18nT("t1File") : i18nT("fileCount", { value0: (shown.length) })}
                             </span>
                             <Button variant="secondary" size="sm" onClick={pickFiles} className="extend-touch-target">
                                 <Upload aria-hidden="true" />
-                                Upload
-                            </Button>
+                                {i18nT("upload")}</Button>
                         </div>
                     ) : null}
                     {p.uploading.map((u) => (

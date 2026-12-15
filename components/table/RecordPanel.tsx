@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import "./table.css"
@@ -64,6 +65,8 @@ const RowPage = dynamic(() => import("@/components/table/rowPage/RowPage"), { lo
  * lock for them (or before it's known who they are), the button could only fail.
  */
 function AiCellNote({ tableId, field, row, onFilled }: { tableId: string; field: TableField; row: TableRow; onFilled: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const ai = useAIAvailable()
   const canEdit = useTableEdit()
   const lock = useCellLock()
@@ -76,7 +79,7 @@ function AiCellNote({ tableId, field, row, onFilled }: { tableId: string; field:
     try {
       // The model failing is an answer that filled nothing, not an error.
       const res = await fillTableAIColumn(tableId, field.id, [row.id])
-      if (!res?.filled) toast({ title: "Couldn't fill this cell", description: "Try again in a moment.", variant: "destructive" })
+      if (!res?.filled) toast({ title: i18nT("couldnTFillThisCell"), description: i18nT("tryAgainInAMoment"), variant: "destructive" })
     } catch {
       // surfaced by the interceptor
     } finally {
@@ -88,11 +91,11 @@ function AiCellNote({ tableId, field, row, onFilled }: { tableId: string; field:
   // A second dd under the value: a dt may have several.
   return (
     <dd className="col-start-2 -mt-0.5 flex items-center gap-2 pb-1 text-meta text-ink-3 max-sm:col-start-1" data-ai-cell-note="">
-      {kept ? <span>Written by a person, so AI leaves it be</span> : null}
+      {kept ? <span>{i18nT("writtenByAPersonSo")}</span> : null}
       {refill ? (
         <button type="button" onClick={() => void fill()} disabled={filling} className="inline-flex items-center gap-1 rounded-sm font-medium text-agent-ink hover:underline disabled:opacity-60">
           {filling ? <Loader2 className="size-3 animate-spin" aria-hidden="true" /> : <Spark size={12} className="text-agent" />}
-          {filling ? "Filling…" : "Fill again"}
+          {filling ? i18nT("filling") : i18nT("fillAgain")}
         </button>
       ) : null}
     </dd>
@@ -158,6 +161,8 @@ export function RecordPanel({
   /** Save as a template (airtable-17), for the table's managers: the page's chunk of record templates, the grid's too. */
   rowTemplates?: typeof RowTemplatesPart
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const confirm = useConfirm()
   // Only a member adds a customer request (hooks/useIsMember); the server decides the rest.
   const member = useIsMember()
@@ -261,9 +266,9 @@ export function RecordPanel({
 
   const remove = () =>
     confirm({
-      title: "Delete this row?",
-      description: "It's removed for everyone, and kept in the table's trash.",
-      confirmText: "Delete row",
+      title: i18nT("deleteThisRow"),
+      description: i18nT("itSRemovedForEveryone2"),
+      confirmText: i18nT("deleteRow"),
       destructive: true,
       onConfirm: async () => {
         try {
@@ -298,16 +303,16 @@ export function RecordPanel({
   }
   const steps = (
     <>
-      <Button variant="ghost" size="icon-sm" aria-label="Previous row (K)" disabled={!stepTo(-1)} onClick={() => step(-1)}>
+      <Button variant="ghost" size="icon-sm" aria-label={i18nT("previousRowK")} disabled={!stepTo(-1)} onClick={() => step(-1)}>
         <ChevronUp className="size-4" />
       </Button>
-      <Button variant="ghost" size="icon-sm" aria-label="Next row (J)" disabled={!stepTo(1)} onClick={() => step(1)}>
+      <Button variant="ghost" size="icon-sm" aria-label={i18nT("nextRowJ")} disabled={!stepTo(1)} onClick={() => step(1)}>
         <ChevronDown className="size-4" />
       </Button>
     </>
   )
   const close = (
-    <Button variant="ghost" size="icon-sm" aria-label="Close" onClick={onClose}>
+    <Button variant="ghost" size="icon-sm" aria-label={i18nT("closeAction")} onClick={onClose}>
       <X className="size-4" />
     </Button>
   )
@@ -315,7 +320,7 @@ export function RecordPanel({
     <rowTemplates.View
       fallback={null}
       render={(m) => (
-        <m.SaveRowTemplate tableId={tableId} row={row} calls={{ call: axiosInstance, own: OWN_ERRORS }} onClose={() => setSaving(false)} onSaved={(name) => toast({ title: `Saved “${name}” as a template` })} />
+        <m.SaveRowTemplate tableId={tableId} row={row} calls={{ call: axiosInstance, own: OWN_ERRORS }} onClose={() => setSaving(false)} onSaved={(name) => toast({ title: i18nT("savedAsATemplate", { value0: (name) }) })} />
       )}
     />
   ) : null
@@ -387,8 +392,8 @@ export function RecordPanel({
         compose={press.n}
       />
       <p className="mt-6 text-meta text-ink-3">
-        {row.updated_at ? `Edited ${relativeTime(row.updated_at)}` : null}
-        {row.created_at ? ` · Added ${relativeTime(row.created_at)}` : null}
+        {row.updated_at ? i18nT("edited", { value0: (relativeTime(row.updated_at)) }) : null}
+        {row.created_at ? i18nT("added5", { value0: (relativeTime(row.created_at)) }) : null}
       </p>
       <RowHistory
         tableId={tableId}
@@ -405,7 +410,7 @@ export function RecordPanel({
                 try {
                   const { answer, set } = await undoableWrite(commit.write, "put back", () => putBackRow(tableId, row.id, changeSet, only))
                   if (set) offerUndo(only ? "Cell put back" : "Row put back", () => commit.undo(set))
-                  else if (!answer?.change_set) toast({ title: "Nothing to put back", description: "The row is already as it was then." })
+                  else if (!answer?.change_set) toast({ title: i18nT("nothingToPutBack"), description: i18nT("theRowIsAlreadyAs") })
                 } finally {
                   onChange()
                 }
@@ -434,28 +439,24 @@ export function RecordPanel({
               <RowFollow rowId={row.id} />
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon-sm" aria-label="More for this row">
+                  <Button variant="ghost" size="icon-sm" aria-label={i18nT("moreForThisRow")}>
                     <MoreHorizontal className="size-4" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                   {canManage && rowTemplates ? (
                     <DropdownMenuItem onSelect={() => setSaving(true)} onFocus={warmTemplates}>
-                      <LayoutTemplate /> Save as a template
-                    </DropdownMenuItem>
+                      <LayoutTemplate /> {i18nT("saveAsATemplate")}</DropdownMenuItem>
                   ) : null}
                   <DropdownMenuItem onSelect={copyLink}>
-                    <Link2 /> Copy a link to this row
-                  </DropdownMenuItem>
+                    <Link2 /> {i18nT("copyALinkToThis2")}</DropdownMenuItem>
                   {member ? (
                     <DropdownMenuItem onSelect={addAsRequest}>
-                      <Quote /> Add as a request
-                    </DropdownMenuItem>
+                      <Quote /> {i18nT("addAsARequest")}</DropdownMenuItem>
                   ) : null}
                   {canManage ? (
                     <DropdownMenuItem variant="destructive" onSelect={remove}>
-                      <Trash2 /> Delete this row
-                    </DropdownMenuItem>
+                      <Trash2 /> {i18nT("deleteThisRow2")}</DropdownMenuItem>
                   ) : null}
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -464,8 +465,7 @@ export function RecordPanel({
           }
           footer={
             <Button size="lg" className="w-full gap-2" onClick={() => { setCommentOn(null); setPress((p) => ({ rowId, n: p.n + 1 })) }}>
-              <MessageSquare className="size-4" aria-hidden="true" /> Comment
-            </Button>
+              <MessageSquare className="size-4" aria-hidden="true" /> {i18nT("comment")}</Button>
           }
         >
           {body}
@@ -497,7 +497,7 @@ export function RecordPanel({
           variant="ghost"
           size="icon-sm"
           className="max-sm:hidden"
-          aria-label={asPage ? "Back to the side panel" : "Open as a page"}
+          aria-label={asPage ? i18nT("backToTheSidePanel") : i18nT("openAsAPage")}
           aria-pressed={asPage}
           onClick={() => setAsPage(!asPage)}
         >
@@ -507,19 +507,19 @@ export function RecordPanel({
         <Button
           variant="ghost"
           size="icon-sm"
-          aria-label="Copy a link to this row"
+          aria-label={i18nT("copyALinkToThis2")}
           onClick={copyLink}
         >
           <Link2 className="size-4" />
         </Button>
         {canManage && rowTemplates ? (
-          <Button variant="ghost" size="icon-sm" aria-label="Save as a template" title="Save as a template" onPointerEnter={warmTemplates} onFocus={warmTemplates} onClick={() => setSaving(true)}>
+          <Button variant="ghost" size="icon-sm" aria-label={i18nT("saveAsATemplate")} title={i18nT("saveAsATemplate")} onPointerEnter={warmTemplates} onFocus={warmTemplates} onClick={() => setSaving(true)}>
             {/* The house's template icon (NewDocButton): FileText is the row page's mark on these screens (DESIGN-REVIEWER-3 item 7). */}
             <LayoutTemplate className="size-4" />
           </Button>
         ) : null}
         {canManage ? (
-          <Button variant="ghost" size="icon-sm" aria-label="Delete this row" onClick={remove}>
+          <Button variant="ghost" size="icon-sm" aria-label={i18nT("deleteThisRow2")} onClick={remove}>
             <Trash2 className="size-4" />
           </Button>
         ) : null}
@@ -574,12 +574,14 @@ function CellCommentButton({ field, count, onClick }: { field: TableField; count
  * with line breaks keeps them (TAB-BUG-7).
  */
 function PanelTitle({ label, value, readOnly, onCommit }: { label: string; value: string; readOnly?: boolean; onCommit: (v: string) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [text, setText] = React.useState(value)
   const ref = React.useRef<HTMLTextAreaElement>(null)
   // As tall as its text, not fitLines: a title's parent is the whole record,
   // and a cell's least height made it as tall as the record's visible part.
   useGrowWithText(ref, text)
-  if (readOnly) return <h2 className="mb-4 whitespace-pre-wrap break-words font-display text-title-2 text-ink">{value || "Untitled"}</h2>
+  if (readOnly) return <h2 className="mb-4 whitespace-pre-wrap break-words font-display text-title-2 text-ink">{value || i18nT("untitled")}</h2>
   return (
     <textarea
       ref={ref}
@@ -597,7 +599,7 @@ function PanelTitle({ label, value, readOnly, onCommit }: { label: string; value
         }
       })}
       aria-label={label}
-      placeholder="Untitled"
+      placeholder={i18nT("untitled")}
       {...ix("field")}
       className="-mx-2 mb-4 block w-[calc(100%+16px)] resize-none overflow-hidden break-words rounded-lg bg-transparent px-2 py-1 font-display text-title-2 text-ink placeholder:text-ink-3"
     />

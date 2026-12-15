@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * MyAssistantsCard: connect your own AI assistant to OneCamp, and see and end
@@ -80,6 +81,8 @@ function AssistantMark({ name }: { name: string }) {
  * a big copy, and the chosen assistant's steps, numbered.
  */
 function ConnectDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const recipes = React.useMemo(() => mcpConnectRecipes(), [])
   const url = React.useMemo(() => mcpEndpointUrl(), [])
   const featured = FEATURED.map((id) => recipes.find((r) => r.id === id)).filter((r): r is NonNullable<typeof r> => !!r)
@@ -90,11 +93,11 @@ function ConnectDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-xl">
         <DialogHeader>
-          <DialogTitle>Connect an assistant</DialogTitle>
-          <DialogDescription>Pick the one you use. It signs in as an agent you sponsor, and acts only as you could.</DialogDescription>
+          <DialogTitle>{i18nT("connectAnAssistant")}</DialogTitle>
+          <DialogDescription>{i18nT("pickTheOneYouUse")}</DialogDescription>
         </DialogHeader>
         <div className="space-y-5">
-          <div role="radiogroup" aria-label="Assistant" className="grid gap-2 sm:grid-cols-3" data-assistant-options="">
+          <div role="radiogroup" aria-label={i18nT("assistant")} className="grid gap-2 sm:grid-cols-3" data-assistant-options="">
             {featured.map((r) => (
               <button
                 key={r.id}
@@ -112,10 +115,10 @@ function ConnectDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o
           </div>
           {others.length > 0 && (
             <div className="flex items-center gap-2">
-              <span className="text-xs text-muted-foreground">Another client</span>
+              <span className="text-xs text-muted-foreground">{i18nT("anotherClient")}</span>
               <Select value={FEATURED.includes(picked) ? "" : picked} onValueChange={setPicked}>
-                <SelectTrigger className="h-8 w-auto min-w-[180px] text-xs" aria-label="Another client">
-                  <SelectValue placeholder="Choose…" />
+                <SelectTrigger className="h-8 w-auto min-w-[180px] text-xs" aria-label={i18nT("anotherClient")}>
+                  <SelectValue placeholder={i18nT("choose")} />
                 </SelectTrigger>
                 <SelectContent>
                   {others.map((r) => (
@@ -128,11 +131,11 @@ function ConnectDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o
             </div>
           )}
           <div className="space-y-1.5">
-            <p className="text-xs font-medium text-foreground">OneCamp&apos;s address for assistants</p>
-            <CodeRow value={url} label="MCP address" className="py-1.5 [&_button]:size-8" />
+            <p className="text-xs font-medium text-foreground">{i18nT("oneCampSAddressForAssistants")}</p>
+            <CodeRow value={url} label={i18nT("mCPAddress")} className="py-1.5 [&_button]:size-8" />
           </div>
           {recipe && (
-            <ol className="space-y-3" data-connect-steps="" aria-label={`Connect ${recipe.name}`}>
+            <ol className="space-y-3" data-connect-steps="" aria-label={i18nT("connect2", { value0: (recipe.name) })}>
               {recipe.steps.slice(0, 3).map((step, i) => (
                 <li key={step} className="flex items-start gap-3">
                   <span aria-hidden="true" className="assistant-step-num">{i + 1}</span>
@@ -141,7 +144,7 @@ function ConnectDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o
               ))}
             </ol>
           )}
-          {recipe?.snippet && recipe.snippet !== url && <CodeRow value={recipe.snippet} label={`${recipe.name} setup`} ellipsis="wrap" />}
+          {recipe?.snippet && recipe.snippet !== url && <CodeRow value={recipe.snippet} label={i18nT("setup", { value0: (recipe.name) })} ellipsis="wrap" />}
         </div>
       </DialogContent>
     </Dialog>
@@ -150,6 +153,8 @@ function ConnectDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o
 
 /** `withTitle={false}` under a page header that already names it, as the settings page is. */
 function MyAssistantsCard({ withTitle = true }: { withTitle?: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   const res = useFetch<MyAssistantsResponse>(AiGet.MyAssistants)
   const post = usePost()
   const [connecting, setConnecting] = React.useState(false)
@@ -192,8 +197,7 @@ function MyAssistantsCard({ withTitle = true }: { withTitle?: boolean }) {
 
   const connectButton = (variant: "default" | "outline") => (
     <Button size="sm" variant={variant} className={sectionActionClass} onClick={() => setConnecting(true)}>
-      <Plus /> Connect an assistant
-    </Button>
+      <Plus /> {i18nT("connectAnAssistant")}</Button>
   )
 
   return (
@@ -214,12 +218,12 @@ function MyAssistantsCard({ withTitle = true }: { withTitle?: boolean }) {
       </ul>
 
       <SettingsSection
-        title="Connected"
-        description="Outside assistants that act as you. Each stops at once when you disconnect it."
+        title={i18nT("connected")}
+        description={i18nT("outsideAssistantsThatActAs")}
         action={!res.isLoading && open && connections.length > 0 ? connectButton("default") : undefined}
       >
         {res.isLoading ? (
-          <div role="status" aria-label="Loading your connected assistants">
+          <div role="status" aria-label={i18nT("loadingYourConnectedAssistants")}>
             <SettingsList>
               <div className="px-4 py-3">
                 <Skeleton className="h-3.5 w-1/3 rounded" />
@@ -231,8 +235,8 @@ function MyAssistantsCard({ withTitle = true }: { withTitle?: boolean }) {
           <SettingsList>
             <EmptyState
               icon={Lock}
-              title="Outside assistants aren't allowed here yet"
-              description="Your admin has not let outside assistants into this workspace yet. They can turn it on in Admin, AI & agents."
+              title={i18nT("outsideAssistantsArenTAllowed")}
+              description={i18nT("yourAdminHasNotLet")}
               className="py-8"
             />
           </SettingsList>
@@ -240,8 +244,8 @@ function MyAssistantsCard({ withTitle = true }: { withTitle?: boolean }) {
           <SettingsList>
             <EmptyState
               illustration={<SpotPlug />}
-              title="Nothing connected yet"
-              description="Connect ChatGPT, Claude or Grok Bot, and approve it here; it shows on this page."
+              title={i18nT("nothingConnectedYet")}
+              description={i18nT("connectChatGPTClaudeOrGrok")}
               action={connectButton("outline")}
               className="min-h-[200px] py-8"
             />
@@ -254,10 +258,10 @@ function MyAssistantsCard({ withTitle = true }: { withTitle?: boolean }) {
                 <div className="min-w-0 flex-1 space-y-1">
                   <p className="text-sm font-medium text-foreground">{c.client_name}</p>
                   <p className="text-xs text-muted-foreground">
-                    Connected {format(new Date(c.created_at), "d MMM")}
+                    {i18nT("connected")}{" "}{format(new Date(c.created_at), "d MMM")}
                     {" · "}
-                    {c.last_used_at ? `last active ${formatDistanceToNow(new Date(c.last_used_at), { addSuffix: true })}` : "not used yet"}
-                    {c.agent_name ? ` · acting as ${c.agent_name}` : ""}
+                    {c.last_used_at ? i18nT("lastActive", { value0: (formatDistanceToNow(new Date(c.last_used_at), { addSuffix: true })) }) : i18nT("notUsedYet")}
+                    {c.agent_name ? i18nT("actingAs", { value0: (c.agent_name) }) : ""}
                   </p>
                   {c.scopes.length > 0 && (
                     <div className="flex flex-wrap gap-1 pt-0.5">
@@ -270,27 +274,24 @@ function MyAssistantsCard({ withTitle = true }: { withTitle?: boolean }) {
                   )}
                   {confirming === c.id && (
                     <div className="flex flex-wrap items-center gap-2 pt-1">
-                      <span className="text-sm text-muted-foreground">It stops working at once.</span>
+                      <span className="text-sm text-muted-foreground">{i18nT("itStopsWorkingAtOnce")}</span>
                       <Button size="sm" variant="ghost" onClick={() => setConfirming(null)} disabled={ending === c.id}>
-                        Keep
-                      </Button>
+                        {i18nT("keep")}</Button>
                       <Button size="sm" variant="destructive" onClick={() => disconnect(c.id)} disabled={ending === c.id}>
                         {ending === c.id && <Loader2 className="animate-spin" />}
-                        Disconnect
-                      </Button>
+                        {i18nT("disconnect")}</Button>
                     </div>
                   )}
                 </div>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon" className="-mr-2 size-8 shrink-0 text-muted-foreground" aria-label={`More for ${c.client_name}`}>
+                    <Button variant="ghost" size="icon" className="-mr-2 size-8 shrink-0 text-muted-foreground" aria-label={i18nT("moreFor", { value0: (c.client_name) })}>
                       <MoreHorizontal className="h-4 w-4" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
                     <DropdownMenuItem className="text-danger-ink focus:text-danger-ink" onSelect={() => setConfirming(c.id)}>
-                      <Bot className="h-4 w-4" /> Disconnect
-                    </DropdownMenuItem>
+                      <Bot className="h-4 w-4" /> {i18nT("disconnect")}</DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
               </li>

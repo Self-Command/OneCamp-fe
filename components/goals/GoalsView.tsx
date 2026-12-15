@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -39,16 +40,18 @@ const isStatus = (v: unknown): v is "open" | "closed" => v === "open" || v === "
 
 /** Where a goal stands by its last check-in, or that one is due, or that there's none yet. */
 function Standing({ goal, now }: { goal: GoalSummary; now: number }) {
+    const { t: i18nT } = useTranslation();
+  
   if (goal.status !== "open") return <HealthWord health={goal.status} />
   if (checkInDue(goal, now)) {
-    return <span className="whitespace-nowrap text-xs font-[510] text-warning-ink">{goal.health ? "Check-in due" : "No check-in yet"}</span>
+    return <span className="whitespace-nowrap text-xs font-[510] text-warning-ink">{goal.health ? "Check-in due" : i18nT("noCheckInYet")}</span>
   }
-  if (!goal.health) return <span className="whitespace-nowrap text-xs text-ink-3">No check-in yet</span>
+  if (!goal.health) return <span className="whitespace-nowrap text-xs text-ink-3">{i18nT("noCheckInYet")}</span>
   // The owner's word at the last check-in, which may differ from the pace the
   // bar measures ("11 points ahead" beside "At risk"): the title says which
   // is which (PTC-36).
   return (
-    <span title="Health is from the last check-in" data-health-from="check-in">
+    <span title={i18nT("healthIsFromTheLast")} data-health-from="check-in">
       <HealthWord health={goal.health} />
     </span>
   )
@@ -56,13 +59,15 @@ function Standing({ goal, now }: { goal: GoalSummary; now: number }) {
 
 /** "410 of 500 teams · due 31 Dec", the date in red once it has passed. */
 function Line({ goal, today, className }: { goal: GoalSummary; today: string; className?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const late = overdue(goal, today)
   return (
     <span className={cn("text-xs text-ink-3", className)}>
       {measureLine(goal)}
       {" · "}
       <span className={cn(late && "font-medium text-danger-ink")}>
-        {late ? "was due" : "due"} {dueLabel(goal.due_date)}
+        {late ? i18nT("wasDue2") : "due"} {dueLabel(goal.due_date)}
       </span>
     </span>
   )
@@ -75,6 +80,8 @@ function Line({ goal, today, className }: { goal: GoalSummary; today: string; cl
  * initiatives, as one list.
  */
 export function GoalsView({ compact }: { compact: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   const router = useRouter()
   const { goals, isLoading, isError, refresh } = useGoals()
   const self = useFetchOnlyOnce<UserProfileInterface>(GetEndpointUrl.SelfProfile)
@@ -113,15 +120,15 @@ export function GoalsView({ compact }: { compact: boolean }) {
       <WorkState>
         <EmptyState
           illustration={<SpotTasks hue={areaHue("projects")} />}
-          title="No goals yet"
-          description="A goal is a number or a set of projects to finish by a date."
+          title={i18nT("noGoalsYet")}
+          description={i18nT("aGoalIsANumber")}
         />
       </WorkState>
     )
   } else if (shown.length === 0) {
     body = (
       <WorkState>
-        <EmptyState illustration={<SpotSearch />} title={query ? "No goals found" : status === "closed" ? "No closed goals" : mine ? "You own no open goals" : "No open goals"} />
+        <EmptyState illustration={<SpotSearch />} title={query ? i18nT("noGoalsFound") : status === "closed" ? i18nT("noClosedGoals") : mine ? i18nT("youOwnNoOpenGoals") : i18nT("noOpenGoals")} />
       </WorkState>
     )
   } else if (compact) {
@@ -161,13 +168,13 @@ export function GoalsView({ compact }: { compact: boolean }) {
       rows.push({ goal, depth, hasChildren })
     })
     body = (
-      <div role="table" aria-label="Goals" data-goals-list="">
+      <div role="table" aria-label={i18nT("goals")} data-goals-list="">
         <div role="row" className={cn(GOAL_COLUMNS, "sticky top-0 z-10 h-8 border-b border-line bg-sheet text-xs font-[510] text-ink-3")}>
           <span />
-          <span>Goal</span>
-          <span>Owner</span>
-          <span>Pace</span>
-          <span>Last check-in</span>
+          <span>{i18nT("goal")}</span>
+          <span>{i18nT("owner")}</span>
+          <span>{i18nT("pace")}</span>
+          <span>{i18nT("lastCheckIn")}</span>
         </div>
         {rows.map(({ goal, depth, hasChildren }) => (
           <div
@@ -188,7 +195,7 @@ export function GoalsView({ compact }: { compact: boolean }) {
               {hasChildren && (
                 <button
                   type="button"
-                  aria-label={folded.has(goal.id) ? `Show ${goal.title}'s sub-goals` : `Hide ${goal.title}'s sub-goals`}
+                  aria-label={folded.has(goal.id) ? i18nT("showSSubGoals", { value0: (goal.title) }) : i18nT("hideSSubGoals", { value0: (goal.title) })}
                   aria-expanded={!folded.has(goal.id)}
                   onClick={() => fold(goal.id)}
                   className="absolute -left-5 inline-flex size-4 items-center justify-center rounded-xs text-ink-3 hover:text-foreground"
@@ -217,8 +224,8 @@ export function GoalsView({ compact }: { compact: boolean }) {
   }
 
   const chips: { key: string; text: string; clear: () => void }[] = []
-  if (status === "closed") chips.push({ key: "status", text: "Closed goals", clear: () => setStatus("open") })
-  if (mine) chips.push({ key: "owner", text: "Owner: me", clear: () => setMine(false) })
+  if (status === "closed") chips.push({ key: "status", text: i18nT("closedGoals"), clear: () => setStatus("open") })
+  if (mine) chips.push({ key: "owner", text: i18nT("ownerMe"), clear: () => setMine(false) })
   const menuRow = (on: boolean, label: ReactNode, onClick: () => void, role: "menuitemradio" | "menuitemcheckbox" = "menuitemradio") => (
     <button type="button" role={role} aria-checked={on} onClick={onClick} {...ix("item")} className="flex h-[30px] w-full items-center justify-between gap-2 rounded-md px-2 text-left text-sm text-foreground">
       <span className="flex items-center gap-1.5">{label}</span>
@@ -233,20 +240,20 @@ export function GoalsView({ compact }: { compact: boolean }) {
       <div data-work-toolbar="" className={cn(workToolbar, "h-11 flex-nowrap gap-1.5", compact && "-mx-4")}>
         <Popover>
           <PopoverTrigger asChild>
-            <Button variant="ghost" size={compact ? "icon-sm" : "sm"} aria-label={compact ? "Filter" : undefined}>
+            <Button variant="ghost" size={compact ? "icon-sm" : "sm"} aria-label={compact ? i18nT("filter") : undefined}>
               <Filter className="!size-3.5" />
-              {!compact && "Filter"}
+              {!compact && i18nT("filter")}
             </Button>
           </PopoverTrigger>
           <PopoverContent align="start" className="w-[260px] p-1">
-            <div role="menu" aria-label="Filter goals">
-              <p className="px-2 pb-1 pt-1.5 text-xs font-[510] text-ink-3">Status</p>
-              {menuRow(status === "open", <>Open <span className="tabular-nums text-ink-3">{counts.open}</span></>, () => setStatus("open"))}
-              {menuRow(status === "closed", <>Closed <span className="tabular-nums text-ink-3">{counts.closed}</span></>, () => setStatus("closed"))}
+            <div role="menu" aria-label={i18nT("filterGoals")}>
+              <p className="px-2 pb-1 pt-1.5 text-xs font-[510] text-ink-3">{i18nT("status")}</p>
+              {menuRow(status === "open", <>{i18nT("open")}{" "}<span className="tabular-nums text-ink-3">{counts.open}</span></>, () => setStatus("open"))}
+              {menuRow(status === "closed", <>{i18nT("closedStatus")}{" "}<span className="tabular-nums text-ink-3">{counts.closed}</span></>, () => setStatus("closed"))}
               <div className="my-1 h-px bg-line" />
-              <p className="px-2 pb-1 pt-1.5 text-xs font-[510] text-ink-3">Owner</p>
-              {menuRow(!mine, <>Everyone&apos;s</>, () => setMine(false))}
-              {menuRow(mine, <>Mine</>, () => setMine(true))}
+              <p className="px-2 pb-1 pt-1.5 text-xs font-[510] text-ink-3">{i18nT("owner")}</p>
+              {menuRow(!mine, <>{i18nT("everyoneS")}</>, () => setMine(false))}
+              {menuRow(mine, <>{i18nT("mine")}</>, () => setMine(true))}
             </div>
           </PopoverContent>
         </Popover>
@@ -255,13 +262,12 @@ export function GoalsView({ compact }: { compact: boolean }) {
             {c.text}
           </Chip>
         ))}
-        {due > 0 && !compact && <span className="truncate text-xs text-warning-ink">{due === 1 ? "1 goal needs a check-in" : `${due} goals need a check-in`}</span>}
+        {due > 0 && !compact && <span className="truncate text-xs text-warning-ink">{due === 1 ? i18nT("t1GoalNeedsACheck") : i18nT("goalsNeedACheckIn", { value0: (due) })}</span>}
         <span className="flex-1" />
-        <WorkSearch value={query} onChange={setQuery} placeholder="Search goals or owners…" label="Search goals" />
+        <WorkSearch value={query} onChange={setQuery} placeholder={i18nT("searchGoalsOrOwners")} label={i18nT("searchGoals")} />
         <Button size="sm" className="shrink-0" onClick={() => setCreating(true)}>
           <Plus className="!size-3.5" />
-          New goal
-        </Button>
+          {i18nT("newGoal")}</Button>
       </div>
       <div className="mt-2 min-h-0 flex-1 overflow-y-auto">{body}</div>
       {creating && (

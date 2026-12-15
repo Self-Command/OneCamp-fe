@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * Reactions that rise and fade (W3-B, miro-24): one queue and one rising mark for every surface that shows the
@@ -72,6 +73,8 @@ export function useReactionQueue() {
  * (the centring is the translate property, so the rise's transform keeps it), in its list's positioned frame.
  */
 export function Rising({ r }: { r: FloatingReaction }) {
+    const { t: i18nT } = useTranslation();
+  
   const ref = React.useCallback((el: HTMLLIElement | null) => {
     if (!el || typeof el.animate !== "function") return
     const still = prefersReducedMotion()
@@ -100,7 +103,7 @@ export function Rising({ r }: { r: FloatingReaction }) {
       <span aria-hidden className="rounded-[8px] bg-[#1F2024]/90 px-1.5 py-0.5 text-micro font-medium text-[#EEEEF0]">
         {r.name}
       </span>
-      <span className="sr-only">{`${r.name} reacted: ${REACTION_NAMES[r.emoji]}`}</span>
+      <span className="sr-only">{i18nT("reacted", { value0: (r.name), value1: (REACTION_NAMES[r.emoji]) })}</span>
     </li>
   )
 }

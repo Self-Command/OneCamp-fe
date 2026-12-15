@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * ModelRoutingCard: which model each kind of background work runs on.
@@ -37,6 +38,8 @@ import {
 const DEFAULT = "__default__"
 
 export default function ModelRoutingCard() {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const [routing, setRouting] = useState<ModelRouting | null>(null)
   const [models, setModels] = useState<AuthorizedModel[]>([])
@@ -75,9 +78,9 @@ export default function ModelRoutingCard() {
     try {
       await setModelRouting(routesFromValues(values))
       await load()
-      toast({ title: "Model choices saved", description: "Background work now runs on the models you chose." })
+      toast({ title: i18nT("modelChoicesSaved"), description: i18nT("backgroundWorkNowRunsOn") })
     } catch (e) {
-      toast({ title: "Couldn't save the model choices", description: saidHere(e, "Try again."), variant: "destructive" })
+      toast({ title: i18nT("couldnTSaveTheModel"), description: saidHere(e, i18nT("tryAgain2")), variant: "destructive" })
     } finally {
       setSaving(false)
     }
@@ -85,8 +88,8 @@ export default function ModelRoutingCard() {
 
   return (
     <SettingsSection
-      title="Model per job"
-      description="Choose which model does each kind of background work: a fast or local one for frequent summaries, a large one for long meeting recaps. A person's own chat and each agent keep the model they were given."
+      title={i18nT("modelPerJob")}
+      description={i18nT("chooseWhichModelDoesEach")}
     >
       {failed && !routing ? (
         <ErrorState
@@ -100,7 +103,7 @@ export default function ModelRoutingCard() {
           }}
         />
       ) : !routing ? (
-        <SectionListSkeleton label="Loading the model choices" rows={4} trailing="control" />
+        <SectionListSkeleton label={i18nT("loadingTheModelChoices")} rows={4} trailing="control" />
       ) : (
         <>
           <SettingsList>
@@ -114,7 +117,7 @@ export default function ModelRoutingCard() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value={DEFAULT}>Workspace default</SelectItem>
+                    <SelectItem value={DEFAULT}>{i18nT("workspaceDefault")}</SelectItem>
                     {options.map((m) => (
                       <SelectItem key={m.id} value={routeValue({ provider_id: m.provider_id, model: m.model })}>
                         {(m.label || m.model) + " · " + m.provider_label}
@@ -127,8 +130,7 @@ export default function ModelRoutingCard() {
           </SettingsList>
           {options.length === 0 && (
             <p className="text-xs text-muted-foreground">
-              Add models to the allowlist above to send work to them. Until then everything uses the default.
-            </p>
+              {i18nT("addModelsToTheAllowlist")}</p>
           )}
           <SaveBar
             dirty={dirty}

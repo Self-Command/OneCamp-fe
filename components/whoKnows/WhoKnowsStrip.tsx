@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 
@@ -30,6 +31,8 @@ const warm = () => void import("./WhoKnowsOverlay")
  * results under it never move.
  */
 export function WhoKnowsStrip({ words }: { words: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const key = whoKnowsKey(words, STRIP_PEOPLE)
   const { data, isError, isPrevious, isLoading, mutate } = useFetch<{ data?: WhoKnowsAnswer }>(key, undefined, { revalidateOnFocus: false, keepPreviousData: true }, OWN_ERRORS)
   const [open, setOpen] = React.useState(false)
@@ -64,8 +67,8 @@ export function WhoKnowsStrip({ words }: { words: string }) {
     content = (
       <EmptyState
         icon={UserRoundSearch}
-        title="No one yet"
-        description="Nobody has written, been assigned or commented on anything about this that you can open."
+        title={i18nT("noOneYet")}
+        description={i18nT("nobodyHasWrittenBeenAssigned2")}
         className="my-auto px-4 py-2"
       />
     )
@@ -103,8 +106,7 @@ export function WhoKnowsStrip({ words }: { words: string }) {
               // Hover is the hover tint, open the press tint.
               className="inline-flex h-6 shrink-0 items-center gap-0.5 rounded-sm px-2 max-sm:ml-6 max-sm:basis-full max-sm:justify-start text-meta font-medium text-ink-2 outline-none transition-colors duration-[140ms] hover:bg-hover hover:text-ink focus-visible:ring-2 focus-visible:ring-ring aria-expanded:bg-press aria-expanded:text-ink"
             >
-              See who and why
-              <ChevronRight className="size-3" aria-hidden="true" />
+              {i18nT("seeWhoAndWhy")}<ChevronRight className="size-3" aria-hidden="true" />
             </button>
           ) : null
         }

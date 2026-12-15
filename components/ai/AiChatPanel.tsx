@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from "@/lib/utils/i18n";
 
 import "./ai.css"
 /**
@@ -321,6 +322,8 @@ function AssistantMessage({
     onOpen: (href: string) => void;
     onRetry?: () => void;
 }) {
+      const { t: i18nT } = useTranslation();
+    
     const sources = useMemo(() => uniqueSources(msg.sources ?? []), [msg.sources]);
     const numbers = useMemo(() => numberCitations(msg.content, sources.length), [msg.content, sources.length]);
     const ordered = useMemo(() => orderSources(sources, numbers), [sources, numbers]);
@@ -380,11 +383,11 @@ function AssistantMessage({
                         last ? "opacity-100" : "opacity-0 group-hover/msg:opacity-100 group-focus-within/msg:opacity-100 [@media(hover:none)]:opacity-100",
                     )}
                 >
-                    <button type="button" className={cn(ICON_BTN, "size-6 [&_svg]:size-3.5")} onClick={copy} aria-label={copied ? "Copied" : "Copy answer"} title="Copy">
+                    <button type="button" className={cn(ICON_BTN, "size-6 [&_svg]:size-3.5")} onClick={copy} aria-label={copied ? i18nT("copied") : i18nT("copyAnswer")} title={i18nT("copy2")}>
                         {copied ? <Check /> : <Copy />}
                     </button>
                     {onRetry ? (
-                        <button type="button" className={cn(ICON_BTN, "size-6 [&_svg]:size-3.5")} onClick={onRetry} aria-label="Ask again" title="Ask again">
+                        <button type="button" className={cn(ICON_BTN, "size-6 [&_svg]:size-3.5")} onClick={onRetry} aria-label={i18nT("askAgain")} title={i18nT("askAgain")}>
                             <RotateCcw />
                         </button>
                     ) : null}
@@ -403,11 +406,12 @@ function AssistantMessage({
 
 /** An error, said quietly in the answer's column: a sunken card, never a red box. */
 function AiErrorNote({ message, onRetry }: { message: string; onRetry?: () => void }) {
+      const { t: i18nT } = useTranslation();
+    
     if (aiErrorKind(message) === "limit") {
         return (
             <div data-ai-error="limit" className="ml-9 rounded-[10px] bg-camp-sun-tint px-3 py-2.5 text-ui text-camp-sun-ink" role="status">
-                You&apos;ve used today&apos;s AI allowance. It resets at midnight UTC. An admin can raise it in AI settings.
-            </div>
+                {i18nT("youVeUsedTodayS")}</div>
         );
     }
     return (
@@ -416,8 +420,7 @@ function AiErrorNote({ message, onRetry }: { message: string; onRetry?: () => vo
             <span className="min-w-0 flex-1 text-ui text-foreground">{message}</span>
             {onRetry ? (
                 <Button size="xs" variant="ghost" onClick={onRetry}>
-                    Try again
-                </Button>
+                    {i18nT("tryAgain")}</Button>
             ) : null}
         </div>
     );
@@ -431,6 +434,8 @@ function AiErrorNote({ message, onRetry }: { message: string; onRetry?: () => vo
  * a 720 px reading column.
  */
 const AiChatPanel: React.FC<{ variant?: "panel" | "page"; initialAsk?: string }> = ({ variant = "panel", initialAsk }) => {
+      const { t: i18nT } = useTranslation();
+    
     const [messages, setMessages] = useState<ChatMessage[]>([]);
     const [input, setInput] = useState("");
     const { toast } = useToast();
@@ -747,14 +752,14 @@ const AiChatPanel: React.FC<{ variant?: "panel" | "page"; initialAsk?: string }>
     const phonePage = isPage && isMobile;
     const tools = (
         <>
-            <button type="button" className={ICON_BTN} data-touch-target="" onClick={handleNewChat} title="New chat" aria-label="New conversation">
+            <button type="button" className={ICON_BTN} data-touch-target="" onClick={handleNewChat} title={i18nT("newChat")} aria-label={i18nT("newConversation")}>
                 <SquarePen />
             </button>
             {/* Past conversations, beside the tools menu: reopening yesterday's thread is a top-level thing to do. */}
             <ChatHistoryMenu onResume={handleResume} currentId={sessionId} />
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                    <button type="button" className={ICON_BTN} data-touch-target="" title="More tools" aria-label="More AI tools">
+                    <button type="button" className={ICON_BTN} data-touch-target="" title={i18nT("moreTools")} aria-label={i18nT("moreAITools")}>
                         <MoreHorizontal />
                     </button>
                 </DropdownMenuTrigger>
@@ -763,25 +768,20 @@ const AiChatPanel: React.FC<{ variant?: "panel" | "page"; initialAsk?: string }>
                     <AgentTeammatesMenuItem onSelect={() => setAgentWorkOpen(true)} />
                     <DropdownMenuItem onClick={() => setInstructionsOpen(true)}>
                         <SlidersHorizontal className="h-4 w-4" />
-                        Custom instructions
-                    </DropdownMenuItem>
+                        {i18nT("customInstructions")}</DropdownMenuItem>
                     <DropdownMenuItem onClick={() => router.push("/app/ai/memory")}>
                         <Lightbulb className="h-4 w-4" />
-                        Workspace memory
-                    </DropdownMenuItem>
+                        {i18nT("workspaceMemory")}</DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem onClick={() => setScheduleOpen(true)}>
                         <CalendarClock className="h-4 w-4" />
-                        Find a meeting time
-                    </DropdownMenuItem>
+                        {i18nT("findAMeetingTime")}</DropdownMenuItem>
                     <DropdownMenuItem onClick={() => setReleaseNotesOpen(true)}>
                         <FileText className="h-4 w-4" />
-                        Draft release notes
-                    </DropdownMenuItem>
+                        {i18nT("draftReleaseNotes")}</DropdownMenuItem>
                     <DropdownMenuItem onClick={() => { setSocialTopic(""); setSocialOpen(true); }}>
                         <Megaphone className="h-4 w-4" />
-                        Draft social posts
-                    </DropdownMenuItem>
+                        {i18nT("draftSocialPosts")}</DropdownMenuItem>
                 </DropdownMenuContent>
             </DropdownMenu>
         </>
@@ -807,7 +807,7 @@ const AiChatPanel: React.FC<{ variant?: "panel" | "page"; initialAsk?: string }>
                     {tools}
                     {/* Closing means something in the side panel. */}
                     {!isPage && (
-                        <button type="button" className={ICON_BTN} data-touch-target="" onClick={handleClose} title="Close (Esc)" aria-label="Close panel">
+                        <button type="button" className={ICON_BTN} data-touch-target="" onClick={handleClose} title={i18nT("closeEsc")} aria-label={i18nT("closePanel")}>
                             <X />
                         </button>
                     )}
@@ -856,7 +856,7 @@ const AiChatPanel: React.FC<{ variant?: "panel" | "page"; initialAsk?: string }>
                                 {awaitingAnswer && !isStreaming && (
                                     <div className="grid grid-cols-[24px_minmax(0,1fr)] items-center gap-3" role="status" aria-live="polite">
                                         <AiMark breathing />
-                                        <span className="hub-shimmer text-ui">Still writing your answer…</span>
+                                        <span className="hub-shimmer text-ui">{i18nT("stillWritingYourAnswer")}</span>
                                     </div>
                                 )}
 
@@ -900,8 +900,7 @@ const AiChatPanel: React.FC<{ variant?: "panel" | "page"; initialAsk?: string }>
                                 className="hub-pop absolute bottom-3 left-1/2 inline-flex h-7 -translate-x-1/2 items-center gap-1.5 rounded-full bg-pop px-3 text-meta font-medium shadow-e3"
                             >
                                 <ArrowDown className="size-3.5" aria-hidden />
-                                Jump to latest
-                            </button>
+                                {i18nT("jumpToLatest")}</button>
                         ) : null}
                     </div>
 

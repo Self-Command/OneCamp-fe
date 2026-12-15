@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // BoardAIPanel: a Notion-like floating composer that turns a prompt into a
 // diagram. The server returns a validated, laid-out graph; here we convert it
@@ -172,6 +173,8 @@ function uiComponentSkeleton(c: BoardLaidComponent): Record<string, unknown> | n
 }
 
 function BoardAIPanel({ boardId, api, disabled, open: openProp, onOpenChange, hands, presence }: BoardAIPanelProps) {
+    const { t: i18nT } = useTranslation();
+  
   // Open from the board's top-right cluster (controlled), or from its own
   // pill where nothing controls it.
   const [ownOpen, setOwnOpen] = React.useState(false)
@@ -376,7 +379,7 @@ function BoardAIPanel({ boardId, api, disabled, open: openProp, onOpenChange, ha
       if (!opts?.keepView) setPrompt("")
 
       const verb = opts?.replaceGenId ? "Updated" : "Added to"
-      toast({ title: `${verb} board`, description: `${plural(generated.length, "element")}.` })
+      toast({ title: i18nT("board2", { value0: (verb) }), description: `${plural(generated.length, "element")}.` })
       return true
     },
     [api, toast, setOpen, insertElements],
@@ -686,15 +689,13 @@ function BoardAIPanel({ boardId, api, disabled, open: openProp, onOpenChange, ha
   const planRow = plan?.ready ? (
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-2xs text-muted-foreground">
-                      Type: {DIAGRAM_TYPES.find((t) => t.value === plan.suggested_type)?.label || "Auto"}
+                      {i18nT("type")}{" "}{DIAGRAM_TYPES.find((t) => t.value === plan.suggested_type)?.label || i18nT("auto")}
                     </span>
                     <div className="flex items-center gap-1.5">
                       <Button size="sm" variant="ghost" onClick={() => setPlan(null)} className="h-7 text-xs">
-                        Dismiss
-                      </Button>
+                        {i18nT("dismiss")}</Button>
                       <Button size="sm" onClick={approvePlan} disabled={isStreaming || !api} className="h-7 gap-1.5 text-xs">
-                        <Sparkles className="h-3.5 w-3.5" /> Approve &amp; build
-                      </Button>
+                        <Sparkles className="h-3.5 w-3.5" /> {i18nT("approveBuild")}</Button>
                     </div>
                   </div>
   ) : null
@@ -709,8 +710,8 @@ function BoardAIPanel({ boardId, api, disabled, open: openProp, onOpenChange, ha
             >
               <Sparkles className="size-3 text-agent" />
               {type === "auto"
-                ? "Auto · AI picks the best type"
-                : `Type: ${DIAGRAM_TYPES.find((t) => t.value === type)?.label ?? "Auto"}`}
+                ? i18nT("autoAIPicksTheBest")
+                : i18nT("type2", { value0: (DIAGRAM_TYPES.find((t) => t.value === type)?.label ?? i18nT("type2Auto")) })}
               <ChevronDown className={cn("h-3 w-3 transition-transform", showTypes && "rotate-180")} />
             </button>
 
@@ -747,10 +748,10 @@ function BoardAIPanel({ boardId, api, disabled, open: openProp, onOpenChange, ha
           {/* Depth: Quick is one pass; Detailed runs a plan -> expand pipeline
               for a deeper, real-world diagram (slower). */}
           <div className="mb-3 flex items-center gap-2">
-            <div className="inline-flex rounded-lg bg-hover p-0.5" role="group" aria-label="Depth">
+            <div className="inline-flex rounded-lg bg-hover p-0.5" role="group" aria-label={i18nT("depth")}>
             {([
-              { v: false, label: "Quick" },
-              { v: true, label: "Detailed" },
+              { v: false, label: i18nT("quick") },
+              { v: true, label: i18nT("detailed") },
             ] as const).map((opt) => (
               <button
                 key={opt.label}
@@ -768,7 +769,7 @@ function BoardAIPanel({ boardId, api, disabled, open: openProp, onOpenChange, ha
             ))}
             </div>
             <span className="text-meta text-ink-3">
-              {detailed ? "Plans, then expands for depth" : "Fast single pass"}
+              {detailed ? i18nT("plansThenExpandsForDepth") : i18nT("fastSinglePass")}
             </span>
           </div>
 
@@ -779,8 +780,7 @@ function BoardAIPanel({ boardId, api, disabled, open: openProp, onOpenChange, ha
             action={
               <Button size="sm" variant="outline" onClick={writeUp.start} disabled={!api || isStreaming} data-touch-target="" data-board-writeup-open="" className="h-7 gap-1.5 text-xs">
                 <FileText className="h-3.5 w-3.5" />
-                Write this up
-              </Button>
+                {i18nT("writeThisUp")}</Button>
             }
           />
 
@@ -789,18 +789,17 @@ function BoardAIPanel({ boardId, api, disabled, open: openProp, onOpenChange, ha
           <div className="mb-3 flex items-center gap-2 rounded-lg bg-sunken px-2.5 py-1.5">
             <Network className="size-3.5 shrink-0 text-agent" />
             <span className="min-w-0 flex-1 truncate text-meta text-ink-2">
-              Notes on the board already? Group them into themes.
-            </span>
+              {i18nT("notesOnTheBoardAlready")}</span>
             <Button
               size="sm"
               variant="outline"
               onClick={handleCluster}
               disabled={clustering || isStreaming || isSubmitting || !api}
               className="h-7 shrink-0 gap-1.5 text-xs"
-              title="Cluster and summarise the notes already on this board"
+              title={i18nT("clusterAndSummariseTheNotes")}
             >
               {clustering ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
-              {clustering ? "Clustering…" : "Cluster"}
+              {clustering ? i18nT("clustering") : "Cluster"}
             </Button>
           </div>
 
@@ -826,15 +825,14 @@ function BoardAIPanel({ boardId, api, disabled, open: openProp, onOpenChange, ha
               <div data-touch-group="" className="mt-1.5 flex flex-col gap-2 empty:hidden">
                 {synthesis.mapped && (
                   <div className="flex items-center justify-between gap-2">
-                    <p className="min-w-0 text-2xs text-muted-foreground">A summary mind map was added to the board.</p>
+                    <p className="min-w-0 text-2xs text-muted-foreground">{i18nT("aSummaryMindMapWas")}</p>
                     <Button size="sm" variant="outline" onClick={() => setMode("refine")} className="h-7 shrink-0 gap-1.5 text-xs">
-                      <Sparkles className="h-3.5 w-3.5" /> Refine diagram
-                    </Button>
+                      <Sparkles className="h-3.5 w-3.5" /> {i18nT("refineDiagram")}</Button>
                   </div>
                 )}
                 {draftTasks && synthesis.clusters.length > 0 && (
                   <div className="flex items-center gap-2">
-                    <span className="min-w-0 flex-1 text-2xs text-muted-foreground">Turn the themes into tasks, each with an owner and a date.</span>
+                    <span className="min-w-0 flex-1 text-2xs text-muted-foreground">{i18nT("turnTheThemesIntoTasks")}</span>
                     <Button
                       size="sm"
                       variant="outline"
@@ -844,8 +842,7 @@ function BoardAIPanel({ boardId, api, disabled, open: openProp, onOpenChange, ha
                       className="h-7 shrink-0 gap-1.5 text-xs"
                     >
                       <CheckSquare className="h-3.5 w-3.5" />
-                      Draft tasks
-                    </Button>
+                      {i18nT("draftTasks")}</Button>
                   </div>
                 )}
               </div>
@@ -864,7 +861,7 @@ function BoardAIPanel({ boardId, api, disabled, open: openProp, onOpenChange, ha
             }}
             data-escape-own=""
             onKeyDown={handleKeyDown}
-            placeholder={PROMPT_PLACEHOLDERS[type] || "Describe what you want to draw…"}
+            placeholder={PROMPT_PLACEHOLDERS[type] || i18nT("describeWhatYouWantTo2")}
             className="min-h-[72px] resize-none text-body"
             maxLength={2000}
             disabled={isStreaming}
@@ -884,7 +881,7 @@ function BoardAIPanel({ boardId, api, disabled, open: openProp, onOpenChange, ha
                 <>
                   <div className="mb-1.5 flex items-center gap-1.5 text-meta font-medium text-agent-ink">
                     <Milestone className="h-3.5 w-3.5" />
-                    Here&apos;s my plan{plan.title ? `: ${plan.title}` : ""}
+                    {i18nT("hereSMyPlan")}{plan.title ? `: ${plan.title}` : ""}
                   </div>
                   <ol className="mb-2 ml-4 list-decimal space-y-0.5 text-xs text-foreground/80">
                     {plan.steps.map((s, i) => (
@@ -897,16 +894,14 @@ function BoardAIPanel({ boardId, api, disabled, open: openProp, onOpenChange, ha
                 <>
                   <div className="mb-1.5 flex items-center gap-1.5 text-2xs font-medium text-warning-ink">
                     <Sparkles className="h-3.5 w-3.5" />
-                    A few details first
-                  </div>
+                    {i18nT("aFewDetailsFirst")}</div>
                   <ul className="mb-1 ml-4 list-disc space-y-0.5 text-xs text-foreground/80">
                     {plan.questions.map((q, i) => (
                       <li key={i}>{q}</li>
                     ))}
                   </ul>
                   <p className="text-2xs text-muted-foreground">
-                    Add these to your description above, then Plan or Generate again.
-                  </p>
+                    {i18nT("addTheseToYourDescription")}</p>
                 </>
               )}
             </div>
@@ -923,9 +918,9 @@ function BoardAIPanel({ boardId, api, disabled, open: openProp, onOpenChange, ha
                   ? `${STAGE_LABELS[stage || ""] || "Working"}…`
                   : api
                     ? detailed
-                      ? "Detailed takes longer"
+                      ? i18nT("detailedTakesLonger")
                       : "Cmd/Ctrl + Enter"
-                    : "Connecting…"}
+                    : i18nT("connecting")}
               </span>
             </div>
             <div className="flex shrink-0 items-center gap-1.5">
@@ -935,11 +930,10 @@ function BoardAIPanel({ boardId, api, disabled, open: openProp, onOpenChange, ha
                 onClick={handlePlan}
                 disabled={planLoading || isStreaming || !api}
                 className="gap-1.5"
-                title="Ask the Sidekick to clarify or plan before building"
+                title={i18nT("askTheSidekickToClarify")}
               >
                 {planLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Milestone className="h-3.5 w-3.5" />}
-                Plan first
-              </Button>
+                {i18nT("planFirst")}</Button>
               <Button size="sm" onClick={() => handleGenerate()} disabled={isStreaming || !api} className="gap-1.5">
                 {isStreaming ? (
                   <>
@@ -949,8 +943,7 @@ function BoardAIPanel({ boardId, api, disabled, open: openProp, onOpenChange, ha
                 ) : (
                   <>
                     <Sparkles className="h-3.5 w-3.5" />
-                    Generate
-                  </>
+                    {i18nT("generate")}</>
                 )}
               </Button>
             </div>
@@ -959,8 +952,7 @@ function BoardAIPanel({ boardId, api, disabled, open: openProp, onOpenChange, ha
   const refineBody = (
     <>
               <p className="text-2xs text-muted-foreground">
-                Tell AI how to change the diagram, or go deeper. Each change updates it in place.
-              </p>
+                {i18nT("tellAIHowToChange")}</p>
               <div className="flex flex-wrap gap-1.5">
                 <button
                   type="button"
@@ -968,8 +960,7 @@ function BoardAIPanel({ boardId, api, disabled, open: openProp, onOpenChange, ha
                   disabled={isSubmitting}
                   className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-background/50 px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-border hover:text-foreground disabled:opacity-50"
                 >
-                  <Network className="h-3.5 w-3.5" /> Go deeper
-                </button>
+                  <Network className="h-3.5 w-3.5" /> {i18nT("goDeeper")}</button>
               </div>
               <Textarea
                 ref={textareaRef}
@@ -986,7 +977,7 @@ function BoardAIPanel({ boardId, api, disabled, open: openProp, onOpenChange, ha
                   }
                   if (e.key === "Escape") setOpen(false)
                 }}
-                placeholder="e.g. add a payment-failed branch, or rename the first step"
+                placeholder={i18nT("eGAddAPayment")}
                 className="min-h-[64px] resize-none text-sm"
                 maxLength={2000}
                 disabled={isSubmitting}
@@ -1001,11 +992,10 @@ function BoardAIPanel({ boardId, api, disabled, open: openProp, onOpenChange, ha
   const refineActions = (
               <div className="flex items-center justify-between gap-2">
                 <Button variant="ghost" size="sm" onClick={startNewDiagram} disabled={isSubmitting} className="gap-1.5">
-                  <Sparkles className="h-3.5 w-3.5" /> New diagram
-                </Button>
+                  <Sparkles className="h-3.5 w-3.5" /> {i18nT("newDiagram")}</Button>
                 <Button size="sm" onClick={handleRefine} disabled={!api} busy={isSubmitting} className="shrink-0 gap-1.5">
                   <Sparkles className="h-3.5 w-3.5" />
-                  {isSubmitting ? "Applying" : "Apply change"}
+                  {isSubmitting ? "Applying" : i18nT("applyChange")}
                 </Button>
               </div>
   )
@@ -1037,7 +1027,7 @@ function BoardAIPanel({ boardId, api, disabled, open: openProp, onOpenChange, ha
               size="icon"
               className="h-6 w-6"
               onClick={() => setOpen(false)}
-              aria-label="Close"
+              aria-label={i18nT("closeAction")}
             >
               <X className="h-3.5 w-3.5" />
             </Button>
@@ -1075,8 +1065,7 @@ function BoardAIPanel({ boardId, api, disabled, open: openProp, onOpenChange, ha
           size="sm"
         >
           <Sparkles className="h-4 w-4" />
-          Ask AI
-        </Button>
+          {i18nT("askAI")}</Button>
       )}
       </div>
 

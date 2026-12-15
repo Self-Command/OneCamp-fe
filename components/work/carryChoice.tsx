@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // What becomes of the work that isn't done when a stretch of it ends: the
 // sentence ("4 tasks aren't done. Move them to the next cycle or the
@@ -32,11 +33,13 @@ export function CarryChoice<V extends string>({
   /** Drawn between the sentence and the choice: the tasks, say. */
   children?: React.ReactNode
 }) {
-  if (open === 0) return <p className="text-ui-sm text-ink-2">Every task in it is done.</p>
+    const { t: i18nT } = useTranslation();
+  
+  if (open === 0) return <p className="text-ui-sm text-ink-2">{i18nT("everyTaskInItIs")}</p>
   return (
     <div className="grid gap-3" data-carry-choice="">
       <p className="text-ui-sm text-ink-2">
-        {open} {open === 1 ? "task isn't" : "tasks aren't"} done. {ask}
+        {open} {open === 1 ? i18nT("taskIsnT") : i18nT("tasksArenT")} {i18nT("done7")}{" "}{ask}
       </p>
       {children}
       <RadioGroup value={value} onValueChange={(v) => onChange(v as V)} className="gap-1">

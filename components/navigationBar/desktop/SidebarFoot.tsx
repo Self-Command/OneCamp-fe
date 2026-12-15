@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 import { lazyPart } from "@/lib/lazy/lazyPart"
 
 import { memo, useEffect, useState } from "react"
@@ -121,6 +122,8 @@ export function SelfAvatar() {
  * hollow pause badge and "Paused · 1 h left".
  */
 export const SidebarFoot = memo(function SidebarFoot() {
+    const { t: i18nT } = useTranslation();
+  
   const self = useFetchOnlyOnce<UserProfileInterface>(GetEndpointUrl.SelfProfile)
   const profile = self.data?.data
   const status = useOwnStatus(profile?.user_uuid)
@@ -149,7 +152,7 @@ export const SidebarFoot = memo(function SidebarFoot() {
   if (inFocus && focus.focusUntil) {
     line = (
       <span className="shell-status-in" key="focus">
-        <b className="font-medium text-brand-text">In focus</b> until {clockTime(focus.focusUntil)}
+        <b className="font-medium text-brand-text">{i18nT("inFocus")}</b> until {clockTime(focus.focusUntil)}
       </span>
     )
   } else if (pausedUntil) {
@@ -167,13 +170,13 @@ export const SidebarFoot = memo(function SidebarFoot() {
   }
 
   const avatarFocus = inFocus
-    ? { fraction, done: fraction >= 1, label: `In focus until ${focus.focusUntil ? clockTime(focus.focusUntil) : ""}, ${pctLeft} % left` }
+    ? { fraction, done: fraction >= 1, label: i18nT("inFocusUntilLeft", { value0: (focus.focusUntil ? clockTime(focus.focusUntil) : ""), value1: (pctLeft) }) }
     : null
 
   return (
     <div className="shell-foot" data-sidebar-foot="">
       <ProfileMenu>
-        <button type="button" aria-label="Profile and settings" className="shell-foot-btn">
+        <button type="button" aria-label={i18nT("profileAndSettings")} className="shell-foot-btn">
           <FootAvatar profile={profile} size={28} focus={avatarFocus} paused={!inFocus && !!pausedUntil} />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-medium leading-[18px] text-ink">{displayNameOf(profile) || " "}</span>
@@ -186,14 +189,13 @@ export const SidebarFoot = memo(function SidebarFoot() {
           type="button"
           onClick={() => void focus.end()}
           disabled={focus.busy}
-          aria-label={`End focus time, ${left} left`}
+          aria-label={i18nT("endFocusTimeLeft", { value0: (left) })}
           className="h-6 shrink-0 rounded-[6px] bg-raised px-2 text-2xs font-medium text-ink shadow-e1 transition-shadow hover:shadow-e2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
         >
-          End
-        </button>
+          {i18nT("end")}</button>
       ) : (
         <ProfileMenu>
-          <button type="button" aria-label="Open the profile menu" {...ix("icon")} className="shell-icon-btn">
+          <button type="button" aria-label={i18nT("openTheProfileMenu")} {...ix("icon")} className="shell-icon-btn">
             <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
           </button>
         </ProfileMenu>
@@ -234,9 +236,11 @@ export function ProfileMenu({ children }: { children: React.ReactNode }) {
 
 /** The menu's room while its code comes, in its rows' shape: it opens at once, and fills in without a jump. */
 function MenuComing() {
+    const { t: i18nT } = useTranslation();
+  
   return (
-    <DropdownMenuContent side="top" align="start" sideOffset={6} aria-label="Profile and settings" aria-busy="true" className="shell-menu shell-pop">
-      <div role="status" aria-label="Loading the menu" className="h-[264px] overflow-hidden px-2 pt-2">
+    <DropdownMenuContent side="top" align="start" sideOffset={6} aria-label={i18nT("profileAndSettings")} aria-busy="true" className="shell-menu shell-pop">
+      <div role="status" aria-label={i18nT("loadingTheMenu")} className="h-[264px] overflow-hidden px-2 pt-2">
         <SkeletonRows rows={7} lines={1} />
       </div>
     </DropdownMenuContent>
@@ -248,11 +252,12 @@ function MenuComing() {
  * of the app's failed, so it doesn't say one did), and tries again.
  */
 function MenuFailed({ retry }: { retry: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
-    <DropdownMenuContent side="top" align="start" sideOffset={6} aria-label="Profile and settings" className="shell-menu shell-pop">
+    <DropdownMenuContent side="top" align="start" sideOffset={6} aria-label={i18nT("profileAndSettings")} className="shell-menu shell-pop">
       <p role="alert" className="px-2 pb-1 pt-2 text-ui-sm text-ink-2">
-        Couldn&apos;t open the menu. Check your connection.
-      </p>
+        {i18nT("couldnTOpenTheMenu")}</p>
       <DropdownMenuItem
         className="shell-menu-item"
         onSelect={(e) => {
@@ -260,8 +265,7 @@ function MenuFailed({ retry }: { retry: () => void }) {
           retry()
         }}
       >
-        Try again
-      </DropdownMenuItem>
+        {i18nT("tryAgain")}</DropdownMenuItem>
     </DropdownMenuContent>
   )
 }

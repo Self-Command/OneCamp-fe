@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * A version, read-only, in the doc's own type (docs programme B8), and with
@@ -103,6 +104,8 @@ function stagedTarget(box: HTMLElement, scroller: HTMLElement, place: Place | nu
 }
 
 export function VersionPreview({ versionId, html, failed, onRetry, compare, onDrawn, onBusy, className, scrollerRef }: VersionPreviewProps) {
+    const { t: i18nT } = useTranslation();
+  
   const ownScroller = React.useRef<HTMLDivElement>(null)
   const scroller = scrollerRef ?? ownScroller
   const box = React.useRef<HTMLDivElement>(null)
@@ -162,7 +165,7 @@ export function VersionPreview({ versionId, html, failed, onRetry, compare, onDr
     >
       <div className="doc-measure mx-auto w-full pt-8">
         <div className={cn(DOC_EDITOR_CLASS)}>
-          <div ref={box} className="ProseMirror history-preview" aria-label="The version's text" role="document" data-version-id={versionId} />
+          <div ref={box} className="ProseMirror history-preview" aria-label={i18nT("theVersionSText")} role="document" data-version-id={versionId} />
         </div>
       </div>
       {(failed || broken) && (
@@ -171,7 +174,7 @@ export function VersionPreview({ versionId, html, failed, onRetry, compare, onDr
         </div>
       )}
       {!failed && !broken && (html === undefined || !painted) && (
-        <div role="status" aria-label="Loading the version" className="absolute inset-x-0 top-0 mx-auto max-w-[784px] space-y-3 px-8 pt-8">
+        <div role="status" aria-label={i18nT("loadingTheVersion")} className="absolute inset-x-0 top-0 mx-auto max-w-[784px] space-y-3 px-8 pt-8">
           <Skeleton className="h-4 w-3/4" />
           <Skeleton className="h-4 w-full" />
           <Skeleton className="h-4 w-5/6" />

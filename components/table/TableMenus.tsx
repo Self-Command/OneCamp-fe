@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * The table page's two dropdown menus, a chunk of their own (lazyParts'
@@ -54,12 +55,14 @@ interface MenuProps {
  * (diet step 4, B4): the page drew its rows on every first load.
  */
 export function FieldsMenu({ trigger, open, onOpenChange, fields, hidden, onHidden }: MenuProps & { fields: TableField[]; hidden: readonly string[]; onHidden: (hidden: string[]) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const off = new Set(hidden)
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>{trigger}</PopoverTrigger>
       <PopoverContent align="end" className="content-float w-64 rounded-xl p-1 shadow-e3">
-        <p className="flex h-7 items-center px-2 text-meta font-medium text-ink-3">Fields</p>
+        <p className="flex h-7 items-center px-2 text-meta font-medium text-ink-3">{i18nT("fields")}</p>
         {fields.map((f, i) => {
           const G = fieldKind(f.type).glyph
           const isOff = off.has(f.id)
@@ -73,7 +76,7 @@ export function FieldsMenu({ trigger, open, onOpenChange, fields, hidden, onHidd
             >
               <G className="size-3.5 text-ink-3" aria-hidden />
               <span className={cn("min-w-0 flex-1 truncate", isOff && "text-ink-3")}>{f.name}</span>
-              {i === 0 ? <span className="text-meta text-ink-3">Primary</span> : isOff ? <EyeOff className="size-3.5 text-ink-3" aria-label="Hidden" /> : <Eye className="size-3.5 text-ink-3" aria-label="Shown" />}
+              {i === 0 ? <span className="text-meta text-ink-3">{i18nT("primary")}</span> : isOff ? <EyeOff className="size-3.5 text-ink-3" aria-label={i18nT("hidden")} /> : <Eye className="size-3.5 text-ink-3" aria-label={i18nT("shown")} />}
             </button>
           )
         })}
@@ -120,6 +123,8 @@ export function TableMoreMenu({
   /** A clean-up over the view's rows: none where the view has none. */
   onClean?: (step: CleanStep) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const router = useRouter()
   const confirm = useConfirm()
   const showMadeByAi = useShowMadeByAi(() => onShare("workspace"))
@@ -129,9 +134,9 @@ export function TableMoreMenu({
   // (UX review A20); showing it to the workspace is one tap, as before.
   const makePrivate = () =>
     confirm({
-      title: `Make “${name}” private?`,
-      description: "Only its owner and admins can open it. Everyone else in the workspace loses it now, the people chosen to edit it too.",
-      confirmText: "Make private",
+      title: i18nT("makePrivate", { value0: (name) }),
+      description: i18nT("onlyItsOwnerAndAdmins3"),
+      confirmText: i18nT("makePrivate2"),
       destructive: true,
       onConfirm: () => onShare("private"),
     })
@@ -150,9 +155,9 @@ export function TableMoreMenu({
   })
   const remove = () =>
     confirm({
-      title: `Delete the table "${name}"?`,
-      description: "It's removed for everyone, and kept in the trash with its rows and columns.",
-      confirmText: "Delete table",
+      title: i18nT("deleteTheTable", { value0: (name) }),
+      description: i18nT("itSRemovedForEveryone"),
+      confirmText: i18nT("deleteTable"),
       destructive: true,
       onConfirm: async () => {
         try {
@@ -197,8 +202,8 @@ export function TableMoreMenu({
         >
           <DropdownMenuItem onSelect={share}>
             {shared ? <Lock /> : <Globe />}
-            <span className="flex-1">{shared ? "Make private" : "Show to the workspace"}</span>
-            <span className="text-meta text-ink-3">{shared ? "Workspace" : "Private"}</span>
+            <span className="flex-1">{shared ? i18nT("makePrivate2") : i18nT("showToTheWorkspace")}</span>
+            <span className="text-meta text-ink-3">{shared ? i18nT("workspace") : i18nT("private")}</span>
           </DropdownMenuItem>
           <DropdownMenuItem
             onSelect={() => {
@@ -206,20 +211,15 @@ export function TableMoreMenu({
               setPublishing(true)
             }}
           >
-            <LayoutTemplate /> Save as template
-          </DropdownMenuItem>
+            <LayoutTemplate /> {i18nT("saveAsTemplate")}</DropdownMenuItem>
           <DropdownMenuItem onSelect={() => setImporting(true)}>
-            <Upload /> Import rows…
-          </DropdownMenuItem>
+            <Upload /> {i18nT("importRows")}</DropdownMenuItem>
           <DropdownMenuItem onSelect={() => onExport("csv")}>
-            <Download /> Export CSV
-          </DropdownMenuItem>
+            <Download /> {i18nT("exportCSV")}</DropdownMenuItem>
           <DropdownMenuItem onSelect={() => onExport("xlsx")}>
-            <FileSpreadsheet /> Export Excel
-          </DropdownMenuItem>
+            <FileSpreadsheet /> {i18nT("exportExcel")}</DropdownMenuItem>
           <DropdownMenuItem onSelect={() => onExport("pdf")}>
-            <Printer /> Print or save as PDF
-          </DropdownMenuItem>
+            <Printer /> {i18nT("printOrSaveAsPDF")}</DropdownMenuItem>
           {onFind || onClean ? <DropdownMenuSeparator /> : null}
           {onFind ? (
             <DropdownMenuItem
@@ -228,7 +228,7 @@ export function TableMoreMenu({
               }}
               aria-keyshortcuts={isMacLike() ? "Meta+Shift+H" : "Control+H"}
             >
-              <Replace /> <span className="flex-1">Find and replace</span>
+              <Replace /> <span className="flex-1">{i18nT("findAndReplace")}</span>
               <kbd aria-hidden="true" className="kbd max-sm:hidden">
                 {paletteKeys("replace")}
               </kbd>
@@ -237,27 +237,21 @@ export function TableMoreMenu({
           {onClean ? (
             <>
               <DropdownMenuItem onSelect={() => onClean("dedupe")}>
-                <Eraser /> Remove duplicate rows…
-              </DropdownMenuItem>
+                <Eraser /> {i18nT("removeDuplicateRows")}</DropdownMenuItem>
               <DropdownMenuItem onSelect={() => onClean("trim")}>
-                <AlignLeft /> Trim spaces…
-              </DropdownMenuItem>
+                <AlignLeft /> {i18nT("trimSpaces2")}</DropdownMenuItem>
               <DropdownMenuItem onSelect={() => onClean("split")}>
-                <Scissors /> Split text column…
-              </DropdownMenuItem>
+                <Scissors /> {i18nT("splitTextColumn")}</DropdownMenuItem>
             </>
           ) : null}
           {onFind || onClean ? <DropdownMenuSeparator /> : null}
           <DropdownMenuItem onSelect={onTrash}>
-            <RotateCcw /> Trash
-          </DropdownMenuItem>
+            <RotateCcw /> {i18nT("trash")}</DropdownMenuItem>
           <DropdownMenuItem onSelect={onVersions}>
-            <Bookmark /> Version history
-          </DropdownMenuItem>
+            <Bookmark /> {i18nT("versionHistory")}</DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={remove} className="text-danger-ink focus:text-danger-ink">
-            <Trash2 /> Delete table
-          </DropdownMenuItem>
+            <Trash2 /> {i18nT("deleteTable")}</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       {publishSeen ? (
@@ -294,6 +288,8 @@ export function RowHeightMenu({
   colors: RowColors | null
   onColors: (colors: RowColors | null) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   // By rules… opens their dialog, which keeps the focus the menu would take back to its trigger.
   const [handOff] = React.useState(focusHandOff)
   const [editing, setEditing] = React.useState(false)
@@ -312,7 +308,7 @@ export function RowHeightMenu({
       >
         <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="content-float w-52 rounded-xl p-1 shadow-e3" onCloseAutoFocus={handOff.onCloseAutoFocus}>
-          <p className="flex h-7 items-center px-2 text-meta font-medium text-ink-3">Row height</p>
+          <p className="flex h-7 items-center px-2 text-meta font-medium text-ink-3">{i18nT("rowHeight")}</p>
           <DropdownMenuRadioGroup value={height}>
             {ROW_HEIGHTS.map((h) => (
               <DropdownMenuRadioItem key={h.value} value={h.value} onSelect={() => onHeight(h.value)} className="gap-2">
@@ -325,26 +321,24 @@ export function RowHeightMenu({
             ))}
           </DropdownMenuRadioGroup>
           <DropdownMenuSeparator />
-          <p className="flex h-7 items-center px-2 text-meta font-medium text-ink-3">Colour rows</p>
+          <p className="flex h-7 items-center px-2 text-meta font-medium text-ink-3">{i18nT("colourRows")}</p>
           {/* A view's colour scales colour cells, not rows: None and By a field keep them. */}
           <DropdownMenuRadioGroup value={!kept ? "none" : "field" in kept ? `field:${kept.field}` : kept.rules.length ? "rules" : "none"}>
             <DropdownMenuRadioItem value="none" onSelect={() => onColors(scales ? { rules: [], scales } : null)}>
-              None
-            </DropdownMenuRadioItem>
+              {i18nT("noneValue")}</DropdownMenuRadioItem>
             {choices.map((f) => (
               <DropdownMenuRadioItem key={f.id} value={`field:${f.id}`} onSelect={() => onColors({ field: f.id, ...(scales ? { scales } : {}) })}>
-                <span className="truncate">By {f.name}</span>
+                <span className="truncate">{i18nT("by8")}{" "}{f.name}</span>
               </DropdownMenuRadioItem>
             ))}
             <DropdownMenuRadioItem value="rules" onSelect={handOff.to(() => setEditing(true))}>
-              By rules…
-            </DropdownMenuRadioItem>
+              {i18nT("byRules")}</DropdownMenuRadioItem>
           </DropdownMenuRadioGroup>
           {list !== null ? (
             <>
               <DropdownMenuSeparator />
               <DropdownMenuItem onSelect={onList}>
-                <List /> {list ? "Show as a grid" : "Show as a list"}
+                <List /> {list ? i18nT("showAsAGrid") : i18nT("showAsAList")}
               </DropdownMenuItem>
             </>
           ) : null}

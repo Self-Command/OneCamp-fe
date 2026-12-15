@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The picker with what it needs from this device: whether backgrounds can run
 // in this browser (its surface's control asks the camera's processor), the
@@ -31,6 +32,8 @@ export type ChooserProps = { control: CallEffectsControl; controls: PickerContro
 const paintMade: ComposerProps["paint"] = (recipe) => drawScene(sceneFromRecipe(recipe))
 
 export default function EffectsChooser({ control, controls, problem, columns, Composer, foot }: ChooserProps) {
+    const { t: i18nT } = useTranslation();
+  
   const [unavailable, setUnavailable] = React.useState<string | null>(null)
   const [picture, setPicture] = React.useState<string | null>(() => readPicture())
   const [note, setNote] = React.useState<string | null>(null)
@@ -67,7 +70,7 @@ export default function EffectsChooser({ control, controls, problem, columns, Co
       setNote(remembered ? null : "This browser won't keep your picture, so it lasts until you close the page.")
       control.setBackground({ kind: "picture", at: Date.now() })
     } catch (e) {
-      callToast({ title: "That picture can't be used", description: (e as Error).message, variant: "destructive" })
+      callToast({ title: i18nT("thatPictureCanTBe"), description: (e as Error).message, variant: "destructive" })
     }
   }
   // A scene painted from the model's recipe: kept in its own slot, the same way as a picture, and put on live.
@@ -80,7 +83,7 @@ export default function EffectsChooser({ control, controls, problem, columns, Co
       setToTile("put")
       control.setBackground({ kind: "scene", at: Date.now() })
     } catch (e) {
-      callToast({ title: "That scene can't be used", description: (e as Error).message, variant: "destructive" })
+      callToast({ title: i18nT("thatSceneCanTBe"), description: (e as Error).message, variant: "destructive" })
     }
   }
   return (

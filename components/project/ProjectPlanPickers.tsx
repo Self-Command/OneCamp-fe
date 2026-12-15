@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The plan's priority and dates pickers (linear-15): a chunk of its own that
 // the chips (ProjectPlanChips) fetch as the pointer or the focus reaches their
@@ -39,6 +40,8 @@ const ENDS = ["start", "target"] as const
  * period's first day and a target to its last.
  */
 function DatesPicker({ plan, onPick }: { plan: ProjectPlan; onPick: PlanPick }) {
+    const { t: i18nT } = useTranslation();
+  
   const [end, setEnd] = useState<"start" | "target">(plan.start && !plan.target ? "start" : "target")
   const when = plan[end]
   const [resolution, setResolution] = useState<PlanResolution>(when?.resolution ?? "quarter")
@@ -60,24 +63,24 @@ function DatesPicker({ plan, onPick }: { plan: ProjectPlan; onPick: PlanPick }) 
   return (
     <div data-plan-dates="" className="space-y-2 p-1">
       <SegmentedControl
-        aria-label="Which date"
+        aria-label={i18nT("whichDate")}
         value={end}
         onValueChange={switchTo}
         options={ENDS.map((e) => ({
           value: e,
           label: (
             <>
-              {e === "start" ? "Start" : "Target"}
+              {e === "start" ? i18nT("start") : i18nT("target")}
               {plan[e] && <span className="font-[450] text-ink-3"> · {whenWords(plan[e])}</span>}
             </>
           ),
         }))}
         className="grid w-full grid-cols-2"
       />
-      <SegmentedControl aria-label="Chosen as" value={resolution} onValueChange={setResolution} options={PLAN_RESOLUTIONS} className="grid w-full grid-cols-5" itemClassName="px-0.5" />
+      <SegmentedControl aria-label={i18nT("chosenAs")} value={resolution} onValueChange={setResolution} options={PLAN_RESOLUTIONS} className="grid w-full grid-cols-5" itemClassName="px-0.5" />
       {resolution === "day" ? (
         <DateField
-          aria-label={end === "start" ? "Start day" : "Target day"}
+          aria-label={end === "start" ? i18nT("startDay") : i18nT("targetDay")}
           value={when?.resolution === "day" ? when.date : ""}
           onChange={(day) => (day ? choose(day) : clear())}
           min={end === "target" ? plan.start?.date : undefined}
@@ -88,13 +91,13 @@ function DatesPicker({ plan, onPick }: { plan: ProjectPlan; onPick: PlanPick }) 
       ) : (
         <>
           <div className="flex items-center justify-between">
-            <button type="button" aria-label="The year before" onClick={() => setYear((y) => y - 1)} className="flex size-7 items-center justify-center rounded-md text-ink-2 hover:bg-press">
+            <button type="button" aria-label={i18nT("theYearBefore")} onClick={() => setYear((y) => y - 1)} className="flex size-7 items-center justify-center rounded-md text-ink-2 hover:bg-press">
               <ChevronLeft aria-hidden="true" className="size-4" />
             </button>
             <span data-plan-year={year} className="text-sm font-[510] tabular-nums text-foreground">
               {year}
             </span>
-            <button type="button" aria-label="The year after" onClick={() => setYear((y) => y + 1)} className="flex size-7 items-center justify-center rounded-md text-ink-2 hover:bg-press">
+            <button type="button" aria-label={i18nT("theYearAfter")} onClick={() => setYear((y) => y + 1)} className="flex size-7 items-center justify-center rounded-md text-ink-2 hover:bg-press">
               <ChevronRight aria-hidden="true" className="size-4" />
             </button>
           </div>
@@ -120,7 +123,7 @@ function DatesPicker({ plan, onPick }: { plan: ProjectPlan; onPick: PlanPick }) 
         // The last row, set off by a hairline, a thumb's size on touch (PartRetry's rule).
         <div className="border-t border-line pt-1">
           <button type="button" onClick={clear} className="min-h-11 w-full rounded-md text-xs text-ink-3 hover:bg-press hover:text-foreground md:min-h-7">
-            {end === "start" ? "Clear the start" : "Clear the target"}
+            {end === "start" ? i18nT("clearTheStart") : i18nT("clearTheTarget")}
           </button>
         </div>
       )}

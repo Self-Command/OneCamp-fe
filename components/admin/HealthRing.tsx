@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The installation's health as a ring (design v3, admin A21, mock M8): the
 // owned ProgressRing at 6px, filled moss to the healthy share over a full
@@ -31,6 +32,8 @@ export function HealthRing({
   rest: "danger" | "sun"
   size?: number
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const share = healthShare(healthy, total)
   const next = useRef(0)
   const [layers, setLayers] = useState<Layer[]>(() => [{ key: 0, share, rest }])
@@ -65,11 +68,11 @@ export function HealthRing({
           >
             {l.share < 1 && (
               <span aria-hidden="true" className={cn("col-start-1 row-start-1", l.rest === "danger" ? "cfg-ring-rest-danger" : "cfg-ring-rest-sun")}>
-                <ProgressRing value={100} size={size} weight={6} label="Needs attention" />
+                <ProgressRing value={100} size={size} weight={6} label={i18nT("needsAttention")} />
               </span>
             )}
             <span className="cfg-ring-health col-start-1 row-start-1">
-              <ProgressRing value={l.share * 100} size={size} weight={6} label={`${healthy} of ${total} healthy`} />
+              <ProgressRing value={l.share * 100} size={size} weight={6} label={i18nT("ofHealthy", { value0: (healthy), value1: (total) })} />
             </span>
           </span>
         )

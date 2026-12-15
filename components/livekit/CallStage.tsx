@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The call screen's own pieces, apart from LiveKit's (design v3, hub.md §7):
 // the face for a camera that is off, the name plate and its level bars, the
@@ -148,6 +149,8 @@ export function NamePlate({
   children?: ReactNode
   className?: string
 }) {
+    const { t: i18nT } = useTranslation();
+  
   // The first word is cut last: the rest of the name (and a share's "is presenting") gives way first (V-211).
   const at = name.indexOf(" ")
   const first = at < 0 ? name : name.slice(0, at)
@@ -163,7 +166,7 @@ export function NamePlate({
         className,
       )}
     >
-      {screen ? <span className="sr-only">{`${name}'s screen`}</span> : null}
+      {screen ? <span className="sr-only">{i18nT("sScreen", { value0: (name) })}</span> : null}
       <span className="flex min-w-0 items-center" aria-hidden={screen || undefined}>
         {screen ? <MonitorUp data-share-glyph="" className="mr-1 size-3 shrink-0" /> : null}
         <span data-plate-first="" className="max-w-full shrink-0 truncate">
@@ -181,9 +184,9 @@ export function NamePlate({
       {tags.map((k) => (
         <PersonTag key={k} kind={k} mark />
       ))}
-      {muted ? <MicOff className="size-3 shrink-0 text-[#FF8086]" aria-label="Muted" /> : speaking ? <LevelBars level={level} /> : null}
+      {muted ? <MicOff className="size-3 shrink-0 text-[#FF8086]" aria-label={i18nT("muted")} /> : speaking ? <LevelBars level={level} /> : null}
       {poor ? (
-        <span aria-label="Poor connection" className="flex h-2.5 items-end gap-px">
+        <span aria-label={i18nT("poorConnection")} className="flex h-2.5 items-end gap-px">
           {[4, 7, 10].map((px, i) => (
             <i key={px} className={cn("block w-0.5 rounded-[1px]", i === 0 ? "bg-warning-ink" : "bg-white/20")} style={{ height: px }} />
           ))}
@@ -330,12 +333,14 @@ export function CallStatusRow({ children }: { children: ReactNode }) {
  * the pill keeps the dot and time; who started it is still read out.
  */
 export function RecordingPill({ by, since }: { by: string | null; since?: number | null }) {
+    const { t: i18nT } = useTranslation();
+  
   const elapsed = useElapsed(since ?? null)
   return (
     <div role="status" className="min-w-0">
       <span className={cn(STAGE_PILL, "hub-pop-down text-[#EEEEF0]")} data-recording-pill="">
         <span className="content-save-land size-2 shrink-0 rounded-full bg-destructive" aria-hidden="true" />
-        Recording{by ? <span className="sr-only @3xl:not-sr-only">{` · started by ${by}`}</span> : null}
+        {i18nT("recording")}{by ? <span className="sr-only @3xl:not-sr-only">{i18nT("startedBy", { value0: (by) })}</span> : null}
         {elapsed ? <span className="tabular-nums text-ink-2">{elapsed}</span> : null}
       </span>
     </div>
@@ -347,11 +352,13 @@ export function RecordingPill({ by, since }: { by: string | null; since?: number
  * Control), for as long as it is: the same steady pill as the recording's.
  */
 export function LockedPill({ by }: { by?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <div role="status" className="min-w-0">
       <span className={cn(STAGE_PILL, "hub-pop-down text-[#EEEEF0]")} data-locked-pill="">
         <Lock className="size-3.5 shrink-0 text-ink-2" aria-hidden="true" />
-        Locked{by ? <span className="sr-only @3xl:not-sr-only">{` · by ${by}`}</span> : null}
+        {i18nT("locked")}{by ? <span className="sr-only @3xl:not-sr-only">{i18nT("by2", { value0: (by) })}</span> : null}
       </span>
     </div>
   )
@@ -380,6 +387,8 @@ export function CaptionsPill({
   /** What an edition adds to the details (lib/addOns/captions): the AI edition's Captions in. */
   more?: ReactNode
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const label = captionsLabel(transcription)
   const titleId = useId()
   return (
@@ -387,7 +396,7 @@ export function CaptionsPill({
       <PopoverTrigger asChild>
         <button
           type="button"
-          aria-label={`${label}. Where speech goes`}
+          aria-label={i18nT("whereSpeechGoes", { value0: (label) })}
           className={cn(STAGE_PILL, "hub-pop-down pointer-events-auto text-[#EEEEF0] transition-colors hover:bg-[#2A2B30] focus-visible:outline-2 focus-visible:outline-brand")}
           data-captions-pill=""
         >
@@ -398,24 +407,22 @@ export function CaptionsPill({
       <PopoverContent side="bottom" align="center" aria-labelledby={titleId} className={cn(CALL_SURFACE, "w-80 max-w-[calc(100vw-24px)] text-ui-sm")}>
         <div data-captions-details="">
           <p id={titleId} className="font-medium text-foreground">
-            Captions are on
-          </p>
-          {transcription.by ? <p className="text-meta text-ink-3">Turned on by {transcription.by}</p> : null}
+            {i18nT("captionsAreOn")}</p>
+          {transcription.by ? <p className="text-meta text-ink-3">{i18nT("turnedOnBy")}{" "}{transcription.by}</p> : null}
           <p className="mt-2 text-ink-2 text-pretty">{captionsWhereText(transcription)}</p>
-          {captioningMe === false ? <p className="mt-2 text-ink-2">Your own speech isn&apos;t being captioned.</p> : null}
+          {captioningMe === false ? <p className="mt-2 text-ink-2">{i18nT("yourOwnSpeechIsnT")}</p> : null}
           {more}
         </div>
         {onToggleMe || onTurnOff ? (
           <div className="mt-3 flex flex-wrap justify-end gap-2" data-captions-choices="">
             {onToggleMe ? (
               <Button size="sm" variant="ghost" onClick={onToggleMe} className="max-md:h-11 max-md:flex-1">
-                {captioningMe === false ? "Caption me again" : "Stop captioning me"}
+                {captioningMe === false ? i18nT("captionMeAgain") : i18nT("stopCaptioningMe")}
               </Button>
             ) : null}
             {onTurnOff ? (
               <Button size="sm" variant="secondary" onClick={onTurnOff} className="max-md:h-11 max-md:flex-1">
-                Turn off for everyone
-              </Button>
+                {i18nT("turnOffForEveryone")}</Button>
             ) : null}
           </div>
         ) : null}
@@ -479,10 +486,12 @@ export const GREEN_ROOM_GROUND =
  * and where the call is. It replaced a generic spinner.
  */
 export function CallConnecting({ place, embedded }: { place?: string; embedded?: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   // In a sentence: "Connecting to an instant meeting…".
   const label = placeInSentence(place)
   return (
-    <div role="status" aria-label="Connecting to the call" className={cn("dark flex h-full w-full flex-col items-center justify-center gap-4 bg-[#0B0C0E]", callScreenHeight(embedded))} data-call-connecting="">
+    <div role="status" aria-label={i18nT("connectingToTheCall")} className={cn("dark flex h-full w-full flex-col items-center justify-center gap-4 bg-[#0B0C0E]", callScreenHeight(embedded))} data-call-connecting="">
       <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden>
         <defs>
           <linearGradient id="call-core" x1="0" y1="0" x2="1" y2="1">
@@ -496,7 +505,7 @@ export function CallConnecting({ place, embedded }: { place?: string; embedded?:
           <circle cx="24" cy="4" r="3" fill="var(--camp-sky)" />
         </g>
       </svg>
-      <p className="text-ui text-ink-2">{label ? `Connecting to ${label}…` : "Connecting to the call…"}</p>
+      <p className="text-ui text-ink-2">{label ? i18nT("connectingTo", { value0: (label) }) : i18nT("connectingToTheCall2")}</p>
     </div>
   )
 }
@@ -507,9 +516,11 @@ export function CallConnecting({ place, embedded }: { place?: string; embedded?:
  * the captions notice.
  */
 export function CallReconnecting({ inline = false }: { inline?: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <div role="status" className={inline ? "pointer-events-none" : "pointer-events-none absolute left-1/2 top-12 z-30 -translate-x-1/2"}>
-      <span className="hub-pop-down flex h-7 items-center rounded-[14px] bg-camp-sun-tint px-3 text-meta font-medium text-camp-sun-ink">Reconnecting…</span>
+      <span className="hub-pop-down flex h-7 items-center rounded-[14px] bg-camp-sun-tint px-3 text-meta font-medium text-camp-sun-ink">{i18nT("reconnecting")}</span>
     </div>
   )
 }
@@ -536,17 +547,19 @@ export function CallLeft({
   /** Beside other work (split view) rather than on the call's own page. */
   embedded?: boolean
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const parts = [minutes ? `${minutes} min` : "", withWhom ? `with ${withWhom}` : ""].filter(Boolean).join(" ")
   return (
     <div className={cn("dark flex h-full w-full items-center justify-center bg-[#0B0C0E] p-4 text-foreground", callScreenHeight(embedded))} data-call-left="">
       <div className="hub-pop w-[360px] max-w-full rounded-[16px] bg-[#1B1C1F] p-5 shadow-e4">
-        <h2 className="text-title-3 font-semibold">You left the call</h2>
+        <h2 className="text-title-3 font-semibold">{i18nT("youLeftTheCall")}</h2>
         {parts ? <p className="mt-1 text-ui text-ink-2">{parts}</p> : null}
         <div className="mt-4 flex flex-wrap gap-2">
-          {onRejoin ? <Button onClick={onRejoin}>Rejoin</Button> : null}
+          {onRejoin ? <Button onClick={onRejoin}>{i18nT("rejoin")}</Button> : null}
           {onBack ? (
             <Button variant="secondary" onClick={onBack}>
-              {backLabel ?? "Back"}
+              {backLabel ?? i18nT("back")}
             </Button>
           ) : null}
         </div>
@@ -583,6 +596,8 @@ export function CallRemoved({
   kind?: "removed" | "failed" | "unavailable"
   embedded?: boolean
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const stage = kind !== "unavailable"
   return (
     <div
@@ -597,7 +612,7 @@ export function CallRemoved({
             {primary ? <Button onClick={primary.onClick}>{primary.label}</Button> : null}
             {onBack ? (
               <Button variant="secondary" onClick={onBack}>
-                {backLabel ?? "Back"}
+                {backLabel ?? i18nT("back")}
               </Button>
             ) : null}
           </div>

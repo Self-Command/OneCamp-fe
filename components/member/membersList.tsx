@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { displayNameOf } from "@/lib/personName"
 import {useState} from "react";
@@ -28,6 +29,8 @@ const FIND_FROM = 8
 import { useDebounce } from "@/hooks/useDebounce";
 
 const MembersList: React.FC<MembersListPropInterface> = ({isAdmin, blockExitForUUID, usersList, isLoading, handleMakeAdmin, handleRemoveAdmin, handleRemoveMember, renderRole}) => {
+      const { t: i18nT } = useTranslation();
+    
 
     const [query, setQuery] = useState('')
     const debouncedQuery = useDebounce(query, 300)
@@ -51,7 +54,7 @@ const MembersList: React.FC<MembersListPropInterface> = ({isAdmin, blockExitForU
                 members…" fields, one adding and one filtering, read as one
                 field twice (PTC-18). */}
             {usersList.length >= FIND_FROM && (
-                <SearchInput placeholder="Find a member…" aria-label="Find a member" value={query} onValueChange={setQuery} className="mb-4 flex-shrink-0" />
+                <SearchInput placeholder={i18nT("findAMember")} aria-label={i18nT("findAMember2")} value={query} onValueChange={setQuery} className="mb-4 flex-shrink-0" />
             )}
 
             <div className="flex-1 overflow-y-auto space-y-1 pr-1 custom-scrollbar">
@@ -62,15 +65,13 @@ const MembersList: React.FC<MembersListPropInterface> = ({isAdmin, blockExitForU
                         <div className="bg-primary/10 p-3 rounded-full mb-4">
                             <Search className="h-6 w-6 text-primary" />
                         </div>
-                        <h3 className="text-lg font-semibold">No members found</h3>
+                        <h3 className="text-lg font-semibold">{i18nT("noMembersFound")}</h3>
                         <p className="text-sm text-muted-foreground mt-1 max-w-xs">
-                            Add members to collaborate on projects.
-                        </p>
+                            {i18nT("addMembersToCollaborateOn")}</p>
                     </div>
                 ) : filteredProject?.length === 0 ? (
                     <div className="text-center py-8 text-muted-foreground text-sm italic">
-                        No members match your search.
-                    </div>
+                        {i18nT("noMembersMatchYourSearch")}</div>
                 ) : (filteredProject.map((user) => {
                     let s = false
                     if(!foundSelf){

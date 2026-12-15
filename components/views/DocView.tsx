@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { displayNameOf } from "@/lib/personName"
 import { OWN_ERRORS } from "@/lib/axiosInstance";
@@ -77,6 +78,8 @@ export const useDocInfo = (docId: string) => useFetch<DocInfoResponse & { data: 
 // Main page
 // ---------------------------------------------------------------------------
 export function DocView({ docId }: { docId: string }) {
+      const { t: i18nT } = useTranslation();
+    
     const userProfile = useFetchOnlyOnce<UserProfileInterface>(GetEndpointUrl.SelfProfile);
     const gate = useEditionGate();
 
@@ -456,17 +459,16 @@ export function DocView({ docId }: { docId: string }) {
         return (
             <EmptyState
                 illustration={<SpotError />}
-                title={offline ? "You're offline" : "Can't reach the server"}
+                title={offline ? i18nT("youReOffline2") : i18nT("canTReachTheServer")}
                 description={offline
-                    ? "This doc opens when you're back online. Nothing in it has been lost."
-                    : "Nothing in this doc has been lost. Try again in a moment."}
+                    ? i18nT("thisDocOpensWhenYou")
+                    : i18nT("nothingInThisDocHas")}
                 headingLevel={2}
                 className="py-20"
                 action={
                     <Button variant="outline" size="sm" onClick={() => void refreshDocInfo()} className="gap-1.5">
                         <RefreshCw className="h-3.5 w-3.5" />
-                        Try again
-                    </Button>
+                        {i18nT("tryAgain")}</Button>
                 }
             />
         );
@@ -492,8 +494,7 @@ export function DocView({ docId }: { docId: string }) {
                 className="py-20"
                 action={
                     <Button variant="outline" size="sm" onClick={() => router.replace(hosted.path)}>
-                        Open the row
-                    </Button>
+                        {i18nT("openTheRow")}</Button>
                 }
             />
         );
@@ -513,7 +514,7 @@ export function DocView({ docId }: { docId: string }) {
 
     if (!docInfo) {
         // Not there, or no longer (PTC-FIX's shared state, as projects and tasks say it).
-        return <LoadFailureState kind="gone" noun="doc" back={{ label: "Back to docs", href: "/app/doc" }} className="py-12" />;
+        return <LoadFailureState kind="gone" noun="doc" back={{ label: i18nT("backToDocs"), href: "/app/doc" }} className="py-12" />;
     }
 
 
@@ -559,8 +560,8 @@ export function DocView({ docId }: { docId: string }) {
                         size="icon-sm"
                         onClick={() => setFocusMode(false)}
                         className="bg-pop shadow-e3"
-                        aria-label="Exit focus mode"
-                        title="Exit focus mode (Esc)"
+                        aria-label={i18nT("exitFocusMode")}
+                        title={i18nT("exitFocusModeEsc")}
                     >
                         <Minimize2 className="h-4 w-4" />
                     </Button>
@@ -613,7 +614,7 @@ export function DocView({ docId }: { docId: string }) {
                                 admin={!!userProfile.data?.data?.user_is_admin}
                                 className="mt-1 mb-2"
                                 action={abilities.askRead ? (
-                                    <Button variant="ghost" size="sm" className="h-7 px-2" onClick={() => bus.emit('aiRun', {})}>Ask AI</Button>
+                                    <Button variant="ghost" size="sm" className="h-7 px-2" onClick={() => bus.emit('aiRun', {})}>{i18nT("askAI")}</Button>
                                 ) : null}
                             />
                         ) : null}

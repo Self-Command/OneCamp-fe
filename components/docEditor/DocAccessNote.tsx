@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { OWN_ERRORS } from "@/lib/axiosInstance"
@@ -40,6 +41,8 @@ export function DocAccessNote({
     action?: React.ReactNode
     className?: string
 }) {
+      const { t: i18nT } = useTranslation();
+    
     const access = useFetch<{ data?: DocAccess }>(docId ? docAccessKey(docId) : "", undefined, undefined, OWN_ERRORS)
     const locked = !!access.data?.data?.locked
     const canRequest = access.data?.data?.can_request === true
@@ -69,19 +72,19 @@ export function DocAccessNote({
             <span>
                 {sentence}
                 {suffix}.
-                {admin && <span className="text-ink-3"> Being an admin doesn&apos;t open docs or change what you can do in them.</span>}
+                {admin && <span className="text-ink-3"> {i18nT("beingAnAdminDoesnT")}</span>}
             </span>
             {sent ? (
-                <span className="text-ink-3">Request sent</span>
+                <span className="text-ink-3">{i18nT("requestSent")}</span>
             ) : (
                 canRequest &&
                 !locked && (
                     <Button variant="ghost" size="sm" className="h-7 px-2" disabled={state === "sending"} onClick={() => void ask()}>
-                        {want === "edit" ? "Request edit access" : "Request access to comment"}
+                        {want === "edit" ? i18nT("requestEditAccess") : i18nT("requestAccessToComment")}
                     </Button>
                 )
             )}
-            {state === "failed" && <span className="text-ink-3">Couldn&apos;t send the request. Try again.</span>}
+            {state === "failed" && <span className="text-ink-3">{i18nT("couldnTSendTheRequest")}</span>}
             {action}
         </div>
     )

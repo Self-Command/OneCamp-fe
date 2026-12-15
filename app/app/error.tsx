@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useEffect } from "react"
 import { CrashState, crashDetails } from "@/components/error/CrashState"
@@ -17,13 +18,15 @@ import { CrashState, crashDetails } from "@/components/error/CrashState"
  * Try again and Copy details. Development builds keep the message.
  */
 export default function AppRouteError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   useEffect(() => {
     console.error(error)
   }, [error])
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col items-center justify-center px-4 py-16">
-      <CrashState title="Something broke on this page" digest={error.digest} onRetry={reset} details={() => crashDetails(error)}>
+      <CrashState title={i18nT("somethingBrokeOnThisPage")} digest={error.digest} onRetry={reset} details={() => crashDetails(error)}>
         {process.env.NODE_ENV === "development" && (
           <pre className="mt-6 max-h-48 w-full max-w-xl overflow-auto rounded-lg bg-sunken p-3 text-left font-mono text-2xs text-ink-2">
             {error.name}: {error.message}

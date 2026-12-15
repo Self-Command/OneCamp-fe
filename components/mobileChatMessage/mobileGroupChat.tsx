@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { displayNameOf } from "@/lib/personName"
 import {useFetch, useFetchOnlyOnce} from "@/hooks/useFetch";
@@ -46,6 +47,8 @@ import { PhoneBarActions } from "@/components/navigationBar/mobile/phoneBarActio
 const NO_ITEMS: never[] = []
 
 export const MobileGroupChat = ({ grpId, chatMessageUUID }: { grpId: string, chatMessageUUID: string }) => {
+      const { t: i18nT } = useTranslation();
+    
 
     const chatInfo = useFetch<ChatInfoRes>(
         grpId && chatMessageUUID ? `${ChatGet.GetChatWithAllComments}/${chatMessageUUID}` : "",
@@ -78,7 +81,7 @@ export const MobileGroupChat = ({ grpId, chatMessageUUID }: { grpId: string, cha
     }
 
     if (chatInfo.isLoading|| !chatState || !chatInfo.data?.data) {
-        return <div role="status" aria-label="Loading comments"><SkeletonRows rows={4} lines={2} /></div>
+        return <div role="status" aria-label={i18nT("loadingComments2")}><SkeletonRows rows={4} lines={2} /></div>
     }
 
 

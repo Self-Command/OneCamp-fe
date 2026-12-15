@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type MutableRefObject, type ReactNode } from "react";
 import { addDays, format, isSameDay, isWeekend, parseISO, startOfDay } from "date-fns";
@@ -320,6 +321,8 @@ export const WeekView = memo(function WeekView({
   workHours,
   zones = [],
 }: WeekViewProps) {
+    const { t: i18nT } = useTranslation();
+  
   const scrollRef = useRef<HTMLDivElement>(null);
   const colsRef = useRef<HTMLDivElement>(null);
   const days = useMemo(() => daysGiven ?? Array.from({ length: dayCount }, (_, i) => addDays(startOfDay(weekStart), i)), [daysGiven, weekStart, dayCount]);
@@ -885,7 +888,7 @@ export const WeekView = memo(function WeekView({
                 {onDraft ? (
                   <button
                     type="button"
-                    aria-label={`New all-day event on ${format(day, "EEEE d MMMM")}`}
+                    aria-label={i18nT("newAllDayEventOn", { value0: (format(day, "EEEE d MMMM")) })}
                     onClick={(e) => onDraft({ start: day, end: addDays(day, 1), allDay: true }, e.currentTarget)}
                     className="absolute right-1.5 top-1.5 flex size-5 items-center justify-center rounded-sm text-ink-3 opacity-0 transition-opacity hover:bg-hover hover:text-ink focus-visible:opacity-100 group-hover/dh:opacity-100 [@media(hover:none)]:opacity-100"
                   >
@@ -900,11 +903,10 @@ export const WeekView = memo(function WeekView({
         {/* All-day rail: 32 px plus 24 px per extra track, three at most, then "+N". */}
         <div className="relative flex border-b border-line-2 bg-sheet" data-all-day-rail="">
           <div className="relative flex shrink-0 items-start justify-end gap-0.5 pr-2 pt-2 text-micro text-ink-3" style={{ width: gutter }}>
-            All day
-            {railTracks > 1 ? (
+            {i18nT("allDay")}{railTracks > 1 ? (
               <button
                 type="button"
-                aria-label={railOpen ? "Collapse all-day events" : "Expand all-day events"}
+                aria-label={railOpen ? i18nT("collapseAllDayEvents") : i18nT("expandAllDayEvents")}
                 data-touch-target=""
                 aria-expanded={railOpen}
                 onClick={() => setRailOpen((o) => !o)}
@@ -1090,13 +1092,12 @@ export const WeekView = memo(function WeekView({
             <div className="pointer-events-none absolute inset-y-0 right-0 z-10 flex flex-col items-center justify-center gap-2" style={{ left: gutter }} data-calendar-blank="">
               <SpotCalendar size={64} />
               <p className="pointer-events-auto flex h-8 items-center gap-1 rounded-[16px] bg-pop px-3 text-ui-sm text-ink-2 shadow-e1">
-                {single ? (isSameDay(days[0], now) ? "Nothing on today" : "Nothing on this day") : "Nothing on this week"}
+                {single ? (isSameDay(days[0], now) ? i18nT("nothingOnToday") : i18nT("nothingOnThisDay")) : i18nT("nothingOnThisWeek")}
                 {onNewEvent ? (
                   <>
                     <span aria-hidden="true">·</span>
                     <button type="button" onClick={onNewEvent} data-touch-target="" className="font-medium text-brand-text hover:underline">
-                      New event
-                    </button>
+                      {i18nT("newEvent2")}</button>
                   </>
                 ) : null}
               </p>

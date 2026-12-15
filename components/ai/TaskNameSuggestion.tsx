@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useEffect, useState } from "react"
 
@@ -21,6 +22,8 @@ interface TaskNameSuggestionProps {
  * overwritten, and it stays silent when it has nothing or the request fails.
  */
 function TaskNameSuggestionInner({ text, current, onUse }: TaskNameSuggestionProps) {
+    const { t: i18nT } = useTranslation();
+  
   const [suggestion, setSuggestion] = useState("")
 
   useEffect(() => {
@@ -45,7 +48,7 @@ function TaskNameSuggestionInner({ text, current, onUse }: TaskNameSuggestionPro
     >
       <Sparkles className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
       <span className="truncate">
-        Use “{suggestion}”
+        {i18nT("use")}{suggestion}”
       </span>
     </button>
   )

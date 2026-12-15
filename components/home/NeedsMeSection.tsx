@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * "What needs me now" (hub.md H8–H10): the queue Home exists for, where you
@@ -99,6 +100,8 @@ export function NeedsMeSection({
   onReply,
   className,
 }: NeedsMeSectionProps) {
+    const { t: i18nT } = useTranslation();
+  
   const listRef = useRef<HTMLDivElement>(null)
   const { phase, resolve } = useResolve(listRef)
   // What was resolved here: the page's, which its greeting line reads too, or the list's own.
@@ -205,8 +208,7 @@ export function NeedsMeSection({
   }
   const undoButton = (onClick: () => void) => (
     <ToastAction altText="Undo" onClick={onClick}>
-      Undo
-    </ToastAction>
+      {i18nT("undo")}</ToastAction>
   )
   const reasonOf = (e: unknown) => (e instanceof Error && e.message ? e.message : "something went wrong")
 
@@ -216,7 +218,7 @@ export function NeedsMeSection({
       await onUndoDone?.(item)
     } catch {
       leave(item)
-      toast({ title: "Couldn't undo", description: item.title, tone: "error" })
+      toast({ title: i18nT("couldnTUndo"), description: item.title, tone: "error" })
     }
   }
 
@@ -238,7 +240,7 @@ export function NeedsMeSection({
       })
     }, toastDuration({ action }))
     held.current.set(item.id, { item, timer })
-    toast({ title: "Dismissed", description: item.title, action })
+    toast({ title: i18nT("dismissed"), description: item.title, action })
   }
 
   const run = async (item: NeedsItem, kind: "approve" | "dismiss" | "done", fn: ((i: NeedsItem) => Promise<void>) | undefined, what: string) => {
@@ -253,7 +255,7 @@ export function NeedsMeSection({
       await fn(item)
       finish(item, what)
       // Done can be undone, as the task list's is; an approval can't, the agent has acted.
-      if (kind === "done" && onUndoDone) toast({ title: "Done", description: item.title, action: undoButton(() => void undoDone(item)) })
+      if (kind === "done" && onUndoDone) toast({ title: i18nT("done"), description: item.title, action: undoButton(() => void undoDone(item)) })
     } catch (e) {
       setFailed((f) => ({ ...f, [item.id]: `Couldn't ${kind === "done" ? "mark it done" : kind}: ${reasonOf(e)}` }))
     } finally {
@@ -303,17 +305,15 @@ export function NeedsMeSection({
   const header = (
     <HubSectionHeader
       id="needs-me-title"
-      title="What needs me now"
+      title={i18nT("whatNeedsMeNow")}
       count={total > 0 ? <CountTick value={total} /> : undefined}
       action={
         more > 0 ? (
           <button type="button" onClick={() => setAll(true)} aria-controls="needs-me-rows">
-            See all
-          </button>
+            {i18nT("seeAll")}</button>
         ) : all && total > NEEDS_CAP ? (
           <button type="button" onClick={() => setAll(false)} aria-controls="needs-me-rows">
-            Show fewer
-          </button>
+            {i18nT("showFewer")}</button>
         ) : undefined
       }
     />
@@ -321,7 +321,7 @@ export function NeedsMeSection({
 
   if (loading) {
     return (
-      <section aria-labelledby="needs-me-title" className={cn(NEEDS_MIN_H, className)} role="status" aria-label="Loading what needs you" data-needs-me="">
+      <section aria-labelledby="needs-me-title" className={cn(NEEDS_MIN_H, className)} role="status" aria-label={i18nT("loadingWhatNeedsYou")} data-needs-me="">
         {header}
         <div>
           {[0, 1].map((i) => (
@@ -337,11 +337,10 @@ export function NeedsMeSection({
       <section aria-labelledby="needs-me-title" className={cn(NEEDS_MIN_H, className)} data-needs-me="">
         {header}
         <div className="flex items-center justify-between gap-3 rounded-lg bg-sunken px-4 py-3 text-ui-sm text-ink-2">
-          Couldn&apos;t load what needs you<SaysLoadFailure />
+          {i18nT("couldnTLoadWhatNeeds")}<SaysLoadFailure />
           {onRetry ? (
             <Button variant="ghost" size="xs" onClick={onRetry}>
-              Try again
-            </Button>
+              {i18nT("tryAgain")}</Button>
           ) : null}
         </div>
       </section>
@@ -367,11 +366,9 @@ export function NeedsMeSection({
         <span className="flex items-center gap-1" data-touch-group="24">
           <Button variant="ghost" size="xs" disabled={!!b} onClick={() => dismiss(item)}>
             {b === "dismiss" ? <Loader2 className="animate-spin" /> : null}
-            Dismiss
-          </Button>
+            {i18nT("dismiss")}</Button>
           <Button size="xs" {...busyWith(b, "approve")} onClick={() => run(item, "approve", onApprove, "Approved")}>
-            Approve
-          </Button>
+            {i18nT("approve")}</Button>
         </span>
       )
     }
@@ -384,8 +381,8 @@ export function NeedsMeSection({
             {item.href ? (
               <Link
                 href={item.href}
-                aria-label="Open"
-                title="Open"
+                aria-label={i18nT("open")}
+                title={i18nT("open")}
                 data-touch-target=""
                 className="grid size-6 place-items-center rounded-sm text-ink-3 hover:bg-hover hover:text-foreground [&_svg]:size-3.5"
               >
@@ -393,7 +390,7 @@ export function NeedsMeSection({
               </Link>
             ) : null}
           </span>
-          <HubToolButton label="Done" shortcut="E" disabled={!onDone || !!b} onClick={() => run(item, "done", onDone, "Done")}>
+          <HubToolButton label={i18nT("done")} shortcut="E" disabled={!onDone || !!b} onClick={() => run(item, "done", onDone, "Done")}>
             {b === "done" ? <Loader2 className="animate-spin" /> : <Check />}
           </HubToolButton>
         </span>
@@ -402,7 +399,7 @@ export function NeedsMeSection({
     if (item.kind === "reply" && item.postUuid && onReply) {
       return (
         <Button variant="secondary" size="xs" onClick={() => setReplying(replying === item.id ? null : item.id)}>
-          Reply{" "}
+          {i18nT("reply")}{" "}
           <span className="kbd" data-kbd-hint="">
             R
           </span>
@@ -411,8 +408,7 @@ export function NeedsMeSection({
     }
     return item.href ? (
       <Link href={item.href} data-touch-target="" className="text-meta text-ink-3 hover:text-foreground">
-        Open
-      </Link>
+        {i18nT("open")}</Link>
     ) : null
   }
 
@@ -428,8 +424,8 @@ export function NeedsMeSection({
           <div className={cn("-mx-2.5 flex min-h-24 items-center gap-3.5 rounded-lg px-2.5 py-2.5", cleared && "hub-fade-in")} role="status" data-needs-empty={cleared ? "cleared" : "empty"} ref={clearRef} tabIndex={-1}>
             <ClearSpot springRef={spotRef} />
             <div>
-              <p className="text-heading font-semibold">{cleared ? "All clear. Nice work." : "Nothing needs you right now"}</p>
-              <p className="mt-0.5 text-ui text-ink-2">Mentions, replies and tasks due land here.</p>
+              <p className="text-heading font-semibold">{cleared ? i18nT("allClearNiceWork") : i18nT("nothingNeedsYouRightNow")}</p>
+              <p className="mt-0.5 text-ui text-ink-2">{i18nT("mentionsRepliesAndTasksDue")}</p>
             </div>
           </div>
         )
@@ -468,8 +464,7 @@ export function NeedsMeSection({
                         {failed[item.id]}
                         {item.kind === "agent" ? (
                           <button type="button" className="font-medium underline-offset-2 hover:underline" onClick={() => run(item, "approve", onApprove, "Approved")}>
-                            Retry
-                          </button>
+                            {i18nT("retry")}</button>
                         ) : null}
                       </span>
                     ) : null}
@@ -488,17 +483,16 @@ export function NeedsMeSection({
                               void sendReply(item)
                             }
                           }}
-                          placeholder={`Reply to ${item.person?.name.split(/\s+/)[0] ?? "them"}…`}
-                          aria-label="Your reply"
+                          placeholder={i18nT("replyTo", { value0: (item.person?.name.split(/\s+/)[0] ?? i18nT("replyToThem")) })}
+                          aria-label={i18nT("yourReply")}
                           className="min-h-8 w-full resize-none bg-transparent text-ui outline-none placeholder:text-ink-3"
                         />
                         <span className="flex items-center justify-end gap-2">
                           <span className="text-meta text-ink-3" data-kbd-hint="">
-                            ↵ send · Esc close
-                          </span>
+                            {i18nT("sendEscClose")}</span>
                           <button
                             type="button"
-                            aria-label="Send reply"
+                            aria-label={i18nT("sendReply")}
                             disabled={!draft.trim() || busy[item.id] === "reply"}
                             onClick={() => void sendReply(item)}
                             className={cn(
@@ -528,7 +522,7 @@ export function NeedsMeSection({
             >
               <span />
               <span className="hub-row-lead" />
-              <span className="text-ui text-ink-2">Show {more} more</span>
+              <span className="text-ui text-ink-2">{i18nT("show")}{" "}{more} more</span>
               <span />
             </button>
           ) : null}

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * The margin's comment markers (docs programme B7; collaboration.md, design
@@ -99,6 +100,8 @@ export default function ThreadGutter({ docId, editor }: SlotProps) {
 }
 
 function Gutter({ docId, editor }: { docId: string; editor: Editor }) {
+      const { t: i18nT } = useTranslation();
+    
     const t = useDocThreads(docId)
     const open = useOpenComments(docId)
     const active = useUi(docId, (ui) => ui.active)
@@ -172,7 +175,7 @@ function Gutter({ docId, editor }: { docId: string; editor: Editor }) {
                         type="button"
                         data-thread-marker=""
                         aria-label={markLabel(m)}
-                        title={m.ids.length > 1 ? "Open these threads" : "Open the thread"}
+                        title={m.ids.length > 1 ? i18nT("openTheseThreads") : i18nT("openTheThread")}
                         onClick={() => open({ thread: m.ids[0] })}
                         onPointerEnter={() => hover(m.ids[0])}
                         onPointerLeave={() => hover(null)}

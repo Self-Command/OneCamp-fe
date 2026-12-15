@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 import type * as React from "react"
 import { RefreshCw } from "@/lib/icons"
 import { Button } from "@/components/ui/button"
@@ -33,6 +34,8 @@ export function ErrorState({
   /** The server's own reason ("You don't have permission to do that."), said in place of the guess about the connection. */
   detail?: React.ReactNode
 }) {
+    const { t: i18nT } = useTranslation();
+  
   // Said here, so the request's toast stays quiet (lib/http/loadFailure).
   useSaysLoadFailure()
   return (
@@ -41,9 +44,9 @@ export function ErrorState({
       role="alert"
       // The app's one error mark, as on the crash screens.
       illustration={<SpotError />}
-      title={`Couldn't load ${subject}`}
+      title={i18nT("couldnTLoad2", { value0: (subject) })}
       // Names the likely cause and rules out the frightening one: "is my work gone?".
-      description={detail ?? "Nothing has been lost. This is usually a connection problem: try again in a moment."}
+      description={detail ?? i18nT("nothingHasBeenLostThis")}
       className={cn(compact && "py-6 [&_[data-empty-illustration]>svg]:size-12", className)}
       action={tryAgain(onRetry, retrying)}
     />

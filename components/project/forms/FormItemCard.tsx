@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // One item of a form in its builder (components/project/ProjectFormsDialog):
 // a question or a section, a calm row until it is opened, then all it can
@@ -98,6 +99,8 @@ export interface ItemCardProps {
 }
 
 export function ItemCard({ fields, index, number, titleField, hue, open, onToggle, onChange, onRemove, onMove, project, table, problem, link }: ItemCardProps) {
+    const { t: i18nT } = useTranslation();
+  
   const uid = useId()
   const f = fields[index]
   const section = f.type === "section"
@@ -131,13 +134,13 @@ export function ItemCard({ fields, index, number, titleField, hue, open, onToggl
           <Tile hue={hue} size="sm"><Glyph /></Tile>
         )}
         <span className="min-w-0 flex-1">
-          <span className={cn("block truncate text-sm font-medium", words ? "text-ink" : "text-ink-3")}>{words || (section ? "Untitled section" : "Untitled question")}</span>
+          <span className={cn("block truncate text-sm font-medium", words ? "text-ink" : "text-ink-3")}>{words || (section ? i18nT("untitledSection") : i18nT("untitledQuestion"))}</span>
           <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-meta text-ink-3">
             <span>{meta.join(" · ")}</span>
             {!open && f.show_if && (
               <span className="chip max-w-full gap-1 truncate">
                 <GitBranch aria-hidden="true" className="size-3 shrink-0" />
-                <span className="truncate">Shows when {showIfText(f.show_if, fields)}</span>
+                <span className="truncate">{i18nT("showsWhen")}{" "}{showIfText(f.show_if, fields)}</span>
               </span>
             )}
             {!open && fills && (
@@ -158,10 +161,10 @@ export function ItemCard({ fields, index, number, titleField, hue, open, onToggl
         <div className="grid gap-3 px-3 pb-3">
           <div className="flex flex-wrap items-center gap-2">
             {section ? (
-              <span className="text-xs font-medium text-ink-2">A page of its own, with a title and a line of help</span>
+              <span className="text-xs font-medium text-ink-2">{i18nT("aPageOfItsOwn")}</span>
             ) : (
               <Pick
-                label="Kind"
+                label={i18nT("kind")}
                 value={f.type}
                 onChange={(t) => onChange(retype(fields, index, t as FieldType))}
                 options={FIELD_TYPES.map((t) => {
@@ -171,20 +174,20 @@ export function ItemCard({ fields, index, number, titleField, hue, open, onToggl
                   return {
                     value: t.value,
                     disabled: off,
-                    label: <span className="flex items-center gap-2"><Icon aria-hidden="true" className="size-3.5 text-ink-3" />{t.label}{off && <span className="text-ink-3"> · a table row keeps no files</span>}</span>,
+                    label: <span className="flex items-center gap-2"><Icon aria-hidden="true" className="size-3.5 text-ink-3" />{t.label}{off && <span className="text-ink-3"> {i18nT("aTableRowKeepsNo")}</span>}</span>,
                   }
                 })}
                 className="w-full md:w-48"
               />
             )}
             <div className="ml-auto flex items-center gap-1">
-              <Button type="button" variant="ghost" size="icon" className="size-11 md:size-8" aria-label="Move up" disabled={index === 0 || !!up} disabledReason={up || undefined} onClick={() => onMove(-1)}>
+              <Button type="button" variant="ghost" size="icon" className="size-11 md:size-8" aria-label={i18nT("moveUp2")} disabled={index === 0 || !!up} disabledReason={up || undefined} onClick={() => onMove(-1)}>
                 <ArrowUp />
               </Button>
-              <Button type="button" variant="ghost" size="icon" className="size-11 md:size-8" aria-label="Move down" disabled={index === fields.length - 1 || !!down} disabledReason={down || undefined} onClick={() => onMove(1)}>
+              <Button type="button" variant="ghost" size="icon" className="size-11 md:size-8" aria-label={i18nT("moveDown2")} disabled={index === fields.length - 1 || !!down} disabledReason={down || undefined} onClick={() => onMove(1)}>
                 <ArrowDown />
               </Button>
-              <Button type="button" variant="ghost" size="icon" className="size-11 text-ink-3 md:size-8" aria-label={section ? "Remove this section" : "Remove this question"}
+              <Button type="button" variant="ghost" size="icon" className="size-11 text-ink-3 md:size-8" aria-label={section ? i18nT("removeThisSection") : i18nT("removeThisQuestion")}
                 disabled={lastQuestion} disabledReason={lastQuestion ? "A form asks at least one question." : undefined} onClick={onRemove}>
                 <Trash2 />
               </Button>
@@ -192,12 +195,12 @@ export function ItemCard({ fields, index, number, titleField, hue, open, onToggl
           </div>
 
           <div className="grid gap-1.5">
-            <Label htmlFor={`${uid}-label`} className="text-xs text-ink-2">{section ? "Section title" : "Question"}</Label>
-            <Input id={`${uid}-label`} value={f.label} maxLength={section ? 120 : 200} placeholder={section ? "About you" : "What do you want to ask?"} onChange={(e) => set({ label: e.target.value })} />
+            <Label htmlFor={`${uid}-label`} className="text-xs text-ink-2">{section ? i18nT("sectionTitle") : i18nT("question")}</Label>
+            <Input id={`${uid}-label`} value={f.label} maxLength={section ? 120 : 200} placeholder={section ? i18nT("aboutYou") : i18nT("whatDoYouWantTo2")} onChange={(e) => set({ label: e.target.value })} />
           </div>
           <div className="grid gap-1.5">
-            <Label htmlFor={`${uid}-help`} className="text-xs text-ink-2">Help <span className="font-normal text-ink-3">(optional)</span></Label>
-            <Input id={`${uid}-help`} value={f.help ?? ""} maxLength={300} placeholder={section ? "What this page is about" : "A line under the question"} onChange={(e) => set({ help: e.target.value })} />
+            <Label htmlFor={`${uid}-help`} className="text-xs text-ink-2">{i18nT("help")}{" "}<span className="font-normal text-ink-3">{i18nT("optional2")}</span></Label>
+            <Input id={`${uid}-help`} value={f.help ?? ""} maxLength={300} placeholder={section ? i18nT("whatThisPageIsAbout") : i18nT("aLineUnderTheQuestion")} onChange={(e) => set({ help: e.target.value })} />
           </div>
 
           {hasChoices(f.type) && <Choices fields={fields} index={index} project={project} columns={table?.columns} onChange={onChange} />}
@@ -207,7 +210,7 @@ export function ItemCard({ fields, index, number, titleField, hue, open, onToggl
             {f.type === "file" ? (
               <p className="flex items-start gap-1.5 text-meta text-ink-2" data-form-files-note="">
                 <Paperclip aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-ink-3" />
-                <span>Its files go on the task: up to {MAX_FILES}, 10 MB each. Programs and web pages are refused, and every file is checked as it comes.</span>
+                <span>{i18nT("itsFilesGoOnThe")}{" "}{MAX_FILES}{i18nT("t10MBEachProgramsAnd")}</span>
               </p>
             ) : table ? (
               !section && <Columns fields={fields} index={index} columns={table.columns} onChange={onChange} />
@@ -218,24 +221,21 @@ export function ItemCard({ fields, index, number, titleField, hue, open, onToggl
 
           {!section && (
             <label className={cn("flex items-center gap-2 text-sm", f.hidden ? "text-ink-3" : "text-ink")}>
-              <Switch checked={f.required} disabled={!!f.hidden} onCheckedChange={(required) => set({ required })} aria-label="Required" />
-              Required
-              {namesTask && <span className="text-meta text-ink-3">· its answer names the task</span>}
+              <Switch checked={f.required} disabled={!!f.hidden} onCheckedChange={(required) => set({ required })} aria-label={i18nT("required")} />
+              {i18nT("required")}{namesTask && <span className="text-meta text-ink-3">{i18nT("itsAnswerNamesTheTask")}</span>}
             </label>
           )}
           {/* Tables B5b: a question nobody sees, answered by the link (?prefill_<id>=…), never required. */}
           {linkFills(f.type) && (
             <div className="grid gap-1">
               <label className="flex items-center gap-2 text-sm text-ink">
-                <Switch checked={!!f.hidden} onCheckedChange={(hidden) => set(hidden ? { hidden, required: false } : { hidden: undefined })} aria-label="Hidden, filled by its link" />
-                Hidden, filled by its link
-              </label>
+                <Switch checked={!!f.hidden} onCheckedChange={(hidden) => set(hidden ? { hidden, required: false } : { hidden: undefined })} aria-label={i18nT("hiddenFilledByItsLink")} />
+                {i18nT("hiddenFilledByItsLink")}</label>
               {f.hidden && (
                 <div className="grid gap-1.5" data-prefill-hint="">
                   <p className="text-meta text-ink-3">
-                    {link ? "Its link fills it: put the answer after the =." : BEFORE_LINK} A hidden question is never required, and any question takes a link&apos;s answer, shown or not.
-                  </p>
-                  <CopyableCode value={`${link ?? ""}?prefill_${f.id}=`} label="prefill link" />
+                    {link ? i18nT("itsLinkFillsItPut") : BEFORE_LINK} {i18nT("aHiddenQuestionIsNever")}</p>
+                  <CopyableCode value={`${link ?? ""}?prefill_${f.id}=`} label={i18nT("prefillLink")} />
                 </div>
               )}
               {/* Tables B5c (main, 28 Oct): a link fills a shown question and hides it for its visit only where
@@ -245,14 +245,12 @@ export function ItemCard({ fields, index, number, titleField, hue, open, onToggl
                 // so under a finger its reach (phone.css F3) never takes Hidden's taps (DB-27).
                 <div className="mt-2 grid gap-1.5" data-hide-hint="">
                   <label className="flex items-center gap-2 text-sm text-ink">
-                    <Switch checked={!!f.link_hides} onCheckedChange={(on) => set({ link_hides: on || undefined })} aria-label="A link can fill and hide this" />
-                    A link can fill and hide this
-                  </label>
+                    <Switch checked={!!f.link_hides} onCheckedChange={(on) => set({ link_hides: on || undefined })} aria-label={i18nT("aLinkCanFillAnd")} />
+                    {i18nT("aLinkCanFillAnd")}</label>
                   <p className="text-meta text-ink-3">
-                    Use it for things like where a person came from, never for anything they must agree to.
-                    {f.link_hides ? (link ? " Its link fills it and hides it: put the answer after the =." : ` ${BEFORE_LINK}`) : ""}
+                    {i18nT("useItForThingsLike")}{f.link_hides ? (link ? i18nT("itsLinkFillsItAnd") : ` ${BEFORE_LINK}`) : ""}
                   </p>
-                  {f.link_hides && <CopyableCode value={`${link ?? ""}?hide_${f.id}=true&prefill_${f.id}=`} label="fill and hide link" />}
+                  {f.link_hides && <CopyableCode value={`${link ?? ""}?hide_${f.id}=true&prefill_${f.id}=`} label={i18nT("fillAndHideLink")} />}
                 </div>
               )}
             </div>
@@ -266,6 +264,8 @@ export function ItemCard({ fields, index, number, titleField, hue, open, onToggl
 
 /** A choice question's choices: each with the priority it sets when the question fills the priority, or the project field's or the column's own options when it fills one. */
 function Choices({ fields, index, project, columns, onChange }: { fields: FormField[]; index: number; project: TaskField[]; columns?: FormColumn[]; onChange: (fields: FormField[]) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const f = fields[index]
   const field = project.find((p) => `field:${p.id}` === f.maps_to && (p.type === "select" || p.type === "multi_select"))
   const column = columns?.find((c) => c.id === columnOf(f) && (c.type === "select" || c.type === "multi_select"))
@@ -273,8 +273,8 @@ function Choices({ fields, index, project, columns, onChange }: { fields: FormFi
   if (theirs) {
     return (
       <div className="grid gap-1.5">
-        <p className="text-xs font-medium text-ink-2">Choices</p>
-        <p className="text-meta text-ink-3">Its choices are {theirs.name}&apos;s options, so what&apos;s picked is always one of them.</p>
+        <p className="text-xs font-medium text-ink-2">{i18nT("choices")}</p>
+        <p className="text-meta text-ink-3">{i18nT("itsChoicesAre")}{" "}{theirs.name}{i18nT("sOptionsSoWhatS")}</p>
         <div className="flex flex-wrap gap-1.5">{theirs.options.map((o) => <span key={o} className="chip">{o}</span>)}</div>
       </div>
     )
@@ -289,11 +289,11 @@ function Choices({ fields, index, project, columns, onChange }: { fields: FormFi
   }
   return (
     <fieldset className="grid gap-1.5">
-      <legend className="mb-1.5 text-xs font-medium text-ink-2">Choices</legend>
+      <legend className="mb-1.5 text-xs font-medium text-ink-2">{i18nT("choices")}</legend>
       {options.map((o, k) => (
         <div key={k} className="flex items-center gap-2">
           {f.type === "select" ? <Circle aria-hidden="true" className="size-3.5 shrink-0 text-ink-3" /> : <Square aria-hidden="true" className="size-3.5 shrink-0 text-ink-3" />}
-          <Input id={`${f.id}-choice-${k}`} aria-label={`Choice ${k + 1}`} value={o} maxLength={100} placeholder={`Choice ${k + 1}`}
+          <Input id={`${f.id}-choice-${k}`} aria-label={i18nT("choice2", { value0: (k + 1) })} value={o} maxLength={100} placeholder={i18nT("choice2", { value0: (k + 1) })}
             onChange={(e) => onChange(renameChoice(fields, index, k, e.target.value))}
             onKeyDown={fieldKeyDown((e) => {
               if (e.key !== "Enter") return
@@ -302,11 +302,11 @@ function Choices({ fields, index, project, columns, onChange }: { fields: FormFi
             })}
             className="min-w-0 flex-1" />
           {priority && (
-            <Pick label={`Priority for ${o.trim() || `choice ${k + 1}`}`} value={f.map?.[o] ?? "medium"}
+            <Pick label={i18nT("priorityFor", { value0: (o.trim() || i18nT("priorityForChoice", { value0: (k + 1) })) })} value={f.map?.[o] ?? "medium"}
               onChange={(v) => onChange(fields.map((x, j) => (j === index ? { ...x, map: { ...x.map, [o]: v as FormPriority } } : x)))}
               options={PRIORITY_PICKS} className="w-28 shrink-0" />
           )}
-          <Button type="button" variant="ghost" size="icon" className="size-11 shrink-0 text-ink-3 md:size-8" aria-label={`Remove choice ${k + 1}`}
+          <Button type="button" variant="ghost" size="icon" className="size-11 shrink-0 text-ink-3 md:size-8" aria-label={i18nT("removeChoice", { value0: (k + 1) })}
             disabled={options.length <= 2} disabledReason={options.length <= 2 ? "A choice question offers at least two." : undefined}
             onClick={() => onChange(removeChoice(fields, index, k).fields)}>
             <X />
@@ -315,8 +315,7 @@ function Choices({ fields, index, project, columns, onChange }: { fields: FormFi
       ))}
       {options.length < MAX_CHOICES && (
         <Button type="button" variant="ghost" className="h-11 justify-self-start gap-1.5 text-brand-text md:h-8" onClick={() => add(options.length)}>
-          <Plus className="size-4" /> Add a choice
-        </Button>
+          <Plus className="size-4" /> {i18nT("addAChoice")}</Button>
       )}
     </fieldset>
   )
@@ -327,6 +326,8 @@ const conditionOn = (q: FormField): ShowIf => (readsChoices(q) && choicesOf(q).l
 
 /** When an item shows: always, or on an earlier question's answer, read back as a sentence. */
 function ShowsWhen({ fields, index, onChange }: { fields: FormField[]; index: number; onChange: (fields: FormField[]) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const f = fields[index]
   const earlier = fields.slice(0, index).filter((x) => x.type !== "section")
   const c = f.show_if
@@ -354,26 +355,26 @@ function ShowsWhen({ fields, index, onChange }: { fields: FormField[]; index: nu
   return (
     <div className="grid gap-2">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="w-full text-xs font-medium text-ink-2 md:w-14">Shows</span>
-        <Pick label="Shows" value={c ? "when" : "always"} onChange={(v) => setC(v === "when" ? start() : undefined)}
-          options={[{ value: "always", label: "Always" }, { value: "when", label: "Only when an earlier answer says so", disabled: !earlier.length }]}
+        <span className="w-full text-xs font-medium text-ink-2 md:w-14">{i18nT("shows")}</span>
+        <Pick label={i18nT("shows")} value={c ? "when" : "always"} onChange={(v) => setC(v === "when" ? start() : undefined)}
+          options={[{ value: "always", label: i18nT("always") }, { value: "when", label: i18nT("onlyWhenAnEarlierAnswer"), disabled: !earlier.length }]}
           className="w-full md:w-auto md:min-w-56" />
       </div>
       {c && (
         <div className="flex flex-wrap items-center gap-2 md:pl-16">
-          <Pick label="On the answer to" value={c.question} onChange={(id) => {
+          <Pick label={i18nT("onTheAnswerTo")} value={c.question} onChange={(id) => {
             const q = earlier.find((x) => x.id === id)
             if (q) setC(conditionOn(q))
           }} options={earlier.map((q) => ({ value: q.id, label: q.label.trim() || "Untitled question" }))} className="w-full md:w-56" />
-          <Pick label="Comparison" value={c.op} onChange={(op) => setOp(op as ShowIf["op"])}
+          <Pick label={i18nT("comparison")} value={c.op} onChange={(op) => setOp(op as ShowIf["op"])}
             options={(on && readsChoices(on) ? (["is", "is_not", "any_of", "answered"] as const) : (["answered"] as const)).map((op) => ({ value: op, label: OPS[op] }))}
             className="w-full md:w-32" />
           {on && (c.op === "is" || c.op === "is_not") && (
-            <Pick label="Choice it shows on" value={c.values?.[0] ?? ""} onChange={(v) => setC({ ...c, values: [v] })}
+            <Pick label={i18nT("choiceItShowsOn")} value={c.values?.[0] ?? ""} onChange={(v) => setC({ ...c, values: [v] })}
               options={choicesOf(on).map((v) => ({ value: v, label: v }))} className="w-full md:w-40" />
           )}
           {on && c.op === "any_of" && (
-            <div role="group" aria-label="Choices it shows on" className="flex w-full flex-wrap gap-1.5">
+            <div role="group" aria-label={i18nT("choicesItShowsOn")} className="flex w-full flex-wrap gap-1.5">
               {choicesOf(on).map((v) => (
                 <ToggleChip tone="neutral" offMark="plus" key={v} pressed={!!c.values?.includes(v)}
                   onPressedChange={(next) => setC({ ...c, values: next ? [...(c.values ?? []), v] : (c.values ?? []).filter((x) => x !== v) })}>
@@ -387,10 +388,10 @@ function ShowsWhen({ fields, index, onChange }: { fields: FormField[]; index: nu
       {c ? (
         <p className="flex items-start gap-1.5 text-meta text-ink-2 md:pl-16">
           <GitBranch aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-ink-3" />
-          <span>Shows when {showIfText(c, fields)}</span>
+          <span>{i18nT("showsWhen")}{" "}{showIfText(c, fields)}</span>
         </p>
       ) : !earlier.length ? (
-        <p className="text-meta text-ink-3 md:pl-16">A question before it can decide whether it shows.</p>
+        <p className="text-meta text-ink-3 md:pl-16">{i18nT("aQuestionBeforeItCan")}</p>
       ) : null}
     </div>
   )
@@ -398,6 +399,8 @@ function ShowsWhen({ fields, index, onChange }: { fields: FormField[]; index: nu
 
 /** What a question's answer fills besides the description: the priority, the due date, tags, or one of the project's fields of its kind. */
 function Fills({ fields, index, project, onChange }: { fields: FormField[]; index: number; project: TaskField[]; onChange: (fields: FormField[]) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const f = fields[index]
   const targets = fillTargets(f, fields, project)
   const choose = (v: string) => {
@@ -422,8 +425,8 @@ function Fills({ fields, index, project, onChange }: { fields: FormField[]; inde
   return (
     <div className="grid gap-1.5">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="w-full text-xs font-medium text-ink-2 md:w-14">Fills</span>
-        <Pick label="Fills" value={f.maps_to || DESCRIPTION} onChange={choose}
+        <span className="w-full text-xs font-medium text-ink-2 md:w-14">{i18nT("fills")}</span>
+        <Pick label={i18nT("fills")} value={f.maps_to || DESCRIPTION} onChange={choose}
           options={targets.map((t) => ({ value: t.value || DESCRIPTION, label: t.taken ? `${t.label} · ${t.taken}` : t.label, disabled: !!t.taken }))}
           className="w-full md:w-auto md:min-w-56" />
       </div>
@@ -434,6 +437,8 @@ function Fills({ fields, index, project, onChange }: { fields: FormField[]; inde
 
 /** Which column of the form's table a question's answer goes in: one of a kind it suits, each filled by one question. */
 function Columns({ fields, index, columns, onChange }: { fields: FormField[]; index: number; columns?: FormColumn[]; onChange: (fields: FormField[]) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const f = fields[index]
   const targets = columns ? columnTargets(f, fields, columns) : []
   const choose = (v: string) => {
@@ -452,8 +457,8 @@ function Columns({ fields, index, columns, onChange }: { fields: FormField[]; in
   return (
     <div className="grid gap-1.5">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="w-full text-xs font-medium text-ink-2 md:w-14">Fills</span>
-        <Pick label="Fills" value={f.maps_to?.startsWith("column:") ? f.maps_to : ""} onChange={choose} placeholder="Pick a column"
+        <span className="w-full text-xs font-medium text-ink-2 md:w-14">{i18nT("fills")}</span>
+        <Pick label={i18nT("fills")} value={f.maps_to?.startsWith("column:") ? f.maps_to : ""} onChange={choose} placeholder={i18nT("pickAColumn")}
           options={targets.map((t) => ({ value: t.value, label: t.taken ? `${t.label} · ${t.taken}` : t.label, disabled: !!t.taken }))}
           className="w-full md:w-auto md:min-w-56" />
       </div>

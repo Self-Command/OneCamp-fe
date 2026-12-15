@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import type { Editor } from "@tiptap/core";
 import { SuggestionKeyDownProps, SuggestionProps } from "@tiptap/suggestion";
@@ -67,6 +68,8 @@ function useMentionAccess(editor: Editor, people: UserProfileDataInterface[]): M
  * who may share it ("Share and mention").
  */
 export const MentionList = forwardRef<MentionRef, MentionProps>((props, ref) => {
+      const { t: i18nT } = useTranslation();
+    
     const listRef = useRef<CommandListHandle>(null);
     const dates = useMemo(() => props.items.filter(isDate), [props.items]);
     // A conversation's list comes in D-M9's order, rows of every kind; any
@@ -151,7 +154,7 @@ export const MentionList = forwardRef<MentionRef, MentionProps>((props, ref) => 
                         : notHere ? `Not in ${where}`
                         : placed?.night[person.user_uuid] ? <span className="inline-flex items-center gap-1"><Moon className="size-3" aria-hidden="true" />{placed.night[person.user_uuid]}</span>
                         : undefined,
-                    trailing: shut && access?.can_share ? <span className="shrink-0 text-meta font-[510] text-brand-text">Share and mention</span> : undefined,
+                    trailing: shut && access?.can_share ? <span className="shrink-0 text-meta font-[510] text-brand-text">{i18nT("shareAndMention")}</span> : undefined,
                 }
             }),
         ],
@@ -168,7 +171,7 @@ export const MentionList = forwardRef<MentionRef, MentionProps>((props, ref) => 
             <CommandList
                 ref={listRef}
                 comboboxFor={props.comboboxFor}
-                label={inDoc(props.editor) ? "Mention someone or a date" : "Mention someone"}
+                label={inDoc(props.editor) ? i18nT("mentionSomeoneOrADate") : i18nT("mentionSomeone")}
                 className="w-80"
                 roomy
                 maxHeight={8 * 36 + 32}
@@ -182,7 +185,7 @@ export const MentionList = forwardRef<MentionRef, MentionProps>((props, ref) => 
                     else if (room) selectBroadcast(room)
                     else selectItem(ordered.find((p) => p.user_uuid === item.id))
                 }}
-                empty={<span className="text-ink-3">No one called “{props.query}” here</span>}
+                empty={<span className="text-ink-3">{i18nT("noOneCalled3")}{props.query}{i18nT("here")}</span>}
             />
         </div>
     );

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -33,8 +34,10 @@ export function BoardSideFrame({ onClose, children, ...words }: SideWords & { on
 
 /** A side panel's shape while its code comes, in its frame: a field and three rows, where the panel will draw them. */
 export function SidePanelShape() {
+    const { t: i18nT } = useTranslation();
+  
   return (
-    <div role="status" aria-label="Loading" data-board-panel-shape="" className="grid gap-3 px-1 pt-1">
+    <div role="status" aria-label={i18nT("loading4")} data-board-panel-shape="" className="grid gap-3 px-1 pt-1">
       <Skeleton className="h-9 w-full rounded-lg" />
       <div className="grid gap-2.5" aria-hidden="true">
         {["w-5/6", "w-2/3", "w-3/4"].map((w) => (

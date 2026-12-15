@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A guest in a meeting, at the door they came by: a link's token (/guest/m) or a room's address (/r).
 
@@ -23,8 +24,10 @@ import type { JoiningAsView, MemberWayView } from "@/components/guest/memberAtLi
 
 /** Joining, over the green room. */
 function Joining() {
+      const { t: i18nT } = useTranslation();
+    
     return (
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-background/50" role="status" aria-label="Joining the meeting">
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-background/50" role="status" aria-label={i18nT("joiningTheMeeting")}>
             <Loader2 className="h-6 w-6 text-muted-foreground motion-safe:animate-spin" aria-hidden="true" />
         </div>
     );
@@ -49,6 +52,8 @@ const GUEST_LOCKED = "This meeting is locked, so nobody new can join it. Ask the
  * comes in as themselves, in the app (calls HU13).
  */
 export function GuestMeeting({ door, gone, onLocked, memberHref }: { door: GuestDoor; gone: React.ReactNode; onLocked?: () => void; memberHref?: string }) {
+      const { t: i18nT } = useTranslation();
+    
     // 1. Read the door before the join form, again while the server is busy or away.
     const { data, trouble } = useGuestAnswer(`meet:${doorPath(door)}`, () => getGuestMeetingStatus(door));
     const [fresh, setFresh] = useState<GuestMeetingStatus | null>(null);
@@ -142,7 +147,7 @@ export function GuestMeeting({ door, gone, onLocked, memberHref }: { door: Guest
 
     if (!status || locked) {
         return (
-            <GuestNotYet trouble={trouble} gone={gone} shape="call" label="Checking your invite…" />
+            <GuestNotYet trouble={trouble} gone={gone} shape="call" label={i18nT("checkingYourInvite")} />
         );
     }
 
@@ -187,7 +192,7 @@ export function GuestMeeting({ door, gone, onLocked, memberHref }: { door: Guest
             surface="guest-meeting"
             workspaceName={status?.workspace_name}
             // The header follows the choice: who joins while "Join as Kai Lin" leads, a guest once they pick that.
-            title={memberHref && way && !asGuest ? <way.Joining name={way.member.name} /> : "Joining as a guest"}
+            title={memberHref && way && !asGuest ? <way.Joining name={way.member.name} /> : i18nT("joiningAsAGuest")}
             className="relative"
         >
             {/* The frame's full width, never shrunk to fit: the green room is
@@ -210,7 +215,7 @@ export function GuestMeeting({ door, gone, onLocked, memberHref }: { door: Guest
                     ) : undefined}
                     extra={memberHref && !(way && !asGuest) ? (
                         <p className="mt-3 text-center text-ui-sm text-ink-3">
-                            In this workspace? <a href={memberHref} data-touch-target="" className="font-medium text-ink underline-offset-2 hover:underline">Join as yourself</a>
+                            {i18nT("inThisWorkspace")}{" "}<a href={memberHref} data-touch-target="" className="font-medium text-ink underline-offset-2 hover:underline">{i18nT("joinAsYourself")}</a>
                         </p>
                     ) : undefined}
                 />

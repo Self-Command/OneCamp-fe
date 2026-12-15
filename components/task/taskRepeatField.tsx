@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The task panel's Repeat row: Asana's recurring tasks. Daily, weekly on
 // chosen days, monthly or yearly, every N; on the calendar or counted from the
@@ -54,6 +55,8 @@ export function TaskRepeatField({
   isSubtask: boolean
   dueDate?: Date
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const url = taskUUID ? `${ProjectsGet.GetTaskRecurrence}/${taskUUID}` : ""
   const { data, mutate } = useFetch<{ data: TaskRecurrence | null }>(url)
   const { makeRequest, isSubmitting } = usePost()
@@ -82,8 +85,8 @@ export function TaskRepeatField({
     await mutate({ data: res ?? null }, { revalidate: false })
     setOpen(false)
     toast({
-      title: rule ? "Task repeats" : "Task no longer repeats",
-      description: rule ? `${describeRepeat(spec)}. Completing it makes the next one.` : undefined,
+      title: rule ? i18nT("taskRepeats") : i18nT("taskNoLongerRepeats"),
+      description: rule ? i18nT("completingItMakesTheNext", { value0: (describeRepeat(spec)) }) : undefined,
     })
   }
   const unit = UNITS.find((u) => u.value === spec.freq)!
@@ -92,7 +95,7 @@ export function TaskRepeatField({
   return (
     <div className={propertyRow()} data-field-empty={current ? undefined : ""}>
       <div>
-        <span className={propertyLabel}>Repeat</span>
+        <span className={propertyLabel}>{i18nT("repeat")}</span>
       </div>
       <div className="min-w-0">
         <Popover open={open} onOpenChange={openWith}>
@@ -103,14 +106,13 @@ export function TaskRepeatField({
               disabled={!isAdmin}
             >
               <Repeat className="mr-1.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
-              <span className="truncate">{current ? describeRepeat(current) : "Doesn't repeat"}</span>
+              <span className="truncate">{current ? describeRepeat(current) : i18nT("doesnTRepeat")}</span>
             </Button>
           </PopoverTrigger>
           <PopoverContent align="start" className="w-[min(92vw,20rem)] space-y-4 p-3">
             <div className="flex items-center gap-2">
               <Label htmlFor="repeat-interval" className="text-sm">
-                Every
-              </Label>
+                {i18nT("every")}</Label>
               <Input dense
                 id="repeat-interval"
                 type="number"
@@ -122,7 +124,7 @@ export function TaskRepeatField({
                 className="h-8 w-16"
               />
               <Select value={spec.freq} onValueChange={(v) => setSpec((s) => ({ ...s, freq: v as Freq }))}>
-                <SelectTrigger dense className="h-8 flex-1" aria-label="Unit">
+                <SelectTrigger dense className="h-8 flex-1" aria-label={i18nT("unit")}>
                   <SelectValue>{spec.interval === 1 ? unit.one : unit.many}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
@@ -143,21 +145,19 @@ export function TaskRepeatField({
               <label className="flex items-start gap-2 text-sm">
                 <RadioGroupItem value="schedule" className="mt-0.5" />
                 <span>
-                  On a schedule
-                  <span className="block text-xs text-muted-foreground">The next due date follows the calendar.</span>
+                  {i18nT("onASchedule")}<span className="block text-xs text-muted-foreground">{i18nT("theNextDueDateFollows")}</span>
                 </span>
               </label>
               <label className="flex items-start gap-2 text-sm">
                 <RadioGroupItem value="completion" className="mt-0.5" />
                 <span>
-                  After it&apos;s done
-                  <span className="block text-xs text-muted-foreground">Counts from the day you complete it.</span>
+                  {i18nT("afterItSDone")}<span className="block text-xs text-muted-foreground">{i18nT("countsFromTheDayYou")}</span>
                 </span>
               </label>
             </RadioGroup>
 
             {weeklyDays && (
-              <div role="group" aria-label="On these days" className="flex justify-between gap-1">
+              <div role="group" aria-label={i18nT("onTheseDays")} className="flex justify-between gap-1">
                 {WEEKDAYS.map((d) => {
                   const on = spec.days.includes(d.code)
                   return (
@@ -186,13 +186,12 @@ export function TaskRepeatField({
             <div className="flex justify-between gap-2">
               {current ? (
                 <Button variant="ghost" size="sm" onClick={() => save("")} disabled={isSubmitting}>
-                  Stop repeating
-                </Button>
+                  {i18nT("stopRepeating")}</Button>
               ) : (
                 <span />
               )}
               <Button size="sm" onClick={() => save(buildRule(spec))} busy={isSubmitting}>
-                {current ? "Save" : "Repeat"}
+                {current ? i18nT("save") : i18nT("repeat")}
               </Button>
             </div>
           </PopoverContent>

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 
@@ -53,6 +54,8 @@ export function WhenField({
   fieldsLabel?: string
   className?: string
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const auto = React.useId()
   const lineId = messageId ?? `${auto}-line`
   const box = React.useRef<HTMLInputElement>(null)
@@ -81,8 +84,7 @@ export function WhenField({
     <div data-slot="when-field" className={cn("flex min-w-0 flex-col gap-1.5", className)}>
       {/* A plain label, Label's look: the picker's chunk keeps off Radix's. */}
       <label htmlFor={`${auto}-box`} className="text-ui-sm font-medium leading-none text-ink-2">
-        When
-      </label>
+        {i18nT("when")}</label>
       <Input
         ref={box}
         id={`${auto}-box`}
@@ -90,7 +92,7 @@ export function WhenField({
         autoComplete="off"
         spellCheck={false}
         enterKeyHint="done"
-        placeholder="tomorrow 9, in 2 hours"
+        placeholder={i18nT("tomorrow9In2Hours")}
         value={text}
         aria-invalid={text.trim() && wrong ? true : undefined}
         aria-describedby={line ? lineId : undefined}

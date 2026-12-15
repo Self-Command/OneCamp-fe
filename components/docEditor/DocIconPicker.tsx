@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { RefreshCw, Sparkles, Trash2 } from "@/lib/icons"
@@ -19,6 +20,8 @@ type Tab = "emoji" | "icons"
  * caller saves.
  */
 export function DocIconPicker({ value, title, onPick, onRemove }: { value?: string; title: string; onPick: (icon: string) => void; onRemove?: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const current = docIconOf(value)
   const [tab, setTab] = React.useState<Tab>(current && "glyph" in current ? "icons" : "emoji")
   const [query, setQuery] = React.useState("")
@@ -28,14 +31,14 @@ export function DocIconPicker({ value, title, onPick, onRemove }: { value?: stri
   const glyphs = q ? GLYPHS.filter((g) => g.name.includes(q) || g.words.includes(q)) : GLYPHS
   const glyphValue = (name: string) => `glyph:${name}${hue !== "gray" ? `:${hue}` : ""}`
   const tabs: { id: Tab; label: string }[] = [
-    { id: "emoji", label: "Emoji" },
-    { id: "icons", label: "Icons" },
+    { id: "emoji", label: i18nT("emoji") },
+    { id: "icons", label: i18nT("icons") },
   ]
 
   return (
     <div className="flex w-[352px] max-w-full flex-col" data-doc-icon-picker="">
       <div className="flex items-center gap-1 border-b border-line px-2 pb-1.5">
-        <div role="tablist" aria-label="Kind of icon" className="flex items-center gap-1">
+        <div role="tablist" aria-label={i18nT("kindOfIcon")} className="flex items-center gap-1">
           {tabs.map((t) => (
             <button
               key={t.id}
@@ -59,8 +62,7 @@ export function DocIconPicker({ value, title, onPick, onRemove }: { value?: stri
           className="inline-flex h-7 items-center gap-1 rounded-md px-2 text-ui-sm text-ink-2 outline-none hover:bg-hover hover:text-ink focus-visible:ring-2 focus-visible:ring-brand [&>svg]:size-3.5"
         >
           <RefreshCw aria-hidden="true" />
-          Random
-        </button>
+          {i18nT("random")}</button>
         {onRemove && value ? (
           <button
             type="button"
@@ -68,20 +70,19 @@ export function DocIconPicker({ value, title, onPick, onRemove }: { value?: stri
             className="inline-flex h-7 items-center gap-1 rounded-md px-2 text-ui-sm text-ink-2 outline-none hover:bg-hover hover:text-danger-ink focus-visible:ring-2 focus-visible:ring-brand [&>svg]:size-3.5"
           >
             <Trash2 aria-hidden="true" />
-            Remove
-          </button>
+            {i18nT("remove")}</button>
         ) : null}
       </div>
 
       {suggested.length > 0 ? (
         <div className="flex items-center gap-1 px-3 pt-2" data-doc-icon-suggested="">
           <Sparkles aria-hidden="true" className="size-3.5 text-ink-3" />
-          <span className="mr-1 text-meta text-ink-3">From the title</span>
+          <span className="mr-1 text-meta text-ink-3">{i18nT("fromTheTitle")}</span>
           {suggested.map((s) => (
             <button
               key={s}
               type="button"
-              aria-label={`Use ${s}`}
+              aria-label={i18nT("use2", { value0: (s) })}
               onClick={() => onPick(s)}
               className="inline-flex size-8 items-center justify-center rounded-md text-xl outline-none transition-transform duration-[140ms] hover:scale-110 hover:bg-hover focus-visible:ring-2 focus-visible:ring-brand motion-reduce:hover:scale-100"
             >
@@ -92,13 +93,13 @@ export function DocIconPicker({ value, title, onPick, onRemove }: { value?: stri
       ) : null}
 
       {tab === "emoji" ? (
-        <div role="tabpanel" aria-label="Emoji" className="h-[320px] p-1 max-sm:h-[min(56dvh,440px)]">
+        <div role="tabpanel" aria-label={i18nT("emoji")} className="h-[320px] p-1 max-sm:h-[min(56dvh,440px)]">
           <DesktopReactionPicker onReactionSelect={(r) => isStandardReaction(r) && onPick(r.native)} />
         </div>
       ) : (
-        <div role="tabpanel" aria-label="Icons" className="flex flex-col gap-2 p-3">
-          <SearchInput size="sm" value={query} onValueChange={setQuery} placeholder="Search icons" aria-label="Search icons" />
-          <div role="radiogroup" aria-label="Colour" className="flex items-center gap-1.5">
+        <div role="tabpanel" aria-label={i18nT("icons")} className="flex flex-col gap-2 p-3">
+          <SearchInput size="sm" value={query} onValueChange={setQuery} placeholder={i18nT("searchIcons")} aria-label={i18nT("searchIcons")} />
+          <div role="radiogroup" aria-label={i18nT("colour")} className="flex items-center gap-1.5">
             {HUES.map((h) => (
               <button
                 key={h.name}
@@ -129,7 +130,7 @@ export function DocIconPicker({ value, title, onPick, onRemove }: { value?: stri
                 <DocGlyph name={g.name} hue={hue} size={18} />
               </button>
             ))}
-            {glyphs.length === 0 ? <p className="col-span-8 py-6 text-center text-ui-sm text-ink-3">No icon is called that. Try another word.</p> : null}
+            {glyphs.length === 0 ? <p className="col-span-8 py-6 text-center text-ui-sm text-ink-3">{i18nT("noIconIsCalledThat")}</p> : null}
           </div>
         </div>
       )}

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A form's pages, as a visitor answers them (app/f/[token]) and as its
 // builder previews them (components/project/ProjectFormsDialog): a section's
@@ -118,6 +119,8 @@ export function FormPages({
   /** The link's query: its prefill_ answers (lib/forms/prefill), a hidden question's among them, are where the form starts, and starts again. Read here, in the pages' own chunk, so the link's first load doesn't carry the answers' checks. */
   prefill?: string
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const uid = useId()
   const initial = useMemo(() => (prefill ? prefilled(form.fields, prefill) : {}), [form.fields, prefill])
   // The questions as this link shows them: one its hide_ names is hidden for the visit (tables B5c).
@@ -279,13 +282,13 @@ export function FormPages({
           {form.title}
         </Title>
         {index === 0 && form.description && <p className="whitespace-pre-line text-ui text-ink-2">{form.description}</p>}
-        {index === 0 && !form.description && filledByLink && <p className="text-ui text-ink-3">This link has filled in your answers.</p>}
+        {index === 0 && !form.description && filledByLink && <p className="text-ui text-ink-3">{i18nT("thisLinkHasFilledIn")}</p>}
         {pages.length > 1 && (
           <div className="mt-1 grid gap-1.5" data-form-progress="">
             <p aria-live="polite" className="text-meta tabular-nums text-ink-3">
-              Page {index + 1} of {pages.length}
+              {i18nT("page")}{" "}{index + 1} {i18nT("of")}{" "}{pages.length}
             </p>
-            <Bar value={((index + 1) / pages.length) * 100} label="How far through the form" doneAtFull={false} />
+            <Bar value={((index + 1) / pages.length) * 100} label={i18nT("howFarThroughTheForm")} doneAtFull={false} />
           </div>
         )}
       </header>
@@ -318,11 +321,10 @@ export function FormPages({
       <div className="flex flex-wrap items-center gap-2">
         {index > 0 && (
           <Button type="button" variant="ghost" size="lg" onClick={() => go(index - 1, "back")}>
-            Back
-          </Button>
+            {i18nT("back")}</Button>
         )}
         <Button type="submit" size="lg" busy={busy}>
-          {last ? "Send" : "Next"}
+          {last ? i18nT("send") : i18nT("next")}
         </Button>
       </div>
     </form>
@@ -331,6 +333,8 @@ export function FormPages({
 
 /** Sent: a moss badge that springs in with one spark, the form's own words or ours, and the way to send another. */
 function Sent({ hue, title, message, preview, cover, logo, onAnother }: { hue: CampHue; title: string; message?: string; preview: boolean; cover?: string; logo?: string; onAnother: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const badge = useRef<HTMLSpanElement>(null)
   const sparked = useRef(false)
   useEffect(() => {
@@ -345,9 +349,9 @@ function Sent({ hue, title, message, preview, cover, logo, onAnother }: { hue: C
       <span ref={badge} className="hue-moss flex size-12 items-center justify-center rounded-full bg-hue text-white [animation:work-check-fill_220ms_var(--ease-spring)_both]">
         <Check className="size-6" aria-hidden="true" />
       </span>
-      <Title className="text-title-2 font-semibold text-foreground">Sent</Title>
-      <p className="max-w-sm whitespace-pre-line text-ui text-ink-2">{message?.trim() || `Thanks. The team behind “${title}” has it now.`}</p>
-      <Button variant="secondary" onClick={onAnother}>{preview ? "Back to the form" : "Send another"}</Button>
+      <Title className="text-title-2 font-semibold text-foreground">{i18nT("sent")}</Title>
+      <p className="max-w-sm whitespace-pre-line text-ui text-ink-2">{message?.trim() || i18nT("thanksTheTeamBehindHas", { value0: (title) })}</p>
+      <Button variant="secondary" onClick={onAnother}>{preview ? i18nT("backToTheForm") : i18nT("sendAnother")}</Button>
     </section>
   )
 }
@@ -408,5 +412,7 @@ const atQuestion = (q: FormField, p: Problem) =>
 
 /** "Required" in words beside a label: a red star said it to sighted people only. */
 function RequiredWord() {
-  return <span className="text-xs font-normal text-ink-3">Required</span>
+    const { t: i18nT } = useTranslation();
+  
+  return <span className="text-xs font-normal text-ink-3">{i18nT("required")}</span>
 }

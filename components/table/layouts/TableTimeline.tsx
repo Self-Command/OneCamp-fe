@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import "../table.css"
@@ -79,6 +80,8 @@ export function TableTimeline({
   write: UndoOrder["write"]
   empty?: React.ReactNode
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const look = React.useMemo(() => readTimelineLook(kept, fields, tableId), [kept, fields, tableId])
   const dates = dateFields(fields)
   const links = selfLinks(fields, tableId)
@@ -213,20 +216,20 @@ export function TableTimeline({
   return (
     <div className="flex min-h-0 flex-1 flex-col" data-timeline={gantt ? "gantt" : "timeline"}>
       <div className="flex flex-wrap items-center gap-2 px-4 py-2 sm:px-6">
-        <FieldPick label="Starts" value={look.start} options={dates} onPick={(id) => setLook({ start: id })} />
-        <FieldPick label="Ends" value={look.end} options={dates.filter((f) => f.id !== look.start)} none="One day" onPick={(id) => setLook({ end: id })} />
-        {gantt ? <FieldPick label="Waits on" value={look.deps} options={links} none="No arrows" onPick={(id) => setLook({ deps: id })} /> : null}
+        <FieldPick label={i18nT("starts")} value={look.start} options={dates} onPick={(id) => setLook({ start: id })} />
+        <FieldPick label={i18nT("ends")} value={look.end} options={dates.filter((f) => f.id !== look.start)} none="One day" onPick={(id) => setLook({ end: id })} />
+        {gantt ? <FieldPick label={i18nT("waitsOn")} value={look.deps} options={links} none="No arrows" onPick={(id) => setLook({ deps: id })} /> : null}
         <span className="ml-auto" />
         <ZoomSwitch value={zoom} onChange={(z) => setLook({ zoom: z })} />
       </div>
       {!look.start ? (
-        <p className="px-4 py-10 text-center text-ui text-ink-3 sm:px-6">Add a date field to draw the rows across their days.</p>
+        <p className="px-4 py-10 text-center text-ui text-ink-3 sm:px-6">{i18nT("addADateFieldTo")}</p>
       ) : total === 0 ? (
         empty
       ) : (
         <div ref={scrollRef} className="relative min-h-0 flex-1 overflow-auto" data-timeline-scroll="" onPointerMove={move}>
           <TimelineHeader range={range} zoom={zoom} dayWidth={dayWidth} today={today} nameWidth={nameWidth} nameLabel={primary?.name ?? "Row"} />
-          <div className="relative" style={{ width: nameWidth + gridWidth, paddingTop: padTop, paddingBottom: padBottom }} role="list" aria-label={gantt ? "Gantt" : "Timeline"}>
+          <div className="relative" style={{ width: nameWidth + gridWidth, paddingTop: padTop, paddingBottom: padBottom }} role="list" aria-label={gantt ? i18nT("gantt") : i18nT("timeline")}>
             {todayLeft >= 0 && todayLeft < gridWidth ? (
               <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 z-[1] w-px bg-brand/50" style={{ left: nameWidth + todayLeft + dayWidth / 2 }} />
             ) : null}

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { ChannelMessageAvatar } from "@/components/channel/channelMessageAvatar"
 import { displayNameOf } from "@/lib/personName"
@@ -105,6 +106,8 @@ export const MessageContent = ({
     root = false,
     asker,
                                }: MessageContentProps) => {
+      const { t: i18nT } = useTranslation();
+    
 
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     // Whether the actions are wanted: built while the pointer is over the
@@ -296,7 +299,7 @@ export const MessageContent = ({
                         editorContentClassName="overflow-auto"
                         output="html"
                         content={edit.draft ?? body}
-                        placeholder="Edit message…"
+                        placeholder={i18nT("editMessage")}
                         editable={isMessageEditEnabled}
                         // Corrected in place, as in the list (textInput's "edit", C29).
                         variant={isMessageEditEnabled ? "edit" : undefined}
@@ -312,10 +315,10 @@ export const MessageContent = ({
                     />
                     {isMessageEditEnabled && (
                         <div className="mb-1 mt-1.5 flex h-6 items-center gap-1.5 text-meta text-ink-3">
-                            <kbd className="kbd">esc</kbd> cancel · <kbd className="kbd">⏎</kbd> save
+                            <kbd className="kbd">esc</kbd> {i18nT("cancel2")}{" "}<kbd className="kbd">⏎</kbd> save
                             <span className="ml-auto flex items-center gap-1.5">
-                                <Button type="button" size="xs" variant="ghost" onClick={cancelEdit}>Cancel</Button>
-                                <Button type="button" size="xs" onClick={saveEdit}>Save</Button>
+                                <Button type="button" size="xs" variant="ghost" onClick={cancelEdit}>{i18nT("cancel")}</Button>
+                                <Button type="button" size="xs" onClick={saveEdit}>{i18nT("save")}</Button>
                             </span>
                         </div>
                     )}

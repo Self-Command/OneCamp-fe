@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * The board on a call's stage (calls package B): the live board everyone in
@@ -99,6 +100,8 @@ export default function CallBoardStage({
   guestsInCall: boolean
   act: CallAct
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const me = useFetchOnlyOnce<UserProfileInterface>(GetEndpointUrl.SelfProfile).data?.data
   const name = displayNameOf(me) || "Anonymous"
   const collaboration = React.useMemo(
@@ -122,8 +125,8 @@ export default function CallBoardStage({
   const canvas = openError ? (
     <div className="grid h-full place-items-center p-6 text-center">
       <div className="flex max-w-[36ch] flex-col gap-1">
-        <p className="text-ui font-medium text-ink">This board can&apos;t be opened</p>
-        <p className="text-meta text-ink-3">It may have been deleted, or it has left the call&apos;s stage.</p>
+        <p className="text-ui font-medium text-ink">{i18nT("thisBoardCanTBe")}</p>
+        <p className="text-meta text-ink-3">{i18nT("itMayHaveBeenDeleted")}</p>
       </div>
     </div>
     ) : provider && me ? (
@@ -155,37 +158,32 @@ export default function CallBoardStage({
     >
       <div className={boardBarClass(compact, "justify-between")} data-board-bar={compact ? "row" : "overlay"}>
         <span className={`${STAGE_OVERLAY} truncate px-2 py-1 text-ui-sm font-medium`} data-board-presenter="">
-          {presenter}&apos;s board
-        </span>
+          {presenter}{i18nT("sBoard")}</span>
         {controls.run || controls.stop ? (
-          <div role="toolbar" aria-label="Board controls" className="pointer-events-auto flex min-w-0 flex-wrap items-center justify-end gap-1.5">
+          <div role="toolbar" aria-label={i18nT("boardControls")} className="pointer-events-auto flex min-w-0 flex-wrap items-center justify-end gap-1.5">
             {controls.stop ? slides : null}
             {controls.run ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <button type="button" className={`${STAGE_OVERLAY} flex h-8 items-center gap-1.5 px-2.5 text-ui-sm focus-visible:outline-2 focus-visible:outline-brand [&_svg]:size-4`}>
                     <Pencil aria-hidden />
-                    Who can draw
-                    <ChevronDown aria-hidden />
+                    {i18nT("whoCanDraw")}<ChevronDown aria-hidden />
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className={`${CALL_SURFACE} w-64`}>
                   <DropdownMenuCheckboxItem checked={board.draw === "everyone"} onCheckedChange={(on) => void act("board_draw", { draw: on ? "everyone" : "presenter" })}>
-                    Teammates can draw
-                  </DropdownMenuCheckboxItem>
+                    {i18nT("teammatesCanDraw")}</DropdownMenuCheckboxItem>
                   {guestsInCall || drewHere ? (
                     <>
                       <DropdownMenuCheckboxItem checked={board.guests} onCheckedChange={(on) => void act("board_guests", { on })}>
-                        Guests can draw
-                      </DropdownMenuCheckboxItem>
+                        {i18nT("guestsCanDraw")}</DropdownMenuCheckboxItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuLabel className="text-meta font-normal text-ink-3">
-                        {drewHere ? `${drewHere} drew on it` : "No guest has drawn on it yet"}
+                        {drewHere ? i18nT("drewOnIt", { value0: (drewHere) }) : i18nT("noGuestHasDrawnOn")}
                       </DropdownMenuLabel>
                       <DropdownMenuItem disabled={!drewHere} onSelect={() => void act("undo_guests")}>
                         <Undo2 aria-hidden />
-                        Undo guests&apos; drawing
-                      </DropdownMenuItem>
+                        {i18nT("undoGuestsDrawing")}</DropdownMenuItem>
                     </>
                   ) : null}
                 </DropdownMenuContent>
@@ -193,7 +191,7 @@ export default function CallBoardStage({
             ) : null}
             {controls.stop ? (
               <Button size="sm" onClick={() => void act("stop_board")}>
-                {controls.mine ? "Stop presenting" : "Take the board down"}
+                {controls.mine ? i18nT("stopPresenting") : i18nT("takeTheBoardDown")}
               </Button>
             ) : null}
           </div>

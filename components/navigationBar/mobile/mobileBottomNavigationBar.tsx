@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { bottomNavTab, pageOwnsBottomEdge } from "@/lib/utils/mobileBottomNav"
 import { Hash, Home, Inbox, MessageCircle, MoreHorizontal } from "@/lib/icons"
@@ -102,6 +103,8 @@ function TabMark({ unread, as, area }: { unread: number; as: "count" | "dot"; ar
 }
 
 export function MobileBottomNavigationBar() {
+      const { t: i18nT } = useTranslation();
+    
     const pathname = usePathname()
     const [drawerOpen, setDrawerOpen] = useState(false)
 
@@ -175,7 +178,7 @@ export function MobileBottomNavigationBar() {
     return (
         <>
             <nav
-                aria-label="Primary"
+                aria-label={i18nT("primary")}
                 // Off screen on a page that owns the bottom edge, and out of the
                 // tab order with it: translated away, its tabs still took focus.
                 inert={!isVisible}
@@ -263,7 +266,7 @@ export function MobileBottomNavigationBar() {
                                 setDrawerOpen(true)
                                 feedback("selection", e.currentTarget.firstElementChild)
                             }}
-                            aria-label="Open menu"
+                            aria-label={i18nT("openMenu")}
                             aria-current={currentTab === "more" ? "page" : undefined}
                             data-press="tab"
                             className={cn(
@@ -279,7 +282,7 @@ export function MobileBottomNavigationBar() {
                             >
                                 <MoreHorizontal className={cn("h-[22px] w-[22px]", currentTab === "more" && "text-brand")} />
                             </span>
-                            <span className="phone-tab-label text-3xs font-medium">More</span>
+                            <span className="phone-tab-label text-3xs font-medium">{i18nT("more")}</span>
                         </button>
                     </li>
                 </ul>

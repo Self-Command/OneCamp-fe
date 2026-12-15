@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import type { Editor } from "@tiptap/core"
@@ -36,6 +37,8 @@ function itemOf(row: MenuRow): CommandListItem {
 
 /** The menu on a wide screen: a popover where the handle (or the block's line) is. */
 export default function BlockMenuPopover({ editor, docId, request, onClose }: { editor: Editor; docId: string; request: BlockMenuRequest; onClose(refocus: boolean): void }) {
+    const { t: i18nT } = useTranslation();
+  
   const gate = useEditionGate()
   useRegistryVersion()
   const [query, setQuery] = React.useState("")
@@ -155,8 +158,8 @@ export default function BlockMenuPopover({ editor, docId, request, onClose }: { 
               }}
               data-escape-own=""
               onKeyDown={onKeyDown}
-              placeholder="Search actions"
-              aria-label="Search actions"
+              placeholder={i18nT("searchActions")}
+              aria-label={i18nT("searchActions")}
               // aria-controls and aria-activedescendant come from the command list (useAnnounceList).
               // eslint-disable-next-line jsx-a11y/role-has-required-aria-props
               role="combobox"
@@ -167,7 +170,7 @@ export default function BlockMenuPopover({ editor, docId, request, onClose }: { 
           </div>
           <CommandList
             ref={mainList}
-            label="Block actions"
+            label={i18nT("blockActions")}
             items={shown.map(itemOf)}
             query={query}
             activeIndex={active}
@@ -179,7 +182,7 @@ export default function BlockMenuPopover({ editor, docId, request, onClose }: { 
             }}
             onSelect={(item) => pick(shown.find((r) => r.id === item.id))}
             comboboxFor={list ? null : input}
-            empty={<p className="px-3 py-3 text-ui-sm text-ink-2">No actions match “{query.trim()}”</p>}
+            empty={<p className="px-3 py-3 text-ui-sm text-ink-2">{i18nT("noActionsMatch")}{query.trim()}”</p>}
             maxHeight={440}
             // The popover is the surface: the list draws only its rows.
             className="min-h-0 flex-1 !w-full !rounded-none !bg-transparent !shadow-none"
@@ -193,7 +196,7 @@ export default function BlockMenuPopover({ editor, docId, request, onClose }: { 
           >
             <CommandList
               ref={sideList}
-              label={list.kind === "turn" ? "Turn into" : "Text direction"}
+              label={list.kind === "turn" ? i18nT("turnInto") : i18nT("textDirection")}
               items={listRows.map(itemOf)}
               activeIndex={listActive}
               onActiveIndexChange={setListActive}

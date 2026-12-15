@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import React, { useMemo, useState } from "react"
 import { NodeViewWrapper } from "@tiptap/react"
@@ -105,6 +106,8 @@ const PREFIX: Record<RowKind, string> = {
 }
 
 export const DiffEmbedView: React.FC<{ node: { attrs: { diff?: string } } }> = ({ node }) => {
+      const { t: i18nT } = useTranslation();
+    
     const patch = node?.attrs?.diff || ""
     const rows = useMemo(() => (patch ? parseUnifiedDiff(patch) : []), [patch])
     const { added, removed } = useMemo(() => countChanges(rows), [rows])
@@ -120,7 +123,7 @@ export const DiffEmbedView: React.FC<{ node: { attrs: { diff?: string } } }> = (
             <EmbedCard
                 kind="diff"
                 icon={FileCode}
-                title="Proposed change"
+                title={i18nT("proposedChange")}
                 meta={<><span className="font-mono text-camp-moss-ink">+{added}</span> <span className="font-mono text-camp-berry-ink">−{removed}</span></>}
             >
                 <div className="overflow-x-auto">
@@ -149,7 +152,7 @@ export const DiffEmbedView: React.FC<{ node: { attrs: { diff?: string } } }> = (
                         onClick={() => setExpanded((v) => !v)}
                         className="w-full border-t border-line px-3.5 py-1.5 text-meta text-ink-3 hover:bg-hover hover:text-ink"
                     >
-                        {expanded ? "Show less" : `Show ${hidden} more line${hidden === 1 ? "" : "s"}`}
+                        {expanded ? i18nT("showLess") : i18nT("showMoreLine", { value0: (hidden), value1: ((hidden === 1 ? "" : i18nT("showMoreLineS"))) })}
                     </button>
                 )}
             </EmbedCard>

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // LinkedItemsSection: shows the docs and boards linked to a task or project,
 // with an inline picker to add more and a hover affordance to unlink. Reads
@@ -22,6 +23,8 @@ interface LinkedItemsSectionProps {
 }
 
 export function LinkedItemsSection({ sourceType, sourceUUID, canEdit, aside }: LinkedItemsSectionProps) {
+    const { t: i18nT } = useTranslation();
+  
   const { docs, boards, isLoading, mutating, forbidden, addLink, removeLink, hasLink } = useEntityLinks(sourceType, sourceUUID)
 
   // The backend is the source of truth for authorisation: if it rejects the
@@ -34,7 +37,7 @@ export function LinkedItemsSection({ sourceType, sourceUUID, canEdit, aside }: L
   return (
     <div className="mb-4">
       <div className="mb-2 flex items-center gap-2">
-        <h3 className={sectionTitle}>Linked docs and boards</h3>
+        <h3 className={sectionTitle}>{i18nT("linkedDocsAndBoards")}</h3>
         {mutating && <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />}
         {aside ? <span className="ml-auto flex min-w-0 items-center">{aside({ docs, boards })}</span> : null}
       </div>
@@ -43,12 +46,11 @@ export function LinkedItemsSection({ sourceType, sourceUUID, canEdit, aside }: L
         <LinkedItemsList docs={docs} boards={boards} canEdit={effectiveCanEdit} onRemove={removeLink} onRelink={addLink} />
 
         {total === 0 && !isLoading && !effectiveCanEdit && (
-          <p className="text-sm text-muted-foreground">None linked.</p>
+          <p className="text-sm text-muted-foreground">{i18nT("noneLinked")}</p>
         )}
         {isLoading && total === 0 && (
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading…
-          </div>
+            <Loader2 className="h-3.5 w-3.5 animate-spin" /> {i18nT("loading")}</div>
         )}
 
         {effectiveCanEdit && (
@@ -85,6 +87,8 @@ export function LinkedItemsList({
   /** Links it again, for Undo; quiet, it throws instead of saying a failure (useEntityLinks addLink). */
   onRelink: (refType: LinkRefType, refUUID: string, quiet: boolean) => Promise<boolean>
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const router = useAppRouter()
   // A 22 px x unlinked at one tap (UX review A20): an unlink offers Undo,
   // which links the same doc or board again.
@@ -101,7 +105,7 @@ export function LinkedItemsList({
             key={`doc-${d.doc_uuid}`}
             icon={FileText}
             accent="emerald"
-            title={d.doc_title || "Untitled doc"}
+            title={d.doc_title || i18nT("untitledDoc")}
             locked={!!locked}
             canEdit={canEdit}
             onOpen={() => !locked && router.push(`/app/doc/${d.doc_uuid}`)}
@@ -116,7 +120,7 @@ export function LinkedItemsList({
             key={`board-${b.board_uuid}`}
             icon={LayoutDashboard}
             accent="sky"
-            title={b.board_title || "Untitled board"}
+            title={b.board_title || i18nT("untitledBoard")}
             locked={!!locked}
             canEdit={canEdit}
             onOpen={() => !locked && router.push(`/app/board/${b.board_uuid}`)}
@@ -139,6 +143,8 @@ interface LinkedChipProps {
 }
 
 function LinkedChip({ icon: Icon, accent, title, locked, canEdit, onOpen, onUnlink }: LinkedChipProps) {
+    const { t: i18nT } = useTranslation();
+  
   const accentClass = accent === "emerald" ? "bg-success/10 text-success-ink" : "bg-sky-500/10 text-sky-600"
   return (
     <div
@@ -163,7 +169,7 @@ function LinkedChip({ icon: Icon, accent, title, locked, canEdit, onOpen, onUnli
         <button
           type="button"
           onClick={onUnlink}
-          aria-label="Unlink"
+          aria-label={i18nT("unlink")}
           data-touch-target=""
           className="shrink-0 rounded-md p-1 text-muted-foreground opacity-0 pointer-events-none transition-opacity hover:bg-destructive/10 hover:text-danger-ink focus:opacity-100 group-hover:opacity-100 group-hover:pointer-events-auto [@media(hover:none)]:opacity-100 [@media(hover:none)]:pointer-events-auto"
         >

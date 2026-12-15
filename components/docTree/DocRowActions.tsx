@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A docs tree row's "+" and "⋯" (fluid-06, Fix 1). Each row reads its own
 // state: whether its menu is open (the tree's store) and whether a page is
@@ -77,6 +78,8 @@ export interface RowCtx {
 }
 
 export const DocRowActions = React.memo(function DocRowActions({ row, ctx }: { row: DocTreeRow; ctx: React.MutableRefObject<RowCtx> }) {
+    const { t: i18nT } = useTranslation();
+  
   const store = ctx.current.store
   const menuOpen = useTreeSelect(store, (s) => s.menuFor === row.id)
   const making = useMakingDoc()
@@ -111,8 +114,8 @@ export const DocRowActions = React.memo(function DocRowActions({ row, ctx }: { r
         <button
           type="button"
           tabIndex={-1}
-          aria-label={`Add a page inside ${title}`}
-          title="Add a page inside"
+          aria-label={i18nT("addAPageInside", { value0: (title) })}
+          title={i18nT("addAPageInside2")}
           disabled={!!making}
           data-tree-add=""
           data-touch-target=""

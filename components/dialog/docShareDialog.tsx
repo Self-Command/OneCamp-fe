@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { saidHere } from "@/lib/http/saidHere"
 import { OWN_ERRORS } from "@/lib/axiosInstance"
@@ -105,6 +106,8 @@ function PersonRow({ person, you, canEdit, levels, onLevel, onUntil, onRemove }:
   onUntil: (until: string | null) => void
   onRemove: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const { src } = useUserAvatar(person.user_profile_object_key ?? undefined)
   const name = displayNameOf(person) || "Someone"
   return (
@@ -113,7 +116,7 @@ function PersonRow({ person, you, canEdit, levels, onLevel, onUntil, onRemove }:
       <div className="min-w-0 flex-1">
         <span className="block truncate text-ui font-medium text-ink">
           {name}
-          {you ? <span className="font-normal text-ink-3"> (you)</span> : null}
+          {you ? <span className="font-normal text-ink-3"> {i18nT("you2")}</span> : null}
         </span>
         <span className="flex items-center gap-2">
           {addressOrHandleOf(person) ? <span className="truncate text-meta text-ink-3">{addressOrHandleOf(person)}</span> : null}
@@ -127,6 +130,8 @@ function PersonRow({ person, you, canEdit, levels, onLevel, onUntil, onRemove }:
 
 /** Someone asking for access, with the level to give them: Approve or Decline. */
 function RequestRow({ request, onAnswer }: { request: DocAccessRequest; onAnswer: (approve: boolean, level?: GrantLevel) => Promise<void> }) {
+    const { t: i18nT } = useTranslation();
+  
   const [level, setLevel] = React.useState<GrantLevel>(request.level_wanted)
   const [busy, setBusy] = React.useState(false)
   const who = request.requester ? displayNameOf(request.requester) || "Someone" : "Someone"
@@ -145,7 +150,7 @@ function RequestRow({ request, onAnswer }: { request: DocAccessRequest; onAnswer
         <div className="min-w-0 flex-1">
           <span className="block truncate text-ui font-medium text-ink">{who}</span>
           <span className="line-clamp-2 text-meta text-ink-2">
-            Asks to {request.level_wanted === "view" ? "view" : request.level_wanted === "comment" ? "comment" : "edit"}
+            {i18nT("asksTo")}{" "}{request.level_wanted === "view" ? "view" : request.level_wanted === "comment" ? "comment" : "edit"}
             {request.note ? `: “${request.note}”` : ""}
           </span>
         </div>
@@ -153,11 +158,9 @@ function RequestRow({ request, onAnswer }: { request: DocAccessRequest; onAnswer
       <div className="flex shrink-0 items-center justify-end gap-1">
         <LevelMenu value={level} levels={["edit", "comment", "view"]} who={who} canEdit onChange={setLevel} />
         <Button size="sm" variant="ghost" disabled={busy} onClick={() => void answer(false)}>
-          Decline
-        </Button>
+          {i18nT("decline")}</Button>
         <Button size="sm" busy={busy} onClick={() => void answer(true)} data-share-approve="">
-          Approve
-        </Button>
+          {i18nT("approve")}</Button>
       </div>
     </div>
   )
@@ -182,6 +185,8 @@ interface DocShareDialogProps {
  * registers it.
  */
 export function DocShareDialog({ dialogOpenState, setOpenState, docId: propDocId }: DocShareDialogProps) {
+    const { t: i18nT } = useTranslation();
+  
   const reduxDocId = useSelector((state: RootState) => state.ui.docShare.docId)
   const docId = propDocId || reduxDocId
   const open = dialogOpenState && !!docId
@@ -228,7 +233,7 @@ export function DocShareDialog({ dialogOpenState, setOpenState, docId: propDocId
       if (change.general) docShared(docId)
     } catch (e) {
       // An invite says so in its own row.
-      if (!opts.invite) setError(saidHere(e, "That change wasn't saved. Try again."))
+      if (!opts.invite) setError(saidHere(e, i18nT("thatChangeWasnTSaved")))
       throw e
     } finally {
       await appMutate(docAccessKey(docId)).catch(() => undefined)
@@ -246,7 +251,7 @@ export function DocShareDialog({ dialogOpenState, setOpenState, docId: propDocId
     }
     const adds = picked.map((p) => ({ kind: p.kind, uuid: p.id, level: p.kind === "team" && level === "full" ? ("edit" as const) : level, ...(until ? { until } : {}) }))
     await apply({ adds }, { invite: !full })
-    toast({ title: picked.length === 1 ? `${picked[0].name} can open it now` : `${picked.length} invited`, description: until ? "Until the date you chose." : undefined })
+    toast({ title: picked.length === 1 ? i18nT("canOpenItNow", { value0: (picked[0].name) }) : i18nT("invited2", { value0: (picked.length) }), description: until ? i18nT("untilTheDateYouChose") : undefined })
   }
 
   /**
@@ -263,7 +268,7 @@ export function DocShareDialog({ dialogOpenState, setOpenState, docId: propDocId
       if (!losing && guestLinks === 0) return quietly(apply(change))
       setConfirming({ change, summary: ex.summary, guestLinks })
     } catch {
-      setConfirming({ change, summary: "Couldn't check who gains or loses access.", guestLinks })
+      setConfirming({ change, summary: i18nT("couldnTCheckWhoGains"), guestLinks })
     }
   }
 
@@ -280,10 +285,10 @@ export function DocShareDialog({ dialogOpenState, setOpenState, docId: propDocId
   const answer = async (r: DocAccessRequest, approve: boolean, level?: GrantLevel) => {
     try {
       await answerDocAccess(r, approve ? { approve, level } : { approve })
-      toast({ title: approve ? `${r.requester ? displayNameOf(r.requester) : "They"} can open it now` : "Request declined" })
+      toast({ title: approve ? i18nT("canOpenItNow", { value0: ((r.requester ? displayNameOf(r.requester) : i18nT("canOpenItNowThey"))) }) : i18nT("requestDeclined") })
       void requests.mutate()
     } catch (e) {
-      toast({ title: "The request wasn't answered", description: saidHere(e, "Try again in a moment."), variant: "destructive" })
+      toast({ title: i18nT("theRequestWasnTAnswered"), description: saidHere(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
     }
   }
 
@@ -295,32 +300,32 @@ export function DocShareDialog({ dialogOpenState, setOpenState, docId: propDocId
   const audience = sharing ? audienceOf(sharing.general, sharing.space) : "private"
   const audiences: { value: Audience; label: string; description: string }[] = sharing?.space
     ? [
-        { value: "space", label: `Everyone in ${sharing.space.name}`, description: `Its ${sharing.space.members === 1 ? "1 member" : `${sharing.space.members} members`}, and the people added.` },
-        { value: "workspace", label: "Everyone in the workspace", description: "Everyone signed in can find it." },
+        { value: "space", label: i18nT("everyoneIn", { value0: (sharing.space.name) }), description: i18nT("itsAndThePeopleAdded", { value0: ((sharing.space.members === 1 ? i18nT("itsAndThePeopleAdded1Member") : i18nT("itsAndThePeopleAddedMembers", { value0: (sharing.space.members) }))) }) },
+        { value: "workspace", label: i18nT("everyoneInTheWorkspace"), description: i18nT("everyoneSignedInCanFind") },
       ]
     : [
-        { value: "private", label: "Only people added", description: "Only the people and teams above can open it." },
-        { value: "workspace", label: "Everyone in the workspace", description: "Everyone signed in can find it." },
+        { value: "private", label: i18nT("onlyPeopleAdded"), description: i18nT("onlyThePeopleAndTeams") },
+        { value: "workspace", label: i18nT("everyoneInTheWorkspace"), description: i18nT("everyoneSignedInCanFind") },
       ]
   const shown = audiences.find((a) => a.value === audience)
   const owner = sharing?.owner
   const youOwn = !!owner && owner.user_uuid === me?.user_uuid
 
   const shareTab = !access ? (
-    <p className="py-6 text-center text-ui-sm text-ink-3">{accessQ.isError ? "Couldn't load who has access. Try again in a moment." : "Loading who has access…"}</p>
+    <p className="py-6 text-center text-ui-sm text-ink-3">{accessQ.isError ? i18nT("couldnTLoadWhoHas") : i18nT("loadingWhoHasAccess")}</p>
   ) : !sharing ? (
     <div className="flex flex-col gap-2 rounded-xl bg-sunken p-4" data-share-reader="">
-      <p className="text-ui font-medium text-ink">You can {access.level === "comment" ? "read and comment on" : "read"} this doc</p>
-      <p className="text-ui-sm text-ink-2">Only people who can edit it see who else has it. Ask its owner to share it with someone.</p>
+      <p className="text-ui font-medium text-ink">{i18nT("youCan")}{" "}{access.level === "comment" ? i18nT("readAndCommentOn") : "read"} {i18nT("thisDoc")}</p>
+      <p className="text-ui-sm text-ink-2">{i18nT("onlyPeopleWhoCanEdit")}</p>
     </div>
   ) : (
     <>
       {incoming.length ? (
-        <section className="flex flex-col gap-1 rounded-xl bg-[var(--camp-sky-tint)] px-3 py-2" aria-label="Requests" data-share-requests="">
+        <section className="flex flex-col gap-1 rounded-xl bg-[var(--camp-sky-tint)] px-3 py-2" aria-label={i18nT("requests")} data-share-requests="">
           <ShareHeading>
             <span className="inline-flex items-center gap-1.5 text-[var(--camp-sky-ink)]">
               <Inbox aria-hidden="true" className="size-3.5" />
-              {incoming.length === 1 ? "1 person asked for access" : `${incoming.length} people asked for access`}
+              {incoming.length === 1 ? i18nT("t1PersonAskedForAccess") : i18nT("peopleAskedForAccess", { value0: (incoming.length) })}
             </span>
           </ShareHeading>
           {incoming.map((r) => (
@@ -338,22 +343,22 @@ export function DocShareDialog({ dialogOpenState, setOpenState, docId: propDocId
           until
           existing={existing}
           onInvite={onInvite}
-          placeholder={full ? "Add people or teams" : "Invite people or teams, up to Can edit"}
+          placeholder={full ? i18nT("addPeopleOrTeams") : i18nT("invitePeopleOrTeamsUp")}
         />
       ) : null}
 
-      <section className="flex flex-col gap-1.5" aria-label="People with access">
-        <ShareHeading>People with access</ShareHeading>
+      <section className="flex flex-col gap-1.5" aria-label={i18nT("peopleWithAccess")}>
+        <ShareHeading>{i18nT("peopleWithAccess")}</ShareHeading>
         <div className="flex flex-col">
           {owner ? (
             <div className="flex min-h-11 items-center gap-3 rounded-lg py-1" data-share-owner="">
-              <IdentityMark variant="avatar" size={28} id={avatarSeed(owner)} label={displayNameOf(owner) || "Owner"} />
+              <IdentityMark variant="avatar" size={28} id={avatarSeed(owner)} label={displayNameOf(owner) || i18nT("owner")} />
               <div className="min-w-0 flex-1">
                 <span className="block truncate text-ui font-medium text-ink">
-                  {displayNameOf(owner) || "Someone"}
-                  {youOwn ? <span className="font-normal text-ink-3"> (you)</span> : null}
+                  {displayNameOf(owner) || i18nT("someone")}
+                  {youOwn ? <span className="font-normal text-ink-3"> {i18nT("you2")}</span> : null}
                 </span>
-                {sharing.recoveries?.length ? <span className="block text-meta text-[var(--camp-sun-ink)]">Recovered by a workspace admin</span> : null}
+                {sharing.recoveries?.length ? <span className="block text-meta text-[var(--camp-sun-ink)]">{i18nT("recoveredByAWorkspaceAdmin")}</span> : null}
                 {youOwn ? (
                   <button
                     type="button"
@@ -363,11 +368,10 @@ export function DocShareDialog({ dialogOpenState, setOpenState, docId: propDocId
                       busForDoc(docId)?.emit("openDialog", { id: "doc.transfer" })
                     }}
                   >
-                    Transfer ownership…
-                  </button>
+                    {i18nT("transferOwnership")}</button>
                 ) : null}
               </div>
-              <span className="shrink-0 pr-2 text-ui-sm text-ink-3">Owner</span>
+              <span className="shrink-0 pr-2 text-ui-sm text-ink-3">{i18nT("owner")}</span>
             </div>
           ) : null}
           {sharing.people.map((p) => (
@@ -398,8 +402,8 @@ export function DocShareDialog({ dialogOpenState, setOpenState, docId: propDocId
         </div>
       </section>
 
-      <section className="flex flex-col gap-2" aria-label="General access">
-        <ShareHeading>General access</ShareHeading>
+      <section className="flex flex-col gap-2" aria-label={i18nT("generalAccess")}>
+        <ShareHeading>{i18nT("generalAccess")}</ShareHeading>
         <AccessCard
           tile={
             audience === "private" ? (
@@ -432,19 +436,17 @@ export function DocShareDialog({ dialogOpenState, setOpenState, docId: propDocId
           }
         />
         {confirming ? (
-          <div role="alertdialog" aria-label="Before the change" className="flex flex-col gap-2 rounded-xl bg-[color-mix(in_oklab,var(--destructive)_7%,var(--sunken))] p-3" data-share-confirm="">
+          <div role="alertdialog" aria-label={i18nT("beforeTheChange")} className="flex flex-col gap-2 rounded-xl bg-[color-mix(in_oklab,var(--destructive)_7%,var(--sunken))] p-3" data-share-confirm="">
             {confirming.summary ? <p className="text-ui-sm font-medium text-ink">{confirming.summary}</p> : null}
             {confirming.guestLinks === null ? (
-              <p className="text-ui-sm text-ink-2">Its guest links for people outside the workspace couldn&apos;t be checked. Turn off any it has too?</p>
+              <p className="text-ui-sm text-ink-2">{i18nT("itsGuestLinksForPeople")}</p>
             ) : confirming.guestLinks ? (
               <p className="text-ui-sm text-ink-2">
-                It has {confirming.guestLinks === 1 ? "a guest link" : `${confirming.guestLinks} guest links`} for people outside the workspace. Turn {confirming.guestLinks === 1 ? "it" : "them"} off too?
-              </p>
+                {i18nT("itHas")}{" "}{confirming.guestLinks === 1 ? i18nT("aGuestLink") : i18nT("guestLinks2", { value0: (confirming.guestLinks) })} {i18nT("forPeopleOutsideTheWorkspace")}{" "}{confirming.guestLinks === 1 ? "it" : "them"} {i18nT("offToo")}</p>
             ) : null}
             <div className="flex flex-wrap justify-end gap-2">
               <Button size="sm" variant="ghost" onClick={() => setConfirming(null)}>
-                Cancel
-              </Button>
+                {i18nT("cancel")}</Button>
               {confirming.guestLinks !== 0 ? (
                 <Button
                   size="sm"
@@ -455,8 +457,7 @@ export function DocShareDialog({ dialogOpenState, setOpenState, docId: propDocId
                     quietly(apply({ ...c, guest_links: "keep" }))
                   }}
                 >
-                  Keep the links
-                </Button>
+                  {i18nT("keepTheLinks")}</Button>
               ) : null}
               <Button
                 size="sm"
@@ -468,7 +469,7 @@ export function DocShareDialog({ dialogOpenState, setOpenState, docId: propDocId
                   quietly(apply({ ...c, ...(confirming.guestLinks !== 0 ? { guest_links: "revoke" as const } : {}) }))
                 }}
               >
-                {confirming.guestLinks !== 0 ? "Turn them off" : "Change it"}
+                {confirming.guestLinks !== 0 ? i18nT("turnThemOff") : i18nT("changeIt")}
               </Button>
             </div>
           </div>
@@ -476,10 +477,10 @@ export function DocShareDialog({ dialogOpenState, setOpenState, docId: propDocId
         {full && (kids?.count ?? 0) + (kids?.hidden ?? 0) > 0 ? (
           <label className="flex items-center gap-3 rounded-xl px-1 py-1.5" data-share-subpages="">
             <span className="min-w-0 flex-1">
-              <span className="block text-ui-sm text-ink">Change the pages under it too</span>
-              <span className="block text-meta text-ink-3">Each change here reaches its subpages you have full access to.</span>
+              <span className="block text-ui-sm text-ink">{i18nT("changeThePagesUnderIt")}</span>
+              <span className="block text-meta text-ink-3">{i18nT("eachChangeHereReachesIts")}</span>
             </span>
-            <Switch checked={subpages} onCheckedChange={setSubpages} aria-label="Change the pages under it too" />
+            <Switch checked={subpages} onCheckedChange={setSubpages} aria-label={i18nT("changeThePagesUnderIt")} />
           </label>
         ) : null}
         <GuestLinkSection card resourceType="doc" resourceId={docId} canShare={full} />
@@ -492,8 +493,8 @@ export function DocShareDialog({ dialogOpenState, setOpenState, docId: propDocId
     <ChromeSheet
       open={dialogOpenState}
       onClose={setOpenState}
-      title={`Share “${title}”`}
-      description={full ? "People you add get an email and a link." : canInvite ? "You can invite people at your own level, up to Can edit." : undefined}
+      title={i18nT("share2", { value0: (title) })}
+      description={full ? i18nT("peopleYouAddGetAn") : canInvite ? i18nT("youCanInvitePeopleAt") : undefined}
       size="md"
       data-share-dialog="doc"
       tertiary={<ShareRecordedNote />}
@@ -501,8 +502,7 @@ export function DocShareDialog({ dialogOpenState, setOpenState, docId: propDocId
         <>
           <CopyLinkButton label="Copy doc link" className="max-md:h-11" href={typeof window !== "undefined" ? `${window.location.origin}/app/doc/${docId}` : undefined} />
           <Button variant="ghost" size="sm" className="max-md:h-11" onClick={setOpenState}>
-            Done
-          </Button>
+            {i18nT("done")}</Button>
         </>
       }
     >

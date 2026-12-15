@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useEffect, useRef, useState, type Ref } from "react"
 import type { CaptionLine } from "@/lib/addOns/core"
@@ -33,6 +34,8 @@ const NO_TRANSLATION: Readonly<Record<string, string>> = {}
  * a tap shows what was said under it; a second tap puts it away.
  */
 function TranslatedCaption({ entry, lines, translated }: { entry: CaptionEntry; lines: CaptionLine[]; translated: Readonly<Record<string, string>> }) {
+    const { t: i18nT } = useTranslation();
+  
   const [pinned, setPinned] = useState(false)
   const [hover, setHover] = useState(false)
   const open = pinned || hover
@@ -40,7 +43,7 @@ function TranslatedCaption({ entry, lines, translated }: { entry: CaptionEntry; 
     <button
       type="button"
       aria-expanded={open}
-      aria-label={open ? "Hide what was said" : "Show what was said"}
+      aria-label={open ? i18nT("hideWhatWasSaid") : i18nT("showWhatWasSaid")}
       onClick={() => setPinned((p) => !p)}
       onPointerEnter={(ev) => ev.pointerType === "mouse" && setHover(true)}
       onPointerLeave={() => setHover(false)}

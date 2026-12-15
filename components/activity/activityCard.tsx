@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * One notification (hub.md A4), as a feed HubRow:
@@ -114,6 +115,8 @@ export const ActivityCard = React.memo(function ActivityCard({
     onToggleExpanded,
     onSnooze,
 }: ActivityCardProps) {
+      const { t: i18nT } = useTranslation();
+    
     // Only a reaction draws an emoji: the catalogue (420 KB of script) loads for
     // a reaction row, and its arrival draws no other row again (fluid-02).
     const emojiData = useEmojiMartData(activity.activity_type === "REACTION")
@@ -179,7 +182,7 @@ export const ActivityCard = React.memo(function ActivityCard({
             {name ? (
                 <>
                     <b className="font-medium text-foreground">{name}</b>
-                    {people > 0 ? ` and ${people} ${people === 1 ? "other" : "others"}` : null}{" "}
+                    {people > 0 ? i18nT("and2", { value0: (people), value1: ((people === 1 ? i18nT("and2Other") : i18nT("and2Others"))) }) : null}{" "}
                 </>
             ) : null}
             {verb}
@@ -272,7 +275,7 @@ export const ActivityCard = React.memo(function ActivityCard({
                     <>
                         {onToggleRead && unread !== undefined ? (
                             <HubToolButton
-                                label={unread ? "Mark read" : "Mark unread"}
+                                label={unread ? i18nT("markRead") : i18nT("markUnread")}
                                 shortcut="U"
                                 onClick={(e) => {
                                     e.preventDefault()
@@ -284,7 +287,7 @@ export const ActivityCard = React.memo(function ActivityCard({
                         ) : null}
                         {priorityOut !== undefined ? (
                             <HubToolButton
-                                label={priorityOut ? "Remove from Priority" : "Back to Priority"}
+                                label={priorityOut ? i18nT("removeFromPriority") : i18nT("backToPriority")}
                                 onClick={(e) => {
                                     e.preventDefault()
                                     // CR-333: a double press's second click lands on the next row's tool, or this one flipped.
@@ -296,7 +299,7 @@ export const ActivityCard = React.memo(function ActivityCard({
                         ) : null}
                         {snooze ? (
                             <HubToolButton
-                                label="Snooze…"
+                                label={i18nT("snooze2")}
                                 shortcut="H"
                                 onClick={(e) => {
                                     e.preventDefault()
@@ -311,8 +314,8 @@ export const ActivityCard = React.memo(function ActivityCard({
                         {href && !shares ? (
                             <Link
                                 href={href}
-                                aria-label="Open"
-                                title="Open"
+                                aria-label={i18nT("open")}
+                                title={i18nT("open")}
                                 onClick={() => onToggleRead?.(keys, true)}
                                 className="grid size-6 place-items-center rounded-sm text-ink-3 transition-colors hover:bg-hover hover:text-foreground [&_svg]:size-3.5"
                             >
@@ -329,7 +332,7 @@ export const ActivityCard = React.memo(function ActivityCard({
                     type="button"
                     data-row-link=""
                     aria-expanded={expanded}
-                    aria-label={`${label}. ${expanded ? "Hide" : "Show"} them`}
+                    aria-label={i18nT("them", { value0: (label), value1: ((expanded ? i18nT("themHide") : i18nT("themShow"))) })}
                     onClick={() => {
                         if (!expanded) onToggleRead?.(keys, true)
                         if (entry) onToggleExpanded?.(entry.key)
@@ -362,7 +365,7 @@ export const ActivityCard = React.memo(function ActivityCard({
                 />
             ) : null}
             {docs.length ? (
-                <span role="list" aria-label={`Docs ${name} shared with you`} data-shared-docs="" className="relative z-[2] mt-2 block">
+                <span role="list" aria-label={i18nT("docsSharedWithYou", { value0: (name) })} data-shared-docs="" className="relative z-[2] mt-2 block">
                     {docs.map((d) => (
                         <span role="listitem" key={d.key} className="block">
                             {d.href ? (

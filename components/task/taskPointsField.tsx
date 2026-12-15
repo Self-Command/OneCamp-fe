@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The Points row's value (linear-05), a chunk of its own drawn by the row
 // (components/task/taskPointsRow), which has the scale with the task. Whoever
@@ -20,6 +21,8 @@ import { cn } from "@/lib/utils/helpers/cn"
 import { GetEndpointUrl } from "@/services/endPoints"
 
 export default function TaskPointsField({ taskUUID, projectUUID, points, scale, canEdit }: PointsValueProps) {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
 
   const patch = (value: number | undefined) =>
@@ -38,14 +41,14 @@ export default function TaskPointsField({ taskUUID, projectUUID, points, scale, 
       void appMutate(backlogPath(projectUUID))
     } catch (err) {
       patch(points)
-      toast({ variant: "destructive", title: "The points weren't saved", description: apiErrorMessage(err, "Try again in a moment.") })
+      toast({ variant: "destructive", title: i18nT("thePointsWerenTSaved"), description: apiErrorMessage(err, i18nT("tryAgainInAMoment")) })
     }
   }
 
   const shown = points === undefined ? "" : pointsLabel(scale, points)
-  if (!canEdit) return <span className={cn("inline-flex h-8 items-center text-sm tabular-nums", shown ? "text-ink-2" : "text-ink-3")}>{shown || "None"}</span>
+  if (!canEdit) return <span className={cn("inline-flex h-8 items-center text-sm tabular-nums", shown ? "text-ink-2" : "text-ink-3")}>{shown || i18nT("noneValue")}</span>
   const choices: { value: number | null; label: string }[] = [
-    { value: null, label: "None" },
+    { value: null, label: i18nT("noneValue") },
     ...scale.sizes.map((n, i) => ({ value: n, label: scale.labels[i] })),
     // Points off the scale (an import's, or from before it changed) stay pickable as they are.
     ...(points !== undefined && !scale.sizes.includes(points) ? [{ value: points, label: shown }] : []),
@@ -53,8 +56,8 @@ export default function TaskPointsField({ taskUUID, projectUUID, points, scale, 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button type="button" className={cn(propertyValue, "tabular-nums")} aria-label={`Points: ${shown || "none"}. Change them`}>
-          <span className={cn("truncate", !shown && "text-ink-3")}>{shown || "Add points"}</span>
+        <button type="button" className={cn(propertyValue, "tabular-nums")} aria-label={i18nT("pointsChangeThem", { value0: (shown || i18nT("pointsChangeThemNone")) })}>
+          <span className={cn("truncate", !shown && "text-ink-3")}>{shown || i18nT("addPoints")}</span>
           <ChevronDown aria-hidden className="size-3.5 text-ink-3 opacity-0 transition-opacity group-hover/value:opacity-100 group-focus-visible/value:opacity-100 [@media(hover:none)]:opacity-100" />
         </button>
       </DropdownMenuTrigger>

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * The search page's scope chips (hub.md S8): All, then each type that has
@@ -24,6 +25,8 @@ export function ScopeChips({
   value: SearchScope
   onChange: (scope: SearchScope) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const row = useRef<HTMLDivElement>(null)
   const knob = useRef<HTMLSpanElement>(null)
   useSlidingKnob(row, knob, `${value}|${scopes.map((s) => s.id).join(",")}`)
@@ -44,7 +47,7 @@ export function ScopeChips({
 
   return (
     <div data-edge-fade="" className="-mx-4 overflow-x-auto px-4 md:mx-0 md:overflow-visible md:px-0">
-      <div ref={row} role="tablist" aria-label="Show results from" data-scope-chips="" className="relative flex w-max gap-1.5">
+      <div ref={row} role="tablist" aria-label={i18nT("showResultsFrom")} data-scope-chips="" className="relative flex w-max gap-1.5">
         <span ref={knob} aria-hidden data-scope-knob="" className="pointer-events-none absolute left-0 top-0 h-[26px] origin-left rounded-[13px] bg-raised opacity-0 shadow-sel" />
         {scopes.map((s, i) => {
           const on = s.id === value

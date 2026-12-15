@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Tells a workspace's admins that the server's disk is filling.
 //
@@ -39,6 +40,8 @@ const dismissedAt = () => {
 }
 
 export function DiskBanner({ isAdmin }: { isAdmin?: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   // A hint, asked for in the background every ten minutes: when it can't be
   // read there is no banner, and no toast about a request nobody made.
   const { data } = useFetch<{ data: DiskInfo }>(
@@ -72,13 +75,11 @@ export function DiskBanner({ isAdmin }: { isAdmin?: boolean }) {
       lead={`The disk is ${disk.used_pct}% full.`}
       action={
         <Link href="/app/admin?tab=archive" className={noticeActionClass}>
-          Free space
-        </Link>
+          {i18nT("freeSpace")}</Link>
       }
     >
-      {formatBytesShort(disk.free_bytes ?? 0)} free.{" "}
-      {critical ? "Near full, the database stops saving anything. " : ""}
-      Use &ldquo;Remove for good&rdquo; in Admin, Archive, or run <code className="font-mono text-2xs">make housekeeping</code> on the server.
-    </NoticeBar>
+      {formatBytesShort(disk.free_bytes ?? 0)} {i18nT("free")}{" "}
+      {critical ? i18nT("nearFullTheDatabaseStops") : ""}
+      {i18nT("useRemoveForGoodIn")}{" "}<code className="font-mono text-2xs">make housekeeping</code> {i18nT("onTheServer")}</NoticeBar>
   )
 }

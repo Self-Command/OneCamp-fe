@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * AiModelPicker — lets a member choose which admin-authorized model their AI
@@ -31,6 +32,8 @@ export interface AiModelClient {
 }
 
 const AiModelPicker: React.FC<{ client: AiModelClient }> = ({ client }) => {
+    const { t: i18nT } = useTranslation();
+  
   const [models, setModels] = useState<UserModelOption[]>([])
   const [selected, setSelected] = useState<string>(DEFAULT_VALUE)
   const [saving, setSaving] = useState(false)
@@ -75,15 +78,14 @@ const AiModelPicker: React.FC<{ client: AiModelClient }> = ({ client }) => {
         // Ghost chip (hub.md AI1: 12/510 ink-2), visible focus ring;
         // a finger's reach 44px (F3, V-1296).
         className="h-6 w-auto max-w-[160px] gap-1 rounded-sm border-none bg-transparent px-2 text-meta font-medium text-ink-2 shadow-none hover:bg-hover hover:text-foreground focus:ring-0 focus-visible:ring-2 focus-visible:ring-ring/70 [&>span]:truncate"
-        aria-label="AI model"
+        aria-label={i18nT("aIModel")}
         data-touch-target=""
       >
         <SelectValue />
       </SelectTrigger>
       <SelectContent align="start">
         <SelectItem value={DEFAULT_VALUE} className="text-xs">
-          Workspace model
-        </SelectItem>
+          {i18nT("workspaceModel")}</SelectItem>
         {models.map((m) => (
           <SelectItem key={m.id} value={m.id} className="text-xs">
             {m.label}

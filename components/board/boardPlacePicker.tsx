@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The boards list's Project picker (miro-46 3), a chunk of its own loaded when it is first wanted: the viewer's projects
 // under their teams, and a team's heading for every board linked from its projects. A popover under its button on a
@@ -45,6 +46,8 @@ export default function BoardPlacePicker({
   place: Place
   onPick: (place: Place) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const { projects } = reads
   const groups = React.useMemo(() => groupByTeam(projects.list, teams), [projects.list, teams])
   const pick = (p: Place) => {
@@ -52,26 +55,25 @@ export default function BoardPlacePicker({
     onOpenChange(false)
   }
   return (
-    <BarPicker anchor={anchor} side="bottom" title="Show boards from" open={open} onOpenChange={onOpenChange}>
+    <BarPicker anchor={anchor} side="bottom" title={i18nT("showBoardsFrom")} open={open} onOpenChange={onOpenChange}>
       {projects.waiting ? (
         reads.waiting("Loading your projects")
       ) : projects.failed ? (
         reads.failed("your projects", projects.retry)
       ) : (
-        <div role="menu" aria-label="Show boards from" data-board-places="" className="flex w-full flex-col gap-0.5 sm:w-64">
+        <div role="menu" aria-label={i18nT("showBoardsFrom")} data-board-places="" className="flex w-full flex-col gap-0.5 sm:w-64">
           <Row chosen={!place.project && !place.team} onPick={() => pick({ project: null, team: null })}>
-            All projects
-          </Row>
+            {i18nT("allProjects")}</Row>
           {groups.length === 0 ? reads.empty("No projects yet", "When you're in a project, its boards can be found here.") : null}
           {groups.map((g) => (
-            <div key={g.team?.uuid ?? "none"} role="group" aria-label={g.team?.name ?? "Other projects"} className="mt-1.5 flex flex-col gap-0.5">
+            <div key={g.team?.uuid ?? "none"} role="group" aria-label={g.team?.name ?? i18nT("otherProjects")} className="mt-1.5 flex flex-col gap-0.5">
               {g.team?.pickable ? (
                 <Row chosen={place.team === g.team.uuid} onPick={() => pick({ project: null, team: g.team!.uuid })} className="font-semibold">
                   <span className="min-w-0 truncate">{g.team.name}</span>
-                  <span className="shrink-0 text-meta font-normal text-ink-3">All its projects</span>
+                  <span className="shrink-0 text-meta font-normal text-ink-3">{i18nT("allItsProjects")}</span>
                 </Row>
               ) : (
-                <p className="truncate px-2 pb-0.5 pt-1 text-micro font-medium text-ink-3">{g.team?.name ?? "Other projects"}</p>
+                <p className="truncate px-2 pb-0.5 pt-1 text-micro font-medium text-ink-3">{g.team?.name ?? i18nT("otherProjects")}</p>
               )}
               {g.projects.map((p) => (
                 <Row key={p.uuid} chosen={place.project === p.uuid} onPick={() => pick({ project: p.uuid, team: null })} className="pl-4">

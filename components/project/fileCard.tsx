@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 
@@ -54,21 +55,21 @@ function useFileUrl(file: AttachmentMediaReq, mediaPath: string) {
 
 /** Download, Copy link, and (for an admin) Delete, asked first. */
 function FileMenu({ file, url, canDelete, onDelete, triggerClassName }: { file: AttachmentMediaReq; url?: string; canDelete?: boolean; onDelete?: () => void; triggerClassName?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const confirm = useConfirm()
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className={cn("size-7 text-ink-2", triggerClassName)} aria-label="Attachment options" onClick={(e) => e.stopPropagation()}>
+        <Button variant="ghost" size="icon" className={cn("size-7 text-ink-2", triggerClassName)} aria-label={i18nT("attachmentOptions")} onClick={(e) => e.stopPropagation()}>
           <MoreHorizontal className="size-4" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-44" onClick={(e) => e.stopPropagation()}>
         <DropdownMenuItem disabled={!url} onSelect={() => url && downloadFile(url, file.attachment_file_name)}>
-          <Download className="mr-2 size-4" /> Download
-        </DropdownMenuItem>
+          <Download className="mr-2 size-4" /> {i18nT("download")}</DropdownMenuItem>
         <DropdownMenuItem disabled={!url} onSelect={() => url && void navigator.clipboard?.writeText(url)}>
-          <Link className="mr-2 size-4" /> Copy link
-        </DropdownMenuItem>
+          <Link className="mr-2 size-4" /> {i18nT("copyLink")}</DropdownMenuItem>
         {canDelete && onDelete ? (
           <>
             <DropdownMenuSeparator />
@@ -76,17 +77,16 @@ function FileMenu({ file, url, canDelete, onDelete, triggerClassName }: { file: 
               onSelect={() =>
                 // Asked first: it goes for everyone on the project.
                 confirm({
-                  title: `Delete the file “${file.attachment_file_name}”?`,
-                  description: "It is removed from this project for everyone. This can't be undone.",
-                  confirmText: "Delete file",
+                  title: i18nT("deleteTheFile", { value0: (file.attachment_file_name) }),
+                  description: i18nT("itIsRemovedFromThis"),
+                  confirmText: i18nT("deleteFile"),
                   destructive: true,
                   onConfirm: onDelete,
                 })
               }
               className="text-danger-ink focus:text-danger-ink"
             >
-              <Trash2 className="mr-2 size-4" /> Delete
-            </DropdownMenuItem>
+              <Trash2 className="mr-2 size-4" /> {i18nT("delete")}</DropdownMenuItem>
           </>
         ) : null}
       </DropdownMenuContent>
@@ -103,6 +103,8 @@ function FileMenu({ file, url, canDelete, onDelete, triggerClassName }: { file: 
  * Clicking opens the lightbox; the name is the keyboard's way in.
  */
 export function FileCard({ file, mediaPath, onOpen, canDelete, onDelete }: FileProps) {
+    const { t: i18nT } = useTranslation();
+  
   const { url, failed } = useFileUrl(file, mediaPath)
   const [broken, setBroken] = React.useState(false)
   const [loaded, setLoaded] = React.useState(false)
@@ -148,7 +150,7 @@ export function FileCard({ file, mediaPath, onOpen, canDelete, onDelete }: FileP
           preview: ⋯ and Download opened the lightbox, and Delete, which only
           ⋯ offers, couldn't be reached (23 Oct). */}
       <div className="pointer-events-none absolute right-2 top-2 z-[1] flex items-center gap-0.5 rounded-lg bg-pop/95 p-0.5 opacity-0 shadow-e2 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100">
-        <Button variant="ghost" size="icon" className="size-7 text-ink-2" aria-label={`Download ${file.attachment_file_name}`} disabled={!url} onClick={() => url && downloadFile(url, file.attachment_file_name)}>
+        <Button variant="ghost" size="icon" className="size-7 text-ink-2" aria-label={i18nT("download2", { value0: (file.attachment_file_name) })} disabled={!url} onClick={() => url && downloadFile(url, file.attachment_file_name)}>
           <Download className="size-3.5" />
         </Button>
         <FileMenu file={file} url={url} canDelete={canDelete} onDelete={onDelete} />
@@ -236,6 +238,8 @@ export function UploadingFileCard({
   onRetry?: () => void
   onRemove: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const done = progress >= 100 && !failed
   const total = size ? fileSize(size) : ""
   const status = failed ? "Upload failed" : done ? "Uploaded" : total ? `Uploading · ${sentOf(((size ?? 0) * Math.min(progress, 100)) / 100, total)} of ${total}` : `Uploading · ${progress}%`
@@ -248,7 +252,7 @@ export function UploadingFileCard({
       <Check className="size-4" />
     </span>
   ) : (
-    <ProgressRing value={progress} size={28} weight={3} label={`Uploading ${name}`}>
+    <ProgressRing value={progress} size={28} weight={3} label={i18nT("uploading4", { value0: (name) })}>
       <span className="text-micro font-semibold leading-none tracking-tight tabular-nums text-ink">{progress}</span>
     </ProgressRing>
   )
@@ -256,15 +260,13 @@ export function UploadingFileCard({
     <span className="flex shrink-0 items-center gap-0.5">
       {onRetry ? (
         <Button variant="ghost" size="sm" className="h-6 gap-1 px-1.5 text-meta" onClick={onRetry}>
-          <RotateCcw className="size-3" aria-hidden="true" /> Retry
-        </Button>
+          <RotateCcw className="size-3" aria-hidden="true" /> {i18nT("retry")}</Button>
       ) : null}
       <Button variant="ghost" size="sm" className="h-6 px-1.5 text-meta" onClick={onRemove}>
-        Remove
-      </Button>
+        {i18nT("remove")}</Button>
     </span>
   ) : done ? null : (
-    <Button variant="ghost" size="icon" className="size-6 shrink-0 text-ink-3" aria-label={`Cancel uploading ${name}`} onClick={onCancel}>
+    <Button variant="ghost" size="icon" className="size-6 shrink-0 text-ink-3" aria-label={i18nT("cancelUploading", { value0: (name) })} onClick={onCancel}>
       <X className="size-3.5" />
     </Button>
   )

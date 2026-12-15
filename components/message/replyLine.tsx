@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { memo } from "react"
 import { displayNameOf } from "@/lib/personName"
@@ -26,6 +27,8 @@ export const ReplyLine = memo(function ReplyLine({
     /** "replied to a thread:" when a thread reply was also sent to the channel (C37). */
     prefix?: string
 }) {
+      const { t: i18nT } = useTranslation();
+    
     const relayed = useRelayedAuthor(by, text)
     const name = relayed ? relayed.name : displayNameOf(by) || "Someone"
     const body = relayed ? relayed.body : text
@@ -34,7 +37,7 @@ export const ReplyLine = memo(function ReplyLine({
             type="button"
             data-reply-line=""
             onClick={onJump}
-            aria-label={`Replying to ${name}. Jump to their message`}
+            aria-label={i18nT("replyingToJumpToTheir", { value0: (name) })}
             className="group/reply relative mb-0.5 flex h-5 max-w-full items-center gap-1.5 rounded-[5px] text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
             {/* The connector: a small curve out of the gutter's edge into the

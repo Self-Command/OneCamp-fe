@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * "Notifications" from the phone's doc sheet (QA DSA-06): the More menu's
@@ -12,19 +13,20 @@ import { useFollowChoice } from "./useFollowChoice"
 import { MenuCheck } from "@/components/ui/menuCheck"
 
 export default function FollowDialog({ docId, onClose }: { docId: string; onClose(): void }) {
+      const { t: i18nT } = useTranslation();
+    
     const { state, saving, choose } = useFollowChoice(docId)
     return (
         <ResponsiveDialog
-            title="Notifications"
-            description="How much you hear about this doc."
+            title={i18nT("notifications")}
+            description={i18nT("howMuchYouHearAbout")}
             onClose={onClose}
             footer={
                 <Button variant="secondary" onClick={onClose}>
-                    Done
-                </Button>
+                    {i18nT("done")}</Button>
             }
         >
-            <div role="radiogroup" aria-label="Notifications" className="flex flex-col pb-2" data-follow-choices="">
+            <div role="radiogroup" aria-label={i18nT("notifications")} className="flex flex-col pb-2" data-follow-choices="">
                 {FOLLOW_MODES.map((m) => {
                     const on = state?.mode === m.mode
                     return (
@@ -41,7 +43,7 @@ export default function FollowDialog({ docId, onClose }: { docId: string; onClos
                             <span className="min-w-0 flex-1">
                                 <span className="block text-ui text-ink">
                                     {m.label}
-                                    {m.mode === state?.default ? <span className="text-ink-3"> (default)</span> : null}
+                                    {m.mode === state?.default ? <span className="text-ink-3"> {i18nT("default")}</span> : null}
                                 </span>
                                 <span className="block text-meta text-ink-3">{m.hint}</span>
                             </span>

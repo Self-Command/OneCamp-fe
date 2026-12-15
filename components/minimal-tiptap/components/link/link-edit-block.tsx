@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from 'react'
 import { Button } from '@/components/ui/button'
@@ -24,7 +25,9 @@ interface LinkEditorProps extends React.HTMLAttributes<HTMLDivElement> {
 // first one opened there, as SuggestComposer's does. When it can't come (no
 // network), it says so, as every lazy overlay does, and the form closes.
 function SheetUnavailable({ onClose }: { onClose: () => void }) {
-  return <OverlayUnavailable title="Couldn't open the link form" onClose={onClose} />
+    const { t: i18nT } = useTranslation();
+  
+  return <OverlayUnavailable title={i18nT("couldnTOpenTheLink")} onClose={onClose} />
 }
 const ResponsiveSheet = lazyPiece(() => import('@/components/ui/responsive-sheet'), { failed: SheetUnavailable })
 
@@ -48,6 +51,8 @@ const ResponsiveSheet = lazyPiece(() => import('@/components/ui/responsive-sheet
  * Cancel.
  */
 export const LinkEditBlock = React.forwardRef<HTMLDivElement, LinkEditorProps>(({ onSave, onCancel, defaultUrl, defaultText, className, sheet }, ref) => {
+    const { t: i18nT } = useTranslation();
+  
   const formRef = React.useRef<HTMLFormElement>(null)
   const urlRef = React.useRef<HTMLInputElement>(null)
   const [url, setUrl] = React.useState(defaultUrl || '')
@@ -81,12 +86,10 @@ export const LinkEditBlock = React.forwardRef<HTMLDivElement, LinkEditorProps>((
     <>
       {onCancel ? (
         <Button type="button" size="sm" variant="ghost" onClick={onCancel}>
-          Cancel
-        </Button>
+          {i18nT("cancel")}</Button>
       ) : null}
       <Button type="submit" form={`${id}-form`} size="sm">
-        Save
-      </Button>
+        {i18nT("save")}</Button>
     </>
   )
 
@@ -108,8 +111,7 @@ export const LinkEditBlock = React.forwardRef<HTMLDivElement, LinkEditorProps>((
     >
       <div className="space-y-1">
         <Label htmlFor={`${id}-url`} className="text-meta font-medium text-ink-2">
-          Link
-        </Label>
+          {i18nT("link2")}</Label>
         <Input
           id={`${id}-url`}
           ref={urlRef}
@@ -135,9 +137,8 @@ export const LinkEditBlock = React.forwardRef<HTMLDivElement, LinkEditorProps>((
 
       <div className="space-y-1">
         <Label htmlFor={`${id}-text`} className="text-meta font-medium text-ink-2">
-          Text
-        </Label>
-        <Input id={`${id}-text`} dense={!sheet} type="text" placeholder="What the link says" value={text} onChange={(e) => setText(e.target.value)} />
+          {i18nT("text")}</Label>
+        <Input id={`${id}-text`} dense={!sheet} type="text" placeholder={i18nT("whatTheLinkSays")} value={text} onChange={(e) => setText(e.target.value)} />
       </div>
 
       {sheet ? null : <div className="flex justify-end gap-2">{actions}</div>}
@@ -147,7 +148,7 @@ export const LinkEditBlock = React.forwardRef<HTMLDivElement, LinkEditorProps>((
   if (!sheet) return form
   return (
     <React.Suspense fallback={null}>
-      <ResponsiveSheet title={defaultUrl ? 'Edit link' : 'Add a link'} onClose={() => onCancel?.()} footer={actions}>
+      <ResponsiveSheet title={defaultUrl ? i18nT("editLink") : i18nT("addALink")} onClose={() => onCancel?.()} footer={actions}>
         {form}
       </ResponsiveSheet>
     </React.Suspense>

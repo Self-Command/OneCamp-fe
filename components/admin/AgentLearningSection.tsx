@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * AgentLearningSection — what this agent's own history suggests.
@@ -48,6 +49,8 @@ function assertionOf(p: ScenarioProposal): string {
 }
 
 export const AgentLearningSection: React.FC<{ agentId: string }> = ({ agentId }) => {
+      const { t: i18nT } = useTranslation();
+    
     const [review, setReview] = useState<LearningReview | null>(null)
     const [loading, setLoading] = useState(true)
     const [accepting, setAccepting] = useState<string | null>(null)
@@ -87,9 +90,9 @@ export const AgentLearningSection: React.FC<{ agentId: string }> = ({ agentId })
                 is_active: true,
             })
             setAccepted((prev) => new Set(prev).add(p.run_id))
-            toast({ title: "Added to this agent's saved tests" })
+            toast({ title: i18nT("addedToThisAgentS") })
         } catch (e) {
-            toast({ title: "Couldn't add the test", description: saidHere(e, "Try again in a moment."), variant: "destructive" })
+            toast({ title: i18nT("couldnTAddTheTest"), description: saidHere(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
         } finally {
             setAccepting(null)
         }
@@ -105,11 +108,10 @@ export const AgentLearningSection: React.FC<{ agentId: string }> = ({ agentId })
         // each suggestion a bordered box inside it.
         <section aria-labelledby="agent-learning-title" data-agent-learning="" className="space-y-3">
             <h3 id="agent-learning-title" className="text-heading text-foreground">
-                What this agent&apos;s history suggests
-            </h3>
+                {i18nT("whatThisAgentSHistory")}</h3>
             <div className="space-y-5">
                 {loading && !review && (
-                    <div role="status" aria-label="Reading recent runs">
+                    <div role="status" aria-label={i18nT("readingRecentRuns")}>
                         <SkeletonRows rows={2} avatar={false} />
                     </div>
                 )}
@@ -117,44 +119,40 @@ export const AgentLearningSection: React.FC<{ agentId: string }> = ({ agentId })
                 {failed && !loading && (
                     <div className="flex flex-wrap items-center gap-2">
                         <p role="alert" className="text-sm text-muted-foreground">
-                            Couldn&apos;t read this agent&apos;s recent runs.
-                        </p>
+                            {i18nT("couldnTReadThisAgent")}</p>
                         <Button variant="outline" size="sm" className="h-8" onClick={() => void load()}>
-                            Try again
-                        </Button>
+                            {i18nT("tryAgain")}</Button>
                     </div>
                 )}
 
                 {nothingToShow && (
                     <p className="text-sm text-muted-foreground">
                         {review && review.runs_considered === 0
-                            ? "No runs in the last 30 days, so there is nothing to learn from yet."
-                            : `Nothing to suggest from the last ${review?.runs_considered ?? 0} runs. That means they went well.`}
+                            ? i18nT("noRunsInTheLast")
+                            : i18nT("nothingToSuggestFromThe", { value0: (review?.runs_considered ?? 0) })}
                     </p>
                 )}
 
                 {proposals.length > 0 && (
                     <div className="space-y-2">
                         <h4 className="text-xs font-medium text-muted-foreground">
-                            Runs that went wrong, as tests that would catch them
-                        </h4>
+                            {i18nT("runsThatWentWrongAs")}</h4>
                         <div data-settings-card="" className="set-card">
                         {proposals.map((p) => (
                             <div key={p.run_id} data-learning-row="" className="ai-learning-row text-sm">
                                 <p className="font-medium text-foreground">{p.why}</p>
                                 <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
-                                    Asked: {p.prompt}
+                                    {i18nT("asked")}{" "}{p.prompt}
                                 </p>
                                 <p className="mt-1 text-xs text-muted-foreground">
-                                    Would assert: {assertionOf(p)}
+                                    {i18nT("wouldAssert")}{" "}{assertionOf(p)}
                                 </p>
                                 <div className="mt-2 flex items-center gap-2">
                                     {/* Outline: there is one of these per suggestion,
                                         and the dialog's one primary action is Save. */}
                                     <Button size="sm" variant="outline" onClick={() => void accept(p)} disabled={accepting === p.run_id}>
                                         {accepting === p.run_id && <Loader2 className="mr-2 size-3.5 animate-spin" />}
-                                        Add as a test
-                                    </Button>
+                                        {i18nT("addAsATest")}</Button>
                                     <span className="text-xs text-muted-foreground">
                                         {shortDate(new Date(p.ran_at))}
                                     </span>
@@ -168,8 +166,7 @@ export const AgentLearningSection: React.FC<{ agentId: string }> = ({ agentId })
                 {patterns.length > 0 && (
                     <div className="space-y-2">
                         <h4 className="text-xs font-medium text-muted-foreground">
-                            Things that keep happening
-                        </h4>
+                            {i18nT("thingsThatKeepHappening")}</h4>
                         <div data-settings-card="" className="set-card">
                         {patterns.map((f) => (
                             <div key={`${f.kind}:${f.subject}`} data-learning-row="" className="ai-learning-row text-sm">
@@ -189,9 +186,7 @@ export const AgentLearningSection: React.FC<{ agentId: string }> = ({ agentId })
                 {/* The sample, so an empty screen is distinguishable from a broken one. */}
                 {!loading && review && review.runs_without_prompt > 0 && (
                     <p className="text-xs text-muted-foreground">
-                        {review.runs_without_prompt} of {review.runs_considered} runs are from before prompts were
-                        recorded, so they can&apos;t become tests.
-                    </p>
+                        {review.runs_without_prompt} {i18nT("of")}{" "}{review.runs_considered} {i18nT("runsAreFromBeforePrompts")}</p>
                 )}
             </div>
         </section>

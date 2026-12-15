@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import type { BoardEmbed } from "@/lib/board/cards"
@@ -63,17 +64,21 @@ export function CardShell({
 
 /** What a click on a card's middle does, said in its top row while the pointer is there: never over its name. */
 export function UseHint({ pointer }: { pointer?: CardPointer }) {
+    const { t: i18nT } = useTranslation();
+  
   if (pointer !== "hover") return null
-  return <span className="shrink-0 rounded-sm bg-brand-muted px-1.5 text-meta font-[510] text-brand-text">Click to use</span>
+  return <span className="shrink-0 rounded-sm bg-brand-muted px-1.5 text-meta font-[510] text-brand-text">{i18nT("clickToUse")}</span>
 }
 
 /** Another site, framed as a doc frames it. */
 export function EmbedFrame({ embed }: { embed: Extract<NonNullable<BoardEmbed>, { frame: unknown }> }) {
+    const { t: i18nT } = useTranslation();
+  
   const f = embed.frame
   return (
     <iframe
       src={f.src}
-      title={`${f.name} embed`}
+      title={i18nT("embed", { value0: (f.name) })}
       sandbox={f.sandbox}
       allow={f.allow}
       referrerPolicy={f.referrerPolicy}
@@ -86,14 +91,16 @@ export function EmbedFrame({ embed }: { embed: Extract<NonNullable<BoardEmbed>, 
 
 /** A card a guest sees: what kind of thing it is, never its name. */
 export function ShutCard({ kind }: { kind: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const noun = CARD_NOUNS[kind] ?? "item"
   return (
-    <CardShell kind={kind} state="shut" label={`A OneCamp ${noun}`}>
+    <CardShell kind={kind} state="shut" label={i18nT("aOneCamp", { value0: (noun) })}>
       <span className="flex items-center gap-1.5 text-meta text-ink-3">
         <Lock className="size-3.5" aria-hidden="true" />
-        {`A OneCamp ${noun}`}
+        {i18nT("aOneCamp", { value0: (noun) })}
       </span>
-      <span className="text-meta text-ink-3">Members of the workspace see it here.</span>
+      <span className="text-meta text-ink-3">{i18nT("membersOfTheWorkspaceSee")}</span>
     </CardShell>
   )
 }

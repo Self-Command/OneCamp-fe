@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A share link's guest's Board view on a phone (miro-01 items 2 and 3): Fit board, Fit selection and Back to where you
 // were as rows of a menu (components/board/boardCameraItems, a member's phone's Board options), in the guest's phone
@@ -15,10 +16,12 @@ import type { HideCursors } from "@/components/board/boardCamera"
 
 /** `cursors`: a guest who sees everyone's cursors may hide them here, as a member does in Board options (miro-20 1). */
 export default function BoardCameraGuestMenu({ api, chrome, host, cursors }: { api: CameraItemsApi; chrome: HTMLElement | null; host: Element | null; cursors?: HideCursors }) {
+    const { t: i18nT } = useTranslation();
+  
   const menu = (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <ClusterButton label="Board view" className="size-11">
+        <ClusterButton label={i18nT("boardView")} className="size-11">
           <Maximize />
         </ClusterButton>
       </DropdownMenuTrigger>
@@ -28,8 +31,7 @@ export default function BoardCameraGuestMenu({ api, chrome, host, cursors }: { a
           <>
             <DropdownMenuSeparator />
             <DropdownMenuCheckboxItem checked={cursors.hidden} onCheckedChange={cursors.hide}>
-              Hide cursors
-            </DropdownMenuCheckboxItem>
+              {i18nT("hideCursors")}</DropdownMenuCheckboxItem>
           </>
         )}
       </DropdownMenuContent>
@@ -37,7 +39,7 @@ export default function BoardCameraGuestMenu({ api, chrome, host, cursors }: { a
   )
   if (chrome) return createPortal(menu, chrome)
   return (
-    <ChromeCluster label="Board view" className="absolute bottom-3 right-3 z-30 h-12 rounded-[14px] p-0.5">
+    <ChromeCluster label={i18nT("boardView")} className="absolute bottom-3 right-3 z-30 h-12 rounded-[14px] p-0.5">
       {menu}
     </ChromeCluster>
   )

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * Later (hub.md L1–L7): what the member put aside to come back to.
@@ -104,6 +105,8 @@ export function ReminderPill({ at, now = new Date() }: { at: string; now?: Date 
 }
 
 export function LaterPage() {
+    const { t: i18nT } = useTranslation();
+  
   const [tab, setTab] = useState<"open" | "done">("open")
   const { data } = useLaterList("open")
   const due = (data?.data as { due?: number } | undefined)?.due ?? 0
@@ -111,17 +114,17 @@ export function LaterPage() {
   return (
     <HubFrame
       icon={Bookmark}
-      title="Later"
+      title={i18nT("later")}
       tabs={
         <HubTabs
-          label="Later"
+          label={i18nT("later")}
           value={tab}
           onChange={(v) => setTab(v === "done" ? "done" : "open")}
           tabs={[
             // The due count as a sun pill: tabular, and it rolls, so the tab
             // beside it does not slide as items are done.
-            { value: "open", label: "Saved", count: due, sun: true },
-            { value: "done", label: "Done" },
+            { value: "open", label: i18nT("saved2"), count: due, sun: true },
+            { value: "done", label: i18nT("done") },
           ]}
         />
       }
@@ -140,6 +143,8 @@ export function LaterPage() {
 export const UNDO_MS = 5000
 
 export function LaterItems({ state }: { state: "open" | "done" }) {
+    const { t: i18nT } = useTranslation();
+  
   const { data, isLoading, isError, mutate } = useLaterList(state)
   const actions = useLaterActions()
   const { toast } = useToast()
@@ -185,8 +190,7 @@ export function LaterItems({ state }: { state: "open" | "done" }) {
                 // A refused Undo is said by its request; nothing is left unhandled.
                 onClick={() => void actions.done(item.id, false).finally(() => hide(item.id, false)).catch(() => {})}
               >
-                Undo
-              </ToastAction>
+                {i18nT("undo")}</ToastAction>
             ),
           })
         },
@@ -221,8 +225,7 @@ export function LaterItems({ state }: { state: "open" | "done" }) {
               hide(item.id, false)
             }}
           >
-            Undo
-          </ToastAction>
+            {i18nT("undo")}</ToastAction>
         ),
       })
     },
@@ -231,7 +234,7 @@ export function LaterItems({ state }: { state: "open" | "done" }) {
 
   if (isLoading) {
     return (
-      <div role="status" aria-label="Loading Later">
+      <div role="status" aria-label={i18nT("loadingLater")}>
         {[0, 1, 2].map((i) => (
           <div key={i} data-later-skeleton-row="">
             <HubRowSkeleton density="two-line" />
@@ -248,11 +251,11 @@ export function LaterItems({ state }: { state: "open" | "done" }) {
         ) : state === "open" ? (
           <HubEmpty
             spot="bookmark"
-            title="Nothing saved for later"
-            description="Use the bookmark on any message, task or doc. Add a reminder and it comes back when you need it."
+            title={i18nT("nothingSavedForLater")}
+            description={i18nT("useTheBookmarkOnAny")}
           />
         ) : (
-          <HubEmpty spot="check" title="Nothing done yet" description="Things you mark done appear here, and can go back to Saved." />
+          <HubEmpty spot="check" title={i18nT("nothingDoneYet")} description={i18nT("thingsYouMarkDoneAppear")} />
         )}
       </div>
     )
@@ -269,14 +272,12 @@ export function LaterItems({ state }: { state: "open" | "done" }) {
     <div ref={list} data-later-list="">
       {dueItems.length ? (
         <div data-later-group="" data-flip-key="h:due" className="flex h-7 items-center pl-12 pr-4 text-meta font-medium text-ink-3">
-          Due
-        </div>
+          {i18nT("due")}</div>
       ) : null}
       {dueItems.map(row)}
       {dueItems.length > 0 && rest.length > 0 ? (
         <div data-later-group="" data-flip-key="h:rest" className="flex h-7 items-center pl-12 pr-4 text-meta font-medium text-ink-3">
-          Saved
-        </div>
+          {i18nT("saved2")}</div>
       ) : null}
       {rest.map(row)}
     </div>
@@ -298,6 +299,8 @@ function LaterRow({
   onDone: (item: LaterItem) => void
   onRemove: (item: LaterItem) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const actions = useLaterActions()
   const [busy, setBusy] = useState(false)
   const act = async (fn: () => Promise<unknown>) => {
@@ -354,7 +357,7 @@ function LaterRow({
       }
       title={
         <Link href={item.link} className={cn("after:absolute after:inset-0 after:rounded-md focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-brand", done && "text-ink-3")}>
-          {item.title || "Untitled"}
+          {item.title || i18nT("untitled")}
         </Link>
       }
       second={meta}
@@ -364,22 +367,21 @@ function LaterRow({
           <>
             <Button size="xs" variant="ghost" disabled={busy} onClick={() => act(() => actions.done(item.id, false))}>
               <Undo2 />
-              Move back
-            </Button>
-            <HubToolButton label="Remove" shortcut="⌫" onClick={() => onRemove(item)}>
+              {i18nT("moveBack")}</Button>
+            <HubToolButton label={i18nT("remove")} shortcut="⌫" onClick={() => onRemove(item)}>
               <X />
             </HubToolButton>
           </>
         ) : (
           <>
-            <HubToolButton label="Mark done" shortcut="E" onClick={() => onDone(item)}>
+            <HubToolButton label={i18nT("markDone3")} shortcut="E" onClick={() => onDone(item)}>
               <Check />
             </HubToolButton>
             <SaveForLaterButton
               target={{ itemType: item.item_type, itemId: item.item_id, link: item.link, title: item.title, context: item.context }}
               className="size-6 [&_svg]:size-3.5"
             />
-            <HubToolButton label="Remove" shortcut="⌫" onClick={() => onRemove(item)}>
+            <HubToolButton label={i18nT("remove")} shortcut="⌫" onClick={() => onRemove(item)}>
               <X />
             </HubToolButton>
           </>

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Someone's role in a project (Work Access, A1): Admin, Member, Commenter or
 // Viewer, or one of the workspace's own roles (jira-14), chosen from their
@@ -68,6 +69,8 @@ export function ProjectRolePicker({
   /** A built-in role, or one of the workspace's own (custom). */
   onChoose: (role: Role, custom?: WorkRole) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const role = roleOf(member)
   const custom = member.user_project_custom_role
   const word = custom?.name || ROLE_LABEL[role]
@@ -77,7 +80,7 @@ export function ProjectRolePicker({
       <span
         data-project-role={role}
         data-custom-role={custom?.id}
-        title={isCreator && canChange ? "The project's creator stays one of its admins." : custom ? "One of the workspace's own roles." : ROLE_DETAIL[role]}
+        title={isCreator && canChange ? i18nT("theProjectSCreatorStays") : custom ? i18nT("oneOfTheWorkspaceS") : ROLE_DETAIL[role]}
         className="inline-flex h-6 items-center rounded-full bg-press px-2 text-meta font-medium text-ink-2"
       >
         {word}
@@ -96,6 +99,8 @@ function RoleMenu({ name, role, customId, word, busy, onChoose }: {
   busy: boolean
   onChoose: (role: Role, custom?: WorkRole) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [opened, setOpened] = useState(false)
   const read = useFetch<{ data?: WorkRolesRead }>(opened ? WORK_ROLES_KEY : "", undefined, { revalidateOnFocus: false }, OWN_ERRORS)
   const roles = read.data?.data?.roles ?? []
@@ -115,7 +120,7 @@ function RoleMenu({ name, role, customId, word, busy, onChoose }: {
           data-project-role={role}
           data-custom-role={customId}
           disabled={busy}
-          aria-label={`${name}'s role: ${word}`}
+          aria-label={i18nT("sRole", { value0: (name), value1: (word) })}
           className={cn("h-8 gap-1 px-2 text-ui-sm font-medium text-ink-2 hover:text-ink pointer-coarse:h-11", busy && "opacity-60")}
         >
           <span className="max-w-[10rem] truncate">{word}</span>
@@ -123,7 +128,7 @@ function RoleMenu({ name, role, customId, word, busy, onChoose }: {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="max-h-[min(28rem,var(--radix-dropdown-menu-content-available-height))] w-64 overflow-y-auto">
-        <DropdownMenuLabel className="text-meta text-ink-3">What {name} can do here</DropdownMenuLabel>
+        <DropdownMenuLabel className="text-meta text-ink-3">{i18nT("what")}{" "}{name} {i18nT("canDoHere")}</DropdownMenuLabel>
         <DropdownMenuRadioGroup value={value} onValueChange={choose}>
           {ROLES.map((r) => (
             <DropdownMenuRadioItem key={r} value={r} className="items-start py-1.5 pointer-coarse:min-h-11">
@@ -136,12 +141,12 @@ function RoleMenu({ name, role, customId, word, busy, onChoose }: {
           {roles.length > 0 && (
             <>
               <DropdownMenuSeparator />
-              <DropdownMenuLabel className="text-meta text-ink-3">The workspace&apos;s roles</DropdownMenuLabel>
+              <DropdownMenuLabel className="text-meta text-ink-3">{i18nT("theWorkspaceSRoles")}</DropdownMenuLabel>
               {roles.map((r) => (
                 <DropdownMenuRadioItem key={r.id} value={`custom:${r.id}`} className="items-start py-1.5 pointer-coarse:min-h-11">
                   <span className="flex min-w-0 flex-col">
                     <span className="[overflow-wrap:anywhere]">{r.name}</span>
-                    <span className="text-meta text-ink-3">Reads, and: {addsLine(r.adds).toLowerCase()}</span>
+                    <span className="text-meta text-ink-3">{i18nT("readsAnd2")}{" "}{addsLine(r.adds).toLowerCase()}</span>
                   </span>
                 </DropdownMenuRadioItem>
               ))}
@@ -150,7 +155,7 @@ function RoleMenu({ name, role, customId, word, busy, onChoose }: {
         </DropdownMenuRadioGroup>
         {opened && !read.data && (
           <DropdownMenuItem disabled className="text-meta text-ink-3" data-work-roles-state={read.isError ? "failed" : "loading"}>
-            {read.isError ? "Couldn't load the workspace's roles." : "Loading the workspace's roles…"}
+            {read.isError ? i18nT("couldnTLoadTheWorkspace") : i18nT("loadingTheWorkspaceSRoles")}
           </DropdownMenuItem>
         )}
       </DropdownMenuContent>

@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The boards list (content.md B01 and B02). A 1040 px page: the title, a count,
 // a search pill and the one primary; then cards on a dot grid that read as
@@ -78,16 +79,20 @@ const PAGE_SIZE = 60;
 
 /** The list's Show more (UX review A28b): the next page, appended; busy while it is on its way. */
 function ShowMore({ onClick, busy = false }: { onClick?: () => void; busy?: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <div className="flex justify-center pt-6">
       <Button type="button" variant="secondary" size="sm" data-boards-show-more="" onClick={onClick} disabled={busy} busy={busy}>
-        {busy ? "Loading more…" : "Show more"}
+        {busy ? i18nT("loadingMore") : i18nT("showMore2")}
       </Button>
     </div>
   );
 }
 
 function BoardsPage() {
+    const { t: i18nT } = useTranslation();
+  
   const router = useRouter();
   const dispatch = useDispatch();
   const { makeRequest, isSubmitting } = usePost();
@@ -194,19 +199,18 @@ function BoardsPage() {
             ) : null}
           </div>
           {!firstRun ? (
-            <SearchInput value={search} onValueChange={setSearch} placeholder="Search boards" aria-label="Search boards" className="sm:w-60" />
+            <SearchInput value={search} onValueChange={setSearch} placeholder={i18nT("searchBoards")} aria-label={i18nT("searchBoards")} className="sm:w-60" />
           ) : null}
           <Button size="sm" onClick={() => createBoard()} {...busyWith(creating, "blank")} className="shrink-0 gap-1.5 max-sm:hidden">
             <Plus className="size-3.5" />
-            New board
-            <span className="kbd" aria-hidden="true">
+            {i18nT("newBoard")}<span className="kbd" aria-hidden="true">
               B
             </span>
           </Button>
         </div>
 
         {!firstRun ? (
-          <div role="group" aria-label="Filter boards" data-board-filters="" data-touch-group="32" className="mb-5 flex flex-wrap items-center gap-2">
+          <div role="group" aria-label={i18nT("filterBoards")} data-board-filters="" data-touch-group="32" className="mb-5 flex flex-wrap items-center gap-2">
             {OWNERS.map(([value, label]) => (
               <button
                 key={label}
@@ -239,11 +243,11 @@ function BoardsPage() {
                 className={cn(CHIP, "max-w-full", placeName && "bg-press text-ink")}
               >
                 <FolderKanban className="size-3.5 shrink-0" aria-hidden="true" />
-                <span className="min-w-0 truncate">{placeName || "All projects"}</span>
+                <span className="min-w-0 truncate">{placeName || i18nT("allProjects")}</span>
                 <ChevronDown className="size-3.5 shrink-0 text-ink-3" aria-hidden="true" />
               </button>
               {placeName ? (
-                <Button variant="ghost" size="icon" aria-label={`Clear ${placeName}`} onClick={() => setFilter({ ...filter, project: null, team: null })}>
+                <Button variant="ghost" size="icon" aria-label={i18nT("clear", { value0: (placeName) })} onClick={() => setFilter({ ...filter, project: null, team: null })}>
                   <X aria-hidden="true" />
                 </Button>
               ) : null}
@@ -273,7 +277,7 @@ function BoardsPage() {
         ) : null}
 
         {isLoading ? (
-          <div role="status" aria-label="Loading boards" className={GRID}>
+          <div role="status" aria-label={i18nT("loadingBoards")} className={GRID}>
             {Array.from({ length: 8 }, (_, i) => (
               <div key={i} className="flex h-[188px] flex-col overflow-hidden rounded-xl bg-raised shadow-e1 sm:h-[212px]">
                 <div className="dot-ground h-[124px] sm:h-[148px]" />
@@ -288,7 +292,7 @@ function BoardsPage() {
           placeGone ? null : <ErrorState subject="your boards" onRetry={() => void mutate()} />
         ) : showEmpty ? (
           debouncedSearch ? (
-            <EmptyState illustration={<SpotSearch />} title={`No boards match “${debouncedSearch}”.`} />
+            <EmptyState illustration={<SpotSearch />} title={i18nT("noBoardsMatch", { value0: (debouncedSearch) })} />
           ) : filtered ? (
             <EmptyState
               icon={filter.project || filter.team ? FolderKanban : filter.owner === "shared" ? Users : LayoutGrid}
@@ -332,6 +336,8 @@ function BoardCard({
   href: string;
   index: number;
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const relative = useRelativeTime(updatedAt || null);
   const baseUrl = (process.env.NEXT_PUBLIC_BACKEND_URL || "").replace(/\/+$/, "");
   const thumbUrl = thumbnailKey ? `${baseUrl}${BoardsGet.GetBoardAttachment}/${uuid}/${thumbnailKey}` : "";
@@ -368,8 +374,8 @@ function BoardCard({
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-0.5 px-3.5">
         <span className="truncate text-ui font-medium text-ink">{title}</span>
         <span className="flex items-center gap-1.5 text-meta text-ink-3">
-          <span className="min-w-0 flex-1 truncate">{relative ? `Edited ${relative}` : isPrivate ? "Private" : "Shared"}</span>
-          {isPrivate ? <Lock className="size-3.5 shrink-0" aria-label="Private" /> : <Users className="size-3.5 shrink-0" aria-label="Shared" />}
+          <span className="min-w-0 flex-1 truncate">{relative ? i18nT("edited", { value0: (relative) }) : isPrivate ? i18nT("private") : i18nT("shared")}</span>
+          {isPrivate ? <Lock className="size-3.5 shrink-0" aria-label={i18nT("private")} /> : <Users className="size-3.5 shrink-0" aria-label={i18nT("shared")} />}
         </span>
       </div>
     </Link>

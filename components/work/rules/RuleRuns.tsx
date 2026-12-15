@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import Link from "next/link"
 import { useState } from "react"
@@ -58,33 +59,35 @@ export function RuleRuns({ useRuns, url, ruleId, ruleName, canUndo, subjectHref 
   canUndo: boolean
   subjectHref?: (id: string) => string
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const { runs, error, isLoading, undo, refresh } = useRuns(url, ruleId)
   const [busy, setBusy] = useState<string | null>(null)
   const { toast } = useToast()
   if (error) return <ErrorState compact subject="the rules' history" onRetry={() => void refresh()} />
   if (isLoading || runs === undefined) {
     return (
-      <div role="status" aria-label="Loading the history" className="space-y-2">
+      <div role="status" aria-label={i18nT("loadingTheHistory")} className="space-y-2">
         {[0, 1, 2].map((i) => <Skeleton key={i} className="h-14 w-full rounded-lg" />)}
       </div>
     )
   }
   if (runs.length === 0) {
-    return <EmptyState icon={History} hue="sky" title="Nothing has run yet" description="Each time a rule acts, it's listed here with what it changed, and you can undo it." />
+    return <EmptyState icon={History} hue="sky" title={i18nT("nothingHasRunYet")} description={i18nT("eachTimeARuleActs")} />
   }
   const doUndo = async (run: RuleRun) => {
     setBusy(run.id)
     try {
       await undo(run.id)
-      toast({ title: "Undone", description: "What the rule changed is back as it was, unless someone changed it since." })
+      toast({ title: i18nT("undone"), description: i18nT("whatTheRuleChangedIs") })
     } catch (e) {
-      toast({ title: "Couldn't undo it", description: apiErrorMessage(e), variant: "destructive" })
+      toast({ title: i18nT("couldnTUndoIt"), description: apiErrorMessage(e), variant: "destructive" })
     } finally {
       setBusy(null)
     }
   }
   return (
-    <ul className="space-y-1.5" aria-label="Runs">
+    <ul className="space-y-1.5" aria-label={i18nT("runs")}>
       {runs.map((run) => {
         const [tone, word] = TONE[run.status] ?? TONE.skipped
         return (
@@ -107,8 +110,7 @@ export function RuleRuns({ useRuns, url, ruleId, ruleName, canUndo, subjectHref 
             </div>
             {canUndo && undoable(run) && (
               <Button type="button" variant="outline" size="sm" className="h-11 shrink-0 gap-1.5 md:h-8" disabled={busy === run.id} onClick={() => void doUndo(run)}>
-                <Undo2 className="size-3.5" /> Undo
-              </Button>
+                <Undo2 className="size-3.5" /> {i18nT("undo")}</Button>
             )}
           </li>
         )

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Where new members start.
 //
@@ -61,6 +62,8 @@ export function saveOrder(picked: string[], available: ChannelChoice[], landing:
 }
 
 export default function DefaultChannelsCard() {
+      const { t: i18nT } = useTranslation();
+    
     const [view, setView] = useState<DefaultChannels | null>(null)
     const [failed, setFailed] = useState(false)
     const [loading, setLoading] = useState(true)
@@ -121,7 +124,7 @@ export default function DefaultChannelsCard() {
     if (loading) {
         // The list it is about to show, not a spinner.
         body = (
-            <SettingsCard aria-label="Loading the channels new members join">
+            <SettingsCard aria-label={i18nT("loadingTheChannelsNewMembers")}>
                 <SettingsRowsSkeleton rows={3} control="button" />
             </SettingsCard>
         )
@@ -136,8 +139,8 @@ export default function DefaultChannelsCard() {
             <EmptyState
                 icon={Hash}
                 hue={ADMIN_GROUP_HUE.workspace}
-                title="No public channels yet"
-                description="Create one, and you can choose it here."
+                title={i18nT("noPublicChannelsYet")}
+                description={i18nT("createOneAndYouCan")}
             />
         )
     } else {
@@ -146,7 +149,7 @@ export default function DefaultChannelsCard() {
         const failedRow = status.state === "error" ? touched : null
         body = (
             <SettingsCard>
-                <ul data-channel-list="" aria-label="Channels new members join" className="set-rows">
+                <ul data-channel-list="" aria-label={i18nT("channelsNewMembersJoin")} className="set-rows">
                     {rows.map((ch) => {
                         const id = `default-channel-${ch.ch_uuid}`
                         const picked = order.includes(ch.ch_uuid)
@@ -166,8 +169,7 @@ export default function DefaultChannelsCard() {
                                 </label>
                                 {opens && (
                                     <span data-opens-here="" className="chip shrink-0">
-                                        Opens here
-                                    </span>
+                                        {i18nT("opensHere")}</span>
                                 )}
                                 {touched === ch.ch_uuid && <SavedTick status={status} />}
                                 {failedRow === ch.ch_uuid && (
@@ -176,13 +178,13 @@ export default function DefaultChannelsCard() {
                                 {canLand && (
                                     <DropdownMenu>
                                         <DropdownMenuTrigger
-                                            aria-label={`More for #${ch.ch_name}`}
+                                            aria-label={i18nT("moreFor2", { value0: (ch.ch_name) })}
                                             className="ml-auto inline-grid size-7 shrink-0 place-items-center rounded-md text-ink-3 hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
                                         >
                                             <MoreHorizontal className="size-4" aria-hidden="true" />
                                         </DropdownMenuTrigger>
                                         <DropdownMenuContent align="end">
-                                            <DropdownMenuItem onSelect={() => openHere(ch.ch_uuid)}>Open new members here</DropdownMenuItem>
+                                            <DropdownMenuItem onSelect={() => openHere(ch.ch_uuid)}>{i18nT("openNewMembersHere")}</DropdownMenuItem>
                                         </DropdownMenuContent>
                                     </DropdownMenu>
                                 )}
@@ -197,7 +199,7 @@ export default function DefaultChannelsCard() {
                                 onClick={() => setExpanded((e) => !e)}
                                 className="rounded-sm px-0.5 text-sm text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                             >
-                                {expanded ? "Show fewer" : `Show ${hidden} more`}
+                                {expanded ? i18nT("showFewer") : i18nT("showMore3", { value0: (hidden) })}
                             </button>
                         </li>
                     )}
@@ -210,8 +212,8 @@ export default function DefaultChannelsCard() {
                         {failedRow
                             ? status.error
                             : order.length === 0
-                              ? "With none chosen, new members start on Home and find channels themselves."
-                              : "Nobody has chosen yet, so new members join #general."}
+                              ? i18nT("withNoneChosenNewMembers")
+                              : i18nT("nobodyHasChosenYetSo")}
                     </p>
                 )}
             </SettingsCard>
@@ -221,8 +223,8 @@ export default function DefaultChannelsCard() {
     return (
         <SettingsSection
             id="general-channels"
-            title="Where new members start"
-            description="New people join these channels and open on #general when it's one of them, otherwise on the first."
+            title={i18nT("whereNewMembersStart")}
+            description={i18nT("newPeopleJoinTheseChannels")}
         >
             {body}
         </SettingsSection>

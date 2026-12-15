@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { CopyGlyph } from "@/components/ui/settingsControls"
 
@@ -10,6 +11,8 @@ import { CopyGlyph } from "@/components/ui/settingsControls"
  * copy button and to a screen reader.
  */
 export function RevealCard({ secret, what, copied, copyFailed, onCopy }: { secret: string; what: string; copied: boolean; copyFailed: boolean; onCopy: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const said = `${what[0].toUpperCase()}${what.slice(1)} copied`
   return (
     <div data-token-reveal="" className="you-reveal-card space-y-2">
@@ -21,17 +24,16 @@ export function RevealCard({ secret, what, copied, copyFailed, onCopy }: { secre
           type="button"
           onClick={onCopy}
           data-copy-state={copied ? "copied" : "idle"}
-          aria-label={copied ? said : `Copy ${what}`}
+          aria-label={copied ? said : i18nT("copy", { value0: (what) })}
           className="you-reveal-copy"
         >
           <CopyGlyph copied={copied} className="size-4" />
         </button>
       </div>
-      <p className="text-xs font-medium text-warning-ink">Copy it now. It won&apos;t be shown again.</p>
+      <p className="text-xs font-medium text-warning-ink">{i18nT("copyItNowItWon")}</p>
       {copyFailed && (
         <p role="alert" className="text-xs text-danger-ink">
-          Couldn&apos;t copy. Select the {what} and copy it yourself.
-        </p>
+          {i18nT("couldnTCopySelectThe")}{" "}{what} {i18nT("andCopyItYourself")}</p>
       )}
       <span role="status" aria-live="polite" className="sr-only">
         {copied ? said : ""}

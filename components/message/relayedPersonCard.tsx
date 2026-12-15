@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import type { SyntheticEvent } from "react"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
@@ -19,6 +20,8 @@ const keepToTheCard = (e: SyntheticEvent) => e.stopPropagation()
  * the list and the thread, on a computer and on a phone.
  */
 export function RelayedPersonCard({ name, kind }: { name: string; kind: RelayKind }) {
+    const { t: i18nT } = useTranslation();
+  
   const { person, org } = splitRelayedName(name)
   return (
     <Popover>
@@ -49,8 +52,8 @@ export function RelayedPersonCard({ name, kind }: { name: string; kind: RelayKin
         </div>
         <p className="mt-2.5 text-ui-sm text-ink-2">
           {kind === "guest"
-            ? `${org ? `From ${org}. ` : ""}Writes here through a guest link, and isn't a member of this workspace.`
-            : "Writes in Slack. Their messages reach this channel through the Slack bridge."}
+            ? i18nT("writesHereThroughAGuest", { value0: ((org ? i18nT("writesHereThroughAGuestFrom", { value0: (org) }) : "")) })
+            : i18nT("writesInSlackTheirMessages")}
         </p>
       </PopoverContent>
     </Popover>

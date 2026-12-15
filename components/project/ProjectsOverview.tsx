@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import dynamic from "next/dynamic"
 import Link from "next/link"
@@ -105,8 +106,10 @@ export function attentionOf(p: ProjectOverview, now = Date.now()): { tone: "dang
 
 /** "6 open · 1 late", the late part in danger ink; ink-3 for a project with no tasks. */
 function Counts({ p }: { p: ProjectOverview }) {
-  if (p.open + p.done === 0) return <span className="text-ink-3">No tasks yet</span>
-  if (p.open === 0) return <span className="text-ink-2">All {p.done} done</span>
+    const { t: i18nT } = useTranslation();
+  
+  if (p.open + p.done === 0) return <span className="text-ink-3">{i18nT("noTasksYet")}</span>
+  if (p.open === 0) return <span className="text-ink-2">{i18nT("all")}{" "}{p.done} done</span>
   return (
     <span className="text-ink-2">
       {p.open} open
@@ -122,10 +125,12 @@ function Counts({ p }: { p: ProjectOverview }) {
 
 /** Where a project stands by its plan: its category's glyph, in its own status's hue (linear-15). */
 function PlanStatusMark({ p }: { p: ProjectOverview }) {
+    const { t: i18nT } = useTranslation();
+  
   const status = p.plan?.status
   if (!status) return null
   return (
-    <span role="img" aria-label={`Status: ${status.name}`} title={status.name} data-plan-status="" className="inline-flex shrink-0">
+    <span role="img" aria-label={i18nT("status3", { value0: (status.name) })} title={status.name} data-plan-status="" className="inline-flex shrink-0">
       <ProjectStatusGlyph status={categoryKind(status.category)} hue={status.id ? statusHueOf(status.color) : undefined} size={14} />
     </span>
   )
@@ -137,11 +142,13 @@ function PlanStatusMark({ p }: { p: ProjectOverview }) {
  * this page never loads (TaskPriorityCell's translated word would bring it).
  */
 function PlanPriorityMark({ p }: { p: ProjectOverview }) {
+    const { t: i18nT } = useTranslation();
+  
   const level = priorityLevel(p.plan?.priority)
   if (!level) return null
   return (
     <span data-tip={PRIORITY_NAMES[level]} data-plan-priority={level} className="work-tip inline-flex shrink-0 items-center">
-      <PriorityGlyph level={level} size={14} label={`Priority: ${PRIORITY_NAMES[level]}`} />
+      <PriorityGlyph level={level} size={14} label={i18nT("priority2", { value0: (PRIORITY_NAMES[level]) })} />
     </span>
   )
 }
@@ -164,6 +171,8 @@ function SubLine({ p, className }: { p: ProjectOverview; className?: string }) {
  * there is no end; the table's column shows a dash.
  */
 function Ends({ p, now, before }: { p: ProjectOverview; now: Date; before?: ReactNode }) {
+    const { t: i18nT } = useTranslation();
+  
   const end = endOf(p, now)
   if (!end) return before ? null : <span className="text-ink-4">–</span>
   const target = p.plan?.target
@@ -172,7 +181,7 @@ function Ends({ p, now, before }: { p: ProjectOverview; now: Date; before?: Reac
     <>
       {before}
       <span
-        title={target ? `Target: ${whenWords(target)}` : `No target set; its tasks end ${words}`}
+        title={target ? i18nT("target2", { value0: (whenWords(target)) }) : i18nT("noTargetSetItsTasks", { value0: (words) })}
         data-plan-target={target ? "" : undefined}
         data-tasks-end={target ? undefined : ""}
         className={cn("shrink-0 whitespace-nowrap tabular-nums", end.late ? "text-danger-ink" : target ? "text-foreground" : "text-ink-3")}
@@ -184,6 +193,8 @@ function Ends({ p, now, before }: { p: ProjectOverview; now: Date; before?: Reac
 }
 
 function AttentionDot({ p }: { p: ProjectOverview }) {
+    const { t: i18nT } = useTranslation();
+  
   const a = attentionOf(p)
   if (!a) return null
   return (
@@ -191,7 +202,7 @@ function AttentionDot({ p }: { p: ProjectOverview }) {
       data-tip={a.reason}
       data-attention={a.tone}
       role="img"
-      aria-label={`Needs attention: ${a.reason}`}
+      aria-label={i18nT("needsAttention2", { value0: (a.reason) })}
       className="work-tip inline-flex size-3 shrink-0 items-center justify-center"
     >
       <span className={cn("size-1.5 rounded-full", a.tone === "danger" ? "bg-destructive" : "bg-camp-sun")} />
@@ -231,6 +242,8 @@ type GrowProps = ReturnType<ReturnType<typeof useGrow>["bar"]>
 
 /** A project as the table lists it: a 52 px row that is a link. */
 function Row({ p, grow, now, next, forecasts }: { p: ProjectOverview; grow: GrowProps; now: Date; next?: Milestone; forecasts: ForecastPages | undefined }) {
+    const { t: i18nT } = useTranslation();
+  
   const total = p.open + p.done
   const pct = Math.round(progressOf(p) * 100)
   const hue = useProjectHue(p.project_uuid)
@@ -261,7 +274,7 @@ function Row({ p, grow, now, next, forecasts }: { p: ProjectOverview; grow: Grow
       <span className="flex min-w-0 items-center gap-2.5">
         {total > 0 ? (
           <>
-            <Bar value={pct} size={6} label={`${p.project_name}: ${pct}% of tasks done`} grow={grow} />
+            <Bar value={pct} size={6} label={i18nT("ofTasksDone2", { value0: (p.project_name), value1: (pct) })} grow={grow} />
             <span className="w-9 shrink-0 text-right text-xs tabular-nums text-ink-2">{pct}%</span>
           </>
         ) : (
@@ -287,6 +300,8 @@ function Row({ p, grow, now, next, forecasts }: { p: ProjectOverview; grow: Grow
  * its team, lead and labels (linear-15) when it has any. A long press offers its admins the project's options.
  */
 function MobileRow({ p, now, next, forecasts }: { p: ProjectOverview; now: Date; next?: Milestone; forecasts: ForecastPages | undefined }) {
+    const { t: i18nT } = useTranslation();
+  
   const dispatch = useDispatch()
   const longPress = useLongPress(
     () =>
@@ -333,7 +348,7 @@ function MobileRow({ p, now, next, forecasts }: { p: ProjectOverview; now: Date;
                   // The bar gives first, and its gap goes with it (V-280): the gap is the spacer inside, which the
                   // -mr-2 trades for the line's own, so a line whose bar gave starts where its neighbours' do.
                   <span className="-mr-2 flex min-w-0 shrink-[999] items-center">
-                    <Bar value={pct} label={`${pct}% done`} className="!w-14 min-w-0" />
+                    <Bar value={pct} label={i18nT("done3", { value0: (pct) })} className="!w-14 min-w-0" />
                     <span aria-hidden className="w-2 shrink-0" />
                   </span>
                 )}
@@ -442,14 +457,16 @@ function FilterMenu({
   teams: string[]
   compact?: boolean
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const count = facets.health.length + facets.teams.length + (attention ? 1 : 0)
   const toggle = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v])
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="ghost" size={compact ? "icon-sm" : "sm"} aria-label={compact ? `Filter${count ? `, ${count} on` : ""}` : undefined} className="relative">
+        <Button variant="ghost" size={compact ? "icon-sm" : "sm"} aria-label={compact ? i18nT("filter2", { value0: ((count ? i18nT("filter2On", { value0: (count) }) : "")) }) : undefined} className="relative">
           <Filter className="!size-3.5" />
-          {!compact && "Filter"}
+          {!compact && i18nT("filter")}
           {compact && count > 0 && (
             <span className="absolute -right-0.5 -top-0.5 flex size-3.5 items-center justify-center rounded-full bg-brand text-3xs font-[590] text-brand-foreground">
               {count}
@@ -457,9 +474,9 @@ function FilterMenu({
           )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-[280px] p-1" aria-label="Filter projects">
-        <div role="menu" aria-label="Filter projects">
-          <p className="px-2 pb-1 pt-1.5 text-xs font-[510] text-ink-3">Health</p>
+      <PopoverContent align="start" className="w-[280px] p-1" aria-label={i18nT("filterProjects")}>
+        <div role="menu" aria-label={i18nT("filterProjects")}>
+          <p className="px-2 pb-1 pt-1.5 text-xs font-[510] text-ink-3">{i18nT("health")}</p>
           {HEALTH_FACETS.map((h) => (
             <CheckRow key={`h-${h.value}`} on={facets.health.includes(h.value)} onClick={() => setFacets({ ...facets, health: toggle(facets.health, h.value) })}>
               <HealthWord health={h.value || null} />
@@ -468,7 +485,7 @@ function FilterMenu({
           {teams.length > 1 && (
             <>
               <div className="my-1 h-px bg-line" />
-              <p className="px-2 pb-1 pt-1.5 text-xs font-[510] text-ink-3">Team</p>
+              <p className="px-2 pb-1 pt-1.5 text-xs font-[510] text-ink-3">{i18nT("team")}</p>
               {teams.map((t) => (
                 <CheckRow key={`t-${t}`} on={facets.teams.includes(t)} onClick={() => setFacets({ ...facets, teams: toggle(facets.teams, t) })}>
                   {t}
@@ -478,8 +495,7 @@ function FilterMenu({
           )}
           <div className="my-1 h-px bg-line" />
           <CheckRow on={attention} onClick={() => setAttention(!attention)}>
-            Needs attention
-          </CheckRow>
+            {i18nT("needsAttention")}</CheckRow>
         </div>
       </PopoverContent>
     </Popover>
@@ -500,35 +516,37 @@ function DisplayMenu({
   setGrouping: (g: Grouping) => void
   compact?: boolean
 }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="ghost" size={compact ? "icon-sm" : "sm"} aria-label={compact ? "Display" : undefined}>
+        <Button variant="ghost" size={compact ? "icon-sm" : "sm"} aria-label={compact ? i18nT("display") : undefined}>
           <SlidersHorizontal className="!size-3.5" />
-          {!compact && "Display"}
+          {!compact && i18nT("display")}
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-[320px] space-y-3 p-3" aria-label="Display">
+      <PopoverContent align="end" className="w-[320px] space-y-3 p-3" aria-label={i18nT("display")}>
         <div className="space-y-1.5">
-          <p className="text-xs font-[510] text-ink-3">Grouping</p>
+          <p className="text-xs font-[510] text-ink-3">{i18nT("grouping")}</p>
           <WorkSegmented
-            label="Group by"
+            label={i18nT("groupBy")}
             value={grouping}
             onChange={setGrouping}
             options={[
               {
                 value: "auto",
-                label: "Auto",
-                title: "By team when there is more than one",
+                label: i18nT("auto"),
+                title: i18nT("byTeamWhenThereIs"),
               },
-              { value: "team", label: "Team" },
-              { value: "health", label: "Health" },
-              { value: "none", label: "None" },
+              { value: "team", label: i18nT("team") },
+              { value: "health", label: i18nT("health") },
+              { value: "none", label: i18nT("noneValue") },
             ]}
           />
         </div>
-        <div role="menu" aria-label="Ordering" className="space-y-0.5">
-          <p className="pb-1 text-xs font-[510] text-ink-3">Ordering</p>
+        <div role="menu" aria-label={i18nT("ordering")} className="space-y-0.5">
+          <p className="pb-1 text-xs font-[510] text-ink-3">{i18nT("ordering")}</p>
           {SORTS.map((s) => (
             <button
               key={s.value}
@@ -559,6 +577,8 @@ function DisplayMenu({
  * hairlines between them.
  */
 export function ProjectsOverview() {
+    const { t: i18nT } = useTranslation();
+  
   const { isDesktop } = useMedia()
   const router = useRouter()
   const dispatch = useDispatch()
@@ -646,19 +666,19 @@ export function ProjectsOverview() {
   if (facets.health.length)
     chips.push({
       key: "health",
-      text: `Health is ${facets.health.map((h) => HEALTH_FACETS.find((x) => x.value === h)?.label ?? h).join(", ")}`,
+      text: i18nT("healthIs", { value0: (facets.health.map((h) => HEALTH_FACETS.find((x) => x.value === h)?.label ?? h).join(", ")) }),
       clear: () => setFacets({ ...facets, health: [] }),
     })
   if (facets.teams.length)
     chips.push({
       key: "team",
-      text: `Team is ${facets.teams.join(", ")}`,
+      text: i18nT("teamIs", { value0: (facets.teams.join(", ")) }),
       clear: () => setFacets({ ...facets, teams: [] }),
     })
   if (filter === "attention")
     chips.push({
       key: "attention",
-      text: "Needs attention",
+      text: i18nT("needsAttention"),
       clear: () => setFilter("all"),
     })
 
@@ -684,13 +704,12 @@ export function ProjectsOverview() {
           ))}
           {chips.length > 1 && (
             <Button variant="ghost" size="xs" onClick={clearAll}>
-              Clear
-            </Button>
+              {i18nT("clear2")}</Button>
           )}
         </div>
       )}
       <span className="flex-1" />
-      {!nothingYet && <WorkSearch value={query} onChange={setQuery} placeholder="Search projects or teams…" label="Search projects" />}
+      {!nothingYet && <WorkSearch value={query} onChange={setQuery} placeholder={i18nT("searchProjectsOrTeams")} label={i18nT("searchProjects")} />}
       {view === "table" && <DisplayMenu sort={sort} setSort={setSort} grouping={grouping} setGrouping={setGrouping} compact={!isDesktop} />}
     </>
   )
@@ -735,17 +754,15 @@ export function ProjectsOverview() {
       <WorkState>
         <EmptyState
           illustration={<SpotWelcome hue={areaHue("projects")} />}
-          title="No projects yet"
-          description="A project holds tasks, a board, a timeline and updates."
+          title={i18nT("noProjectsYet")}
+          description={i18nT("aProjectHoldsTasksA")}
           action={
             <div className="flex flex-wrap justify-center gap-2">
               <Button size="sm" onClick={newProject}>
                 <Plus className="!size-3.5" />
-                New project
-              </Button>
+                {i18nT("newProject")}</Button>
               <Button size="sm" variant="secondary" onClick={() => dispatch(openUI({ key: "createProject", data: { templateId: ANY_TEMPLATE } }))}>
-                Start from a template
-              </Button>
+                {i18nT("startFromATemplate")}</Button>
             </div>
           }
         />
@@ -754,10 +771,9 @@ export function ProjectsOverview() {
   } else if (shown.length === 0) {
     body = (
       <div data-filtered-empty="" className="flex h-[120px] flex-col items-center justify-center gap-2">
-        <p className="text-sm text-ink-2">No projects match these filters</p>
+        <p className="text-sm text-ink-2">{i18nT("noProjectsMatchTheseFilters")}</p>
         <Button variant="ghost" size="sm" onClick={clearAll}>
-          Clear filters
-        </Button>
+          {i18nT("clearFilters")}</Button>
       </div>
     )
   } else if (view === "timeline") {
@@ -780,7 +796,7 @@ export function ProjectsOverview() {
   } else {
     let index = 0
     body = (
-      <div ref={listRef} role="table" aria-label="Projects" data-projects-list="" className="@container">
+      <div ref={listRef} role="table" aria-label={i18nT("projects")} data-projects-list="" className="@container">
         <Header sort={sort} onSort={setSort} />
         {groups.map((g) => (
           <div key={g.key} role="rowgroup">
@@ -820,7 +836,7 @@ export function ProjectsOverview() {
           <CountTick value={all.length} className="font-[510] text-foreground" /> {all.length === 1 ? "project" : "projects"}
           <span className="px-1.5 text-ink-4">·</span>
           <CountTick value={overdue} className={cn("font-[510]", overdue > 0 ? "text-danger-ink" : "text-foreground")} />{" "}
-          <span className={cn(overdue > 0 && "text-danger-ink")}>{overdue === 1 ? "task" : "tasks"} overdue</span>
+          <span className={cn(overdue > 0 && "text-danger-ink")}>{overdue === 1 ? "task" : "tasks"} {i18nT("overdue4")}</span>
         </>
       )}
     </p>
@@ -832,10 +848,10 @@ export function ProjectsOverview() {
     // New project sits at the end of the views' row, which scrolls under it.
     return (
       <div className="flex h-full flex-col px-4">
-        <h1 className="sr-only">Projects</h1>
+        <h1 className="sr-only">{i18nT("projects")}</h1>
         <div data-overview-tabs-row="" className="flex shrink-0 items-center gap-1 border-b border-line">
-          <WorkTabs tabs={VIEWS} value={view} onChange={choose} label="Projects views" className="min-w-0 flex-1 border-b-0" />
-          <Button variant="ghost" size="icon-sm" aria-label="New project" onClick={newProject} className="shrink-0">
+          <WorkTabs tabs={VIEWS} value={view} onChange={choose} label={i18nT("projectsViews")} className="min-w-0 flex-1 border-b-0" />
+          <Button variant="ghost" size="icon-sm" aria-label={i18nT("newProject")} onClick={newProject} className="shrink-0">
             <Plus />
           </Button>
         </div>
@@ -847,17 +863,16 @@ export function ProjectsOverview() {
     <div className="flex h-full flex-col overflow-hidden">
       <header className="flex shrink-0 items-start justify-between gap-4 px-6 pt-7">
         <div className="min-w-0">
-          <h1 className="text-title-1 font-[590] text-foreground">Projects</h1>
+          <h1 className="text-title-1 font-[590] text-foreground">{i18nT("projects")}</h1>
           <div className="mt-1">{meta}</div>
         </div>
         {/* One primary per view (DESIGN_V3 §3.4): Goals has its own (New goal),
             and an empty page's own spot offers New project. */}
         <Button size="sm" variant={view === "goals" || (tableView && !!projects && nothingYet) ? "secondary" : "default"} onClick={newProject} className="mt-1">
           <Plus className="!size-3.5" />
-          New project
-        </Button>
+          {i18nT("newProject")}</Button>
       </header>
-      <WorkTabs tabs={VIEWS} value={view} onChange={choose} label="Projects views" className="mt-4 px-3.5" />
+      <WorkTabs tabs={VIEWS} value={view} onChange={choose} label={i18nT("projectsViews")} className="mt-4 px-3.5" />
       {content}
     </div>
   )

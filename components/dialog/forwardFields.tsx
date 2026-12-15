@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import MinimalTiptapTextInput from "@/components/textInput/textInput"
 import { ForwardMessageDropdown } from "@/components/searchDropdown/fwdMsgToDropdown/fwdMsgToDropdown"
@@ -13,6 +14,8 @@ import type { ForwardDraft } from "@/components/dialog/useForwardDraft"
  * host's (useForwardDraft), so it starts empty each time it opens.
  */
 export function ForwardFields({ draft, toggleToolbar }: { draft: ForwardDraft; toggleToolbar?: boolean }) {
+      const { t: i18nT } = useTranslation();
+    
     return (
         <>
             <ForwardMessageDropdown onSelect={draft.setRecipients} />
@@ -26,7 +29,7 @@ export function ForwardFields({ draft, toggleToolbar }: { draft: ForwardDraft; t
                 className="max-w-full rounded-xl h-auto border bg-secondary/20"
                 editorContentClassName="overflow-auto"
                 output="html"
-                placeholder={"Add a message, if you'd like…"}
+                placeholder={i18nT("addAMessageIfYou")}
                 editable={true}
                 // Folded behind one Formatting button, as every message box
                 // is: the dialog showed all thirteen formatting icons.
@@ -50,8 +53,7 @@ export function ForwardFields({ draft, toggleToolbar }: { draft: ForwardDraft; t
                     <div className="text-sm text-muted-foreground text-center py-2">
                         {/* Said here, once: the draft's reads are quiet (OWN_ERRORS), so no toast says it too. */}
                         <SaysLoadFailure />
-                        Couldn&apos;t load the message preview.
-                    </div>
+                        {i18nT("couldnTLoadTheMessage")}</div>
                 )}
                 {draft.preview && !draft.previewLoading && <MessagePreview {...draft.preview} />}
             </div>

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { CALL_FEEDBACK, feedbackLabel, type CallFeedback } from "@/lib/calls/hands"
 import { cn } from "@/lib/utils/helpers/cn"
@@ -8,8 +9,10 @@ import { cn } from "@/lib/utils/helpers/cn"
  * Yes, No, Slow down, Away. Under the reactions in the React tray.
  */
 export function FeedbackRow({ current, onSet, onDone }: { current: CallFeedback | null; onSet: (f: CallFeedback | null) => void; onDone: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
-    <div role="group" aria-label="Signs that stay" className="mt-1.5 flex gap-1 border-t border-white/[0.08] pt-1.5">
+    <div role="group" aria-label={i18nT("signsThatStay")} className="mt-1.5 flex gap-1 border-t border-white/[0.08] pt-1.5">
       {CALL_FEEDBACK.map((f) => {
         const on = current === f
         return (

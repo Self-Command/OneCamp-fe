@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A background made from words (meet-09): the person describes one, the
 // workspace's own model (local, or the provider the workspace set up) writes
@@ -51,6 +52,8 @@ function refusal(status: number, msg: unknown): string {
 type Aim = "words" | "make" | "cancel" | "use"
 
 export default function AiBackground({ onUse, onClose, paint, foot }: ComposerProps) {
+    const { t: i18nT } = useTranslation();
+  
   const id = React.useId()
   const [words, setWords] = React.useState("")
   const [state, setState] = React.useState<State>({ at: "idle" })
@@ -151,19 +154,16 @@ export default function AiBackground({ onUse, onClose, paint, foot }: ComposerPr
 
   const cancelIt = (
     <button ref={cancelButton} type="button" onClick={cancel} className={act("neutral", foot ? "h-11 flex-1 rounded-[10px] md:h-9" : "h-11 shrink-0 rounded-[10px] md:h-8")}>
-      Cancel
-    </button>
+      {i18nT("cancel")}</button>
   )
   const row =
     state.at === "made" ? (
       <div data-made-actions="" className="flex gap-2">
         <button ref={useButton} type="button" onClick={() => void onUse(state.picture)} className={act("primary", "h-11 flex-1 rounded-[10px] md:h-9")}>
-          Use this
-        </button>
+          {i18nT("useThis")}</button>
         {same ? (
           <button type="button" onClick={() => void make()} disabled={offline} className={act("neutral", "h-11 flex-1 rounded-[10px] md:h-9")}>
-            Try again
-          </button>
+            {i18nT("tryAgain")}</button>
         ) : null}
       </div>
     ) : making && foot ? (
@@ -190,8 +190,7 @@ export default function AiBackground({ onUse, onClose, paint, foot }: ComposerPr
     >
       <div className={HEAD}>
         <label htmlFor={id} className={TITLE}>
-          Describe a background
-        </label>
+          {i18nT("describeABackground")}</label>
       </div>
       <form
         className="flex gap-2"
@@ -208,13 +207,12 @@ export default function AiBackground({ onUse, onClose, paint, foot }: ComposerPr
           onChange={(e) => setWords(e.target.value)}
           readOnly={making}
           autoComplete="off"
-          placeholder="A calm beach at sunset"
+          placeholder={i18nT("aCalmBeachAtSunset")}
           className="h-11 min-w-0 flex-1 rounded-[10px] border border-white/[0.08] bg-white/[0.06] px-3 text-base text-[#EEEEF0] outline-none placeholder:text-ink-3 focus-visible:ring-2 focus-visible:ring-brand md:h-9 md:text-ui-sm"
         />
         {making || same ? null : (
           <button ref={makeButton} type="submit" disabled={!said || offline} className={act(state.at === "made" ? "neutral" : "primary", "h-11 shrink-0 rounded-[10px] md:h-9")}>
-            Make it
-          </button>
+            {i18nT("makeIt")}</button>
         )}
       </form>
       {state.at === "idle" && !said ? (
@@ -238,8 +236,7 @@ export default function AiBackground({ onUse, onClose, paint, foot }: ComposerPr
         <div className="flex items-center justify-between gap-2">
           <p role="status" className="flex items-center gap-1.5 text-meta text-ink-2 [&_svg]:size-3.5">
             <Loader2 aria-hidden className="animate-spin" />
-            Making your background…
-          </p>
+            {i18nT("makingYourBackground")}</p>
           {foot ? null : cancelIt}
         </div>
       ) : null}
@@ -247,8 +244,8 @@ export default function AiBackground({ onUse, onClose, paint, foot }: ComposerPr
         // Clear of the fade over a scroller's foot (the popover's, a sheet's footer's) when brought into view.
         <div ref={preview} className="space-y-2" style={{ scrollMarginBottom: 16 }}>
           {/* eslint-disable-next-line @next/next/no-img-element -- painted on this device as a blob, never optimised */}
-          <img src={state.url} alt="Your background, made from your words" className="aspect-video w-full rounded-[10px] object-cover" data-made-preview="" />
-          <p className="text-meta text-ink-3">Made by {state.by}, your workspace&apos;s model. OneCamp doesn&apos;t save your words.</p>
+          <img src={state.url} alt={i18nT("yourBackgroundMadeFromYour")} className="aspect-video w-full rounded-[10px] object-cover" data-made-preview="" />
+          <p className="text-meta text-ink-3">{i18nT("madeBy2")}{" "}{state.by}{i18nT("yourWorkspaceSModelOneCamp")}</p>
           {foot ? null : row}
         </div>
       ) : null}
@@ -258,7 +255,7 @@ export default function AiBackground({ onUse, onClose, paint, foot }: ComposerPr
         </p>
       ) : null}
       {offline ? (
-        <p className="text-meta text-ink-3">You&apos;re offline. Making one needs your workspace&apos;s server.</p>
+        <p className="text-meta text-ink-3">{i18nT("youReOfflineMakingOne")}</p>
       ) : state.at === "idle" || state.at === "failed" ? (
         <p className="text-meta text-ink-3">{NOTE}</p>
       ) : null}

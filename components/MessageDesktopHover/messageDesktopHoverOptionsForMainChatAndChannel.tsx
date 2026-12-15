@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from "@/lib/utils/i18n";
 
 import type { AddOnAction } from "@/lib/addOns/core";
 import { memo, Suspense, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
@@ -134,6 +135,8 @@ const MessageDesktopHoverOptionsForMainChatAndChannelComponent = ({
     inThread = false,
     canReact = true,
 }: MessageDesktopHoverOptionProps) => {
+      const { t: i18nT } = useTranslation();
+    
     const dispatch = useDispatch();
     // Decided once, as it mounts: arriving from outside, or from the row above.
     const [enters] = useState(
@@ -235,7 +238,7 @@ const MessageDesktopHoverOptionsForMainChatAndChannelComponent = ({
                 <Spark size={14} className="text-agent" /> Save to memory
             </DropdownMenuSubTrigger>
             <DropdownMenuSubContent className="pop-surface w-60 p-1">
-                <Suspense fallback={<DropdownMenuItem disabled>Loading…</DropdownMenuItem>}>
+                <Suspense fallback={<DropdownMenuItem disabled>{i18nT("loading")}</DropdownMenuItem>}>
                     <SaveToMemoryKinds messageText={messageText} {...memorySource} />
                 </Suspense>
             </DropdownMenuSubContent>
@@ -249,7 +252,7 @@ const MessageDesktopHoverOptionsForMainChatAndChannelComponent = ({
         // row to row, and never moves: a click lands where it rests.
         <div
             role="toolbar"
-            aria-label="Message actions"
+            aria-label={i18nT("messageActions")}
             data-message-toolbar=""
             className={cn("pop-surface flex items-center gap-px rounded-[10px] p-[3px]", enters && "animate-toolbar-in")}
         >
@@ -259,7 +262,7 @@ const MessageDesktopHoverOptionsForMainChatAndChannelComponent = ({
                     type="button"
                     variant="ghost"
                     size="icon"
-                    aria-label={`React with ${reaction.label}`}
+                    aria-label={i18nT("reactWith", { value0: (reaction.label) })}
                     data-tip={reaction.label}
                     onClick={() => react(reaction)}
                     className={cn(TOOL_BUTTON, "group/emoji text-base leading-none", ACTION_TIP)}

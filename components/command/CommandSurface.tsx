@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // CommandSurface renders the ephemeral/interactive slash-command cards for a
 // single conversation surface (channel or DM) and wires the command runner
@@ -20,6 +21,8 @@ import { mentionPlaceAttrs } from "@/lib/conversation/mentionPlace"
 const EMPTY: never[] = []
 
 const CommandSurface: React.FC<CommandSurfaceContext> = (ctx) => {
+      const { t: i18nT } = useTranslation();
+    
     const { handleInteract, dismiss } = useCommandRunner(ctx)
 
     const cards = useSelector(
@@ -92,8 +95,7 @@ const CommandSurface: React.FC<CommandSurfaceContext> = (ctx) => {
                                 ) : null}
                                 {resp.ephemeral && (
                                     <div className="mt-1 text-2xs text-muted-foreground/70">
-                                        Only visible to you
-                                    </div>
+                                        {i18nT("onlyVisibleToYou")}</div>
                                 )}
                             </div>
                             <Button
@@ -101,7 +103,7 @@ const CommandSurface: React.FC<CommandSurfaceContext> = (ctx) => {
                                 size="icon"
                                 className="h-6 w-6 shrink-0 text-muted-foreground hover:text-foreground"
                                 onClick={() => dismiss(card.trigger_id)}
-                                aria-label="Dismiss"
+                                aria-label={i18nT("dismiss")}
                             >
                                 <X className="h-3.5 w-3.5" />
                             </Button>

@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * The doc AI panel (docs programme B9; AI edition only): the long
@@ -138,6 +139,8 @@ const DocAiAssistantPanelUngated: React.FC<DocAiAssistantPanelProps> = ({
   initialPrompt,
   sheet,
 }) => {
+    const { t: i18nT } = useTranslation();
+  
   const dispatch = useDispatch();
   const [run, setRun] = React.useState<PanelRun | null>(null);
   const [model, setModel] = React.useState<DocAIModel | null>(null);
@@ -327,7 +330,7 @@ const DocAiAssistantPanelUngated: React.FC<DocAiAssistantPanelProps> = ({
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
       },
-      () => toast({ title: "Couldn't copy: the browser didn't allow it. Select the text and copy it instead.", variant: "destructive" }),
+      () => toast({ title: i18nT("couldnTCopyTheBrowser"), variant: "destructive" }),
     );
   };
 
@@ -347,11 +350,11 @@ const DocAiAssistantPanelUngated: React.FC<DocAiAssistantPanelProps> = ({
     if (!run?.text) return;
     const answer = await applyFromPanel(docId, run.text, mode, run.action, run.model ?? model);
     if (answer === "gone") {
-      toast({ title: "This doc can't be changed here, so nothing was put in it. Copy the answer instead.", variant: "destructive" });
+      toast({ title: i18nT("thisDocCanTBe"), variant: "destructive" });
       return;
     }
     if (answer === "same") {
-      toast({ title: "That's what the doc already says." });
+      toast({ title: i18nT("thatSWhatTheDoc") });
       return;
     }
     setPlaced(true);
@@ -390,7 +393,7 @@ const DocAiAssistantPanelUngated: React.FC<DocAiAssistantPanelProps> = ({
             <span>OneCamp AI</span>
           </div>
           {(isSidebar || onClose) && (
-            <Button onClick={close} size="icon" variant="ghost" aria-label="Close panel" className="size-8 text-ink-3 hover:text-ink">
+            <Button onClick={close} size="icon" variant="ghost" aria-label={i18nT("closePanel")} className="size-8 text-ink-3 hover:text-ink">
               <X className="size-5" />
             </Button>
           )}
@@ -407,14 +410,14 @@ const DocAiAssistantPanelUngated: React.FC<DocAiAssistantPanelProps> = ({
 
           {selectedText && !run && (
             <div className="mb-4 rounded-[10px] bg-agent-muted p-3">
-              <span className="mb-1 block text-meta font-medium text-ink-3">Selected text</span>
+              <span className="mb-1 block text-meta font-medium text-ink-3">{i18nT("selectedText")}</span>
               <div className="line-clamp-2 text-ui-sm text-ink-2">{selectedText}</div>
             </div>
           )}
 
           {!run ? (
             <div className="space-y-4">
-              <div className="flex flex-col gap-0.5" role="group" aria-label="Actions">
+              <div className="flex flex-col gap-0.5" role="group" aria-label={i18nT("actions")}>
                 {list.map((id) => {
                   const details = PANEL_ACTIONS[id]!;
                   const Icon = details.icon;
@@ -429,7 +432,7 @@ const DocAiAssistantPanelUngated: React.FC<DocAiAssistantPanelProps> = ({
                         <Icon className="!size-4" />
                       </span>
                       <span className="flex min-w-0 flex-col">
-                        <span className="text-ui font-[510] text-ink">{id === "summarize" ? "Summarise this doc" : DOC_AI_ACTIONS[id].label}</span>
+                        <span className="text-ui font-[510] text-ink">{id === "summarize" ? i18nT("summariseThisDoc") : DOC_AI_ACTIONS[id].label}</span>
                         <span className="truncate text-meta font-normal text-ink-3">{details.description}</span>
                       </span>
                     </Button>
@@ -447,7 +450,7 @@ const DocAiAssistantPanelUngated: React.FC<DocAiAssistantPanelProps> = ({
                     <span className="inline-flex size-7 items-center justify-center">
                       <MessageSquarePlus className="!size-4" />
                     </span>
-                    {hasSelection ? "Say what to change, or ask about it…" : "Say what to write, or ask about the doc…"}
+                    {hasSelection ? i18nT("sayWhatToChangeOr") : i18nT("sayWhatToWriteOr")}
                   </Button>
                 ) : (
                   <div className="p-1">
@@ -460,19 +463,17 @@ const DocAiAssistantPanelUngated: React.FC<DocAiAssistantPanelProps> = ({
                           runCustom();
                         }
                       }}
-                      aria-label={hasSelection ? "What to change, or a question" : "What to write, or a question"}
-                      placeholder={hasSelection ? "Make it a table, or ask what it means" : "Draft a rollout checklist, or ask who owns what"}
+                      aria-label={hasSelection ? i18nT("whatToChangeOrA") : i18nT("whatToWriteOrA")}
+                      placeholder={hasSelection ? i18nT("makeItATableOr") : i18nT("draftARolloutChecklistOr")}
                       className="field-surface min-h-[100px] w-full resize-none rounded-[10px] p-3 text-ui text-ink outline-none"
                       autoFocus
                     />
                     <div className="mt-3 flex items-center justify-between">
                       <Button variant="ghost" size="sm" onClick={() => setShowPromptInput(false)} className="text-ink-3 hover:text-ink">
-                        Cancel
-                      </Button>
+                        {i18nT("cancel")}</Button>
                       <Button onClick={runCustom} disabled={!customPrompt.trim()} size="sm">
                         <CornerDownLeft className="size-3" />
-                        Go
-                      </Button>
+                        {i18nT("go")}</Button>
                     </div>
                   </div>
                 )}
@@ -486,8 +487,8 @@ const DocAiAssistantPanelUngated: React.FC<DocAiAssistantPanelProps> = ({
                     <button
                       type="button"
                       onClick={back}
-                      aria-label="Back to the actions"
-                      title="Back (Esc)"
+                      aria-label={i18nT("backToTheActions")}
+                      title={i18nT("backEsc")}
                       {...ix("icon")}
                       data-touch-target=""
                       className="rounded-lg p-1.5 text-ink-3 hover:text-ink"
@@ -513,18 +514,17 @@ const DocAiAssistantPanelUngated: React.FC<DocAiAssistantPanelProps> = ({
                   </div>
                   <div className="flex shrink-0 items-center gap-1">
                     {working ? (
-                      <Button variant="secondary" size="sm" onClick={stop} title="Stop (Esc)">
+                      <Button variant="secondary" size="sm" onClick={stop} title={i18nT("stopEsc")}>
                         <Square className="size-3" />
-                        Stop
-                      </Button>
+                        {i18nT("stop")}</Button>
                     ) : (
                       <>
                         {run.text && (
                           <button
                             type="button"
                             onClick={copy}
-                            aria-label="Copy the answer"
-                            title="Copy"
+                            aria-label={i18nT("copyTheAnswer")}
+                            title={i18nT("copy2")}
                             {...ix("icon")}
                             data-touch-target=""
                             className="rounded-lg p-1.5 text-ink-3 hover:text-ink"
@@ -535,8 +535,8 @@ const DocAiAssistantPanelUngated: React.FC<DocAiAssistantPanelProps> = ({
                         <button
                           type="button"
                           onClick={() => void execute(run.action, { prompt: run.prompt })}
-                          aria-label="Try again"
-                          title="Try again"
+                          aria-label={i18nT("tryAgain")}
+                          title={i18nT("tryAgain")}
                           {...ix("icon")}
                           data-touch-target=""
                           className="rounded-lg p-1.5 text-ink-3 hover:text-ink"
@@ -587,12 +587,12 @@ const DocAiAssistantPanelUngated: React.FC<DocAiAssistantPanelProps> = ({
                             refine();
                           }
                         }}
-                        aria-label="Ask for a change to the answer"
-                        placeholder="Ask for a change, like ‘make it formal’"
+                        aria-label={i18nT("askForAChangeTo")}
+                        placeholder={i18nT("askForAChangeLike")}
                         className="px-3.5 md:text-ui-sm"
                       />
                       <InputGroupAddon align="inline-end">
-                        <InputGroupButton aria-label="Change the answer" size="icon-sm" disabled={!refinePrompt.trim()} onClick={refine} className="text-ink-2">
+                        <InputGroupButton aria-label={i18nT("changeTheAnswer")} size="icon-sm" disabled={!refinePrompt.trim()} onClick={refine} className="text-ink-2">
                           <CornerDownLeft className="size-4" />
                         </InputGroupButton>
                       </InputGroupAddon>
@@ -601,18 +601,15 @@ const DocAiAssistantPanelUngated: React.FC<DocAiAssistantPanelProps> = ({
                     {placed ? (
                       <p className="flex items-center gap-1.5 text-ui-sm text-ink-2" role="status">
                         <ArrowRightToLine className="size-3.5 shrink-0 text-agent-ink" aria-hidden="true" />
-                        It&apos;s in the doc for review: accept or discard it there.
-                      </p>
+                        {i18nT("itSInTheDoc")}</p>
                     ) : (
                       <div className="flex flex-col gap-2">
                         {canReplace && (
                           <Button className="w-full" onClick={() => void place("replace")}>
-                            Replace the selection
-                          </Button>
+                            {i18nT("replaceTheSelection")}</Button>
                         )}
                         <Button variant={canReplace ? "secondary" : "default"} className="w-full" onClick={() => void place("insert")}>
-                          Insert below
-                        </Button>
+                          {i18nT("insertBelow")}</Button>
                       </div>
                     )}
                   </div>
@@ -632,11 +629,13 @@ const DocAiAssistantPanelUngated: React.FC<DocAiAssistantPanelProps> = ({
  * it was opened with runs once it is known (N44, N18).
  */
 export function DocAiAssistantPanel(props: DocAiAssistantPanelProps) {
+    const { t: i18nT } = useTranslation();
+  
   const ai = useFeatureState(FEATURE_AI);
   if (ai === "unavailable") return null;
   if (ai === "unknown") {
     return (
-      <div className="flex h-full flex-col p-5" role="status" aria-label="Loading the AI panel">
+      <div className="flex h-full flex-col p-5" role="status" aria-label={i18nT("loadingTheAIPanel")}>
         <SkeletonRows rows={4} />
       </div>
     );

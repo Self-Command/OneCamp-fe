@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * THE HUBROW (design v3, hub.md §1.2): one row anatomy for every list in the
@@ -196,6 +197,8 @@ const Drawer = lazyPiece(() => import("@/components/ui/subStepHead").then((m) =>
 })
 
 function HubRowActions({ bar, want }: { bar: React.RefObject<HTMLSpanElement | null>; want: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   // Actions' first press, a tap or a key: the drawer is drawn from then.
   const [first, setFirst] = React.useState<"tap" | "key" | null>(null)
   const [open, setOpen] = React.useState(true)
@@ -208,7 +211,7 @@ function HubRowActions({ bar, want }: { bar: React.RefObject<HTMLSpanElement | n
       type="button"
       className="hub-row-more"
       data-touch-target=""
-      aria-label="Actions"
+      aria-label={i18nT("actions")}
       aria-haspopup="menu"
       // Each draws the row's tools first: a click may come with no pointerdown or focus.
       onPointerDown={first ? undefined : want}

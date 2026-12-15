@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import "./ai.css"
 /**
@@ -35,6 +36,8 @@ export function CiteToken({ n, raw }: { n: number; raw: string }) {
 
 /** One inline marker. Renders nothing for a number that names no source. */
 export function CiteMarker({ n }: { n: number }) {
+    const { t: i18nT } = useTranslation();
+  
   const ctx = React.useContext(CitationContext)
   const shown = ctx?.shown.get(n)
   if (!ctx || !shown) return null
@@ -44,7 +47,7 @@ export function CiteMarker({ n }: { n: number }) {
       type="button"
       data-cite={shown}
       data-lit={lit ? "" : undefined}
-      aria-label={`Source ${shown}`}
+      aria-label={i18nT("source2", { value0: (shown) })}
       onMouseEnter={() => ctx.setHovered(shown)}
       onMouseLeave={() => ctx.setHovered(null)}
       onFocus={() => ctx.setHovered(shown)}
@@ -74,6 +77,8 @@ export interface SourceChipItem {
 
 /** The sources as 26 px chips: number, glyph, title. More than six fold into "+N more". */
 export function SourceChips({ items, label = "Sources", className }: { items: SourceChipItem[]; label?: string; className?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const ctx = React.useContext(CitationContext)
   const [all, setAll] = React.useState(false)
   if (items.length === 0) return null
@@ -107,7 +112,7 @@ export function SourceChips({ items, label = "Sources", className }: { items: So
               ) : null}
               {it.glyph ? <span className="grid size-3.5 shrink-0 place-items-center text-ink-3 [&_svg]:size-3.5">{it.glyph}</span> : null}
               <span className="min-w-0 truncate">{it.title}</span>
-              {it.external ? <ArrowUpRight className="size-3 shrink-0 text-ink-3" aria-label="Opens outside OneCamp" /> : null}
+              {it.external ? <ArrowUpRight className="size-3 shrink-0 text-ink-3" aria-label={i18nT("opensOutsideOneCamp")} /> : null}
             </button>
           )
         })}

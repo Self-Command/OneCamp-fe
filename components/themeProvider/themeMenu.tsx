@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from "@/lib/utils/i18n";
 
 import type { ReactElement } from "react"
 import { useTheme } from "next-themes"
@@ -6,6 +7,8 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 
 /** ThemeToggle's menu (theme-toggle.tsx), a chunk of its own so a signed-out page doesn't carry the menu. */
 export function ThemeMenu({ open, onOpenChange, trigger }: { open: boolean; onOpenChange(open: boolean): void; trigger: ReactElement }) {
+      const { t: i18nT } = useTranslation();
+    
     const { setTheme } = useTheme()
     return (
         // modal={false}: this menu changes the theme, which re-renders this
@@ -17,9 +20,9 @@ export function ThemeMenu({ open, onOpenChange, trigger }: { open: boolean; onOp
         <DropdownMenu modal={false} open={open} onOpenChange={onOpenChange}>
             <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
             <DropdownMenuContent align="start">
-                <DropdownMenuItem onClick={() => setTheme("light")}>Light</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setTheme("dark")}>Dark</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setTheme("system")}>System</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setTheme("light")}>{i18nT("light")}</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setTheme("dark")}>{i18nT("dark")}</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setTheme("system")}>{i18nT("system2")}</DropdownMenuItem>
             </DropdownMenuContent>
         </DropdownMenu>
     )

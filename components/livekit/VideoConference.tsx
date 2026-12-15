@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from "@/lib/utils/i18n";
 
 import "@livekit/components-styles";
 import {
@@ -655,6 +656,8 @@ function MyVideoConference({
   screen?: MediaStream;
   mode?: ReactNode;
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const tracks = stageTracksOf(useTracks(
     [
       { source: Track.Source.Camera, withPlaceholder: true },
@@ -790,14 +793,14 @@ function MyVideoConference({
     // Deliberate: the person turning them on reads first what it means for
     // everyone, and where everyone's speech goes.
     confirm({
-      title: "Turn on captions for everyone?",
+      title: i18nT("turnOnCaptionsForEveryone2"),
       description: captionsConfirmText({ where, kept: keepsTranscript }),
-      confirmText: "Turn on captions",
+      confirmText: i18nT("turnOnCaptions"),
       onConfirm: () => switchCaptions(true),
     });
   };
   const turnCaptionsOff = () => {
-    switchCaptions(false).catch((e: Error) => showCallFailure({ title: "Couldn't turn captions off", description: e.message }));
+    switchCaptions(false).catch((e: Error) => showCallFailure({ title: i18nT("couldnTTurnCaptionsOff"), description: e.message }));
   };
   const captionsAvailable = transcription.on || (!guest && config.mode !== "off");
 
@@ -1229,14 +1232,14 @@ function MyVideoConference({
       type="button"
       key={board ?? "board"}
       style={style}
-      aria-label="Show the board"
+      aria-label={i18nT("showTheBoard")}
       data-strip-place={board ?? undefined}
       className={cn(STAGE_PLACE, "grid place-items-center gap-1 p-2 text-center text-ui-sm text-[#EEEEF0]", PLACE_FOCUS, className)}
       onClick={() => {
         if (board) fromStrip(() => show(board));
       }}
     >
-      <span className="line-clamp-2">{presenterName}&apos;s board</span>
+      <span className="line-clamp-2">{presenterName}{i18nT("sBoard")}</span>
     </button>
   );
   const onStage = (key: StageKey) => {
@@ -1279,7 +1282,7 @@ function MyVideoConference({
       <button
         type="button"
         key={key}
-        aria-label={track.source === Track.Source.ScreenShare ? `Show ${name}'s screen` : `Show ${name}`}
+        aria-label={track.source === Track.Source.ScreenShare ? i18nT("showSScreen", { value0: (name) }) : i18nT("show2", { value0: (name) })}
         data-strip-place={key}
         className={cn("relative shrink-0 rounded-[14px] text-left", PLACE_FOCUS)}
         style={style}

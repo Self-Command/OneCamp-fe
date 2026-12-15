@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * ImportCard — admin panel for the generic import pipeline.
@@ -164,6 +165,8 @@ function MaybeSection({ bare, ...props }: React.ComponentProps<typeof SettingsSe
  * onStarted: an import was made from the card, so the run can move on.
  */
 const ImportCard: React.FC<{ firstRun?: boolean; onStarted?: () => void }> = ({ firstRun = false, onStarted }) => {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const confirm = useConfirm()
   const { connectionState: mqttState } = useMqtt()
@@ -311,7 +314,7 @@ const ImportCard: React.FC<{ firstRun?: boolean; onStarted?: () => void }> = ({ 
     const refetched = await refetchJobs()
     const job = (refetched?.jobs ?? jobs).find((j: ImportJob) => j.id === jobId)
     if (job) setPlanJob(job)
-    else toast({ title: "Import created", description: "Plan it from the list below to see what comes across." })
+    else toast({ title: i18nT("importCreated"), description: i18nT("planItFromTheList") })
   }
 
   // What the start checks, read as the form is filled in: Start import waits on it.
@@ -365,37 +368,37 @@ const ImportCard: React.FC<{ firstRun?: boolean; onStarted?: () => void }> = ({ 
   // Cancelling stopped a running import on one click.
   const onCancel = (job: ImportJob) => {
     confirm({
-      title: `Cancel the import of ${job.source_workspace_name}?`,
-      description: "What has come across so far stays. Parts still being written finish first, then it stops. You can run it again later.",
-      confirmText: "Cancel import",
-      cancelText: "Keep importing",
+      title: i18nT("cancelTheImportOf", { value0: (job.source_workspace_name) }),
+      description: i18nT("whatHasComeAcrossSo"),
+      confirmText: i18nT("cancelImport"),
+      cancelText: i18nT("keepImporting"),
       destructive: true,
       onConfirm: async () => {
         try {
           await cancelImportJob(job.id)
-          toast({ title: "Cancelling the import", description: "It stops once the parts in progress finish." })
+          toast({ title: i18nT("cancellingTheImport"), description: i18nT("itStopsOnceTheParts") })
           refetchJobs()
         } catch (err: unknown) {
           saysWriteFailure(err)
-          toast({ title: "Couldn't cancel the import", description: importProblemOf(err).message, variant: "destructive" })
+          toast({ title: i18nT("couldnTCancelTheImport"), description: importProblemOf(err).message, variant: "destructive" })
         }
       },
     })
   }
   const onDiscard = (job: ImportJob) => {
     confirm({
-      title: "Discard this import?",
-      description: `${job.source_workspace_name} hasn't brought anything in yet. Discarding it lets you start a new import of it.`,
-      confirmText: "Discard import",
+      title: i18nT("discardThisImport"),
+      description: i18nT("hasnTBroughtAnythingIn", { value0: (job.source_workspace_name) }),
+      confirmText: i18nT("discardImport"),
       destructive: true,
       onConfirm: async () => {
         try {
           await cancelImportJob(job.id)
-          toast({ title: "Discarded" })
+          toast({ title: i18nT("discarded") })
           refetchJobs()
         } catch (err: unknown) {
           saysWriteFailure(err)
-          toast({ title: "Couldn't discard it", description: importProblemOf(err).message, variant: "destructive" })
+          toast({ title: i18nT("couldnTDiscardIt"), description: importProblemOf(err).message, variant: "destructive" })
         }
       },
     })
@@ -403,20 +406,20 @@ const ImportCard: React.FC<{ firstRun?: boolean; onStarted?: () => void }> = ({ 
   const onRollback = async (job: ImportJob) => {
     const jobId = job.id
     confirm({
-      title: "Roll back this import?",
+      title: i18nT("rollBackThisImport"),
       // Type-to-confirm (admin H4): it takes away work from many people.
       requireText: job.source_workspace_name || "Roll back",
       description: rollbackWords(job, providers.find((p) => p.name === job.provider)?.capabilities),
-      confirmText: "Roll back import",
+      confirmText: i18nT("rollBackImport"),
       destructive: true,
       onConfirm: async () => {
         try {
           await rollbackImportJob(jobId)
-          toast({ title: "Rolled back" })
+          toast({ title: i18nT("rolledBack") })
           refetchJobs()
         } catch (err) {
           // The request shows no toast of its own: this is the one.
-          toast({ title: "Couldn't roll back the import", description: importProblemOf(err).message, variant: "destructive" })
+          toast({ title: i18nT("couldnTRollBackThe"), description: importProblemOf(err).message, variant: "destructive" })
         }
       },
     })
@@ -425,35 +428,35 @@ const ImportCard: React.FC<{ firstRun?: boolean; onStarted?: () => void }> = ({ 
     try {
       const { reset, rerun } = await retryFailedImportChunks(jobId)
       if (reset === 0) {
-        toast({ title: "Nothing failed, so there is nothing to retry" })
+        toast({ title: i18nT("nothingFailedSoThereIs") })
       } else {
         toast({
-          title: rerun ? "Trying the failed parts again" : "The failed parts will run again",
-          description: `${count(reset, "part", "parts")} will run again.`,
+          title: rerun ? i18nT("tryingTheFailedPartsAgain") : i18nT("theFailedPartsWillRun"),
+          description: i18nT("willRunAgain", { value0: (count(reset, i18nT("willRunAgainPart"), i18nT("willRunAgainParts"))) }),
         })
       }
       refetchJobs()
     } catch (err) {
       // The request shows no toast of its own: this is the one.
-      toast({ title: "Couldn't retry the failed parts", description: importProblemOf(err).message, variant: "destructive" })
+      toast({ title: i18nT("couldnTRetryTheFailed"), description: importProblemOf(err).message, variant: "destructive" })
     }
   }
   const onDisconnect = async () => {
     if (!selectedProvider) return
     const name = importProviderLabel(selectedProvider)
     confirm({
-      title: `Disconnect your ${name} account?`,
-      description: `OneCamp stops reading from ${name}. Imports already made stay. You can connect it again later.`,
-      confirmText: "Disconnect account",
+      title: i18nT("disconnectYourAccount", { value0: (name) }),
+      description: i18nT("oneCampStopsReadingFromImports", { value0: (name) }),
+      confirmText: i18nT("disconnectAccount"),
       destructive: true,
       onConfirm: async () => {
         try {
           await disconnectImport(selectedProvider)
-          toast({ title: `${name} disconnected` })
+          toast({ title: i18nT("disconnected", { value0: (name) }) })
           refetchConn()
         } catch (err: unknown) {
           saysWriteFailure(err)
-          toast({ title: `Couldn't disconnect ${name}`, description: importProblemOf(err).message, variant: "destructive" })
+          toast({ title: i18nT("couldnTDisconnect", { value0: (name) }), description: importProblemOf(err).message, variant: "destructive" })
         }
       },
     })
@@ -467,9 +470,9 @@ const ImportCard: React.FC<{ firstRun?: boolean; onStarted?: () => void }> = ({ 
 
   // The history: every tool's imports, Slack's left to their own card.
   const recentImports = (
-    <SettingsSection level={3} title="Recent imports">
+    <SettingsSection level={3} title={i18nT("recentImports")}>
       {jobsLoading && !jobsResp ? (
-        <ImportRowsSkeleton label="Loading the import history" />
+        <ImportRowsSkeleton label={i18nT("loadingTheImportHistory")} />
       ) : jobsFetch.isError && !jobsResp ? (
         <ErrorState
           compact
@@ -478,7 +481,7 @@ const ImportCard: React.FC<{ firstRun?: boolean; onStarted?: () => void }> = ({ 
           onRetry={() => void refetchJobs()}
         />
       ) : (
-        <ul aria-label="Recent imports" className={IMPORT_LIST}>
+        <ul aria-label={i18nT("recentImports")} className={IMPORT_LIST}>
           {jobs.map((j) => (
             <li key={j.id}>
               <ImportJobRow
@@ -502,7 +505,7 @@ const ImportCard: React.FC<{ firstRun?: boolean; onStarted?: () => void }> = ({ 
   return (
     <MaybeSection
       bare={firstRun}
-      title="Import from other tools"
+      title={i18nT("importFromOtherTools")}
       description={
         <>
           Airtable, Asana, Basecamp, ClickUp, Google Sheets, Jira, Linear, Miro, monday.com, Notion, Todoist and Trello. Projects,
@@ -512,17 +515,17 @@ const ImportCard: React.FC<{ firstRun?: boolean; onStarted?: () => void }> = ({ 
           sheet, with its dropdowns, people and links. Miro&apos;s boards come across drawn, as boards.
           Importing the same workspace again brings only what is new, without copies. A CSV of tasks, from any of them or
           a spreadsheet, comes across as a project.
-          {!isMqttHealthy && <span className="ml-1 text-warning-ink">Live updates are off, so the list refreshes every few seconds.</span>}
+          {!isMqttHealthy && <span className="ml-1 text-warning-ink">{i18nT("liveUpdatesAreOffSo")}</span>}
         </>
       }
     >
       <div className="space-y-8">
-        <MaybeSection bare={firstRun} level={3} title="Start an import">
+        <MaybeSection bare={firstRun} level={3} title={i18nT("startAnImport")}>
           {/* The tool, as a choice of one: the app's segmented control. Its
               loading state is drawn inside the same well, at the options'
               height (it was six bare bars, 32px against the real 40px). */}
           {providersLoading && !providersResp ? (
-            <div role="status" aria-label="Loading the tools" className={segmentedWell}>
+            <div role="status" aria-label={i18nT("loadingTheTools")} className={segmentedWell}>
               {Array.from({ length: 6 }).map((_, i) => (
                 <Skeleton key={i} className="h-8 w-20 md:h-6" />
               ))}
@@ -539,7 +542,7 @@ const ImportCard: React.FC<{ firstRun?: boolean; onStarted?: () => void }> = ({ 
           )}
 
           {!selectedProvider && !providersError && !firstRun && (
-            <p className="text-xs text-muted-foreground">Pick a tool to connect it or start an import from it.</p>
+            <p className="text-xs text-muted-foreground">{i18nT("pickAToolToConnect")}</p>
           )}
 
           {/* The picked tool's panel: its account, then a new import from it,
@@ -556,36 +559,34 @@ const ImportCard: React.FC<{ firstRun?: boolean; onStarted?: () => void }> = ({ 
                 {connError && !conResp ? (
                   <>
                     <p role="alert" className="text-sm text-muted-foreground">
-                      Couldn&apos;t check the connection to {providerName}.
+                      {i18nT("couldnTCheckTheConnection")}{" "}{providerName}.
                     </p>
                     <Button size="sm" variant="outline" className={cn(ROW_ACTION, "shrink-0")} onClick={() => void refetchConn()}>
-                      Try again
-                    </Button>
+                      {i18nT("tryAgain")}</Button>
                   </>
                 ) : connection ? (
                   <>
                     <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-sm">
                       <StatusWord tone="success" className="min-w-0">
                         <span className="truncate">
-                          Connected{connection.source_account_name ? ` as ${connection.source_account_name}` : ""}
+                          {i18nT("connected")}{connection.source_account_name ? i18nT("as", { value0: (connection.source_account_name) }) : ""}
                         </span>
                       </StatusWord>
                       {connection.expires_at && (
-                        <span className="text-xs text-muted-foreground">Until {shortDateTime(new Date(connection.expires_at))}</span>
+                        <span className="text-xs text-muted-foreground">{i18nT("until")}{" "}{shortDateTime(new Date(connection.expires_at))}</span>
                       )}
                     </p>
                     <Button size="sm" variant="ghost" onClick={onDisconnect} className={cn(ROW_ACTION, "shrink-0")}>
-                      Disconnect
-                    </Button>
+                      {i18nT("disconnect")}</Button>
                   </>
                 ) : (
                   <>
                     <p className="flex flex-col gap-0.5 text-sm text-muted-foreground sm:block">
-                      <StatusWord className="sm:mr-1.5">Not connected</StatusWord>
-                      <span>Connect your {providerName} account to import from it.</span>
+                      <StatusWord className="sm:mr-1.5">{i18nT("notConnected")}</StatusWord>
+                      <span>{i18nT("connectYour")}{" "}{providerName} {i18nT("accountToImportFromIt")}</span>
                     </p>
                     <Button size="sm" variant="outline" className={cn(ROW_ACTION, "shrink-0 gap-1.5")} onClick={() => setConnectOpen(true)}>
-                      <Plug /> Connect {providerName}
+                      <Plug /> {i18nT("connect")}{" "}{providerName}
                     </Button>
                   </>
                 )}
@@ -594,7 +595,7 @@ const ImportCard: React.FC<{ firstRun?: boolean; onStarted?: () => void }> = ({ 
               {connection && (
                 <section aria-labelledby="import-new" className="set-row space-y-3">
                   <h4 id="import-new" className="text-sm font-medium">
-                    New import from {providerName}
+                    {i18nT("newImportFrom")}{" "}{providerName}
                   </h4>
 
                   {/* Discover dropdown — populated after connect. The
@@ -613,13 +614,10 @@ const ImportCard: React.FC<{ firstRun?: boolean; onStarted?: () => void }> = ({ 
                       />
                       <div className="min-w-0 space-y-0.5">
                         <label htmlFor="import-pages" className="text-sm font-medium">
-                          Bring pages across as docs
-                        </label>
+                          {i18nT("bringPagesAcrossAsDocs")}</label>
                         <p id="import-pages-help" className="text-xs text-muted-foreground">
-                          Every page the token can read comes across as a doc in its tree, private to you until you share
-                          it, and each database inside a page as a table.
-                          {selectedProvider === "notion" &&
-                            " A personal access token reads what you can in Notion; a connection's token reads the pages shared with it."}
+                          {i18nT("everyPageTheTokenCan")}{selectedProvider === "notion" &&
+                            i18nT("aPersonalAccessTokenReads")}
                         </p>
                       </div>
                     </div>
@@ -644,8 +642,7 @@ const ImportCard: React.FC<{ firstRun?: boolean; onStarted?: () => void }> = ({ 
                   {discoverLoading && (
                     <p role="status" className="flex items-center gap-1.5 text-xs text-muted-foreground">
                       <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
-                      Loading the list…
-                    </p>
+                      {i18nT("loadingTheList")}</p>
                   )}
                   {discoverProblem && !discoverLoading && (
                     <div role="alert" className="cx-imp-note flex flex-col gap-2 text-sm sm:flex-row sm:items-center">
@@ -653,12 +650,10 @@ const ImportCard: React.FC<{ firstRun?: boolean; onStarted?: () => void }> = ({ 
                       <div className="flex shrink-0 gap-2">
                         {needsReconnect(discoverProblem) && (
                           <Button size="sm" variant="outline" className={cn(ROW_ACTION, "gap-1.5")} onClick={() => setConnectOpen(true)}>
-                            <Plug /> Reconnect
-                          </Button>
+                            <Plug /> {i18nT("reconnect")}</Button>
                         )}
                         <Button size="sm" variant="outline" className={ROW_ACTION} onClick={() => setDiscoverAttempt((n) => n + 1)}>
-                          Try again
-                        </Button>
+                          {i18nT("tryAgain")}</Button>
                       </div>
                     </div>
                   )}
@@ -681,7 +676,7 @@ const ImportCard: React.FC<{ firstRun?: boolean; onStarted?: () => void }> = ({ 
                       >
                         <Field label={pickLabel(selectedProvider, pages)} error={pickError}>
                           <SelectTrigger ref={pickRef}>
-                            <SelectValue placeholder="Choose one" />
+                            <SelectValue placeholder={i18nT("chooseOne")} />
                           </SelectTrigger>
                         </Field>
                         <SelectContent>
@@ -691,13 +686,13 @@ const ImportCard: React.FC<{ firstRun?: boolean; onStarted?: () => void }> = ({ 
                           {discoverItems.map((d) => (
                             <SelectItem key={d.id} value={d.id}>
                               {d.name}
-                              {d.meta?.task_shaped === false ? " (not a task list)" : ""}
+                              {d.meta?.task_shaped === false ? i18nT("notATaskList") : ""}
                             </SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
                     )}
-                    <Field label="Workspace name" help="Shown in the import history. Importing the same workspace again brings only what is new." error={nameError}>
+                    <Field label={i18nT("workspaceName")} help="Shown in the import history. Importing the same workspace again brings only what is new." error={nameError}>
                       <Input
                         ref={nameRef}
                         value={workspaceName}
@@ -705,12 +700,12 @@ const ImportCard: React.FC<{ firstRun?: boolean; onStarted?: () => void }> = ({ 
                           setWorkspaceName(e.target.value)
                           if (nameError) setNameError("")
                         }}
-                        placeholder="Acme Inc."
+                        placeholder={i18nT("acmeInc")}
                         autoComplete="off"
                       />
                     </Field>
                     {selectedProvider === "trello" && discoverItems.length === 0 && (
-                      <Field label="Trello board ID" help="The part after trello.com/b/ in the board's address." error={pickError}>
+                      <Field label={i18nT("trelloBoardID")} help="The part after trello.com/b/ in the board's address." error={pickError}>
                         <Input
                           ref={boardRef}
                           value={boardId}
@@ -718,7 +713,7 @@ const ImportCard: React.FC<{ firstRun?: boolean; onStarted?: () => void }> = ({ 
                             setBoardId(e.target.value)
                             if (pickError) setPickError("")
                           }}
-                          placeholder="Paste the board ID…"
+                          placeholder={i18nT("pasteTheBoardID")}
                           autoComplete="off"
                           spellCheck={false}
                         />
@@ -730,7 +725,7 @@ const ImportCard: React.FC<{ firstRun?: boolean; onStarted?: () => void }> = ({ 
                         and ready only once what is picked and the name are: the
                         same check the start makes. The fields' height. */}
                     <Button className="h-11 gap-1.5 md:h-9" onClick={startNewJob} busy={creating} disabled={!readyToStart}>
-                      <Plus /> {creating ? "Starting…" : "Start import"}
+                      <Plus /> {creating ? i18nT("starting") : i18nT("startImport")}
                     </Button>
                     {createProblem && (
                       <p role="alert" className="text-sm text-danger-ink">
@@ -827,6 +822,8 @@ function SourcePicker({
   /** Slack's tile as a link there, where the page doesn't hold the Slack section (the first run). */
   slackHref?: string
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const refs = useRef<Array<HTMLButtonElement | null>>([])
   const focusable = Math.max(0, choices.findIndex((c) => c.value === value))
   const onKey = (e: React.KeyboardEvent, i: number) => {
@@ -842,7 +839,7 @@ function SourcePicker({
       <SourceMark vendor="slack" name="Slack" />
       <span className="min-w-0">
         <span className="block truncate text-sm font-medium text-foreground">Slack</span>
-        <span className="cx-imp-source-line line-clamp-2 text-pretty">Channels, threads, files</span>
+        <span className="cx-imp-source-line line-clamp-2 text-pretty">{i18nT("channelsThreadsFiles")}</span>
       </span>
     </>
   )
@@ -863,7 +860,7 @@ function SourcePicker({
           </button>
         )}
         {/* contents: the radios sit in the grid beside Slack. */}
-        <div role="radiogroup" aria-label="Tool to import from" className="contents">
+        <div role="radiogroup" aria-label={i18nT("toolToImportFrom")} className="contents">
           {choices.map((c, i) => {
             const checked = c.value === value
             return (
@@ -892,7 +889,7 @@ function SourcePicker({
                   {/* Two lines rather than an ellipsis: at a third of the column the
                       line was "Projects, tasks, comm…" on every card. */}
                   <span className="cx-imp-source-line line-clamp-2 text-pretty">
-                    {SOURCE_LINE[c.value as ImportProvider] ?? "Projects, tasks, comments"}
+                    {SOURCE_LINE[c.value as ImportProvider] ?? i18nT("projectsTasksComments")}
                   </span>
                 </span>
               </button>

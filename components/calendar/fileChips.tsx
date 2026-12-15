@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { EntityChip } from "@/components/liveEntity/EntityChip"
 import { entityKind, useLiveEntity, useToday } from "@/lib/liveEntity"
@@ -8,6 +9,8 @@ import type { EventFile } from "@/lib/calendar/eventFiles"
 
 /** Unlink, named as the reader reads the thing: by its title as its kind draws it, or that it was deleted. */
 function RemoveFile({ file, onRemove }: { file: EventFile; onRemove: (file: EventFile) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const live = useLiveEntity<unknown>(file.kind, file.uuid)
   const spec = entityKind(file.kind)
   const today = useToday()
@@ -18,8 +21,8 @@ function RemoveFile({ file, onRemove }: { file: EventFile; onRemove: (file: Even
     <button
       type="button"
       onClick={() => onRemove(file)}
-      aria-label={`Remove ${name}`}
-      title="Remove"
+      aria-label={i18nT("remove2", { value0: (name) })}
+      title={i18nT("remove")}
       data-touch-target=""
       className="-ml-0.5 flex size-5 shrink-0 items-center justify-center rounded-[5px] text-ink-3 outline-none transition-colors duration-[140ms] hover:bg-press hover:text-ink focus-visible:ring-2 focus-visible:ring-brand pointer-coarse:size-7"
     >
@@ -37,8 +40,10 @@ function RemoveFile({ file, onRemove }: { file: EventFile; onRemove: (file: Even
  * for whoever may change the event, adds a remove beside each.
  */
 export function FileChips({ files, onRemove }: { files: EventFile[]; onRemove?: (file: EventFile) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
-    <ul className="flex min-w-0 flex-wrap items-center gap-1.5" aria-label="Linked">
+    <ul className="flex min-w-0 flex-wrap items-center gap-1.5" aria-label={i18nT("linked")}>
       {files.map((f) => (
         <li key={`${f.kind}:${f.uuid}`} data-file={f.uuid} className="flex min-w-0 max-w-full items-center gap-0.5">
           <EntityChip kind={f.kind} id={f.uuid} className="min-h-7 items-center px-1.5 text-ui-sm" />

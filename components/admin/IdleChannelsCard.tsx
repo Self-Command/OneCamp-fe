@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Quiet channels (slack-02 B2): the workspace's rule that archives a channel
 // nobody has written in for a number of days, softly, so its admins or a
@@ -38,6 +39,8 @@ import {
 } from "@/components/admin/idleChannels"
 
 export default function IdleChannelsCard() {
+      const { t: i18nT } = useTranslation();
+    
     const rule = useFetch<{ data: IdleRule }>(IDLE_RULE_PATH, undefined, undefined, OWN_ERRORS)
     const r = rule.data?.data
     const { status, run } = useSaveStatus()
@@ -96,22 +99,22 @@ export default function IdleChannelsCard() {
     return (
         <SettingsSection
             id="general-quiet-channels"
-            title="Quiet channels"
-            description="Archive channels nobody has written in for a while. Their admins or a workspace admin can restore them. #general and the channels new members join are never archived."
+            title={i18nT("quietChannels")}
+            description={i18nT("archiveChannelsNobodyHasWritten")}
         >
             <SettingsCard>
                 {rule.isError && !r ? (
                     <SettingsCardError what="the rule for quiet channels" onRetry={() => void rule.mutate()} />
                 ) : !r ? (
-                    <div aria-label="Loading the rule for quiet channels" className="contents">
+                    <div aria-label={i18nT("loadingTheRuleForQuiet")} className="contents">
                         <SettingsRowsSkeleton rows={2} />
                     </div>
                 ) : (
                     <>
                         <SwitchRow
                             id="quiet-channels"
-                            label="Archive quiet channels"
-                            description={on ? `After ${r.days} days without a message, checked once a day.` : "Off: no channel is archived for being quiet."}
+                            label={i18nT("archiveQuietChannels")}
+                            description={on ? i18nT("afterDaysWithoutAMessage", { value0: (r.days) }) : i18nT("offNoChannelIsArchived")}
                             checked={on}
                             disabled={status.state === "saving"}
                             status={status}
@@ -119,8 +122,8 @@ export default function IdleChannelsCard() {
                         />
                         {on && (
                             <SettingRow
-                                label="Days without a message"
-                                description={days.problem ?? `Between ${r.min_days} and ${r.max_days.toLocaleString("en")}.`}
+                                label={i18nT("daysWithoutAMessage")}
+                                description={days.problem ?? i18nT("betweenAnd", { value0: (r.min_days), value1: (r.max_days.toLocaleString("en")) })}
                                 controlId="quiet-channels-days"
                             >
                                 <NumberUnitInput
@@ -140,7 +143,7 @@ export default function IdleChannelsCard() {
                             </SettingRow>
                         )}
                         {previewDays > 0 && (
-                            <div role="status" aria-label="What the next daily run would archive" className="px-4 py-3">
+                            <div role="status" aria-label={i18nT("whatTheNextDailyRun")} className="px-4 py-3">
                                 {words ? (
                                     <>
                                         <p className="text-ui text-ink">{words.count}</p>
@@ -149,21 +152,21 @@ export default function IdleChannelsCard() {
                                 ) : (
                                     <p className="text-meta text-ink-3">
                                         {preview.isError
-                                            ? "Couldn't count the channels the next daily run would archive."
-                                            : "Counting the channels the next daily run would archive…"}
+                                            ? i18nT("couldnTCountTheChannels")
+                                            : i18nT("countingTheChannelsTheNext")}
                                     </p>
                                 )}
                             </div>
                         )}
                         <div className="px-4 py-3">
-                            <p className="text-ui font-medium text-ink">Kept active</p>
+                            <p className="text-ui font-medium text-ink">{i18nT("keptActive")}</p>
                             <p className="text-meta text-ink-3">
                                 {kept.length === 0 && r.hidden === 0
-                                    ? "None yet. Keep a channel from its details: Keep active."
-                                    : "Never archived for being quiet. Keep another from its details."}
+                                    ? i18nT("noneYetKeepAChannel")
+                                    : i18nT("neverArchivedForBeingQuiet")}
                             </p>
                             {kept.length > 0 && (
-                                <ul aria-label="Channels kept active" className="mt-2 divide-y divide-line">
+                                <ul aria-label={i18nT("channelsKeptActive")} className="mt-2 divide-y divide-line">
                                     {kept.map((ch) => (
                                         <li key={ch.ch_uuid} className="flex min-h-10 items-center gap-2 py-1">
                                             {ch.ch_private ? <Lock aria-hidden className="size-4 text-ink-3" /> : <Hash aria-hidden className="size-4 text-ink-3" />}
@@ -173,19 +176,17 @@ export default function IdleChannelsCard() {
                                                 size="sm"
                                                 className="h-11 md:h-8"
                                                 busy={releasing === ch.ch_uuid}
-                                                aria-label={`Stop keeping #${ch.ch_name} active`}
+                                                aria-label={i18nT("stopKeepingActive", { value0: (ch.ch_name) })}
                                                 onClick={() => void release(ch)}
                                             >
-                                                Stop keeping
-                                            </Button>
+                                                {i18nT("stopKeeping")}</Button>
                                         </li>
                                     ))}
                                 </ul>
                             )}
                             {r.hidden > 0 && (
                                 <p className="mt-2 text-meta text-ink-3">
-                                    And {r.hidden} private {r.hidden === 1 ? "channel" : "channels"} you aren&apos;t in.
-                                </p>
+                                    {i18nT("and3")}{" "}{r.hidden} private {r.hidden === 1 ? "channel" : "channels"} {i18nT("youArenTIn")}</p>
                             )}
                         </div>
                     </>

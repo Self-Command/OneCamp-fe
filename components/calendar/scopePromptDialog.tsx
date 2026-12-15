@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -33,6 +34,8 @@ const SCOPES: { value: RepeatScope; label: string }[] = [
  * picked.
  */
 export function ScopePrompt({ action, onDone }: { action: ScopeAction; onDone: (scope: RepeatScope | null) => void }) {
+      const { t: i18nT } = useTranslation();
+    
     const copy = COPY[action];
     const scopes = action === "answer" ? SCOPES.filter((s) => s.value !== "following") : action === "rooms" ? SCOPES.filter((s) => s.value !== "this") : SCOPES;
     const [scope, setScope] = useState<RepeatScope>(scopes[0].value);
@@ -50,7 +53,7 @@ export function ScopePrompt({ action, onDone }: { action: ScopeAction; onDone: (
                         onDone(scope);
                     }}
                 >
-                    <RadioGroup value={scope} onValueChange={(v) => setScope(v as RepeatScope)} aria-label="Which events" className="gap-3">
+                    <RadioGroup value={scope} onValueChange={(v) => setScope(v as RepeatScope)} aria-label={i18nT("whichEvents")} className="gap-3">
                         {scopes.map((s) => (
                             <div key={s.value} className="flex items-center gap-2.5">
                                 <RadioGroupItem value={s.value} id={`scope-${s.value}`} autoFocus={s.value === scopes[0].value} />
@@ -63,8 +66,7 @@ export function ScopePrompt({ action, onDone }: { action: ScopeAction; onDone: (
                 </form>
                 <DialogFooter>
                     <Button type="button" variant="ghost" onClick={() => onDone(null)}>
-                        Cancel
-                    </Button>
+                        {i18nT("cancel")}</Button>
                     <Button type="submit" form="scope-prompt" variant={action === "delete" ? "destructive" : "default"}>
                         {copy.confirm}
                     </Button>

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import "../table.css"
@@ -163,6 +164,8 @@ export function TableGallery({
   onNearEnd?: (last: number, first?: number) => void
   empty?: React.ReactNode
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const scrollRef = React.useRef<HTMLDivElement>(null)
   const [width, setWidth] = React.useState(0)
   React.useLayoutEffect(() => {
@@ -209,7 +212,7 @@ export function TableGallery({
     <div ref={scrollRef} className={TABLE_VIEW_BODY} data-gallery-scroll="">
       <div className="px-4 py-3 sm:px-6" style={{ paddingTop: padTop + GAP_PX, paddingBottom: padBottom + GAP_PX }}>
         {items.map(({ index: line }) => (
-          <ul key={line} aria-label={line === 0 ? "Gallery" : undefined} className="grid" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gap: GAP_PX, marginBottom: GAP_PX }}>
+          <ul key={line} aria-label={line === 0 ? i18nT("gallery") : undefined} className="grid" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gap: GAP_PX, marginBottom: GAP_PX }}>
             {Array.from({ length: Math.min(cols, total - line * cols) }, (_, k) => {
               const place = line * cols + k
               const row = rows[rowAtPlace(place, rows.length, total, tail, from)]

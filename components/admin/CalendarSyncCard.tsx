@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Settings > Permissions (gcal-8 H1w), "a ledger an admin can check": every
 // person's Google Calendar or Outlook sync, how it stands in the words the
@@ -90,6 +91,8 @@ function Filter<T extends string>({ label, options, value, onPick }: { label: st
 }
 
 function SyncRow({ row, unfinished, onBreak, onRetry }: { row: LedgerRow; unfinished: boolean; onBreak: () => void; onRetry: () => Promise<void> }) {
+    const { t: i18nT } = useTranslation();
+  
   const w = rowWords(row)
   const name = nameOf(row.person)
   const badge = BADGE[w.state]
@@ -140,17 +143,15 @@ function SyncRow({ row, unfinished, onBreak, onRetry }: { row: LedgerRow; unfini
                 setRetrying(false)
               }}
             >
-              Try again
-            </Button>
+              {i18nT("tryAgain")}</Button>
           </div>
         ) : null}
       </div>
       {row.state !== "broken" ? (
         // On a phone the action takes its own line under the name, so the name isn't squeezed.
         <div className="flex items-center max-sm:basis-full max-sm:pl-10">
-          <Button variant="ghost" size="sm" className={cn("text-danger-ink hover:text-danger-ink", TAP)} aria-label={`Disconnect ${name}'s ${w.provider} sync`} onClick={onBreak}>
-            Disconnect
-          </Button>
+          <Button variant="ghost" size="sm" className={cn("text-danger-ink hover:text-danger-ink", TAP)} aria-label={i18nT("disconnectSSync", { value0: (name), value1: (w.provider) })} onClick={onBreak}>
+            {i18nT("disconnect")}</Button>
         </div>
       ) : null}
     </li>
@@ -158,6 +159,8 @@ function SyncRow({ row, unfinished, onBreak, onRetry }: { row: LedgerRow; unfini
 }
 
 export function CalendarSyncCard({ http }: { http: SyncLedgerHttp }) {
+    const { t: i18nT } = useTranslation();
+  
   const [query, setQuery] = React.useState<Omit<LedgerQuery, "cursor">>({})
   const [rows, setRows] = React.useState<LedgerRow[] | null>(null)
   const [next, setNext] = React.useState<string>()
@@ -229,7 +232,7 @@ export function CalendarSyncCard({ http }: { http: SyncLedgerHttp }) {
     // Said as the server will say it (error_class), before any read.
     setRows((list) => list?.map((r) => (r.id === row.id ? { ...r, state: "broken", error_class: "admin_disconnected" } : r)) ?? list)
     mark(row.id, outcome === "unfinished")
-    setNotice(outcome === "broken" ? `Disconnected ${nameOf(row.person)}'s ${rowWords(row).provider} sync.` : "")
+    setNotice(outcome === "broken" ? i18nT("disconnectedSSync", { value0: (nameOf(row.person)), value1: (rowWords(row).provider) }) : "")
   }
   // The app's one confirm, as the feeds card asks. It says first what a Google
   // break also ends (CR-448 NB2). Refusals other than 404, 500 and a codeless
@@ -237,9 +240,9 @@ export function CalendarSyncCard({ http }: { http: SyncLedgerHttp }) {
   const askBreak = (row: LedgerRow) => {
     const first = firstOf(row.person)
     confirm({
-      title: `Disconnect ${first}'s ${rowWords(row).provider} sync?`,
+      title: i18nT("disconnectSSync2", { value0: (first), value1: (rowWords(row).provider) }),
       description: breakWarning(row.provider, first),
-      confirmText: "Disconnect sync",
+      confirmText: i18nT("disconnectSync"),
       destructive: true,
       onConfirm: async () => settle(row, await breakLink(http, row.id)),
     })
@@ -262,7 +265,7 @@ export function CalendarSyncCard({ http }: { http: SyncLedgerHttp }) {
     )
   } else if (!rows) {
     body = (
-      <SettingsCard aria-label="Loading calendar sync">
+      <SettingsCard aria-label={i18nT("loadingCalendarSync")}>
         <SettingsRowsSkeleton rows={2} control="button" />
       </SettingsCard>
     )
@@ -270,7 +273,7 @@ export function CalendarSyncCard({ http }: { http: SyncLedgerHttp }) {
     body = (
       <SettingsCard>
         <p className="px-4 py-3 text-ui text-ink-2" data-calendar-sync-empty="">
-          {filtered ? "No sync links match these filters." : "No one has connected Google Calendar or Outlook yet."}
+          {filtered ? i18nT("noSyncLinksMatchThese") : i18nT("noOneHasConnectedGoogle")}
         </p>
       </SettingsCard>
     )
@@ -289,8 +292,7 @@ export function CalendarSyncCard({ http }: { http: SyncLedgerHttp }) {
         ) : next ? (
           <div className="border-t border-line px-4 py-2">
             <Button type="button" variant="ghost" size="sm" className={TAP} disabled={moreBusy} onClick={() => void showMore()}>
-              Show more
-            </Button>
+              {i18nT("showMore2")}</Button>
           </div>
         ) : null}
       </SettingsCard>
@@ -300,12 +302,12 @@ export function CalendarSyncCard({ http }: { http: SyncLedgerHttp }) {
   return (
     <SettingsSection
       id="permissions-calendar-sync"
-      title="Calendar sync"
-      description="Each person's Google Calendar or Outlook sync, as their own Calendars panel says it. Disconnecting one tells them an admin did."
+      title={i18nT("calendarSync")}
+      description={i18nT("eachPersonSGoogleCalendar")}
     >
       <div className="mb-3 flex flex-wrap gap-x-4 gap-y-2" data-calendar-sync-filters="">
-        <Filter label="State" options={STATES} value={query.state} onPick={(state) => pick({ ...query, state })} />
-        <Filter label="Provider" options={PROVIDERS} value={query.provider} onPick={(provider) => pick({ ...query, provider })} />
+        <Filter label={i18nT("state")} options={STATES} value={query.state} onPick={(state) => pick({ ...query, state })} />
+        <Filter label={i18nT("provider")} options={PROVIDERS} value={query.provider} onPick={(provider) => pick({ ...query, provider })} />
       </div>
       {body}
       <p role="status" className={notice ? "mt-2 px-1 text-meta text-ink-2" : "sr-only"}>

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A project's links on its home (basecamp-16). On a computer, the first three
 // beside the project's name, each with its site's icon, opening its page in a
@@ -36,20 +37,22 @@ function useOpenLinks() {
 const chip = "chip min-w-0 gap-1.5 text-ink-2 transition-colors hover:bg-press hover:text-foreground"
 
 export function ProjectLinksStrip({ projectId, canOpen, className }: { projectId: string; canOpen: boolean; className?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const { links } = useProjectLinks(canOpen ? projectId : undefined)
   const open = useOpenLinks()
   if (!links?.length) return null
   const more = links.length > SHOWN
   return (
-    <nav aria-label="Project links" data-project-links="" className={cn("flex min-w-0 items-center gap-1.5", className)}>
+    <nav aria-label={i18nT("projectLinks")} data-project-links="" className={cn("flex min-w-0 items-center gap-1.5", className)}>
       {links.slice(0, SHOWN).map((l) => (
         <a key={l.id} href={l.url} target="_blank" rel="noopener noreferrer" title={l.title} className={cn(chip, "h-7 max-w-[160px]")}>
           <LinkIconTile src={linkPicture(projectId, l, "icon")} />
           <span className="truncate">{l.title}</span>
         </a>
       ))}
-      <button type="button" onClick={open} aria-label={more ? `All ${linksWord(links.length)}` : undefined} className={cn(chip, "h-7 shrink-0 font-medium")}>
-        {more ? `All ${links.length}` : "All links"}
+      <button type="button" onClick={open} aria-label={more ? i18nT("all2", { value0: (linksWord(links.length)) }) : undefined} className={cn(chip, "h-7 shrink-0 font-medium")}>
+        {more ? i18nT("all2", { value0: (links.length) }) : i18nT("allLinks")}
       </button>
     </nav>
   )

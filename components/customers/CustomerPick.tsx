@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Which customer asked (linear-25): one of the workspace's customers, found by
 // name or domain, or a new one by the name typed (the server keeps one
@@ -34,6 +35,8 @@ export function CustomerPick({
   domain: string
   onDomainChange: (domain: string) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [open, setOpen] = React.useState(false)
   const [customers, setCustomers] = React.useState<Customer[] | null>(null)
   // A failed read stays unread, said with Try again (UX review A27): an empty list said "No customer by that name."
@@ -58,12 +61,12 @@ export function CustomerPick({
     <>
       <Combobox open={open} onOpenChange={setOpen}>
         <ComboboxTrigger asChild>
-          <Button type="button" variant="outline" size="sm" className="justify-start font-normal" aria-label="Customer">
-            {value ? value.name : <span className="text-ink-3">Which customer asked?</span>}
+          <Button type="button" variant="outline" size="sm" className="justify-start font-normal" aria-label={i18nT("customer")}>
+            {value ? value.name : <span className="text-ink-3">{i18nT("whichCustomerAsked")}</span>}
           </Button>
         </ComboboxTrigger>
-        <ComboboxContent label="A customer" className="w-72">
-          <ComboboxInput placeholder="Find or add a customer" value={query} onValueChange={setQuery} />
+        <ComboboxContent label={i18nT("aCustomer")} className="w-72">
+          <ComboboxInput placeholder={i18nT("findOrAddACustomer")} value={query} onValueChange={setQuery} />
           <ComboboxList>
             <ComboboxEmpty>
               {failed ? (
@@ -77,9 +80,9 @@ export function CustomerPick({
                   className="px-2"
                 />
               ) : customers ? (
-                "No customer by that name."
+                i18nT("noCustomerByThatName")
               ) : (
-                "Loading…"
+                i18nT("loading")
               )}
             </ComboboxEmpty>
             <ComboboxGroup>
@@ -97,7 +100,7 @@ export function CustomerPick({
               <ComboboxGroup forceMount>
                 <ComboboxItem value={`new ${typed}`} forceMount onSelect={() => onChange({ name: typed, isNew: true })}>
                   <Plus className="mr-1.5 size-3.5" aria-hidden />
-                  <span className="truncate">Add “{typed}” as a customer</span>
+                  <span className="truncate">{i18nT("add3")}{typed}{i18nT("asACustomer")}</span>
                 </ComboboxItem>
               </ComboboxGroup>
             )}
@@ -105,7 +108,7 @@ export function CustomerPick({
         </ComboboxContent>
       </Combobox>
       {value && "isNew" in value && (
-        <Input aria-label="Their domain" placeholder="Their domain, like acme.com (optional)" value={domain} onChange={(e) => onDomainChange(e.target.value)} />
+        <Input aria-label={i18nT("theirDomain")} placeholder={i18nT("theirDomainLikeAcmeCom")} value={domain} onChange={(e) => onDomainChange(e.target.value)} />
       )}
     </>
   )

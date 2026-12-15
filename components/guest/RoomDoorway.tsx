@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A personal room's address for someone outside the workspace (/r/<slug>,
 // calls CALLS-2): its passcode first when it has one, then the meeting as any
@@ -24,16 +25,18 @@ const gone = <PublicGone surface="guest-meeting" {...ROOM_GONE} />
 
 /** A room's passcode, asked once per tab while its unlock lasts. */
 function RoomPasscode({ slug, again, onUnlocked }: { slug: string; again: boolean; onUnlocked: (k: string, seconds: number) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <PublicCard
       surface="guest-meeting"
       high
       tile={<LockTile />}
-      title="This room needs a passcode"
+      title={i18nT("thisRoomNeedsAPasscode")}
       line={again ? "Its passcode has changed. Whoever invited you has the new one." : "Whoever invited you has it."}
     >
       <SecretForm
-        label="Passcode"
+        label={i18nT("passcode")}
         action="Continue"
         autoComplete="off"
         onSubmit={async (passcode) => {

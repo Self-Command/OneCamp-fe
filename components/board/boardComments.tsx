@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // ---------------------------------------------------------------------------
 // BoardComments: Miro-style pinned comments on the canvas.
@@ -98,6 +99,8 @@ export interface BoardCommentsProps {
 }
 
 function BoardComments({ provider, api, user, writes, editable, commenter = false, commentMode, onCommentModeChange, showResolved = false }: BoardCommentsProps) {
+    const { t: i18nT } = useTranslation();
+  
   const yDoc = provider.document
   const yComments = React.useMemo(() => yDoc.getMap<Record<string, unknown>>("comments"), [yDoc])
 
@@ -298,8 +301,8 @@ function BoardComments({ provider, api, user, writes, editable, commenter = fals
               c.resolved && "opacity-60",
               openId === c.id && "ring-2 ring-brand",
             )}
-            aria-label={`${c.resolved ? "Resolved comment" : "Comment"} by ${c.authorName}`}
-            title={c.resolved ? "Resolved comment" : c.authorName}
+            aria-label={i18nT("by4", { value0: ((c.resolved ? i18nT("by4ResolvedComment") : i18nT("by4Comment"))), value1: (c.authorName) })}
+            title={c.resolved ? i18nT("resolvedComment") : c.authorName}
           >
             <CommentFace name={c.authorName} className="size-[22px] rounded-[11px]" />
             {c.resolved ? (
@@ -471,6 +474,8 @@ function NewCommentComposer({
   /** Cancel, or the comment taken. */
   onClose: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [body, setBody] = React.useState("")
   const [mentions, setMentions] = React.useState<MentionedUser[]>([])
   const field = React.useRef<HTMLTextAreaElement>(null)
@@ -490,18 +495,16 @@ function NewCommentComposer({
       onCancel={onClose}
       inputRef={field}
       autoFocus
-      placeholder="Add a comment…"
+      placeholder={i18nT("addAComment2")}
       className="min-h-[60px] resize-none text-sm"
     />
   )
   const actions = (
     <>
       <Button variant="ghost" size="sm" onClick={onClose}>
-        Cancel
-      </Button>
+        {i18nT("cancel")}</Button>
       <Button size="sm" disabled={!body.trim()} busy={busy} onClick={submit}>
-        Comment
-      </Button>
+        {i18nT("comment")}</Button>
     </>
   )
 
@@ -510,7 +513,7 @@ function NewCommentComposer({
       <React.Suspense fallback={null}>
         <CommentSheet
           data-board-comment=""
-          title={<p className="text-heading text-ink">New comment</p>}
+          title={<p className="text-heading text-ink">{i18nT("newComment")}</p>}
           footer={<div className={SHEET_FOOTER_ROW}>{actions}</div>}
           onClose={onClose}
         >
@@ -521,7 +524,7 @@ function NewCommentComposer({
   }
 
   return (
-    <div role="group" aria-label="New comment">
+    <div role="group" aria-label={i18nT("newComment")}>
       {words}
       <div className="mt-2 flex justify-end gap-2">{actions}</div>
     </div>

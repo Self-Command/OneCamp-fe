@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The project's Links tool (basecamp-16): every link as a card the server read
 // from its page (its site's icon, its title, its site and a few words, and its
@@ -28,6 +29,8 @@ import { LINK_TITLE_MOST, linkPicture, linkWhere, type ProjectLink } from "@/lib
 import { deletedTitle, offerUndo, restore } from "@/services/restoreService"
 
 export function ProjectLinksDialog({ projectId, links: list, onClose }: { projectId: string; links: ProjectLinks; onClose: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const { links, failed, retry, canManage, add, rename, remove, http, readAgain } = list
   const id = useId()
   const [address, setAddress] = useState("")
@@ -46,7 +49,7 @@ export function ProjectLinksDialog({ projectId, links: list, onClose }: { projec
       await add(url)
       setAddress("")
     } catch (e) {
-      setError(apiErrorMessage(e, "That link couldn't be added. Try again."))
+      setError(apiErrorMessage(e, i18nT("thatLinkCouldnTBe")))
     } finally {
       setAdding(false)
     }
@@ -57,14 +60,14 @@ export function ProjectLinksDialog({ projectId, links: list, onClose }: { projec
       await remove(link.id)
       offerUndo(deletedTitle(link.title, "link"), () => restore(http, "link", link.id, readAgain))
     } catch (e) {
-      setError(apiErrorMessage(e, `“${link.title}” couldn't be deleted. Try again.`))
+      setError(apiErrorMessage(e, i18nT("couldnTBeDeletedTry", { value0: (link.title) })))
     }
   }
 
   return (
     <ResponsiveDialog
-      title="Links"
-      description="The tools this project's people use elsewhere, each read from its page."
+      title={i18nT("links")}
+      description={i18nT("theToolsThisProjectS")}
       onClose={onClose}
       wide
       footer={
@@ -91,7 +94,7 @@ export function ProjectLinksDialog({ projectId, links: list, onClose }: { projec
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
                 placeholder="https://"
-                aria-label="Link address"
+                aria-label={i18nT("linkAddress")}
                 className="min-w-0 flex-1"
                 // Busy, never disabled, while the server reads the page: a disabled field drops its
                 // focus, and the dialog's focus trap then rings the whole dialog (V-247). The Add
@@ -100,36 +103,33 @@ export function ProjectLinksDialog({ projectId, links: list, onClose }: { projec
                 aria-busy={adding || undefined}
               />
               <Button type="submit" size="sm" busy={adding} disabled={!address.trim()}>
-                Add link
-              </Button>
+                {i18nT("addLink")}</Button>
             </form>
           </div>
         ) : (
           <Button variant="ghost" size="sm" onClick={onClose}>
-            Close
-          </Button>
+            {i18nT("closeAction")}</Button>
         )
       }
     >
       {links === undefined && failed ? (
         <p role="alert" className="text-ui-sm text-danger-ink">
-          This project&apos;s links couldn&apos;t be read.{" "}
+          {i18nT("thisProjectSLinksCouldn")}{" "}
           <button type="button" className="underline underline-offset-2" onClick={retry}>
-            Try again
-          </button>
+            {i18nT("tryAgain")}</button>
         </p>
       ) : links === undefined ? (
-        <div role="status" aria-label="Loading links" className="grid gap-2">
+        <div role="status" aria-label={i18nT("loadingLinks")} className="grid gap-2">
           <LinkCardSkeleton />
           <LinkCardSkeleton />
         </div>
       ) : links.length === 0 && !adding ? (
         <div data-project-links-empty="" className="rounded-xl bg-sunken px-4 py-6 text-center">
-          <p className="text-ui font-medium text-ink">No links yet</p>
+          <p className="text-ui font-medium text-ink">{i18nT("noLinksYet")}</p>
           <p className="mt-1 text-meta text-ink-3">
             {canManage
-              ? "Add the design file, the shared folder or the repository this project's people open every day."
-              : "The project's admins add the tools its people use elsewhere here."}
+              ? i18nT("addTheDesignFileThe")
+              : i18nT("theProjectSAdminsAdd")}
           </p>
         </div>
       ) : (
@@ -154,19 +154,17 @@ export function ProjectLinksDialog({ projectId, links: list, onClose }: { projec
                   {canManage && (
                     <DropdownMenu modal={false}>
                       <DropdownMenuTrigger asChild>
-                        <Button size="icon" variant="ghost" className="size-11 shrink-0 sm:size-9" aria-label={`Options for ${link.title}`}>
+                        <Button size="icon" variant="ghost" className="size-11 shrink-0 sm:size-9" aria-label={i18nT("optionsFor", { value0: (link.title) })}>
                           <MoreHorizontal className="size-4" />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem onSelect={() => setRenaming(link.id)}>
                           <Pencil className="size-4 text-muted-foreground" />
-                          Rename
-                        </DropdownMenuItem>
+                          {i18nT("rename")}</DropdownMenuItem>
                         <DropdownMenuItem variant="destructive" onSelect={() => void drop(link)}>
                           <Trash2 className="size-4" />
-                          Delete
-                        </DropdownMenuItem>
+                          {i18nT("delete")}</DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   )}
@@ -176,7 +174,7 @@ export function ProjectLinksDialog({ projectId, links: list, onClose }: { projec
           ))}
           {/* The new link's card, at its size, while the server reads its page. */}
           {adding && (
-            <li aria-label="Reading the link's page">
+            <li aria-label={i18nT("readingTheLinkSPage")}>
               <LinkCardSkeleton />
             </li>
           )}
@@ -196,6 +194,8 @@ function LinkPreview({ src }: { src: string }) {
 
 /** A link's title, changed in its row: saved by the server, refused in its words. */
 function RenameLink({ link, onSave, onDone }: { link: ProjectLink; onSave: (title: string) => Promise<void>; onDone: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [title, setTitle] = useState(link.title)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -209,7 +209,7 @@ function RenameLink({ link, onSave, onDone }: { link: ProjectLink; onSave: (titl
       await onSave(next)
       onDone()
     } catch (e) {
-      setError(apiErrorMessage(e, "The link couldn't be renamed. Try again."))
+      setError(apiErrorMessage(e, i18nT("theLinkCouldnTBe2")))
       setSaving(false)
     }
   }
@@ -227,16 +227,14 @@ function RenameLink({ link, onSave, onDone }: { link: ProjectLink; onSave: (titl
           value={title}
           maxLength={LINK_TITLE_MOST}
           onChange={(e) => setTitle(e.target.value)}
-          aria-label="Link title"
+          aria-label={i18nT("linkTitle")}
           className="min-w-0 flex-1"
           autoFocus
         />
         <Button type="button" variant="ghost" size="sm" onClick={onDone}>
-          Cancel
-        </Button>
+          {i18nT("cancel")}</Button>
         <Button type="submit" size="sm" busy={saving} disabled={!title.trim()}>
-          Save
-        </Button>
+          {i18nT("save")}</Button>
       </div>
       {error && (
         <p role="alert" className="text-meta text-danger-ink">

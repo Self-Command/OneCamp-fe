@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * SlackImportCard — admin panel for importing Slack workspace exports.
@@ -110,6 +111,8 @@ const STAGE_LABELS: Record<string, string> = {
 const needsPlan = (j: SlackImportJob) => j.status === "validating" || (j.status === "failed" && !j.plan)
 
 const SlackImportCard: React.FC = () => {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const confirm = useConfirm()
   const { connectionState: mqttState } = useMqtt()
@@ -208,13 +211,13 @@ const SlackImportCard: React.FC = () => {
     try {
       setBusyJobId(job.id)
       await runSlackImport(job.id)
-      toast({ title: "Import started", description: `${job.slack_workspace_name} is importing now.` })
+      toast({ title: i18nT("importStarted"), description: i18nT("isImportingNow", { value0: (job.slack_workspace_name) }) })
       // Bust the live progress source.
       swrMutate((key) => typeof key === "string" && key.includes("/admin/import/slack/jobs"))
     } catch (err) {
       // The request shows no toast of its own: this is the one.
       toast({
-        title: "Couldn't start the import",
+        title: i18nT("couldnTStartTheImport"),
         description: importProblemOf(err).message,
         variant: "destructive",
       })
@@ -225,20 +228,20 @@ const SlackImportCard: React.FC = () => {
 
   const handleCancel = (job: SlackImportJob) => {
     confirm({
-      title: `Cancel the import of ${job.slack_workspace_name}?`,
-      description: "What has come across so far stays. Messages still being written finish first, then it stops.",
-      confirmText: "Cancel import",
-      cancelText: "Keep importing",
+      title: i18nT("cancelTheImportOf", { value0: (job.slack_workspace_name) }),
+      description: i18nT("whatHasComeAcrossSo2"),
+      confirmText: i18nT("cancelImport"),
+      cancelText: i18nT("keepImporting"),
       destructive: true,
       onConfirm: async () => {
         try {
           setBusyJobId(job.id)
           await cancelSlackImport(job.id)
-          toast({ title: "Cancelling the import", description: "It stops once the messages in progress are written." })
+          toast({ title: i18nT("cancellingTheImport"), description: i18nT("itStopsOnceTheMessages") })
           swrMutate((key) => typeof key === "string" && key.includes("/admin/import/slack/jobs"))
         } catch (err) {
           saysWriteFailure(err)
-          toast({ title: "Couldn't cancel the import", description: importProblemOf(err).message, variant: "destructive" })
+          toast({ title: i18nT("couldnTCancelTheImport"), description: importProblemOf(err).message, variant: "destructive" })
         } finally {
           setBusyJobId(null)
         }
@@ -248,19 +251,19 @@ const SlackImportCard: React.FC = () => {
 
   const handleDiscard = (job: SlackImportJob) => {
     confirm({
-      title: "Discard this export?",
-      description: `${job.slack_workspace_name} hasn't been imported yet. Discarding it deletes the uploaded file and lets you start a new import of this workspace.`,
-      confirmText: "Discard export",
+      title: i18nT("discardThisExport"),
+      description: i18nT("hasnTBeenImportedYet", { value0: (job.slack_workspace_name) }),
+      confirmText: i18nT("discardExport"),
       destructive: true,
       onConfirm: async () => {
         try {
           setBusyJobId(job.id)
           await cancelSlackImport(job.id)
-          toast({ title: "Discarded" })
+          toast({ title: i18nT("discarded") })
           swrMutate((key) => typeof key === "string" && key.includes("/admin/import/slack/jobs"))
         } catch (err) {
           saysWriteFailure(err)
-          toast({ title: "Couldn't discard it", description: importProblemOf(err).message, variant: "destructive" })
+          toast({ title: i18nT("couldnTDiscardIt"), description: importProblemOf(err).message, variant: "destructive" })
         } finally {
           setBusyJobId(null)
         }
@@ -275,12 +278,12 @@ const SlackImportCard: React.FC = () => {
     try {
       setBusyJobId(job.id)
       await rollbackSlackImport(job.id)
-      toast({ title: "Rolled back", description: `What the import of ${job.slack_workspace_name} brought in is gone.` })
+      toast({ title: i18nT("rolledBack"), description: i18nT("whatTheImportOfBrought", { value0: (job.slack_workspace_name) }) })
       setRollbackJob(null)
       swrMutate((key) => typeof key === "string" && key.includes("/admin/import/slack/jobs"))
     } catch (err) {
       // The request shows no toast of its own: this is the one.
-      toast({ title: "Couldn't roll back the import", description: importProblemOf(err).message, variant: "destructive" })
+      toast({ title: i18nT("couldnTRollBackThe"), description: importProblemOf(err).message, variant: "destructive" })
     } finally {
       setBusyJobId(null)
     }
@@ -288,20 +291,20 @@ const SlackImportCard: React.FC = () => {
 
   const handleDeleteStagedZip = async (job: SlackImportJob) => {
     confirm({
-      title: "Delete the uploaded export?",
-      description: `The Slack file for ${job.slack_workspace_name} is removed from storage. What was imported stays; to import it again, you would upload the file again.`,
-      confirmText: "Delete export",
+      title: i18nT("deleteTheUploadedExport"),
+      description: i18nT("theSlackFileForIs", { value0: (job.slack_workspace_name) }),
+      confirmText: i18nT("deleteExport"),
       destructive: true,
       onConfirm: async () => {
         try {
           setBusyJobId(job.id)
           await deleteStagedZip(job.id)
-          toast({ title: "Export file deleted" })
+          toast({ title: i18nT("exportFileDeleted") })
           swrMutate((key) => typeof key === "string" && key.includes("/admin/import/slack/jobs"))
         } catch (err) {
           // The request shows no toast of its own: this is the one.
           toast({
-            title: "Couldn't delete the export file",
+            title: i18nT("couldnTDeleteTheExport"),
             description: importProblemOf(err).message,
             variant: "destructive",
           })
@@ -316,21 +319,19 @@ const SlackImportCard: React.FC = () => {
     <>
       <SettingsSection
         id="import-slack"
-        title="Import from Slack"
-        description="Upload a Slack workspace export to bring channels, messages, threads, files and reactions into OneCamp."
+        title={i18nT("importFromSlack")}
+        description={i18nT("uploadASlackWorkspaceExport")}
         action={
           <>
             <Button variant="outline" size="sm" className={cn(sectionActionClass, "gap-1.5")} onClick={() => refetch()}>
-              <RefreshCw /> Refresh
-            </Button>
+              <RefreshCw /> {i18nT("refresh")}</Button>
             <Button size="sm" className={cn(sectionActionClass, "gap-1.5")} onClick={() => setUploadOpen(true)}>
-              <Upload /> New import
-            </Button>
+              <Upload /> {i18nT("newImport")}</Button>
           </>
         }
       >
         {isLoading ? (
-          <ImportRowsSkeleton label="Loading imports" />
+          <ImportRowsSkeleton label={i18nT("loadingImports")} />
         ) : isError ? (
           <ErrorState
             compact
@@ -344,16 +345,15 @@ const SlackImportCard: React.FC = () => {
           // one on the tab, above a boxed line from the next section).
           <EmptyState
             illustration={<SpotImported hue={ADMIN_GROUP_HUE.workspace} />}
-            title="No imports from Slack yet"
+            title={i18nT("noImportsFromSlackYet")}
             description={
               <>
-                Choose <strong className="font-medium text-foreground">New import</strong> to upload a Slack export. Get
-                yours from <em>Slack → Settings → Workspace settings → Import/Export Data</em>.
+                {i18nT("choose2")}{" "}<strong className="font-medium text-foreground">{i18nT("newImport")}</strong> {i18nT("toUploadASlackExport")}{" "}<em>{i18nT("slackSettingsWorkspaceSettingsImport")}</em>.
               </>
             }
           />
         ) : (
-          <ul aria-label="Slack imports" className={IMPORT_LIST}>
+          <ul aria-label={i18nT("slackImports")} className={IMPORT_LIST}>
             {jobs.map((job) => (
               <li key={job.id}>
                 <JobRow
@@ -436,6 +436,8 @@ function RollbackDialog({
   onClose: () => void
   onConfirm: () => Promise<unknown> | void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const name = job.slack_workspace_name
   // The app's confirm with type-to-confirm (admin H4): the action waits for
   // the workspace's name, and the dialog stays until the server answers.
@@ -443,10 +445,10 @@ function RollbackDialog({
     <ConfirmAlertDialog
       open
       onOpenChange={(o) => !o && onClose()}
-      title={`Roll back the import of ${name}?`}
-      description="This takes away everything the import brought in: its channels, messages, threads, files and reactions. What your team has added since stays. It can't be undone here; to have it back, you would import the export again."
-      confirmText="Roll back import"
-      cancelText="Keep it"
+      title={i18nT("rollBackTheImportOf", { value0: (name) })}
+      description={i18nT("thisTakesAwayEverythingThe")}
+      confirmText={i18nT("rollBackImport")}
+      cancelText={i18nT("keepIt")}
       destructive
       requireText={name}
       onConfirm={onConfirm}
@@ -474,6 +476,8 @@ interface JobRowProps {
 // Exported for tests. The card around it needs polling, MQTT and endpoint
 // config to mount, none of which the row's own rendering depends on.
 export const JobRow: React.FC<JobRowProps> = ({ job, busy, highlighted, onPlan, onRun, onCancel, onRollback, onDeleteZip, onShowErrors, onInvite, onDiscard }) => {
+    const { t: i18nT } = useTranslation();
+  
   const stageLabel = (job.stage && STAGE_LABELS[job.stage]) || job.stage || ""
   // A read through Slack's API: how far it is, while it reads and once it has.
   const state = slackJobState(job)
@@ -505,11 +509,11 @@ export const JobRow: React.FC<JobRowProps> = ({ job, busy, highlighted, onPlan, 
   // Done: what's left behind ⋯, so a list of finished imports is quiet.
   const menu: RowMenuItem[] = []
   if (done) {
-    if (job.status === "completed" && onInvite && !memberRead) menu.push({ label: "Invite the people who came across", icon: Users, onSelect: onInvite, disabled: busy })
-    if (job.errors_total > 0 && !memberRead) menu.push({ label: `See ${count(job.errors_total, "error", "errors")}`, icon: AlertTriangle, onSelect: onShowErrors })
-    menu.push({ label: "Free storage", icon: HardDrive, onSelect: onDeleteZip, disabled: busy })
+    if (job.status === "completed" && onInvite && !memberRead) menu.push({ label: i18nT("inviteThePeopleWhoCame"), icon: Users, onSelect: onInvite, disabled: busy })
+    if (job.errors_total > 0 && !memberRead) menu.push({ label: i18nT("see2", { value0: (count(job.errors_total, i18nT("see2Error"), i18nT("see2Errors"))) }), icon: AlertTriangle, onSelect: onShowErrors })
+    menu.push({ label: i18nT("freeStorage"), icon: HardDrive, onSelect: onDeleteZip, disabled: busy })
     if (job.status !== "rolled_back")
-      menu.push({ label: "Roll back", icon: RotateCcw, onSelect: onRollback, destructive: true, disabled: busy, separated: true })
+      menu.push({ label: i18nT("rollBack"), icon: RotateCcw, onSelect: onRollback, destructive: true, disabled: busy, separated: true })
   }
 
   return (
@@ -531,29 +535,25 @@ export const JobRow: React.FC<JobRowProps> = ({ job, busy, highlighted, onPlan, 
         <>
           {job.status === "validating" && !memberRead && (
             <Button size="sm" variant="secondary" className={ROW_ACTION} onClick={onPlan} disabled={busy}>
-              Plan
-            </Button>
+              {i18nT("plan2")}</Button>
           )}
           {(job.status === "planned" || (job.status === "failed" && job.plan)) && !memberRead && (
             <Button size="sm" variant="secondary" className={ROW_ACTION} onClick={onRun} disabled={busy}>
               <PlayCircle />
-              {job.status === "failed" ? "Run again" : "Run"}
+              {job.status === "failed" ? i18nT("runAgain") : i18nT("run2")}
             </Button>
           )}
           {job.status === "failed" && !memberRead && (
             <Button size="sm" variant="secondary" className={ROW_ACTION} onClick={onPlan} disabled={busy}>
-              Plan again
-            </Button>
+              {i18nT("planAgain")}</Button>
           )}
           {(job.status === "pending" || job.status === "validating" || job.status === "planned") && onDiscard && (
             <Button size="sm" variant="ghost" className={ROW_ACTION} onClick={onDiscard} disabled={busy}>
-              Discard
-            </Button>
+              {i18nT("discard")}</Button>
           )}
           {(job.status === "running" || job.status === "paused") && (
             <Button size="sm" variant="ghost" className={ROW_ACTION} onClick={onCancel} disabled={busy}>
-              Cancel
-            </Button>
+              {i18nT("cancel")}</Button>
           )}
         </>
       }

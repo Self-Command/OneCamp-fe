@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The board's drawing tools beside Excalidraw's pen (miro-10):
 //
@@ -50,6 +51,8 @@ function usePenSlot(host: HTMLElement | null): HTMLElement | null {
 }
 
 export default function DrawingTools({ api, host, editable, style }: { api: ExcalidrawImperativeAPI; host: HTMLElement | null; editable: boolean; style: BoardStyle }) {
+    const { t: i18nT } = useTranslation();
+  
   const slot = usePenSlot(editable ? host : null)
   const [armed, setArmed] = React.useState(false)
   // The watch comes with the first use of the pen or the highlighter, and stays.
@@ -103,11 +106,11 @@ export default function DrawingTools({ api, host, editable, style }: { api: Exca
       {slot &&
         createPortal(
           // Excalidraw's own tool markup, so the row's look, sizes and lit state are its tools' (excalidrawTheme.css).
-          <label className="ToolIcon Shape" title="Highlighter (M)">
+          <label className="ToolIcon Shape" title={i18nT("highlighterM")}>
             <input
               type="checkbox"
               className="ToolIcon_type_radio ToolIcon_size_medium"
-              aria-label="Highlighter"
+              aria-label={i18nT("highlighter")}
               aria-keyshortcuts="M"
               data-highlighter-tool=""
               checked={armed}

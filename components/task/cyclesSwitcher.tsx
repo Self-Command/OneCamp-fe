@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The cycles switcher's body (CyclesButton): every cycle with its progress,
 // the current one as a card at the top (every one running, in a project that
@@ -45,6 +46,8 @@ export function CyclesSwitcher({
   /** Open a cycle's burndown; the switcher closes. */
   onChart: (cycle: Cycle) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const { cycles, canEdit, isLoading } = useProjectCycles(projectId)
   const running = runningCycles(cycles)
   const shown = cycles.filter((c) => !running.includes(c)).sort((a, b) => b.number - a.number)
@@ -53,19 +56,18 @@ export function CyclesSwitcher({
   return (
     <div className="grid gap-2">
       {isLoading ? (
-        <p className="p-2 text-sm text-ink-2">Loading…</p>
+        <p className="p-2 text-sm text-ink-2">{i18nT("loading")}</p>
       ) : cycles.length === 0 ? (
         <div className="grid justify-items-center gap-2 px-2 pt-2 text-center" data-cycles-empty="">
           <SpotCalendar size={64} hue={areaHue("projects")} />
           <p className="text-sm text-ink-2">
-            Cycles are short, fixed stretches of work, a week or two each. Unfinished tasks move to the next one.
-          </p>
+            {i18nT("cyclesAreShortFixedStretches")}</p>
         </div>
       ) : (
         <>
           {running.length > 0 && (
             <div data-current-cycle="" className="rounded-lg bg-raised p-1 shadow-e1">
-              <ul aria-label={running.length > 1 ? "Current cycles" : "Current cycle"} className="grid gap-px">
+              <ul aria-label={running.length > 1 ? i18nT("currentCycles") : i18nT("currentCycle")} className="grid gap-px">
                 {running.map((c) => (
                   <CycleRow
                     key={c.id}
@@ -83,7 +85,7 @@ export function CyclesSwitcher({
             </div>
           )}
           {shown.length > 0 && (
-            <ul className="grid max-h-72 gap-px overflow-y-auto" aria-label="Cycles">
+            <ul className="grid max-h-72 gap-px overflow-y-auto" aria-label={i18nT("cycles2")}>
               {shown.map((c) => (
                 <CycleRow
                   key={c.id}
@@ -102,8 +104,7 @@ export function CyclesSwitcher({
       )}
       {canEdit && (
         <Button size="sm" variant="ghost" className="justify-self-start gap-1.5" onClick={() => onMaking(true)}>
-          <Plus className="size-3.5" /> New cycle
-        </Button>
+          <Plus className="size-3.5" /> {i18nT("newCycle")}</Button>
       )}
     </div>
   )
@@ -129,6 +130,8 @@ function CycleRow({
   onShow: () => void
   onChart: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const rowRef = React.useRef<HTMLLIElement>(null)
   // The cycle the unfinished tasks would move to, or a new one.
   const next = carryTarget(cycles, cycle)
@@ -149,7 +152,7 @@ function CycleRow({
     try {
       await fn()
     } catch (e) {
-      toast({ title: "Couldn't do that", description: apiErrorMessage(e, "Try again in a moment."), variant: "destructive" })
+      toast({ title: i18nT("couldnTDoThat"), description: apiErrorMessage(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
     } finally {
       setBusy(false)
     }
@@ -161,9 +164,9 @@ function CycleRow({
         {cycle.completed_at ? (
           // A completed cycle wears the done glyph, moss: an orange ring read
           // as one not started, and orange is the brand's (PTC-32).
-          <StatusGlyph status="done" size={featured ? 28 : 16} label={`${cycleLabel(cycle)} completed`} className="mt-0.5 shrink-0" />
+          <StatusGlyph status="done" size={featured ? 28 : 16} label={i18nT("completed2", { value0: (cycleLabel(cycle)) })} className="mt-0.5 shrink-0" />
         ) : (
-          <ProgressRing value={pct} size={featured ? 28 : 16} weight={featured ? 3 : 2.5} label={`${cycleLabel(cycle)} progress`} className="mt-0.5">
+          <ProgressRing value={pct} size={featured ? 28 : 16} weight={featured ? 3 : 2.5} label={i18nT("progress", { value0: (cycleLabel(cycle)) })} className="mt-0.5">
             {featured && <span className="text-micro font-semibold tabular-nums">{p.done}</span>}
           </ProgressRing>
         )}
@@ -180,41 +183,40 @@ function CycleRow({
         <span className="text-xs text-ink-3 tabular-nums">
           {cycleDates(cycle)} ·{" "}
           {cycle.completed_at
-            ? `${cycle.done_count ?? 0} done${cycle.carried_count ? `, ${cycle.carried_count} carried over` : ""}`
-            : `${p.done} of ${p.total} done`}
+            ? i18nT("done6", { value0: (cycle.done_count ?? 0), value1: ((cycle.carried_count ? i18nT("done6CarriedOver", { value0: (cycle.carried_count) }) : "")) })
+            : i18nT("ofDone", { value0: (p.done), value1: (p.total) })}
         </span>
         </span>
       </button>
       {canEdit && !cycle.completed_at && deleting ? (
-        <div className="mt-2 grid gap-2 border-t border-line pt-2" role="group" aria-label={`Delete ${cycleLabel(cycle)}`}>
+        <div className="mt-2 grid gap-2 border-t border-line pt-2" role="group" aria-label={i18nT("delete2", { value0: (cycleLabel(cycle)) })}>
           <p className="text-xs text-ink-2">
-            <span className="font-medium text-foreground">Delete {cycleLabel(cycle)}?</span>{" "}
-            {p.total > 0 ? `Its ${p.total} ${p.total === 1 ? "task stays" : "tasks stay"} in the project, in no cycle.` : "It has no tasks."}
+            <span className="font-medium text-foreground">{i18nT("delete")}{" "}{cycleLabel(cycle)}?</span>{" "}
+            {p.total > 0 ? i18nT("itsInTheProjectIn", { value0: (p.total), value1: ((p.total === 1 ? i18nT("itsInTheProjectInTaskStays") : i18nT("itsInTheProjectInTasksStay"))) }) : i18nT("itHasNoTasks")}
           </p>
           <div className="flex justify-end gap-1.5">
-            <Button size="sm" variant="ghost" className="h-7" onClick={() => setDeleting(false)}>Cancel</Button>
+            <Button size="sm" variant="ghost" className="h-7" onClick={() => setDeleting(false)}>{i18nT("cancel")}</Button>
             <Button size="sm" variant="destructive" className="h-7" disabled={busy} onClick={() => run(async () => {
               await remove(cycle.id)
               offerUndo(deletedTitle(cycleLabel(cycle)), () => restore(http, "cycle", cycle.id, () => Promise.all([refresh(), refreshTasks()])), "Its tasks stay in the project.")
             })}>
-              {busy && <Loader2 className="mr-1 h-3 w-3 animate-spin" />}Delete cycle
-            </Button>
+              {busy && <Loader2 className="mr-1 h-3 w-3 animate-spin" />}{i18nT("deleteCycle")}</Button>
           </div>
         </div>
       ) : canEdit && !cycle.completed_at && confirming ? (
-        <div className="mt-2 grid gap-2 border-t border-line pt-2" role="group" aria-label={`Complete ${cycleLabel(cycle)}`}>
+        <div className="mt-2 grid gap-2 border-t border-line pt-2" role="group" aria-label={i18nT("complete2", { value0: (cycleLabel(cycle)) })}>
           <p className="text-xs text-ink-2">
-            <span className="font-medium text-foreground">Complete {cycleLabel(cycle)}?</span>{" "}
+            <span className="font-medium text-foreground">{i18nT("complete")}{" "}{cycleLabel(cycle)}?</span>{" "}
             {open === 0
-              ? `All ${p.done} ${p.done === 1 ? "task is" : "tasks are"} done.`
+              ? i18nT("allDone", { value0: (p.done), value1: ((p.done === 1 ? i18nT("allDoneTaskIs") : i18nT("allDoneTasksAre"))) })
               : carry
-                ? `${open} unfinished ${open === 1 ? "task moves" : "tasks move"} to ${next ? cycleLabel(next) : "a new cycle"}.`
-                : `${open} unfinished ${open === 1 ? "task stays" : "tasks stay"} in the project, in no cycle.`}
+                ? i18nT("unfinishedTo", { value0: (open), value1: ((open === 1 ? i18nT("unfinishedToTaskMoves") : i18nT("unfinishedToTasksMove"))), value2: ((next ? cycleLabel(next) : i18nT("unfinishedToANewCycle"))) })
+                : i18nT("unfinishedInTheProjectIn", { value0: (open), value1: ((open === 1 ? i18nT("unfinishedInTheProjectInTaskStays") : i18nT("unfinishedInTheProjectInTasksStay"))) })}
           </p>
           {open > 0 && (
             <label className="flex items-center gap-2 text-xs">
               <input type="checkbox" checked={carry} onChange={(e) => setCarry(e.target.checked)} />
-              Move the unfinished tasks to {next ? cycleLabel(next) : "the next cycle"}
+              {i18nT("moveTheUnfinishedTasksTo")}{" "}{next ? cycleLabel(next) : i18nT("theNextCycle")}
             </label>
           )}
           <div className="flex gap-1.5">
@@ -222,25 +224,23 @@ function CycleRow({
               const r = await complete(cycle.id, carry)
               // Every task finished: the Ring tier, from the cycle's row.
               if (open === 0 && p.total > 0) celebrateRing(rowRef.current)
-              toast({ title: `${cycleLabel(cycle)} complete`, description: r.carried ? `${r.carried} moved to ${r.next ? cycleLabel(r.next) : "the next cycle"}.` : `${r.done} done.` })
+              toast({ title: i18nT("complete5", { value0: (cycleLabel(cycle)) }), description: r.carried ? i18nT("movedTo3", { value0: (r.carried), value1: ((r.next ? cycleLabel(r.next) : i18nT("movedTo3TheNextCycle"))) }) : i18nT("done8", { value0: (r.done) }) })
               setConfirming(false)
             })}>
-              Complete
-            </Button>
-            <Button size="sm" variant="ghost" className="h-7" onClick={() => setConfirming(false)}>Cancel</Button>
+              {i18nT("complete")}</Button>
+            <Button size="sm" variant="ghost" className="h-7" onClick={() => setConfirming(false)}>{i18nT("cancel")}</Button>
           </div>
         </div>
       ) : (
         <div className="mt-1.5 flex gap-1">
-          <Button size="sm" variant="ghost" className="h-7 gap-1 px-2 text-xs" aria-label={`${cycleLabel(cycle)} burndown`} onClick={onChart}>
+          <Button size="sm" variant="ghost" className="h-7 gap-1 px-2 text-xs" aria-label={i18nT("burndown3", { value0: (cycleLabel(cycle)) })} onClick={onChart}>
             <TrendingDown className="h-3.5 w-3.5" aria-hidden />
-            Burndown
-          </Button>
+            {i18nT("burndown")}</Button>
           {canEdit && !cycle.completed_at && cycle.state !== "upcoming" && (
-            <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={() => setConfirming(true)}>Complete…</Button>
+            <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={() => setConfirming(true)}>{i18nT("complete3")}</Button>
           )}
           {canEdit && !cycle.completed_at && (
-            <Button size="icon" variant="ghost" className="ml-auto h-7 w-7 text-muted-foreground hover:text-danger-ink" aria-label={`Delete ${cycleLabel(cycle)}`} disabled={busy}
+            <Button size="icon" variant="ghost" className="ml-auto h-7 w-7 text-muted-foreground hover:text-danger-ink" aria-label={i18nT("delete2", { value0: (cycleLabel(cycle)) })} disabled={busy}
               onClick={() => { setConfirming(false); setDeleting(true) }}>
               <Trash2 className="h-3.5 w-3.5" />
             </Button>
@@ -255,6 +255,8 @@ function CycleRow({
 const DateField = dynamic(() => import("@/components/ui/date-field").then((m) => m.DateField), { loading: () => <div className="h-8" /> })
 
 function NewCycle({ projectId, cycles, onDone }: { projectId: string; cycles: Cycle[]; onDone: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const { create } = useProjectCycles(projectId)
   const { toast } = useToast()
   const [start, setStart] = React.useState(() => nextStart(cycles))
@@ -269,10 +271,10 @@ function NewCycle({ projectId, cycles, onDone }: { projectId: string; cycles: Cy
     try {
       // Midnight where the person is: a cycle starts with their day.
       const c = await create({ name, starts_at: new Date(`${start}T00:00:00`).toISOString(), weeks: Number(weeks) })
-      toast({ title: `${cycleLabel(c)} ready`, description: cycleDates(c) })
+      toast({ title: i18nT("ready", { value0: (cycleLabel(c)) }), description: cycleDates(c) })
       onDone()
     } catch (err) {
-      toast({ title: "Couldn't make the cycle", description: apiErrorMessage(err, "Try again in a moment."), variant: "destructive" })
+      toast({ title: i18nT("couldnTMakeTheCycle"), description: apiErrorMessage(err, i18nT("tryAgainInAMoment")), variant: "destructive" })
     } finally {
       setBusy(false)
     }
@@ -280,28 +282,27 @@ function NewCycle({ projectId, cycles, onDone }: { projectId: string; cycles: Cy
 
   return (
     <form onSubmit={submit} className="grid gap-3 p-1">
-      <p className="text-sm font-medium">New cycle</p>
+      <p className="text-sm font-medium">{i18nT("newCycle")}</p>
       <div className="grid grid-cols-2 gap-2">
         <div className="grid gap-1">
-          <Label htmlFor={startId} className="text-xs">Starts</Label>
+          <Label htmlFor={startId} className="text-xs">{i18nT("starts")}</Label>
           <DateField id={startId} value={start} onChange={setStart} className="h-8" required />
         </div>
         <div className="grid gap-1">
-          <Label className="text-xs">Length</Label>
+          <Label className="text-xs">{i18nT("length")}</Label>
           <Select value={weeks} onValueChange={setWeeks}>
-            <SelectTrigger className="h-8" aria-label="Length"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="h-8" aria-label={i18nT("length")}><SelectValue /></SelectTrigger>
             <SelectContent>
               {[1, 2, 3, 4].map((w) => <SelectItem key={w} value={String(w)}>{w} {w === 1 ? "week" : "weeks"}</SelectItem>)}
             </SelectContent>
           </Select>
         </div>
       </div>
-      <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="Name (optional)" aria-label="Name" className="h-8" />
+      <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder={i18nT("nameOptional")} aria-label={i18nT("name")} className="h-8" />
       <div className="flex justify-end gap-1.5">
-        <Button type="button" size="sm" variant="ghost" onClick={onDone}>Back</Button>
+        <Button type="button" size="sm" variant="ghost" onClick={onDone}>{i18nT("back")}</Button>
         <Button type="submit" size="sm" disabled={!start} busy={busy}>
-          Start cycle
-        </Button>
+          {i18nT("startCycle")}</Button>
       </div>
     </form>
   )

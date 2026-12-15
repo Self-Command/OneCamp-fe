@@ -36,10 +36,12 @@ function TaskAvatarPhoto(props: { user: UserProfileDataInterface; size: number; 
 }
 
 function TaskFace({ user, size, className, src }: { user?: UserProfileDataInterface | null; size: number; className?: string; src?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   if (!user || !user.user_uuid) {
     return (
       <span
-        aria-label="Unassigned"
+        aria-label={i18nT("unassigned")}
         role="img"
         data-assignee="none"
         className={cn("inline-block shrink-0 rounded-full border border-dashed border-line-3 opacity-0 transition-opacity group-hover/row:opacity-100", className)}
@@ -100,8 +102,8 @@ export function StatusMenu({
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
             onKeyDown={(e) => e.stopPropagation()}
-            placeholder="Change status…"
-            aria-label="Change status"
+            placeholder={t("changeStatusPlaceHolder")}
+            aria-label={t("changeStatus")}
             className="h-8 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-ink-3"
           />
           <span className="kbd">S</span>
@@ -120,8 +122,7 @@ export function StatusMenu({
             <DropdownMenuSeparator />
             <DropdownMenuItem onSelect={onManage} className="h-[30px] gap-2 rounded-md text-sm text-ink-2">
               <Settings className="size-3.5" />
-              Manage statuses…
-            </DropdownMenuItem>
+              {t("manageStatuses")}</DropdownMenuItem>
           </>
         )}
       </DropdownMenuContent>

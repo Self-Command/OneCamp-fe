@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import type { ReactNode } from "react"
 import { forecastDay, landsAfter, type ProjectForecast } from "@/lib/work/forecast"
@@ -30,23 +31,26 @@ export function ForecastWhenOf({ forecasts, projectId, before, className, fit }:
  * runs out, "Lands", then the date, give whole, and "held up" and ", after the goal's date" never do.
  */
 export function GoalProjectLands({ forecasts, projectId, due }: { forecasts: ForecastPages | undefined; projectId: string; due?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const forecast = forecastOf(forecasts, projectId)
   if (!forecastDay(forecast)) return null
   const after = landsAfter(forecast, due) ? (
     <span data-lands-after-goal="" className="font-medium text-danger-ink">
-      , after the goal&apos;s date
-    </span>
+      {i18nT("afterTheGoalSDate")}</span>
   ) : undefined
   return <ForecastWhen forecast={forecast} fit after={after} />
 }
 
 /** How many of an open goal's projects land after its date: the forecast's word on the goal's health. */
 export function GoalLandsLate({ forecasts, ids, due }: { forecasts: ForecastPages | undefined; ids: string[]; due?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const late = ids.filter((id) => landsAfter(forecastOf(forecasts, id), due)).length
   if (late === 0) return null
   return (
     <span data-goal-lands-late="" className="font-medium text-danger-ink">
-      {late === 1 ? "1 project lands late" : `${late} projects land late`}
+      {late === 1 ? i18nT("t1ProjectLandsLate") : i18nT("projectsLandLate", { value0: (late) })}
     </span>
   )
 }

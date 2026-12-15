@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { CalendarClock } from "@/lib/icons"
 import { Button } from "@/components/ui/button"
@@ -16,6 +17,8 @@ export function cantGoLine(guests: FaceGuest[]): string {
  * is picked. With the assistant off it only says who can't go.
  */
 export function RescheduleOffer({ guests, onFind }: { guests: FaceGuest[]; onFind?: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   if (!guests.length) return null
   return (
     <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-lg bg-sunken px-3 py-2.5" data-reschedule-offer="">
@@ -25,8 +28,7 @@ export function RescheduleOffer({ guests, onFind }: { guests: FaceGuest[]; onFin
       </p>
       {onFind ? (
         <Button type="button" variant="secondary" size="sm" className="pointer-coarse:h-11" onClick={onFind}>
-          Find a better time
-        </Button>
+          {i18nT("findABetterTime")}</Button>
       ) : null}
     </div>
   )

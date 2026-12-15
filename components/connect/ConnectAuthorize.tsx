@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * /connect/authorize: where a person approves an outside agent (Claude, Cowork,
@@ -124,8 +125,10 @@ function ConsentTitle({ title, children }: { title: React.ReactNode; children?: 
  * the page's Suspense fallback, so the two waits look the same.
  */
 export function ConnectAuthorizeLoading() {
+    const { t: i18nT } = useTranslation();
+  
   return (
-    <div role="status" aria-label="Loading the sign-in" aria-busy="true">
+    <div role="status" aria-label={i18nT("loadingTheSignIn")} aria-busy="true">
       <ConsentCard client="" state="wait">
         <div aria-hidden="true" className="space-y-3">
           <div className="auth-skel mx-auto h-6 w-64" />
@@ -140,6 +143,8 @@ export function ConnectAuthorizeLoading() {
 }
 
 export function ConnectAuthorize() {
+    const { t: i18nT } = useTranslation();
+  
   const params = useSearchParams()
   const requestId = params.get("request")
   const error = params.get("error")
@@ -223,7 +228,7 @@ export function ConnectAuthorize() {
     return (
       <div role="status">
         <ConsentCard client={phase.client} state={phase.connected ? "done" : "idle"}>
-          <ConsentTitle title={phase.connected ? `Connected. Returning to ${phase.host}…` : `Returning you to ${phase.host}…`} />
+          <ConsentTitle title={phase.connected ? i18nT("connectedReturningTo", { value0: (phase.host) }) : i18nT("returningYouTo", { value0: (phase.host) })} />
         </ConsentCard>
       </div>
     )
@@ -236,9 +241,9 @@ export function ConnectAuthorize() {
         <div data-auth-art="" aria-hidden="true" className="mb-4 flex justify-center">
           <SpotError size={64} />
         </div>
-        <ConsentTitle title="This sign-in can't continue">{phase.message}</ConsentTitle>
+        <ConsentTitle title={i18nT("thisSignInCanT")}>{phase.message}</ConsentTitle>
         <Button size="lg" className={`${authControl} mt-6`} asChild>
-          <Link href="/app/home">Go to your workspace</Link>
+          <Link href="/app/home">{i18nT("goToYourWorkspace")}</Link>
         </Button>
       </ConsentCard>
     )
@@ -247,9 +252,8 @@ export function ConnectAuthorize() {
   if (phase.kind === "signin") {
     return (
       <ConsentCard client="?" state="idle">
-        <ConsentTitle title="Sign in to continue">
-          An agent is asking to work in {workspace}. Sign in, and you&apos;ll come straight back here to decide.
-        </ConsentTitle>
+        <ConsentTitle title={i18nT("signInToContinue")}>
+          {i18nT("anAgentIsAskingTo")}{" "}{workspace}{i18nT("signInAndYouLl")}</ConsentTitle>
         <Button
           size="lg"
           className={`${authControl} mt-6`}
@@ -262,8 +266,7 @@ export function ConnectAuthorize() {
             }
           }}
         >
-          Sign in
-        </Button>
+          {i18nT("signIn")}</Button>
       </ConsentCard>
     )
   }
@@ -278,7 +281,7 @@ export function ConnectAuthorize() {
     setScopes((cur) => (on ? [...cur, scope] : cur.filter((s) => s !== scope)))
   const options = [
     ...(!view.suggested_agent_id
-      ? [{ id: NEW_AGENT, name: <>A new agent named {view.client_name}</>, line: "With exactly the tools you allow below", fresh: true }]
+      ? [{ id: NEW_AGENT, name: <>{i18nT("aNewAgentNamed")}{" "}{view.client_name}</>, line: "With exactly the tools you allow below", fresh: true }]
       : []),
     ...view.agents.map((a) => ({
       id: a.id,
@@ -300,16 +303,14 @@ export function ConnectAuthorize() {
             </p>
           )}
           <Button size="lg" className={authControl} onClick={approve} disabled={closed || scopes.length === 0} busy={busy}>
-            {busy ? "Connecting…" : `Connect ${view.client_name}`}
+            {busy ? i18nT("connecting") : i18nT("connect2", { value0: (view.client_name) })}
           </Button>
           <Button className={authControl} variant="ghost" size="lg" onClick={deny} disabled={busy}>
-            Don&apos;t connect
-          </Button>
+            {i18nT("donTConnect")}</Button>
           <p className="flex items-start gap-2 pt-2 auth-hint">
             <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>
-              You&apos;ll return to <span className="font-medium text-foreground">{view.redirect_host}</span>. {takeBack} it
-              any time in{" "}
+              {i18nT("youLlReturnTo")}{" "}<span className="font-medium text-foreground">{view.redirect_host}</span>. {takeBack} {i18nT("itAnyTimeIn")}{" "}
               <Link className={inlineLink} href={placeHref}>
                 {place}
               </Link>
@@ -319,30 +320,27 @@ export function ConnectAuthorize() {
         </div>
       }
     >
-      <ConsentTitle title={`${view.client_name} wants to work in ${workspace}`}>
-        It acts as an agent you sponsor. It can never do more than you can, and every call is recorded.
-      </ConsentTitle>
+      <ConsentTitle title={i18nT("wantsToWorkIn", { value0: (view.client_name), value1: (workspace) })}>
+        {i18nT("itActsAsAnAgent")}</ConsentTitle>
 
       {closed && (
         <div className="mt-5">
-          <AuthNotice tone="warning" title="Outside agents are off" role="status">
+          <AuthNotice tone="warning" title={i18nT("outsideAgentsAreOff")} role="status">
             {view.is_admin ? (
               <>
-                Outside agents are turned off here. Turn them on in{" "}
+                {i18nT("outsideAgentsAreTurnedOff")}{" "}
                 <Link className={inlineLink} href="/app/admin?tab=ai-models#ai-models-mcp">
-                  Admin, AI &amp; agents
-                </Link>
-                , then come back to this tab.
-              </>
+                  {i18nT("adminAIAgents")}</Link>
+                {i18nT("thenComeBackToThis")}</>
             ) : (
-              "An admin has not allowed outside agents in this workspace yet. Ask one to turn them on, then try again."
+              i18nT("anAdminHasNotAllowed")
             )}
           </AuthNotice>
         </div>
       )}
 
       <fieldset className="mt-5 space-y-2" disabled={closed || busy}>
-        <legend className="mb-2 text-2xs font-medium text-faint-foreground">It acts as</legend>
+        <legend className="mb-2 text-2xs font-medium text-faint-foreground">{i18nT("itActsAs")}</legend>
         {options.map((o) => {
           const selected = agentId === o.id
           return (
@@ -375,12 +373,12 @@ export function ConnectAuthorize() {
       </fieldset>
 
       <fieldset className="mt-5" disabled={closed || busy}>
-        <legend className="mb-1 text-2xs font-medium text-faint-foreground">It may</legend>
+        <legend className="mb-1 text-2xs font-medium text-faint-foreground">{i18nT("itMay")}</legend>
         {view.scopes.map((s) => (
           <label key={s} className="auth-scope" data-scope={s}>
             <Checkbox checked={scopes.includes(s)} onCheckedChange={(v) => toggle(s, v === true)} />
             <span>{scopeWords(s)}</span>
-            {changesThings(s) && <span className="auth-tag-sun">Changes things</span>}
+            {changesThings(s) && <span className="auth-tag-sun">{i18nT("changesThings")}</span>}
             <span className="auth-scope-raw font-mono" translate="no">
               {s}
             </span>

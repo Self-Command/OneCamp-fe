@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { Fragment, memo, useEffect, useMemo, useRef, useState } from "react";
 import { addDays, differenceInCalendarDays, format, isSameDay, isSameMonth, isWeekend, parseISO } from "date-fns";
@@ -141,6 +142,8 @@ export function MonthView<T extends MonthItem>({
   compact = false,
   weekLabel,
 }: MonthViewProps<T>) {
+    const { t: i18nT } = useTranslation();
+  
   // As many columns as a week shows: five when the weekend is hidden.
   const n = weeks[0]?.days.length || 7;
   const cols = { gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` };
@@ -253,13 +256,11 @@ export function MonthView<T extends MonthItem>({
         <div className="pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center gap-2" data-calendar-blank="">
           <SpotCalendar size={72} />
           <p className="pointer-events-auto flex h-8 items-center gap-1 rounded-[16px] bg-pop px-3 text-ui-sm text-ink-2 shadow-e1">
-            Nothing this month
-            {onNewEvent ? (
+            {i18nT("nothingThisMonth")}{onNewEvent ? (
               <>
                 <span aria-hidden="true">·</span>
                 <button type="button" onClick={onNewEvent} data-touch-target="" className="font-medium text-brand-text hover:underline">
-                  New event
-                </button>
+                  {i18nT("newEvent2")}</button>
               </>
             ) : null}
           </p>
@@ -328,7 +329,7 @@ export function MonthView<T extends MonthItem>({
                     {onDraft && !compact ? (
                       <button
                         type="button"
-                        aria-label={`New event on ${format(day, "EEEE d MMMM")}`}
+                        aria-label={i18nT("newEventOn", { value0: (format(day, "EEEE d MMMM")) })}
                         data-touch-target=""
                         onClick={(e) => {
                           const start = new Date(day.getFullYear(), day.getMonth(), day.getDate(), 9, 0);
@@ -477,7 +478,7 @@ export function MonthView<T extends MonthItem>({
           add={
             onDraft
               ? {
-                  label: "New event",
+                  label: i18nT("newEvent2"),
                   onAdd: (cell) => {
                     const start = new Date(more.day.getFullYear(), more.day.getMonth(), more.day.getDate(), 9, 0);
                     onDraft({ start, end: new Date(start.getTime() + 30 * 60_000) }, cell);

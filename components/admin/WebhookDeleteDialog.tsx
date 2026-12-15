@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useEffect, useState } from "react"
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
@@ -30,6 +31,8 @@ interface Props {
 // GitHub's pattern). The match is this dialog's own, so it doesn't wait on the
 // confirm dialog's requireText.
 export default function WebhookDeleteDialog({ open, onOpenChange, onConfirm, webhook }: Props) {
+    const { t: i18nT } = useTranslation();
+  
   const [typed, setTyped] = useState("")
   useEffect(() => {
     if (!open) setTyped("")
@@ -42,21 +45,19 @@ export default function WebhookDeleteDialog({ open, onOpenChange, onConfirm, web
       <AlertDialogContent className="sm:max-w-md">
         <AlertDialogHeader>
           <AlertDialogTitle className="flex items-center gap-2">
-            <AlertTriangle className="h-5 w-5 shrink-0 text-danger-ink" aria-hidden="true" /> Delete {name}?
+            <AlertTriangle className="h-5 w-5 shrink-0 text-danger-ink" aria-hidden="true" /> {i18nT("delete")}{" "}{name}?
           </AlertDialogTitle>
           <AlertDialogDescription>
-            Its token stops working at once, and you can&apos;t undo this.
-          </AlertDialogDescription>
+            {i18nT("itsTokenStopsWorkingAt")}</AlertDialogDescription>
         </AlertDialogHeader>
         <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
-          <li>{webhook?.type === "outgoing" ? "Nothing more is sent to the other service." : "Messages posted to it are refused."}</li>
-          <li>Its delivery log stays, for the record.</li>
+          <li>{webhook?.type === "outgoing" ? i18nT("nothingMoreIsSentTo") : i18nT("messagesPostedToItAre")}</li>
+          <li>{i18nT("itsDeliveryLogStaysFor")}</li>
         </ul>
         {askName && (
           <div className="space-y-1.5">
             <label htmlFor="webhook-delete-name" className="block text-xs text-muted-foreground">
-              It delivered in the last 7 days. Type <span className="font-medium text-foreground">{name}</span> to delete it.
-            </label>
+              {i18nT("itDeliveredInTheLast")}{" "}<span className="font-medium text-foreground">{name}</span> {i18nT("toDeleteIt")}</label>
             <Input
               id="webhook-delete-name"
               value={typed}
@@ -68,7 +69,7 @@ export default function WebhookDeleteDialog({ open, onOpenChange, onConfirm, web
           </div>
         )}
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel>{i18nT("cancel")}</AlertDialogCancel>
           <AlertDialogAction
             onClick={(e) => {
               if (!matches) {
@@ -80,8 +81,7 @@ export default function WebhookDeleteDialog({ open, onOpenChange, onConfirm, web
             disabled={!matches}
             variant="dangerSolid"
           >
-            Delete webhook
-          </AlertDialogAction>
+            {i18nT("deleteWebhook")}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

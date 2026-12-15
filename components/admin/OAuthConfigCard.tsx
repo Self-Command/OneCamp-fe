@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // OAuthConfigCard — admin UI to manage login OAuth credentials (Google +
 // GitHub sign-in, and the Microsoft app Outlook Calendar connects through)
@@ -95,6 +96,8 @@ const draftOf = (s?: OAuthConfigStatus | null) =>
     Object.fromEntries(PROVIDERS.map((p) => [p.key, { id: s?.[`${p.key}_client_id`] ?? "", secret: "" }])) as Draft
 
 export default function OAuthConfigCard() {
+      const { t: i18nT } = useTranslation();
+    
     const { toast } = useToast()
     const [status, setStatus] = useState<OAuthConfigStatus | null>(null)
     const [state, setState] = useState<"loading" | "failed" | "ready">("loading")
@@ -150,12 +153,12 @@ export default function OAuthConfigCard() {
                 try {
                     await axiosInstance.post(AdminPost.UpdateOAuthConfig, body, OWN_ERRORS)
                 } catch (e) {
-                    toast({ title: `Couldn't save the ${nameOf(p)}`, description: apiErrorMessage(e, "Try again in a moment."), variant: "destructive" })
+                    toast({ title: i18nT("couldnTSaveThe", { value0: (nameOf(p)) }), description: apiErrorMessage(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
                     return
                 }
                 saved.push(nameOf(p))
             }
-            toast({ title: `${new Intl.ListFormat("en", { type: "conjunction" }).format(saved)} saved` })
+            toast({ title: i18nT("saved", { value0: (new Intl.ListFormat("en", { type: "conjunction" }).format(saved)) }) })
             load()
         } finally {
             setSaving(false)
@@ -170,7 +173,7 @@ export default function OAuthConfigCard() {
                     <div
                         key={p.key}
                         aria-busy={i === 0 ? "true" : undefined}
-                        aria-label={i === 0 ? "Loading the sign-in providers" : undefined}
+                        aria-label={i === 0 ? i18nT("loadingTheSignInProviders") : undefined}
                         aria-hidden={i === 0 ? undefined : "true"}
                         className="space-y-3 px-4 py-3"
                     >
@@ -195,8 +198,8 @@ export default function OAuthConfigCard() {
                 {noneSetUp && (
                     <EmptyState
                         illustration={<SpotPlug hue={ADMIN_GROUP_HUE.connections} />}
-                        title="No sign-in provider is set up"
-                        description="People sign in with their email and password until you add Google or GitHub below."
+                        title={i18nT("noSignInProviderIs")}
+                        description={i18nT("peopleSignInWithTheir")}
                         className="py-6"
                     />
                 )}
@@ -218,7 +221,7 @@ export default function OAuthConfigCard() {
                                 name={p.name}
                                 state={
                                     <StateWord tone={configured ? "success" : "neutral"}>
-                                        <span>{configured ? "Set up" : "Not set up"}</span>
+                                        <span>{configured ? i18nT("setUp") : i18nT("notSetUp")}</span>
                                         {source && <span className="font-normal text-muted-foreground">, {source}</span>}
                                     </StateWord>
                                 }
@@ -228,7 +231,7 @@ export default function OAuthConfigCard() {
                                     <div className="grid gap-3 sm:grid-cols-2">
                                         <div className="space-y-1.5">
                                             <Label htmlFor={`${p.key}-client-id`} className="text-xs text-muted-foreground">
-                                                Client ID<span className="sr-only"> for {p.name}</span>
+                                                {i18nT("clientID")}<span className="sr-only"> for {p.name}</span>
                                             </Label>
                                             <Input
                                                 id={`${p.key}-client-id`}
@@ -244,7 +247,7 @@ export default function OAuthConfigCard() {
                                         </div>
                                         <div className="space-y-1.5">
                                             <Label htmlFor={`${p.key}-client-secret`} className="text-xs text-muted-foreground">
-                                                Client secret<span className="sr-only"> for {p.name}</span>
+                                                {i18nT("clientSecret")}<span className="sr-only"> for {p.name}</span>
                                             </Label>
                                             {/* new-password: a browser never fills the admin's own saved
                                                 password into a secret field and saves it as the secret. */}
@@ -256,7 +259,7 @@ export default function OAuthConfigCard() {
                                                 spellCheck={false}
                                                 value={draft[p.key].secret}
                                                 onChange={(e) => set(p.key, "secret", e.target.value)}
-                                                placeholder={hasSecret ? "Saved" : p.secretPlaceholder}
+                                                placeholder={hasSecret ? i18nT("saved2") : p.secretPlaceholder}
                                                 aria-describedby={helpId}
                                                 className="h-8"
                                             />
@@ -264,7 +267,7 @@ export default function OAuthConfigCard() {
                                     </div>
                                     <p id={helpId} className="text-xs text-muted-foreground text-pretty">
                                         {p.help}
-                                        {hasSecret ? " Leave the secret empty to keep the current one." : ""}
+                                        {hasSecret ? i18nT("leaveTheSecretEmptyTo") : ""}
                                     </p>
                                 </div>
                             </ConnectionCard>
@@ -285,8 +288,8 @@ export default function OAuthConfigCard() {
     return (
         <SettingsSection
             id="integrations-oauth"
-            title="Sign-in providers"
-            description="Let people sign in with Google or GitHub, and connect Outlook Calendar through a Microsoft app. Secrets are stored encrypted and never shown again; changes apply without a restart."
+            title={i18nT("signInProviders")}
+            description={i18nT("letPeopleSignInWith")}
         >
             {body}
         </SettingsSection>

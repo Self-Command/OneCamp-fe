@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { memo } from "react"
 import { useDispatch, useSelector } from "react-redux"
@@ -40,6 +41,8 @@ export function channelOrigin(by: string | undefined, at: string | undefined, is
  * "Say hello": the conversation has begun.
  */
 export const ChannelEmpty = memo(function ChannelEmpty({ channelId, start = false }: { channelId: string; start?: boolean }) {
+      const { t: i18nT } = useTranslation();
+    
     const dispatch = useDispatch()
     const info = useFetch<ChannelInfoInterfaceResp>(channelId ? `${GetEndpointUrl.ChannelBasicInfo}/${channelId}` : "").data?.channel_info
     const me = useFetchOnlyOnce<UserProfileInterface>(GetEndpointUrl.SelfProfile).data?.data?.user_uuid
@@ -51,17 +54,17 @@ export const ChannelEmpty = memo(function ChannelEmpty({ channelId, start = fals
     const agents = members.filter((m) => m.is_bot && isAIBot(kinds?.[m.user_uuid]))
     const faces = [...people.slice(0, 4), ...agents.slice(0, 1)].map(faceOf)
     const draft = (html: string) => dispatch(updateChannelInputText({ channelId, inputTextHTML: html }))
-    const chips: StarterChip[] = start ? [] : [{ label: "Say hello", icon: <Hand />, onClick: () => draft(HELLO) }]
-    if (info?.ch_is_admin && !info?.ch_about) chips.push({ label: "Add a topic", icon: <Pencil />, onClick: () => dispatch(openChannelDetails(channelId)) })
+    const chips: StarterChip[] = start ? [] : [{ label: i18nT("sayHello"), icon: <Hand />, onClick: () => draft(HELLO) }]
+    if (info?.ch_is_admin && !info?.ch_about) chips.push({ label: i18nT("addATopic"), icon: <Pencil />, onClick: () => dispatch(openChannelDetails(channelId)) })
     if (agents[0]) {
         const a = agents[0]
         chips.push({
-            label: `Ask ${displayNameOf(a)} what it can do`,
+            label: i18nT("askWhatItCanDo", { value0: (displayNameOf(a)) }),
             icon: <Spark size={14} />,
             onClick: () => draft(`<p><span data-type="mention" data-id="${a.user_uuid}@${a.uid ?? ""}" data-label="${displayNameOf(a)}">@${displayNameOf(a)}</span> what can you do here?</p>`),
         })
     } else {
-        chips.push({ label: "Invite people", icon: <UserPlus />, onClick: () => dispatch(openChannelDetails(channelId)) })
+        chips.push({ label: i18nT("invitePeople"), icon: <UserPlus />, onClick: () => dispatch(openChannelDetails(channelId)) })
     }
     const createdBy = info?.ch_created_by
     const origin = channelOrigin(createdBy ? displayNameOf(createdBy) : undefined, info?.ch_created_at, !!me && createdBy?.user_uuid === me)
@@ -71,8 +74,8 @@ export const ChannelEmpty = memo(function ChannelEmpty({ channelId, start = fals
             channelId={channelId}
             placement={start ? "start" : "fill"}
             faces={faces}
-            title={name ? `This is the start of #${name}` : "This is the start of the channel"}
-            description={info?.ch_about || (start ? origin : "What you write below starts the conversation.")}
+            title={name ? i18nT("thisIsTheStartOf", { value0: (name) }) : i18nT("thisIsTheStartOf2")}
+            description={info?.ch_about || (start ? origin : i18nT("whatYouWriteBelowStarts"))}
             chips={chips}
         />
     )
@@ -85,6 +88,8 @@ export const ChannelEmpty = memo(function ChannelEmpty({ channelId, start = fals
  * DM with messages (`start`), the face and the title only.
  */
 export const DmEmpty = memo(function DmEmpty({ chatId, start = false }: { chatId: string; start?: boolean }) {
+      const { t: i18nT } = useTranslation();
+    
     const dispatch = useDispatch()
     const router = useRouter()
     const other = useFetchOnlyOnce<UserProfileInterface>(`${GetEndpointUrl.SelfProfile}/${chatId}`).data?.data
@@ -98,8 +103,8 @@ export const DmEmpty = memo(function DmEmpty({ chatId, start = false }: { chatId
                 kind="agent"
                 placement={start ? "start" : "fill"}
                 faces={other ? [faceOf(other)] : []}
-                title={`${name} acts for you and can do only what you can`}
-                description="Ask it anything it can do for you; it answers here."
+                title={i18nT("actsForYouAndCan", { value0: (name) })}
+                description={i18nT("askItAnythingItCan")}
             />
         )
     }
@@ -107,14 +112,14 @@ export const DmEmpty = memo(function DmEmpty({ chatId, start = false }: { chatId
     const chips: StarterChip[] = [
         { label: first ? `Say hello to ${first}` : "Say hello", icon: <Hand />, onClick: () => dispatch(createOrUpdateChatBody({ chatUUID: chatId, body: "<p>Hi 👋</p>" })) },
     ]
-    if (calls && mayCallPeer(other)) chips.push({ label: "Start a huddle", icon: <Headphones />, onClick: () => router.push(`${app_chat_call}/${chatId}`) })
+    if (calls && mayCallPeer(other)) chips.push({ label: i18nT("startAHuddle"), icon: <Headphones />, onClick: () => router.push(`${app_chat_call}/${chatId}`) })
     return (
         <ConversationEmpty
             kind="dm"
             placement={start ? "start" : "fill"}
             faces={other ? [faceOf(other)] : []}
-            title={name ? `This is the start of your conversation with ${name}` : "No messages yet"}
-            description="Messages you send here are between the two of you."
+            title={name ? i18nT("thisIsTheStartOf3", { value0: (name) }) : i18nT("noMessagesYet2")}
+            description={i18nT("messagesYouSendHereAre")}
             chips={start ? [] : chips}
         />
     )
@@ -122,6 +127,8 @@ export const DmEmpty = memo(function DmEmpty({ chatId, start = false }: { chatId
 
 /** An empty group (C58): three of its faces and who is in it; as the start of a group with messages, without the chip. */
 export const GroupEmpty = memo(function GroupEmpty({ grpId, start = false }: { grpId: string; start?: boolean }) {
+      const { t: i18nT } = useTranslation();
+    
     const dispatch = useDispatch()
     const info = useFetchOnlyOnce<{ data?: { dm_participants?: UserProfileDataInterface[] } }>(`${GetEndpointUrl.GetDmGroupParticipants}/${grpId}`).data?.data
     const people = info?.dm_participants || []
@@ -132,9 +139,9 @@ export const GroupEmpty = memo(function GroupEmpty({ grpId, start = false }: { g
             kind="group"
             placement={start ? "start" : "fill"}
             faces={people.slice(0, 3).map(faceOf)}
-            title={list ? `This is the start of your group with ${list}` : "No messages in this group yet"}
-            description={start ? "Messages here are between the people in this group." : "What you write below starts the conversation."}
-            chips={start ? [] : [{ label: "Say hello", icon: <Hand />, onClick: () => dispatch(createOrUpdateGroupChatBody({ grpID: grpId, body: HELLO })) }]}
+            title={list ? i18nT("thisIsTheStartOf4", { value0: (list) }) : i18nT("noMessagesInThisGroup")}
+            description={start ? i18nT("messagesHereAreBetweenThe") : i18nT("whatYouWriteBelowStarts")}
+            chips={start ? [] : [{ label: i18nT("sayHello"), icon: <Hand />, onClick: () => dispatch(createOrUpdateGroupChatBody({ grpID: grpId, body: HELLO })) }]}
         />
     )
 })

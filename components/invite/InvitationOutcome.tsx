@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // What happened to an invitation, said where the person who sent it is
 // looking: the email went, or it couldn't and why, with the link to hand over
@@ -26,6 +27,8 @@ interface Props {
 
 /** The outcome and the link: the body of an invite dialog once it's done. */
 export function InvitationOutcome({ answer, email }: Props) {
+    const { t: i18nT } = useTranslation();
+  
   const { copied, copy } = useCopyToClipboard()
   const link = answer.invite_link || ""
   const { sent, message } = describeInvitation(answer, email)
@@ -39,20 +42,20 @@ export function InvitationOutcome({ answer, email }: Props) {
       </p>
       {link && (
         <>
-          <Label htmlFor="invite-link">Invitation link</Label>
+          <Label htmlFor="invite-link">{i18nT("invitationLink")}</Label>
           <div className="flex gap-2">
             <Input id="invite-link" readOnly value={link} onFocus={(e) => e.currentTarget.select()} className="font-mono text-xs" />
             <Button
               type="button"
               variant="outline"
               onClick={() => void copy(link, "Invitation link copied")}
-              aria-label="Copy invitation link"
+              aria-label={i18nT("copyInvitationLink")}
               className="shrink-0"
             >
               {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
             </Button>
           </div>
-          <p className="text-xs text-muted-foreground">Works for seven days, for that address only.</p>
+          <p className="text-xs text-muted-foreground">{i18nT("worksForSevenDaysFor")}</p>
         </>
       )}
     </div>

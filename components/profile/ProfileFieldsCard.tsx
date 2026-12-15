@@ -36,6 +36,8 @@ const NO_NAMES: SavedNames = { fullName: "", displayName: "", handle: "" }
 
 /** The fields, batched with the card's footer. `onSaved` runs after a save that held. */
 export function ProfileFieldsCard({ onSaved, onDirtyChange }: { onSaved?: () => void; onDirtyChange?: (dirty: boolean) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const { profile, save } = useSelfProfile()
   const [saving, setSaving] = useState(false)
   const [problem, setProblem] = useState("")
@@ -150,10 +152,9 @@ export function ProfileFieldsCard({ onSaved, onDirtyChange }: { onSaved?: () => 
             justSaved ? (
               <span data-saved-tick="" className="saved-tick inline-flex items-center gap-1 font-medium">
                 <Check className="size-3.5" aria-hidden="true" />
-                Saved
-              </span>
+                {i18nT("saved2")}</span>
             ) : (
-              "Saved together. Your name and handle change everywhere at once."
+              i18nT("savedTogetherYourNameAnd")
             )
           }
           dirty={dirty}
@@ -168,7 +169,7 @@ export function ProfileFieldsCard({ onSaved, onDirtyChange }: { onSaved?: () => 
       }
     >
       <span className="sr-only" role="status" aria-live="polite">
-        {justSaved ? "Saved" : ""}
+        {justSaved ? i18nT("saved2") : ""}
       </span>
       <ProfileFieldRows form={form} handleState={handleState} problem={problem} onSubmit={submit} />
     </SettingsCard>
@@ -217,7 +218,7 @@ const ProfileFieldRows = memo(function ProfileFieldRowsBody({
         id="profile-fields"
         onSubmit={form.handleSubmit(onSubmit)}
         className="you-fields @container set-row"
-        aria-label="Your name and details"
+        aria-label={t("yourNameAndDetails")}
       >
         <div className="grid grid-cols-1 gap-x-4 gap-y-4 @min-[40rem]:grid-cols-2">
           {nameField("displayName", "nickname")}
@@ -245,7 +246,7 @@ const ProfileFieldRows = memo(function ProfileFieldRowsBody({
                   {handleState === "valid" && (
                     <Check
                       data-handle-ok=""
-                      aria-label="This handle can be used"
+                      aria-label={t("thisHandleCanBeUsed")}
                       className="absolute right-2.5 top-1/2 size-3.5 -translate-y-1/2 text-success-ink"
                     />
                   )}
@@ -262,7 +263,7 @@ const ProfileFieldRows = memo(function ProfileFieldRowsBody({
               <FormItem>
                 <FormLabel>{t("jobTitle")}</FormLabel>
                 <FormControl>
-                  <Input {...field} autoComplete="organization-title" placeholder="Product designer…" />
+                  <Input {...field} autoComplete="organization-title" placeholder={t("productDesigner")} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -273,9 +274,9 @@ const ProfileFieldRows = memo(function ProfileFieldRowsBody({
             name="hobbies"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Hobbies</FormLabel>
+                <FormLabel>{t("hobbies")}</FormLabel>
                 <FormControl>
-                  <Input {...field} autoComplete="off" placeholder="Climbing, film photography…" />
+                  <Input {...field} autoComplete="off" placeholder={t("climbingFilmPhotography")} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -309,6 +310,8 @@ const ProfileFieldRows = memo(function ProfileFieldRowsBody({
 
 /** Appear online: a switch, so it saves the moment it changes, in its own card. */
 export function AppearOnlineCard() {
+    const { t: i18nT } = useTranslation();
+  
   const { profile, save } = useSelfProfile()
   const { status, run } = useSaveStatus()
   const [optimistic, setOptimistic] = useState<boolean | null>(null)
@@ -327,8 +330,8 @@ export function AppearOnlineCard() {
     <SettingsCard>
       <SwitchRow
         id="appear-online"
-        label="Appear online"
-        description="When off, others see you as offline even while you're here."
+        label={i18nT("appearOnline")}
+        description={i18nT("whenOffOthersSeeYou")}
         checked={online}
         status={status}
         onChange={(v) => void change(v)}

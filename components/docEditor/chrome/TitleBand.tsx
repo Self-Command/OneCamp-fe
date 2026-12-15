@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import type { Editor } from "@tiptap/react"
@@ -93,6 +94,8 @@ export default function TitleBand({
   /** The title's side padding, which the band's row lines up with. */
   padded: string
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const { isMobile, isDesktop } = useMedia()
   // Its pickers: sheets on a phone held either way (components/ui/overlayMode);
   // isMobile lays out the band.
@@ -211,12 +214,12 @@ export default function TitleBand({
             </div>
             {chips}
             {canStyle && !icon ? (
-              <Button variant="ghost" size="icon-sm" className="size-8 shrink-0 text-ink-3" aria-label="Add an icon" onClick={addIcon}>
+              <Button variant="ghost" size="icon-sm" className="size-8 shrink-0 text-ink-3" aria-label={i18nT("addAnIcon")} onClick={addIcon}>
                 <Smile aria-hidden="true" className="size-4" />
               </Button>
             ) : null}
             {canStyle && !cover ? (
-              <Button variant="ghost" size="icon-sm" className="size-8 shrink-0 text-ink-3" aria-label="Add a cover" onClick={addCover}>
+              <Button variant="ghost" size="icon-sm" className="size-8 shrink-0 text-ink-3" aria-label={i18nT("addACover")} onClick={addCover}>
                 <ImageIcon aria-hidden="true" className="size-4" />
               </Button>
             ) : null}
@@ -226,14 +229,12 @@ export default function TitleBand({
             {canStyle && !icon ? (
               <Button variant="ghost" size="sm" className={ctl} onClick={addIcon} data-doc-add-icon="">
                 <Smile aria-hidden="true" />
-                Add icon
-              </Button>
+                {i18nT("addIcon")}</Button>
             ) : null}
             {canStyle && !cover ? (
               <Button variant="ghost" size="sm" className={ctl} onClick={addCover} data-doc-add-cover="">
                 <ImageIcon aria-hidden="true" />
-                Add cover
-              </Button>
+                {i18nT("addCover")}</Button>
             ) : null}
             <div className="flex-1" />
             {chips}
@@ -242,7 +243,7 @@ export default function TitleBand({
         {suggestion && titleFocused && !isMobile ? (
           <span className="content-rise ml-2 inline-flex shrink-0 items-center gap-1.5 text-meta text-ink-3" data-doc-title-suggestion="" aria-live="polite">
             <kbd className="kbd">Tab</kbd>
-            <span className="max-w-[260px] truncate">to use “{suggestion}”</span>
+            <span className="max-w-[260px] truncate">{i18nT("toUse")}{suggestion}”</span>
           </span>
         ) : null}
       </div>
@@ -252,7 +253,7 @@ export default function TitleBand({
       {sheet ? (
         <Drawer open={picker !== null} onOpenChange={(o) => !o && setPicker(null)} detent="medium">
           <DrawerContent>
-            <DrawerTitle className="sr-only">{picker === "cover" ? "Choose a cover" : "Choose an icon"}</DrawerTitle>
+            <DrawerTitle className="sr-only">{picker === "cover" ? i18nT("chooseACover") : i18nT("chooseAnIcon")}</DrawerTitle>
             <div className="flex justify-center p-3">{picker === "cover" ? <CoverPicker docId={docId} current={cover} onDone={() => setPicker(null)} /> : iconPicker}</div>
           </DrawerContent>
         </Drawer>

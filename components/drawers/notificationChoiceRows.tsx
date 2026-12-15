@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { AtSign, Bell, BellOff } from "@/lib/icons"
 import { SheetGroup } from "@/components/ui/sheet-menu"
@@ -21,12 +22,13 @@ const ICONS = { [NotificationType.NotificationAll]: Bell, [NotificationType.Noti
  * it to a screen reader, so the caption is hidden from one.
  */
 export function NotificationChoiceRows({ level, busy, onChoose }: { level: string; busy?: boolean; onChoose: (level: string) => void }) {
+      const { t: i18nT } = useTranslation();
+    
     return (
         <>
             <p aria-hidden="true" className="px-5 pb-1.5 pt-3 text-meta font-medium text-ink-3">
-                Notifications
-            </p>
-            <SheetGroup label="Notifications">
+                {i18nT("notifications")}</p>
+            <SheetGroup label={i18nT("notifications")}>
                 {NOTIFICATION_CHOICES.map((c) => (
                     <DrawerItem
                         key={c.value}

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { Button } from "@/components/ui/button"
 import { EmptyState } from "@/components/ui/empty-state"
@@ -23,6 +24,8 @@ export function ThreadLoadFailed({ error, onRetry, retrying, onClose }: {
     /** Closes the panel. The phone's thread page has its own way back. */
     onClose?: () => void
 }) {
+      const { t: i18nT } = useTranslation();
+    
     // Gone or no longer theirs (no-access) read the same from the thread's side.
     const gone = loadFailure(error) !== "failed"
     // Said here, so the read's toast stays quiet (ErrorState says it for the rest).
@@ -31,9 +34,9 @@ export function ThreadLoadFailed({ error, onRetry, retrying, onClose }: {
         return (
             <EmptyState
                 illustration={<SpotError />}
-                title="This thread isn't available"
-                description="Its message was deleted, or you're no longer in this conversation."
-                action={onClose ? <Button variant="outline" size="sm" onClick={onClose}>Close</Button> : undefined}
+                title={i18nT("thisThreadIsnTAvailable")}
+                description={i18nT("itsMessageWasDeletedOr")}
+                action={onClose ? <Button variant="outline" size="sm" onClick={onClose}>{i18nT("closeAction")}</Button> : undefined}
                 className="m-auto"
             />
         )

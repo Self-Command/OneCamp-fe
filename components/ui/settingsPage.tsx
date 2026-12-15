@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import type { LucideIcon } from "lucide-react"
@@ -42,6 +43,8 @@ export function PageFrameHeader({
   breadcrumb?: { label: string; href?: string }[]
   className?: string
 }) {
+    const { t: i18nT } = useTranslation();
+  
   // Opened from a menu row (leaveForPage), the page starts with focus on its
   // heading, after the first paint: focus() recalculates style.
   const h1 = React.useRef<HTMLHeadingElement>(null)
@@ -52,7 +55,7 @@ export function PageFrameHeader({
   return (
     <header data-page-header="" className={cn("mb-8", className)}>
       {breadcrumb && breadcrumb.length > 0 && (
-        <nav aria-label="Breadcrumb" className="mb-3 max-sm:hidden">
+        <nav aria-label={i18nT("breadcrumb")} className="mb-3 max-sm:hidden">
           <ol className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
             {breadcrumb.map((b, i) => (
               <li key={b.label} className="flex items-center gap-1.5">

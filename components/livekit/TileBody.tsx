@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A person's tile on the stage (hub.md C5, C6), as the call and its recording
 // both draw it (H3, meet-17): the picture or their face, the speaking ring in
@@ -73,6 +74,8 @@ export function TileBody({
   controls?: (tile: TileOf) => ReactNode
   className?: string
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const who = trackRef.participant
   const { micMuted, speaking, level } = useVoice(who)
   const ring = useRing(speaking ? Math.max(level, 0.05) : 0)
@@ -114,8 +117,7 @@ export function TileBody({
       />
       {reconnecting ? (
         <span role="status" className="absolute inset-0 grid place-items-center text-ui-sm text-[#A8ABB1]">
-          Reconnecting…
-        </span>
+          {i18nT("reconnecting")}</span>
       ) : null}
       {controls?.({ who, name, agent, screen })}
     </div>

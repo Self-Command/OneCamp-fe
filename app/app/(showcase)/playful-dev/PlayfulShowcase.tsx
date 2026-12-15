@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { avatarSeed } from "@/lib/utils/getAvatarColor"
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react"
@@ -87,6 +88,8 @@ function Caption({ children }: { children: ReactNode }) {
 }
 
 export function PlayfulShowcase() {
+    const { t: i18nT } = useTranslation();
+  
   const tokens = useTokens(CAMP_HUES.flatMap((h) => [`camp-${h}`, `camp-${h}-tint`, `camp-${h}-ink`]))
   const [done, setDone] = useState(false)
   const checkRef = useRef<HTMLButtonElement>(null)
@@ -94,26 +97,24 @@ export function PlayfulShowcase() {
   return (
     <div className="h-full overflow-y-auto">
       <div className="mx-auto max-w-[1040px] space-y-10 px-4 py-8 md:px-8">
-        <PageHeader eyebrow="Design system" title="The playful layer">
-          Camp hues, identity marks, the ring motif, spot illustrations and motion, in the theme you are in.
-          Switch light and dark, or a colour theme, to see each.
-        </PageHeader>
+        <PageHeader eyebrow="Design system" title={i18nT("thePlayfulLayer")}>
+          {i18nT("campHuesIdentityMarksThe")}</PageHeader>
 
         <SettingsSection
-          title="Camp palette"
-          description="Six identity hues in three cuts. Strong for marks, tint for grounds, ink for text on its tint."
+          title={i18nT("campPalette")}
+          description={i18nT("sixIdentityHuesInThree")}
         >
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {CAMP_HUES.map((h) => (
               <div key={h} className={cx(HUE_CLASS[h], "space-y-3 rounded-lg border border-border p-4")}>
                 <div className="flex items-baseline justify-between">
                   <p className="text-sm font-medium capitalize">{h}</p>
-                  <span className="rounded-sm bg-hue-tint px-1.5 py-0.5 text-xs font-medium text-hue-ink">Ink on tint</span>
+                  <span className="rounded-sm bg-hue-tint px-1.5 py-0.5 text-xs font-medium text-hue-ink">{i18nT("inkOnTint")}</span>
                 </div>
                 <div className="grid grid-cols-3 gap-2">
-                  <Swatch className="bg-hue" label="Strong" value={tokens[`camp-${h}`]} />
-                  <Swatch className="bg-hue-tint" label="Tint" value={tokens[`camp-${h}-tint`]} />
-                  <Swatch className="bg-hue-ink" label="Ink" value={tokens[`camp-${h}-ink`]} />
+                  <Swatch className="bg-hue" label={i18nT("strong")} value={tokens[`camp-${h}`]} />
+                  <Swatch className="bg-hue-tint" label={i18nT("tint")} value={tokens[`camp-${h}-tint`]} />
+                  <Swatch className="bg-hue-ink" label={i18nT("ink")} value={tokens[`camp-${h}-ink`]} />
                 </div>
               </div>
             ))}
@@ -121,8 +122,8 @@ export function PlayfulShowcase() {
         </SettingsSection>
 
         <SettingsSection
-          title="Identity"
-          description="Everyone and everything gets a stable hue from its id (hueFor). A colour the owner picked wins."
+          title={i18nT("identity")}
+          description={i18nT("everyoneAndEverythingGetsA")}
         >
           <div className="space-y-5 rounded-lg border border-border p-4">
             <div className="flex flex-wrap items-center gap-2">
@@ -163,33 +164,33 @@ export function PlayfulShowcase() {
             <div className="flex flex-wrap gap-2">
               {CAMP_HUES.map((h) => (
                 <span key={h} className={cx(HUE_CLASS[h], "rounded-sm bg-hue-tint px-1.5 py-0.5 text-xs font-medium text-hue-ink")}>
-                  {h === "sky" ? "Design" : h === "moss" ? "Shipped" : h === "sun" ? "Launch" : h === "dusk" ? "Research" : h === "berry" ? "Client" : "Ops"}
+                  {h === "sky" ? i18nT("design") : h === "moss" ? "Shipped" : h === "sun" ? i18nT("launch") : h === "dusk" ? "Research" : h === "berry" ? i18nT("client") : "Ops"}
                 </span>
               ))}
             </div>
           </div>
         </SettingsSection>
 
-        <SettingsSection title="The ring motif" description="The logo's ring, extended: rings, a dotted orbit, an arc, a spark and the tile.">
+        <SettingsSection title={i18nT("theRingMotif")} description={i18nT("theLogoSRingExtended")}>
           <div className="grid grid-cols-2 items-end gap-6 rounded-lg border border-border p-4 sm:grid-cols-4 lg:grid-cols-6">
             <div className="space-y-2">
               <Rings hue="sky" size={96} />
-              <Caption>Rings, sky</Caption>
+              <Caption>{i18nT("ringsSky")}</Caption>
             </div>
             <div className="space-y-2 text-muted-foreground">
               <Rings size={96} count={2} />
-              <Caption>Rings, text colour</Caption>
+              <Caption>{i18nT("ringsTextColour")}</Caption>
             </div>
             <div className="space-y-2 text-muted-foreground">
               <Orbit size={96} />
-              <Caption>Orbit</Caption>
+              <Caption>{i18nT("orbit")}</Caption>
             </div>
             <div className="space-y-2">
               <div className="flex gap-2">
                 <Arc hue="dusk" sweep={0.3} start={30} size={44} />
                 <Arc hue="lake" sweep={0.7} size={44} track />
               </div>
-              <Caption>Arc</Caption>
+              <Caption>{i18nT("arc")}</Caption>
             </div>
             <div className="space-y-2">
               <div className="flex items-end gap-2">
@@ -197,7 +198,7 @@ export function PlayfulShowcase() {
                 <Spark hue="berry" size={14} />
                 <Spark hue="sky" size={10} />
               </div>
-              <Caption>Spark</Caption>
+              <Caption>{i18nT("spark")}</Caption>
             </div>
             <div className="space-y-2">
               <div className="flex gap-2">
@@ -211,12 +212,12 @@ export function PlayfulShowcase() {
                   <Inbox />
                 </Tile>
               </div>
-              <Caption>Tile</Caption>
+              <Caption>{i18nT("tile")}</Caption>
             </div>
           </div>
         </SettingsSection>
 
-        <SettingsSection title="Spot illustrations" description="For empty states, onboarding, errors and the 404. Under 600 bytes each, no image files.">
+        <SettingsSection title={i18nT("spotIllustrations")} description={i18nT("forEmptyStatesOnboardingErrors")}>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
             {Object.entries(SPOTS).map(([name, Spot]) => (
               <div key={name} className="flex flex-col items-center gap-2 rounded-lg border border-border p-4">
@@ -228,8 +229,8 @@ export function PlayfulShowcase() {
         </SettingsSection>
 
         <SettingsSection
-          title="Motion"
-          description="Checks and toggles spring, a card lifts a pixel, a finished task bursts. All of it stands still with reduced motion."
+          title={i18nT("motion")}
+          description={i18nT("checksAndTogglesSpringA")}
         >
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-4 rounded-lg border border-border p-4">
@@ -240,7 +241,7 @@ export function PlayfulShowcase() {
                     if (!done) celebrate(e.currentTarget)
                     setDone((d) => !d)
                   }}
-                  aria-label={done ? "Mark as incomplete" : "Mark as complete"}
+                  aria-label={done ? i18nT("markAsIncomplete") : i18nT("markAsCompleted")}
                   className="flex h-6 w-6 items-center justify-center"
                 >
                   {done ? (
@@ -249,53 +250,52 @@ export function PlayfulShowcase() {
                     <span className="block h-5 w-5 rounded-md border-2 border-muted-foreground/40" />
                   )}
                 </button>
-                <span className="text-sm">Post the load test numbers</span>
-                <span className="ml-auto text-2xs text-muted-foreground">Complete it to celebrate</span>
+                <span className="text-sm">{i18nT("postTheLoadTestNumbers")}</span>
+                <span className="ml-auto text-2xs text-muted-foreground">{i18nT("completeItToCelebrate")}</span>
               </div>
               <div className="flex items-center gap-3">
                 <Checkbox
                   ref={checkRef}
-                  aria-label="Springy check"
+                  aria-label={i18nT("springyCheck")}
                   onCheckedChange={(on) => on && springPop(checkRef.current)}
                 />
-                <span className="text-sm">A check that springs</span>
+                <span className="text-sm">{i18nT("aCheckThatSprings")}</span>
               </div>
               <div className="flex items-center gap-3">
-                <Switch aria-label="Springy toggle" defaultChecked />
-                <span className="text-sm">A toggle whose thumb lands with a slight overshoot</span>
+                <Switch aria-label={i18nT("springyToggle")} defaultChecked />
+                <span className="text-sm">{i18nT("aToggleWhoseThumbLands")}</span>
               </div>
               <div className="flex items-center gap-3">
                 <Button variant="outline" size="sm" onClick={(e) => celebrate(e.currentTarget)}>
-                  Celebrate
-                </Button>
-                <span className="text-2xs text-muted-foreground">For a first message, an import, a checklist done</span>
+                  {i18nT("celebrate")}</Button>
+                <span className="text-2xs text-muted-foreground">{i18nT("forAFirstMessageAn")}</span>
               </div>
             </div>
             <div className="space-y-4 rounded-lg border border-border p-4">
               <div className="flex items-center gap-4">
-                <ProgressRing value={0} label="Not started" />
-                <ProgressRing value={35} label="35 percent" />
-                <ProgressRing value={70} size={40} label="70 percent">
+                <ProgressRing value={0} label={i18nT("notStarted")} />
+                <ProgressRing value={35} label={i18nT("t35Percent")} />
+                <ProgressRing value={70} size={40} label={i18nT("t70Percent")}>
                   70
                 </ProgressRing>
-                <ProgressRing value={100} label="Done" />
+                <ProgressRing value={100} label={i18nT("done")} />
               </div>
-              <Progress value={62} aria-label="62 percent" />
+              <Progress value={62} aria-label={i18nT("t62Percent")} />
               <a
                 href="#motion"
                 onClick={(e) => e.preventDefault()}
                 className="hover-lift block rounded-lg border border-border bg-card p-4"
               >
-                <p className="text-sm font-medium">A card that lifts</p>
-                <p className="text-xs text-muted-foreground">1px and a little shadow, on pointers that hover.</p>
+                <p className="text-sm font-medium">{i18nT("aCardThatLifts")}</p>
+                <p className="text-xs text-muted-foreground">{i18nT("t1pxAndALittleShadow")}</p>
               </a>
             </div>
           </div>
         </SettingsSection>
 
         <SettingsSection
-          title="Colour themes"
-          description="Each theme washes the frame and colours what carries state: the current place, switches, checks, progress."
+          title={i18nT("colourThemes")}
+          description={i18nT("eachThemeWashesTheFrame")}
         >
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {VALID_COLOR_THEMES.map((t) => (
@@ -311,12 +311,12 @@ export function PlayfulShowcase() {
                     general
                   </div>
                   <div className="flex items-center gap-3 px-2 pt-2">
-                    <Switch aria-label={`${t} switch`} defaultChecked />
-                    <Checkbox aria-label={`${t} check`} defaultChecked />
+                    <Switch aria-label={i18nT("switch", { value0: (t) })} defaultChecked />
+                    <Checkbox aria-label={i18nT("check", { value0: (t) })} defaultChecked />
                     <RadioGroup defaultValue="a" className="flex">
-                      <RadioGroupItem value="a" aria-label={`${t} choice`} />
+                      <RadioGroupItem value="a" aria-label={i18nT("choice", { value0: (t) })} />
                     </RadioGroup>
-                    <Progress value={60} aria-label={`${t} progress`} className="h-1.5 flex-1" />
+                    <Progress value={60} aria-label={i18nT("progress", { value0: (t) })} className="h-1.5 flex-1" />
                   </div>
                 </div>
               </div>
@@ -324,7 +324,7 @@ export function PlayfulShowcase() {
           </div>
           <div className="app-frame overflow-hidden rounded-lg p-4">
             <p className="text-sm font-medium">app-frame</p>
-            <p className="text-xs text-muted-foreground">The frame: graphite, with the theme&apos;s glow and the grain.</p>
+            <p className="text-xs text-muted-foreground">{i18nT("theFrameGraphiteWithThe")}</p>
           </div>
         </SettingsSection>
       </div>

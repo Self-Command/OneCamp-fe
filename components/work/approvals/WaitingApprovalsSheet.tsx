@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import Link from "next/link"
 import { useState } from "react"
@@ -17,25 +18,25 @@ import { useWaitingApprovals } from "@/hooks/useWaitingApprovals"
  * answered elsewhere leaves it.
  */
 export default function WaitingApprovalsSheet({ onClose }: { onClose: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const waiting = useWaitingApprovals()
   const [now] = useState(() => new Date())
   const items = waiting.data?.data?.items ?? []
   const rows = approvalsToNeeds(items, now)
   return (
     <ResponsiveDialog
-      title="Waiting for my approval"
-      description="Open one to answer it on its card."
+      title={i18nT("waitingForMyApproval")}
+      description={i18nT("openOneToAnswerIt")}
       onClose={onClose}
       footer={
         <Button variant="secondary" onClick={onClose}>
-          Close
-        </Button>
+          {i18nT("closeAction")}</Button>
       }
     >
       {rows.length === 0 ? (
         <p role="status" className="py-6 text-center text-ui text-ink-2">
-          Nothing waits for your answer now.
-        </p>
+          {i18nT("nothingWaitsForYourAnswer")}</p>
       ) : (
         <ul className="-mx-2.5" data-waiting-list="">
           {rows.map((row) => (

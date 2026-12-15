@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useMemo, useState } from "react";
 import { format } from "date-fns";
@@ -21,6 +22,8 @@ export function typedDay(text: string, now: Date): Date | undefined {
  * and shows the calendar there on Enter. Escape or a click away closes it.
  */
 export function GoToDate({ anchor, now, onGo, onClose }: { anchor: HTMLElement; now: Date; onGo: (day: Date) => void; onClose: () => void }) {
+      const { t: i18nT } = useTranslation();
+    
     const [text, setText] = useState("");
     const day = useMemo(() => typedDay(text, now), [text, now]);
     // The period's title, or the one drawn in its place (components/ui/anchor).
@@ -38,13 +41,13 @@ export function GoToDate({ anchor, now, onGo, onClose }: { anchor: HTMLElement; 
                         e.preventDefault();
                         onGo(day);
                     })}
-                    aria-label="Go to a date"
+                    aria-label={i18nT("goToADate")}
                     aria-describedby="go-to-reads"
-                    placeholder="next Friday, 15 Nov"
+                    placeholder={i18nT("nextFriday15Nov")}
                     className="h-8 w-full rounded-md bg-raised px-2.5 text-ui text-ink shadow-e1 outline-none placeholder:text-ink-3 focus-visible:ring-1 focus-visible:ring-brand/50"
                 />
                 <p id="go-to-reads" aria-live="polite" className="px-1 pb-0.5 pt-1.5 text-meta text-ink-3">
-                    {day ? format(day, "EEEE d MMMM yyyy") : text.trim() ? "Try a day like next Friday or 15 Nov" : "Type a day, like next Friday or 15 Nov"}
+                    {day ? format(day, "EEEE d MMMM yyyy") : text.trim() ? i18nT("tryADayLikeNext") : i18nT("typeADayLikeNext")}
                 </p>
             </PopoverContent>
         </Popover>

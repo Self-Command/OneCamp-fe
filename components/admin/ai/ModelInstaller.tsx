@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * ModelInstaller — install (pull) a local Ollama model by tag, with live
@@ -55,6 +56,8 @@ export const ModelInstaller: React.FC<{
    */
   ollamaLatestVersion?: string
 }> = ({ providerId, onInstalled, ollamaLatestVersion }) => {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const [tag, setTag] = useState("")
   const [pulling, setPulling] = useState(false)
@@ -87,20 +90,20 @@ export const ModelInstaller: React.FC<{
           return
         }
         if (result.ok) {
-          toast({ title: "Model installed", description: model })
+          toast({ title: i18nT("modelInstalled"), description: model })
           onInstalled()
           setTag("")
         } else {
           toast({
-            title: `Couldn't install ${model}`,
-            description: result.error || "The download didn't finish. Try again.",
+            title: i18nT("couldnTInstall", { value0: (model) }),
+            description: result.error || i18nT("theDownloadDidnTFinish"),
             variant: "destructive",
           })
         }
       })
       .catch((e: unknown) => {
         if ((e as { name?: string })?.name !== "AbortError") {
-          toast({ title: `Couldn't install ${model}`, description: apiErrorMessage(e, "The download didn't finish. Try again."), variant: "destructive" })
+          toast({ title: i18nT("couldnTInstall", { value0: (model) }), description: apiErrorMessage(e, i18nT("theDownloadDidnTFinish")), variant: "destructive" })
         }
       })
       .finally(() => {
@@ -118,14 +121,13 @@ export const ModelInstaller: React.FC<{
   return (
     <div className="rounded-md border border-dashed border-border p-3 space-y-3">
       <div>
-        <Label className="text-xs font-medium">Install a model</Label>
+        <Label className="text-xs font-medium">{i18nT("installAModel")}</Label>
         <p className="text-2xs text-muted-foreground">
-          Type any tag from{" "}
+          {i18nT("typeAnyTagFrom")}{" "}
           <a href="https://ollama.com/library" target="_blank" rel="noreferrer" className="underline">
             ollama.com/library
           </a>{" "}
-          and pull it live.
-        </p>
+          {i18nT("andPullItLive")}</p>
       </div>
 
       <div className="flex flex-wrap items-end gap-2">
@@ -134,7 +136,7 @@ export const ModelInstaller: React.FC<{
             list="ollama-suggestions"
             value={tag}
             disabled={pulling}
-            placeholder="e.g. llama3.3:70b"
+            placeholder={i18nT("eGLlama3370b")}
             onChange={(e) => setTag(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !pulling) start()
@@ -148,12 +150,10 @@ export const ModelInstaller: React.FC<{
         </div>
         {!pulling ? (
           <Button size="sm" onClick={start} disabled={!tag.trim()}>
-            <Download className="h-4 w-4 mr-1" /> Install
-          </Button>
+            <Download className="h-4 w-4 mr-1" /> {i18nT("install")}</Button>
         ) : (
           <Button size="sm" variant="destructive" onClick={cancel}>
-            <X className="h-4 w-4 mr-1" /> Cancel
-          </Button>
+            <X className="h-4 w-4 mr-1" /> {i18nT("cancel")}</Button>
         )}
       </div>
 
@@ -161,7 +161,7 @@ export const ModelInstaller: React.FC<{
       {progress && pulling && (
         <div className="space-y-1">
           <div className="flex items-center justify-between text-2xs text-muted-foreground">
-            <span>{progress.status || "working…"}</span>
+            <span>{progress.status || i18nT("working")}</span>
             {progress.total ? (
               <span>
                 {formatBytes(progress.completed || 0)} / {formatBytes(progress.total)}
@@ -171,14 +171,13 @@ export const ModelInstaller: React.FC<{
           {/* The shared bar: it moves by transform, where this one grew its
               width (a layout on every tick of a pull), and fills with the
               theme's progress colour. */}
-          <Progress value={pct ?? 33} className="h-1.5" aria-label={`Installing ${tag.trim() || "the model"}`} />
+          <Progress value={pct ?? 33} className="h-1.5" aria-label={i18nT("installing", { value0: (tag.trim() || i18nT("installingTheModel")) })} />
         </div>
       )}
 
       {progress?.done && progress.status === "success" && !pulling && (
         <p className="text-xs text-success-ink flex items-center gap-1">
-          <CheckCircle2 className="h-3.5 w-3.5" /> Installed.
-        </p>
+          <CheckCircle2 className="h-3.5 w-3.5" /> {i18nT("installed3")}</p>
       )}
 
       {/* Ollama-too-old: actionable, not a silent failure */}

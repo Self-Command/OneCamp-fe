@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import type { ComponentType, ReactNode } from "react"
 import type * as Menu from "@/components/ui/dropdown-menu"
@@ -123,6 +124,8 @@ const keepMovedFocus = (e: Event) => {
 }
 
 export default function MessageMoreMenu(p: MessageMoreMenuProps) {
+      const { t: i18nT } = useTranslation();
+    
     const { on } = p
     const { DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, Button } = p.parts
     const Trash2 = p.icons.delete
@@ -182,13 +185,11 @@ export default function MessageMoreMenu(p: MessageMoreMenuProps) {
                     <DeleteConfirm className="px-2 pb-1.5 pt-1">
                         <DropdownMenuItem asChild onSelect={(e) => { e.preventDefault(); p.setConfirming(false) }}>
                             <Button size="xs" variant="ghost">
-                                Cancel
-                            </Button>
+                                {i18nT("cancel")}</Button>
                         </DropdownMenuItem>
                         <DropdownMenuItem asChild onSelect={p.deleteMessage}>
                             <Button size="xs" variant="destructive">
-                                Delete
-                            </Button>
+                                {i18nT("delete")}</Button>
                         </DropdownMenuItem>
                     </DeleteConfirm>
                 ) : (

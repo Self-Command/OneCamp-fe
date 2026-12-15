@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Settings > Docs (docs C6-2): the workspace's docs policies, and the work of
 // people who left.
@@ -61,6 +62,8 @@ async function keep(after: PolicyInfo) {
 }
 
 function ExportRow({ info }: { info: PolicyInfo }) {
+    const { t: i18nT } = useTranslation();
+  
   const { status, run } = useSaveStatus()
   const [pending, setPending] = React.useState<boolean | null>(null)
   const change = async (next: boolean) => {
@@ -71,8 +74,8 @@ function ExportRow({ info }: { info: PolicyInfo }) {
   return (
     <SwitchRow
       id="docs-export"
-      label="Members can export docs"
-      description="As Markdown, HTML, PDF or Word. Admins always can."
+      label={i18nT("membersCanExportDocs")}
+      description={i18nT("asMarkdownHTMLPDFOr")}
       checked={pending ?? info.value === true}
       disabled={status.state === "saving"}
       status={status}
@@ -87,26 +90,29 @@ function ExportRow({ info }: { info: PolicyInfo }) {
  * opens in place.
  */
 function BuiltInSites() {
+    const { t: i18nT } = useTranslation();
+  
   const [open, setOpen] = React.useState(false)
   const names = EMBED_SITE_NAMES as readonly string[]
   const rest = names.length - 3
   return (
     <p className="mb-2 text-ui-sm text-ink-2 text-pretty" data-built-in-sites="">
-      <span className={cn(open ? "inline" : "hidden sm:inline")}>{names.join(", ")} always can.</span>
+      <span className={cn(open ? "inline" : "hidden sm:inline")}>{names.join(", ")} {i18nT("alwaysCan")}</span>
       {!open ? (
         <span className="sm:hidden">
-          {names.slice(0, 3).join(", ")} and{" "}
+          {names.slice(0, 3).join(", ")} {i18nT("and")}{" "}
           <button type="button" onClick={() => setOpen(true)} className="rounded-sm font-medium text-ink underline underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-brand">
             {rest} more
           </button>{" "}
-          always can.
-        </span>
+          {i18nT("alwaysCan")}</span>
       ) : null}
     </p>
   )
 }
 
 function LifetimeRow({ info }: { info: PolicyInfo }) {
+    const { t: i18nT } = useTranslation();
+  
   const { status, run } = useSaveStatus()
   const confirm = useConfirm()
   const { toast } = useToast()
@@ -128,14 +134,14 @@ function LifetimeRow({ info }: { info: PolicyInfo }) {
       try {
         stopped = await linksStoppedBy(next)
       } catch (e) {
-        toast({ title: "The links couldn't be counted", description: apiErrorMessage(e, "Try again in a moment."), variant: "destructive" })
+        toast({ title: i18nT("theLinksCouldnTBe"), description: apiErrorMessage(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
         return
       }
       if (stopped > 0) {
         confirm({
-          title: `Shorten links to ${lifetimeLabel(next)}?`,
-          description: `${stopped === 1 ? "1 link" : `${stopped} links`} older than ${lifetimeLabel(next)} stop working now. Raising the limit later brings them back.`,
-          confirmText: "Shorten links",
+          title: i18nT("shortenLinksTo", { value0: (lifetimeLabel(next)) }),
+          description: i18nT("olderThanStopWorkingNow", { value0: ((stopped === 1 ? i18nT("olderThanStopWorkingNow1Link") : i18nT("olderThanStopWorkingNowLinks", { value0: (stopped) }))), value1: (lifetimeLabel(next)) }),
+          confirmText: i18nT("shortenLinks"),
           destructive: true,
           onConfirm: () => save(next),
         })
@@ -146,15 +152,15 @@ function LifetimeRow({ info }: { info: PolicyInfo }) {
   }
   return (
     <SettingRow
-      label="Longest a link lasts"
-      description="Every guest link and published page, from when it was made. Personal meeting rooms aren't limited."
+      label={i18nT("longestALinkLasts")}
+      description={i18nT("everyGuestLinkAndPublished")}
       controlId="docs-link-lifetime"
       status={status}
       layout="stacked"
     >
       <SegmentedControl
         id="docs-link-lifetime"
-        aria-label="Longest a link lasts"
+        aria-label={i18nT("longestALinkLasts")}
         aria-describedby="docs-link-lifetime-desc"
         value={String(pending ?? saved)}
         onValueChange={(v) => void choose(Number(v))}
@@ -166,6 +172,8 @@ function LifetimeRow({ info }: { info: PolicyInfo }) {
 }
 
 function EmbedRow({ info }: { info: PolicyInfo }) {
+    const { t: i18nT } = useTranslation();
+  
   const { status, run } = useSaveStatus()
   const saved = React.useMemo(() => (Array.isArray(info.value) ? (info.value as string[]) : []), [info.value])
   const [draft, setDraft] = React.useState<string[] | null>(null)
@@ -187,8 +195,8 @@ function EmbedRow({ info }: { info: PolicyInfo }) {
   const save = () => put(hosts, { what: "Sites docs can embed", undo: () => put(saved) })
   return (
     <SettingRow
-      label="Sites docs can embed"
-      description="Add your own sites; *.example.com covers its subdomains."
+      label={i18nT("sitesDocsCanEmbed")}
+      description={i18nT("addYourOwnSitesExample")}
       controlId="docs-embed-sites"
       // A refusal is said once, under the field: the row keeps its hint and its dot.
       status={refusal ? { ...status, error: undefined } : status}
@@ -210,11 +218,9 @@ function EmbedRow({ info }: { info: PolicyInfo }) {
       {changed ? (
         <div className="mt-2 flex justify-end gap-2">
           <Button variant="ghost" size="sm" onClick={() => setDraft(null)}>
-            Cancel
-          </Button>
+            {i18nT("cancel")}</Button>
           <Button size="sm" onClick={() => void save()} disabled={status.state === "saving" || hosts.some((h) => !!EMBED_HOST_RULES.problem(h))}>
-            Save sites
-          </Button>
+            {i18nT("saveSites")}</Button>
         </div>
       ) : null}
     </SettingRow>
@@ -222,6 +228,8 @@ function EmbedRow({ info }: { info: PolicyInfo }) {
 }
 
 function HandOverDialog({ person, onClose }: { person: DepartedPerson; onClose(): void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [to, setTo] = React.useState<PickedPerson[]>([])
   const [busy, setBusy] = React.useState(false)
   const [error, setError] = React.useState("")
@@ -233,15 +241,15 @@ function HandOverDialog({ person, onClose }: { person: DepartedPerson; onClose()
     try {
       const moved = await handOver(person.user_uuid, to[0].uuid)
       toast({
-        title: `Handed on to ${to[0].name}`,
+        title: i18nT("handedOnTo", { value0: (to[0].name) }),
         description: moved.failed
-          ? `${workSummary(moved.docs, moved.boards ?? 0, moved.links)} moved. ${moved.failed} couldn't, so try again later.`
-          : `${workSummary(moved.docs, moved.boards ?? 0, moved.links)} moved.`,
+          ? i18nT("movedCouldnTSoTry", { value0: (workSummary(moved.docs, moved.boards ?? 0, moved.links)), value1: (moved.failed) })
+          : i18nT("moved2", { value0: (workSummary(moved.docs, moved.boards ?? 0, moved.links)) }),
       })
       await appMutate(DEPARTED_KEY)
       onClose()
     } catch (e) {
-      setError(apiErrorMessage(e, "Their work couldn't be handed on. Try again in a moment."))
+      setError(apiErrorMessage(e, i18nT("theirWorkCouldnTBe")))
       await appMutate(DEPARTED_KEY)
     } finally {
       setBusy(false)
@@ -249,25 +257,22 @@ function HandOverDialog({ person, onClose }: { person: DepartedPerson; onClose()
   }
   return (
     <ResponsiveDialog
-      title={`Hand on ${person.name}'s work`}
-      description={`${workSummary(person.docs, person.boards ?? 0, person.links)}. Each doc's and board's people see who it went to, and links and pages keep working.`}
+      title={i18nT("handOnSWork", { value0: (person.name) })}
+      description={i18nT("eachDocSAndBoard", { value0: (workSummary(person.docs, person.boards ?? 0, person.links)) })}
       onClose={onClose}
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
-            Cancel
-          </Button>
+            {i18nT("cancel")}</Button>
           <Button onClick={() => void go()} busy={busy} disabled={!to[0]}>
-            Hand on
-          </Button>
+            {i18nT("handOn2")}</Button>
         </>
       }
     >
       <label htmlFor="handover-to" className="text-ui-sm font-medium text-ink-2">
-        To
-      </label>
+        {i18nT("to2")}</label>
       <div className="mt-1">
-        <PeoplePicker id="handover-to" value={to} onChange={(people) => setTo(people.slice(-1))} placeholder="Someone in the workspace" />
+        <PeoplePicker id="handover-to" value={to} onChange={(people) => setTo(people.slice(-1))} placeholder={i18nT("someoneInTheWorkspace")} />
       </div>
       {error ? (
         <p role="alert" className="mt-2 text-xs text-danger-ink text-pretty">
@@ -279,6 +284,8 @@ function HandOverDialog({ person, onClose }: { person: DepartedPerson; onClose()
 }
 
 function DepartedRow({ person, onHandOver }: { person: DepartedPerson; onHandOver(): void }) {
+    const { t: i18nT } = useTranslation();
+  
   const confirm = useConfirm()
   const { toast } = useToast()
   const left = formatDistanceToNow(new Date(person.left_at), { addSuffix: true })
@@ -288,7 +295,7 @@ function DepartedRow({ person, onHandOver }: { person: DepartedPerson; onHandOve
       <div className="min-w-0 flex-1">
         <p className="truncate text-ui font-medium text-ink">{person.name}</p>
         <p className="text-meta text-ink-3">
-          Left {left} · {workSummary(person.docs, person.boards ?? 0, person.links)}
+          {i18nT("left")}{" "}{left} · {workSummary(person.docs, person.boards ?? 0, person.links)}
         </p>
       </div>
       {/* On a phone the actions take their own line under the name, so the name isn't squeezed. */}
@@ -300,41 +307,41 @@ function DepartedRow({ person, onHandOver }: { person: DepartedPerson; onHandOve
             className="text-danger-ink hover:text-danger-ink"
             onClick={() =>
               confirm({
-                title: `Turn off ${person.name}'s links?`,
-                description: `${person.links === 1 ? "Their 1 link stops" : `All ${person.links} of their links stop`} working now, published pages included. To share again, someone makes a new link.`,
-                confirmText: "Turn off links",
+                title: i18nT("turnOffSLinks", { value0: (person.name) }),
+                description: i18nT("workingNowPublishedPagesIncluded", { value0: ((person.links === 1 ? i18nT("workingNowPublishedPagesIncludedTheir1LinkStops") : i18nT("workingNowPublishedPagesIncludedAllOfTheirLinks", { value0: (person.links) }))) }),
+                confirmText: i18nT("turnOffLinks"),
                 destructive: true,
                 onConfirm: async () => {
                   try {
                     const n = await turnOffLinks(person.user_uuid)
-                    toast({ title: n === 1 ? "1 link turned off" : `${n} links turned off` })
+                    toast({ title: n === 1 ? i18nT("t1LinkTurnedOff") : i18nT("linksTurnedOff", { value0: (n) }) })
                   } catch (e) {
-                    toast({ title: "Their links weren't turned off", description: apiErrorMessage(e, "Try again in a moment."), variant: "destructive" })
+                    toast({ title: i18nT("theirLinksWerenTTurned"), description: apiErrorMessage(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
                   }
                   await appMutate(DEPARTED_KEY)
                 },
               })
             }
           >
-            Turn off links
-          </Button>
+            {i18nT("turnOffLinks")}</Button>
         ) : null}
         <Button variant="secondary" size="sm" onClick={onHandOver}>
-          Hand on…
-        </Button>
+          {i18nT("handOn")}</Button>
       </div>
     </li>
   )
 }
 
 function DepartedSection() {
+    const { t: i18nT } = useTranslation();
+  
   const departed = useFetch<{ data?: { people?: DepartedPerson[] } }>(DEPARTED_KEY, undefined, undefined, OWN_ERRORS)
   const [handing, setHanding] = React.useState<DepartedPerson | null>(null)
   const people = departed.data?.data?.people ?? []
   let body: React.ReactNode
   if (!departed.data && !departed.isError) {
     body = (
-      <SettingsCard aria-label="Loading the people who left">
+      <SettingsCard aria-label={i18nT("loadingThePeopleWhoLeft")}>
         <SettingsRowsSkeleton rows={2} control="button" />
       </SettingsCard>
     )
@@ -348,8 +355,7 @@ function DepartedSection() {
     body = (
       <SettingsCard>
         <p className="px-4 py-3 text-ui text-ink-2" data-departed-empty="">
-          No one who left has docs, boards or links under their name.
-        </p>
+          {i18nT("noOneWhoLeftHas")}</p>
       </SettingsCard>
     )
   } else {
@@ -366,8 +372,8 @@ function DepartedSection() {
   return (
     <SettingsSection
       id="docs-departed"
-      title="People who left"
-      description="Their docs stay theirs and their links keep working until you hand them on or turn them off."
+      title={i18nT("peopleWhoLeft")}
+      description={i18nT("theirDocsStayTheirsAnd")}
     >
       {body}
       {handing ? <HandOverDialog person={handing} onClose={() => setHanding(null)} /> : null}
@@ -376,12 +382,14 @@ function DepartedSection() {
 }
 
 export default function DocPoliciesCard() {
+    const { t: i18nT } = useTranslation();
+  
   const policies = useFetch<{ data: PolicyInfo[] }>(ADMIN_POLICIES_KEY, undefined, undefined, OWN_ERRORS)
   const byKey = new Map((policies.data?.data ?? []).map((p) => [p.key, p]))
   let body: React.ReactNode
   if (!policies.data && !policies.isError) {
     body = (
-      <SettingsCard aria-label="Loading the docs policies">
+      <SettingsCard aria-label={i18nT("loadingTheDocsPolicies")}>
         <SettingsRowsSkeleton rows={3} />
       </SettingsCard>
     )
@@ -405,7 +413,7 @@ export default function DocPoliciesCard() {
   }
   return (
     <>
-      <SettingsSection id="docs-policies" title="Policies" description="What members can do with docs, and how long the links they share last.">
+      <SettingsSection id="docs-policies" title={i18nT("policies")} description={i18nT("whatMembersCanDoWith")}>
         {body}
       </SettingsSection>
       <DepartedSection />

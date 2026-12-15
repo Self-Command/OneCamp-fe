@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * MeetingPrepDialog — "Prep brief" for an upcoming event.
@@ -26,6 +27,8 @@ const MeetingPrepDialog: React.FC<{
   onOpenChange: (v: boolean) => void
   eventUUID: string
 }> = ({ open, onOpenChange, eventUUID }) => {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const [loading, setLoading] = useState(false)
   const [result, setResult] = useState<MeetingPrepResult | null>(null)
@@ -36,7 +39,7 @@ const MeetingPrepDialog: React.FC<{
     try {
       const res = await meetingPrep(eventUUID)
       if (!res.enabled) {
-        toast({ title: "AI is not enabled for this workspace", variant: "destructive" })
+        toast({ title: i18nT("aIIsNotEnabledFor"), variant: "destructive" })
         return
       }
       setResult(res)
@@ -61,18 +64,14 @@ const MeetingPrepDialog: React.FC<{
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-primary" /> Prep brief
-          </DialogTitle>
+            <Sparkles className="h-4 w-4 text-primary" /> {i18nT("prepBrief")}</DialogTitle>
           <DialogDescription>
-            A quick brief for this meeting, drawn from related discussion and your open items. Nothing
-            is changed.
-          </DialogDescription>
+            {i18nT("aQuickBriefForThis")}</DialogDescription>
         </DialogHeader>
 
         {loading ? (
           <div className="flex items-center gap-2 py-8 text-sm text-muted-foreground">
-            <Loader2 className="h-4 w-4 animate-spin" /> Preparing your brief…
-          </div>
+            <Loader2 className="h-4 w-4 animate-spin" /> {i18nT("preparingYourBrief")}</div>
         ) : result ? (
           <div className="flex flex-col gap-3 min-w-0">
             {result.brief ? (
@@ -81,12 +80,11 @@ const MeetingPrepDialog: React.FC<{
               </div>
             ) : (
               <p className="text-sm text-muted-foreground">
-                {result.note || "Not enough context yet to prepare a brief for this meeting."}
+                {result.note || i18nT("notEnoughContextYetTo")}
               </p>
             )}
             <Button variant="ghost" size="sm" className="self-start" onClick={load} disabled={loading}>
-              <RefreshCw className="mr-1 h-3.5 w-3.5" /> Regenerate
-            </Button>
+              <RefreshCw className="mr-1 h-3.5 w-3.5" /> {i18nT("regenerate")}</Button>
           </div>
         ) : null}
       </DialogContent>

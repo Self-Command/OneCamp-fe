@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useEffect, useRef } from "react"
 
@@ -17,6 +18,8 @@ interface CreateDocDialogProps {
  * kept so every caller of openUI("createDoc") gets the new behaviour.
  */
 const CreateDocDialog: React.FC<CreateDocDialogProps> = ({ dialogOpenState, setOpenState }) => {
+      const { t: i18nT } = useTranslation();
+    
     const { create } = useCreateDoc()
     const started = useRef(false)
 
@@ -31,8 +34,7 @@ const CreateDocDialog: React.FC<CreateDocDialogProps> = ({ dialogOpenState, setO
 
     return dialogOpenState ? (
         <span className="sr-only" role="status">
-            Making a new doc…
-        </span>
+            {i18nT("makingANewDoc")}</span>
     ) : null
 };
 

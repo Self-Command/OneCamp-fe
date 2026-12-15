@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import {useCallback, useEffect, useState} from "react";
 import { useLayoutOnce } from "@/components/task/useLayoutOnce";
@@ -32,6 +33,8 @@ import { hasPageAfter } from "@/lib/http/pageCount"
 const EMPTY_SORT_FILTER: sortingAndFilterOptionInterface = { sort: [], filters: [] }
 
 export const MyTaskList = ({ searchQuery }: { searchQuery: string }) => {
+      const { t: i18nT } = useTranslation();
+    
     const searchParams = useSearchParams()
 
 
@@ -177,7 +180,7 @@ export const MyTaskList = ({ searchQuery }: { searchQuery: string }) => {
         return (
             <div className="flex flex-col items-center justify-center py-20 px-4 w-full h-full min-h-[50vh]">
                 {isFiltered ? (
-                    <EmptyState icon={Search} title="No tasks found" description="No tasks match your current search or filters." />
+                    <EmptyState icon={Search} title={i18nT("noTasksFound")} description={i18nT("noTasksMatchYourCurrent")} />
                 ) : (
                     <NothingAssigned />
                 )}

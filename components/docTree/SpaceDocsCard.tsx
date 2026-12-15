@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The team page's Docs card's heading (docs programme B5), titled as its
 // Projects and Members cards are, and what stands in while the card's own
@@ -13,6 +14,8 @@ import { CardHeader, CardTitle } from "@/components/ui/card"
 import { FileText } from "@/lib/icons"
 
 export function SpaceDocsCardHeader({ children }: { children?: React.ReactNode }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <CardHeader className="px-0 pb-6 pt-0">
       <div className="mb-1 flex items-center gap-2">
@@ -20,8 +23,7 @@ export function SpaceDocsCardHeader({ children }: { children?: React.ReactNode }
           <FileText className="h-4 w-4 text-primary" />
         </div>
         <CardTitle as="h2" className="flex-1 text-xl font-bold tracking-tight">
-          Docs
-        </CardTitle>
+          {i18nT("docs")}</CardTitle>
         {children}
       </div>
     </CardHeader>

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 
@@ -71,13 +72,15 @@ export function DatesProperty({
   /** The task's SLA chip (linear-24 W2), beside when it is due. */
   sla?: React.ReactNode
 }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <div className={propertyRow()} data-property="dates">
-      <span className={propertyLabel}>Dates</span>
+      <span className={propertyLabel}>{i18nT("dates")}</span>
       <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-        <DateProperty bare isAdmin={isAdmin} label="Start date" emptyText={due ? "Start" : isAdmin ? "Add dates" : "None"} value={start} onSelect={onStart} onClear={() => onStart(undefined)} />
+        <DateProperty bare isAdmin={isAdmin} label={i18nT("startDate")} emptyText={due ? "Start" : isAdmin ? "Add dates" : "None"} value={start} onSelect={onStart} onClear={() => onStart(undefined)} />
         {(start || due) && <span className="text-ink-4" aria-hidden>→</span>}
-        {(start || due) && <DateProperty bare isAdmin={isAdmin} label="Due date" emptyText="Due" value={due} onSelect={onDue} onClear={() => onDue(undefined)} />}
+        {(start || due) && <DateProperty bare isAdmin={isAdmin} label={i18nT("dueDate")} emptyText="Due" value={due} onSelect={onDue} onClear={() => onDue(undefined)} />}
         {due && !done && <DueLabel date={due} variant="panel" className="ml-1" />}
         {sla}
       </div>
@@ -108,6 +111,8 @@ function readMore(): boolean {
  * it hides. Opening snaps the space and fades the rows in, 16ms apart.
  */
 export function MoreFields({ children }: { children: React.ReactNode }) {
+    const { t: i18nT } = useTranslation();
+  
   const [open, setOpen] = React.useState(false)
   const [hidden, setHidden] = React.useState<string[]>([])
   const [folds, setFolds] = React.useState(false)
@@ -169,7 +174,7 @@ export function MoreFields({ children }: { children: React.ReactNode }) {
           className="-ml-2 mt-0.5 inline-flex h-7 max-w-full items-center gap-1.5 rounded-sm px-2 text-meta font-[510] text-ink-3 transition-colors hover:bg-hover hover:text-ink-2"
         >
           <ChevronDown className={cn("size-3.5 shrink-0 transition-transform", open ? "rotate-180" : "-rotate-90")} aria-hidden />
-          <span className="shrink-0">{open ? "Fewer fields" : "More fields"}</span>
+          <span className="shrink-0">{open ? i18nT("fewerFields") : i18nT("moreFields")}</span>
           {!open && hidden.length > 0 && (
             <>
               <span className="shrink-0 font-normal">·</span>

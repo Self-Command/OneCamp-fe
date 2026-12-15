@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { type ReactNode, useEffect, useMemo, useState } from "react"
 import { useFetch } from "@/hooks/useFetch"
@@ -19,6 +20,8 @@ interface ExternalUsersResponse {
 }
 
 const ExternalUsersCard = () => {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const [pageIndex, setPageIndex] = useState(0)
   const [allUsers, setAllUsers] = useState<ExternalUserItem[]>([])
@@ -60,10 +63,10 @@ const ExternalUsersCard = () => {
     const user = allUsers.find((u) => u.user_uuid === userUUID)
     const name = user?.display_name || user?.user_name || user?.user_email_id || "this person"
     confirm({
-      title: `Unlink ${name} from GitHub?`,
+      title: i18nT("unlinkFromGitHub", { value0: (name) }),
       description:
-        "Their work here stays, but their account is no longer matched to their GitHub account, so new GitHub activity is not tied to them.",
-      confirmText: "Unlink from GitHub",
+        i18nT("theirWorkHereStaysBut"),
+      confirmText: i18nT("unlinkFromGitHub2"),
       destructive: true,
       onConfirm: () => unlink(userUUID, name),
     })
@@ -79,13 +82,13 @@ const ExternalUsersCard = () => {
         payload: { user_uuid: userUUID },
       })
       .then(() => {
-        toast({ title: `${name} is unlinked from GitHub` })
+        toast({ title: i18nT("isUnlinkedFromGitHub", { value0: (name) }) })
       })
       .catch((e) => {
         setAllUsers(previous)
         toast({
-          title: "Couldn't unlink them from GitHub",
-          description: apiErrorMessage(e, "Try again in a moment."),
+          title: i18nT("couldnTUnlinkThemFrom"),
+          description: apiErrorMessage(e, i18nT("tryAgainInAMoment")),
           variant: "destructive",
         })
       })
@@ -104,27 +107,27 @@ const ExternalUsersCard = () => {
   } else if (loaded && filteredUsers.length === 0) {
     state = filtering ? (
       <PeopleNoMatch
-        title={`No one matches ${quoted(searchQuery)}.`}
-        hint="Search by name, GitHub login or email address."
+        title={i18nT("noOneMatches", { value0: (quoted(searchQuery)) })}
+        hint={i18nT("searchByNameGitHubLogin")}
         onClear={() => setSearchQuery("")}
       />
     ) : (
       <PeopleFirstRun
-        title="No external users"
-        description="People outside the company show up here when GitHub activity in a linked repository names someone who hasn't joined."
+        title={i18nT("noExternalUsers")}
+        description={i18nT("peopleOutsideTheCompanyShow")}
       />
     )
   }
 
   return (
     <PeopleFrame
-      label="External users"
+      label={i18nT("externalUsers")}
       count={peopleCount({ shown: filteredUsers.length, total: allUsers.length, more: hasMore, filtering, loaded })}
       search={{
         value: searchQuery,
         onChange: setSearchQuery,
-        placeholder: "Search external users…",
-        label: "Search external users",
+        placeholder: i18nT("searchExternalUsers"),
+        label: i18nT("searchExternalUsers2"),
         name: "external-user-search",
       }}
       loading={allUsers.length === 0 && userList.isLoading && !userList.isError}

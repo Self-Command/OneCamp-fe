@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // KeywordsInput: words and short phrases gathered as chips. Type one and
 // press Enter (or the +); each chip has its own remove. One control for every
@@ -62,6 +63,8 @@ export function KeywordsInput({
   /** Why the server refused the unsaved words, said where Try again would be. */
   unsavedWhy?: string
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [draft, setDraft] = React.useState("")
   const full = max !== undefined && value.length >= max
   // Code points, as the server counts runes: one emoji is one character.
@@ -86,13 +89,13 @@ export function KeywordsInput({
               add()
             }
           }}
-          placeholder={full ? `You can keep up to ${max}.` : placeholder}
+          placeholder={full ? i18nT("youCanKeepUpTo", { value0: (max) }) : placeholder}
           autoComplete="off"
           maxLength={maxLength}
           disabled={disabled || full}
         />
         <Button
-          aria-label="Add keyword"
+          aria-label={i18nT("addKeyword")}
           type="button"
           variant="outline"
           size="icon"
@@ -105,7 +108,7 @@ export function KeywordsInput({
         </Button>
       </div>
       {value.length > 0 && (
-        <ul className="flex flex-wrap gap-1.5" aria-label="Keywords kept">
+        <ul className="flex flex-wrap gap-1.5" aria-label={i18nT("keywordsKept")}>
           {value.map((kw) => {
             const state = unsaved?.includes(kw) ? "Not saved" : saving?.includes(kw) ? "Saving…" : ""
             return (
@@ -121,7 +124,7 @@ export function KeywordsInput({
                 {state && <span className={cn("text-3xs", state === "Not saved" ? "text-danger-ink" : "text-ink-3")}>{state}</span>}
                 <button
                   type="button"
-                  aria-label={`Remove keyword ${kw}`}
+                  aria-label={i18nT("removeKeyword", { value0: (kw) })}
                   disabled={disabled}
                   onClick={() => onChange(value.filter((k) => k !== kw))}
                   // A Not saved word's only way out: 44px on a touch screen.
@@ -136,8 +139,7 @@ export function KeywordsInput({
       )}
       {onRetry && unsaved && unsaved.length > 0 && (
         <Button type="button" variant="outline" size="sm" onClick={onRetry} disabled={disabled} className="h-11 justify-self-start md:h-8">
-          Try again
-        </Button>
+          {i18nT("tryAgain")}</Button>
       )}
       {unsavedWhy && unsaved && unsaved.length > 0 && <p className="text-xs text-danger-ink">{unsavedWhy}</p>}
     </div>

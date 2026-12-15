@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import {Button} from "@/components/ui/button";
 import {Controller, useForm} from "react-hook-form";
@@ -58,6 +59,8 @@ const CreateChannelDialog: React.FC<CreateTeamDialogProps> = ({
                                                                   dialogOpenState,
                                                                   setOpenState,
                                                               }) => {
+      const { t: i18nT } = useTranslation();
+    
     const {
         control,
         handleSubmit,
@@ -119,14 +122,13 @@ const CreateChannelDialog: React.FC<CreateTeamDialogProps> = ({
         <Dialog onOpenChange={closeModal} open={dialogOpenState}>
             <DialogContent className="max-w-[95vw] bg-sheet shadow-e4 sm:max-w-[480px]">
                 <DialogHeader className="space-y-1">
-                    <DialogTitle className="text-start text-title-3 font-semibold text-ink">New channel</DialogTitle>
+                    <DialogTitle className="text-start text-title-3 font-semibold text-ink">{i18nT("newChannel")}</DialogTitle>
                     <DialogDescription className="text-start text-ui text-ink-2">
-                        Channels are where a team talks, plans and decides.
-                    </DialogDescription>
+                        {i18nT("channelsAreWhereATeam")}</DialogDescription>
                 </DialogHeader>
                 <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
                     <div className="space-y-1.5">
-                        <Label htmlFor="newChannelName" className="text-ui-sm font-medium text-ink">Channel name</Label>
+                        <Label htmlFor="newChannelName" className="text-ui-sm font-medium text-ink">{i18nT("channelName")}</Label>
                         <Controller
                             name="channel_name"
                             control={control}
@@ -159,17 +161,16 @@ const CreateChannelDialog: React.FC<CreateTeamDialogProps> = ({
                             ) : waitingForCheck ? (
                                 <span className="flex items-center gap-1.5 text-ink-3">
                                     <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
-                                    Checking #{ch_name.trim()}…
+                                    {i18nT("checking4")}{ch_name.trim()}…
                                 </span>
                             ) : nameAvailable ? (
                                 <span className="flex items-center gap-1.5 text-success-ink">
                                     <CheckCircle className="size-3.5" aria-hidden="true" />
-                                    #{ch_name.trim()} is free
-                                </span>
+                                    #{ch_name.trim()} {i18nT("isFree")}</span>
                             ) : nameTaken ? (
                                 <span className="flex items-center gap-1.5 text-danger-ink">
                                     <AlertCircle className="size-3.5" aria-hidden="true" />
-                                    Taken. Try #{ch_name.trim()}-2
+                                    {i18nT("takenTry")}{ch_name.trim()}-2
                                 </span>
                             ) : null}
                         </div>
@@ -182,8 +183,8 @@ const CreateChannelDialog: React.FC<CreateTeamDialogProps> = ({
                             <div data-setting-row="" className="flex min-h-14 items-center gap-3 rounded-xl bg-raised px-3 py-2.5 shadow-e1">
                                 <Tile hue="lake" size="md"><Lock aria-hidden="true" /></Tile>
                                 <div className="min-w-0 flex-1">
-                                    <Label htmlFor="new-channel-private" className="text-ui font-medium text-ink">Private channel</Label>
-                                    <p className="text-meta text-ink-3 text-pretty">Only invited members can find and join it.</p>
+                                    <Label htmlFor="new-channel-private" className="text-ui font-medium text-ink">{i18nT("privateChannel")}</Label>
+                                    <p className="text-meta text-ink-3 text-pretty">{i18nT("onlyInvitedMembersCanFind2")}</p>
                                 </div>
                                 <Switch id="new-channel-private" checked={field.value} onCheckedChange={field.onChange} />
                             </div>
@@ -192,13 +193,12 @@ const CreateChannelDialog: React.FC<CreateTeamDialogProps> = ({
 
                     <DialogFooter className="gap-2 sm:gap-2">
                         <Button type="button" variant="ghost" onClick={closeModal} disabled={isSubmitting}>
-                            Cancel
-                        </Button>
+                            {i18nT("cancel")}</Button>
                         <Button
                             type="submit"
                             disabled={!isValid || !nameAvailable} busy={isSubmitting}
                         >
-                            {isSubmitting ? "Creating…" : "Create channel"}
+                            {isSubmitting ? i18nT("creating") : i18nT("createChannel")}
                         </Button>
                     </DialogFooter>
                 </form>

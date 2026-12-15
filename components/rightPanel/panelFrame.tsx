@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useDispatch } from "react-redux"
 import { Button } from "@/components/ui/button"
@@ -10,15 +11,17 @@ import { closeRightPanel } from "@/store/slice/desktopRightPanelSlice"
 
 /** The right panel's Close (Esc): in RightPanelHeader, and over a panel that isn't in yet. */
 export function PanelClose() {
+      const { t: i18nT } = useTranslation();
+    
     const dispatch = useDispatch()
     return (
         <Tooltip>
             <TooltipTrigger asChild>
-                <Button size="icon" variant="ghost" onClick={() => dispatch(closeRightPanel())} className="h-7 w-7 shrink-0 text-ink-3 hover:text-ink" aria-label="Close panel">
+                <Button size="icon" variant="ghost" onClick={() => dispatch(closeRightPanel())} className="h-7 w-7 shrink-0 text-ink-3 hover:text-ink" aria-label={i18nT("closePanel")}>
                     <X className="h-4 w-4" />
                 </Button>
             </TooltipTrigger>
-            <TooltipContent>Close panel<span className="shell-tip-kbd">Esc</span></TooltipContent>
+            <TooltipContent>{i18nT("closePanel")}<span className="shell-tip-kbd">{i18nT("esc")}</span></TooltipContent>
         </Tooltip>
     )
 }

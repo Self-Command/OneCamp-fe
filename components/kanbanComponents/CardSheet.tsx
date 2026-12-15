@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { ArrowUpRight } from "@/lib/icons"
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer"
@@ -41,19 +42,21 @@ export function CardSheet({
     onOpenTask: (task: TaskInfoInterface) => void
     onMove: (task: TaskInfoInterface, column: string) => void
 }) {
+      const { t: i18nT } = useTranslation();
+    
     return (
         <Drawer detent="menu" open={open && task !== null} onOpenChange={onOpenChange}>
             <DrawerContent data-card-sheet="">
                 <DrawerHeader className="px-5 pb-1 pt-2">
                     <DrawerTitle className="line-clamp-2 text-sm font-[510] leading-5">{task?.task_name}</DrawerTitle>
-                    <DrawerDescription className="sr-only">{canMove ? "Open the task, or move it to another column." : "Open the task."}</DrawerDescription>
+                    <DrawerDescription className="sr-only">{canMove ? i18nT("openTheTaskOrMove") : i18nT("openTheTask")}</DrawerDescription>
                 </DrawerHeader>
                 {task && (
                     <div className="pb-2">
-                        <SheetGroup label="Task">
+                        <SheetGroup label={i18nT("task")}>
                             <DrawerItem
                                 icon={ArrowUpRight}
-                                label="Open task"
+                                label={i18nT("openTask2")}
                                 onClick={() => {
                                     onOpenChange(false)
                                     onOpenTask(task)
@@ -63,9 +66,8 @@ export function CardSheet({
                         {canMove && (
                             <>
                                 <p aria-hidden="true" className="px-5 pb-1 pt-3 text-xs font-[510] text-ink-3">
-                                    Move to
-                                </p>
-                                <SheetGroup label="Move to">
+                                    {i18nT("moveTo2")}</p>
+                                <SheetGroup label={i18nT("moveTo2")}>
                                     {columns.map((c) => (
                                         <DrawerItem
                                             key={c.value}

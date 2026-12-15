@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { memo } from "react"
 import { THREAD_COMPOSER_PLACEHOLDER } from "@/lib/utils/composerPlaceholders"
@@ -31,6 +32,8 @@ export const ThreadReplyBox = memo(function ThreadReplyBox({ kind, conversation,
     thread: string
     channelName?: string
 }) {
+      const { t: i18nT } = useTranslation();
+    
     const { draft, revision, me, send, onChange, onActionFiles, openUpload, setAlsoSend } = useThreadReply(kind, conversation, thread, true)
     return (
         <div className="shrink-0 px-3 pb-3 pt-1" data-command-surface={threadSurfaceKey(thread)} {...mentionPlaceAttrs(kind, kind === "dm" ? getGroupingId(conversation, me) : conversation, true)}>
@@ -63,7 +66,7 @@ export const ThreadReplyBox = memo(function ThreadReplyBox({ kind, conversation,
                         checked={draft.alsoSend}
                         onCheckedChange={(v) => setAlsoSend(v === true)}
                     />
-                    {channelName ? `Also send to #${channelName}` : "Also send to channel"}
+                    {channelName ? i18nT("alsoSendTo", { value0: (channelName) }) : i18nT("alsoSendToChannel")}
                 </label>
             )}
         </div>

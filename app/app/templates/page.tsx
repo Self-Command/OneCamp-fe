@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import dynamic from "next/dynamic"
@@ -99,6 +100,8 @@ function TemplateTile({ t }: { t: MarketplaceTemplate }) {
 }
 
 export default function TemplatesPage() {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const router = useRouter()
   const confirm = useConfirm()
@@ -148,7 +151,7 @@ export default function TemplatesPage() {
     try {
       const res = await installTemplate(t.id, aroundTeam ? { project_team_uuid: aroundTeam } : undefined)
       const made = res.project_name ? ` Its project ${res.project_name} and channel #${res.channel_name} are made too.` : ""
-      toast(startsHere(res.kind) ? { title: `Started “${res.name}”`, description: `Opening it now.${made}` } : { title: `Installed "${res.name}"`, description: "Opening it now." })
+      toast(startsHere(res.kind) ? { title: i18nT("started", { value0: (res.name) }), description: i18nT("openingItNow", { value0: (made) }) } : { title: i18nT("installed", { value0: (res.name) }), description: i18nT("openingItNow2") })
       setSelected(null)
       // A template that made a base (airtable-17) opens its home.
       const base = (res as { base_id?: string }).base_id
@@ -162,15 +165,15 @@ export default function TemplatesPage() {
 
   const handleDelete = async (t: MarketplaceTemplate) => {
     confirm({
-      title: `Remove the template "${t.name}"?`,
-      description: "It is taken out of the templates gallery for everyone.",
-      confirmText: "Remove template",
+      title: i18nT("removeTheTemplate", { value0: (t.name) }),
+      description: i18nT("itIsTakenOutOf"),
+      confirmText: i18nT("removeTemplate"),
       destructive: true,
       onConfirm: async () => {
         setBusyId(t.id)
         try {
           await deleteTemplate(t.id)
-          toast({ title: "Template removed" })
+          toast({ title: i18nT("templateRemoved") })
           setSelected(null)
           mutate()
         } catch {
@@ -184,10 +187,9 @@ export default function TemplatesPage() {
 
   return (
     <div className="container mx-auto max-w-5xl px-4 py-8">
-      <PageHeader eyebrow="Shared by your team" title="Templates" className="mb-6">
+      <PageHeader eyebrow="Shared by your team" title={i18nT("templates")} className="mb-6">
         <p className="text-sm text-muted-foreground">
-          Docs, boards and projects to start from, and agents, automations and tables, ready to install as your own copy.
-        </p>
+          {i18nT("docsBoardsAndProjectsTo")}</p>
       </PageHeader>
 
       {/* On a touch screen wrapped rows sit 14px apart (44 less their 30). */}
@@ -213,7 +215,7 @@ export default function TemplatesPage() {
 
       {firstLoad ? (
         // Mirrors the real grid and its cards' height, badge line included.
-        <div role="status" aria-label="Loading templates">
+        <div role="status" aria-label={i18nT("loadingTemplates")}>
           <SkeletonCards
             cards={6}
             gridClassName="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
@@ -236,13 +238,13 @@ export default function TemplatesPage() {
           icon={Sparkles}
           // An empty kind names itself: "No templates yet" under Tables read as
           // though the whole gallery were empty.
-          title={kind ? `No ${KIND_META[kind].label.toLowerCase()} templates yet` : "No templates yet"}
+          title={kind ? i18nT("noTemplatesYet", { value0: (KIND_META[kind].label.toLowerCase()) }) : i18nT("noTemplatesYet2")}
           description={
             kind === "project"
-              ? "Save a project as a template from its menu, and everyone who creates projects can start from it."
+              ? i18nT("saveAProjectAsA")
               : kind === "board"
-                ? "Save a board as a template from its More menu, and anyone in the workspace can start a board from it."
-                : "Publish an agent, automation, or table you built so your team can install it in one click."
+                ? i18nT("saveABoardAsA")
+                : i18nT("publishAnAgentAutomationOr")
           }
           className="rounded-2xl border border-border/60 px-6 py-16"
         />
@@ -279,7 +281,7 @@ export default function TemplatesPage() {
                 )}
                 {!!look?.tables?.length && <p className="text-ui-sm text-ink-2">{makesLine(look.tables)}</p>}
                 {t.author_name && (
-                  <p className="mt-auto pt-2 text-xs text-muted-foreground">by {t.author_name}</p>
+                  <p className="mt-auto pt-2 text-xs text-muted-foreground">{i18nT("by")}{" "}{t.author_name}</p>
                 )}
               </button>
             )
@@ -301,7 +303,7 @@ export default function TemplatesPage() {
               {t.description && <p className="line-clamp-2 text-sm text-muted-foreground">{t.description}</p>}
               <p className="mt-auto pt-2 text-xs text-muted-foreground">
                 <span className="tabular-nums">{taskCount(t.task_count)}</span>
-                {!t.built_in && t.created_by ? ` · by ${t.created_by}` : ""}
+                {!t.built_in && t.created_by ? i18nT("by2", { value0: (t.created_by) }) : ""}
               </p>
             </button>
           ))}
@@ -324,7 +326,7 @@ export default function TemplatesPage() {
                   {selected.name}
                 </DialogTitle>
                 <DialogDescription>
-                  {KIND_META[selected.kind]?.label} · by {selected.author_name || "a teammate"}
+                  {KIND_META[selected.kind]?.label} {i18nT("by3")}{" "}{selected.author_name || i18nT("aTeammate")}
                 </DialogDescription>
               </DialogHeader>
 
@@ -361,7 +363,7 @@ export default function TemplatesPage() {
               <div className="flex items-center gap-2">
                 <Button onClick={() => handleInstall(selected)} busy={busyId === selected.id} className="gap-1.5">
                   <UseIcon className="h-4 w-4" />
-                  {startsHere(selected.kind) ? "Use template" : "Install"}
+                  {startsHere(selected.kind) ? i18nT("useTemplate") : i18nT("install")}
                 </Button>
                 {/* OneCamp's own templates are every workspace's: nobody removes them. */}
                 {!selectedLook?.builtin && (
@@ -371,10 +373,9 @@ export default function TemplatesPage() {
                     className="text-danger-ink"
                     onClick={() => handleDelete(selected)}
                     disabled={busyId === selected.id}
-                    title="Remove (author or admin only)"
+                    title={i18nT("removeAuthorOrAdminOnly")}
                   >
-                    <Trash2 className="h-4 w-4 mr-1" /> Remove
-                  </Button>
+                    <Trash2 className="h-4 w-4 mr-1" /> {i18nT("remove")}</Button>
                 )}
               </div>
             </>
@@ -391,6 +392,8 @@ export default function TemplatesPage() {
  * project with it chosen, since a project needs a team and a name first.
  */
 function ProjectTemplateDialog({ template: t, onClose }: { template: TemplateSummary | null; onClose: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const dispatch = useDispatch()
   const confirm = useConfirm()
   const { toast } = useToast()
@@ -403,18 +406,18 @@ function ProjectTemplateDialog({ template: t, onClose }: { template: TemplateSum
 
   const remove = (t: TemplateSummary) =>
     confirm({
-      title: `Delete the template "${t.name}"?`,
-      description: "Nobody can start a project from it any more. Projects made from it stay as they are.",
-      confirmText: "Delete template",
+      title: i18nT("deleteTheTemplate", { value0: (t.name) }),
+      description: i18nT("nobodyCanStartAProject"),
+      confirmText: i18nT("deleteTemplate"),
       destructive: true,
       onConfirm: async () => {
         setBusy(true)
         try {
           await deleteProjectTemplate(t.id)
-          toast({ title: "Template deleted" })
+          toast({ title: i18nT("templateDeleted") })
           onClose()
         } catch (err) {
-          toast({ variant: "destructive", title: "That template couldn't be deleted", description: apiErrorMessage(err, "Try again in a moment.") })
+          toast({ variant: "destructive", title: i18nT("thatTemplateCouldnTBe"), description: apiErrorMessage(err, i18nT("tryAgainInAMoment")) })
         } finally {
           setBusy(false)
         }
@@ -436,7 +439,7 @@ function ProjectTemplateDialog({ template: t, onClose }: { template: TemplateSum
               </DialogTitle>
               <DialogDescription>
                 {KIND_META.project.label} · {taskCount(t.task_count)}
-                {t.built_in ? "" : ` · by ${t.created_by || "a teammate"}`}
+                {t.built_in ? "" : i18nT("by2", { value0: (t.created_by || i18nT("by2ATeammate")) })}
               </DialogDescription>
             </DialogHeader>
 
@@ -444,13 +447,13 @@ function ProjectTemplateDialog({ template: t, onClose }: { template: TemplateSum
             <div className="rounded-lg bg-sunken p-4" data-template-preview={t.id}>
               <MiniBoard id={t.id} tasks={t.task_count} />
               {t.preview.length > 0 && (
-                <ul className="mt-3 space-y-1 text-ui-sm text-ink-2" aria-label="Its first tasks">
+                <ul className="mt-3 space-y-1 text-ui-sm text-ink-2" aria-label={i18nT("itsFirstTasks")}>
                   {t.preview.map((name, i) => (
                     <li key={i} className="truncate">
                       {name}
                     </li>
                   ))}
-                  {more > 0 && <li className="tabular-nums text-ink-3">and {more} more</li>}
+                  {more > 0 && <li className="tabular-nums text-ink-3">{i18nT("and")}{" "}{more} more</li>}
                 </ul>
               )}
             </div>
@@ -458,12 +461,10 @@ function ProjectTemplateDialog({ template: t, onClose }: { template: TemplateSum
             <div className="flex items-center gap-2">
               <Button onClick={() => use(t.id)} busy={busy} className="gap-1.5">
                 <FolderKanban className="h-4 w-4" />
-                Use template
-              </Button>
+                {i18nT("useTemplate")}</Button>
               {t.can_delete && (
                 <Button variant="ghost" size="sm" className="text-danger-ink" onClick={() => remove(t)} disabled={busy}>
-                  {busy ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Trash2 className="mr-1 h-4 w-4" />} Delete
-                </Button>
+                  {busy ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Trash2 className="mr-1 h-4 w-4" />} {i18nT("delete")}</Button>
               )}
             </div>
           </>

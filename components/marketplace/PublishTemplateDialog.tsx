@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { Button } from "@/components/ui/button"
@@ -36,6 +37,8 @@ export function PublishTemplateDialog({
   defaultIcon?: string
   onPublished?: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const [name, setName] = React.useState(defaultName || "")
   const [description, setDescription] = React.useState("")
@@ -53,7 +56,7 @@ export function PublishTemplateDialog({
   const submit = async () => {
     const trimmed = name.trim()
     if (!trimmed) {
-      toast({ title: "Give your template a name", variant: "destructive" })
+      toast({ title: i18nT("giveYourTemplateAName"), variant: "destructive" })
       return
     }
     setBusy(true)
@@ -65,7 +68,7 @@ export function PublishTemplateDialog({
         icon: icon.trim() || undefined,
         payload,
       })
-      toast({ title: "Saved as a template" })
+      toast({ title: i18nT("savedAsATemplate2") })
       onOpenChange(false)
       onPublished?.()
     } catch {
@@ -80,41 +83,37 @@ export function PublishTemplateDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-primary" /> Save as template
-          </DialogTitle>
+            <Sparkles className="h-5 w-5 text-primary" /> {i18nT("saveAsTemplate")}</DialogTitle>
           <DialogDescription>
-            Share this {kind} so teammates can install their own copy in one click.
-          </DialogDescription>
+            {i18nT("shareThis")}{" "}{kind} {i18nT("soTeammatesCanInstallTheir")}</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-3">
           <div className="space-y-1">
-            <label className="text-xs font-medium text-muted-foreground">Name</label>
+            <label className="text-xs font-medium text-muted-foreground">{i18nT("name")}</label>
             <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={120} autoFocus />
           </div>
           <div className="space-y-1">
-            <label className="text-xs font-medium text-muted-foreground">Description</label>
+            <label className="text-xs font-medium text-muted-foreground">{i18nT("description")}</label>
             <Textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="What does it do? When should someone use it?"
+              placeholder={i18nT("whatDoesItDoWhen")}
               className="min-h-[70px]"
               maxLength={2000}
             />
           </div>
           <div className="space-y-1">
-            <label className="text-xs font-medium text-muted-foreground">Icon (emoji, optional)</label>
+            <label className="text-xs font-medium text-muted-foreground">{i18nT("iconEmojiOptional")}</label>
             <Input value={icon} onChange={(e) => setIcon(e.target.value)} maxLength={8} className="w-24" />
           </div>
         </div>
 
         <div className="flex justify-end gap-2">
           <Button variant="ghost" onClick={() => onOpenChange(false)}>
-            Cancel
-          </Button>
+            {i18nT("cancel")}</Button>
           <Button onClick={submit} busy={busy}>
-            Publish
-          </Button>
+            {i18nT("publish")}</Button>
         </div>
       </DialogContent>
     </Dialog>

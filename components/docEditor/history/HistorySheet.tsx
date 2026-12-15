@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * Version history (docs programme B8, collaboration.md P1-B; registered as the
@@ -67,6 +68,8 @@ function useShowChanges(): [boolean, (on: boolean) => void] {
 }
 
 export default function HistorySheet({ docId, onClose }: { docId: string; onClose(): void }) {
+    const { t: i18nT } = useTranslation();
+  
   const sheet = useSheetMode()
   const bus = useDocBus()
   const [open, setOpen] = React.useState(true)
@@ -258,9 +261,9 @@ export default function HistorySheet({ docId, onClose }: { docId: string; onClos
     <ConfirmAlertDialog
       open={confirming}
       onOpenChange={setConfirming}
-      title={selected.name?.trim() ? `Restore “${selected.name.trim()}”?` : `Restore the version from ${whenInSentence(selected)}?`}
-      description="The doc goes back to this version for everyone, at once. What it says now is kept as a version first, so you can restore that if you change your mind."
-      confirmText="Restore version"
+      title={selected.name?.trim() ? i18nT("restore3", { value0: (selected.name.trim()) }) : i18nT("restoreTheVersionFrom2", { value0: (whenInSentence(selected)) })}
+      description={i18nT("theDocGoesBackTo")}
+      confirmText={i18nT("restoreVersion")}
       icon={RotateCcw}
       onConfirm={restore}
     />
@@ -285,22 +288,20 @@ export default function HistorySheet({ docId, onClose }: { docId: string; onClos
               <div className="-mx-4 -mt-3 flex items-center gap-3 border-t border-line px-4 pt-2.5">
                 <label className="flex flex-1 items-center gap-2 text-ui text-ink-2">
                   <Switch checked={showChanges} onCheckedChange={setShowChanges} />
-                  Show changes
-                </label>
+                  {i18nT("showChanges")}</label>
                 <Button className="gap-1.5" onClick={() => setConfirming(true)} data-restore-version="">
                   <RotateCcw className="!size-3.5" aria-hidden="true" />
-                  Restore
-                </Button>
+                  {i18nT("restore")}</Button>
               </div>
             ) : undefined
           }
         >
-          <DrawerTitle className="sr-only">Version history</DrawerTitle>
-          <DrawerDescription className="sr-only">Read, compare, name and restore earlier versions of {docTitle}.</DrawerDescription>
+          <DrawerTitle className="sr-only">{i18nT("versionHistory")}</DrawerTitle>
+          <DrawerDescription className="sr-only">{i18nT("readCompareNameAndRestore")}{" "}{docTitle}.</DrawerDescription>
           {!reading ? (
             <div className="flex min-h-0 flex-1 flex-col">
               <div className="flex shrink-0 items-center gap-2 px-4 pb-2 pt-1">
-                <h2 className="min-w-0 flex-1 truncate text-title-3 text-ink">Version history</h2>
+                <h2 className="min-w-0 flex-1 truncate text-title-3 text-ink">{i18nT("versionHistory")}</h2>
                 {save}
               </div>
               <div className="min-h-0 flex-1 overflow-y-auto">{rail}</div>
@@ -310,8 +311,7 @@ export default function HistorySheet({ docId, onClose }: { docId: string; onClos
               <div className="flex shrink-0 items-center gap-1 px-2 pb-1">
                 <Button variant="ghost" size="sm" className="gap-1 px-2" onClick={() => setPhoneView("list")}>
                   <ChevronLeft aria-hidden="true" />
-                  Versions
-                </Button>
+                  {i18nT("versions")}</Button>
               </div>
               <VersionBar version={selected} people={people} onName={rename} showChanges={showChanges} onShowChanges={setShowChanges} onRestore={() => setConfirming(true)} compact />
               {diffBar}
@@ -338,15 +338,15 @@ export default function HistorySheet({ docId, onClose }: { docId: string; onClos
           <span aria-hidden="true" className="flex size-7 items-center justify-center rounded-lg bg-hover text-ink-2">
             <History className="size-4" />
           </span>
-          <DialogTitle className="text-heading text-ink">Version history</DialogTitle>
+          <DialogTitle className="text-heading text-ink">{i18nT("versionHistory")}</DialogTitle>
           <DialogDescription className="min-w-0 truncate text-ui text-ink-3">{docTitle}</DialogDescription>
           <div className="flex-1" />
-          <Button variant="ghost" size="icon-sm" onClick={close} aria-label="Close version history" title="Close (Esc)">
+          <Button variant="ghost" size="icon-sm" onClick={close} aria-label={i18nT("closeVersionHistory")} title={i18nT("closeEsc")}>
             <X />
           </Button>
         </div>
         <div className="flex min-h-0 flex-1">
-          <section aria-label={selected ? versionTitle(selected) : "Version"} className="flex min-w-0 flex-1 flex-col">
+          <section aria-label={selected ? versionTitle(selected) : i18nT("version")} className="flex min-w-0 flex-1 flex-col">
             {selected && (
               <VersionBar
                 version={selected}
@@ -361,9 +361,9 @@ export default function HistorySheet({ docId, onClose }: { docId: string; onClos
             {diffBar}
             {preview}
           </section>
-          <aside aria-label="Versions" className="flex w-[280px] shrink-0 flex-col border-l border-line lg:w-[320px]">
+          <aside aria-label={i18nT("versions")} className="flex w-[280px] shrink-0 flex-col border-l border-line lg:w-[320px]">
             <div className="flex h-12 shrink-0 items-center gap-2 px-4">
-              <span className="flex-1 text-meta font-medium text-ink-3">Versions</span>
+              <span className="flex-1 text-meta font-medium text-ink-3">{i18nT("versions")}</span>
               {save}
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto">{rail}</div>
@@ -386,6 +386,8 @@ const whenInSentence = (v: DocVersion) => versionWhen(v).replace(/^(Today|Yester
  * Save pinned in the sheet's footer.
  */
 function SaveVersion({ docId, onSaved, compact }: { docId: string; onSaved(v: DocVersion): Promise<void>; compact?: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   const [open, setOpen] = React.useState(false)
   const [name, setName] = React.useState("")
   const [busy, setBusy] = React.useState(false)
@@ -397,7 +399,7 @@ function SaveVersion({ docId, onSaved, compact }: { docId: string; onSaved(v: Do
       const v = await saveVersion(docId, name)
       setOpen(false)
       setName("")
-      toast({ title: name.trim() ? `Saved "${name.trim()}"` : "Saved a version" })
+      toast({ title: name.trim() ? i18nT("saved3", { value0: (name.trim()) }) : i18nT("savedAVersion") })
       await onSaved(v)
     } catch (e) {
       setError((e as Error).message)
@@ -408,14 +410,12 @@ function SaveVersion({ docId, onSaved, compact }: { docId: string; onSaved(v: Do
   const trigger = (
     <Button variant={compact ? "secondary" : "ghost"} size="sm" className="gap-1.5" data-save-version="">
       <Plus aria-hidden="true" />
-      Save version
-    </Button>
+      {i18nT("saveVersion")}</Button>
   )
   const formId = React.useId()
   const button = (
     <Button type="submit" form={formId} size={compact ? "lg" : "sm"} busy={busy} className={cn("gap-1.5", compact && "h-11 w-full")}>
-      Save version
-    </Button>
+      {i18nT("saveVersion")}</Button>
   )
   const form = (
     <form
@@ -427,18 +427,17 @@ function SaveVersion({ docId, onSaved, compact }: { docId: string; onSaved(v: Do
       className="space-y-2.5"
     >
       <label className="block text-ui font-medium text-ink" htmlFor="history-save-name">
-        Keep the doc as it is now
-      </label>
+        {i18nT("keepTheDocAsIt")}</label>
       <input
         id="history-save-name"
         value={name}
         maxLength={MAX_NAME}
         onChange={(e) => setName(e.target.value)}
-        placeholder="Name it, if you like"
+        placeholder={i18nT("nameItIfYouLike")}
         autoFocus
         className="h-8 w-full rounded-md bg-sunken px-2.5 text-ui text-ink outline-none ring-1 ring-inset ring-line focus-visible:ring-2 focus-visible:ring-brand max-sm:h-11 max-sm:text-base"
       />
-      <p className="text-meta text-ink-3">Named versions are kept until you remove the name.</p>
+      <p className="text-meta text-ink-3">{i18nT("namedVersionsAreKeptUntil")}</p>
       {error && (
         <p role="alert" className="text-meta text-danger-ink">
           {error}
@@ -452,7 +451,7 @@ function SaveVersion({ docId, onSaved, compact }: { docId: string; onSaved(v: Do
       <Drawer open={open} onOpenChange={setOpen}>
         <DrawerTrigger asChild>{trigger}</DrawerTrigger>
         <DrawerContent aria-describedby={undefined} data-save-version-sheet="" footer={button}>
-          <DrawerTitle className="sr-only">Save version</DrawerTitle>
+          <DrawerTitle className="sr-only">{i18nT("saveVersion")}</DrawerTitle>
           <OverlayBody asChild className="mx-0 px-4 pb-2 pt-1">
             <div>{form}</div>
           </OverlayBody>

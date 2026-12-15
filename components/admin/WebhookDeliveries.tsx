@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import { RotateCw } from "@/lib/icons"
@@ -91,6 +92,8 @@ export interface WebhookDeliveriesProps {
 }
 
 export function WebhookDeliveries({ webhookId, paused, secret, http, toast, ErrorRow }: WebhookDeliveriesProps) {
+    const { t: i18nT } = useTranslation();
+  
   const [lists, setLists] = useState<Lists>({ waiting: [], failed: [], more: {} })
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -166,8 +169,8 @@ export function WebhookDeliveries({ webhookId, paused, secret, http, toast, Erro
       await replayDelivery(http, webhookId, d.id)
       setSent((s) => new Set(s).add(d.id))
       toast({
-        title: "Sending it again",
-        description: paused ? "It goes when you resume the webhook." : "With the same event id, so the far end can tell it's a resend.",
+        title: i18nT("sendingItAgain"),
+        description: paused ? i18nT("itGoesWhenYouResume") : i18nT("withTheSameEventId"),
         tone: "success",
       })
       await load()
@@ -194,8 +197,8 @@ export function WebhookDeliveries({ webhookId, paused, secret, http, toast, Erro
       const count = await replayFailedDeliveries(http, webhookId)
       setSent((s) => new Set([...s, ...listed]))
       toast({
-        title: count === 1 ? "Sending 1 delivery again" : `Sending ${count} deliveries again`,
-        description: paused ? "They go when you resume the webhook." : "Each with its own event id, so the far end can tell a resend.",
+        title: count === 1 ? i18nT("sending1DeliveryAgain") : i18nT("sendingDeliveriesAgain", { value0: (count) }),
+        description: paused ? i18nT("theyGoWhenYouResume") : i18nT("eachWithItsOwnEvent"),
         tone: "success",
       })
       await load()
@@ -240,12 +243,11 @@ export function WebhookDeliveries({ webhookId, paused, secret, http, toast, Erro
                   className="max-md:h-11"
                   busy={sending[d.id]}
                   disabled={sendingAll}
-                  aria-label={`Send the ${d.event_type} delivery again`}
+                  aria-label={i18nT("sendTheDeliveryAgain", { value0: (d.event_type) })}
                   onClick={() => void sendAgain(d)}
                 >
                   <RotateCw aria-hidden="true" />
-                  Send again
-                </Button>
+                  {i18nT("sendAgain")}</Button>
               )}
             </span>
           </span>
@@ -288,7 +290,7 @@ export function WebhookDeliveries({ webhookId, paused, secret, http, toast, Erro
         )}
         {lists.more[state] && (
           <Button type="button" variant="ghost" size="sm" className="mt-1 text-xs max-md:h-11" busy={loadingMore[state]} onClick={() => void loadMore(state)}>
-            {state === "pending" ? "More waiting" : "More failed"}
+            {state === "pending" ? i18nT("moreWaiting") : i18nT("moreFailed")}
           </Button>
         )}
       </div>
@@ -299,13 +301,11 @@ export function WebhookDeliveries({ webhookId, paused, secret, http, toast, Erro
     <section data-webhook-deliveries="" aria-labelledby={`wh-waiting-${webhookId}`}>
       <div className="mb-2 flex min-h-8 flex-wrap items-center justify-between gap-2">
         <h4 id={`wh-waiting-${webhookId}`} className="text-xs font-medium text-muted-foreground">
-          Waiting and failed
-        </h4>
+          {i18nT("waitingAndFailed")}</h4>
         {(lists.failed.length > 1 || lists.more.dead) && (
           <Button type="button" variant="ghost" size="sm" className="h-8 text-xs" busy={sendingAll} onClick={() => void sendAllAgain()}>
             <RotateCw aria-hidden="true" />
-            Send all failed again
-          </Button>
+            {i18nT("sendAllFailedAgain")}</Button>
         )}
       </div>
       {refused.all && (
@@ -314,15 +314,14 @@ export function WebhookDeliveries({ webhookId, paused, secret, http, toast, Erro
         </p>
       )}
       {loading && rows.length === 0 ? (
-        <div role="status" aria-label="Loading waiting and failed deliveries">
+        <div role="status" aria-label={i18nT("loadingWaitingAndFailedDeliveries")}>
           <SkeletonRows rows={2} avatar={false} lines={1} />
         </div>
       ) : loadError && rows.length === 0 ? (
         <ErrorRow subject="the waiting and failed deliveries" detail={loadError} onRetry={() => void load()} retrying={loading} />
       ) : rows.length === 0 ? (
         <p data-deliveries-empty="" className="text-xs text-muted-foreground">
-          Nothing is waiting or failed.
-        </p>
+          {i18nT("nothingIsWaitingOrFailed")}</p>
       ) : (
         <>
           {group("pending", "Waiting", lists.waiting)}

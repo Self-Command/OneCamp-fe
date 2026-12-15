@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * SystemStatsBar — shows server headroom (disk, RAM, CPU) so an admin can
@@ -29,16 +30,17 @@ const Bar: React.FC<{ pct: number }> = ({ pct }) => {
 }
 
 export const SystemStatsBar: React.FC<{ stats: SystemStats; onRefresh: () => void }> = ({ stats, onRefresh }) => {
+    const { t: i18nT } = useTranslation();
+  
   return (
     // A section of the Models section, its figures in one box: it was a box
     // with its own title row and a lower-case "refresh".
     <SettingsSection
       level={3}
-      title="Server resources"
+      title={i18nT("serverResources")}
       action={
         <Button variant="ghost" size="sm" className={sectionActionClass} onClick={onRefresh}>
-          <RefreshCw aria-hidden="true" /> Refresh
-        </Button>
+          <RefreshCw aria-hidden="true" /> {i18nT("refresh")}</Button>
       }
     >
       <div className="space-y-3 rounded-lg border border-border p-4">
@@ -47,24 +49,22 @@ export const SystemStatsBar: React.FC<{ stats: SystemStats; onRefresh: () => voi
         {/* Disk */}
         <div className="space-y-1">
           <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <HardDrive className="h-3.5 w-3.5" /> Disk (model storage)
-          </div>
+            <HardDrive className="h-3.5 w-3.5" /> {i18nT("diskModelStorage")}</div>
           <Bar pct={stats.disk_used_percent} />
           <p className="text-xs">
             <span className="font-medium">{formatBytes(stats.disk_free_bytes)}</span> free
-            <span className="text-muted-foreground"> of {formatBytes(stats.disk_total_bytes)}</span>
+            <span className="text-muted-foreground"> {i18nT("of")}{" "}{formatBytes(stats.disk_total_bytes)}</span>
           </p>
         </div>
 
         {/* RAM */}
         <div className="space-y-1">
           <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <MemoryStick className="h-3.5 w-3.5" /> Memory
-          </div>
+            <MemoryStick className="h-3.5 w-3.5" /> {i18nT("memory")}</div>
           <Bar pct={stats.mem_used_percent} />
           <p className="text-xs">
             <span className="font-medium">{formatBytes(stats.mem_available_bytes)}</span> available
-            <span className="text-muted-foreground"> of {formatBytes(stats.mem_total_bytes)}</span>
+            <span className="text-muted-foreground"> {i18nT("of")}{" "}{formatBytes(stats.mem_total_bytes)}</span>
           </p>
         </div>
 
@@ -74,10 +74,9 @@ export const SystemStatsBar: React.FC<{ stats: SystemStats; onRefresh: () => voi
             <Cpu className="h-3.5 w-3.5" /> CPU
           </div>
           <p className="text-xs">
-            <span className="font-medium">{stats.cpu_count}</span> logical cores
-          </p>
+            <span className="font-medium">{stats.cpu_count}</span> {i18nT("logicalCores")}</p>
           {typeof stats.cpu_used_percent === "number" && stats.cpu_used_percent > 0 && (
-            <p className="text-xs text-muted-foreground">{stats.cpu_used_percent.toFixed(0)}% in use</p>
+            <p className="text-xs text-muted-foreground">{stats.cpu_used_percent.toFixed(0)}{i18nT("inUse")}</p>
           )}
         </div>
       </div>
@@ -89,11 +88,10 @@ export const SystemStatsBar: React.FC<{ stats: SystemStats; onRefresh: () => voi
           <Badge variant="secondary">{stats.ollama_version}</Badge>
           {stats.ollama_update_available ? (
             <Badge variant="destructive" className="gap-1">
-              <AlertTriangle className="h-3 w-3" /> update available
-              {stats.ollama_latest_version ? ` (${stats.ollama_latest_version})` : ""}
+              <AlertTriangle className="h-3 w-3" /> {i18nT("updateAvailable")}{stats.ollama_latest_version ? ` (${stats.ollama_latest_version})` : ""}
             </Badge>
           ) : (
-            <Badge variant="outline">up to date</Badge>
+            <Badge variant="outline">{i18nT("upToDate")}</Badge>
           )}
         </div>
       )}
@@ -116,9 +114,7 @@ export const SystemStatsBar: React.FC<{ stats: SystemStats; onRefresh: () => voi
       )}
 
       <p className="text-xs text-muted-foreground">
-        The disk figure is the API container&apos;s filesystem; where models live on another disk, set AI_DISK_PATH
-        to that volume for an exact figure.
-      </p>
+        {i18nT("theDiskFigureIsThe")}</p>
       </div>
     </SettingsSection>
   )

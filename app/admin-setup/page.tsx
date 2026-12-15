@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The first run (design v3, admin.md §5, mock M9): the camp lights up.
 //
@@ -50,7 +51,7 @@ type Step = "account" | "igniting" | "theme" | "team"
 // Steps 2 and 3 are a chunk of their own: the account form doesn't use them,
 // and step 3 brings the invitations' client. It comes while the form is filled in.
 const steps = () => import("@/components/auth/FirstRun")
-const StepWait = () => <AuthPlaceholder label="Getting the next step" fields={2} />
+const StepWait = () => { const { t: i18nT } = useTranslation(); return (<AuthPlaceholder label={i18nT("gettingTheNextStep")} fields={2} />); }
 const StepFailed = ({ retry }: { retry: () => void }) => <PieceUnavailable what="the next step" retry={retry} />
 const themeStep = lazyPart(() => steps().then((m) => m.ThemeStep), { placeholder: StepWait, failed: StepFailed })
 const teamStep = lazyPart(() => steps().then((m) => m.TeamStep), { placeholder: StepWait, failed: StepFailed })
@@ -58,6 +59,8 @@ const ThemeStep = themeStep.Part
 const TeamStep = teamStep.Part
 
 export default function AdminSetupPage() {
+    const { t: i18nT } = useTranslation();
+  
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [confirmPassword, setConfirmPassword] = useState("")
@@ -135,28 +138,28 @@ export default function AdminSetupPage() {
 
     const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
     if (!emailRegex.test(email)) {
-      setError("Enter an email address like you@company.com.")
+      setError(i18nT("enterAnEmailAddressLike"))
       setErrorField("email")
       emailRef.current?.focus()
       return
     }
 
     if (password.length < 8) {
-      setError("Use at least 8 characters.")
+      setError(i18nT("useAtLeast8Characters"))
       setErrorField("password")
       passwordRef.current?.focus()
       return
     }
 
     if (password.length > 72) {
-      setError("Use 72 characters or fewer.")
+      setError(i18nT("use72CharactersOrFewer"))
       setErrorField("password")
       passwordRef.current?.focus()
       return
     }
 
     if (password !== confirmPassword) {
-      setError("The two passwords are different. Type the same one in both.")
+      setError(i18nT("theTwoPasswordsAreDifferent"))
       setErrorField("confirm")
       confirmRef.current?.focus()
       return
@@ -171,7 +174,7 @@ export default function AdminSetupPage() {
         setError(result.msg)
       }
     } catch {
-      setError("The admin account wasn't created. Try again.")
+      setError(i18nT("theAdminAccountWasnT"))
     } finally {
       setIsLoading(false)
     }
@@ -186,7 +189,7 @@ export default function AdminSetupPage() {
         lit={lit}
         instant={reduced}
         preview={preview}
-        caption={hosting === "demo" ? "Shared demo" : [host, where].filter(Boolean).join(" · ")}
+        caption={hosting === "demo" ? i18nT("sharedDemo") : [host, where].filter(Boolean).join(" · ")}
         people={people.map((p) => ({ key: p, hue: hueFor(p), initials: initialsOf(p) }))}
       />
     </div>
@@ -196,9 +199,8 @@ export default function AdminSetupPage() {
   if (unreachable && !isChecking) {
     return (
       <AuthShell side={camp} band={band}>
-        <AuthHeading title="Couldn't reach this server" art={<SpotError size={96} />}>
-          OneCamp didn&apos;t answer while checking whether it needs its first admin. It may still be starting: wait a moment, then check again.
-        </AuthHeading>
+        <AuthHeading title={i18nT("couldnTReachThisServer")} art={<SpotError size={96} />}>
+          {i18nT("oneCampDidnTAnswerWhile")}</AuthHeading>
         <Button
           variant="secondary"
           size="lg"
@@ -208,8 +210,7 @@ export default function AdminSetupPage() {
             setAttempt((n) => n + 1)
           }}
         >
-          Check again
-        </Button>
+          {i18nT("checkAgain")}</Button>
       </AuthShell>
     )
   }
@@ -217,7 +218,7 @@ export default function AdminSetupPage() {
   if (isChecking) {
     return (
       <AuthShell side={camp} band={band}>
-        <AuthPlaceholder label="Checking this server" fields={4} />
+        <AuthPlaceholder label={i18nT("checkingThisServer")} fields={4} />
       </AuthShell>
     )
   }
@@ -236,16 +237,15 @@ export default function AdminSetupPage() {
           <TeamStep onPeople={setPeople} onFinish={() => router.push(app_home_path)} />
         ) : (
           <div className={step === "igniting" ? (reduced ? "opacity-0" : "auth-fade-out") : undefined} aria-hidden={step === "igniting" || undefined}>
-            <AuthHeading display kicker={<StepPill step={1} label="Your account" />} title="Set up your camp">
-              Nobody has an account on this server yet. The one you make now is its admin.
-            </AuthHeading>
+            <AuthHeading display kicker={<StepPill step={1} label={i18nT("yourAccount")} />} title={i18nT("setUpYourCamp")}>
+              {i18nT("nobodyHasAnAccountOn")}</AuthHeading>
 
             <form onSubmit={handleSetup} className="space-y-4" noValidate>
               <AuthField
                 ref={emailRef}
                 id="email"
                 name="email"
-                label="Your email"
+                label={i18nT("yourEmail")}
                 type="email"
                 placeholder="you@company.com"
                 value={email}
@@ -256,14 +256,14 @@ export default function AdminSetupPage() {
                 autoCorrect="off"
                 spellCheck={false}
                 readOnly={isLoading}
-                hint={pinned ? "Use the address you gave when you installed OneCamp. This server accepts only that one." : undefined}
+                hint={pinned ? i18nT("useTheAddressYouGave") : undefined}
                 error={errorField === "email" ? error : undefined}
               />
 
               <AuthField
                 id="username"
                 name="nickname"
-                label={<>Username <span className="font-normal text-muted-foreground">(optional)</span></>}
+                label={<>{i18nT("username")}{" "}<span className="font-normal text-muted-foreground">{i18nT("optional2")}</span></>}
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
@@ -273,14 +273,14 @@ export default function AdminSetupPage() {
                 autoCorrect="off"
                 spellCheck={false}
                 readOnly={isLoading}
-                hint="Leave it empty to use what comes before the @ in your email."
+                hint={i18nT("leaveItEmptyToUse")}
               />
 
               <PasswordField
                 ref={passwordRef}
                 id="password"
                 name="new-password"
-                label="Password"
+                label={i18nT("password")}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
@@ -297,7 +297,7 @@ export default function AdminSetupPage() {
                 ref={confirmRef}
                 id="confirm-password"
                 name="confirm-password"
-                label="Type it again"
+                label={i18nT("typeItAgain")}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 required
@@ -313,7 +313,7 @@ export default function AdminSetupPage() {
               {errorField === null && <FormProblem>{error}</FormProblem>}
 
               <Button type="submit" size="lg" className={authControlXl} busy={isLoading}>
-                {isLoading ? "Creating your account…" : "Create admin account"}
+                {isLoading ? i18nT("creatingYourAccount") : i18nT("createAdminAccount")}
               </Button>
             </form>
           </div>

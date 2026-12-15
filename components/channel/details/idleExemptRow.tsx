@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useState } from "react"
 import axiosInstance, { OWN_ERRORS } from "@/lib/axiosInstance"
@@ -34,6 +35,8 @@ export function IdleExemptRow({ channelId, name, exempt, onSaved }: {
   exempt: boolean
   onSaved: (exempt: boolean) => void | Promise<unknown>
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const [saving, setSaving] = useState(false)
 
@@ -44,7 +47,7 @@ export function IdleExemptRow({ channelId, name, exempt, onSaved }: {
       await onSaved(next)
       toast({ title: next ? `#${name} is kept active` : `#${name} follows the workspace's rule again` })
     } catch (e) {
-      toast({ title: "The setting wasn't saved", description: apiErrorMessage(e, "Try again in a moment."), variant: "destructive" })
+      toast({ title: i18nT("theSettingWasnTSaved"), description: apiErrorMessage(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
     } finally {
       setSaving(false)
     }
@@ -52,11 +55,11 @@ export function IdleExemptRow({ channelId, name, exempt, onSaved }: {
 
   return (
     <Row
-      label="Keep active"
+      label={i18nT("keepActive")}
       controlId="details-keep-active"
       description={exempt
-        ? "Never archived for being quiet, whatever the workspace's rule."
-        : "Archived when nobody writes in it for the workspace's set days, if that rule is on."}
+        ? i18nT("neverArchivedForBeingQuiet2")
+        : i18nT("archivedWhenNobodyWritesIn")}
     >
       <Switch id="details-keep-active" checked={exempt} disabled={saving} onCheckedChange={(v) => void save(v)} />
     </Row>

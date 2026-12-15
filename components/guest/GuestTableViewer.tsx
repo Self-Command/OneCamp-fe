@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * GuestTableViewer — a read-only render of a shared table for an external
@@ -32,8 +33,10 @@ interface GuestTableViewerProps {
 }
 
 function CellValue({ field, value, tinted }: { field: TableField; value: unknown; tinted: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   if (value === null || value === undefined || value === "") {
-    return <span className="sr-only">Empty</span>
+    return <span className="sr-only">{i18nT("empty")}</span>
   }
 
   switch (field.type) {
@@ -51,7 +54,7 @@ function CellValue({ field, value, tinted }: { field: TableField; value: unknown
     }
 
     case "checkbox":
-      return value ? <Check className="size-4 text-camp-moss" aria-label="Yes" /> : <span className="sr-only">No</span>
+      return value ? <Check className="size-4 text-camp-moss" aria-label={i18nT("yes")} /> : <span className="sr-only">{i18nT("no")}</span>
 
     case "number": {
       const n = formatNumber(value, numberFormatOf(field))
@@ -122,7 +125,7 @@ function CellValue({ field, value, tinted }: { field: TableField; value: unknown
       const refs = Array.isArray(value) ? (value as RelationRef[]) : []
       const named = refs.filter((r) => r && !isHiddenRef(r) && r.label)
       const hidden = refs.length - named.length
-      if (refs.length === 0) return <span className="sr-only">Empty</span>
+      if (refs.length === 0) return <span className="sr-only">{i18nT("empty")}</span>
       return (
         <span className="flex flex-wrap gap-1">
           {named.map((r, i) => (
@@ -169,13 +172,15 @@ function CellValue({ field, value, tinted }: { field: TableField; value: unknown
 }
 
 export function GuestTableViewer({ fields, rows, total }: GuestTableViewerProps) {
+    const { t: i18nT } = useTranslation();
+  
   const sortedFields = React.useMemo(() => fieldOrder(fields), [fields])
   // As the members' grid tints them (optionChip tintedFields).
   const tinted = React.useMemo(() => tintedFields(fields), [fields])
   const sortedRows = React.useMemo(() => [...rows].sort(byPlace), [rows])
 
   if (sortedFields.length === 0) {
-    return <p className="px-8 pb-12 pt-6 text-center text-ui text-ink-3">This table has no columns yet.</p>
+    return <p className="px-8 pb-12 pt-6 text-center text-ui text-ink-3">{i18nT("thisTableHasNoColumns")}</p>
   }
 
   return (
@@ -209,8 +214,7 @@ export function GuestTableViewer({ fields, rows, total }: GuestTableViewerProps)
           {sortedRows.length === 0 ? (
             <tr>
               <td colSpan={sortedFields.length} className="px-3 py-10 text-center text-ui text-ink-3">
-                No rows yet.
-              </td>
+                {i18nT("noRowsYet")}</td>
             </tr>
           ) : (
             sortedRows.map((row) => {
@@ -239,8 +243,7 @@ export function GuestTableViewer({ fields, rows, total }: GuestTableViewerProps)
       {/* A share shows the table's first rows; past them, it says so. */}
       {total !== undefined && total > rows.length ? (
         <p className="px-5 pt-3 text-meta text-ink-3 sm:px-8" data-guest-rows-more="">
-          Showing the first {formatLocale(rows.length, {})} of {formatLocale(total, {})} rows.
-        </p>
+          {i18nT("showingTheFirst")}{" "}{formatLocale(rows.length, {})} {i18nT("of")}{" "}{formatLocale(total, {})} {i18nT("rows2")}</p>
       ) : null}
     </div>
   )

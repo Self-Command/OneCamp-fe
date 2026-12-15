@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useEffect, useRef } from "react"
 import Link from "next/link"
@@ -14,6 +15,8 @@ import { GradientRing } from "@/components/auth/CampArt"
  * takes, or in case it doesn't happen.
  */
 export default function LogoutPage() {
+    const { t: i18nT } = useTranslation();
+  
   const { logout } = useLogout()
   // Once: logout is a new function on every render, and a second call would
   // send a second logout request.
@@ -31,12 +34,11 @@ export default function LogoutPage() {
         <span className="auth-breathe mb-5 inline-flex" aria-hidden="true" data-breathing-ring="">
           <GradientRing size={48} />
         </span>
-        <h1 className="text-body font-medium text-muted-foreground">Signing you out…</h1>
+        <h1 className="text-body font-medium text-muted-foreground">{i18nT("signingYouOut")}</h1>
         <p className="mt-6 text-sm text-muted-foreground">
-          Still here?{" "}
+          {i18nT("stillHere")}{" "}
           <Link href="/" className={`${authLink} font-medium text-foreground underline-offset-4 hover:underline`}>
-            Go to sign in
-          </Link>
+            {i18nT("goToSignIn")}</Link>
         </p>
       </div>
     </AuthShell>

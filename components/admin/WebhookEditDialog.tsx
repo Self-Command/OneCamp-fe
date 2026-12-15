@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useState, useEffect, useRef } from "react"
 import { Button } from "@/components/ui/button"
@@ -59,6 +60,8 @@ const pretty = (raw?: string) => {
  * the newest log entry a moment later.
  */
 function SendTest({ webhookId }: { webhookId: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const [state, setState] = useState<"idle" | "sending" | "done" | "failed">("idle")
   const [delivery, setDelivery] = useState<TestDelivery | null>(null)
   const [problem, setProblem] = useState("")
@@ -75,11 +78,11 @@ function SendTest({ webhookId }: { webhookId: string }) {
         setDelivery(log)
         setState("done")
       } else {
-        setProblem("Sent. The delivery isn't in the log yet; it shows under Recent deliveries in a moment.")
+        setProblem(i18nT("sentTheDeliveryIsnT"))
         setState("failed")
       }
     } catch (e) {
-      setProblem(saidHere(e, "Couldn't send the test. Try again."))
+      setProblem(saidHere(e, i18nT("couldnTSendTheTest2")))
       setState("failed")
     }
   }
@@ -88,12 +91,12 @@ function SendTest({ webhookId }: { webhookId: string }) {
     <div data-send-test="" className="space-y-2">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-sm font-medium">Send a test</p>
-          <p className="text-xs text-muted-foreground">Sends a test event to the address saved now.</p>
+          <p className="text-sm font-medium">{i18nT("sendATest")}</p>
+          <p className="text-xs text-muted-foreground">{i18nT("sendsATestEventTo")}</p>
         </div>
         <Button type="button" variant="secondary" size="sm" onClick={send} busy={state === "sending"}>
           <PlayCircle aria-hidden="true" />
-          {state === "sending" ? "Sending…" : "Send a test"}
+          {state === "sending" ? i18nT("sending") : i18nT("sendATest")}
         </Button>
       </div>
       {problem && (
@@ -105,14 +108,14 @@ function SendTest({ webhookId }: { webhookId: string }) {
         <div className="space-y-2" aria-live="polite">
           <StateWord tone={delivery.success ? "success" : "danger"}>
             {status ? `${status} · ` : ""}
-            {delivery.success ? "Delivered" : "Failed"}
-            {delivery.duration_ms !== undefined ? ` · ${delivery.duration_ms} ms` : ""}
+            {delivery.success ? i18nT("delivered") : i18nT("failed3")}
+            {delivery.duration_ms !== undefined ? i18nT("ms2", { value0: (delivery.duration_ms) }) : ""}
           </StateWord>
           {delivery.error_message && <p className="text-xs text-danger-ink">{delivery.error_message}</p>}
-          <p className="text-2xs font-medium text-muted-foreground">Request</p>
-          <pre className="cx-wh-code cx-wh-pre max-h-32 overflow-auto p-2.5">{pretty(delivery.request_body) || "No request body was recorded."}</pre>
-          <p className="text-2xs font-medium text-muted-foreground">Response</p>
-          <pre className="cx-wh-code cx-wh-pre max-h-32 overflow-auto p-2.5">{pretty(delivery.response_body) || "No response body was recorded."}</pre>
+          <p className="text-2xs font-medium text-muted-foreground">{i18nT("request")}</p>
+          <pre className="cx-wh-code cx-wh-pre max-h-32 overflow-auto p-2.5">{pretty(delivery.request_body) || i18nT("noRequestBodyWasRecorded")}</pre>
+          <p className="text-2xs font-medium text-muted-foreground">{i18nT("response")}</p>
+          <pre className="cx-wh-code cx-wh-pre max-h-32 overflow-auto p-2.5">{pretty(delivery.response_body) || i18nT("noResponseBodyWasRecorded")}</pre>
         </div>
       )}
     </div>
@@ -155,6 +158,8 @@ const blankForm = {
 const NO_CHANNEL_VALUE = "__none__"
 
 export default function WebhookEditDialog({ open, onOpenChange, onSuccess, webhook }: Props) {
+    const { t: i18nT } = useTranslation();
+  
   const post = usePost()
   const [form, setForm] = useState({ ...blankForm })
   const [errors, setErrors] = useState<{ name?: string; target_url?: string; scope?: string }>({})
@@ -240,15 +245,15 @@ export default function WebhookEditDialog({ open, onOpenChange, onSuccess, webho
     <Dialog open={open} onOpenChange={(o) => { if (!o) handleClose() }}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Edit webhook</DialogTitle>
+          <DialogTitle>{i18nT("editWebhook")}</DialogTitle>
           <DialogDescription>
             {webhook?.type === "outgoing"
-              ? "OneCamp tells another service when something happens here."
-              : "A script or another service posts messages into a channel here."}
+              ? i18nT("oneCampTellsAnotherServiceWhen")
+              : i18nT("aScriptOrAnotherService")}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4 py-2">
-          <Field label="Name" required error={errors.name}>
+          <Field label={i18nT("name")} required error={errors.name}>
             <Input
               ref={nameRef}
               id="edit-name"
@@ -261,12 +266,12 @@ export default function WebhookEditDialog({ open, onOpenChange, onSuccess, webho
               autoComplete="off"
             />
           </Field>
-          <Field label="What it is for" help="Optional. Shown under its name in the list.">
+          <Field label={i18nT("whatItIsFor")} help="Optional. Shown under its name in the list.">
             <Input id="edit-desc" value={form.description} onChange={(e) => setForm(f => ({ ...f, description: e.target.value }))} maxLength={255} autoComplete="off" />
           </Field>
           {webhook?.type === "outgoing" && (
             <>
-              <Field label="Address to send to" error={errors.target_url} help="Must start with https://.">
+              <Field label={i18nT("addressToSendTo")} error={errors.target_url} help="Must start with https://.">
                 <Input
                   ref={urlRef}
                   id="edit-url"
@@ -299,7 +304,7 @@ export default function WebhookEditDialog({ open, onOpenChange, onSuccess, webho
           )}
           {webhook?.type === "incoming" && (
             <Field
-              label="Channel to post in"
+              label={i18nT("channelToPostIn")}
               help={INCOMING_CHANNEL_HELP}
             >
               <Select
@@ -310,18 +315,18 @@ export default function WebhookEditDialog({ open, onOpenChange, onSuccess, webho
               >
                 <SelectTrigger>
                   {channelsLoading ? (
-                    <span className="text-muted-foreground">Loading channels…</span>
+                    <span className="text-muted-foreground">{i18nT("loadingChannels")}</span>
                   ) : (
-                    <SelectValue placeholder="Choose a channel" />
+                    <SelectValue placeholder={i18nT("chooseAChannel")} />
                   )}
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={NO_CHANNEL_VALUE}>No channel</SelectItem>
+                  <SelectItem value={NO_CHANNEL_VALUE}>{i18nT("noChannel")}</SelectItem>
                   {channelsError && (
-                    <div className="px-2 py-2 text-center text-sm text-danger-ink">Couldn&apos;t load the channels. Close this and try again.</div>
+                    <div className="px-2 py-2 text-center text-sm text-danger-ink">{i18nT("couldnTLoadTheChannels")}</div>
                   )}
                   {!channelsError && channels.length === 0 && !channelsLoading && (
-                    <div className="px-2 py-4 text-center text-sm text-muted-foreground">No channels yet</div>
+                    <div className="px-2 py-4 text-center text-sm text-muted-foreground">{i18nT("noChannelsYet")}</div>
                   )}
                   {channels.map(ch => (
                     <SelectItem key={ch.ch_uuid} value={ch.ch_uuid}>
@@ -332,13 +337,13 @@ export default function WebhookEditDialog({ open, onOpenChange, onSuccess, webho
               </Select>
             </Field>
           )}
-          <Field label="Sender name" help="Who its posts appear to come from.">
+          <Field label={i18nT("senderName")} help="Who its posts appear to come from.">
             <Input id="edit-bot" value={form.bot_name} onChange={(e) => setForm(f => ({ ...f, bot_name: e.target.value }))} maxLength={50} autoComplete="off" />
           </Field>
           <div className="flex items-start justify-between gap-4">
             <div className="space-y-1">
-              <Label htmlFor="edit-active">Active</Label>
-              <p id="edit-active-desc" className="text-xs text-muted-foreground">While it is off, it neither sends nor accepts anything.</p>
+              <Label htmlFor="edit-active">{i18nT("activeStatus")}</Label>
+              <p id="edit-active-desc" className="text-xs text-muted-foreground">{i18nT("whileItIsOffIt")}</p>
             </div>
             <Switch
               id="edit-active"
@@ -351,14 +356,14 @@ export default function WebhookEditDialog({ open, onOpenChange, onSuccess, webho
           {webhook?.type === "outgoing" && webhook.id && <SendTest webhookId={webhook.id} />}
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={handleClose}>Cancel</Button>
+          <Button variant="outline" onClick={handleClose}>{i18nT("cancel")}</Button>
           <Button
             onClick={handleSubmit}
             busy={post.isSubmitting}
             disabled={webhook?.type === "outgoing" && form.events.length === 0}
             disabledReason={TICK_AN_EVENT}
           >
-            {post.isSubmitting ? "Saving…" : "Save changes"}
+            {post.isSubmitting ? i18nT("saving") : i18nT("saveChanges")}
           </Button>
         </DialogFooter>
       </DialogContent>

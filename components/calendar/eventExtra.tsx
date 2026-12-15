@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { PlaceLine } from "@/components/calendar/placeLine"
 import { FileChips } from "@/components/calendar/fileChips"
@@ -13,10 +14,12 @@ import { fieldLabel, fieldRow, sectionTitle } from "@/lib/ui/fieldRow"
  * details row, `files` (the event as the calendar's API sent it) as a section.
  */
 export function EventExtra({ place, files }: { place?: string; files?: unknown }) {
+    const { t: i18nT } = useTranslation();
+  
   if (place?.trim()) {
     return (
       <div className={fieldRow()} data-event-place="">
-        <dt className={fieldLabel}>Place</dt>
+        <dt className={fieldLabel}>{i18nT("place")}</dt>
         <dd className="flex min-h-8 min-w-0 items-center">
           <PlaceLine place={place} />
         </dd>
@@ -27,7 +30,7 @@ export function EventExtra({ place, files }: { place?: string; files?: unknown }
   if (!list.length) return null
   return (
     <section className="mt-6 space-y-2" data-event-files="">
-      <h3 className={sectionTitle}>Linked</h3>
+      <h3 className={sectionTitle}>{i18nT("linked")}</h3>
       <FileChips files={list} />
     </section>
   )

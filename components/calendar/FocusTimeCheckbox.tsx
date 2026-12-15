@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useId } from "react"
 import { Switch } from "@/components/ui/switch"
@@ -43,10 +44,14 @@ type OwnTimeChoice = { checked: boolean; onChange: (checked: boolean) => void; r
 
 /** The "Focus time" choice on an event. */
 export function FocusTimeCheckbox({ hint = "Pause your notifications while this runs.", ...choice }: OwnTimeChoice & { hint?: string }) {
-  return <EventOptionCheckbox label="Focus time" hint={hint} {...choice} />
+    const { t: i18nT } = useTranslation();
+  
+  return <EventOptionCheckbox label={i18nT("focusTime")} hint={hint} {...choice} />
 }
 
 /** The "Away" choice on an event: time off, which the workload takes out of your capacity. */
 export function AwayCheckbox(choice: OwnTimeChoice) {
-  return <EventOptionCheckbox label="Away" hint="Time off: the workload counts these working days out of what you take on, so nobody plans work for you then." {...choice} />
+    const { t: i18nT } = useTranslation();
+  
+  return <EventOptionCheckbox label={i18nT("away")} hint={i18nT("timeOffTheWorkloadCounts")} {...choice} />
 }

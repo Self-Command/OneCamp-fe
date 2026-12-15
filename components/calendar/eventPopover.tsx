@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { avatarSeed } from "@/lib/utils/getAvatarColor";
 import { useCallback, useDeferredValue, useLayoutEffect, useMemo, useState, type MouseEvent as ReactMouseEvent } from "react";
@@ -254,6 +255,8 @@ function EventCard({
   onAnswer: SendAnswer;
   mutateEvents?: AnswerSender["mutateEvents"];
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const kind = kindOf(event);
   // A change of yours Google or Outlook replaced (gcal-8 H3w): asked only while one is kept in step, and only of your own.
   const conflicts = useSyncConflicts(useSyncing() && info.mine);
@@ -310,26 +313,26 @@ function EventCard({
         <div className="-mr-2 -mt-1 flex shrink-0 items-center" data-touch-group="">
           {/* A guest's copy isn't theirs to change: they answer it. */}
           {info.mine && !info.readOnly ? (
-            <Button variant="ghost" size="icon-sm" aria-label="Edit event" onClick={() => onOpenFull(event.event_uuid, { edit: true })}>
+            <Button variant="ghost" size="icon-sm" aria-label={i18nT("editEvent")} onClick={() => onOpenFull(event.event_uuid, { edit: true })}>
               <Pencil />
             </Button>
           ) : null}
           {src ? null : <MenuOnDemand
             menu={(own) => (
               <DropdownMenuContent {...own} align="end" className="w-44">
-                <DropdownMenuItem onSelect={() => onOpenFull(event.event_uuid)}>Open</DropdownMenuItem>
-                {info.call ? <DropdownMenuItem onSelect={() => void copyToClipboard(info.call!.share, "Call link copied.")}>Copy call link</DropdownMenuItem> : null}
+                <DropdownMenuItem onSelect={() => onOpenFull(event.event_uuid)}>{i18nT("open")}</DropdownMenuItem>
+                {info.call ? <DropdownMenuItem onSelect={() => void copyToClipboard(info.call!.share, "Call link copied.")}>{i18nT("copyCallLink")}</DropdownMenuItem> : null}
                 {/* Its own room is the card's Join (gcal-15): a guest link goes on it from here. */}
-                {callChoice === "add" ? <DropdownMenuItem onSelect={() => void callActions.add()}>Add a guest link</DropdownMenuItem> : null}
-                {callChoice === "remove" ? <DropdownMenuItem onSelect={callActions.remove}>Remove call</DropdownMenuItem> : null}
+                {callChoice === "add" ? <DropdownMenuItem onSelect={() => void callActions.add()}>{i18nT("addAGuestLink")}</DropdownMenuItem> : null}
+                {callChoice === "remove" ? <DropdownMenuItem onSelect={callActions.remove}>{i18nT("removeCall")}</DropdownMenuItem> : null}
               </DropdownMenuContent>
             )}
           >
-            <Button variant="ghost" size="icon-sm" aria-label="More">
+            <Button variant="ghost" size="icon-sm" aria-label={i18nT("more")}>
               <Ellipsis />
             </Button>
           </MenuOnDemand>}
-          <Button variant="ghost" size="icon-sm" aria-label="Close" onClick={onClose}>
+          <Button variant="ghost" size="icon-sm" aria-label={i18nT("closeAction")} onClick={onClose}>
             <X />
           </Button>
         </div>
@@ -353,8 +356,7 @@ function EventCard({
             {/* Its own call or room opens here in the app; a link in its notes, beside it. */}
             <a href={info.link} {...(info.call?.own ? {} : { target: "_blank", rel: "noopener noreferrer" })}>
               <Video />
-              Join call
-            </a>
+              {i18nT("joinCall")}</a>
           </Button>
         </div>
       ) : null}
@@ -382,7 +384,7 @@ function EventCard({
         {/* Its place, opening a map or its link (calendar head B). */}
         {event.event_location?.trim() ? (
           <div className="flex min-h-7 min-w-0 items-center" data-card-place="">
-            <dt className="sr-only">Place</dt>
+            <dt className="sr-only">{i18nT("place")}</dt>
             <dd className="min-w-0">
               <PlaceLine place={event.event_location} />
             </dd>
@@ -391,12 +393,12 @@ function EventCard({
         {/* A task block: the task it is time for, where it stands, and its project (B1). */}
         {event.event_task ? (
           <div className="flex min-h-7 min-w-0 items-start gap-2.5" data-card-task="">
-            <dt className="sr-only">Task</dt>
+            <dt className="sr-only">{i18nT("task")}</dt>
             <StatusGlyph status={taskGlyphStatus(event.event_task.task_status)} size={16} className="mt-1.5 shrink-0" />
             <dd className="min-w-0 flex-1 py-1 text-ui-sm text-ink-2">
               {event.event_task.task_name ? (
                 <>
-                  Time for{" "}
+                  {i18nT("timeFor")}{" "}
                   {/* The work itself (openTaskLink). */}
                   <a
                     href={workRoute({ task: event.event_task.task_uuid })}
@@ -409,7 +411,7 @@ function EventCard({
                   {event.event_task.project_name ? <span className="text-ink-3"> · {event.event_task.project_name}</span> : null}
                 </>
               ) : (
-                <span className="text-ink-3">Time for a task you can no longer see</span>
+                <span className="text-ink-3">{i18nT("timeForATaskYou")}</span>
               )}
               <BlockWaits task={event.event_task} onLink={openTaskLink} />
             </dd>
@@ -417,7 +419,7 @@ function EventCard({
         ) : null}
         {others.length > 0 ? (
           <div className="flex min-h-7 min-w-0 items-start gap-2.5" data-card-guests="">
-            <dt className="sr-only">Guests</dt>
+            <dt className="sr-only">{i18nT("guests")}</dt>
             <Users className="mt-2 size-4 shrink-0 text-ink-3" aria-hidden="true" />
             <dd className="min-w-0 flex-1 py-1">
               <GuestFaces key={event.event_uuid} guests={info.guests.faces} summary={guestsSummary(info.guests, info.mine)} />
@@ -429,7 +431,7 @@ function EventCard({
             over, nor for a guest who said no (nobody is reminded of those). */}
         {event.event_reminders && !info.google && info.when.tone !== "ended" && (info.mine || info.guests.mine !== "declined") ? (
           <div className="flex min-w-0" data-card-reminders="">
-            <dt className="sr-only">Reminders</dt>
+            <dt className="sr-only">{i18nT("reminders")}</dt>
             <dd className="min-w-0">
               {/* Beside the row on a computer, never over the card's title; a sheet of its own on a phone. */}
               <ReminderRow event={event} mutateEvents={mutateEvents} phone={phone} side="left" />
@@ -438,23 +440,23 @@ function EventCard({
         ) : null}
         {src ? (
           <div className="flex min-h-7 min-w-0 items-center gap-2.5" data-card-source={src.kind}>
-            <dt className="sr-only">From</dt>
+            <dt className="sr-only">{i18nT("from")}</dt>
             <span aria-hidden="true" className="size-4 shrink-0" />
-            <dd className="min-w-0 truncate text-ui-sm text-ink-2">{src.from} · filled in for you, read only</dd>
+            <dd className="min-w-0 truncate text-ui-sm text-ink-2">{src.from} {i18nT("filledInForYouRead")}</dd>
           </div>
         ) : null}
         <div className="flex min-h-7 items-center gap-2.5">
-          <dt className="sr-only">Calendar</dt>
+          <dt className="sr-only">{i18nT("calendar")}</dt>
           <CalendarIcon className="size-4 shrink-0 text-ink-3" aria-hidden="true" />
           <dd className="flex items-center gap-1.5 text-ui-sm text-ink">
-            {info.google ? "Google Calendar" : event.calendar_name || "OneCamp · Personal"}
+            {info.google ? i18nT("googleCalendar") : event.calendar_name || i18nT("oneCampPersonal")}
             {info.google ? <GoogleMark className="size-3.5 shrink-0" /> : <IdentityMark hue={isCampHue(event.calendar_hue) ? event.calendar_hue : OWN_HUE} variant="dot" size={6} />}
           </dd>
         </div>
         {/* Made private (V-643): said with the calendar it is on. */}
         {event.event_visibility === "private" ? (
           <div className="flex min-h-7 min-w-0 items-center" data-card-visibility="">
-            <dt className="sr-only">Visibility</dt>
+            <dt className="sr-only">{i18nT("visibility")}</dt>
             <dd className="min-w-0">
               <VisibilityLine visibility={event.event_visibility} />
             </dd>
@@ -462,9 +464,9 @@ function EventCard({
         ) : null}
         {organiser && !info.readOnly ? (
           <div className="flex min-h-7 items-center gap-2.5">
-            <dt className="sr-only">Organiser</dt>
-            <IdentityMark variant="avatar" size={16} id={avatarSeed(organiser)} label={displayNameOf(organiser) || "Someone"} />
-            <dd className="truncate text-ui-sm text-ink-2">Organised by {info.mine ? "you" : displayNameOf(organiser) || "someone"}</dd>
+            <dt className="sr-only">{i18nT("organiser")}</dt>
+            <IdentityMark variant="avatar" size={16} id={avatarSeed(organiser)} label={displayNameOf(organiser) || i18nT("someone")} />
+            <dd className="truncate text-ui-sm text-ink-2">{i18nT("organisedBy")}{" "}{info.mine ? "you" : displayNameOf(organiser) || "someone"}</dd>
           </div>
         ) : null}
       </dl>
@@ -486,8 +488,7 @@ function EventCard({
             </Button>
           ) : (
             <Button variant="ghost" size="xs" onClick={() => onOpenFull(event.event_uuid)}>
-              Open details
-            </Button>
+              {i18nT("openDetails")}</Button>
           )}
         </div>
       )}

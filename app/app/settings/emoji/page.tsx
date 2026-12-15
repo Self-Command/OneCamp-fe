@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import dynamic from "next/dynamic"
 import { SETTINGS_STACK, SettingsRowsSkeleton, SettingsSection } from "@/components/ui/settingsSection"
@@ -11,13 +12,17 @@ import { SectionHeader } from "../SectionHeader"
 // the admin page), Delete on the ones they added, or on all of them for an
 // admin. This page is the card's one home (the admin page links here from its
 // admins-only switch), loaded on its own.
-const CustomEmojiCard = dynamic(() => import("@/components/admin/CustomEmojiCard"), {
-  ssr: false,
-  loading: () => (
-    <SettingsSection id="custom-emoji" title="All custom emoji">
+function CustomEmojiLoading() {
+  const { t: i18nT } = useTranslation();
+  return (
+    <SettingsSection id="custom-emoji" title={i18nT("allCustomEmoji")}>
       <SettingsRowsSkeleton rows={2} control="button" />
     </SettingsSection>
-  ),
+  );
+}
+const CustomEmojiCard = dynamic(() => import("@/components/admin/CustomEmojiCard"), {
+  ssr: false,
+  loading: CustomEmojiLoading,
 })
 
 export default function CustomEmojiSettingsPage() {

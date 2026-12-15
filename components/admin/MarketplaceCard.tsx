@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // MarketplaceCard — the curated directory of apps for the workspace (design
 // v3, admin §A19). A grid of app cards (3 across at the wide column, 2 at
@@ -74,6 +75,8 @@ export default function MarketplaceCard({ onConfigure, onChanged }: {
     // onChanged lets the parent refresh its installed-apps list after a change.
     onChanged?: () => void
 }) {
+      const { t: i18nT } = useTranslation();
+    
     const { toast } = useToast()
     const { data: apps, isLoading, error, mutate } = useSWR("admin-marketplace", listMarketplace, {
         revalidateOnFocus: false,
@@ -141,15 +144,15 @@ export default function MarketplaceCard({ onConfigure, onChanged }: {
             // If the app still needs a credential, guide the admin straight to setup.
             if ((item.setup?.some((s) => s.required) ?? false)) {
                 toast({
-                    title: `${item.name} installed`,
+                    title: i18nT("installed4", { value0: (item.name) }),
                     description: "One more step: add the required credential to finish setup.",
                 })
                 if (app?.id) onConfigure(app.id)
             } else {
-                toast({ title: `${item.name} installed`, description: item.commands?.[0] ? `Try /${item.commands[0]} in any conversation.` : undefined })
+                toast({ title: i18nT("installed4", { value0: (item.name) }), description: item.commands?.[0] ? `Try /${item.commands[0]} in any conversation.` : undefined })
             }
         } catch (e) {
-            toast({ title: `Couldn't install ${item.name}`, description: saidHere(e, "Try again in a moment."), variant: "destructive" })
+            toast({ title: i18nT("couldnTInstall", { value0: (item.name) }), description: saidHere(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
         } finally {
             setBusySlug(null)
         }
@@ -163,11 +166,11 @@ export default function MarketplaceCard({ onConfigure, onChanged }: {
             await uninstallTemplate(item.slug)
             await mutate()
             onChanged?.()
-            toast({ title: `${item.name} removed` })
+            toast({ title: i18nT("removed2", { value0: (item.name) }) })
             setConfirmRemove(null)
             setOpen(null)
         } catch (e) {
-            toast({ title: `Couldn't remove ${item.name}`, description: saidHere(e, "Try again in a moment."), variant: "destructive" })
+            toast({ title: `Couldn't remove ${item.name}`, description: saidHere(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
         } finally {
             setBusySlug(null)
         }
@@ -178,23 +181,23 @@ export default function MarketplaceCard({ onConfigure, onChanged }: {
     const openItem = open ? (apps || []).find((a) => a.slug === open.slug) ?? open : null
 
     return (
-        <SettingsSection level={3} title="App directory" description="Install in one click. Apps that need a key are flagged so you can finish setup.">
+        <SettingsSection level={3} title={i18nT("appDirectory")} description={i18nT("installInOneClickApps")}>
             {/* One toolbar at one height: the search and the category filters,
                 44px on a phone, 32px from md up. */}
             {/* The filters on their own line under the search: beside it the
                 seven of them wrapped, "Time tracking" alone on a second row. */}
             <div className="flex flex-col gap-2">
                 <SearchInput
-                    aria-label="Search the app directory"
+                    aria-label={i18nT("searchTheAppDirectory")}
                     value={query}
                     onValueChange={setQuery}
-                    placeholder="Search apps…"
+                    placeholder={i18nT("searchApps")}
                     className="md:w-64 md:shrink-0"
                 />
                 {/* Filters, so a pressed state rather than a selection in the
                     accent. A category is a neutral chip (§1.5): the chosen one
                     is raised at e1, the rest stay quiet. */}
-                <div className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-0.5 [scrollbar-width:none]" role="group" aria-label="Category">
+                <div className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-0.5 [scrollbar-width:none]" role="group" aria-label={i18nT("category")}>
                     {categories.map((cat) => (
                         <button
                             key={cat}
@@ -216,7 +219,7 @@ export default function MarketplaceCard({ onConfigure, onChanged }: {
 
             {isLoading ? (
                 <div className="cx-app-grid-wrap">
-                    <div role="status" aria-label="Loading the app directory" className={GRID}>
+                    <div role="status" aria-label={i18nT("loadingTheAppDirectory")} className={GRID}>
                         {[0, 1, 2, 3, 4, 5].map((i) => <MarketplaceCardSkeleton key={i} />)}
                     </div>
                 </div>
@@ -229,8 +232,8 @@ export default function MarketplaceCard({ onConfigure, onChanged }: {
                     <EmptyState
                         icon={Search}
                         hue={ADMIN_GROUP_HUE.connections}
-                        title={q ? `No apps match “${q}”` : `No apps in ${activeCategory} yet`}
-                        description="Try another word, or look through every category."
+                        title={q ? i18nT("noAppsMatch", { value0: (q) }) : i18nT("noAppsInYet", { value0: (activeCategory) })}
+                        description={i18nT("tryAnotherWordOrLook")}
                         action={
                             <Button
                                 variant="secondary"
@@ -240,12 +243,11 @@ export default function MarketplaceCard({ onConfigure, onChanged }: {
                                     setActiveCategory("All")
                                 }}
                             >
-                                Show all apps
-                            </Button>
+                                {i18nT("showAllApps")}</Button>
                         }
                     />
                 ) : (
-                    <EmptyState icon={Plug} hue={ADMIN_GROUP_HUE.connections} title="The directory is empty on this server" />
+                    <EmptyState icon={Plug} hue={ADMIN_GROUP_HUE.connections} title={i18nT("theDirectoryIsEmptyOn")} />
                 )
             ) : (
                 <div className="cx-app-grid-wrap">
@@ -283,16 +285,14 @@ export default function MarketplaceCard({ onConfigure, onChanged }: {
             <Dialog open={!!confirmRemove} onOpenChange={(o) => !o && setConfirmRemove(null)}>
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>Remove {confirmRemove?.name}?</DialogTitle>
+                        <DialogTitle>{i18nT("remove")}{" "}{confirmRemove?.name}?</DialogTitle>
                         <DialogDescription>
-                            This removes {confirmRemove?.name}, its slash commands, and any stored credentials.
-                            You can reinstall it anytime.
-                        </DialogDescription>
+                            {i18nT("thisRemoves")}{" "}{confirmRemove?.name}{i18nT("itsSlashCommandsAndAny")}</DialogDescription>
                     </DialogHeader>
                     <DialogFooter>
-                        <Button variant="ghost" onClick={() => setConfirmRemove(null)}>Cancel</Button>
+                        <Button variant="ghost" onClick={() => setConfirmRemove(null)}>{i18nT("cancel")}</Button>
                         <Button variant="destructive" onClick={handleUninstall} disabled={busySlug === confirmRemove?.slug}>
-                            {busySlug === confirmRemove?.slug ? "Removing…" : "Remove app"}
+                            {busySlug === confirmRemove?.slug ? i18nT("removing") : i18nT("removeApp")}
                         </Button>
                     </DialogFooter>
                 </DialogContent>
@@ -313,14 +313,15 @@ export function InstallSlot({ item, busy, fresh, onInstall, onConfigure }: {
     onInstall: () => void
     onConfigure: () => void
 }) {
+      const { t: i18nT } = useTranslation();
+    
     if (item.installed && item.needs_setup) {
         // Installed, not yet answering: its commands wait until it is set up.
         return (
             <span data-app-needs-setup="" className="inline-flex items-center gap-2">
-                <StateWord tone="warning">Needs setup</StateWord>
-                <Button size="sm" variant="secondary" className="gap-1" onClick={onConfigure} aria-label={`Set up ${item.name}`}>
-                    <AlertCircle aria-hidden="true" /> Set up
-                </Button>
+                <StateWord tone="warning">{i18nT("needsSetup")}</StateWord>
+                <Button size="sm" variant="secondary" className="gap-1" onClick={onConfigure} aria-label={i18nT("setUp2", { value0: (item.name) })}>
+                    <AlertCircle aria-hidden="true" /> {i18nT("setUp")}</Button>
             </span>
         )
     }
@@ -328,8 +329,7 @@ export function InstallSlot({ item, busy, fresh, onInstall, onConfigure }: {
     if (state === "done" && !fresh) {
         return (
             <StateWord tone="success" className="cx-app-installed">
-                Installed
-            </StateWord>
+                {i18nT("installed2")}</StateWord>
         )
     }
     return (
@@ -345,12 +345,12 @@ export function InstallSlot({ item, busy, fresh, onInstall, onConfigure }: {
             onClick={state === "idle" ? onInstall : undefined}
             disabled={state === "done"}
             busy={state === "busy"}
-            aria-label={state === "idle" ? `Install ${item.name}` : state === "busy" ? `Installing ${item.name}` : `${item.name} installed`}
+            aria-label={state === "idle" ? i18nT("install2", { value0: (item.name) }) : state === "busy" ? i18nT("installing", { value0: (item.name) }) : i18nT("installed4", { value0: (item.name) })}
         >
             {/* While it installs, Button's own spinner holds the slot (app/styles/admin/connect.css). */}
-            <span className="cx-app-slot-label" data-show={state === "idle" ? "true" : undefined}>Install</span>
+            <span className="cx-app-slot-label" data-show={state === "idle" ? "true" : undefined}>{i18nT("install")}</span>
             <span className="cx-app-slot-label text-success-ink" data-show={state === "done" ? "true" : undefined}>
-                Installed <Check aria-hidden="true" />
+                {i18nT("installed2")}{" "}<Check aria-hidden="true" />
             </span>
         </Button>
     )
@@ -366,15 +366,17 @@ function MarketplaceAppCard({ item, busy, fresh, onOpen, onInstall, onConfigure 
     onInstall: () => void
     onConfigure: () => void
 }) {
+      const { t: i18nT } = useTranslation();
+    
     return (
         <div data-app-card="" className="cx-app-card cx-app-card-live">
-            <button type="button" className="cx-app-open" onClick={onOpen} aria-label={`About ${item.name}`} />
+            <button type="button" className="cx-app-open" onClick={onOpen} aria-label={i18nT("about", { value0: (item.name) })} />
             <div className="flex items-start gap-3">
                 <AppIcon src={item.icon_url} alt="" size="md" />
                 <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
                         <span className="truncate text-sm font-medium text-foreground">{item.name}</span>
-                        {item.featured && <span className="text-2xs text-ink-3">Popular</span>}
+                        {item.featured && <span className="text-2xs text-ink-3">{i18nT("popular")}</span>}
                     </div>
                     {/* Two lines, so a description is read rather than cut at its fourth word. */}
                     <p className="mt-0.5 line-clamp-2 text-2xs text-muted-foreground">{item.description}</p>
@@ -404,6 +406,8 @@ function AppSheetBody({ item, busy, fresh, onInstall, onConfigure, onRemove }: {
     onConfigure: () => void
     onRemove: () => void
 }) {
+      const { t: i18nT } = useTranslation();
+    
     const needs = item.setup ?? []
     return (
         <>
@@ -420,19 +424,18 @@ function AppSheetBody({ item, busy, fresh, onInstall, onConfigure, onRemove }: {
             <div className="mt-5 flex-1 space-y-5 overflow-y-auto">
                 {(item.commands?.length ?? 0) > 0 && (
                     <section aria-labelledby={`app-${item.slug}-cmds`} className="space-y-2">
-                        <h3 id={`app-${item.slug}-cmds`} className="text-xs font-medium text-muted-foreground">Adds these commands</h3>
+                        <h3 id={`app-${item.slug}-cmds`} className="text-xs font-medium text-muted-foreground">{i18nT("addsTheseCommands")}</h3>
                         <div className="flex flex-wrap gap-1">
                             {item.commands.map((c) => <CommandChip key={c} command={c} />)}
                         </div>
                     </section>
                 )}
                 <section aria-labelledby={`app-${item.slug}-needs`} className="space-y-2">
-                    <h3 id={`app-${item.slug}-needs`} className="text-xs font-medium text-muted-foreground">What it uses</h3>
+                    <h3 id={`app-${item.slug}-needs`} className="text-xs font-medium text-muted-foreground">{i18nT("whatItUses")}</h3>
                     <ul className="space-y-2">
                         <li className="flex items-start gap-2 text-xs text-muted-foreground">
                             <Check className="mt-0.5 size-3.5 shrink-0 text-ink-3" aria-hidden="true" />
-                            Answers only when someone types one of its commands.
-                        </li>
+                            {i18nT("answersOnlyWhenSomeoneTypes")}</li>
                         {needs.map((f) => {
                             const n = NEEDS[f.type]
                             return (
@@ -440,7 +443,7 @@ function AppSheetBody({ item, busy, fresh, onInstall, onConfigure, onRemove }: {
                                     <n.icon className="mt-0.5 size-3.5 shrink-0 text-ink-3" aria-hidden="true" />
                                     <span>
                                         {n.line(item.name)}
-                                        {f.required ? "" : " Optional."}
+                                        {f.required ? "" : i18nT("optional3")}
                                     </span>
                                 </li>
                             )
@@ -452,8 +455,7 @@ function AppSheetBody({ item, busy, fresh, onInstall, onConfigure, onRemove }: {
             <div className="flex items-center justify-between gap-2 pt-4">
                 {item.installed ? (
                     <Button variant="destructive" size="sm" onClick={onRemove} disabled={busy}>
-                        <Trash2 aria-hidden="true" /> Uninstall
-                    </Button>
+                        <Trash2 aria-hidden="true" /> {i18nT("uninstall")}</Button>
                 ) : <span />}
                 <InstallSlot item={item} busy={busy} fresh={fresh} onInstall={onInstall} onConfigure={onConfigure} />
             </div>

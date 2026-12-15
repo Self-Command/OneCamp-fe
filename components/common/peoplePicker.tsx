@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // PeoplePicker: add workspace members by typing part of a name, and with
 // allowEmail anyone by their address. Chips for who's in, a short list of
@@ -52,6 +53,8 @@ export function PeoplePicker({
   /** Its own chips for the people added; false where the host lists them (the Event Form's guests). */
   showChosen?: boolean
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [query, setQuery] = React.useState("")
   const [matches, setMatches] = React.useState<PickedPerson[]>([])
   const [active, setActive] = React.useState(0)
@@ -110,7 +113,7 @@ export function PeoplePicker({
   return (
     <div className="grid gap-2">
       {showChosen && value.length > 0 && (
-        <ul className="flex flex-wrap gap-1.5" aria-label="People added">
+        <ul className="flex flex-wrap gap-1.5" aria-label={i18nT("peopleAdded")}>
           {value.map((p) => (
             <li key={pickedKey(p)} className="flex items-center gap-1 rounded-full bg-secondary py-0.5 pl-2.5 pr-1 text-xs" data-picked-email={p.uuid ? undefined : ""}>
               {p.uuid ? null : <Mail className="h-3 w-3 text-muted-foreground" aria-hidden="true" />}
@@ -118,7 +121,7 @@ export function PeoplePicker({
               <button
                 type="button"
                 onClick={() => onChange(value.filter((x) => pickedKey(x) !== pickedKey(p)))}
-                aria-label={`Remove ${p.name}`}
+                aria-label={i18nT("remove2", { value0: (p.name) })}
                 className="rounded-full p-0.5 hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <X className="h-3 w-3" />
@@ -132,7 +135,7 @@ export function PeoplePicker({
           id={id}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder={placeholder ?? (allowEmail ? "Add people by name or email" : "Add people by name")}
+          placeholder={placeholder ?? (allowEmail ? i18nT("addPeopleByNameOr") : i18nT("addPeopleByName"))}
           role="combobox"
           aria-expanded={options.length > 0}
           // Esc closes the names offered, and a dialog or popover round the
@@ -173,7 +176,7 @@ export function PeoplePicker({
                   ) : (
                     <>
                       <Mail className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                      <span className="truncate">Invite {m.email} by email</span>
+                      <span className="truncate">{i18nT("invite3")}{" "}{m.email} {i18nT("byEmail")}</span>
                     </>
                   )}
                 </button>

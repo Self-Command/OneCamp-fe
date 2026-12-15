@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 
@@ -13,6 +14,8 @@ import { sendFailedText } from "@/services/publicApi"
  * beside the doc. Said here, under the card: no toaster runs under /guest.
  */
 export function GuestDocVerdict({ token, name, onNoName }: { token: string; name: string; onNoName(): void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [asking, setAsking] = React.useState(false)
   const [note, setNote] = React.useState("")
   const [busy, setBusy] = React.useState(false)
@@ -45,7 +48,7 @@ export function GuestDocVerdict({ token, name, onNoName }: { token: string; name
   if (done) {
     return (
       <p role="status" className="mt-5 rounded-xl bg-sunken px-3 py-2.5 text-ui-sm text-ink-2" data-guest-verdict={done}>
-        {done === "approved" ? "Thanks. The team sees that you approved this doc." : "Thanks. The team sees the changes you asked for."}
+        {done === "approved" ? i18nT("thanksTheTeamSeesThat") : i18nT("thanksTheTeamSeesThe")}
       </p>
     )
   }
@@ -56,12 +59,11 @@ export function GuestDocVerdict({ token, name, onNoName }: { token: string; name
   ) : null
   return (
     <div className="mt-5 rounded-xl bg-sunken p-3" data-guest-verdict="">
-      <p className="text-ui-sm font-medium text-ink">Ready to sign off?</p>
+      <p className="text-ui-sm font-medium text-ink">{i18nT("readyToSignOff")}</p>
       {asking ? (
         <div className="mt-2 flex flex-col gap-2">
           <label htmlFor={noteId} className="text-ui-sm text-ink-2">
-            What should change?
-          </label>
+            {i18nT("whatShouldChange")}</label>
           <Textarea
             id={noteId}
             value={note}
@@ -76,11 +78,9 @@ export function GuestDocVerdict({ token, name, onNoName }: { token: string; name
           {said}
           <div className="flex flex-wrap justify-end gap-2">
             <Button type="button" variant="ghost" size="sm" className="max-md:h-11" onClick={() => setAsking(false)}>
-              Cancel
-            </Button>
+              {i18nT("cancel")}</Button>
             <Button type="button" size="sm" className="max-md:h-11" busy={busy} disabled={!note.trim()} onClick={() => void give("changes")}>
-              Send the changes
-            </Button>
+              {i18nT("sendTheChanges")}</Button>
           </div>
         </div>
       ) : (
@@ -88,11 +88,9 @@ export function GuestDocVerdict({ token, name, onNoName }: { token: string; name
           {said}
           <div className="mt-2 flex flex-wrap gap-2">
             <Button type="button" size="sm" className="max-md:h-11" busy={busy} onClick={() => void give("approved")}>
-              Approve doc
-            </Button>
+              {i18nT("approveDoc")}</Button>
             <Button type="button" variant="secondary" size="sm" className="max-md:h-11" disabled={busy} onClick={() => setAsking(true)}>
-              Request changes
-            </Button>
+              {i18nT("requestChanges")}</Button>
           </div>
         </>
       )}

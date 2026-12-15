@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * The canvas's place while it loads (the live connection, then the drawing
@@ -10,9 +11,11 @@
  * rounded card that gave way to a full-bleed canvas of another colour.
  */
 export function CanvasPending() {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <div aria-busy="true" className="relative h-full w-full bg-board-ground" data-canvas-pending="">
-      <p role="status" className="sr-only">Opening the board…</p>
+      <p role="status" className="sr-only">{i18nT("openingTheBoard")}</p>
     </div>
   )
 }

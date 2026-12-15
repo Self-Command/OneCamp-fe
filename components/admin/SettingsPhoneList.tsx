@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import type { ComponentType, ReactNode } from "react"
 import Link from "next/link"
@@ -70,6 +71,8 @@ export function PhoneSettingsGroup({ label, children }: { label: string; childre
  * settings had no way to the profile at all.
  */
 export function PhoneProfileCard() {
+    const { t: i18nT } = useTranslation();
+  
   const self = useFetchOnlyOnce<UserProfileInterface>(GetEndpointUrl.SelfProfile)
   const profile = self.data?.data
   const { src } = useUserAvatar(profile?.user_profile_object_key)
@@ -108,7 +111,7 @@ export function PhoneProfileCard() {
         <span className="block truncate text-title-3 text-foreground">{name}</span>
         {profile.user_email_id && <span className="block truncate text-xs text-muted-foreground">{profile.user_email_id}</span>}
       </span>
-      <span className="sr-only">, your profile</span>
+      <span className="sr-only">{i18nT("yourProfile")}</span>
       <ChevronRight className="size-4 shrink-0 text-ink-3" aria-hidden="true" />
     </Link>
   )
@@ -122,10 +125,12 @@ export function PhoneProfileCard() {
  * while that answer loads, so the rows under it don't jump down when it comes.
  */
 export function SettingsPhoneList() {
+    const { t: i18nT } = useTranslation();
+  
   const places = useSettingsPlaces(true)
   return (
     <div className="h-full min-h-0 overflow-y-auto px-4 pb-24 pt-4">
-      <h1 className="sr-only">Admin</h1>
+      <h1 className="sr-only">{i18nT("admin")}</h1>
       <div className="space-y-6">
         {ADMIN_GROUPS.map((group) => {
           const rows = places.filter((p) => p.place.group === group)

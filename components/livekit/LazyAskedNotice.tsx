@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { Button } from "@/components/ui/button"
 import { lazyPart } from "@/lib/lazy/lazyPart"
@@ -7,20 +8,20 @@ import { callNoticeCard } from "./callNoticeCard"
 
 /** Its code couldn't come: the guest is still held, so it says so, with Try again and Leave call. */
 function Unavailable({ mark, title, data, onLeave, retry }: AskedNoticeProps & { retry: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <div role="alert" data-part-failed="" {...data} className={callNoticeCard}>
       <p className="flex items-center gap-2 font-medium">
         {mark}
         {title}
       </p>
-      <p className="mt-1 text-[#A8ABB1]">This notice didn&apos;t load. Check your connection, then try again.</p>
+      <p className="mt-1 text-[#A8ABB1]">{i18nT("thisNoticeDidnTLoad")}</p>
       <div className="mt-2.5 flex justify-end gap-2">
         <Button size="sm" variant="ghost" onClick={onLeave} className="text-danger-ink hover:text-danger-ink">
-          Leave call
-        </Button>
+          {i18nT("leaveCall")}</Button>
         <Button size="sm" variant="secondary" onClick={retry}>
-          Try again
-        </Button>
+          {i18nT("tryAgain")}</Button>
       </div>
     </div>
   )

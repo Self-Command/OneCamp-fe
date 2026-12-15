@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import React, { useState } from "react"
 import { Button } from "@/components/ui/button"
@@ -35,6 +36,8 @@ const ENGINE_LABELS: Record<string, string> = { postgres: "PostgreSQL", mysql: "
 
 
 const DataSourcesCard = () => {
+    const { t: i18nT } = useTranslation();
+  
   const { data, isLoading, isError, mutate } = useFetch<{ data: DataSource[] }>(AdminGet.GetDataSources)
   const { toast } = useToast()
   const confirm = useConfirm()
@@ -56,7 +59,7 @@ const DataSourcesCard = () => {
     try {
       const res = await testDataSource(s.id)
       toast({
-        title: res.ok ? `${s.name} connected` : `Couldn't connect to ${s.name}`,
+        title: res.ok ? i18nT("connected2", { value0: (s.name) }) : i18nT("couldnTConnectTo", { value0: (s.name) }),
         description: res.ok ? undefined : res.message,
         variant: res.ok ? undefined : "destructive",
       })
@@ -64,8 +67,8 @@ const DataSourcesCard = () => {
       // It had no catch: a test that threw left nothing on screen.
       saysWriteFailure(e)
       toast({
-        title: `Couldn't connect to ${s.name}`,
-        description: apiErrorMessage(e, "Check its address and password, then test again."),
+        title: i18nT("couldnTConnectTo", { value0: (s.name) }),
+        description: apiErrorMessage(e, i18nT("checkItsAddressAndPassword")),
         variant: "destructive",
       })
     } finally {
@@ -75,15 +78,15 @@ const DataSourcesCard = () => {
 
   const handleDelete = async (s: DataSource) => {
     confirm({
-      title: `Remove the data source "${s.name}"?`,
-      description: "Agents can no longer query it. You can add it again later.",
-      confirmText: "Remove data source",
+      title: i18nT("removeTheDataSource", { value0: (s.name) }),
+      description: i18nT("agentsCanNoLongerQuery"),
+      confirmText: i18nT("removeDataSource"),
       destructive: true,
       onConfirm: async () => {
         setBusyId(s.id)
         try {
           await deleteDataSource(s.id)
-          toast({ title: `${s.name} removed` })
+          toast({ title: i18nT("removed2", { value0: (s.name) }) })
           mutate()
         } catch {
           // interceptor surfaces the error
@@ -98,18 +101,17 @@ const DataSourcesCard = () => {
   // with its own tile and title.
   return (
     <SettingsSection
-      title="Data sources"
-      description="Connect an outside database so agents can answer questions from it, the way they query tables here. Connections are read-only, and the password is stored encrypted."
+      title={i18nT("dataSources")}
+      description={i18nT("connectAnOutsideDatabaseSo")}
       action={
         // Outline: the page's one primary action is New agent.
         <Button variant="outline" size="sm" className={sectionActionClass} onClick={() => setCreating(true)}>
           <Plus />
-          Add source
-        </Button>
+          {i18nT("addSource")}</Button>
       }
     >
         {isLoading ? (
-          <SectionListSkeleton label="Loading data sources" rows={1} lines={2} trailing="switch" />
+          <SectionListSkeleton label={i18nT("loadingDataSources")} rows={1} lines={2} trailing="switch" />
         ) : isError ? (
           <ErrorState
             compact
@@ -124,8 +126,8 @@ const DataSourcesCard = () => {
               icon={Database}
               hue={ADMIN_GROUP_HUE.ai}
               illustration={<SpotPlug hue={ADMIN_GROUP_HUE.ai} />}
-              title="No data sources yet"
-              description="Add a read-only PostgreSQL or MySQL connection to let agents query it."
+              title={i18nT("noDataSourcesYet")}
+              description={i18nT("addAReadOnlyPostgreSQL")}
               className="py-6"
             />
           </div>
@@ -141,13 +143,13 @@ const DataSourcesCard = () => {
                       <span className="text-xs text-muted-foreground">{ENGINE_LABELS[s.engine] ?? s.engine}</span>
                       <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
                         {s.visibility === "private" && <Lock className="h-3 w-3" aria-hidden="true" />}
-                        {s.visibility === "private" ? "Only you and admins" : "Everyone here"}
+                        {s.visibility === "private" ? i18nT("onlyYouAndAdmins") : i18nT("everyoneHere")}
                       </span>
-                      {!s.enabled && <StatusWord className="text-xs">Turned off</StatusWord>}
-                      {!s.has_password && <StatusWord tone="warning" className="text-xs">No password</StatusWord>}
+                      {!s.enabled && <StatusWord className="text-xs">{i18nT("turnedOff")}</StatusWord>}
+                      {!s.has_password && <StatusWord tone="warning" className="text-xs">{i18nT("noPassword")}</StatusWord>}
                     </div>
                     <p className="truncate font-mono text-xs text-muted-foreground">
-                      {s.username ? `${s.username}@` : ""}{s.host}:{s.port}/{s.database} · sslmode={s.ssl_mode}
+                      {s.username ? `${s.username}@` : ""}{s.host}:{s.port}/{s.database} {i18nT("sslmode")}{s.ssl_mode}
                     </p>
                   </div>
 
@@ -157,38 +159,38 @@ const DataSourcesCard = () => {
                       disabled={busyId === s.id || !s.can_manage}
                       onSave={(v) => handleToggle(s, v)}
                       what={(v) => (v ? `${s.name} is on` : `${s.name} is off`)}
-                      aria-label={`Use ${s.name}`}
+                      aria-label={i18nT("use2", { value0: (s.name) })}
                     />
                     <Button
                       variant="ghost"
                       size="icon"
-                      aria-label={`Test ${s.name}`}
+                      aria-label={i18nT("test2", { value0: (s.name) })}
                       className="h-8 w-8"
                       disabled={testingId === s.id || !s.can_manage}
                       onClick={() => handleTest(s)}
-                      title="Test connection"
+                      title={i18nT("testConnection")}
                     >
                       {testingId === s.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5" />}
                     </Button>
                     <Button
                       variant="ghost"
                       size="icon"
-                      aria-label={`Edit ${s.name}`}
+                      aria-label={i18nT("edit2", { value0: (s.name) })}
                       className="h-8 w-8"
                       disabled={!s.can_manage}
                       onClick={() => setEditing(s)}
-                      title="Edit"
+                      title={i18nT("edit")}
                     >
                       <Pencil className="h-3.5 w-3.5" />
                     </Button>
                     <Button
                       variant="ghost"
                       size="icon"
-                      aria-label={`Remove ${s.name}`}
+                      aria-label={i18nT("remove2", { value0: (s.name) })}
                       className="h-8 w-8 text-danger-ink hover:text-danger-ink"
                       disabled={busyId === s.id || !s.can_manage}
                       onClick={() => handleDelete(s)}
-                      title="Remove"
+                      title={i18nT("remove")}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </Button>
@@ -202,8 +204,7 @@ const DataSourcesCard = () => {
                   className="mt-2 inline-flex items-center gap-1 rounded-sm text-xs text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70"
                 >
                   {expandedId === s.id ? <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" /> : <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />}
-                  What agents can see
-                </button>
+                  {i18nT("whatAgentsCanSee")}</button>
                 {expandedId === s.id && <SchemaBrowser id={s.id} />}
               </li>
             ))}
@@ -232,6 +233,8 @@ const DataSourcesCard = () => {
 // SchemaBrowser lazily introspects a source's tables/columns when expanded, so
 // the admin can confirm what an agent will see before granting access.
 const SchemaBrowser = ({ id }: { id: string }) => {
+    const { t: i18nT } = useTranslation();
+  
   const [tables, setTables] = useState<DataSourceTable[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
@@ -257,7 +260,7 @@ const SchemaBrowser = ({ id }: { id: string }) => {
 
   if (loading) {
     return (
-      <div role="status" aria-label="Reading its tables" className="mt-2">
+      <div role="status" aria-label={i18nT("readingItsTables")} className="mt-2">
         <SkeletonRows rows={2} avatar={false} />
       </div>
     )
@@ -266,7 +269,7 @@ const SchemaBrowser = ({ id }: { id: string }) => {
     return <p role="alert" className="mt-2 text-xs text-danger-ink">{error}</p>
   }
   if (!tables || tables.length === 0) {
-    return <p className="mt-2 text-xs text-muted-foreground">Agents can see no tables in it.</p>
+    return <p className="mt-2 text-xs text-muted-foreground">{i18nT("agentsCanSeeNoTables")}</p>
   }
   return (
     <div className="mt-2 max-h-64 space-y-2 overflow-y-auto rounded-lg border border-border/50 bg-muted/20 p-2">

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * The setup checklist's place on Home (components/home/SetupChecklist): what
@@ -56,8 +57,10 @@ export const WELL = "rounded-2xl bg-sunken p-3.5 ring-1 ring-inset ring-line dar
 
 /** The card's shape while it loads: its header and three step rows. */
 export function ChecklistPlaceholder() {
+      const { t: i18nT } = useTranslation();
+    
     return (
-        <div role="status" aria-label="Loading the setup checklist" aria-busy="true" className={WELL}>
+        <div role="status" aria-label={i18nT("loadingTheSetupChecklist")} aria-busy="true" className={WELL}>
             <div aria-hidden="true">
                 <div className="flex items-center gap-3 px-1 pb-3.5">
                     <Skeleton className="h-4 w-56" />

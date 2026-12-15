@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * Running a call from this screen (Call Control, lib/calls/control): your
@@ -255,12 +256,14 @@ export function PersonActionsMenu({
   onSelect: (a: PersonAction) => void
   triggerClassName: string
 }) {
+    const { t: i18nT } = useTranslation();
+  
   if (actions.length === 0) return null
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         {/* Pointing at it or reaching it by key loads the menu, so it opens at once. */}
-        <button type="button" aria-label={`More for ${name}`} className={triggerClassName} data-person-menu="" onPointerEnter={warmMenu} onFocus={warmMenu}>
+        <button type="button" aria-label={i18nT("moreFor", { value0: (name) })} className={triggerClassName} data-person-menu="" onPointerEnter={warmMenu} onFocus={warmMenu}>
           <Ellipsis />
         </button>
       </DropdownMenuTrigger>

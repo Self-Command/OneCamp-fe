@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * Importing files as docs (A7): Markdown, text, HTML and Word files, or zips
@@ -21,6 +22,8 @@ import { extensionOf, megabytes, useImportJobs, type ImportRow } from "@/lib/exp
 const DEFAULT_EXTENSIONS = [".md", ".markdown", ".txt", ".html", ".htm", ".docx", ".zip"]
 
 export default function ImportDocDialog({ docId, onClose }: { docId: string; onClose(): void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [open, setOpen] = React.useState(true)
   const [caps, setCaps] = React.useState<ContentIOCapabilities | null>(null)
   const [where, setWhere] = React.useState<"here" | "top">(docId ? "here" : "top")
@@ -52,17 +55,15 @@ export default function ImportDocDialog({ docId, onClose }: { docId: string; onC
     <Dialog open={open} onOpenChange={(o) => !o && close()}>
       <DialogContent className="sm:max-w-lg" data-import-doc-dialog="">
         <DialogHeader>
-          <DialogTitle>Import files</DialogTitle>
+          <DialogTitle>{i18nT("importFiles")}</DialogTitle>
           <DialogDescription>
-            Markdown, text, HTML and Word files, or a zip of them, become new docs, with their pictures. A zip exported
-            from Notion, Confluence or Google Takeout keeps its pages in their tree.
-          </DialogDescription>
+            {i18nT("markdownTextHTMLAndWord")}</DialogDescription>
         </DialogHeader>
 
         <ImportDropZone accept={extensions} onFiles={jobs.add} />
 
         {jobs.rows.length > 0 && (
-          <ul className="max-h-64 space-y-2 overflow-y-auto" aria-label="Files to import">
+          <ul className="max-h-64 space-y-2 overflow-y-auto" aria-label={i18nT("filesToImport")}>
             {jobs.rows.map((r) => (
               <ImportRowFrame key={r.key} row={r} onRemove={() => jobs.remove(r.key)}>
                 <DocsMade row={r} />
@@ -75,22 +76,22 @@ export default function ImportDocDialog({ docId, onClose }: { docId: string; onC
           <RadioGroup value={where} onValueChange={(v) => setWhere(v as "here" | "top")} className="gap-1.5" disabled={jobs.started}>
             <div className="flex items-center gap-2">
               <RadioGroupItem value="here" id="import-here" />
-              <Label htmlFor="import-here">Inside this doc</Label>
+              <Label htmlFor="import-here">{i18nT("insideThisDoc")}</Label>
             </div>
             <div className="flex items-center gap-2">
               <RadioGroupItem value="top" id="import-top" />
-              <Label htmlFor="import-top">At the top of my docs</Label>
+              <Label htmlFor="import-top">{i18nT("atTheTopOfMy")}</Label>
             </div>
           </RadioGroup>
         )}
 
         <DialogFooter>
           <Button type="button" variant="ghost" onClick={close}>
-            {jobs.allOver ? "Close" : "Cancel"}
+            {jobs.allOver ? i18nT("closeAction") : i18nT("cancel")}
           </Button>
           {!jobs.allOver && (
             <Button type="button" onClick={jobs.run} disabled={!jobs.ready} busy={jobs.busy}>
-              {jobs.busy ? "Importing…" : "Import"}
+              {jobs.busy ? i18nT("importing") : i18nT("import")}
             </Button>
           )}
         </DialogFooter>
@@ -101,6 +102,8 @@ export default function ImportDocDialog({ docId, onClose }: { docId: string; onC
 
 /** The docs a finished import made, and what it left out. */
 function DocsMade({ row }: { row: ImportRow }) {
+    const { t: i18nT } = useTranslation();
+  
   const job = row.job
   const failed = !!row.error || job?.status === "failed"
   const done = job?.status === "done"
@@ -113,15 +116,15 @@ function DocsMade({ row }: { row: ImportRow }) {
           {job.created.map((c) => (
             <li key={c.uuid}>
               <a className="text-brand-text hover:underline" href={`/app/doc/${c.uuid}`}>
-                {c.title || "Untitled"}
+                {c.title || i18nT("untitled")}
               </a>
             </li>
           ))}
         </ul>
       ) : (
-        "Nothing in it could be made into a doc."
+        i18nT("nothingInItCouldBe")
       )}
-      {!!job?.skipped?.length && <p className="mt-1">Left out: {job.skipped.map((s) => `${s.what} (${s.why})`).join("; ")}</p>}
+      {!!job?.skipped?.length && <p className="mt-1">{i18nT("leftOut2")}{" "}{job.skipped.map((s) => `${s.what} (${s.why})`).join("; ")}</p>}
     </div>
   )
 }

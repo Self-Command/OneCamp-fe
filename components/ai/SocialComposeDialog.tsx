@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * SocialComposeDialog — draft platform-native social posts (X, Reddit, ...)
@@ -65,6 +66,8 @@ const SocialComposeDialog: React.FC<{ open: boolean; onOpenChange: (v: boolean) 
   onOpenChange,
   initialTopic = "",
 }) => {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const [topic, setTopic] = useState(initialTopic)
   const [selected, setSelected] = useState<string[]>(["x_tweet", "x_thread", "reddit"])
@@ -87,11 +90,11 @@ const SocialComposeDialog: React.FC<{ open: boolean; onOpenChange: (v: boolean) 
 
   const generate = async () => {
     if (!topic.trim()) {
-      toast({ title: "Describe what you want to post about", variant: "destructive" })
+      toast({ title: i18nT("describeWhatYouWantTo"), variant: "destructive" })
       return
     }
     if (selected.length === 0) {
-      toast({ title: "Pick at least one platform", variant: "destructive" })
+      toast({ title: i18nT("pickAtLeastOnePlatform"), variant: "destructive" })
       return
     }
     setLoading(true)
@@ -101,7 +104,7 @@ const SocialComposeDialog: React.FC<{ open: boolean; onOpenChange: (v: boolean) 
     } catch (e) {
       const msg = e instanceof Error ? e.message : "Failed to draft posts"
       saysWriteFailure(e)
-      toast({ title: "Couldn't draft", description: msg, variant: "destructive" })
+      toast({ title: i18nT("couldnTDraft"), description: msg, variant: "destructive" })
     } finally {
       setLoading(false)
     }
@@ -113,7 +116,7 @@ const SocialComposeDialog: React.FC<{ open: boolean; onOpenChange: (v: boolean) 
       setCopiedKey(key)
       setTimeout(() => setCopiedKey((k) => (k === key ? null : k)), 1500)
     } catch {
-      toast({ title: "Couldn't copy", variant: "destructive" })
+      toast({ title: i18nT("couldnTCopy"), variant: "destructive" })
     }
   }
 
@@ -122,22 +125,19 @@ const SocialComposeDialog: React.FC<{ open: boolean; onOpenChange: (v: boolean) 
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Megaphone className="h-4 w-4 text-primary" /> Draft social posts
-          </DialogTitle>
+            <Megaphone className="h-4 w-4 text-primary" /> {i18nT("draftSocialPosts")}</DialogTitle>
           <DialogDescription>
-            Turn an update into platform-native drafts. Copy them, or open one in X / Reddit pre-filled to review
-            and post. Nothing is posted automatically.
-          </DialogDescription>
+            {i18nT("turnAnUpdateIntoPlatform")}</DialogDescription>
         </DialogHeader>
 
         <div className="flex flex-col gap-3">
           <div className="space-y-1">
-            <Label htmlFor="sc-topic" className="text-xs">What do you want to post about?</Label>
+            <Label htmlFor="sc-topic" className="text-xs">{i18nT("whatDoYouWantTo")}</Label>
             <Textarea
               id="sc-topic"
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
-              placeholder="e.g. We just shipped dark mode and 2x faster search. Paste your release notes here for a grounded post."
+              placeholder={i18nT("eGWeJustShipped")}
               className="min-h-[88px]"
             />
           </div>
@@ -165,7 +165,7 @@ const SocialComposeDialog: React.FC<{ open: boolean; onOpenChange: (v: boolean) 
 
           <Button onClick={generate} disabled={loading} className="self-start">
             {loading ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Megaphone className="mr-1 h-4 w-4" />}
-            {loading ? "Drafting…" : "Generate"}
+            {loading ? i18nT("drafting") : i18nT("generate")}
           </Button>
 
           {posts && posts.length > 0 && (
@@ -181,7 +181,7 @@ const SocialComposeDialog: React.FC<{ open: boolean; onOpenChange: (v: boolean) 
                           variant="ghost"
                           className="h-6 text-2xs gap-1"
                           onClick={() => window.open(buildIntentUrl(p.platform, p.content), "_blank", "noopener,noreferrer")}
-                          title="Open the platform's composer pre-filled with this draft"
+                          title={i18nT("openThePlatformSComposer")}
                         >
                           <ArrowUpRight className="h-3 w-3" />
                           {intentLabel(p.platform)}
@@ -194,7 +194,7 @@ const SocialComposeDialog: React.FC<{ open: boolean; onOpenChange: (v: boolean) 
                         onClick={() => copy(p.platform, p.content)}
                       >
                         {copiedKey === p.platform ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-                        {copiedKey === p.platform ? "Copied" : "Copy"}
+                        {copiedKey === p.platform ? i18nT("copied") : i18nT("copy2")}
                       </Button>
                     </div>
                   </div>

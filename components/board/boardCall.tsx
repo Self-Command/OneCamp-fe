@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * The board's Call button (miro-27, calls with the board), for whoever is signed in on the board, viewers too: a
@@ -75,6 +76,8 @@ function chatOf(call: BoardCall, selfUUID: string): string | null {
 }
 
 export default function BoardCall({ board, selfUUID, http, onPlay, empty, hasEditAccess }: BoardCallProps) {
+    const { t: i18nT } = useTranslation();
+  
   const [open, setOpen] = React.useState(false)
   const [calls, setCalls] = React.useState<BoardCalls | null>(null)
   const [state, setState] = React.useState<ReadState>("idle")
@@ -128,7 +131,7 @@ export default function BoardCall({ board, selfUUID, http, onPlay, empty, hasEdi
       <HubError text="Couldn't load this board's calls." onRetry={read} />
     ) : !calls && (state === "loading" || state === "idle") ? (
       <div aria-busy="true" data-board-calls-loading="" className="flex flex-col gap-2">
-        <span className="sr-only">Loading calls…</span>
+        <span className="sr-only">{i18nT("loadingCalls")}</span>
         {[0, 1, 2].map((i) => (
           <div key={i} aria-hidden="true" className="h-14 animate-pulse rounded-lg bg-sunken" />
         ))}
@@ -140,12 +143,12 @@ export default function BoardCall({ board, selfUUID, http, onPlay, empty, hasEdi
         {offline && (
           <p role="status" data-board-calls-offline="" className="flex items-center gap-2 rounded-lg bg-sunken px-3 py-2 text-xs text-ink-2">
             <WifiOff className="size-3.5 shrink-0" aria-hidden />
-            {"You're offline: these are the calls as they were when you last looked."}
+            {i18nT("youReOfflineTheseAre")}
           </p>
         )}
         {calls.live.length > 0 && (
-          <section aria-label="On a call now" className="flex flex-col gap-2">
-            <h3 className={sectionTitle}>On a call now</h3>
+          <section aria-label={i18nT("onACallNow")} className="flex flex-col gap-2">
+            <h3 className={sectionTitle}>{i18nT("onACallNow")}</h3>
             <ul className="flex flex-col gap-2">
               {calls.live.map((call) => {
                 const join = conversationCallPath(call.ref, selfUUID)
@@ -155,15 +158,14 @@ export default function BoardCall({ board, selfUUID, http, onPlay, empty, hasEdi
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="truncate text-sm text-foreground">{whereOf(call.ref)}</span>
                       <span className="truncate text-xs text-muted-foreground">
-                        {call.shownBy ? (call.onStage ? `${call.shownBy} put it up` : `${call.shownBy} showed it earlier`) : call.onStage ? "On its stage now" : "Showed it earlier"}
+                        {call.shownBy ? (call.onStage ? i18nT("putItUp", { value0: (call.shownBy) }) : i18nT("showedItEarlier", { value0: (call.shownBy) })) : call.onStage ? i18nT("onItsStageNow") : i18nT("showedItEarlier2")}
                         {call.people ? ` · ${call.people} ${call.people === 1 ? "person" : "people"}` : ""}
                       </span>
                     </span>
                     {join && (
                       <Button asChild size="sm" variant="secondary">
                         <Link href={join} onClick={close}>
-                          Join
-                        </Link>
+                          {i18nT("join")}</Link>
                       </Button>
                     )}
                   </li>
@@ -176,12 +178,11 @@ export default function BoardCall({ board, selfUUID, http, onPlay, empty, hasEdi
           // The title says Calls: no list heading over it.
           <div data-board-calls-empty="">{empty}</div>
         ) : (
-          <section aria-label="Calls with this board" className="flex flex-col gap-2">
-            <h3 className={sectionTitle}>Calls with this board</h3>
+          <section aria-label={i18nT("callsWithThisBoard")} className="flex flex-col gap-2">
+            <h3 className={sectionTitle}>{i18nT("callsWithThisBoard")}</h3>
             {calls.past.length === 0 ? (
               <p data-board-calls-ended-none="" className="text-sm text-muted-foreground">
-                No call with this board has ended yet.
-              </p>
+                {i18nT("noCallWithThisBoard")}</p>
             ) : (
               <ul className="flex flex-col gap-3">
                 {calls.past.map((call) => {
@@ -198,8 +199,7 @@ export default function BoardCall({ board, selfUUID, http, onPlay, empty, hasEdi
                           <Button asChild size="sm" variant="ghost">
                             <Link href={chat} onClick={close}>
                               <MessageSquare className="size-4" aria-hidden />
-                              Its chat
-                            </Link>
+                              {i18nT("itsChat")}</Link>
                           </Button>
                         )}
                       </div>
@@ -217,13 +217,13 @@ export default function BoardCall({ board, selfUUID, http, onPlay, empty, hasEdi
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>
-        <ClusterButton label="Calls with this board" data-board-call="">
+        <ClusterButton label={i18nT("callsWithThisBoard")} data-board-call="">
           <Video />
         </ClusterButton>
       </PopoverTrigger>
-      <PopoverContent align="end" sideOffset={8} aria-label="Calls with this board" data-board-calls="" className="content-float flex w-[22rem] flex-col rounded-xl p-0 shadow-e3">
+      <PopoverContent align="end" sideOffset={8} aria-label={i18nT("callsWithThisBoard")} data-board-calls="" className="content-float flex w-[22rem] flex-col rounded-xl p-0 shadow-e3">
         <OverlayHeader className="px-4 pb-2 pt-3.5">
-          <h2 className="text-ui font-semibold text-ink">Calls</h2>
+          <h2 className="text-ui font-semibold text-ink">{i18nT("calls")}</h2>
         </OverlayHeader>
         <OverlayBody className="mx-0 flex flex-1 flex-col gap-4 overflow-y-auto px-4 pb-3">
           <BoardCallStart board={board} selfUUID={selfUUID} http={http} calls={calls} hasEditAccess={hasEditAccess} offline={offline} onStarted={close} />
@@ -232,8 +232,7 @@ export default function BoardCall({ board, selfUUID, http, onPlay, empty, hasEdi
         {sheet && (
           <OverlayFooter className="px-4 py-3">
             <Button type="button" variant="secondary" className="h-11 w-full" onClick={close}>
-              Done
-            </Button>
+              {i18nT("done")}</Button>
           </OverlayFooter>
         )}
       </PopoverContent>

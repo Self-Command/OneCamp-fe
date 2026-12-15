@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import type { Editor } from "@tiptap/core"
@@ -25,6 +26,8 @@ const ARRIVAL_MS = 15_000
 const paneOf = (editor: Editor) => (editor.view.dom as HTMLElement).closest(".doc-scroll") as HTMLElement | null
 
 export function useBlockLinks(editor: Editor | null, docId: string): React.ReactNode {
+    const { t: i18nT } = useTranslation();
+  
   const [back, setBack] = React.useState<{ top: number; left: number } | null>(null)
 
   // Arrival: the address names a block.
@@ -98,8 +101,7 @@ export function useBlockLinks(editor: Editor | null, docId: string): React.React
         className="content-float inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-ui-sm font-medium text-ink-2 pop-surface outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-brand"
       >
         <CornerUpLeft aria-hidden="true" className="size-3.5" />
-        Back to where you were
-      </button>
+        {i18nT("backToWhereYouWere")}</button>
     </div>
   )
 }

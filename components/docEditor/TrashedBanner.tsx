@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { OWN_ERRORS } from "@/lib/axiosInstance"
@@ -38,6 +39,8 @@ import CoverArt from "./chrome/CoverArt"
  * only. It answers the server's 410, in the place the old DocDeleted page had.
  */
 export function TrashedBanner({ docId, canRestore, onRestored }: { docId: string; canRestore: boolean; onRestored: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const page = useFetch<{ data?: TrashedDocPage }>(trashedKey(docId), undefined, undefined, OWN_ERRORS)
   const doc = page.data?.data
   const confirm = useConfirm()
@@ -49,11 +52,11 @@ export function TrashedBanner({ docId, canRestore, onRestored }: { docId: string
     setBusy("restore")
     try {
       await restoreDoc(docId, { ownErrors: true })
-      toast({ title: "Doc restored", description: doc?.subpages ? `With ${doc.subpages} ${doc.subpages === 1 ? "page" : "pages"} deleted along with it.` : undefined })
+      toast({ title: i18nT("docRestored"), description: doc?.subpages ? i18nT("withDeletedAlongWithIt", { value0: (doc.subpages), value1: ((doc.subpages === 1 ? i18nT("withDeletedAlongWithItPage") : i18nT("withDeletedAlongWithItPages"))) }) : undefined })
       docRestored(docId)
       onRestored()
     } catch (e) {
-      toast({ title: "Couldn't restore the doc", description: saidHere(e, "Try again in a moment."), variant: "destructive" })
+      toast({ title: i18nT("couldnTRestoreTheDoc"), description: saidHere(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
     } finally {
       setBusy(null)
     }
@@ -62,19 +65,19 @@ export function TrashedBanner({ docId, canRestore, onRestored }: { docId: string
     setBusy("purge")
     try {
       const res = await purgeDoc(docId, { ownErrors: true })
-      toast({ title: "Deleted for good", description: pagesLeftInTrash(res.kept) })
+      toast({ title: i18nT("deletedForGood2"), description: pagesLeftInTrash(res.kept) })
       navigate("/app/doc")
     } catch (e) {
-      toast({ title: "It's still in the trash", description: saidHere(e, "Try again in a moment."), variant: "destructive" })
+      toast({ title: i18nT("itSStillInThe"), description: saidHere(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
     } finally {
       setBusy(null)
     }
   }
   const askPurge = () =>
     confirm({
-      title: "Delete this doc for good?",
+      title: i18nT("deleteThisDocForGood"),
       description: purgeWarning(`“${doc?.doc_title || "Untitled"}”`, doc?.subpages),
-      confirmText: "Delete for good",
+      confirmText: i18nT("deleteForGood"),
       destructive: true,
       onConfirm: () => void purge(),
     })
@@ -84,8 +87,8 @@ export function TrashedBanner({ docId, canRestore, onRestored }: { docId: string
     return (
       <EmptyState
         illustration={<SpotError />}
-        title="This doc was deleted"
-        description={may ? "It's in the trash. Restoring it brings it back with anything deleted along with it." : "Its owner, its editors or a workspace admin can restore it. Ask one of them if you still need it."}
+        title={i18nT("thisDocWasDeleted")}
+        description={may ? i18nT("itSInTheTrash") : i18nT("itsOwnerItsEditorsOr")}
         headingLevel={2}
         className="py-20"
         action={
@@ -93,11 +96,10 @@ export function TrashedBanner({ docId, canRestore, onRestored }: { docId: string
             {may ? (
               <Button size="sm" onClick={() => void restore()} {...busyWith(busy, "restore")} className="gap-1.5">
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                Restore
-              </Button>
+                {i18nT("restore")}</Button>
             ) : null}
             <Button variant="outline" size="sm" asChild>
-              <NodeLink href="/app/doc">Back to docs</NodeLink>
+              <NodeLink href="/app/doc">{i18nT("backToDocs")}</NodeLink>
             </Button>
           </div>
         }
@@ -113,26 +115,24 @@ export function TrashedBanner({ docId, canRestore, onRestored }: { docId: string
       <div role="status" className="shrink-0 bg-[color-mix(in_oklab,var(--destructive)_9%,var(--sheet))] px-5 py-3 md:px-8" data-doc-trash-banner="">
         <div className="mx-auto flex max-w-[960px] flex-wrap items-center gap-x-4 gap-y-2">
           <div className="min-w-0 flex-1 basis-64">
-            <p className="text-ui font-medium text-danger-ink">This doc is {where}</p>
+            <p className="text-ui font-medium text-danger-ink">{i18nT("thisDocIs")}{" "}{where}</p>
             <p className="text-ui-sm text-ink-2">
-              {[by && `${by} ${doc?.archived ? "archived" : "deleted"} it`, when, doc?.purge_at && `It goes for good on ${shortDate(new Date(doc.purge_at))}`].filter(Boolean).join(" · ") || "Loading…"}
-              {doc?.subpages ? ` · ${doc.subpages} ${doc.subpages === 1 ? "page" : "pages"} went with it` : ""}
+              {[by && `${by} ${doc?.archived ? "archived" : "deleted"} it`, when, doc?.purge_at && `It goes for good on ${shortDate(new Date(doc.purge_at))}`].filter(Boolean).join(" · ") || i18nT("loading")}
+              {doc?.subpages ? i18nT("wentWithIt", { value0: (doc.subpages), value1: ((doc.subpages === 1 ? i18nT("wentWithItPage") : i18nT("wentWithItPages"))) }) : ""}
             </p>
           </div>
           <div className="flex items-center gap-2">
             {may ? (
               <Button size="sm" onClick={() => void restore()} {...busyWith(busy, "restore")} className="gap-1.5" data-doc-restore="">
                 <RotateCcw className="size-3.5" aria-hidden="true" />
-                Restore
-              </Button>
+                {i18nT("restore")}</Button>
             ) : (
-              <span className="text-meta text-ink-3">Its owner, its editors or an admin can restore it.</span>
+              <span className="text-meta text-ink-3">{i18nT("itsOwnerItsEditorsOr2")}</span>
             )}
             {doc?.can_purge ? (
               <Button variant="destructive" size="sm" onClick={askPurge} disabled={!!busy} className="gap-1.5" data-doc-purge="">
                 <Trash2 className="size-3.5" aria-hidden="true" />
-                Delete for good
-              </Button>
+                {i18nT("deleteForGood")}</Button>
             ) : null}
           </div>
         </div>
@@ -151,7 +151,7 @@ export function TrashedBanner({ docId, canRestore, onRestored }: { docId: string
                   <DocIcon icon={doc.doc_icon} id={docId} size={64} />
                 </span>
               ) : null}
-              <h1 className="doc-title m-0 text-ink">{doc ? doc.doc_title || "Untitled" : ""}</h1>
+              <h1 className="doc-title m-0 text-ink">{doc ? doc.doc_title || i18nT("untitled") : ""}</h1>
             </div>
           </div>
           {doc?.doc_body ? (

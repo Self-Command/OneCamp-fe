@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import type { FieldAnswer, TemplateChipProps, TypeChipProps } from "@/components/task/taskTemplateParts"
@@ -20,9 +21,11 @@ export type { FieldAnswer }
 /** What the project couldn't take of a template (make's left_off, in the server's words): under "Created" on a
  * made task, and beside what a refused make asks for. */
 export function LeftOff({ lines }: { lines: readonly string[] | undefined }) {
+    const { t: i18nT } = useTranslation();
+  
   if (!lines?.length) return null
   return (
-    <ul aria-label="What the project couldn't take" className="grid gap-0.5 px-4 pb-2 text-ui-sm text-ink-2">
+    <ul aria-label={i18nT("whatTheProjectCouldnT")} className="grid gap-0.5 px-4 pb-2 text-ui-sm text-ink-2">
       {lines.map((line) => (
         <li key={line}>{line}</li>
       ))}
@@ -33,22 +36,22 @@ export function LeftOff({ lines }: { lines: readonly string[] | undefined }) {
 type ButtonProps = React.ComponentPropsWithoutRef<"button"> & { chip: string }
 
 /** The Template chip's face: the chosen template's name, or "Template". */
-export const TemplateButton = React.forwardRef<HTMLButtonElement, ButtonProps & { name?: string }>(({ chip, name, className, ...props }, ref) => (
-  <button ref={ref} type="button" {...props} className={cn(chip, "h-7 pr-1.5", name && "text-foreground", className)} aria-label={name ? `Template: ${name}` : "Template"} aria-keyshortcuts="T">
+export const TemplateButton = React.forwardRef<HTMLButtonElement, ButtonProps & { name?: string }>(({ chip, name, className, ...props }, ref) => { const { t: i18nT } = useTranslation(); return ((
+  <button ref={ref} type="button" {...props} className={cn(chip, "h-7 pr-1.5", name && "text-foreground", className)} aria-label={name ? i18nT("template", { value0: (name) }) : i18nT("template2")} aria-keyshortcuts="T">
     <LayoutTemplate className="size-3.5" aria-hidden />
-    <span className="max-w-[12rem] truncate">{name ?? "Template"}</span>
+    <span className="max-w-[12rem] truncate">{name ?? i18nT("template2")}</span>
     <ChevronDown className="size-3.5 text-ink-3" aria-hidden />
   </button>
-))
+)); })
 TemplateButton.displayName = "TemplateButton"
 
 /** The Type chip's face: the type's name, Task while none other is picked. */
-export const TypeButton = React.forwardRef<HTMLButtonElement, ButtonProps & { taskType?: Pick<ProjectType, "name" | "builtin"> }>(({ chip, taskType: type, className, children, ...props }, ref) => (
-  <button ref={ref} type="button" {...props} className={cn(chip, type && type.builtin !== "task" && "text-foreground", className)} aria-label={`Type: ${type?.name ?? "Task"}`}>
+export const TypeButton = React.forwardRef<HTMLButtonElement, ButtonProps & { taskType?: Pick<ProjectType, "name" | "builtin"> }>(({ chip, taskType: type, className, children, ...props }, ref) => { const { t: i18nT } = useTranslation(); return ((
+  <button ref={ref} type="button" {...props} className={cn(chip, type && type.builtin !== "task" && "text-foreground", className)} aria-label={i18nT("type2", { value0: (type?.name ?? i18nT("type2Task")) })}>
     {children}
-    {type?.name ?? "Task"}
+    {type?.name ?? i18nT("task")}
   </button>
-))
+)); })
 TypeButton.displayName = "TypeButton"
 
 const parts = () => import("@/components/task/taskTemplateParts")

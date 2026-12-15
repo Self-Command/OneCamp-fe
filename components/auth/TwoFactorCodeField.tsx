@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import React from "react"
 
@@ -105,6 +106,8 @@ export function TwoFactorCodeField({
     labelClassName,
     inputClassName,
 }: TwoFactorCodeFieldProps) {
+      const { t: i18nT } = useTranslation();
+    
     const errorId = `${id}-error`
 
     const handleChange = (raw: string) => {
@@ -119,7 +122,7 @@ export function TwoFactorCodeField({
         // gap-2 between label and field, as Field and the sign-in fields have.
         <div className="space-y-2">
             <Label htmlFor={id} className={labelClassName}>
-                {label ?? (usingRecoveryCode ? "Recovery code" : "6-digit code")}
+                {label ?? (usingRecoveryCode ? i18nT("recoveryCode") : "6-digit code")}
             </Label>
             <Input
                 id={id}

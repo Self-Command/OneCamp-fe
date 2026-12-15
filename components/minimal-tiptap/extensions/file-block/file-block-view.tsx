@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { drawnSelected } from "@/components/minimal-tiptap/utils"
@@ -32,6 +33,8 @@ const download = (src: string, name: string, guest: boolean) => void import("../
  * (small-details E5); anyone else sees that it is on its way.
  */
 export function FileBlockView({ node, editor, selected, updateAttributes, deleteNode }: NodeViewProps) {
+    const { t: i18nT } = useTranslation();
+  
   const guest = useGuestReader()
   const id = typeof node.attrs.id === "string" ? node.attrs.id : ""
   const upload = useImageUpload(imageUploadsOf(editor, "fileBlock"), id)
@@ -66,7 +69,7 @@ export function FileBlockView({ node, editor, selected, updateAttributes, delete
 
   const url = viewableFileUrl(src, guest)
   const caption = (
-    <Caption value={node.attrs.caption} editable={editor.isEditable} label={`Caption for ${name}`} onChange={(caption) => updateAttributes({ caption: caption || null })} />
+    <Caption value={node.attrs.caption} editable={editor.isEditable} label={i18nT("captionFor", { value0: (name) })} onChange={(caption) => updateAttributes({ caption: caption || null })} />
   )
 
   if (kind === "video") {
@@ -90,12 +93,11 @@ export function FileBlockView({ node, editor, selected, updateAttributes, delete
       {kind === "pdf" ? (
         <a href={url} target="_blank" rel="noopener noreferrer" className={BUTTON}>
           <ArrowUpRight aria-hidden="true" />
-          Open
-        </a>
+          {i18nT("open")}</a>
       ) : null}
-      <button type="button" className={BUTTON} onClick={() => download(src, name, guest)} aria-label={`Download ${name}`}>
+      <button type="button" className={BUTTON} onClick={() => download(src, name, guest)} aria-label={i18nT("download2", { value0: (name) })}>
         <Download aria-hidden="true" />
-        <span className="max-sm:sr-only">Download</span>
+        <span className="max-sm:sr-only">{i18nT("download")}</span>
       </button>
     </div>
   )
@@ -131,6 +133,8 @@ function Uploading(p: {
   onRetry(): void
   onRemove(): void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [now, setNow] = React.useState(() => Date.now())
   const mine = p.progress !== null || p.failed
   const coming = !mine && p.started !== null && now - p.started < UPLOAD_GIVE_UP_MS
@@ -147,19 +151,18 @@ function Uploading(p: {
           <span className="block truncate text-ui-sm font-medium text-ink">{p.name}</span>
           <span className={cn("flex items-center gap-1.5 text-meta", p.failed ? "text-danger-ink" : "text-ink-3")} role={p.failed ? "alert" : "status"}>
             {p.failed ? <AlertCircle className="size-3.5" aria-hidden="true" /> : mine || coming ? <Loader2 className="size-3.5 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : null}
-            {p.failed ? "Couldn't upload it. Check your connection and try again." : mine || coming ? `Uploading${p.size ? ` · ${p.size}` : ""}…` : "This file didn't finish uploading."}
+            {p.failed ? i18nT("couldnTUploadItCheck") : mine || coming ? i18nT("uploading6", { value0: (p.size ? ` · ${p.size}` : "") }) : i18nT("thisFileDidnTFinish")}
           </span>
         </span>
         {p.failed ? (
           <button type="button" className={BUTTON} onClick={p.onRetry}>
             <RotateCcw aria-hidden="true" />
-            Try again
-          </button>
+            {i18nT("tryAgain")}</button>
         ) : null}
         {(p.failed || (!mine && !coming)) && p.canEdit ? (
-          <button type="button" className={BUTTON} onClick={p.onRemove} aria-label={`Remove ${p.name}`}>
+          <button type="button" className={BUTTON} onClick={p.onRemove} aria-label={i18nT("remove2", { value0: (p.name) })}>
             <Trash2 aria-hidden="true" />
-            <span className="max-sm:sr-only">Remove</span>
+            <span className="max-sm:sr-only">{i18nT("remove")}</span>
           </button>
         ) : null}
       </div>
@@ -167,7 +170,7 @@ function Uploading(p: {
         <div className="absolute inset-x-0 bottom-0 h-1 bg-press">
           <div
             role="progressbar"
-            aria-label={`Uploading ${p.name}`}
+            aria-label={i18nT("uploading4", { value0: (p.name) })}
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={Math.round(p.progress * 100)}
@@ -217,6 +220,8 @@ function RecoveringMedia({ kind, src, label }: { kind: "video" | "audio"; src: s
  * Open and Download.
  */
 function PdfView({ src, guest, name, tooBig }: { src: string; guest: boolean; name: string; tooBig: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   const box = React.useRef<HTMLDivElement>(null)
   const [near, setNear] = React.useState(false)
   const [url, setUrl] = React.useState<string | null>(null)
@@ -266,7 +271,7 @@ function PdfView({ src, guest, name, tooBig }: { src: string; guest: boolean; na
       ) : (
         <p className="flex h-full items-center justify-center gap-2 px-6 text-center text-ui-sm text-ink-3" role={failed ? "alert" : undefined}>
           {failed || tooBig ? null : <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />}
-          {tooBig ? "This PDF is too big to read here. Open it or download it." : failed ? "This PDF can't be shown here. Open it or download it." : "Loading the PDF…"}
+          {tooBig ? i18nT("thisPDFIsTooBig") : failed ? i18nT("thisPDFCanTBe") : i18nT("loadingThePDF")}
         </p>
       )}
     </div>
@@ -275,13 +280,15 @@ function PdfView({ src, guest, name, tooBig }: { src: string; guest: boolean; na
 
 /** A file's caption, under it: typed in place by an editor, read by everyone else. */
 function Caption({ value, editable, label, onChange }: { value: unknown; editable: boolean; label: string; onChange(v: string): void }) {
+    const { t: i18nT } = useTranslation();
+  
   const text = typeof value === "string" ? value : ""
   if (!editable) return text ? <p className="mt-1.5 text-center text-meta text-ink-3">{text}</p> : null
   return (
     <input
       type="text"
       aria-label={label}
-      placeholder="Add a caption"
+      placeholder={i18nT("addACaption")}
       defaultValue={text}
       onBlur={(e) => e.target.value !== text && onChange(e.target.value)}
       onKeyDown={(e) => {

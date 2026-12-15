@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The caller's ring (slack-06 H2), on the stage while they are alone in the
 // call: whom it rings, who declined and who didn't answer, and Ring again
@@ -70,6 +71,8 @@ export function useCallerRing(sessionId: string | undefined, inCall: string[] | 
 
 /** The ring's place: its faces, what it says, and Ring again once every face has settled. */
 export default function CallerRinging({ shown: { ring: ours, faces, said } }: { shown: CallerRingShown }) {
+    const { t: i18nT } = useTranslation();
+  
   const [asking, setAsking] = useState(false)
   // A refusal belongs to the ring it was asked of: a new ring says nothing of it.
   const [refusal, setRefused] = useState({ until: 0, said: "" })
@@ -94,7 +97,7 @@ export default function CallerRinging({ shown: { ring: ours, faces, said } }: { 
   return (
     <div data-caller-ring={ours.session} className={cn(STAGE_PLACE, "flex h-full w-full flex-col items-center justify-center gap-3 overflow-hidden p-3 text-center")}>
       {/* As many a line as the place holds: five at 390 (DESIGN-BUILD-118 F3: a 168 px cap wrapped them 4 + 1). */}
-      <ul className="flex flex-wrap justify-center gap-2" aria-label="Who the call rings">
+      <ul className="flex flex-wrap justify-center gap-2" aria-label={i18nT("whoTheCallRings")}>
           {faces.map((f) => {
             const ringing = f.state === "ringing"
             return (
@@ -122,8 +125,7 @@ export default function CallerRinging({ shown: { ring: ours, faces, said } }: { 
         {settled && (
           <Button variant="outline" size="sm" busy={asking} onClick={() => !asking && void ringAgain()}>
             <Phone aria-hidden="true" />
-            Ring again
-          </Button>
+            {i18nT("ringAgain")}</Button>
         )}
         {refused && <p className="text-meta text-danger-ink">{refused}</p>}
         <p aria-live="polite" className="sr-only">
@@ -139,6 +141,8 @@ export default function CallerRinging({ shown: { ring: ours, faces, said } }: { 
  * again is. What changes is said politely here too, as on the stage.
  */
 export function CallerRingPlace({ shown: { faces, said }, tile, onShow, style }: { shown: CallerRingShown; tile: Size; onShow: () => void; style?: CSSProperties }) {
+    const { t: i18nT } = useTranslation();
+  
   const { headline } = ringSummary(faces)
   // A face and two lines of words in a phone's 85 px square, and two faces inside its padding (three overlapped made
   // 72 px of its 69: DESIGN-BUILD-127 F1d); a wide strip's place holds three bigger ones. The headline counts them all.
@@ -148,7 +152,7 @@ export function CallerRingPlace({ shown: { faces, said }, tile, onShow, style }:
     <div className="relative shrink-0" style={style}>
       <button
         type="button"
-        aria-label={`Show the ring: ${headline}`}
+        aria-label={i18nT("showTheRing", { value0: (headline) })}
         data-caller-ring-place=""
         data-strip-place={RING_PLACE}
         className={cn(

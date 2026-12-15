@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useEffect, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
@@ -91,6 +92,8 @@ const clientName = (d?: ApprovalDecision) => (d?.name ? `${d.name} (client)` : "
  * doesn't carry it.
  */
 export default function TaskApprovalCard({ taskUUID, members, status }: { taskUUID: string; members: Member[]; status?: Pick<StatusOption, "value" | "label"> }) {
+    const { t: i18nT } = useTranslation();
+  
   const { approval, decide, withdraw, refresh } = useTaskApproval(taskUUID)
   const [asking, setAsking] = useState<Verdict | null>(null)
   const [note, setNote] = useState("")
@@ -127,15 +130,15 @@ export default function TaskApprovalCard({ taskUUID, members, status }: { taskUU
       const after = await decide(approval.id, verdict, note)
       setAsking(null)
       setNote("")
-      toast({ title: after.state === "approved" && after.to_status ? `Approved: it moves to ${after.to_name}` : verdict === "approve" ? "Approved" : verdict === "changes" ? "Changes asked for" : "Rejected" })
+      toast({ title: after.state === "approved" && after.to_status ? i18nT("approvedItMovesTo", { value0: (after.to_name) }) : verdict === "approve" ? i18nT("approved") : verdict === "changes" ? i18nT("changesAskedFor") : i18nT("rejected") })
     } catch (e) {
-      toast({ title: "Couldn't send your answer", description: apiErrorMessage(e), variant: "destructive" })
+      toast({ title: i18nT("couldnTSendYourAnswer2"), description: apiErrorMessage(e), variant: "destructive" })
     } finally {
       setBusy(false)
     }
   }
   return (
-    <section data-task-approval={approval.state} aria-label="Approval" className="mb-3 rounded-xl bg-sunken p-3">
+    <section data-task-approval={approval.state} aria-label={i18nT("approval")} className="mb-3 rounded-xl bg-sunken p-3">
       <div className="flex items-start gap-3">
         {/* Berry only for a no: a withdrawal or a move on closed it without one. */}
         <Tile hue={pending ? "sun" : approval.state === "approved" ? "moss" : approval.state === "withdrawn" || approval.state === "moved_on" ? "ink" : "berry"} size="md">
@@ -149,11 +152,11 @@ export default function TaskApprovalCard({ taskUUID, members, status }: { taskUU
           {approval.ask && <p className="mt-1.5 whitespace-pre-wrap break-words border-l-2 border-line pl-2 text-sm text-ink-2">{approval.ask}</p>}
           {due && <p className={cn("mt-1 text-meta font-medium", late ? "text-danger-ink" : "text-ink-2")}>{due}</p>}
           {pending && approval.needed > 1 && (
-            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-sm bg-press" role="progressbar" aria-valuemin={0} aria-valuemax={approval.needed} aria-valuenow={done} aria-label="Approvals">
+            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-sm bg-press" role="progressbar" aria-valuemin={0} aria-valuemax={approval.needed} aria-valuenow={done} aria-label={i18nT("approvals")}>
               <div className="h-full origin-left rounded-sm bg-success transition-transform duration-200" style={{ transform: `scaleX(${Math.min(1, done / approval.needed)})` }} />
             </div>
           )}
-          <ul className="mt-2 flex -space-x-1.5" aria-label="Approvers">
+          <ul className="mt-2 flex -space-x-1.5" aria-label={i18nT("approvers")}>
             {approval.approvers.map((id) => (
               <Approver key={id} person={{ id, name: name(id) }} decision={approval.decisions.find((d) => !d.client && d.user_id === id)} />
             ))}
@@ -170,40 +173,35 @@ export default function TaskApprovalCard({ taskUUID, members, status }: { taskUU
       {pending && approval.can_decide && (
         <div className="mt-3 space-y-2">
           {asking && (
-            <Textarea autoFocus aria-label={asking === "changes" ? "What needs to change" : "Why"} rows={2} maxLength={2000} value={note}
-              placeholder={asking === "changes" ? "What needs to change" : "Why (optional)"} onChange={(e) => setNote(e.target.value)} className="text-sm" />
+            <Textarea autoFocus aria-label={asking === "changes" ? i18nT("whatNeedsToChange") : i18nT("why")} rows={2} maxLength={2000} value={note}
+              placeholder={asking === "changes" ? i18nT("whatNeedsToChange") : i18nT("whyOptional")} onChange={(e) => setNote(e.target.value)} className="text-sm" />
           )}
           {asking ? (
             // Writing changes or a rejection: one primary, and a way back.
             <div className="flex flex-wrap gap-2">
               <Button type="button" size="sm" variant={asking === "reject" ? "destructive" : "default"} className="h-11 md:h-8"
                 disabled={asking === "changes" && !note.trim()} busy={busy} onClick={() => void answer(asking)}>
-                {asking === "changes" ? "Send" : "Reject it"}
+                {asking === "changes" ? i18nT("send") : i18nT("rejectIt")}
               </Button>
               <Button type="button" size="sm" variant="ghost" className="h-11 md:h-8" disabled={busy} onClick={() => { setAsking(null); setNote("") }}>
-                Cancel
-              </Button>
+                {i18nT("cancel")}</Button>
             </div>
           ) : (
             <div className="flex flex-wrap gap-2">
               <Button type="button" size="sm" className="h-11 gap-1.5 md:h-8" busy={busy} onClick={() => void answer("approve")}>
-                <CircleCheck className="size-4" /> Approve
-              </Button>
+                <CircleCheck className="size-4" /> {i18nT("approve")}</Button>
               <Button type="button" size="sm" variant="outline" className="h-11 md:h-8" disabled={busy} onClick={() => void answer("changes")}>
-                Ask for changes
-              </Button>
+                {i18nT("askForChanges")}</Button>
               <Button type="button" size="sm" variant="ghost" className="h-11 text-danger-ink md:h-8" disabled={busy} onClick={() => void answer("reject")}>
-                Reject
-              </Button>
+                {i18nT("reject")}</Button>
             </div>
           )}
         </div>
       )}
       {pending && approval.can_withdraw && !approval.can_decide && (
         <Button type="button" size="sm" variant="ghost" className="mt-2 h-11 text-ink-2 md:h-8" disabled={busy}
-          onClick={() => void withdraw().catch((e) => toast({ title: "Couldn't withdraw it", description: apiErrorMessage(e), variant: "destructive" }))}>
-          Withdraw the request
-        </Button>
+          onClick={() => void withdraw().catch((e) => toast({ title: i18nT("couldnTWithdrawIt"), description: apiErrorMessage(e), variant: "destructive" }))}>
+          {i18nT("withdrawTheRequest")}</Button>
       )}
     </section>
   )

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useEffect, useRef } from "react"
 import { Button } from "@/components/ui/button"
@@ -38,6 +39,8 @@ export function useReadsThread(root: string | undefined, replies: number) {
  * while the panel shows it (useReadsThread).
  */
 export function FollowThreadButton({ root, replies }: { root: string; replies: number }) {
+    const { t: i18nT } = useTranslation();
+  
   const { following, label, toggle } = useThreadFollow(root)
   useReadsThread(root, replies)
   if (following === undefined) return null
@@ -60,7 +63,7 @@ export function FollowThreadButton({ root, replies }: { root: string; replies: n
           <Bell className={cn("h-4 w-4", following && "fill-current")} aria-hidden="true" />
         </Button>
       </TooltipTrigger>
-      <TooltipContent>{following ? "Following · replies reach your Threads" : "Follow · replies reach your Threads"}</TooltipContent>
+      <TooltipContent>{following ? i18nT("followingRepliesReachYourThreads") : i18nT("followRepliesReachYourThreads")}</TooltipContent>
     </Tooltip>
   )
 }

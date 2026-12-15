@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { memo, useState, type RefObject } from "react";
 import { Button } from "@/components/ui/button";
@@ -15,11 +16,13 @@ import { YourWeekPanel } from "@/components/calendar/yourWeek/yourWeekPanel";
  * options shows Your week instead (V-43b). The phone bar is no calhead.
  */
 export const WeekButton = memo(function WeekButton({ week }: { week: RefObject<Date> }) {
+      const { t: i18nT } = useTranslation();
+    
     const [open, setOpen] = useState(false);
     return (
         <Popover open={open} onOpenChange={setOpen}>
             <PopoverTrigger asChild>
-                <Button variant="ghost" size="sm" aria-label="Your week" title="Your week" data-tone="neutral" data-week-button="" className="@max-[40rem]/calhead:hidden">
+                <Button variant="ghost" size="sm" aria-label={i18nT("yourWeek")} title={i18nT("yourWeek")} data-tone="neutral" data-week-button="" className="@max-[40rem]/calhead:hidden">
                     <BarChart3 />
                 </Button>
             </PopoverTrigger>

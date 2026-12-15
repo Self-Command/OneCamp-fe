@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 
@@ -22,6 +23,8 @@ import { createLink, type NodePlace } from "@/services/docFilesService"
  * when it's left empty.
  */
 export function AddLinkDialog({ place, onClose }: { place: NodePlace; onClose: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [url, setUrl] = React.useState("")
   const [name, setName] = React.useState("")
   const [problem, setProblem] = React.useState("")
@@ -44,7 +47,7 @@ export function AddLinkDialog({ place, onClose }: { place: NodePlace; onClose: (
       await createLink(link.url, name, place)
       onClose()
     } catch (e) {
-      setError(saidHere(e, "The link wasn't added. Try again in a moment."))
+      setError(saidHere(e, i18nT("theLinkWasnTAdded")))
     } finally {
       setBusy(false)
     }
@@ -59,21 +62,19 @@ export function AddLinkDialog({ place, onClose }: { place: NodePlace; onClose: (
   return (
     <ChromeSheet
       onClose={onClose}
-      title="Add a link"
-      description="A Google Doc, a Figma file, a folder in Drive: anything at an https:// address. It opens in a new tab."
+      title={i18nT("addALink")}
+      description={i18nT("aGoogleDocAFigma")}
       data-add-link-dialog=""
       footer={
         <>
           <Button variant="ghost" size="sm" onClick={onClose}>
-            Cancel
-          </Button>
+            {i18nT("cancel")}</Button>
           <Button size="sm" busy={busy} disabled={!url.trim()} onClick={() => void add()} className="gap-1.5">
-            Add link
-          </Button>
+            {i18nT("addLink")}</Button>
         </>
       }
     >
-      <Field label="Link" error={problem || undefined}>
+      <Field label={i18nT("link2")} error={problem || undefined}>
         <Input
           autoFocus
           type="url"
@@ -98,7 +99,7 @@ export function AddLinkDialog({ place, onClose }: { place: NodePlace; onClose: (
           {provider.id === "site" ? provider.name : `${provider.name} · ${linkSite(checked.ok ? checked.url : "")}`}
         </p>
       ) : null}
-      <Field label="Name (optional)" help="Left empty, it takes the site's own title.">
+      <Field label={i18nT("nameOptional")} help="Left empty, it takes the site's own title.">
         <Input value={name} maxLength={200} onChange={(e) => setName(e.target.value)} onKeyDown={onEnter} />
       </Field>
       <InlineError>{error}</InlineError>

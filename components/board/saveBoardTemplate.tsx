@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Save this board as a template for the workspace (miro-19 3): its notes,
 // frames and shapes, listed on the Templates page and in every board's
@@ -25,6 +26,8 @@ import { BOARD_TEMPLATE_MAX_BYTES, boardTemplatePayload } from "@/lib/board/team
 const kb = (bytes: number) => `${Math.ceil(bytes / 1024).toLocaleString()} KB`
 
 export default function SaveBoardTemplate({ api, title, onClose }: { api: ExcalidrawImperativeAPI; title: string; onClose: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const [name, setName] = React.useState(title.trim() || "Untitled board")
   const [description, setDescription] = React.useState("")
@@ -57,10 +60,10 @@ export default function SaveBoardTemplate({ api, title, onClose }: { api: Excali
       await publishTemplate({ kind: "board", name: name.trim(), description: description.trim(), payload: boardTemplatePayload(name, elements).payload })
       // Every picker and the Templates page list it at once.
       void appMutate(boardTemplatesKey)
-      toast({ title: "Saved to Templates", description: "Anyone in the workspace can start a board from it." })
+      toast({ title: i18nT("savedToTemplates"), description: i18nT("anyoneInTheWorkspaceCan") })
       onClose()
     } catch (err) {
-      setError(saidHere(err, "The template couldn't be saved just now. Try again in a moment."))
+      setError(saidHere(err, i18nT("theTemplateCouldnTBe")))
     } finally {
       setBusy(false)
     }
@@ -68,40 +71,38 @@ export default function SaveBoardTemplate({ api, title, onClose }: { api: Excali
 
   return (
     <ResponsiveDialog
-      title="Save as a template"
-      description="The board's notes, frames and shapes, for anyone in the workspace to start from."
+      title={i18nT("saveAsATemplate")}
+      description={i18nT("theBoardSNotesFrames")}
       onClose={onClose}
       footer={
         <>
           <Button variant="ghost" onClick={onClose} disabled={busy}>
-            Cancel
-          </Button>
+            {i18nT("cancel")}</Button>
           <Button onClick={() => void save()} disabled={!ready} className="gap-1.5" data-save-board-template="">
             {busy && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
-            Save template
-          </Button>
+            {i18nT("saveTemplate")}</Button>
         </>
       }
     >
       <div className="grid gap-3">
         <label className="grid gap-1.5">
-          <span className="text-ui-sm font-medium text-ink">Name</span>
-          <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={120} aria-label="Template name" />
+          <span className="text-ui-sm font-medium text-ink">{i18nT("name")}</span>
+          <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={120} aria-label={i18nT("templateName")} />
         </label>
         <label className="grid gap-1.5">
-          <span className="text-ui-sm font-medium text-ink">What it&apos;s for</span>
-          <Textarea value={description} onChange={(e) => setDescription(e.target.value)} maxLength={300} rows={3} aria-label="What it's for" placeholder="A retro for the end of each sprint" />
+          <span className="text-ui-sm font-medium text-ink">{i18nT("whatItSFor")}</span>
+          <Textarea value={description} onChange={(e) => setDescription(e.target.value)} maxLength={300} rows={3} aria-label={i18nT("whatItSFor")} placeholder={i18nT("aRetroForTheEnd")} />
         </label>
         <p className="text-ui-sm text-ink-3" data-template-contents="">
           {!scene
-            ? "Reading the board…"
+            ? i18nT("readingTheBoard")
             : elements.length === 0
-            ? `There's nothing on the board to save yet.${heldLine}`
-            : `${elements.length.toLocaleString()} ${elements.length === 1 ? "thing" : "things"} from the board.${pictures ? " Pictures stay with the board." : ""}${heldLine}`}
+            ? i18nT("thereSNothingOnThe", { value0: (heldLine) })
+            : i18nT("fromTheBoard", { value0: (elements.length.toLocaleString()), value1: ((elements.length === 1 ? i18nT("fromTheBoardThing") : i18nT("fromTheBoardThings"))), value2: ((pictures ? i18nT("fromTheBoardPicturesStayWithThe") : "")), value3: (heldLine) })}
         </p>
         {tooBig && (
           <p role="alert" className="text-ui-sm text-danger-ink">
-            {`This board comes to ${kb(bytes)}, and a template holds ${kb(BOARD_TEMPLATE_MAX_BYTES)}. Save a smaller board as the template.`}
+            {i18nT("thisBoardComesToAnd", { value0: (kb(bytes)), value1: (kb(BOARD_TEMPLATE_MAX_BYTES)) })}
           </p>
         )}
         {error && (

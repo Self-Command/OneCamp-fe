@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { usePathname, useSearchParams } from "next/navigation"
@@ -139,6 +140,8 @@ export function ActivityFeedList({
     /** The reading pane, where the screen has room for it. */
     pane?: InboxPane
 }) {
+      const { t: i18nT } = useTranslation();
+    
     const searchParams = useSearchParams()
     const router = useAppRouter()
     const pathname = usePathname()
@@ -349,7 +352,7 @@ export function ActivityFeedList({
 
     const whoFilter = (
         <HubSegmented
-            label="Show activity from"
+            label={i18nT("showActivityFrom")}
             value={who}
             onChange={(v) => setWho(v as ActorFilter)}
             segments={actorFilters(aiAvailable).map((f) => ({ value: f.value, label: f.label, glyph: WHO_GLYPH[f.value] }))}
@@ -375,13 +378,12 @@ export function ActivityFeedList({
                 ) : visible.length === 0 && unreadOnly && inScope.length > 0 ? (
                     <HubEmpty
                         spot="check"
-                        title="Nothing unread"
-                        description="Everything here has been read."
+                        title={i18nT("nothingUnread")}
+                        description={i18nT("everythingHereHasBeenRead")}
                         action={
                             onShowAll ? (
                                 <Button variant="ghost" size="sm" onClick={onShowAll}>
-                                    Show all
-                                </Button>
+                                    {i18nT("showAll")}</Button>
                             ) : undefined
                         }
                     />
@@ -410,8 +412,7 @@ export function ActivityFeedList({
                 endMessage={
                     moreToSearch ? (
                         <Button variant="ghost" size="sm" onClick={lookFurther}>
-                            Look further back
-                        </Button>
+                            {i18nT("lookFurtherBack")}</Button>
                     ) : undefined
                 }
                 keyExtractor={rowKey}
@@ -440,16 +441,17 @@ function FeedEmpty({
     onLookFurther: () => void
     onViewAll?: () => void
 }) {
+      const { t: i18nT } = useTranslation();
+    
     if (who !== "everyone") {
         return (
             <HubEmpty
                 spot="search"
-                title={`Nothing from ${whoLabel} lately`}
-                description="Only your recent activity is searched."
+                title={i18nT("nothingFromLately", { value0: (whoLabel) })}
+                description={i18nT("onlyYourRecentActivityIs")}
                 action={
                     <Button variant="secondary" size="sm" onClick={onShowEveryone}>
-                        Show everyone
-                    </Button>
+                        {i18nT("showEveryone")}</Button>
                 }
             />
         )
@@ -458,13 +460,12 @@ function FeedEmpty({
         return (
             <HubEmpty
                 spot="check"
-                title="You're all caught up"
-                description="Mentions that ask something of you, and requests waiting on you, land here."
+                title={i18nT("youReAllCaughtUp")}
+                description={i18nT("mentionsThatAskSomethingOf")}
                 action={
                     onViewAll ? (
                         <Button variant="secondary" size="sm" onClick={onViewAll}>
-                            View all activity
-                        </Button>
+                            {i18nT("viewAllActivity")}</Button>
                     ) : undefined
                 }
             />
@@ -474,17 +475,16 @@ function FeedEmpty({
         return (
             <HubEmpty
                 spot="bell"
-                title={moreToSearch ? "No recent mentions" : "No mentions yet"}
-                description={moreToSearch ? "Nobody has mentioned you in your recent activity." : "When someone @mentions you, it lands here."}
+                title={moreToSearch ? i18nT("noRecentMentions") : i18nT("noMentionsYet")}
+                description={moreToSearch ? i18nT("nobodyHasMentionedYouIn") : i18nT("whenSomeoneMentionsYouIt")}
                 action={
                     moreToSearch ? (
                         <Button variant="secondary" size="sm" onClick={onLookFurther}>
-                            Look further back
-                        </Button>
+                            {i18nT("lookFurtherBack")}</Button>
                     ) : undefined
                 }
             />
         )
     }
-    return <HubEmpty spot="bell" title="You're all caught up" description="Mentions, replies and assignments land here." />
+    return <HubEmpty spot="bell" title={i18nT("youReAllCaughtUp")} description={i18nT("mentionsRepliesAndAssignmentsLand")} />
 }

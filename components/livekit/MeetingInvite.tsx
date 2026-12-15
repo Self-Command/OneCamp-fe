@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useState } from "react"
 import Link from "next/link"
@@ -24,52 +25,51 @@ export function InviteControl({
   onNewLink: (revokePrevious: boolean) => Promise<void>
   confirm: ReturnType<typeof useConfirm>
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [busy, setBusy] = useState(false)
   const fresh = async () => {
     setBusy(true)
     try {
       await onNewLink(false)
     } catch (e) {
-      callToast({ title: "Couldn't make a new link", description: (e as Error).message, variant: "destructive" })
+      callToast({ title: i18nT("couldnTMakeANew"), description: (e as Error).message, variant: "destructive" })
     } finally {
       setBusy(false)
     }
   }
   const turnOffOld = () =>
     confirm({
-      title: "Turn off the old link?",
-      description: "It stops working, and anyone still in the meeting from it is removed. You get a new link to share.",
-      confirmText: "Turn off the old link",
+      title: i18nT("turnOffTheOldLink"),
+      description: i18nT("itStopsWorkingAndAnyone"),
+      confirmText: i18nT("turnOffTheOldLink2"),
       destructive: true,
       onConfirm: () => onNewLink(true),
     })
   return (
     <InvitePanel
-      label="Invite a guest"
-      title="Invite a guest"
-      description={room ? "Anyone with your room's address can ask to come in." : "Anyone with the link can join as a guest while the meeting lasts."}
+      label={i18nT("inviteAGuest")}
+      title={i18nT("inviteAGuest")}
+      description={room ? i18nT("anyoneWithYourRoomS") : i18nT("anyoneWithTheLinkCan2")}
       body={
         link ? (
-          <InviteLinkRow link={link} label={room ? "Your room's address" : "Guest link"} />
+          <InviteLinkRow link={link} label={room ? i18nT("yourRoomSAddress") : i18nT("guestLink")} />
         ) : (
-          <p className="mt-2.5 text-ink-2">The link was shown in the tab that started the meeting. Make a new one to share it from here.</p>
+          <p className="mt-2.5 text-ink-2">{i18nT("theLinkWasShownIn")}</p>
         )
       }
       actions={
         room ? (
           <Button size="sm" variant="ghost" asChild>
             <Link href="/app/meet/room" target="_blank" rel="noopener noreferrer">
-              Room settings
-            </Link>
+              {i18nT("roomSettings")}</Link>
           </Button>
         ) : (
           <>
             <Button size="sm" variant={link ? "ghost" : "default"} onClick={() => void fresh()} busy={busy}>
-              Get a new link
-            </Button>
+              {i18nT("getANewLink")}</Button>
             <Button size="sm" variant="ghost" className="text-danger-ink" onClick={turnOffOld}>
-              Turn off the old link
-            </Button>
+              {i18nT("turnOffTheOldLink2")}</Button>
           </>
         )
       }

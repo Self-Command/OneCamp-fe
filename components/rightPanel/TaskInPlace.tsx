@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useEffect, useLayoutEffect, type ReactNode } from "react"
 import { useDispatch, useSelector } from "react-redux"
@@ -32,6 +33,8 @@ const warmSheet = () => Promise.all([panelLoaders.task().then((m) => m.warmTaskP
  * phone, `body` is the right panel's: the task opens in a sheet over the page.
  */
 export function TaskInPlace({ body }: { body?: ReactNode }) {
+    const { t: i18nT } = useTranslation();
+  
   const dispatch = useDispatch()
   const open = useSelector((state: RootState) => !!(state.rightPanel.rightPanelState.isOpen && state.rightPanel.rightPanelState.data?.taskUUID))
   // While online, at the page's first idle moment, with no press first: a phone that loses the network on the way
@@ -77,7 +80,7 @@ export function TaskInPlace({ body }: { body?: ReactNode }) {
   }, [sheet])
   if (!sheet) return null
   return (
-    <RightPanelSheet key="open" label="Task" shape="shell-panel-phone">
+    <RightPanelSheet key="open" label={i18nT("task")} shape="shell-panel-phone">
       {body}
     </RightPanelSheet>
   )

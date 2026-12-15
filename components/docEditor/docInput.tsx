@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import type { DocAbilities } from "@/lib/docs/abilities"
 import * as React from 'react'
@@ -121,6 +122,8 @@ function useChecklistDone(editor: Editor | null) {
 
 const MinimalTiptapDocInput = React.forwardRef<HTMLDivElement, MinimalTiptapProps>(
     ({ value, onChange, className, editorContentClassName, docId, provider, providerSynced, titleStore, onTitleChange, onTitleBlur, editableTitle = true, collaboration, lastEditedRelative, focusMode, fullWidth = false, authorName, onEditor, onComment, abilities, belowTitle, hosted = false, ...props }, ref) => {
+          const { t: i18nT } = useTranslation();
+        
         const { toast } = useToast()
         const uploadFile = useUploadFile()
         const clientConfig = useClientConfig()
@@ -148,7 +151,7 @@ const MinimalTiptapDocInput = React.forwardRef<HTMLDivElement, MinimalTiptapProp
         const uploadFn = React.useCallback(async (file: File, options?: ImageUploadOptions) => {
             if (!docId) {
                 toast({
-                    title: 'Couldn’t add the image',
+                    title: i18nT("couldnTAddTheImage"),
                     description: 'This document isn’t ready yet. Try again in a moment.',
                     variant: 'destructive'
                 });
@@ -158,7 +161,7 @@ const MinimalTiptapDocInput = React.forwardRef<HTMLDivElement, MinimalTiptapProp
             // with instant feedback and no wasted request or progress bar.
             if (exceedsUploadLimit(file.size, clientConfig.upload_limit_bytes)) {
                 toast({
-                    title: 'Image too large',
+                    title: i18nT("imageTooLarge"),
                     description: uploadLimitMessage(file.size, clientConfig.upload_limit_mb, file.name),
                     variant: 'destructive'
                 });
@@ -431,7 +434,7 @@ const MinimalTiptapDocInput = React.forwardRef<HTMLDivElement, MinimalTiptapProp
                 <Drawer detent="large" open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
                     <DrawerContent>
                         <DrawerTitle className="sr-only">OneCamp AI</DrawerTitle>
-                        <DrawerDescription className="sr-only">AI powered document assistant for writing and transforming text.</DrawerDescription>
+                        <DrawerDescription className="sr-only">{i18nT("aIPoweredDocumentAssistantFor")}</DrawerDescription>
                         {isDrawerOpen && (
                             <React.Suspense fallback={null}>
                                 <DocAiAssistantPanel

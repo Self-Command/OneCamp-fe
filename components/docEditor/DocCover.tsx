@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { ArrowUpDown, ImageIcon, Loader2, Trash2, Upload } from "@/lib/icons"
@@ -31,6 +32,8 @@ export const GALLERY: { name: string; label: string }[] = [
 
 /** Picks a cover: the gallery, or an image uploaded to the doc. */
 export function CoverPicker({ docId, current, onDone }: { docId: string; current?: string; onDone: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const config = useClientConfig()
   const upload = useUploadFile()
   const [busy, setBusy] = React.useState(false)
@@ -40,16 +43,16 @@ export function CoverPicker({ docId, current, onDone }: { docId: string; current
       await setDocLook({ doc_uuid: docId, cover, cover_offset: 50 })
       onDone()
     } catch (e) {
-      toast({ title: "The cover didn't change", description: saidHere(e, "Try again in a moment."), variant: "destructive" })
+      toast({ title: i18nT("theCoverDidnTChange"), description: saidHere(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
     }
   }
   const uploadOne = async (f: File) => {
     if (!f.type.startsWith("image/")) {
-      toast({ title: "A cover is an image", description: "Choose a PNG, JPG, GIF or WebP file.", variant: "destructive" })
+      toast({ title: i18nT("aCoverIsAnImage"), description: i18nT("chooseAPNGJPGGIF"), variant: "destructive" })
       return
     }
     if (exceedsUploadLimit(f.size, config.upload_limit_bytes)) {
-      toast({ title: "Image too large", description: uploadLimitMessage(f.size, config.upload_limit_mb, f.name), variant: "destructive" })
+      toast({ title: i18nT("imageTooLarge"), description: uploadLimitMessage(f.size, config.upload_limit_mb, f.name), variant: "destructive" })
       return
     }
     setBusy(true)
@@ -58,14 +61,14 @@ export function CoverPicker({ docId, current, onDone }: { docId: string; current
       if (!res?.object_uuid) throw new Error("no file")
       await pick(`${docId}/${res.object_uuid}`)
     } catch (e) {
-      toast({ title: "The image didn't upload", description: saidHere(e, "Try again in a moment."), variant: "destructive" })
+      toast({ title: i18nT("theImageDidnTUpload"), description: saidHere(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
     } finally {
       setBusy(false)
     }
   }
   return (
     <div className="flex w-[320px] max-w-full flex-col gap-3" data-doc-cover-picker="">
-      <div className="grid grid-cols-5 gap-2" role="listbox" aria-label="Gallery">
+      <div className="grid grid-cols-5 gap-2" role="listbox" aria-label={i18nT("gallery")}>
         {GALLERY.map((g) => (
           <button
             key={g.name}
@@ -99,9 +102,9 @@ export function CoverPicker({ docId, current, onDone }: { docId: string; current
       />
       <Button variant="secondary" size="sm" className="gap-1.5" disabled={busy} onClick={() => file.current?.click()}>
         {busy ? <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> : <Upload className="size-3.5" aria-hidden="true" />}
-        {busy ? "Uploading…" : "Upload an image"}
+        {busy ? i18nT("uploading") : i18nT("uploadAnImage")}
       </Button>
-      <p className="text-meta text-ink-3">Wide images work best: 1500 px across or more.</p>
+      <p className="text-meta text-ink-3">{i18nT("wideImagesWorkBest1500")}</p>
     </div>
   )
 }
@@ -112,6 +115,8 @@ export function CoverPicker({ docId, current, onDone }: { docId: string; current
  * The cover itself is drawn with the doc (DocTitle).
  */
 export function DocCover({ docId, cover, offset = 50, padded }: { docId: string; cover: string; offset?: number; padded: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const of = docCoverOf(cover)
   const [picking, setPicking] = React.useState(false)
   const [moving, setMoving] = React.useState(false)
@@ -140,14 +145,14 @@ export function DocCover({ docId, cover, offset = 50, padded }: { docId: string;
       await setDocLook({ doc_uuid: docId, cover_offset: Math.round(at) })
     } catch (e) {
       setAt(offset)
-      toast({ title: "The cover didn't move", description: saidHere(e, "Try again in a moment."), variant: "destructive" })
+      toast({ title: i18nT("theCoverDidnTMove"), description: saidHere(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
     }
   }
   const remove = async () => {
     try {
       await setDocLook({ doc_uuid: docId, cover: "" })
     } catch (e) {
-      toast({ title: "The cover is still there", description: saidHere(e, "Try again in a moment."), variant: "destructive" })
+      toast({ title: i18nT("theCoverIsStillThere"), description: saidHere(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
     }
   }
   const drag = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -173,11 +178,11 @@ export function DocCover({ docId, cover, offset = 50, padded }: { docId: string;
         <div
           role="slider"
           tabIndex={0}
-          aria-label="Cover position"
+          aria-label={i18nT("coverPosition")}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={Math.round(at)}
-          aria-valuetext={`${Math.round(at)}% down`}
+          aria-valuetext={i18nT("down", { value0: (Math.round(at)) })}
           autoFocus
           onPointerDown={drag}
           data-escape-own=""
@@ -198,15 +203,12 @@ export function DocCover({ docId, cover, offset = 50, padded }: { docId: string;
           data-doc-cover-drag=""
         >
           <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-lg bg-[color-mix(in_oklab,var(--pop)_88%,transparent)] px-3 py-1.5 text-ui-sm text-ink shadow-e2 backdrop-blur">
-            Drag the image to place it
-          </span>
+            {i18nT("dragTheImageToPlace")}</span>
           <span className="absolute bottom-3 right-5 flex gap-2 md:right-8">
             <Button size="sm" variant="secondary" onClick={() => setMoving(false)}>
-              Cancel
-            </Button>
+              {i18nT("cancel")}</Button>
             <Button size="sm" onClick={() => void save()}>
-              Save position
-            </Button>
+              {i18nT("savePosition")}</Button>
           </span>
         </div>
       ) : (
@@ -215,20 +217,18 @@ export function DocCover({ docId, cover, offset = 50, padded }: { docId: string;
             <PopoverTrigger asChild>
               <Button variant="ghost" size="sm" className={chip} data-open={picking ? "" : undefined}>
                 <ImageIcon aria-hidden="true" />
-                Change cover
-              </Button>
+                {i18nT("changeCover")}</Button>
             </PopoverTrigger>
             <PopoverContent align="end" className="w-auto rounded-xl p-3">
               <CoverPicker docId={docId} current={cover} onDone={() => setPicking(false)} />
             </PopoverContent>
           </Popover>
           {of && "file" in of ? (
-            <Button variant="ghost" size="sm" className={chip} onClick={() => (overflow() ? setMoving(true) : toast({ title: "This image already fits", description: "There's nothing above or below to show." }))}>
+            <Button variant="ghost" size="sm" className={chip} onClick={() => (overflow() ? setMoving(true) : toast({ title: i18nT("thisImageAlreadyFits"), description: i18nT("thereSNothingAboveOr") }))}>
               <ArrowUpDown aria-hidden="true" />
-              Reposition
-            </Button>
+              {i18nT("reposition")}</Button>
           ) : null}
-          <Button variant="ghost" size="sm" className={chip} onClick={() => void remove()} aria-label="Remove the cover">
+          <Button variant="ghost" size="sm" className={chip} onClick={() => void remove()} aria-label={i18nT("removeTheCover")}>
             <Trash2 aria-hidden="true" />
           </Button>
         </div>

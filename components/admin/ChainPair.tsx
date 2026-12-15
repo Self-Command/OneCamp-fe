@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * One audit row's place in the chain: where it sits, what it carried forward,
@@ -32,6 +33,8 @@ export const ChainPair: React.FC<{
     entryHash?: string
     className?: string
 }> = ({ seq, prevHash, entryHash, className }) => {
+      const { t: i18nT } = useTranslation();
+    
     // No entry hash means this did not come from the chain — an agent run, say.
     // Saying nothing is right; inventing a position would point at a row that
     // does not exist.
@@ -42,8 +45,8 @@ export const ChainPair: React.FC<{
             className={`flex flex-wrap items-baseline gap-x-2 gap-y-0.5 font-mono text-2xs text-muted-foreground ${className || ""}`}
         >
             {seq ? <span className="tabular-nums">#{seq}</span> : null}
-            <span title={prevHash || "nothing: this is the first entry in the chain"}>
-                {prevHash ? `prev ${shortHash(prevHash)}` : "first entry"}
+            <span title={prevHash || i18nT("nothingThisIsTheFirst")}>
+                {prevHash ? i18nT("prev", { value0: (shortHash(prevHash)) }) : i18nT("firstEntry")}
             </span>
             <span aria-hidden>→</span>
             <span title={entryHash}>this {shortHash(entryHash)}</span>

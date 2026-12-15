@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { Loader2 } from "@/lib/icons"
 import { Button } from "@/components/ui/button"
@@ -21,6 +22,8 @@ import { cn } from "@/lib/utils/helpers/cn"
  * 24 Oct).
  */
 export function GuestLobby({ name, title, onLeave }: { name: string; title?: string; onLeave: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <div
       data-guest-lobby=""
@@ -45,15 +48,12 @@ export function GuestLobby({ name, title, onLeave }: { name: string; title?: str
           ) : null}
           <h2 className={cn("flex items-center gap-2 text-heading text-ink", title ? "mt-1" : "mt-4")}>
             <Loader2 aria-hidden className="size-4 text-ink-3 motion-safe:animate-spin" />
-            Waiting to be let in
-          </h2>
+            {i18nT("waitingToBeLetIn")}</h2>
           <p className="mt-1.5 max-w-xs text-pretty text-ui text-ink-2">
-            The people running the meeting can see you&apos;re here. You&apos;ll join as soon as one of them lets you in.
-          </p>
+            {i18nT("thePeopleRunningTheMeeting")}</p>
         </div>
         <Button variant="outline" className="mt-6 h-11 w-full sm:mt-5 sm:h-9 sm:w-auto sm:self-center" onClick={onLeave}>
-          Leave
-        </Button>
+          {i18nT("leave")}</Button>
       </div>
     </div>
   )

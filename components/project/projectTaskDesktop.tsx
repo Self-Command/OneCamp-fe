@@ -64,6 +64,8 @@ const VALID_TABS = ["list", "kanban", "backlog", "timeline", "releases", "update
 type TabValue = (typeof VALID_TABS)[number]
 
 export const ProjectTaskDesktop = ({ projectId }: { projectId: string }) => {
+      const { t: i18nT } = useTranslation();
+    
     const { t } = useTranslation()
     const projectHue = useProjectHue(projectId)
     const projectInfo = useFetch<ProjectInfoRawInterface>(GetEndpointUrl.GetProjectInfo + "/" + projectId)
@@ -154,8 +156,8 @@ export const ProjectTaskDesktop = ({ projectId }: { projectId: string }) => {
                 <div aria-hidden="true" data-project-band="" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[120px] [background:radial-gradient(420px_120px_at_40px_40px,color-mix(in_oklab,var(--hue)_7%,transparent),transparent)] dark:[background:radial-gradient(420px_120px_at_40px_40px,color-mix(in_oklab,var(--hue)_9%,transparent),transparent)]" />
                 {/* The sheet's header bar: where you are, who is here, and the project's tools. */}
                 <div className="flex h-[52px] items-center gap-3 px-6">
-                    <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-sm text-ink-2">
-                        <Link href={app_project_path} className="shrink-0 rounded-sm hover:text-foreground @max-[35rem]:hidden">Projects</Link>
+                    <nav aria-label={i18nT("breadcrumb")} className="flex min-w-0 items-center gap-1.5 text-sm text-ink-2">
+                        <Link href={app_project_path} className="shrink-0 rounded-sm hover:text-foreground @max-[35rem]:hidden">{i18nT("projects")}</Link>
                         <ChevronRight className="size-3.5 shrink-0 text-ink-3 @max-[35rem]:hidden" aria-hidden="true" />
                         <ProjectTile id={projectId} size={16} />
                         <span className="truncate font-[590] text-foreground">{project?.project_name || "\u00a0"}</span>
@@ -185,7 +187,7 @@ export const ProjectTaskDesktop = ({ projectId }: { projectId: string }) => {
                     <ProjectTile id={projectId} size={36} />
                     <div className="min-w-0 flex-1 space-y-1.5">
                         <h1 className="truncate text-title-1 text-foreground">
-                            {loading ? <span aria-label="Loading" className="block h-[30px] w-[180px] rounded-md bg-press" /> : project?.project_name || "\u00a0"}
+                            {loading ? <span aria-label={i18nT("loading4")} className="block h-[30px] w-[180px] rounded-md bg-press" /> : project?.project_name || "\u00a0"}
                         </h1>
                         <ProjectHeaderLine
                             projectId={projectId}
@@ -211,15 +213,15 @@ export const ProjectTaskDesktop = ({ projectId }: { projectId: string }) => {
                     <WorkTabsList
                         value={selectedTab}
                         tabs={[
-                            { value: "list", label: t("list", { defaultValue: "List" }), icon: <List /> },
-                            { value: "kanban", label: t("board", { defaultValue: "Board" }), icon: <Kanban /> },
-                            { value: "backlog", label: "Backlog", icon: <ListTodo /> },
-                            { value: "timeline", label: "Timeline", icon: <ChartGantt /> },
-                            { value: "releases", label: "Releases", icon: <Rocket /> },
-                            { value: "updates", label: "Updates", icon: <Megaphone /> },
-                            { value: "attachments", label: "Attachments", icon: <Paperclip />, count: project?.project_attachments?.length },
-                            { value: "docs", label: "Docs & Files", icon: <FileText /> },
-                            ...(triage.on ? [{ value: "triage" as const, label: "Triage", icon: <Inbox />, count: triage.count }] : []),
+                            { value: "list", label: t("list", { defaultValue: t("listList") }), icon: <List /> },
+                            { value: "kanban", label: t("board", { defaultValue: t("boardBoard") }), icon: <Kanban /> },
+                            { value: "backlog", label: i18nT("backlog"), icon: <ListTodo /> },
+                            { value: "timeline", label: i18nT("timeline"), icon: <ChartGantt /> },
+                            { value: "releases", label: i18nT("releases2"), icon: <Rocket /> },
+                            { value: "updates", label: i18nT("updates"), icon: <Megaphone /> },
+                            { value: "attachments", label: i18nT("attachments"), icon: <Paperclip />, count: project?.project_attachments?.length },
+                            { value: "docs", label: i18nT("docsFiles"), icon: <FileText /> },
+                            ...(triage.on ? [{ value: "triage" as const, label: i18nT("triage"), icon: <Inbox />, count: triage.count }] : []),
                         ]}
                     />
                     {/* One scroll container for every tab's body. The panels

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A drop zone for a credential file (design v3, admin A7): 120px, r12, a
 // dashed 1.5px --line-3 edge, a centred upload glyph and one line, with
@@ -36,6 +37,8 @@ export function CredentialDropZone({
   onChange: (text: string, fileName?: string) => void
   label?: string
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const inputId = useId()
   const fileRef = useRef<HTMLInputElement>(null)
   const [drag, setDrag] = useState(false)
@@ -53,7 +56,7 @@ export function CredentialDropZone({
     return (
       <div className="space-y-2">
         <Textarea
-          aria-label="Service-account JSON"
+          aria-label={i18nT("serviceAccountJSON")}
           autoFocus
           rows={6}
           spellCheck={false}
@@ -68,8 +71,7 @@ export function CredentialDropZone({
           onClick={() => setPasting(false)}
           className="rounded-sm text-xs font-medium text-brand-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
-          Choose a file instead
-        </button>
+          {i18nT("chooseAFileInstead")}</button>
       </div>
     )
   }
@@ -103,7 +105,7 @@ export function CredentialDropZone({
           <>
             <FileText className="cfg-drop-glyph size-5 text-ink-3" aria-hidden="true" />
             <span className="max-w-full truncate px-4 text-sm font-medium text-foreground">{fileName}</span>
-            <span className="text-xs text-muted-foreground">Drop another file, or choose one, to change it</span>
+            <span className="text-xs text-muted-foreground">{i18nT("dropAnotherFileOrChoose")}</span>
           </>
         ) : (
           <>
@@ -128,8 +130,7 @@ export function CredentialDropZone({
         onClick={() => setPasting(true)}
         className={cn("rounded-sm text-xs font-medium text-brand-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring")}
       >
-        Paste instead
-      </button>
+        {i18nT("pasteInstead")}</button>
     </div>
   )
 }

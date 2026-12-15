@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * Appearance in the account menu (design v3, hub.md P2): Light, Dark and
@@ -57,6 +58,8 @@ export function previewTheme(id: string): () => void {
 }
 
 export function AppearanceControl({ className, more }: { className?: string; more?: React.ReactNode }) {
+    const { t: i18nT } = useTranslation();
+  
   const { theme, setTheme } = useTheme()
   const mode = theme === "light" || theme === "dark" ? theme : "system"
   const row = useRef<HTMLDivElement>(null)
@@ -65,7 +68,7 @@ export function AppearanceControl({ className, more }: { className?: string; mor
 
   return (
     <div data-appearance="" className={cn("flex flex-col gap-2.5 px-2 py-2", className)}>
-      <div ref={row} role="radiogroup" aria-label="Appearance" className="hub-chip-rest relative grid h-[26px] grid-cols-3 rounded-md p-0.5">
+      <div ref={row} role="radiogroup" aria-label={i18nT("appearance")} className="hub-chip-rest relative grid h-[26px] grid-cols-3 rounded-md p-0.5">
         <span ref={knob} aria-hidden data-appearance-knob="" className="pointer-events-none absolute left-0 top-0.5 h-[22px] origin-left rounded-[5px] bg-raised opacity-0 shadow-sel" />
         {MODES.map((m) => {
           const on = m.id === mode
@@ -100,6 +103,8 @@ export function AppearanceControl({ className, more }: { className?: string; mor
  * each circle sits in a 44px target (`touch`).
  */
 export function ThemeSwatches({ touch = false }: { touch?: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   const { activeTheme, setActiveTheme } = useThemeConfig()
   const undo = useRef<(() => void) | null>(null)
   const endPreview = () => {
@@ -110,7 +115,7 @@ export function ThemeSwatches({ touch = false }: { touch?: boolean }) {
     // On a phone the six spread evenly over the room beside the label and the
     // last one ends on the row's own edge, so the row keeps one gutter on both
     // sides at any width; each 24px circle is touched as 44px.
-    <div role="radiogroup" aria-label="Theme colour" className={cn("flex items-center", touch ? "ml-auto w-full max-w-[248px] justify-between" : "gap-2")} onMouseLeave={endPreview}>
+    <div role="radiogroup" aria-label={i18nT("themeColour")} className={cn("flex items-center", touch ? "ml-auto w-full max-w-[248px] justify-between" : "gap-2")} onMouseLeave={endPreview}>
       {SWATCHES.map((s) => {
         const on = s.id === activeTheme
         return (

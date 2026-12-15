@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The entity-link search box and what it finds, a chunk of its own
 // (components/entityLink/EntityLinkPicker, an event's Linked row). Drawn only
@@ -43,6 +44,8 @@ export function EntityLinkSearch<K extends LinkKind>({
   /** What it offers: docs and boards unless said. */
   kinds?: readonly K[]
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [query, setQuery] = React.useState("")
   const { items, searching, failed, retry } = useSearchPicks(query, (r) => {
     const hit = hitRef(r)
@@ -58,22 +61,21 @@ export function EntityLinkSearch<K extends LinkKind>({
           autoFocus
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder={`Search ${all}…`}
+          placeholder={i18nT("search4", { value0: (all) })}
           className="h-8 border-0 p-0 text-sm shadow-none focus-visible:ring-0"
         />
       </div>
       <div className="max-h-[16rem] overflow-y-auto p-1">
         {searching && (
           <div className="flex items-center justify-center gap-2 py-6 text-xs text-muted-foreground">
-            <Loader2 className="h-4 w-4 animate-spin" /> Searching…
-          </div>
+            <Loader2 className="h-4 w-4 animate-spin" /> {i18nT("searching")}</div>
         )}
         {!searching && failed && <ErrorState compact subject={all} onRetry={retry} />}
         {!searching && !failed && query.trim() && items.length === 0 && (
-          <div className="py-6 text-center text-xs text-muted-foreground">No {listOf(kinds, "or")} found</div>
+          <div className="py-6 text-center text-xs text-muted-foreground">{i18nT("no")}{" "}{listOf(kinds, "or")} found</div>
         )}
         {!searching && !query.trim() && (
-          <div className="py-6 text-center text-xs text-muted-foreground">Type to search {all}</div>
+          <div className="py-6 text-center text-xs text-muted-foreground">{i18nT("typeToSearch")}{" "}{all}</div>
         )}
         {!searching &&
           items.map((item) => {

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { X } from "@/lib/icons"
 import { AttachmentIcon } from "@/components/attachments/attachmentIcon"
@@ -14,11 +15,13 @@ import type { CommentDraft } from "@/components/docComments/useCommentDraft"
  * alone (useCommentDraft): a late one never joins another comment (N41).
  */
 export function DocCommentFileUpload({ docId, draft }: { docId: string; draft: Pick<CommentDraft, "files" | "refused" | "remove"> }) {
+      const { t: i18nT } = useTranslation();
+    
     if (draft.files.length === 0 && !draft.refused) return null
     return (
         <div data-comment-files="" className="flex flex-col gap-1.5 pb-1.5">
             {draft.files.length > 0 && (
-                <ul className="flex flex-wrap gap-1.5" aria-label="Attached files">
+                <ul className="flex flex-wrap gap-1.5" aria-label={i18nT("attachedFiles")}>
                     {draft.files.map((f) => {
                         const state = f.error ? `Couldn't upload: ${f.error}` : f.uuid ? "Attached" : `Uploading · ${f.progress}%`
                         return (
@@ -43,7 +46,7 @@ export function DocCommentFileUpload({ docId, draft }: { docId: string; draft: P
                                 </span>
                                 <button
                                     type="button"
-                                    aria-label={`Remove ${f.name}`}
+                                    aria-label={i18nT("remove2", { value0: (f.name) })}
                                     onClick={() => draft.remove(f.key)}
                                     className="absolute right-1 top-1 rounded-md p-0.5 text-ink-3 transition-colors duration-[140ms] ease-out hover:bg-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
                                 >
@@ -52,7 +55,7 @@ export function DocCommentFileUpload({ docId, draft }: { docId: string; draft: P
                                 {!f.uuid && !f.error && (
                                     <span
                                         role="progressbar"
-                                        aria-label={`Uploading ${f.name}`}
+                                        aria-label={i18nT("uploading4", { value0: (f.name) })}
                                         aria-valuemin={0}
                                         aria-valuemax={100}
                                         aria-valuenow={f.progress}

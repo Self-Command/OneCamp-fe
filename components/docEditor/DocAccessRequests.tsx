@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { OWN_ERRORS } from "@/lib/axiosInstance"
@@ -20,6 +21,8 @@ const WANTS: Record<DocAccessRequest["level_wanted"], string> = { view: "view", 
  * asker is told the answer by the server.
  */
 export function DocAccessRequests({ docId, className }: { docId: string; className?: string }) {
+      const { t: i18nT } = useTranslation();
+    
     const key = docId ? accessRequestsKey(docId) : ""
     const list = useFetch<{ data?: Requests }>(key, undefined, undefined, OWN_ERRORS)
     const [busy, setBusy] = React.useState<string | null>(null)
@@ -40,20 +43,17 @@ export function DocAccessRequests({ docId, className }: { docId: string; classNa
     }
 
     return (
-        <ul data-doc-access-requests="" className={cn("flex flex-col gap-1", className)} aria-label="Requests for access">
+        <ul data-doc-access-requests="" className={cn("flex flex-col gap-1", className)} aria-label={i18nT("requestsForAccess")}>
             {open.map((r) => (
                 <li key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-ui-sm text-ink-2">
                     <span>
-                        <span className="font-[510] text-ink">{displayNameOf(r.requester) || "Someone"}</span> asked to {WANTS[r.level_wanted] ?? "open"} this doc
-                        {r.note ? <span className="text-ink-3">: “{r.note}”</span> : null}
+                        <span className="font-[510] text-ink">{displayNameOf(r.requester) || i18nT("someone")}</span> {i18nT("askedTo")}{" "}{WANTS[r.level_wanted] ?? "open"} {i18nT("thisDoc")}{r.note ? <span className="text-ink-3">: “{r.note}”</span> : null}
                     </span>
                     <span className="flex items-center gap-1">
                         <Button size="sm" className="h-7 px-2" busy={busy === r.id} onClick={() => void answer(r, true)}>
-                            Approve
-                        </Button>
+                            {i18nT("approve")}</Button>
                         <Button variant="ghost" size="sm" className="h-7 px-2" disabled={busy === r.id} onClick={() => void answer(r, false)}>
-                            Decline
-                        </Button>
+                            {i18nT("decline")}</Button>
                     </span>
                 </li>
             ))}

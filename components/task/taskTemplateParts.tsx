@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxGroup, ComboboxInput, ComboboxItem, ComboboxList, ComboboxTrigger } from "@/components/ui/combobox"
 import TaskTypeGlyph from "@/components/task/TaskTypeGlyph"
@@ -43,6 +44,8 @@ export interface TemplateChipProps extends Chip {
 
 /** The Template chip (key T): the project's own templates, then the workspace's; "No template" once one is chosen. */
 export function TemplateChip({ chip, list, chosen, open, onOpenChange, onPick }: TemplateChipProps) {
+    const { t: i18nT } = useTranslation();
+  
   const { project, workspace } = groupTemplates(list)
   const row = (t: TemplateSummary) => (
     <ComboboxItem key={t.id} value={t.id} keywords={[t.name]} checked={t.id === chosen?.id} onSelect={() => onPick(t.id)}>
@@ -54,17 +57,16 @@ export function TemplateChip({ chip, list, chosen, open, onOpenChange, onPick }:
       <ComboboxTrigger asChild>
         <TemplateButton chip={chip} name={chosen?.name} />
       </ComboboxTrigger>
-      <ComboboxContent label="Template" portalled={false}>
-        <ComboboxInput placeholder="Find a template…" />
+      <ComboboxContent label={i18nT("template2")} portalled={false}>
+        <ComboboxInput placeholder={i18nT("findATemplate")} />
         <ComboboxList>
-          <ComboboxEmpty>No template by that name.</ComboboxEmpty>
-          {project.length > 0 && <ComboboxGroup heading="This project">{project.map(row)}</ComboboxGroup>}
-          {workspace.length > 0 && <ComboboxGroup heading="Workspace">{workspace.map(row)}</ComboboxGroup>}
+          <ComboboxEmpty>{i18nT("noTemplateByThatName")}</ComboboxEmpty>
+          {project.length > 0 && <ComboboxGroup heading={i18nT("thisProject")}>{project.map(row)}</ComboboxGroup>}
+          {workspace.length > 0 && <ComboboxGroup heading={i18nT("workspace")}>{workspace.map(row)}</ComboboxGroup>}
           {chosen && (
             <ComboboxGroup>
               <ComboboxItem value="none" keywords={["No template"]} className="text-ink-3" onSelect={() => onPick(null)}>
-                No template
-              </ComboboxItem>
+                {i18nT("noTemplate")}</ComboboxItem>
             </ComboboxGroup>
           )}
         </ComboboxList>
@@ -82,6 +84,8 @@ export interface TypeChipProps extends Chip {
 
 /** The Type chip: the project's types (asked for as it opens, as on the task page), the built-in ones first; Task has no glyph. */
 export function TypeChip({ chip, projectId, type, open, onOpenChange, onPick }: TypeChipProps) {
+    const { t: i18nT } = useTranslation();
+  
   const read = useFetch<{ data: ProjectType[] }>(open ? projectTypesPath(projectId) : "", undefined, { revalidateOnFocus: false }, OWN_ERRORS)
   const types = read.data?.data
   const current = type?.id ?? types?.find((t) => t.builtin === "task")?.id
@@ -96,16 +100,16 @@ export function TypeChip({ chip, projectId, type, open, onOpenChange, onPick }: 
           )}
         </TypeButton>
       </ComboboxTrigger>
-      <ComboboxContent label="Type" portalled={false}>
+      <ComboboxContent label={i18nT("type3")} portalled={false}>
         <ComboboxList>
           <ComboboxEmpty>
             {/* The read is quiet (OWN_ERRORS): a failed one is said here with Try again, never a "Loading types…" that stays (UX review A27). */}
             {types ? (
-              "This project has no types."
+              i18nT("thisProjectHasNoTypes")
             ) : read.isError ? (
               <ErrorState compact subject="this project's types" onRetry={() => void read.mutate()} className="px-2" />
             ) : (
-              "Loading types…"
+              i18nT("loadingTypes")
             )}
           </ComboboxEmpty>
           {(types ?? []).map((t) => (
@@ -124,9 +128,11 @@ export function TypeChip({ chip, projectId, type, open, onOpenChange, onPick }: 
 
 /** What comes with the template that the form doesn't show: its sub-tasks. */
 export function TemplateNote({ template }: { template: TaskTemplate | null }) {
+    const { t: i18nT } = useTranslation();
+  
   const n = template?.shape.subtasks?.length ?? 0
   if (!n) return null
-  return <p className="px-4 pb-1 text-meta text-ink-3">{n === 1 ? "1 sub-task comes with it" : `${n} sub-tasks come with it`}</p>
+  return <p className="px-4 pb-1 text-meta text-ink-3">{n === 1 ? i18nT("t1SubTaskComesWith") : i18nT("subTasksComeWithIt", { value0: (n) })}</p>
 }
 
 /** The answer to a field a template asks for, as its box holds it, with the field it answers. */
@@ -152,16 +158,18 @@ export function TemplateAsks({ projectId, asks, answers, members, leftOff, onAns
   onAnswer: (answer: FieldAnswer) => void
   onAsk: (prop: string) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const { fields } = useProjectFields(asks.some((a) => askedField(a) !== null) ? projectId : undefined)
   return (
     <div className="grid gap-2 px-4 pb-2" role="alert">
-      {asks.length > 0 && <p className="text-ui-sm font-[510] text-foreground">This template asks for {asks.map((a) => askLabel(a, fields)).join(", ")}.</p>}
+      {asks.length > 0 && <p className="text-ui-sm font-[510] text-foreground">{i18nT("thisTemplateAsksFor")}{" "}{asks.map((a) => askLabel(a, fields)).join(", ")}.</p>}
       {asks.map((a) => {
         const id = askedField(a)
         if (id === null) {
           return (
             <button key={a} type="button" className="justify-self-start text-ui-sm font-[510] text-brand-text underline-offset-2 hover:underline" onClick={() => onAsk(a)}>
-              Add {askLabel(a, fields).toLowerCase()}
+              {i18nT("add")}{" "}{askLabel(a, fields).toLowerCase()}
             </button>
           )
         }

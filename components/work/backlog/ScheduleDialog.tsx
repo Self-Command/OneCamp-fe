@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useId, useState } from "react"
 import { Button } from "@/components/ui/button"
@@ -36,6 +37,8 @@ export function ScheduleDialog({
   onSave: (s: CycleSchedule) => void
   onStop: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [weeks, setWeeks] = useState(String(schedule?.weeks ?? 2))
   const [cooldown, setCooldown] = useState((schedule?.cooldown_weeks ?? 0) > 0)
   const [ahead, setAhead] = useState(String(schedule?.upcoming ?? 2))
@@ -56,33 +59,28 @@ export function ScheduleDialog({
   const aheadOptions = (AHEAD as readonly string[]).includes(ahead) ? AHEAD : [...AHEAD, ahead]
   return (
     <ResponsiveDialog
-      title={schedule ? "Cycle schedule" : "Run cycles automatically"}
-      description="Each cycle starts and ends by itself, and the next ones are made ahead."
+      title={schedule ? i18nT("cycleSchedule") : i18nT("runCyclesAutomatically")}
+      description={i18nT("eachCycleStartsAndEnds")}
       onClose={onClose}
       wide
       footer={
         stopping ? (
           <>
             <p className="text-ui-sm text-foreground sm:mr-auto" data-stop-confirm="">
-              Stop running cycles? The ones made so far stay.
-            </p>
+              {i18nT("stopRunningCyclesTheOnes")}</p>
             <Button variant="ghost" size="sm" onClick={() => setStopping(false)}>
-              Keep them running
-            </Button>
+              {i18nT("keepThemRunning")}</Button>
             <Button variant="destructive" size="sm" onClick={onStop}>
-              Stop
-            </Button>
+              {i18nT("stop")}</Button>
           </>
         ) : (
           <>
             {schedule ? (
               <Button variant="ghost" size="sm" className="text-danger-ink sm:mr-auto" onClick={() => setStopping(true)}>
-                Stop running them
-              </Button>
+                {i18nT("stopRunningThem")}</Button>
             ) : null}
             <Button variant="ghost" size="sm" onClick={onClose}>
-              Cancel
-            </Button>
+              {i18nT("cancel")}</Button>
             <Button
               size="sm"
               disabled={!start}
@@ -97,7 +95,7 @@ export function ScheduleDialog({
                 })
               }
             >
-              {schedule ? "Save" : "Run them"}
+              {schedule ? i18nT("save") : i18nT("runThem")}
             </Button>
           </>
         )
@@ -105,7 +103,7 @@ export function ScheduleDialog({
     >
       <div className="grid gap-4 pb-2" data-schedule-form="">
         <div className="grid gap-1.5">
-          <Label id={ids.weeks}>Weeks each cycle runs</Label>
+          <Label id={ids.weeks}>{i18nT("weeksEachCycleRuns")}</Label>
           <div className="flex items-center gap-2">
             <SegmentedControl
               aria-labelledby={ids.weeks}
@@ -115,7 +113,7 @@ export function ScheduleDialog({
               itemClassName="flex-1"
               options={LENGTHS.map((w) => ({
                 value: w,
-                label: <span aria-label={w === "1" ? "1 week" : `${w} weeks`}>{w}</span>,
+                label: <span aria-label={w === "1" ? i18nT("t1Week") : i18nT("weeks3", { value0: (w) })}>{w}</span>,
               }))}
             />
             <span aria-hidden className="text-meta text-ink-3">
@@ -124,11 +122,11 @@ export function ScheduleDialog({
           </div>
         </div>
         <div className="grid gap-1.5">
-          <Label htmlFor={ids.start}>The first one starts</Label>
-          <DateField id={ids.start} aria-label="The first one starts" value={start} onChange={setStart} required />
+          <Label htmlFor={ids.start}>{i18nT("theFirstOneStarts")}</Label>
+          <DateField id={ids.start} aria-label={i18nT("theFirstOneStarts")} value={start} onChange={setStart} required />
         </div>
         <div className="grid gap-1.5">
-          <Label id={ids.ahead}>Cycles ready ahead</Label>
+          <Label id={ids.ahead}>{i18nT("cyclesReadyAhead")}</Label>
           <div className="flex items-center gap-2">
             <SegmentedControl
               aria-labelledby={ids.ahead}
@@ -138,7 +136,7 @@ export function ScheduleDialog({
               itemClassName="flex-1"
               options={aheadOptions.map((n) => ({
                 value: n,
-                label: <span aria-label={n === "1" ? "1 cycle" : `${n} cycles`}>{n}</span>,
+                label: <span aria-label={n === "1" ? i18nT("t1Cycle") : i18nT("cycles3", { value0: (n) })}>{n}</span>,
               }))}
             />
             <span aria-hidden className="text-meta text-ink-3">
@@ -148,16 +146,13 @@ export function ScheduleDialog({
         </div>
         <div className="grid">
           <label htmlFor={ids.cooldown} className="flex min-h-11 cursor-pointer sm:min-h-10 items-center justify-between gap-3 text-ui-sm text-foreground">
-            A week off between cycles
-            <Switch id={ids.cooldown} aria-label="A week off between cycles" checked={cooldown} onCheckedChange={setCooldown} />
+            {i18nT("aWeekOffBetweenCycles")}<Switch id={ids.cooldown} aria-label={i18nT("aWeekOffBetweenCycles")} checked={cooldown} onCheckedChange={setCooldown} />
           </label>
           <label htmlFor={ids.roll} className="flex min-h-11 cursor-pointer sm:min-h-10 items-center justify-between gap-3 text-ui-sm text-foreground">
-            Move unfinished tasks to the next cycle
-            <Switch id={ids.roll} aria-label="Move unfinished tasks to the next cycle" checked={rollOver} onCheckedChange={setRollOver} />
+            {i18nT("moveUnfinishedTasksToThe")}<Switch id={ids.roll} aria-label={i18nT("moveUnfinishedTasksToThe")} checked={rollOver} onCheckedChange={setRollOver} />
           </label>
           <label htmlFor={ids.started} className="flex min-h-11 cursor-pointer sm:min-h-10 items-center justify-between gap-3 text-ui-sm text-foreground">
-            Add tasks to the running cycle when they start
-            <Switch id={ids.started} aria-label="Add tasks to the running cycle when they start" checked={addStarted} onCheckedChange={setAddStarted} />
+            {i18nT("addTasksToTheRunning")}<Switch id={ids.started} aria-label={i18nT("addTasksToTheRunning")} checked={addStarted} onCheckedChange={setAddStarted} />
           </label>
         </div>
       </div>

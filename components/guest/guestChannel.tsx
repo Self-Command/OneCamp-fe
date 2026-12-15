@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The guest channel's own pieces (design v3, admin §7 G3): the app's message
 // row for a guest, day dividers, the name gate that becomes the composer, and
@@ -74,6 +75,8 @@ export function GuestChannelRow({
   onRetry?: () => void
   children?: ReactNode
 }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <article data-pending={pending || undefined} className={cn("guest-row grid grid-cols-[36px_minmax(0,1fr)] gap-x-3", pending && "opacity-60")}>
       <GuestAvatar name={author} />
@@ -82,16 +85,15 @@ export function GuestChannelRow({
           <span className="truncate text-sm font-semibold text-foreground">{author}</span>
           {own && <PrincipalTag kind="guest" className="self-center" />}
           <time className="shrink-0 text-2xs tabular-nums text-faint-foreground" dateTime={createdAt} title={fullDateTime(new Date(createdAt))}>
-            {pending ? "Sending…" : guestWhen(createdAt)}
+            {pending ? i18nT("sending") : guestWhen(createdAt)}
           </time>
         </p>
         <p className="text-body max-w-[760px] whitespace-pre-wrap break-words text-foreground">{text}</p>
         {failed && (
           <p role="alert" className="mt-0.5 text-2xs text-danger-ink">
-            Couldn&apos;t send.{" "}
+            {i18nT("couldnTSend")}{" "}
             <button type="button" onClick={onRetry} className="rounded-sm font-medium underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70">
-              Retry
-            </button>
+              {i18nT("retry")}</button>
           </p>
         )}
         {children}
@@ -106,6 +108,8 @@ export function GuestChannelRow({
  * which opens "Change name".
  */
 export function GuestChannelActions({ name, onRename }: { name: string; onRename?: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <>
       <PrincipalTag kind="guest" />
@@ -115,12 +119,12 @@ export function GuestChannelActions({ name, onRename }: { name: string; onRename
           // A finger's 44px target, the app's one (app/phone.css F3), round a 28px chip.
           data-touch-target=""
           onClick={onRename}
-          title="Change name"
+          title={i18nT("changeName")}
           className="flex h-7 items-center gap-1.5 rounded-full bg-raised py-0.5 pl-0.5 pr-2.5 text-xs font-medium shadow-e1 hover:shadow-e2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70"
         >
           <GuestAvatar name={name} size={22} />
           <span className="max-w-32 truncate">{name}</span>
-          <span className="sr-only">, change name</span>
+          <span className="sr-only">{i18nT("changeName2")}</span>
         </button>
       )}
     </>
@@ -150,6 +154,8 @@ export function GuestGateComposer({
   onSend: (text: string) => Promise<string | null>
   optimistic?: boolean
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [draft, setDraft] = useState("")
   const [text, setText] = useState("")
   const [busy, setBusy] = useState(false)
@@ -207,12 +213,12 @@ export function GuestGateComposer({
             aria-hidden={leaving || undefined}
             className="guest-gate col-start-1 row-start-1 grid gap-1.5 px-1 pt-1"
           >
-            <label htmlFor={id} className="text-xs font-medium text-foreground">Your name, as the team will see it</label>
+            <label htmlFor={id} className="text-xs font-medium text-foreground">{i18nT("yourNameAsTheTeam")}</label>
             <div className="flex gap-2">
               <Input ref={nameBox} id={id} name="name" value={draft} onChange={(e) => setDraft(e.target.value)} autoComplete="name" maxLength={GUEST_NAME_MAX} />
               {/* The field's own height: 44px on a phone, 32 from md up. It was
                   32 beside a 44px field, a small target next to a big one. */}
-              <Button type="submit" size="sm" className="h-11 md:h-8" disabled={!draft.trim()}>Continue</Button>
+              <Button type="submit" size="sm" className="h-11 md:h-8" disabled={!draft.trim()}>{i18nT("continue")}</Button>
             </div>
           </form>
         )}
@@ -236,7 +242,7 @@ export function GuestGateComposer({
               {...ix("field")}
               className="text-body max-h-40 min-h-8 flex-1 resize-none rounded-md bg-transparent px-2 py-1 text-foreground placeholder:text-faint-foreground [field-sizing:content]"
             />
-            <Button size="icon-sm" onClick={send} disabled={!text.trim()} busy={busy} aria-label="Send" className="shrink-0 max-md:size-11">
+            <Button size="icon-sm" onClick={send} disabled={!text.trim()} busy={busy} aria-label={i18nT("send")} className="shrink-0 max-md:size-11">
               <Send />
             </Button>
           </div>

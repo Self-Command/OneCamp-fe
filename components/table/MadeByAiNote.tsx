@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * A table AI made, opened from the AI bar (?made=ai): private to its asker,
@@ -29,15 +30,16 @@ export function useShowMadeByAi(show: () => Promise<unknown>) {
 }
 
 export function MadeByAiNote({ canManage, onShow }: { canManage: boolean; onShow: () => Promise<unknown> }) {
+    const { t: i18nT } = useTranslation();
+  
   const ask = useShowMadeByAi(onShow)
   return (
     <div role="note" data-made-by-ai="" className="mx-4 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg bg-sunken px-3 py-2 text-ui-sm text-ink-2 sm:mx-6">
       <Lock className="size-3.5 shrink-0 text-ink-3" aria-hidden="true" />
-      <span>Only you can see this table. AI may have filled it from your private messages and docs.</span>
+      <span>{i18nT("onlyYouCanSeeThis2")}</span>
       {canManage ? (
         <button type="button" onClick={ask} data-touch-target="" className="rounded-sm font-medium text-brand-text hover:underline">
-          Show to the workspace
-        </button>
+          {i18nT("showToTheWorkspace")}</button>
       ) : null}
     </div>
   )

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useId, useState } from "react"
 import { Button } from "@/components/ui/button"
@@ -39,6 +40,8 @@ const McpServerEditDialog = dynamic(() => import("./McpServerEditDialog").then((
  * sat as a box in a box. `embedded` draws it as a section of a section there.
  */
 const McpServersCard = ({ embedded = false }: { embedded?: boolean } = {}) => {
+    const { t: i18nT } = useTranslation();
+  
   const { data, isLoading, isError, mutate } = useFetch<{ data: McpServer[] }>(AdminGet.GetMcpServers)
   const { data: catalogData, mutate: mutateCatalog } = useFetch<{ data: McpCatalogEntry[] }>(
     AdminGet.GetMcpCatalog,
@@ -60,15 +63,15 @@ const McpServersCard = ({ embedded = false }: { embedded?: boolean } = {}) => {
 
   const handleDelete = async (s: McpServer) => {
     confirm({
-      title: `Remove the MCP server "${s.name}"?`,
-      description: "Its tools are no longer available to agents. You can add it again later.",
-      confirmText: "Remove server",
+      title: i18nT("removeTheMCPServer", { value0: (s.name) }),
+      description: i18nT("itsToolsAreNoLonger"),
+      confirmText: i18nT("removeServer"),
       destructive: true,
       onConfirm: async () => {
         setBusyId(s.id)
         try {
           await deleteMcpServer(s.id)
-          toast({ title: `${s.name} removed` })
+          toast({ title: i18nT("removed2", { value0: (s.name) }) })
           mutate()
         } catch {
           // interceptor surfaces the error
@@ -85,8 +88,8 @@ const McpServersCard = ({ embedded = false }: { embedded?: boolean } = {}) => {
   return (
     <SettingsSection
       level={embedded ? 3 : 2}
-      title="MCP servers"
-      description="Give your agents new tools from Model Context Protocol servers, from GitHub to your own internal services."
+      title={i18nT("mCPServers")}
+      description={i18nT("giveYourAgentsNewTools")}
       action={
         // Outline: the page's one primary action is elsewhere (New agent in
         // your settings, Run the drill on the AI tab).
@@ -100,12 +103,11 @@ const McpServersCard = ({ embedded = false }: { embedded?: boolean } = {}) => {
           }}
         >
           <Plus />
-          Add server
-        </Button>
+          {i18nT("addServer")}</Button>
       }
     >
         {isLoading ? (
-          <SectionListSkeleton label="Loading MCP servers" rows={2} lines={3} trailing="switch" />
+          <SectionListSkeleton label={i18nT("loadingMCPServers")} rows={2} lines={3} trailing="switch" />
         ) : isError ? (
           <ErrorState
             compact
@@ -121,8 +123,8 @@ const McpServersCard = ({ embedded = false }: { embedded?: boolean } = {}) => {
               icon={Plug}
               hue={ADMIN_GROUP_HUE.ai}
               illustration={<SpotPlug hue={ADMIN_GROUP_HUE.ai} />}
-              title="No MCP servers yet"
-              description="Add a server to bring its tools to your agents, or install one from the catalogue below."
+              title={i18nT("noMCPServersYet")}
+              description={i18nT("addAServerToBring")}
               headingLevel={embedded ? 4 : 3}
               className="py-6"
             />
@@ -141,11 +143,11 @@ const McpServersCard = ({ embedded = false }: { embedded?: boolean } = {}) => {
                   <div className="min-w-0 space-y-2">
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                       <span className="truncate text-sm font-medium">{s.name}</span>
-                      {!s.enabled && <StatusWord className="text-xs">Turned off</StatusWord>}
+                      {!s.enabled && <StatusWord className="text-xs">{i18nT("turnedOff")}</StatusWord>}
                       {s.auth_secret_unreadable ? (
-                        <StatusWord tone="danger" className="text-xs">Secret unreadable</StatusWord>
+                        <StatusWord tone="danger" className="text-xs">{i18nT("secretUnreadable")}</StatusWord>
                       ) : s.last_error ? (
-                        <StatusWord tone="danger" className="text-xs">Can&apos;t connect</StatusWord>
+                        <StatusWord tone="danger" className="text-xs">{i18nT("canTConnect")}</StatusWord>
                       ) : (
                         <span className="text-xs text-muted-foreground">{tools.length} {tools.length === 1 ? "tool" : "tools"}</span>
                       )}
@@ -168,9 +170,7 @@ const McpServersCard = ({ embedded = false }: { embedded?: boolean } = {}) => {
                         contributing none of them. */}
                     {s.auth_secret_unreadable && (
                       <p className="text-xs text-danger-ink">
-                        Its saved secret can&apos;t be read, so it gives agents no tools. This usually means the
-                        AI_CONFIG_KEK setting changed: edit the server and enter the secret again.
-                      </p>
+                        {i18nT("itsSavedSecretCanT")}</p>
                     )}
                     {s.last_error && <p className="text-xs text-danger-ink">{s.last_error}</p>}
                   </div>
@@ -180,8 +180,7 @@ const McpServersCard = ({ embedded = false }: { embedded?: boolean } = {}) => {
                       can see what it offers, and is told who may change it. */}
                   {s.can_manage === false ? (
                     <p className="max-w-40 shrink-0 text-right text-xs text-muted-foreground sm:max-w-56">
-                      Only whoever added it, or an admin, can change it.
-                    </p>
+                      {i18nT("onlyWhoeverAddedItOr")}</p>
                   ) : (
                     <div className="flex shrink-0 items-center gap-1">
                       <InstantSwitch
@@ -189,19 +188,19 @@ const McpServersCard = ({ embedded = false }: { embedded?: boolean } = {}) => {
                         disabled={busyId === s.id}
                         onSave={(v) => handleToggle(s, v)}
                         what={(v) => (v ? `${s.name} is on` : `${s.name} is off`)}
-                        aria-label={`Use ${s.name}`}
+                        aria-label={i18nT("use2", { value0: (s.name) })}
                       />
-                      <Button variant="ghost" size="icon" aria-label={`Edit ${s.name}`} className="h-8 w-8" onClick={() => setEditing(s)} title="Edit">
+                      <Button variant="ghost" size="icon" aria-label={i18nT("edit2", { value0: (s.name) })} className="h-8 w-8" onClick={() => setEditing(s)} title={i18nT("edit")}>
                         <Pencil className="h-3.5 w-3.5" />
                       </Button>
                       <Button
                         variant="ghost"
                         size="icon"
-                        aria-label={`Remove ${s.name}`}
+                        aria-label={i18nT("remove2", { value0: (s.name) })}
                         className="h-8 w-8 text-danger-ink hover:text-danger-ink"
                         disabled={busyId === s.id}
                         onClick={() => handleDelete(s)}
-                        title="Remove"
+                        title={i18nT("remove")}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </Button>
@@ -221,12 +220,9 @@ const McpServersCard = ({ embedded = false }: { embedded?: boolean } = {}) => {
           <section aria-labelledby={catalogHeadingId} className="space-y-3 pt-3">
             <div className="space-y-1">
               <CatalogHeading id={catalogHeadingId} className="text-sm font-medium">
-                Connector catalogue
-              </CatalogHeading>
+                {i18nT("connectorCatalogue")}</CatalogHeading>
               <p className="text-xs text-muted-foreground">
-                Connectors we&apos;ve checked. Install one to fill in the setup, then paste your server&apos;s
-                address and token.
-              </p>
+                {i18nT("connectorsWeVeCheckedInstall")}</p>
             </div>
             <div className="grid gap-2 sm:grid-cols-2">
               {catalog.map((c) => (
@@ -254,11 +250,11 @@ const McpServersCard = ({ embedded = false }: { embedded?: boolean } = {}) => {
                       // accent spent the page's accent on one repeated link.
                       className="inline-flex items-center gap-1 rounded-sm text-xs font-medium text-muted-foreground underline-offset-[3px] hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring"
                     >
-                      Setup guide <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                      {i18nT("setupGuide")}{" "}<ExternalLink className="h-3 w-3" aria-hidden="true" />
                     </a>
                   </div>
                   {c.installed ? (
-                    <StatusWord tone="success" className="shrink-0 text-xs">Installed</StatusWord>
+                    <StatusWord tone="success" className="shrink-0 text-xs">{i18nT("installed2")}</StatusWord>
                   ) : (
                     <Button
                       variant="outline"
@@ -269,8 +265,7 @@ const McpServersCard = ({ embedded = false }: { embedded?: boolean } = {}) => {
                         setCreating(true)
                       }}
                     >
-                      <Plus /> Install
-                    </Button>
+                      <Plus /> {i18nT("install")}</Button>
                   )}
                 </div>
               ))}

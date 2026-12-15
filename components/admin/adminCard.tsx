@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { displayNameOf, matchesPerson, normalizePersonQuery } from "@/lib/personName"
 import { type ReactNode, useEffect, useMemo, useState } from "react"
@@ -21,6 +22,8 @@ import { useFetch, useFetchOnlyOnce } from "@/hooks/useFetch"
 import { UserProfileResponseSchema } from "@/lib/validations/schemas"
 
 const AdminCard = () => {
+    const { t: i18nT } = useTranslation();
+  
   const [pageIndex, setPageIndex] = useState(0)
   const [allAdmins, setAllAdmins] = useState<UserProfileDataInterface[]>([])
   const [hasMore, setHasMore] = useState(true)
@@ -68,9 +71,9 @@ const AdminCard = () => {
     const admin = allAdmins.find((a) => a.user_uuid === userID)
     const name = displayNameOf(admin) || email
     confirm({
-      title: `Remove ${name} as an admin?`,
-      description: "They keep their account and their work, but can no longer open Admin or change its settings.",
-      confirmText: "Remove admin",
+      title: i18nT("removeAsAnAdmin", { value0: (name) }),
+      description: i18nT("theyKeepTheirAccountAnd"),
+      confirmText: i18nT("removeAdmin"),
       destructive: true,
       onConfirm: () => removeAdmin(email, userID),
     })
@@ -107,34 +110,32 @@ const AdminCard = () => {
   } else if (loaded && filteredAdmins.length === 0) {
     state = normalisedSearch ? (
       <PeopleNoMatch
-        title={`No one matches ${quoted(search)}.`}
-        hint="Check the spelling, or search by email."
+        title={i18nT("noOneMatches", { value0: (quoted(search)) })}
+        hint={i18nT("checkTheSpellingOrSearch")}
         onClear={() => setSearch("")}
       />
     ) : (
-      <PeopleFirstRun title="No admins yet" description="Make a member an admin to share running this workspace." />
+      <PeopleFirstRun title={i18nT("noAdminsYet")} description={i18nT("makeAMemberAnAdmin")} />
     )
   }
 
   return (
     <>
       <PeopleFrame
-        label="Admins"
+        label={i18nT("admins")}
         count={peopleCount({ shown: filteredAdmins.length, total: allAdmins.length, more: hasMore, filtering: !!normalisedSearch, loaded })}
         // What being an admin means, said once above the list as a note.
         notice={
           <p data-admin-note="" className="people-note flex items-center gap-2.5 bg-sunken px-3.5 py-2.5 text-xs text-ink-2">
             <Shield className="size-4 shrink-0 text-ink-2" aria-hidden="true" />
-            Admins can change every setting here and see the audit log. Agents can never be admins.
-          </p>
+            {i18nT("adminsCanChangeEverySetting2")}</p>
         }
-        search={{ value: search, onChange: setSearch, placeholder: "Search admins…", label: "Search admins", name: "admin-search" }}
+        search={{ value: search, onChange: setSearch, placeholder: i18nT("searchAdmins"), label: i18nT("searchAdmins2"), name: "admin-search" }}
         // Words at every width: the label hid below an xs: breakpoint that
         // does not exist, so a phone showed a bare "+".
         action={
           <PeopleAction icon={Plus} onClick={() => setIsAddDialogOpen(true)}>
-            Add admin
-          </PeopleAction>
+            {i18nT("addAdmin")}</PeopleAction>
         }
         loading={allAdmins.length === 0 && adminList.isLoading && !adminList.isError}
         loadingLabel="Loading admins"

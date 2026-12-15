@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { Link2 } from "@/lib/icons"
 import { Button } from "@/components/ui/button"
@@ -63,6 +64,8 @@ export function EventGuestList({
   onUseProposal?: (p: EventProposal) => Promise<void>
   onDismissProposal?: (g: FaceGuest) => Promise<void>
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const others = guests.faces.filter((f) => !f.organiser)
   const asks = organiser && guests.answered
   // Everyone listed is counted, the organiser too: the number matches the counts under it.
@@ -71,18 +74,16 @@ export function EventGuestList({
     <section className="mt-6 space-y-2" data-event-guests="">
       <div className="flex min-h-7 items-center justify-between gap-2">
         <h3 className={cn(sectionTitle, "flex items-baseline gap-1.5")}>
-          Guests
-          <span className="text-xs font-normal tabular-nums text-muted-foreground">{listed.length}</span>
+          {i18nT("guests")}<span className="text-xs font-normal tabular-nums text-muted-foreground">{listed.length}</span>
         </h3>
         {asks && onNudge && !ended && guests.counts.waiting > 0 ? (
           <Button variant="ghost" size="xs" onClick={onNudge} data-guests-nudge="">
-            Ask again
-          </Button>
+            {i18nT("askAgain")}</Button>
         ) : null}
       </div>
       {asks && others.length > 0 ? <p className="text-meta tabular-nums text-ink-3">{countsLine(guests.counts)}</p> : null}
       {others.length > 0 ? (
-        <ul aria-label="Guests and their answers">
+        <ul aria-label={i18nT("guestsAndTheirAnswers")}>
           {listed.map((g) => {
             // Copying their link and dismissing their proposal name them by their address, which the demo hides.
             const unsent = organiser && g.outside && g.email && g.invite ? INVITE_WORDS[g.invite] : undefined
@@ -109,7 +110,7 @@ export function EventGuestList({
                   <span className="flex min-h-6 shrink-0 items-center text-meta text-ink-3">{answerWordOf(g)}</span>
                 ) : null}
                 {organiser && g.outside && g.email && onCopyLink ? (
-                  <Button variant="ghost" size="icon-sm" className="-my-0.5" aria-label={`Copy ${g.name}'s answer link`} title="Copy their answer link" onClick={() => onCopyLink(g.email!, g.name)}>
+                  <Button variant="ghost" size="icon-sm" className="-my-0.5" aria-label={i18nT("copySAnswerLink", { value0: (g.name) })} title={i18nT("copyTheirAnswerLink")} onClick={() => onCopyLink(g.email!, g.name)}>
                     <Link2 />
                   </Button>
                 ) : null}
@@ -118,12 +119,11 @@ export function EventGuestList({
           })}
         </ul>
       ) : (
-        <p className="text-sm text-muted-foreground">No guests yet.</p>
+        <p className="text-sm text-muted-foreground">{i18nT("noGuestsYet")}</p>
       )}
       {asks && onEmailOnAnswers && others.length > 0 ? (
         <label className="flex min-h-9 items-center justify-between gap-3 text-sm text-foreground">
-          Email me when guests answer
-          <Switch checked={!!emailOnAnswers} onCheckedChange={onEmailOnAnswers} />
+          {i18nT("emailMeWhenGuestsAnswer")}<Switch checked={!!emailOnAnswers} onCheckedChange={onEmailOnAnswers} />
         </label>
       ) : null}
     </section>

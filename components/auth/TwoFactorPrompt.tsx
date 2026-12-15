@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useCallback, useEffect, useRef, useState } from "react"
 
@@ -31,6 +32,8 @@ interface TwoFactorPromptProps {
 const quietLink = cn(authLink, "rounded-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70")
 
 export function TwoFactorPrompt({ onSubmit, onCancel, prompt }: TwoFactorPromptProps) {
+      const { t: i18nT } = useTranslation();
+    
     const [code, setCode] = useState("")
     const [usingRecoveryCode, setUsingRecoveryCode] = useState(false)
     const [error, setError] = useState("")
@@ -95,14 +98,14 @@ export function TwoFactorPrompt({ onSubmit, onCancel, prompt }: TwoFactorPromptP
             {/* The page's heading while this step is up: it replaces the sign-in
                 form, so it takes the form's place in the outline too. */}
             <AuthHeading
-                title="Two-step check"
+                title={i18nT("twoStepCheck")}
                 art={
                     <span className="auth-shield-tile hue-moss bg-hue-tint text-hue-ink">
                         <ShieldCheck />
                     </span>
                 }
             >
-                {prompt || "Enter the code from your authenticator app."}
+                {prompt || i18nT("enterTheCodeFromYour")}
             </AuthHeading>
 
             {usingRecoveryCode ? (
@@ -138,11 +141,10 @@ export function TwoFactorPrompt({ onSubmit, onCancel, prompt }: TwoFactorPromptP
             */}
             {expired ? (
                 <Button type="button" size="lg" onClick={onCancel} className={authControl}>
-                    Start again
-                </Button>
+                    {i18nT("startAgain")}</Button>
             ) : (
                 <Button type="submit" size="lg" className={authControl} busy={busy}>
-                    {busy ? "Verifying…" : "Verify"}
+                    {busy ? i18nT("verifying") : i18nT("verify")}
                 </Button>
             )}
 
@@ -156,11 +158,10 @@ export function TwoFactorPrompt({ onSubmit, onCancel, prompt }: TwoFactorPromptP
                         setError("")
                     }}
                 >
-                    {usingRecoveryCode ? "Use your authenticator app" : "Use a recovery code"}
+                    {usingRecoveryCode ? i18nT("useYourAuthenticatorApp") : i18nT("useARecoveryCode")}
                 </button>
                 <button type="button" className={quietLink} onClick={onCancel}>
-                    Back to sign in
-                </button>
+                    {i18nT("backToSignIn")}</button>
             </div>
         </form>
     )

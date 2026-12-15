@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * Sharing a calendar (calendar A6, SC-25): who sees more than when you're
@@ -52,6 +53,8 @@ export default function ShareCalendarDialog({
   calendar?: { id: string; name: string }
   onClose: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [open, setOpen] = React.useState(true)
   const list = useCalendarList()
   const own = list.find((c) => c.kind === "personal")
@@ -103,7 +106,7 @@ export default function ShareCalendarDialog({
       await putShare(id, person.user_uuid, level)
     } catch (err) {
       place(person, was)
-      toast({ title: level ? "Couldn't change what they see" : "Couldn't stop sharing with them", description: apiErrorMessage(err, "Try again."), variant: "destructive" })
+      toast({ title: level ? i18nT("couldnTChangeWhatThey") : i18nT("couldnTStopSharingWith"), description: apiErrorMessage(err, i18nT("tryAgain2")), variant: "destructive" })
     }
   }
 
@@ -116,7 +119,7 @@ export default function ShareCalendarDialog({
     }
     void read.mutate()
     const who = people.length === 1 ? displayNameOf(people[0]) : `${people.length} people`
-    toast({ title: `${who} can see ${mine ? "your calendar" : "it"} now` })
+    toast({ title: i18nT("canSeeNow", { value0: (who), value1: ((mine ? i18nT("yourCalendar") : i18nT("canSeeNowIt"))) }) })
   }
 
   const name = calendar?.name?.trim()
@@ -124,17 +127,16 @@ export default function ShareCalendarDialog({
     <Dialog open={open} onOpenChange={(o) => !o && close()}>
       <DialogContent className="grid-cols-[minmax(0,1fr)] gap-0 overflow-hidden p-0 sm:max-w-[480px]" data-share-dialog="calendar">
         <DialogHeader className="px-5 pb-0 pr-12 pt-5 text-start">
-          <DialogTitle className="truncate text-title-3 text-ink">{mine ? "Share your calendar" : `Share “${name || "this calendar"}”`}</DialogTitle>
+          <DialogTitle className="truncate text-title-3 text-ink">{mine ? i18nT("shareYourCalendar") : i18nT("share2", { value0: (name || i18nT("share2ThisCalendar")) })}</DialogTitle>
           <DialogDescription className="text-ui-sm text-ink-2">
-            People you add see what&apos;s on it, or change it too. Private events stay busy to them.
-          </DialogDescription>
+            {i18nT("peopleYouAddSeeWhat")}</DialogDescription>
         </DialogHeader>
 
         <div className="flex max-h-[min(70dvh,560px)] flex-col gap-5 overflow-y-auto px-5 pb-5 pt-4">
           {id ? <ShareTokenInvite search={search} roles={SHARE_LEVELS} defaultRole="details" existing={existing} onInvite={(picked, role) => invite(usersOf(picked), role)} /> : null}
 
           <section className="flex flex-col gap-1.5" aria-busy={!read.data && !read.isError ? true : undefined}>
-            <ShareHeading>People with access</ShareHeading>
+            <ShareHeading>{i18nT("peopleWithAccess")}</ShareHeading>
             <div className="flex flex-col">
               {mine && self ? <ShareUserRow user={self} role="owner" roles={SHARE_LEVELS} canEdit={false} /> : null}
               {shares.map((s) => (
@@ -151,15 +153,13 @@ export default function ShareCalendarDialog({
               ))}
               {read.data && shares.length === 0 ? (
                 <p className="py-1 text-meta text-ink-3" data-share-none="">
-                  Not shared with anyone yet.
-                </p>
+                  {i18nT("notSharedWithAnyoneYet")}</p>
               ) : null}
               {read.isError ? (
                 <p role="alert" className="py-1 text-meta text-danger-ink">
-                  Who it&apos;s shared with couldn&apos;t be read.{" "}
+                  {i18nT("whoItSSharedWith")}{" "}
                   <button type="button" className="underline underline-offset-2" onClick={() => void read.mutate()}>
-                    Try again
-                  </button>
+                    {i18nT("tryAgain")}</button>
                 </p>
               ) : null}
             </div>

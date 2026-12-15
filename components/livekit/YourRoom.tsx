@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A member's personal meeting room (calls CALLS-2), at /app/meet/room: one
 // address that's always theirs ("/r/maya"), where people outside the
@@ -37,6 +38,8 @@ import { SECRET_HINT, SECRET_LENGTH, secretProblem } from "@/lib/publish/secret"
 export const roomMeetingPath = (room: MyRoom) => `/app/meet/m/${encodeURIComponent(room.meeting_id)}`
 
 export function YourRoom() {
+    const { t: i18nT } = useTranslation();
+  
   const router = useRouter()
   const { data, isLoading, isError, mutate } = useFetch<{ data: MyRoom | null }>(MY_ROOM, undefined, undefined, OWN_ERRORS)
   const room = data?.data ?? null
@@ -48,7 +51,7 @@ export function YourRoom() {
   let body: React.ReactNode
   if (isLoading && !data) {
     body = (
-      <SettingsCard aria-label="Loading your room">
+      <SettingsCard aria-label={i18nT("loadingYourRoom")}>
         <SettingsRowsSkeleton rows={2} control="button" />
       </SettingsCard>
     )
@@ -68,14 +71,13 @@ export function YourRoom() {
     <div className="h-full overflow-y-auto bg-sheet" data-your-room="">
       <div className="mx-auto w-full max-w-[720px] px-4 pb-16 pt-6 sm:px-8">
         <div className="flex items-center gap-2 pb-1 sm:-ml-9">
-          <Button variant="ghost" size="icon-sm" aria-label="Back" onClick={back}>
+          <Button variant="ghost" size="icon-sm" aria-label={i18nT("back")} onClick={back}>
             <ArrowLeft />
           </Button>
-          <h1 className="font-display text-title-2 font-semibold text-ink">Your room</h1>
+          <h1 className="font-display text-title-2 font-semibold text-ink">{i18nT("yourRoom")}</h1>
         </div>
         <p className="max-w-[60ch] pb-6 pl-9 text-ui text-ink-2 text-pretty sm:pl-0">
-          One address that&apos;s always yours. Share it once: people outside your workspace ask to come in, and you let them in.
-        </p>
+          {i18nT("oneAddressThatSAlways")}</p>
         {body}
       </div>
     </div>
@@ -84,6 +86,8 @@ export function YourRoom() {
 
 /** Before a room: what it is, and Open your room. */
 function NoRoom({ onOpened }: { onOpened: (room: MyRoom) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [opening, setOpening] = React.useState(false)
   const [error, setError] = React.useState<string>()
   const open = async () => {
@@ -92,7 +96,7 @@ function NoRoom({ onOpened }: { onOpened: (room: MyRoom) => void }) {
     try {
       onOpened(await openMyRoom())
     } catch (e) {
-      setError(apiErrorMessage(e, "Your room couldn't be opened. Try again in a moment."))
+      setError(apiErrorMessage(e, i18nT("yourRoomCouldnTBe")))
     } finally {
       setOpening(false)
     }
@@ -104,8 +108,8 @@ function NoRoom({ onOpened }: { onOpened: (room: MyRoom) => void }) {
           <Video />
         </span>
         <div className="min-w-0 flex-1 space-y-0.5">
-          <p className="text-sm font-medium text-foreground">No room yet</p>
-          <p className="text-xs text-muted-foreground text-pretty">It takes your name for its address. Guests wait in its lobby until you let them in.</p>
+          <p className="text-sm font-medium text-foreground">{i18nT("noRoomYet")}</p>
+          <p className="text-xs text-muted-foreground text-pretty">{i18nT("itTakesYourNameFor")}</p>
           {error ? (
             <p role="alert" className="pt-1 text-xs text-danger-ink">
               {error}
@@ -114,8 +118,7 @@ function NoRoom({ onOpened }: { onOpened: (room: MyRoom) => void }) {
         </div>
         <Button className="h-11 w-full sm:h-9 sm:w-auto" onClick={() => void open()} disabled={opening}>
           {opening ? <Loader2 aria-hidden="true" className="motion-safe:animate-spin" /> : null}
-          Open your room
-        </Button>
+          {i18nT("openYourRoom")}</Button>
       </div>
     </SettingsCard>
   )
@@ -123,6 +126,8 @@ function NoRoom({ onOpened }: { onOpened: (room: MyRoom) => void }) {
 
 /** A room's link, copied, with Start beside it. */
 function RoomAddress({ room, onOpened }: { room: MyRoom; onOpened: (room: MyRoom) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const router = useRouter()
   const { toast } = useToast()
   const [copied, setCopied] = React.useState(false)
@@ -134,7 +139,7 @@ function RoomAddress({ room, onOpened }: { room: MyRoom; onOpened: (room: MyRoom
       setCopied(true)
       window.setTimeout(() => setCopied(false), 2000)
     } catch {
-      toast({ title: "Couldn't copy the address", description: link, variant: "destructive" })
+      toast({ title: i18nT("couldnTCopyTheAddress"), description: link, variant: "destructive" })
     }
   }
   if (!room.address) {
@@ -144,8 +149,8 @@ function RoomAddress({ room, onOpened }: { room: MyRoom; onOpened: (room: MyRoom
       <SettingsCard>
         <div className="set-row flex flex-col items-start gap-3 sm:flex-row sm:items-center" data-room-address="off">
           <div className="min-w-0 flex-1 space-y-0.5">
-            <p className="text-sm font-medium text-foreground">Your room has no address</p>
-            <p className="text-xs text-muted-foreground text-pretty">An admin turned its link off. Give it an address again to share it.</p>
+            <p className="text-sm font-medium text-foreground">{i18nT("yourRoomHasNoAddress")}</p>
+            <p className="text-xs text-muted-foreground text-pretty">{i18nT("anAdminTurnedItsLink")}</p>
           </div>
           <Button
             className="h-11 w-full sm:h-9 sm:w-auto"
@@ -155,15 +160,14 @@ function RoomAddress({ room, onOpened }: { room: MyRoom; onOpened: (room: MyRoom
               try {
                 onOpened(await openMyRoom())
               } catch (e) {
-                toast({ title: "Couldn't give your room an address", description: apiErrorMessage(e, "Try again in a moment."), variant: "destructive" })
+                toast({ title: i18nT("couldnTGiveYourRoom"), description: apiErrorMessage(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
               } finally {
                 setOpening(false)
               }
             }}
           >
             {opening ? <Loader2 aria-hidden="true" className="motion-safe:animate-spin" /> : null}
-            Give it an address
-          </Button>
+            {i18nT("giveItAnAddress")}</Button>
         </div>
       </SettingsCard>
     )
@@ -175,7 +179,7 @@ function RoomAddress({ room, onOpened }: { room: MyRoom; onOpened: (room: MyRoom
           {/* The whole address. On a phone the host is a quiet first line and
               the room's own path the second, whole. */}
           <p
-            aria-label="Your room's address"
+            aria-label={i18nT("yourRoomSAddress")}
             data-room-link=""
             className="min-h-11 min-w-0 flex-1 select-all rounded-lg bg-sunken px-3 py-2 text-ui text-ink ring-1 ring-inset ring-line [overflow-wrap:anywhere] sm:min-h-9 sm:py-1.5"
           >
@@ -184,15 +188,14 @@ function RoomAddress({ room, onOpened }: { room: MyRoom; onOpened: (room: MyRoom
           </p>
           <Button variant="secondary" className="h-11 shrink-0 sm:h-9" onClick={() => void copy()}>
             {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
-            {copied ? "Copied" : "Copy"}
+            {copied ? i18nT("copied") : i18nT("copy2")}
           </Button>
         </div>
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-muted-foreground text-pretty">{room.title}. It stays open until you close it.</p>
+          <p className="text-xs text-muted-foreground text-pretty">{room.title}{i18nT("itStaysOpenUntilYou")}</p>
           <Button className="h-11 w-full sm:h-9 sm:w-auto" onClick={() => router.push(roomMeetingPath(room))}>
             <Video aria-hidden />
-            Start
-          </Button>
+            {i18nT("start")}</Button>
         </div>
       </div>
     </SettingsCard>
@@ -201,6 +204,8 @@ function RoomAddress({ room, onOpened }: { room: MyRoom; onOpened: (room: MyRoom
 
 /** A room's settings: who comes in, its passcode and address, and closing it. */
 function RoomSettings({ room, onChanged }: { room: MyRoom; onChanged: (room: MyRoom | null) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const confirm = useConfirm()
   const { toast } = useToast()
   const lobby = useSaveStatus()
@@ -216,17 +221,17 @@ function RoomSettings({ room, onChanged }: { room: MyRoom; onChanged: (room: MyR
 
   const close = () =>
     confirm({
-      title: "Close your room?",
-      description: "Its address stops working at once, and anyone in it from outside is removed. You can open a new room later.",
-      confirmText: "Close room",
+      title: i18nT("closeYourRoom"),
+      description: i18nT("itsAddressStopsWorkingAt"),
+      confirmText: i18nT("closeRoom"),
       destructive: true,
       onConfirm: async () => {
         try {
           await closeMyRoom()
           onChanged(null)
-          toast({ title: "Your room is closed" })
+          toast({ title: i18nT("yourRoomIsClosed") })
         } catch (e) {
-          toast({ title: "Couldn't close your room", description: apiErrorMessage(e, "Try again in a moment."), variant: "destructive" })
+          toast({ title: i18nT("couldnTCloseYourRoom"), description: apiErrorMessage(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
         }
       },
     })
@@ -235,15 +240,14 @@ function RoomSettings({ room, onChanged }: { room: MyRoom; onChanged: (room: MyR
     <div className={SETTINGS_STACK}>
       {!room.on ? (
         <p role="status" data-room-off="" className="rounded-lg bg-sunken px-4 py-3 text-xs text-ink-2 ring-1 ring-inset ring-line text-pretty">
-          Personal rooms are off for this workspace, so your room&apos;s address doesn&apos;t answer now. An admin can turn them back on.
-        </p>
+          {i18nT("personalRoomsAreOffFor")}</p>
       ) : null}
       <RoomAddress room={room} onOpened={(r) => onChanged(r)} />
-      <SettingsSection title="Who comes in" description="People in your workspace can come in as themselves, without waiting.">
+      <SettingsSection title={i18nT("whoComesIn")} description={i18nT("peopleInYourWorkspaceCan")}>
         <SettingsCard>
           <SwitchRow
-            label="Guests wait in the lobby"
-            description="You, or anyone running the call, lets each guest in."
+            label={i18nT("guestsWaitInTheLobby")}
+            description={i18nT("youOrAnyoneRunningThe")}
             checked={waitPending ?? room.guests_wait}
             disabled={lobby.status.state === "saving"}
             status={lobby.status}
@@ -254,10 +258,9 @@ function RoomSettings({ room, onChanged }: { room: MyRoom; onChanged: (room: MyR
         </SettingsCard>
       </SettingsSection>
       <DangerZone>
-        <SettingRow label="Close your room" description="Its address stops working, and guests in it are removed. You can open a new room later." controlId="room-close">
+        <SettingRow label={i18nT("closeYourRoom2")} description={i18nT("itsAddressStopsWorkingAnd")} controlId="room-close">
           <Button variant="secondary" className="h-11 text-danger-ink sm:h-9" onClick={close}>
-            Close room
-          </Button>
+            {i18nT("closeRoom")}</Button>
         </SettingRow>
       </DangerZone>
     </div>
@@ -292,6 +295,8 @@ function RowEdit({
   onSubmit: () => void
   onCancel: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const failed = save.status.state === "error" && !!save.status.error
   return (
     <form
@@ -324,17 +329,15 @@ function RowEdit({
         </div>
         {failed ? (
           <p id={`${id}-error`} role="alert" className="mt-1.5 text-xs text-danger-ink text-pretty">
-            Not saved. {save.status.error}
+            {i18nT("notSaved2")}{" "}{save.status.error}
           </p>
         ) : null}
       </div>
       <div className="flex gap-2">
         <Button type="submit" variant="secondary" className="h-11 flex-1 md:h-8 md:flex-none" disabled={!canSave || save.status.state === "saving"}>
-          Save
-        </Button>
+          {i18nT("save")}</Button>
         <Button type="button" variant="ghost" className="h-11 flex-1 md:h-8 md:flex-none" onClick={onCancel}>
-          Cancel
-        </Button>
+          {i18nT("cancel")}</Button>
       </div>
     </form>
   )
@@ -342,6 +345,8 @@ function RowEdit({
 
 /** A passcode: set, changed or turned off. A new one ends every unlock a guest holds. */
 function PasscodeRow({ room, onSave }: { room: MyRoom; onSave: (c: RoomChanges) => Promise<void> }) {
+    const { t: i18nT } = useTranslation();
+  
   const [editing, setEditing] = React.useState(false)
   const [value, setValue] = React.useState("")
   const save = useSaveStatus()
@@ -359,8 +364,8 @@ function PasscodeRow({ room, onSave }: { room: MyRoom; onSave: (c: RoomChanges) 
   }
   return (
     <SettingRow
-      label="Passcode"
-      description={room.passcode ? "Guests type it before they come in. A new one asks everyone again." : "Anyone with the address can ask to come in."}
+      label={i18nT("passcode")}
+      description={room.passcode ? i18nT("guestsTypeItBeforeThey") : i18nT("anyoneWithTheAddressCan")}
       controlId="room-passcode"
       layout={editing ? "stacked" : "inline"}
       // A failure is said once: under the field while it is open, else by the row.
@@ -381,12 +386,11 @@ function PasscodeRow({ room, onSave }: { room: MyRoom; onSave: (c: RoomChanges) 
       ) : (
         <div className="flex gap-2">
           <Button variant="secondary" className="h-11 sm:h-9" onClick={() => setEditing(true)}>
-            {room.passcode ? "Change" : "Set a passcode"}
+            {room.passcode ? i18nT("change2") : i18nT("setAPasscode")}
           </Button>
           {room.passcode ? (
             <Button variant="ghost" className="h-11 sm:h-9" disabled={save.status.state === "saving"} onClick={() => void submit("")}>
-              Turn off
-            </Button>
+              {i18nT("turnOff2")}</Button>
           ) : null}
         </div>
       )}
@@ -396,6 +400,8 @@ function PasscodeRow({ room, onSave }: { room: MyRoom; onSave: (c: RoomChanges) 
 
 /** The room's address: changed, the old one stops answering at once. */
 function AddressRow({ room, onSave }: { room: MyRoom; onSave: (c: RoomChanges) => Promise<void> }) {
+    const { t: i18nT } = useTranslation();
+  
   const [editing, setEditing] = React.useState(false)
   const [value, setValue] = React.useState(room.slug)
   const save = useSaveStatus()
@@ -409,8 +415,8 @@ function AddressRow({ room, onSave }: { room: MyRoom; onSave: (c: RoomChanges) =
   if (!room.address) return null
   return (
     <SettingRow
-      label="Address"
-      description={editing ? "The old address stops working as soon as you save." : room.address}
+      label={i18nT("address")}
+      description={editing ? i18nT("theOldAddressStopsWorking") : room.address}
       controlId="room-address"
       layout={editing ? "stacked" : "inline"}
       status={editing && save.status.state === "error" ? undefined : save.status}
@@ -429,8 +435,7 @@ function AddressRow({ room, onSave }: { room: MyRoom; onSave: (c: RoomChanges) =
         />
       ) : (
         <Button variant="secondary" className="h-11 sm:h-9" onClick={() => (setValue(room.slug), setEditing(true))}>
-          Change
-        </Button>
+          {i18nT("change2")}</Button>
       )}
     </SettingRow>
   )

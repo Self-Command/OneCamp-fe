@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The trash (docs programme B5, structure.md P0.6; A3's trash): the docs the
 // person deleted, or could change, that were deleted lately, newest first. A
@@ -38,6 +39,8 @@ function trashSummary(count: number | undefined): string {
 }
 
 export default function DocTrashPage() {
+    const { t: i18nT } = useTranslation();
+  
   const list = usePagedList(pageKey, readTrash, idOf)
 
   let body: React.ReactNode
@@ -47,8 +50,8 @@ export default function DocTrashPage() {
     body = (
       <EmptyState
         illustration={<SpotDocs hue={areaHue("docs")} />}
-        title="The trash is empty"
-        description="A doc you delete waits here, with the pages inside it, until it goes for good."
+        title={i18nT("theTrashIsEmpty")}
+        description={i18nT("aDocYouDeleteWaits")}
         className="pt-10"
       />
     )
@@ -91,9 +94,8 @@ export default function DocTrashPage() {
       <div className="mx-auto w-full max-w-[1040px] shrink-0 px-4 pt-4 sm:px-8 sm:pt-8">
         <NodeLink href={app_doc_path} className="inline-flex h-7 items-center gap-1 rounded-lg pr-2 text-ui-sm text-ink-2 outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-brand max-sm:hidden">
           <ChevronLeft className="size-3.5" aria-hidden="true" />
-          Docs
-        </NodeLink>
-        <h1 className="mt-1 text-title-1 text-ink max-sm:hidden">Trash</h1>
+          {i18nT("docs")}</NodeLink>
+        <h1 className="mt-1 text-title-1 text-ink max-sm:hidden">{i18nT("trash")}</h1>
         <p className="mt-0.5 text-ui text-ink-2" aria-live="polite">
           {trashSummary(list.count)}
         </p>

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import dynamic from "next/dynamic"
 import { useId, useState } from "react"
@@ -34,6 +35,8 @@ const ShareMilestoneDialog = dynamic(() => import("./ShareMilestoneDialog").then
  * admins of a milestone's home project edit, share and delete it.
  */
 export function MilestonesSection({ projectId }: { projectId: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const { read, milestones, canManage, create, edit, remove, share, unshare, reorder, http } = useProjectMilestones(projectId)
   const hue = useProjectHue(projectId)
   const confirm = useConfirm()
@@ -42,7 +45,7 @@ export function MilestonesSection({ projectId }: { projectId: string }) {
   const [sharing, setSharing] = useState<Milestone | null>(null)
   // The milestone the share dialog shows, as last read.
   const shared = sharing && (milestones?.find((m) => m.id === sharing.id) ?? sharing)
-  const failed = (what: string) => (e: unknown) => toast({ title: what, description: apiErrorMessage(e, "Nothing changed. Try again."), tone: "error" })
+  const failed = (what: string) => (e: unknown) => toast({ title: what, description: apiErrorMessage(e, i18nT("nothingChangedTryAgain")), tone: "error" })
 
   const move = (i: number, by: -1 | 1) => {
     if (!milestones) return
@@ -60,18 +63,18 @@ export function MilestonesSection({ projectId }: { projectId: string }) {
     const nameOf = (id: string) => m.projects.find((p) => p.project_uuid.toLowerCase() === id.toLowerCase())?.project_name
     const off = nameOf(project ?? projectId) ?? "this project"
     confirm({
-      title: `Take ${m.name} off ${off}?`,
-      description: `Its tasks in ${off} leave it; ${nameOf(m.project_uuid) ?? "the project that made it"} keeps it.`,
-      confirmText: "Take off",
+      title: i18nT("takeOff4", { value0: (m.name), value1: (off) }),
+      description: i18nT("itsTasksInLeaveIt", { value0: (off), value1: (nameOf(m.project_uuid) ?? i18nT("itsTasksInLeaveItTheProjectThatMade")) }),
+      confirmText: i18nT("takeOff2"),
       destructive: true,
       onConfirm: () => unshare(m.id, project),
     })
   }
   const drop = (m: Milestone) =>
     confirm({
-      title: `Delete the milestone ${m.name}?`,
+      title: i18nT("deleteTheMilestone", { value0: (m.name) }),
       description: m.projects.length + m.hidden_projects > 1 ? "Every project it's shared with loses it too. Its tasks stay, in no milestone." : "Its tasks stay, in no milestone.",
-      confirmText: "Delete milestone",
+      confirmText: i18nT("deleteMilestone"),
       destructive: true,
       onConfirm: () => remove(m.id).then(() => offerUndo(deletedTitle(m.name), () => restore(http, "milestone", m.id, () => read.mutate())), failed(`${m.name} couldn't be deleted`)),
     })
@@ -80,26 +83,24 @@ export function MilestonesSection({ projectId }: { projectId: string }) {
     <section aria-labelledby={heading} data-milestones="" className={cn(HUE_CLASS[hue], "rounded-xl bg-raised p-4 shadow-e1")}>
       <div className="flex min-h-7 items-center justify-between gap-2">
         <h2 id={heading} className="text-ui font-medium text-ink">
-          Milestones
-        </h2>
+          {i18nT("milestones")}</h2>
         {canManage && (
           <Button variant="ghost" size="sm" className="h-7 gap-1.5 px-2" onClick={() => setEditing("new")} disabled={milestones === undefined || milestones.length >= MILESTONES_MOST}>
             <Plus className="size-3.5" />
-            Add
-          </Button>
+            {i18nT("add")}</Button>
         )}
       </div>
       {milestones === undefined ? (
         read.isError ? (
           <ErrorState compact subject="the milestones" onRetry={() => void read.mutate()} />
         ) : (
-          <div role="status" aria-label="Loading milestones" className="mt-2">
+          <div role="status" aria-label={i18nT("loadingMilestones")} className="mt-2">
             <MilestoneRowsLoading />
           </div>
         )
       ) : milestones.length === 0 ? (
         <p className="mt-1 text-ui-sm text-ink-3" data-milestones-empty="">
-          No milestones yet.{canManage ? " Add the stages this project's work goes through, each with its tasks and a target day." : ""}
+          {i18nT("noMilestonesYet")}{canManage ? i18nT("addTheStagesThisProject") : ""}
         </p>
       ) : (
         <ol className="mt-2 grid gap-0.5">
@@ -114,10 +115,10 @@ export function MilestonesSection({ projectId }: { projectId: string }) {
                 <div className="grid min-w-0 flex-1 gap-1">
                   <div className="flex min-w-0 items-baseline gap-2">
                     <span className="truncate text-ui font-medium text-ink">{m.name}</span>
-                    {m.next && !done && <span className="shrink-0 text-meta font-medium text-warning-ink">Next</span>}
+                    {m.next && !done && <span className="shrink-0 text-meta font-medium text-warning-ink">{i18nT("next")}</span>}
                     {target && (
                       <span className={cn("ml-auto shrink-0 text-meta tabular-nums", target.late ? "text-danger-ink" : "text-ink-3")} data-milestone-day="">
-                        {target.late ? `Late · ${target.text}` : target.text}
+                        {target.late ? i18nT("late", { value0: (target.text) }) : target.text}
                       </span>
                     )}
                   </div>
@@ -138,7 +139,7 @@ export function MilestonesSection({ projectId }: { projectId: string }) {
                 {(canManage || edits) && (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon" className="size-7 shrink-0" aria-label={`${m.name} options`}>
+                      <Button variant="ghost" size="icon" className="size-7 shrink-0" aria-label={i18nT("options2", { value0: (m.name) })}>
                         <MoreHorizontal className="size-4" />
                       </Button>
                     </DropdownMenuTrigger>
@@ -146,34 +147,29 @@ export function MilestonesSection({ projectId }: { projectId: string }) {
                       {edits && (
                         <DropdownMenuItem onSelect={() => setEditing(m)}>
                           <Pencil className="size-3.5" />
-                          Edit
-                        </DropdownMenuItem>
+                          {i18nT("edit")}</DropdownMenuItem>
                       )}
                       {edits && (
                         <DropdownMenuItem onSelect={() => setSharing(m)}>
                           <Share2 className="size-3.5" />
-                          Share with a project
-                        </DropdownMenuItem>
+                          {i18nT("shareWithAProject")}</DropdownMenuItem>
                       )}
                       {canManage && i > 0 && (
                         <DropdownMenuItem onSelect={() => move(i, -1)}>
                           <ArrowUp className="size-3.5" />
-                          Move up
-                        </DropdownMenuItem>
+                          {i18nT("moveUp2")}</DropdownMenuItem>
                       )}
                       {canManage && i < milestones.length - 1 && (
                         <DropdownMenuItem onSelect={() => move(i, 1)}>
                           <ArrowDown className="size-3.5" />
-                          Move down
-                        </DropdownMenuItem>
+                          {i18nT("moveDown2")}</DropdownMenuItem>
                       )}
                       {canManage && !m.home && (
                         <>
                           <DropdownMenuSeparator />
                           <DropdownMenuItem className="text-danger-ink" onSelect={() => takeOff(m)}>
                             <Trash2 className="size-3.5" />
-                            Take off this project
-                          </DropdownMenuItem>
+                            {i18nT("takeOffThisProject")}</DropdownMenuItem>
                         </>
                       )}
                       {edits && (
@@ -181,8 +177,7 @@ export function MilestonesSection({ projectId }: { projectId: string }) {
                           <DropdownMenuSeparator />
                           <DropdownMenuItem className="text-danger-ink" onSelect={() => drop(m)}>
                             <Trash2 className="size-3.5" />
-                            Delete
-                          </DropdownMenuItem>
+                            {i18nT("delete")}</DropdownMenuItem>
                         </>
                       )}
                     </DropdownMenuContent>

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * Each file's row in an import dialog (docs, calendars): its state, progress
@@ -14,6 +15,8 @@ import type { ImportRow } from "@/lib/export/useImportJobs"
 
 /** One file of an import: its state, its progress while it runs, and what went wrong. */
 export function ImportRowFrame({ row, onRemove, children }: { row: ImportRow; onRemove?: () => void; children?: React.ReactNode }) {
+    const { t: i18nT } = useTranslation();
+  
   const job = row.job
   const failed = !!row.error || job?.status === "failed"
   const done = job?.status === "done"
@@ -31,12 +34,12 @@ export function ImportRowFrame({ row, onRemove, children }: { row: ImportRow; on
         )}
         <span className="min-w-0 flex-1 truncate">{row.file.name}</span>
         {onRemove && !job && (
-          <button type="button" className="rounded p-0.5 text-muted-foreground hover:bg-hover" onClick={onRemove} aria-label={`Remove ${row.file.name}`}>
+          <button type="button" className="rounded p-0.5 text-muted-foreground hover:bg-hover" onClick={onRemove} aria-label={i18nT("remove2", { value0: (row.file.name) })}>
             <X className="h-3.5 w-3.5" />
           </button>
         )}
       </div>
-      {job && !jobIsOver(job) && <Progress value={job.progress} className="mt-2 h-1.5" aria-label={`Importing ${row.file.name}`} />}
+      {job && !jobIsOver(job) && <Progress value={job.progress} className="mt-2 h-1.5" aria-label={i18nT("importing2", { value0: (row.file.name) })} />}
       {(row.error || job?.error) && <p className="mt-1 text-2xs text-danger-ink">{row.error || job?.error}</p>}
       {children}
     </li>

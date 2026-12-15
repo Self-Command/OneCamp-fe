@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The task panel's Estimate row: how long the task should take. The time
 // logged on it reads against this, and the workload can count it in hours.
@@ -34,6 +35,8 @@ export function TaskEstimateField({
   /** Time logged on the task, which the row reads against the estimate. */
   loggedSeconds?: number
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const { optimisticUpdateTasks } = useTaskUpdate()
   const shown = minutes ? formatDuration(minutes * 60) : ""
@@ -53,7 +56,7 @@ export function TaskEstimateField({
     const text = draft.trim()
     const next = text === "" ? 0 : parseWorkDuration(text, MAX_ESTIMATE_MINUTES)
     if (next === null) {
-      toast({ variant: "destructive", title: "That isn't an estimate", description: "Write it like 2h, 1h 30m, 45m or 1.5h, up to 1000 hours." })
+      toast({ variant: "destructive", title: i18nT("thatIsnTAnEstimate"), description: i18nT("writeItLike2h1h") })
       return
     }
     if (next === (minutes ?? 0)) return
@@ -62,7 +65,7 @@ export function TaskEstimateField({
       await axiosInstance.post(PostEndpointUrl.UpdateTaskEstimate, { task_uuid: taskUUID, task_estimate_minutes: next }, OWN_ERRORS)
     } catch (err) {
       patch(minutes ?? 0)
-      toast({ variant: "destructive", title: "The estimate wasn't saved", description: apiErrorMessage(err, "Try again in a moment.") })
+      toast({ variant: "destructive", title: i18nT("theEstimateWasnTSaved"), description: apiErrorMessage(err, i18nT("tryAgainInAMoment")) })
     }
   }
 
@@ -72,27 +75,26 @@ export function TaskEstimateField({
   return (
     <div className={propertyRow()} data-property="estimate" data-field-empty={minutes ? undefined : ""}>
       <label htmlFor={id} className={propertyLabel}>
-        Estimate
-      </label>
+        {i18nT("estimate")}</label>
       <div className="flex min-w-0 items-center gap-1.5">
         {/* Logged of estimate (W34): "2h 35m of 3h", then the bar. */}
         {logged > 0 && est > 0 && (
           <>
             <span className={cn("text-sm font-[510] tabular-nums", over && "text-warning-ink")}>{formatDuration(logged)}</span>
-            <span className="text-sm text-ink-3">of</span>
+            <span className="text-sm text-ink-3">{i18nT("of")}</span>
           </>
         )}
         {canEdit ? (
           <InlineEdit
             id={id}
             value={shown}
-            placeholder="Add estimate"
+            placeholder={i18nT("addEstimate")}
             onCommit={(draft) => void save(draft)}
             className={cn("tabular-nums", logged > 0 && est > 0 && "-ml-1 px-1")}
             inputClassName={cn("tabular-nums", logged > 0 && est > 0 ? "-ml-1 w-16 px-1" : "w-40")}
           />
         ) : (
-          <span className={cn("text-sm", shown ? "text-ink-2" : "text-ink-3")}>{shown || "None"}</span>
+          <span className={cn("text-sm", shown ? "text-ink-2" : "text-ink-3")}>{shown || i18nT("noneValue")}</span>
         )}
         {logged > 0 && est > 0 && <EstimateBar logged={logged} estimate={est} />}
         {over && <span className="whitespace-nowrap text-ui-sm text-warning-ink">· {formatDuration(logged - est)} over</span>}
@@ -107,12 +109,14 @@ export function TaskEstimateField({
  * the excess (up to 24 px).
  */
 export function EstimateBar({ logged, estimate }: { logged: number; estimate: number }) {
+    const { t: i18nT } = useTranslation();
+  
   const ratio = estimate > 0 ? logged / estimate : 0
   const over = ratio > 1
   const cap = over ? Math.min(24, Math.round((ratio - 1) * 72)) : 0
   return (
     <span className="relative ml-1 inline-flex w-[72px] shrink-0 items-center" data-estimate-bar="">
-      <Bar value={Math.min(100, ratio * 100)} size={4} label={`${formatDuration(logged)} of ${formatDuration(estimate)}`} doneAtFull={false} tone={over ? "sun" : undefined} />
+      <Bar value={Math.min(100, ratio * 100)} size={4} label={i18nT("of3", { value0: (formatDuration(logged)), value1: (formatDuration(estimate)) })} doneAtFull={false} tone={over ? "sun" : undefined} />
       {cap > 0 && <span data-estimate-over="" aria-hidden="true" className="absolute left-full top-1/2 h-1 -translate-y-1/2 rounded-r-full bg-destructive" style={{ width: cap }} />}
     </span>
   )

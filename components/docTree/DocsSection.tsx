@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The sidebar's Docs section (docs programme B5): its heading, which opens the
 // docs home, the toggle beside it and "+" for a new doc, as every section has
@@ -25,8 +26,10 @@ let DocsTreeGroups = loadGroups()
 
 /** Rows at the tree's height while its code or its first level arrives (`room`: see treeRoom). */
 export function DocTreeSkeleton({ rows = 3, room }: { rows?: number; room?: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
-    <div aria-busy="true" aria-label="Loading your docs" data-doc-tree-skeleton="" className={cn("flex flex-col gap-px", room && "min-h-(--docs-tree-h)")}>
+    <div aria-busy="true" aria-label={i18nT("loadingYourDocs")} data-doc-tree-skeleton="" className={cn("flex flex-col gap-px", room && "min-h-(--docs-tree-h)")}>
       {Array.from({ length: rows }, (_, i) => (
         <div key={i} className={room ? "shell-row" : "flex h-7 items-center gap-2 px-2"}>
           <span className="size-4 shrink-0 rounded-[4px] bg-press" />
@@ -65,17 +68,19 @@ class TreeLoadBoundary extends React.Component<{ children: React.ReactNode }, { 
 }
 
 export const DocsSection = React.memo(function DocsNav({ open, setOpen, active, onAdd }: { open: boolean; setOpen: (open: boolean) => void; active: boolean; onAdd: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
-    <section aria-label="Docs" data-section="Docs">
+    <section aria-label={i18nT("docs")} data-section="Docs">
       <div className="shell-sect">
         <IntentLink href={app_doc_path} aria-current={active ? "page" : undefined} className={cn("shell-sect-btn", active && "text-ink")}>
-          <span className="truncate">Docs</span>
+          <span className="truncate">{i18nT("docs")}</span>
         </IntentLink>
         <button
           type="button"
           onClick={() => setOpen(!open)}
           aria-expanded={open}
-          aria-label={open ? "Hide docs" : "Show docs"}
+          aria-label={open ? i18nT("hideDocs") : i18nT("showDocs")}
           {...ix("icon")} className="shell-icon-btn shell-sect-plus"
           data-size="24"
         >
@@ -83,11 +88,11 @@ export const DocsSection = React.memo(function DocsNav({ open, setOpen, active, 
         </button>
         <Tooltip>
           <TooltipTrigger asChild>
-            <button type="button" onClick={onAdd} aria-label="New doc" {...ix("icon")} className="shell-icon-btn shell-sect-plus" data-size="24">
+            <button type="button" onClick={onAdd} aria-label={i18nT("newDoc")} {...ix("icon")} className="shell-icon-btn shell-sect-plus" data-size="24">
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           </TooltipTrigger>
-          <TooltipContent side="right">New doc</TooltipContent>
+          <TooltipContent side="right">{i18nT("newDoc")}</TooltipContent>
         </Tooltip>
       </div>
       {open && (

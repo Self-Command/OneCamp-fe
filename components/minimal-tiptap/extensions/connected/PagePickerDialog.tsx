@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { useHandoff } from "@/hooks/useHandoff"
@@ -23,6 +24,8 @@ const RECENT = listKey("recent", { limit: 8 })
  * as the reader). ↑ ↓ and Enter pick. A sheet on a phone.
  */
 export default function PagePickerDialog({ docId, onClose }: { docId: string; onClose(): void }) {
+    const { t: i18nT } = useTranslation();
+  
   const question = useHandoff(() => peekPick(PICK_PAGE), releasePick)
   const recent = useFetch<{ data?: DocList }>(question ? RECENT : "", undefined, undefined, OWN_ERRORS).data?.data?.docs ?? []
   const [query, setQuery] = React.useState("")
@@ -64,10 +67,10 @@ export default function PagePickerDialog({ docId, onClose }: { docId: string; on
 
   return (
     <ResponsiveDialog
-      title="Link to a page"
-      description="The link shows the page's title and icon as they change."
+      title={i18nT("linkToAPage")}
+      description={i18nT("theLinkShowsThePage")}
       onClose={onClose}
-      footer={<Button variant="ghost" onClick={onClose}>Cancel</Button>}
+      footer={<Button variant="ghost" onClick={onClose}>{i18nT("cancel")}</Button>}
     >
       <div className="flex flex-col gap-2 pb-2" data-page-picker="">
         <Input
@@ -78,18 +81,18 @@ export default function PagePickerDialog({ docId, onClose }: { docId: string; on
           onKeyDown={(e) => {
             if (list.current?.onKeyDown(e)) e.preventDefault()
           }}
-          placeholder="Find a page"
-          aria-label="Find a page"
+          placeholder={i18nT("findAPage")}
+          aria-label={i18nT("findAPage")}
         />
         <CommandList
           ref={list}
           comboboxFor={input}
-          label="Pages"
+          label={i18nT("pages")}
           maxHeight={8 * 36}
           query={query}
           items={items}
           onSelect={choose}
-          empty={<span className="text-ink-3">{query.trim() ? (found ? `No page called “${query.trim()}”` : "Looking…") : "Type to find a page"}</span>}
+          empty={<span className="text-ink-3">{query.trim() ? (found ? i18nT("noPageCalled", { value0: (query.trim()) }) : i18nT("looking")) : i18nT("typeToFindAPage")}</span>}
         />
       </div>
     </ResponsiveDialog>

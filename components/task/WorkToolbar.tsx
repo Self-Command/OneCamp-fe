@@ -101,6 +101,8 @@ type WorkToolbarProps<TData> = {
  * Search or Cycle); the board brings its own Display.
  */
 export function WorkToolbar<TData>(toolbar: WorkToolbarProps<TData>) {
+    const { t: i18nT } = useTranslation();
+  
   const { table, projectId, extra, canCreate = true } = toolbar
   const dispatch = useDispatch()
   const { t } = useTranslation()
@@ -255,13 +257,12 @@ export function WorkToolbar<TData>(toolbar: WorkToolbarProps<TData>) {
     <div ref={bar} data-work-toolbar="" className={cn(TOOLBAR_H, "@container flex items-center gap-1.5 border-b border-line pl-4 pr-4")}>
       <DropdownMenu open={filterOpen} onOpenChange={setFilterOpen}>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="sm" className="shrink-0 text-ui-sm" title="Filter (F)">
+          <Button variant="ghost" size="sm" className="shrink-0 text-ui-sm" title={i18nT("filterF")}>
             <Filter className="size-3.5" />
-            Filter
-          </Button>
+            {i18nT("filter")}</Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-[280px] p-1">
-          <FacetSub label="Status" glyph={<StatusGlyph status="progress" size={14} />}>
+          <FacetSub label={i18nT("status")} glyph={<StatusGlyph status="progress" size={14} />}>
             {statusOpts.map((o) => (
               <DropdownMenuCheckboxItem key={o.value} checked={status.includes(o.value)} onSelect={(e) => e.preventDefault()} onCheckedChange={() => toggle("task_status", o.value)} className="h-[30px] gap-2 text-sm">
                 <StatusGlyph status={statusKindOf(o)} hue={o.hue} />
@@ -269,7 +270,7 @@ export function WorkToolbar<TData>(toolbar: WorkToolbarProps<TData>) {
               </DropdownMenuCheckboxItem>
             ))}
           </FacetSub>
-          <FacetSub label="Priority" glyph={<PriorityGlyph level={3} size={14} />}>
+          <FacetSub label={i18nT("priority")} glyph={<PriorityGlyph level={3} size={14} />}>
             {PRIORITY_VALUES.map((p) => (
               <DropdownMenuCheckboxItem key={p.value} checked={prio.includes(p.value)} onSelect={(e) => e.preventDefault()} onCheckedChange={() => toggle("task_priority", p.value)} className="h-[30px] gap-2 text-sm">
                 <PriorityGlyph level={p.level} />
@@ -278,7 +279,7 @@ export function WorkToolbar<TData>(toolbar: WorkToolbarProps<TData>) {
             ))}
           </FacetSub>
           {projectId && (
-            <FacetSub label="Type" glyph={<TaskTypeGlyph type={PLAIN_TASK} className="text-ink-3" decorative />}>
+            <FacetSub label={i18nT("type3")} glyph={<TaskTypeGlyph type={PLAIN_TASK} className="text-ink-3" decorative />}>
               <ProjectTypesState loading={typesLoading} failed={typesFailed} />
               {types.map((k) => (
                 <DropdownMenuCheckboxItem key={k.id} checked={kinds.includes(k.id)} onSelect={(e) => e.preventDefault()} onCheckedChange={() => toggle("task_work_type", k.id)} className="h-[30px] gap-2 text-sm">
@@ -289,7 +290,7 @@ export function WorkToolbar<TData>(toolbar: WorkToolbarProps<TData>) {
             </FacetSub>
           )}
           {projectId && (
-            <FacetSub label="Release" glyph={<Rocket className="size-3.5 text-ink-3" />}>
+            <FacetSub label={i18nT("release2")} glyph={<Rocket className="size-3.5 text-ink-3" />}>
               <ReleaseParts.View
                 fallback={<ProjectTypesState loading failed={false} what="releases" />}
                 render={(m) => <m.ReleaseFacet projectId={projectId} http={axiosInstance} chosen={inRelease} onToggle={(id) => toggle("task_release", id)} State={ProjectTypesState} />}
@@ -297,7 +298,7 @@ export function WorkToolbar<TData>(toolbar: WorkToolbarProps<TData>) {
             </FacetSub>
           )}
           {projectId ? (
-            <FacetSub label="Assignee" glyph={<Users className="size-3.5 text-ink-3" />}>
+            <FacetSub label={i18nT("assignee")} glyph={<Users className="size-3.5 text-ink-3" />}>
               {people2.map((p) => (
                 <DropdownMenuCheckboxItem key={p.uid} checked={who.includes(p.uid || "")} onSelect={(e) => e.preventDefault()} onCheckedChange={() => toggle("task_assignee_name", p.uid || "")} className="h-[30px] gap-2 text-sm">
                   <IdentityMark variant="avatar" id={avatarSeed(p)} label={displayNameOf(p)} size={18} />
@@ -306,7 +307,7 @@ export function WorkToolbar<TData>(toolbar: WorkToolbarProps<TData>) {
               ))}
             </FacetSub>
           ) : (
-            <FacetSub label="Project" glyph={<span className="inline-block size-3.5 rounded-[4px] border border-ink-3" />}>
+            <FacetSub label={i18nT("project")} glyph={<span className="inline-block size-3.5 rounded-[4px] border border-ink-3" />}>
               {projects.map((p) => (
                 <DropdownMenuCheckboxItem key={p.uid} checked={proj.includes(p.uid || "")} onSelect={(e) => e.preventDefault()} onCheckedChange={() => toggle("task_project_name", p.uid || "")} className="h-[30px] gap-2 text-sm">
                   <ProjectTile id={p.project_uuid} size={16} />
@@ -330,7 +331,7 @@ export function WorkToolbar<TData>(toolbar: WorkToolbarProps<TData>) {
               <span className="inline-flex items-center gap-1.5">
                 {c.glyph}
                 <span>
-                  {c.facet} is <span className="text-foreground">{c.words}</span>
+                  {c.facet} {i18nT("is")}{" "}<span className="text-foreground">{c.words}</span>
                 </span>
               </span>
             </Chip>
@@ -341,8 +342,7 @@ export function WorkToolbar<TData>(toolbar: WorkToolbarProps<TData>) {
         {extra}
         {chips.length >= 2 && (
           <Button variant="ghost" size="xs" onClick={clearAll} className="shrink-0">
-            Clear
-          </Button>
+            {i18nT("clear2")}</Button>
         )}
       </div>
 
@@ -358,20 +358,20 @@ export function WorkToolbar<TData>(toolbar: WorkToolbarProps<TData>) {
               onValueChange={(v) => table.setGlobalFilter(v)}
               onBlur={(e) => !e.target.value && setSearching(false)}
               onEscape={() => setSearching(false)}
-              placeholder={t("filterTasksPlaceholder", { defaultValue: "Search tasks…" })}
-              aria-label="Search tasks"
+              placeholder={t("filterTasksPlaceholder", { defaultValue: t("filterTasksPlaceholderSearchTasks") })}
+              aria-label={i18nT("searchTasks")}
             />
           </span>
         ) : (
-          <Button variant="ghost" size="icon-sm" aria-label="Search tasks" title="Search (/)" onClick={() => setSearching(true)} onPointerEnter={() => void warmSearchInput()} onFocus={() => void warmSearchInput()}>
+          <Button variant="ghost" size="icon-sm" aria-label={i18nT("searchTasks")} title={i18nT("search5")} onClick={() => setSearching(true)} onPointerEnter={() => void warmSearchInput()} onFocus={() => void warmSearchInput()}>
             <Search className="size-3.5" />
           </Button>
         )}
         {toolbar.display !== undefined ? toolbar.display : <DisplayMenu {...toolbar} saving={saving} />}
         {canCreate && (
-          <Button size="sm" className="ml-1 text-ui-sm" onClick={newTask} aria-label="New task">
+          <Button size="sm" className="ml-1 text-ui-sm" onClick={newTask} aria-label={i18nT("newTask")}>
             <Plus className="size-3.5" />
-            <span className="@max-[32.5rem]:hidden">New task</span>
+            <span className="@max-[32.5rem]:hidden">{i18nT("newTask")}</span>
             <span className="kbd @max-[32.5rem]:hidden" aria-hidden="true">C</span>
           </Button>
         )}
@@ -414,6 +414,8 @@ export const warmDisplay = () => Display.warm()
 
 /** Display (work.md W11): saved views, layout, grouping, ordering, completed, properties. */
 function DisplayMenu<TData>({ saving = 0, ...display }: { projectId?: string; table: Table<TData>; /** Bumped by Alt + V: open, naming a view. */ saving?: number } & ListDisplay) {
+    const { t: i18nT } = useTranslation();
+  
   const [open, setOpen] = React.useState(false)
   const [naming, setNaming] = React.useState(false)
   // A saved view's Delete view asks through this (components/task/viewActions:
@@ -441,11 +443,11 @@ function DisplayMenu<TData>({ saving = 0, ...display }: { projectId?: string; ta
       <PopoverTrigger asChild>
         <Button variant="ghost" size="sm" className="text-ui-sm" onPointerEnter={() => void warmDisplay()} onFocus={() => void warmDisplay()}>
           <SlidersHorizontal className="size-3.5" />
-          <span className="@max-[32.5rem]:sr-only">Display</span>
+          <span className="@max-[32.5rem]:sr-only">{i18nT("display")}</span>
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80 p-3" data-display-menu="">
-        <Display.View fallback={<p className="text-sm text-ink-2">Loading…</p>} render={(m) => <m.DisplayMenuBody {...display} starring={starring} confirm={confirm} startNaming={naming} words={m.words} />} />
+        <Display.View fallback={<p className="text-sm text-ink-2">{i18nT("loading")}</p>} render={(m) => <m.DisplayMenuBody {...display} starring={starring} confirm={confirm} startNaming={naming} words={m.words} />} />
       </PopoverContent>
     </Popover>
   )

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useState, type ReactNode } from "react"
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog"
@@ -58,6 +59,8 @@ function RuleRow({ rule, names, canManage, onToggle, onEdit, onHistory, onDelete
   onHistory: () => void
   onDelete: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const parts = ruleSentence(draftFromRule(rule), names)
   return (
     <li data-rule-row={rule.id} className={cn("group flex items-start gap-3 rounded-xl bg-raised p-3 shadow-e1 transition-[box-shadow,opacity] duration-200", !rule.is_active && "opacity-80")}>
@@ -68,9 +71,9 @@ function RuleRow({ rule, names, canManage, onToggle, onEdit, onHistory, onDelete
           {rule.paused_reason ? (
             <StateWord tone="warning">{rule.paused_reason}</StateWord>
           ) : rule.last_error ? (
-            <StateWord tone="danger">Last run went wrong</StateWord>
+            <StateWord tone="danger">{i18nT("lastRunWentWrong")}</StateWord>
           ) : (
-            <StateWord tone={rule.is_active ? "success" : "neutral"}>{rule.is_active ? "On" : "Off"}</StateWord>
+            <StateWord tone={rule.is_active ? "success" : "neutral"}>{rule.is_active ? i18nT("onEnabled") : i18nT("offStatus")}</StateWord>
           )}
           <span className="tabular-nums">{rule.run_count.toLocaleString("en")} {rule.run_count === 1 ? "run" : "runs"}</span>
           {rule.last_run_at && <span className="tabular-nums">last {relativeTime(rule.last_run_at)}</span>}
@@ -79,10 +82,10 @@ function RuleRow({ rule, names, canManage, onToggle, onEdit, onHistory, onDelete
       </button>
       <div className="flex shrink-0 items-center gap-1">
         {canManage && <Switch checked={rule.is_active} onCheckedChange={onToggle} aria-label={`${rule.is_active ? "Turn off" : "Turn on"} ${rule.name}`} />}
-        <RowMenu label={`More for ${rule.name}`} items={[
-          ...(canManage ? [{ label: "Edit", icon: Pencil, onSelect: onEdit }] : []),
-          { label: "History", icon: History, onSelect: onHistory },
-          ...(canManage ? [{ label: "Delete", icon: Trash2, onSelect: onDelete, destructive: true, separated: true }] : []),
+        <RowMenu label={i18nT("moreFor", { value0: (rule.name) })} items={[
+          ...(canManage ? [{ label: i18nT("edit"), icon: Pencil, onSelect: onEdit }] : []),
+          { label: i18nT("history"), icon: History, onSelect: onHistory },
+          ...(canManage ? [{ label: i18nT("delete"), icon: Trash2, onSelect: onDelete, destructive: true, separated: true }] : []),
         ]} />
       </div>
     </li>
@@ -145,6 +148,8 @@ export function RulesDialog({
   extra?: { label: string; icon: LucideIcon; description: string; body: ReactNode }
   words: RulesWords
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [view, setView] = useState<View>({ kind: "list" })
   const [saving, setSaving] = useState(false)
   const [problem, setProblem] = useState("")
@@ -172,7 +177,7 @@ export function RulesDialog({
     setProblem("")
     try {
       await save({ ...d, else_actions: (d.conditions.items ?? []).length ? d.else_actions : [] }, view.id)
-      toast({ title: view.id ? "Rule saved" : "Rule made", description: d.is_active ? "It runs from now on, as you." : "It's off until you turn it on." })
+      toast({ title: view.id ? i18nT("ruleSaved") : i18nT("ruleMade"), description: d.is_active ? i18nT("itRunsFromNowOn") : i18nT("itSOffUntilYou") })
       setView({ kind: "list" })
     } catch (e) {
       setProblem(apiErrorMessage(e))
@@ -184,45 +189,45 @@ export function RulesDialog({
     try {
       await setActive(r.id, on)
     } catch (e) {
-      toast({ title: on ? "Couldn't turn it on" : "Couldn't turn it off", description: apiErrorMessage(e), variant: "destructive" })
+      toast({ title: on ? i18nT("couldnTTurnItOn") : i18nT("couldnTTurnItOff"), description: apiErrorMessage(e), variant: "destructive" })
     }
   }
   const del = (r: Rule) =>
     confirm({
-      title: `Delete the rule “${r.name}”?`,
-      description: "It stops running, and its history goes with it. What it already changed stays.",
-      confirmText: "Delete rule",
+      title: i18nT("deleteTheRule", { value0: (r.name) }),
+      description: i18nT("itStopsRunningAndIts"),
+      confirmText: i18nT("deleteRule"),
       destructive: true,
       onConfirm: async () => {
         try {
           await remove(r.id)
           if (view.kind === "edit") setView({ kind: "list" })
         } catch (e) {
-          toast({ title: "Couldn't delete it", description: apiErrorMessage(e), variant: "destructive" })
+          toast({ title: i18nT("couldnTDeleteIt"), description: apiErrorMessage(e), variant: "destructive" })
         }
       },
     })
 
   const tabs = (
-    <SegmentedControl aria-label="Show" value={view.kind === "history" ? "history" : view.kind === "extra" ? "extra" : "rules"}
+    <SegmentedControl aria-label={i18nT("show")} value={view.kind === "history" ? "history" : view.kind === "extra" ? "extra" : "rules"}
       onValueChange={(v) => setView(v === "history" ? { kind: "history" } : v === "extra" ? { kind: "extra" } : { kind: "list" })}
       options={[
         { value: "rules", label: words.home, icon: Workflow },
         ...(extra ? [{ value: "extra", label: extra.label, icon: extra.icon }] : []),
-        { value: "history", label: "History", icon: History },
+        { value: "history", label: i18nT("history"), icon: History },
       ]} />
   )
 
   let title = words.title
   let description: string | undefined = words.description
   let body: ReactNode
-  let footer: ReactNode = <Button type="button" variant="ghost" onClick={onClose}>Close</Button>
+  let footer: ReactNode = <Button type="button" variant="ghost" onClick={onClose}>{i18nT("closeAction")}</Button>
 
   if (error) {
     body = <ErrorState compact subject={words.subject} onRetry={() => void refresh()} />
   } else if (isLoading || !ready) {
     body = (
-      <div role="status" aria-label="Loading rules" className="space-y-2">
+      <div role="status" aria-label={i18nT("loadingRules")} className="space-y-2">
         {[0, 1, 2].map((i) => <Skeleton key={i} className="h-[76px] w-full rounded-xl" />)}
       </div>
     )
@@ -236,19 +241,19 @@ export function RulesDialog({
       <>
         <div className="grid grid-cols-[1fr_auto] items-center gap-2 sm:contents">
           <div className="flex items-center gap-2 sm:mr-auto">
-            <Switch id="rule-on" checked={view.draft.is_active} onCheckedChange={(on) => editing({ draft: { ...view.draft, is_active: on } })} aria-label="On when saved" />
-            <label htmlFor="rule-on" className="text-xs text-ink-2">On when saved</label>
+            <Switch id="rule-on" checked={view.draft.is_active} onCheckedChange={(on) => editing({ draft: { ...view.draft, is_active: on } })} aria-label={i18nT("onWhenSaved")} />
+            <label htmlFor="rule-on" className="text-xs text-ink-2">{i18nT("onWhenSaved")}</label>
           </div>
-          <Button type="button" variant="ghost" onClick={() => setView({ kind: "list" })} disabled={saving}>Back</Button>
+          <Button type="button" variant="ghost" onClick={() => setView({ kind: "list" })} disabled={saving}>{i18nT("back")}</Button>
         </div>
-        <Button type="button" onClick={() => void submit()} busy={saving}>{saving ? "Saving…" : view.id ? "Save rule" : "Make rule"}</Button>
+        <Button type="button" onClick={() => void submit()} busy={saving}>{saving ? i18nT("saving") : view.id ? i18nT("saveRule") : i18nT("makeRule")}</Button>
       </>
     )
   } else if (view.kind === "templates") {
     title = "Start from a ready-made rule"
     description = "Pick one, then change anything before it saves."
     body = (
-      <ul className="grid gap-2 sm:grid-cols-2" aria-label="Ready-made rules">
+      <ul className="grid gap-2 sm:grid-cols-2" aria-label={i18nT("readyMadeRules")}>
         {(templates ?? []).map((t) => {
           const Glyph = templateGlyph(t)
           return (
@@ -268,8 +273,8 @@ export function RulesDialog({
     )
     footer = (
       <>
-        <Button type="button" variant="ghost" onClick={() => setView({ kind: "list" })}>Back</Button>
-        <Button type="button" variant="outline" onClick={() => startEdit(blank())}>Start from nothing</Button>
+        <Button type="button" variant="ghost" onClick={() => setView({ kind: "list" })}>{i18nT("back")}</Button>
+        <Button type="button" variant="outline" onClick={() => startEdit(blank())}>{i18nT("startFromNothing")}</Button>
       </>
     )
   } else if (view.kind === "extra" && extra) {
@@ -288,7 +293,7 @@ export function RulesDialog({
         <RuleRuns useRuns={runs.use} url={runs.url} ruleId={view.ruleId} ruleName={ruleName} canUndo={runs.canUndo} subjectHref={runs.subjectHref} />
       </div>
     )
-    footer = view.ruleId ? <Button type="button" variant="ghost" onClick={() => setView({ kind: "list" })}>Back</Button> : footer
+    footer = view.ruleId ? <Button type="button" variant="ghost" onClick={() => setView({ kind: "list" })}>{i18nT("back")}</Button> : footer
   } else {
     body = (
       <div className="space-y-3">
@@ -296,7 +301,7 @@ export function RulesDialog({
         {rules.length === 0 ? (
           <EmptyState icon={Workflow} hue="dusk" title={words.emptyTitle} description={canManage ? words.emptyKeeper : words.emptyReader} />
         ) : (
-          <ul className="space-y-2" aria-label="Rules">
+          <ul className="space-y-2" aria-label={i18nT("rules")}>
             {rules.map((r) => (
               <RuleRow key={r.id} rule={r} names={names} canManage={canManage}
                 onToggle={(on) => void toggle(r, on)} onEdit={() => startEdit(draftFromRule(r), r.id)}
@@ -310,16 +315,14 @@ export function RulesDialog({
       footer = (
         <>
           <div className={cn("grid gap-2 sm:contents", templates ? "grid-cols-2" : "grid-cols-1")}>
-            <Button type="button" variant="ghost" onClick={onClose}>Close</Button>
+            <Button type="button" variant="ghost" onClick={onClose}>{i18nT("closeAction")}</Button>
             {templates && (
               <Button type="button" variant="outline" className="gap-1.5" disabled={atCap} onClick={() => setView({ kind: "templates" })}>
-                <LayoutTemplate className="size-4" /> Ready-made
-              </Button>
+                <LayoutTemplate className="size-4" /> {i18nT("readyMade")}</Button>
             )}
           </div>
           <Button type="button" className="gap-1.5" disabled={atCap} onClick={() => startEdit(blank())} title={atCap ? words.cap : undefined}>
-            <Plus className="size-4" /> New rule
-          </Button>
+            <Plus className="size-4" /> {i18nT("newRule")}</Button>
         </>
       )
     }

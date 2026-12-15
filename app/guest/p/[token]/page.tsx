@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 import { shortDate } from "@/lib/utils/date/shortDate"
 
 // A project shared with a client: its tasks by status (or on a timeline),
@@ -96,6 +97,8 @@ function useNarrow() {
 }
 
 export default function GuestProjectPage({ params }: { params: Promise<{ token: string }> }) {
+    const { t: i18nT } = useTranslation();
+  
   const { token } = use(params)
   const [state, setState] = useState<"loading" | "ready" | "missing">("loading")
   // Why the board can't refresh just now; it keeps trying.
@@ -132,22 +135,22 @@ export default function GuestProjectPage({ params }: { params: Promise<{ token: 
   useGuestPoll(token, BOARD_POLL_MS, (first) => refresh(!first))
 
   const gone = <PublicGone surface="guest-project" noun="shared project" detail="The link may have expired or been turned off. Ask the person who shared it for a new one." />
-  if (state === "loading") return <GuestNotYet trouble={trouble} gone={gone} shape="board" label="Opening the project…" />
+  if (state === "loading") return <GuestNotYet trouble={trouble} gone={gone} shape="board" label={i18nT("openingTheProject")} />
   if (state === "missing" || !view) return gone
 
   const pct = view.total_tasks ? Math.round((view.done_tasks / view.total_tasks) * 100) : 0
   const reviewing = view.columns.flatMap((c) => c.tasks.filter(awaitsReview))
   const tabs: { value: GuestTab; label: string; count?: number }[] = [
-    { value: "board", label: "Board" },
-    { value: "timeline", label: "Timeline" },
-    ...(view.can_comment ? [{ value: "review" as const, label: "Needs your review", count: reviewing.length }] : []),
+    { value: "board", label: i18nT("board") },
+    { value: "timeline", label: i18nT("timeline") },
+    ...(view.can_comment ? [{ value: "review" as const, label: i18nT("needsYourReview"), count: reviewing.length }] : []),
   ]
   const tab: GuestTab = mode === "timeline" ? "timeline" : reviewOnly && view.can_comment ? "review" : "board"
   const pick = (t: GuestTab) => {
     setReviewOnly(t === "review")
     setMode(t === "timeline" ? "timeline" : "board")
   }
-  const columns = tab === "review" ? [{ status: "inReview", label: "Needs your review", tasks: reviewing }] : view.columns
+  const columns = tab === "review" ? [{ status: "inReview", label: i18nT("needsYourReview"), tasks: reviewing }] : view.columns
   const approve = async (taskId: string) => {
     const res = await reviewGuestTask(token, taskId, { display_name: guestName, decision: "approved", note: "" })
     if (res.ok) void refresh(true)
@@ -172,13 +175,13 @@ export default function GuestProjectPage({ params }: { params: Promise<{ token: 
               {/* Two lines on a phone before it is cut: beside the ring and the
                   Guest tag one line kept only "Acme website r…". */}
               <h1 className="line-clamp-2 text-title-1 font-semibold text-foreground sm:truncate">{view.project}</h1>
-              <p className="mt-0.5 text-ui-sm text-ink-2">Shared with you · updated {relativeTime(view.generated_at)}</p>
+              <p className="mt-0.5 text-ui-sm text-ink-2">{i18nT("sharedWithYouUpdated")}{" "}{relativeTime(view.generated_at)}</p>
             </div>
             <div className="flex shrink-0 items-center gap-2.5">
-              <ProgressRing value={pct} size={40} weight={3} label={`${view.done_tasks} of ${view.total_tasks} tasks done`}>
+              <ProgressRing value={pct} size={40} weight={3} label={i18nT("ofTasksDone", { value0: (view.done_tasks), value1: (view.total_tasks) })}>
                 <span className="text-micro font-semibold">{view.done_tasks}/{view.total_tasks}</span>
               </ProgressRing>
-              <span className="tag bg-camp-sun-tint text-camp-sun-ink">Guest</span>
+              <span className="tag bg-camp-sun-tint text-camp-sun-ink">{i18nT("guest")}</span>
             </div>
           </header>
           <GuestTroubleNote trouble={trouble} />
@@ -191,13 +194,13 @@ export default function GuestProjectPage({ params }: { params: Promise<{ token: 
               )}
               <GuestTabs tabs={tabs} value={tab} onChange={pick} />
               {view.total_tasks === 0 ? (
-                <p className="py-16 text-center text-sm text-ink-2">No tasks here yet.</p>
+                <p className="py-16 text-center text-sm text-ink-2">{i18nT("noTasksHereYet")}</p>
               ) : tab === "timeline" ? (
                 <div className="h-[calc(100dvh-15rem)] min-h-[24rem] px-4 pt-3 sm:px-7">
                   <ProjectTimeline projectId="" hue={projectHue} viewKey={`guest:${token}`} tasks={timelineTasks} compact={narrow} onOpenTask={setOpen} />
                 </div>
               ) : tab === "review" && reviewing.length === 0 ? (
-                <p className="py-16 text-center text-sm text-ink-2">Nothing waits on you. Thank you.</p>
+                <p className="py-16 text-center text-sm text-ink-2">{i18nT("nothingWaitsOnYouThank")}</p>
               ) : (
                 <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pt-4 sm:snap-none sm:px-7">
                   {columns.map((col) => (
@@ -208,7 +211,7 @@ export default function GuestProjectPage({ params }: { params: Promise<{ token: 
                         <span className="text-ui-sm font-normal tabular-nums text-ink-3">{col.tasks.length}</span>
                       </h2>
                       <div className="flex flex-col gap-2 pt-1">
-                        {col.tasks.length === 0 && <p className="rounded-[10px] px-3 py-4 text-center text-xs text-ink-3">Nothing here</p>}
+                        {col.tasks.length === 0 && <p className="rounded-[10px] px-3 py-4 text-center text-xs text-ink-3">{i18nT("nothingHere")}</p>}
                         {col.tasks.map((t) => (
                           <GuestCard
                             key={t.id}
@@ -239,9 +242,11 @@ type GuestTab = "board" | "timeline" | "review"
 
 /** The client view's tabs, in the app's tab language (work.md W17): one underline that slides. */
 function GuestTabs({ tabs, value, onChange }: { tabs: { value: GuestTab; label: string; count?: number }[]; value: GuestTab; onChange: (t: GuestTab) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const i = Math.max(0, tabs.findIndex((t) => t.value === value))
   return (
-    <div role="tablist" aria-label="Show the tasks as" className="relative flex h-10 items-stretch border-b border-line px-2 sm:px-5">
+    <div role="tablist" aria-label={i18nT("showTheTasksAs")} className="relative flex h-10 items-stretch border-b border-line px-2 sm:px-5">
       {tabs.map((t) => (
         <button
           key={t.value}
@@ -262,6 +267,8 @@ function GuestTabs({ tabs, value, onChange }: { tabs: { value: GuestTab; label: 
 }
 
 function TaskPanel({ token, taskId, onClose, onCommented }: { token: string; taskId: string; onClose: () => void; onCommented: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [task, setTask] = useState<GuestTaskView | null>(null)
   const [missing, setMissing] = useState(false)
   // Why the task can't load or refresh just now; it keeps trying.
@@ -301,19 +308,19 @@ function TaskPanel({ token, taskId, onClose, onCommented }: { token: string; tas
   )
 
   return (
-    <aside aria-label="Task" className="flex w-full min-w-0 flex-col border-l md:w-[28rem]">
+    <aside aria-label={i18nT("task")} className="flex w-full min-w-0 flex-col border-l md:w-[28rem]">
       <div className="flex items-center gap-2 border-b px-3 py-2">
         {/* Back to the board where the panel covers it, a cross where it sits beside it. */}
-        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={onClose} aria-label="Close the task">
+        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={onClose} aria-label={i18nT("closeTheTask")}>
           <ArrowLeft className="h-4 w-4 md:hidden" aria-hidden="true" />
           <X className="hidden h-4 w-4 md:block" aria-hidden="true" />
         </Button>
-        <span className="truncate text-sm font-medium">{task?.name ?? "Task"}</span>
+        <span className="truncate text-sm font-medium">{task?.name ?? i18nT("task")}</span>
       </div>
       {task && !missing && <GuestTroubleNote trouble={trouble} />}
       <div className="min-h-0 flex-1 overflow-y-auto p-4">
         {missing ? (
-          <p className="text-sm text-muted-foreground">That task isn&apos;t here any more.</p>
+          <p className="text-sm text-muted-foreground">{i18nT("thatTaskIsnTHere")}</p>
         ) : !task ? (
           <GuestPanelPending trouble={trouble} />
         ) : (
@@ -324,24 +331,24 @@ function TaskPanel({ token, taskId, onClose, onCommented }: { token: string; tas
                   values starting at one x, in ink, on one line each. */}
               <dl className="grid gap-2">
                 <div className={fieldRow("center", "mb-0")}>
-                  <dt className={fieldLabel}>Status</dt>
+                  <dt className={fieldLabel}>{i18nT("status")}</dt>
                   <dd className="text-sm text-foreground">{task.status_label}</dd>
                 </div>
                 {task.assignee && (
                   <div className={fieldRow("center", "mb-0")}>
-                    <dt className={fieldLabel}>Assignee</dt>
+                    <dt className={fieldLabel}>{i18nT("assignee")}</dt>
                     <dd className="truncate text-sm text-foreground">{task.assignee}</dd>
                   </div>
                 )}
                 {task.start_date && (
                   <div className={fieldRow("center", "mb-0")}>
-                    <dt className={fieldLabel}>Starts</dt>
+                    <dt className={fieldLabel}>{i18nT("starts")}</dt>
                     <dd className="text-sm text-foreground">{day(task.start_date)}</dd>
                   </div>
                 )}
                 {task.due_date && (
                   <div className={fieldRow("center", "mb-0")}>
-                    <dt className={fieldLabel}>Due</dt>
+                    <dt className={fieldLabel}>{i18nT("due")}</dt>
                     <dd className={`text-sm ${isOverdue(task) ? "text-danger-ink" : "text-foreground"}`}>
                       {day(task.due_date)}
                       {isOverdue(task) ? " (overdue)" : ""}
@@ -367,9 +374,9 @@ function TaskPanel({ token, taskId, onClose, onCommented }: { token: string; tas
               />
             )}
             {task.can_comment && (
-              <section aria-label="Comments" className="grid gap-3">
-                <h3 className="text-sm font-medium text-foreground">Comments</h3>
-                {task.comments.length === 0 && <p className="text-sm text-muted-foreground">No comments yet.</p>}
+              <section aria-label={i18nT("comments")} className="grid gap-3">
+                <h3 className="text-sm font-medium text-foreground">{i18nT("comments")}</h3>
+                {task.comments.length === 0 && <p className="text-sm text-muted-foreground">{i18nT("noCommentsYet")}</p>}
                 <ol className="grid gap-3">
                   {task.comments.map((c) => <li key={c.id}><GuestMessageView m={c} /></li>)}
                 </ol>
@@ -381,7 +388,7 @@ function TaskPanel({ token, taskId, onClose, onCommented }: { token: string; tas
       {task?.can_comment && !missing && (
         name ? (
           <GuestComposer
-            placeholder="Write a comment"
+            placeholder={i18nT("writeAComment")}
             // The verdict above is the panel's one filled button.
             quiet
             name={name}
@@ -405,6 +412,8 @@ function TaskPanel({ token, taskId, onClose, onCommented }: { token: string; tas
 
 /** Approve a task, or ask for changes with a note. Needs the guest's name first. */
 function ReviewControls({ name, onReview }: { name: string; onReview: (decision: "approved" | "changes", note: string) => Promise<string | null> }) {
+    const { t: i18nT } = useTranslation();
+  
   const [asking, setAsking] = useState(false)
   const [note, setNote] = useState("")
   const [busy, setBusy] = useState(false)
@@ -420,20 +429,20 @@ function ReviewControls({ name, onReview }: { name: string; onReview: (decision:
       setNote("")
     }
   }
-  if (!name) return <p className="text-xs text-muted-foreground">Enter your name below to approve this or ask for changes.</p>
+  if (!name) return <p className="text-xs text-muted-foreground">{i18nT("enterYourNameBelowTo")}</p>
   return (
-    <section aria-label="Your verdict" className="grid gap-2 rounded-md border p-3">
+    <section aria-label={i18nT("yourVerdict")} className="grid gap-2 rounded-md border p-3">
       {!asking ? (
         <div className="flex flex-wrap gap-2">
-          <Button size="sm" onClick={() => send("approved")} busy={busy}>Approve</Button>
-          <Button size="sm" variant="outline" onClick={() => setAsking(true)} disabled={busy}>Ask for changes</Button>
+          <Button size="sm" onClick={() => send("approved")} busy={busy}>{i18nT("approve")}</Button>
+          <Button size="sm" variant="outline" onClick={() => setAsking(true)} disabled={busy}>{i18nT("askForChanges")}</Button>
         </div>
       ) : (
         <div className="grid gap-2">
-          <Textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="What should change?" aria-label="What should change?" rows={3} maxLength={2000} autoFocus />
+          <Textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder={i18nT("whatShouldChange")} aria-label={i18nT("whatShouldChange")} rows={3} maxLength={2000} autoFocus />
           <div className="flex gap-2">
-            <Button size="sm" onClick={() => send("changes")} disabled={!note.trim()} busy={busy}>Send</Button>
-            <Button size="sm" variant="ghost" onClick={() => setAsking(false)} disabled={busy}>Cancel</Button>
+            <Button size="sm" onClick={() => send("changes")} disabled={!note.trim()} busy={busy}>{i18nT("send")}</Button>
+            <Button size="sm" variant="ghost" onClick={() => setAsking(false)} disabled={busy}>{i18nT("cancel")}</Button>
           </div>
         </div>
       )}

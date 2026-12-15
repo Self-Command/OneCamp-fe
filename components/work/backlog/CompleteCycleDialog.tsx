@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
@@ -14,21 +15,21 @@ import type { PlanCycle } from "@/lib/work/backlog"
  * shared CarryChoice, as Mark released's are.
  */
 export function CompleteCycleDialog({ cycle, next, onClose, onComplete }: { cycle: PlanCycle; next?: PlanCycle; onClose: () => void; onComplete: (carry: boolean) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const open = cycle.progress.total - cycle.progress.done
   const [to, setTo] = useState<"next" | "backlog">("next")
   const nextName = next ? cycleLabel(next) : "a new cycle"
   return (
     <ResponsiveDialog
-      title={`Complete ${cycleLabel(cycle)}`}
+      title={i18nT("complete2", { value0: (cycleLabel(cycle)) })}
       onClose={onClose}
       footer={
         <>
           <Button variant="ghost" size="sm" onClick={onClose}>
-            Cancel
-          </Button>
+            {i18nT("cancel")}</Button>
           <Button size="sm" onClick={() => onComplete(to === "next")}>
-            Complete cycle
-          </Button>
+            {i18nT("completeCycle")}</Button>
         </>
       }
     >
@@ -38,8 +39,8 @@ export function CompleteCycleDialog({ cycle, next, onClose, onComplete }: { cycl
         value={to}
         onChange={setTo}
         options={[
-          { value: "next", label: `To ${nextName}` },
-          { value: "backlog", label: "Back to the backlog" },
+          { value: "next", label: i18nT("to4", { value0: (nextName) }) },
+          { value: "backlog", label: i18nT("backToTheBacklog") },
         ]}
       />
     </ResponsiveDialog>

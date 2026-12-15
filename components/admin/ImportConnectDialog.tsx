@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * ImportConnectDialog — collects credentials for live-API providers.
@@ -106,6 +107,8 @@ export const ImportConnectDialog: React.FC<Props> = ({ provider, open, onOpenCha
 
 /** Signing in at the provider: the admin leaves for its sign-in page and comes back connected. */
 function SignInDialog({ provider, signIn, open, onOpenChange }: { provider: TokenProvider; signIn: NonNullable<ProviderInfo["sign_in"]>; open: boolean; onOpenChange: (open: boolean) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [leaving, setLeaving] = useState(false)
   const [problem, setProblem] = useState("")
   const name = importProviderLabel(provider)
@@ -117,7 +120,7 @@ function SignInDialog({ provider, signIn, open, onOpenChange }: { provider: Toke
       if (!url) throw new Error()
       leaveTo(url)
     } catch (err: unknown) {
-      setProblem(importProblemOf(err, `Couldn't start signing in to ${name}. Try again.`).message)
+      setProblem(importProblemOf(err, i18nT("couldnTStartSigningIn", { value0: (name) })).message)
       setLeaving(false)
     }
   }
@@ -125,10 +128,10 @@ function SignInDialog({ provider, signIn, open, onOpenChange }: { provider: Toke
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Connect {name}</DialogTitle>
+          <DialogTitle>{i18nT("connect")}{" "}{name}</DialogTitle>
           <DialogDescription>
             {signIn.configured
-              ? `You'll sign in to ${name}, allow this workspace to read it, and come back here to pick what to import. The sign-in is encrypted at rest and never returned in API responses.`
+              ? i18nT("youLlSignInTo", { value0: (name) })
               : <SetupSentence text={signIn.setup ?? `${name} is connected by signing in, and this server isn't set up for that yet.`} />}
           </DialogDescription>
         </DialogHeader>
@@ -139,11 +142,11 @@ function SignInDialog({ provider, signIn, open, onOpenChange }: { provider: Toke
         )}
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={leaving}>
-            {signIn.configured ? "Cancel" : "Close"}
+            {signIn.configured ? i18nT("cancel") : i18nT("closeAction")}
           </Button>
           {signIn.configured && (
             <Button onClick={go} busy={leaving}>
-              {leaving ? `Opening ${name}…` : `Continue to ${name}`}
+              {leaving ? i18nT("opening", { value0: (name) }) : i18nT("continueTo", { value0: (name) })}
             </Button>
           )}
         </DialogFooter>
@@ -154,6 +157,8 @@ function SignInDialog({ provider, signIn, open, onOpenChange }: { provider: Toke
 
 /** Pasting a token: tested with the provider before it is saved. */
 function TokenDialog({ provider, open, onOpenChange, onConnected }: Omit<Props, "signIn">) {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const [accessToken, setAccessToken] = useState("")
   const [apiKey, setApiKey] = useState("")
@@ -209,7 +214,7 @@ function TokenDialog({ provider, open, onOpenChange, onConnected }: Omit<Props, 
         source_account_name: accountName.trim() || undefined,
         metadata: Object.keys(metadata).length > 0 ? metadata : undefined,
       })
-      toast({ title: `${importProviderLabel(provider)} connected`, description: "It accepted the token, and it's saved securely." })
+      toast({ title: i18nT("connected2", { value0: (importProviderLabel(provider)) }), description: i18nT("itAcceptedTheTokenAnd") })
       setAccessToken("")
       setApiKey("")
       setEmail("")
@@ -218,7 +223,7 @@ function TokenDialog({ provider, open, onOpenChange, onConnected }: Omit<Props, 
       onConnected()
       onOpenChange(false)
     } catch (err: unknown) {
-      setProblem(importProblemOf(err, "Couldn't connect. Try again.").message)
+      setProblem(importProblemOf(err, i18nT("couldnTConnectTryAgain")).message)
     } finally {
       setSubmitting(false)
     }
@@ -228,18 +233,17 @@ function TokenDialog({ provider, open, onOpenChange, onConnected }: Omit<Props, 
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Connect {importProviderLabel(provider)}</DialogTitle>
+          <DialogTitle>{i18nT("connect")}{" "}{importProviderLabel(provider)}</DialogTitle>
           <DialogDescription>
-            Paste the credentials below. {importProviderLabel(provider)} is asked to accept them before they are
-            saved, encrypted at rest and never returned in API responses.{" "}
+            {i18nT("pasteTheCredentialsBelow")}{" "}{importProviderLabel(provider)} {i18nT("isAskedToAcceptThem")}{" "}
             <a href={HELP_LINK[provider]} target="_blank" rel="noopener noreferrer"
-               className="underline">Where to find them</a>.
+               className="underline">{i18nT("whereToFindThem")}</a>.
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4 py-2">
           {needsSiteURL && (
-            <Field label="Atlassian site URL" error={missing.siteURL}>
+            <Field label={i18nT("atlassianSiteURL")} error={missing.siteURL}>
               <Input
                 ref={refs.siteURL}
                 type="url"
@@ -256,7 +260,7 @@ function TokenDialog({ provider, open, onOpenChange, onConnected }: Omit<Props, 
             </Field>
           )}
           {needsEmail && (
-            <Field label="Atlassian account email" error={missing.email}>
+            <Field label={i18nT("atlassianAccountEmail")} error={missing.email}>
               <Input
                 ref={refs.email}
                 type="email"
@@ -272,7 +276,7 @@ function TokenDialog({ provider, open, onOpenChange, onConnected }: Omit<Props, 
             </Field>
           )}
           {needsApiKey && (
-            <Field label="API key" error={missing.apiKey}>
+            <Field label={i18nT("aPIKey")} error={missing.apiKey}>
               <Input
                 ref={refs.apiKey}
                 type="password"
@@ -281,13 +285,13 @@ function TokenDialog({ provider, open, onOpenChange, onConnected }: Omit<Props, 
                   setApiKey(e.target.value)
                   clear("apiKey")
                 }}
-                placeholder="The 32-character Trello API key…"
+                placeholder={i18nT("the32CharacterTrelloAPI")}
                 autoComplete="off"
               />
             </Field>
           )}
           <Field
-            label={needsApiKey ? "User token" : needsEmail ? "API token" : "Access token"}
+            label={needsApiKey ? i18nT("userToken") : needsEmail ? i18nT("aPIToken") : i18nT("accessToken")}
             help={TOKEN_HINT[provider]}
             error={missing.accessToken}
           >
@@ -299,15 +303,15 @@ function TokenDialog({ provider, open, onOpenChange, onConnected }: Omit<Props, 
                 setAccessToken(e.target.value)
                 clear("accessToken")
               }}
-              placeholder="Paste the token…"
+              placeholder={i18nT("pasteTheToken")}
               autoComplete="off"
             />
           </Field>
-          <Field label="Workspace label (optional)">
+          <Field label={i18nT("workspaceLabelOptional")}>
             <Input
               value={accountName}
               onChange={(e) => setAccountName(e.target.value)}
-              placeholder="Acme Inc."
+              placeholder={i18nT("acmeInc")}
               autoComplete="off"
             />
           </Field>
@@ -321,10 +325,9 @@ function TokenDialog({ provider, open, onOpenChange, onConnected }: Omit<Props, 
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={submitting}>
-            Cancel
-          </Button>
+            {i18nT("cancel")}</Button>
           <Button onClick={handleSubmit} busy={submitting}>
-            {submitting ? `Checking with ${importProviderLabel(provider)}…` : "Connect"}
+            {submitting ? i18nT("checkingWith", { value0: (importProviderLabel(provider)) }) : i18nT("connect")}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { createPortal } from "react-dom"
@@ -120,18 +121,20 @@ export function boardGroupField(fields: TableField[], groupFieldId?: string): Ta
  * with fewer than two.
  */
 export function BoardGroupBy({ fields, groupFieldId, onPick }: { fields: TableField[]; groupFieldId?: string; onPick: (fieldId: string) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const selects = groupFields(fields)
   const current = boardGroupField(fields, groupFieldId)
   if (selects.length < 2 || !current) return null
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" className="h-7 gap-1.5 px-2 text-ui-sm text-ink-2" aria-label={`Group by ${current.name}`}>
-          <Kanban className="size-3.5" /> <span className="max-sm:hidden">Group by</span> <span className="font-medium text-ink">{current.name}</span>
+        <Button variant="ghost" size="sm" className="h-7 gap-1.5 px-2 text-ui-sm text-ink-2" aria-label={i18nT("groupBy2", { value0: (current.name) })}>
+          <Kanban className="size-3.5" /> <span className="max-sm:hidden">{i18nT("groupBy")}</span> <span className="font-medium text-ink">{current.name}</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="content-float w-52 rounded-xl p-1 shadow-e3">
-        <DropdownMenuLabel className="text-meta font-medium text-ink-3">Group by</DropdownMenuLabel>
+        <DropdownMenuLabel className="text-meta font-medium text-ink-3">{i18nT("groupBy")}</DropdownMenuLabel>
         {selects.map((f) => (
           <DropdownMenuItem key={f.id} onSelect={() => onPick(f.id)} aria-current={f.id === current.id ? "true" : undefined} className={cn(f.id === current.id && "font-medium text-ink")}>
             <span className="flex-1 truncate">{f.name}</span>
@@ -162,6 +165,8 @@ export function DataTableBoard({
   onOpenRow,
   onOpenGrid,
 }: DataTableBoardProps) {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   // How many cards each lane draws, by lane, past its first 50.
   const [laneShows, setLaneShows] = React.useState<Record<string, number>>({})
@@ -194,7 +199,7 @@ export function DataTableBoard({
     const status = groupField.type === "status"
     return [
       ...optionsOf(groupField).map((o) => ({ key: o.id, label: o.label, color: o.color, group: status ? statusGroupOf(o) : undefined })),
-      { key: NO_VALUE, label: "No value" },
+      { key: NO_VALUE, label: i18nT("noValue") },
     ]
   }, [groupField])
 
@@ -290,7 +295,7 @@ export function DataTableBoard({
       else onChange()
     } catch (error) {
       saysWriteFailure(error)
-      toast({ title: "Could not add card", variant: "destructive" })
+      toast({ title: i18nT("couldNotAddCard"), variant: "destructive" })
     }
   }
 
@@ -428,7 +433,7 @@ export function DataTableBoard({
                       onClick={() => setLaneShows((s) => ({ ...s, [col.key]: shows + LANE_STEP }))}
                       className={cn("flex h-8 items-center justify-center rounded-lg text-ui-sm font-medium text-ink-2 transition-colors hover:bg-hover hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand", TOUCH_ROW)}
                     >
-                      Show {formatLocale(more, {})} more
+                      {i18nT("show")}{" "}{formatLocale(more, {})} more
                     </button>
                   ) : null}
                   {canEdit ? (
@@ -437,8 +442,7 @@ export function DataTableBoard({
                       onClick={() => void addCard(col)}
                       className={cn("flex h-8 items-center gap-1.5 rounded-lg px-2 text-ui-sm text-ink-3 transition-colors hover:bg-hover hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand", TOUCH_ROW)}
                     >
-                      <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Add card
-                    </button>
+                      <Plus className="h-3.5 w-3.5" aria-hidden="true" /> {i18nT("addCard")}</button>
                   ) : null}
                 </div>
               </BoardLane>
@@ -447,8 +451,7 @@ export function DataTableBoard({
         </div>
       </div>
       <p id={instructions} className="sr-only">
-        Enter opens the card. Space picks it up, the left and right arrow keys move it between lanes, and Space puts it down; Escape puts it back.
-      </p>
+        {i18nT("enterOpensTheCardSpace")}</p>
       <p aria-live="assertive" aria-atomic="true" className="sr-only" data-board-said="">
         {said}
       </p>
@@ -519,6 +522,8 @@ function BoardCard({
   /** Moves the card to another lane; none for a reader who may only view the table (no drag, no Move to). */
   onMove?: (to: BoardColumn) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const { setNodeRef, listeners, isDragging } = useDraggable({ id: row.id, disabled: !onMove })
   const values = parseRowValues(row)
   const details = rowDetails(fields, values, skip, 3)
@@ -549,7 +554,7 @@ function BoardCard({
           <DropdownMenuTrigger asChild>
             <button
               type="button"
-              aria-label={`Move ${title}`}
+              aria-label={i18nT("move2", { value0: (title) })}
               data-touch-target=""
               className="absolute right-1.5 top-1.5 inline-flex size-7 items-center justify-center rounded-md text-ink-3 opacity-0 transition-opacity hover:bg-hover hover:text-ink focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand group-hover/card:opacity-100 data-[state=open]:opacity-100 [@media(hover:none)]:opacity-100"
             >
@@ -557,7 +562,7 @@ function BoardCard({
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="content-float w-52 rounded-xl p-1 shadow-e3">
-            <DropdownMenuLabel className="text-meta font-medium text-ink-3">Move to</DropdownMenuLabel>
+            <DropdownMenuLabel className="text-meta font-medium text-ink-3">{i18nT("moveTo2")}</DropdownMenuLabel>
             {columns.map((c) => (
               <DropdownMenuItem key={c.key} disabled={c.key === lane} aria-current={c.key === lane ? "true" : undefined} onSelect={() => onMove(c)}>
                 <span className="flex-1 truncate">{c.label}</span>

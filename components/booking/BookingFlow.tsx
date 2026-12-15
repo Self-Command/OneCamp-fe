@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A public booking page (content.md K01 to K06): pick a day on the month,
 // pick a time (it splits into "Next →"), say who you are, booked. Times show in
@@ -127,17 +128,20 @@ const GuestQuestions = lazyPiece(() => loadQuestions().then((m) => ({ default: m
 export const BookingAnswers = lazyPiece(() => loadQuestions().then((m) => ({ default: m.BookingAnswers })))
 
 function QuestionsDown({ retry }: { retry: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <p role="alert" className="text-meta text-danger-ink">
-      The questions didn&apos;t load.{" "}
+      {i18nT("theQuestionsDidnTLoad")}{" "}
       <button type="button" className="inline-flex items-center underline max-sm:min-h-11" onClick={retry}>
-        Try again
-      </button>
+        {i18nT("tryAgain")}</button>
     </p>
   )
 }
 
 export function BookingFlow({ slug }: { slug: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const [tz, setTz] = React.useState("UTC")
   const [h24, setH24] = React.useState(false)
   const picker = useSlotPicker(slug, tz)
@@ -181,7 +185,7 @@ export function BookingFlow({ slug }: { slug: string }) {
       // The credit sits under the card (content.md K01), not at the foot of
       // the window 300 px below it: the main area doesn't grow.
       mainClassName="flex-none sm:px-6 sm:pt-[72px]"
-      footer={<span className="w-full text-center">Times in {zoneLabel(tz)}</span>}
+      footer={<span className="w-full text-center">{i18nT("timesIn")}{" "}{zoneLabel(tz)}</span>}
     >
       <PaperCard
         data-booking-card=""
@@ -249,6 +253,8 @@ function HostAside({
   /** Whether the time zone picker is here (a computer) rather than under the month. */
   zonePicker: boolean
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [more, setMore] = React.useState(false)
   return (
     <aside className="flex shrink-0 flex-col gap-3 border-line px-5 pb-4 pt-6 sm:w-[16.25rem] sm:border-r sm:px-6 sm:pb-7 sm:pt-7" data-host-aside="">
@@ -285,8 +291,7 @@ function HostAside({
               data-touch-target=""
               className={cn("mt-1 text-ui-sm font-medium text-brand-text hover:underline", descriptionLines(page.description) <= 6 && "sm:hidden")}
             >
-              More
-            </button>
+              {i18nT("more")}</button>
           ) : null}
         </div>
       ) : null}
@@ -322,6 +327,8 @@ function GuestForm({
   onBooked: (b: Booked) => void
   onTaken: (s: Slot) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   // The Book bar is a phone's foot (max-sm:sticky below): the toasts and the pill stand above it.
   const foot = React.useRef<HTMLDivElement>(null)
   usePhoneFoot(foot, !useMinWidth(640))
@@ -367,21 +374,20 @@ function GuestForm({
   return (
     <form onSubmit={submit} noValidate className="content-slide-in flex min-w-0 flex-col gap-4 px-5 pb-0 pt-2 sm:w-[27.5rem] sm:shrink-0 sm:px-7 sm:pb-7 sm:pt-6" data-guest-form="">
       <Button type="button" variant="ghost" size="sm" className="-ml-2 h-7 gap-1 self-start px-2" onClick={onBack}>
-        <ArrowLeft className="size-3.5" aria-hidden="true" /> Back
-      </Button>
-      <h2 className="text-title-3 text-ink">Your details</h2>
+        <ArrowLeft className="size-3.5" aria-hidden="true" /> {i18nT("back")}</Button>
+      <h2 className="text-title-3 text-ink">{i18nT("yourDetails")}</h2>
       <div className="grid gap-1.5" style={{ animationDelay: "0ms" }}>
-        <label htmlFor="g-name" className="text-ui-sm font-medium text-ink-2">Name</label>
+        <label htmlFor="g-name" className="text-ui-sm font-medium text-ink-2">{i18nT("name")}</label>
         <input id="g-name" className={field} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" maxLength={100} aria-invalid={!!errors.name} aria-describedby={errors.name ? "g-name-err" : undefined} />
         {errors.name ? <p id="g-name-err" role="alert" className="text-meta text-danger-ink">{errors.name}</p> : null}
       </div>
       <div className="grid gap-1.5">
-        <label htmlFor="g-email" className="text-ui-sm font-medium text-ink-2">Email</label>
+        <label htmlFor="g-email" className="text-ui-sm font-medium text-ink-2">{i18nT("email")}</label>
         <input id="g-email" type="email" className={field} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" maxLength={254} aria-invalid={!!errors.email} aria-describedby={errors.email ? "g-email-err" : "g-email-hint"} />
         {errors.email ? (
           <p id="g-email-err" role="alert" className="text-meta text-danger-ink">{errors.email}</p>
         ) : (
-          <p id="g-email-hint" className="text-meta text-ink-3">For the invite, and a link to cancel.</p>
+          <p id="g-email-hint" className="text-meta text-ink-3">{i18nT("forTheInviteAndA")}</p>
         )}
       </div>
       {page.questions?.length ? (
@@ -391,7 +397,7 @@ function GuestForm({
       ) : null}
       <div className="grid gap-1.5">
         <label htmlFor="g-note" className="text-ui-sm font-medium text-ink-2">
-          Anything {first} should know? <span className="font-normal text-ink-3">(optional)</span>
+          {i18nT("anything")}{" "}{first} {i18nT("shouldKnow")}{" "}<span className="font-normal text-ink-3">{i18nT("optional2")}</span>
         </label>
         <textarea id="g-note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} className={area} />
       </div>
@@ -401,15 +407,14 @@ function GuestForm({
           <AlertCircle className="size-3.5 shrink-0 text-danger-ink" aria-hidden="true" />
           <span className="min-w-0 flex-1">{failed}</span>
           <Button type="button" variant="ghost" size="sm" className="h-7 px-2" onClick={() => void submit()}>
-            Try again
-          </Button>
+            {i18nT("tryAgain")}</Button>
         </div>
       ) : null}
       <div ref={foot} className="flex flex-col gap-2 max-sm:sticky max-sm:bottom-0 max-sm:z-10 max-sm:-mx-5 max-sm:bg-sheet max-sm:px-5 max-sm:pb-[max(12px,env(safe-area-inset-bottom))] max-sm:pt-3 max-sm:shadow-e2">
         <Button type="submit" busy={busy} className="h-10 w-full max-sm:h-12" data-book-button="">
           {bookLabel(slot, tz, h24)}
         </Button>
-        <p className="text-center text-meta text-ink-3">By booking you agree to receive emails about this meeting.</p>
+        <p className="text-center text-meta text-ink-3">{i18nT("byBookingYouAgreeTo")}</p>
       </div>
     </form>
   )
@@ -424,6 +429,8 @@ function GuestForm({
 // ----------------------------------------------------------------------------
 
 function BookingSkeleton({ label }: { label?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <PublicFrame surface="booking" header={false} mainClassName="flex-none sm:px-6 sm:pt-[72px]">
       {/* Why it is still loading, when the server is busy or out of reach. */}
@@ -432,7 +439,7 @@ function BookingSkeleton({ label }: { label?: string }) {
           {label}
         </p>
       ) : null}
-      <PaperCard className={cn("overflow-hidden", STEP_WIDTH[1])} role="status" aria-label="Loading booking page">
+      <PaperCard className={cn("overflow-hidden", STEP_WIDTH[1])} role="status" aria-label={i18nT("loadingBookingPage")}>
         <div aria-hidden="true" className="flex max-sm:flex-col">
           <div className="flex flex-col gap-3 border-line p-6 sm:w-[16.25rem] sm:border-r sm:p-7">
             <Skeleton variant="circle" className="size-10" />

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import dynamic from "next/dynamic"
 import ConnectorsCard from "@/components/connectors/ConnectorsCard"
@@ -9,12 +10,12 @@ import { SectionHeader } from "../SectionHeader"
 const SlackDMsCard = dynamic(() => import("@/components/connectors/SlackDMsCard"), { ssr: false })
 
 export default function ConnectorsSettingsPage() {
+      const { t: i18nT } = useTranslation();
+    
     return (
         <div className="space-y-10">
             <SectionHeader href="/app/settings/connectors">
-                Connect your accounts so the AI can help across your tools. It only ever uses your own connections,
-                and actions like sending email always ask you first.
-            </SectionHeader>
+                {i18nT("connectYourAccountsSoThe")}</SectionHeader>
             <ConnectorsCard />
             <SlackDMsCard />
         </div>

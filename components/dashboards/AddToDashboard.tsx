@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Add to dashboard (B9-b4, asana-08): what Reports shows, or a saved view,
 // put on a dashboard the reader keeps, from where they are. It is the widget
@@ -33,6 +34,8 @@ export interface AddToDashboardProps {
 const OWN_NAME = "My dashboard"
 
 export function AddToDashboard({ preset, viewName, project, onClose }: AddToDashboardProps) {
+    const { t: i18nT } = useTranslation();
+  
   const all = useDashboardLists()
   const inProject = useDashboardLists(project)
   const kept: Dashboard[] = [
@@ -52,12 +55,11 @@ export function AddToDashboard({ preset, viewName, project, onClose }: AddToDash
     await addWidgetTo(to.id, w)
     toast({
       tone: "success",
-      title: `Added to ${to.name}`,
+      title: i18nT("addedTo", { value0: (to.name) }),
       action: (
         <ToastAction asChild altText={`Open ${to.name}`}>
           <Link href={dashboardHref(to.id, to.scope === "project" ? to.project_id : undefined)} data-added-open="">
-            Open
-          </Link>
+            {i18nT("open")}</Link>
         </ToastAction>
       ),
     })
@@ -65,32 +67,28 @@ export function AddToDashboard({ preset, viewName, project, onClose }: AddToDash
 
   const head = (
     <div className="grid gap-1.5" data-add-to-dashboard="">
-      <Label htmlFor="widget-dashboard">Dashboard</Label>
+      <Label htmlFor="widget-dashboard">{i18nT("dashboard")}</Label>
       {failed ? (
         <div className="flex items-center justify-between gap-3 rounded-md bg-sunken px-3 py-2" role="alert">
           <p className="text-sm text-ink-2">
             <SaysLoadFailure />
-            Couldn&apos;t load your dashboards.
-          </p>
+            {i18nT("couldnTLoadYourDashboards")}</p>
           <Button type="button" variant="ghost" size="sm" onClick={() => void all.refresh()}>
-            Try again
-          </Button>
+            {i18nT("tryAgain")}</Button>
         </div>
       ) : loading ? (
         <p className="py-2 text-sm text-ink-2" aria-busy="true">
-          Loading your dashboards…
-        </p>
+          {i18nT("loadingYourDashboards")}</p>
       ) : none ? (
         <>
           <Input id="widget-dashboard" value={name} maxLength={MAX_NAME} onChange={(e) => setName(e.target.value)} aria-describedby="widget-dashboard-new" />
           <p id="widget-dashboard-new" className="text-xs text-ink-2">
-            You keep no dashboard yet. This makes one of your own, seen only by you.
-          </p>
+            {i18nT("youKeepNoDashboardYet")}</p>
         </>
       ) : (
         <>
           <Select value={target?.id ?? ""} onValueChange={setPicked}>
-            <SelectTrigger id="widget-dashboard" aria-label="Dashboard">
+            <SelectTrigger id="widget-dashboard" aria-label={i18nT("dashboard")}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -109,7 +107,7 @@ export function AddToDashboard({ preset, viewName, project, onClose }: AddToDash
 
   return (
     <WidgetDialog
-      heading="Add to a dashboard"
+      heading={i18nT("addToADashboard")}
       head={head}
       preset={preset}
       viewName={viewName}

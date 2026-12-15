@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A folder, a file or a link at its own address (docs F1b): the doc route
 // loads this, a chunk of its own, when the doc's info says it isn't a page,
@@ -38,6 +39,8 @@ function NodePage({ doc, children }: { doc: NodeInfo; children: React.ReactNode 
 }
 
 function FileNodePage({ doc }: { doc: NodeInfo }) {
+    const { t: i18nT } = useTranslation();
+  
   const id = doc.doc_uuid
   const title = doc.doc_title?.trim() || "Untitled"
   const canEdit = atLeast(docLevelOf(doc), "edit")
@@ -56,20 +59,17 @@ function FileNodePage({ doc }: { doc: NodeInfo }) {
     <NodePage doc={doc}>
       <NodeMark node={{ id, kind: "file", color: doc.doc_color, file: current ? { name: current.name, mime: current.mime } : { name: title } }} size={40} />
       <h1 className="max-w-full truncate text-title-3 font-semibold text-ink">{title}</h1>
-      <p className="text-meta tabular-nums text-ink-3">{current ? `Version ${current.n} · ${formatFileSizeForAttachment(current.size_bytes)}` : " "}</p>
+      <p className="text-meta tabular-nums text-ink-3">{current ? i18nT("version2", { value0: (current.n), value1: (formatFileSizeForAttachment(current.size_bytes)) }) : " "}</p>
       <div className="mt-2 flex flex-wrap justify-center gap-2">
         <Button size="sm" className="gap-1.5" onClick={() => preview()}>
           <Eye className="size-3.5" aria-hidden="true" />
-          Preview
-        </Button>
+          {i18nT("preview")}</Button>
         <Button size="sm" variant="secondary" className="gap-1.5" disabled={!current} onClick={() => current && void downloadVersion(id, current)}>
           <Download className="size-3.5" aria-hidden="true" />
-          Download
-        </Button>
+          {i18nT("download")}</Button>
         <Button size="sm" variant="ghost" className="gap-1.5" onClick={() => preview(true)}>
           <History className="size-3.5" aria-hidden="true" />
-          See all versions
-        </Button>
+          {i18nT("seeAllVersions")}</Button>
       </div>
       {dialogs.element}
     </NodePage>
@@ -77,6 +77,8 @@ function FileNodePage({ doc }: { doc: NodeInfo }) {
 }
 
 function LinkNodePage({ doc }: { doc: NodeInfo }) {
+    const { t: i18nT } = useTranslation();
+  
   const url = doc.doc_link_url ?? ""
   const provider = linkProvider(url)
   const title = doc.doc_title?.trim() || linkSite(url) || "Link"
@@ -91,12 +93,10 @@ function LinkNodePage({ doc }: { doc: NodeInfo }) {
       <div className="mt-2 flex flex-wrap justify-center gap-2">
         <Button size="sm" className="gap-1.5" onClick={() => openLink(url)} disabled={!url}>
           <ExternalLink className="size-3.5" aria-hidden="true" />
-          Open link
-        </Button>
+          {i18nT("openLink")}</Button>
         <Button size="sm" variant="secondary" className="gap-1.5" onClick={() => void copyLinkAddress(url)} disabled={!url}>
           <Link2 className="size-3.5" aria-hidden="true" />
-          Copy address
-        </Button>
+          {i18nT("copyAddress")}</Button>
       </div>
     </NodePage>
   )

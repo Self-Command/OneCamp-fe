@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // WorkspaceSettingsCard: the operational settings that once needed an env
 // file and a redeploy, the per-file upload limit and the sign-up allow-list.
@@ -35,6 +36,8 @@ const draftOf = (s: WorkspaceSettings): Draft => ({
 const sameList = (a: string[], b: string[]) => a.join(",") === b.join(",")
 
 export default function WorkspaceSettingsCard() {
+      const { t: i18nT } = useTranslation();
+    
     // One read of the workspace's settings, shared with the read receipts,
     // guest access and email cards: four requests became one, and a save here
     // reaches the others.
@@ -127,7 +130,7 @@ export default function WorkspaceSettingsCard() {
         )
     } else if (!settings) {
         body = (
-            <SettingsCard aria-label="Loading the workspace settings">
+            <SettingsCard aria-label={i18nT("loadingTheWorkspaceSettings")}>
                 <SettingsRowsSkeleton rows={2} control="field" />
             </SettingsCard>
         )
@@ -137,7 +140,7 @@ export default function WorkspaceSettingsCard() {
                 dirty={dirty}
                 footer={
                     <SettingsCardFooter
-                        hint="Applies as soon as it's saved, no restart."
+                        hint={i18nT("appliesAsSoonAsIt")}
                         dirty={dirty}
                         saving={saving}
                         onSave={() => void save()}
@@ -147,8 +150,8 @@ export default function WorkspaceSettingsCard() {
                 }
             >
                 <SettingRow
-                    label="Largest file a member can upload"
-                    description={<>Bigger files are refused before they upload. {SOURCE[settings.upload_limit_source] ?? ""}</>}
+                    label={i18nT("largestFileAMemberCan")}
+                    description={<>{i18nT("biggerFilesAreRefusedBefore")}{" "}{SOURCE[settings.upload_limit_source] ?? ""}</>}
                     controlId="upload-limit"
                 >
                     <NumberUnitInput
@@ -173,8 +176,8 @@ export default function WorkspaceSettingsCard() {
                 )}
                 <SettingRow
                     layout="stacked"
-                    label="Who can join without an invitation"
-                    description={<>People with these addresses can sign in with Google or GitHub. {SOURCE[settings.allowed_users_source] ?? ""}</>}
+                    label={i18nT("whoCanJoinWithoutAn")}
+                    description={<>{i18nT("peopleWithTheseAddressesCan")}{" "}{SOURCE[settings.allowed_users_source] ?? ""}</>}
                     controlId="allowed-users"
                 >
                     <AllowListChipInput
@@ -196,16 +199,11 @@ export default function WorkspaceSettingsCard() {
                         onClick={() => setHowOpen((o) => !o)}
                         className="mt-2 inline-flex items-center gap-1 rounded-sm text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                     >
-                        How this works
-                        <ChevronDown className={cn("size-3.5 transition-transform duration-150", howOpen && "rotate-180")} aria-hidden="true" />
+                        {i18nT("howThisWorks")}<ChevronDown className={cn("size-3.5 transition-transform duration-150", howOpen && "rotate-180")} aria-hidden="true" />
                     </button>
                     {howOpen && (
                         <p id={howId} className="cfg-reveal mt-1.5 max-w-[60ch] text-xs text-muted-foreground text-pretty">
-                            Empty means invitation only. A listed address joins by signing in with Google or GitHub. A
-                            domain like @example.com admits a Google Workspace account that example.com manages: not
-                            GitHub, and not a personal Google account with an address there. Public email domains like
-                            @gmail.com can&apos;t be added.
-                        </p>
+                            {i18nT("emptyMeansInvitationOnlyA")}</p>
                     )}
                 </SettingRow>
             </SettingsCard>
@@ -213,7 +211,7 @@ export default function WorkspaceSettingsCard() {
     }
 
     return (
-        <SettingsSection id="general-workspace" title="Workspace" description="Applies to everyone here.">
+        <SettingsSection id="general-workspace" title={i18nT("workspace")} description={i18nT("appliesToEveryoneHere")}>
             {body}
         </SettingsSection>
     )

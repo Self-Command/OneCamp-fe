@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Intake forms, owner side (package 9 R4): a project's admins build a form,
 // with pages, questions that show on earlier answers and answers that fill
@@ -77,6 +78,8 @@ export function TableFormsDialog({ tableId, tableName, open, onOpenChange }: { t
 }
 
 function FormsDialog({ home, onClose }: { home: Home; onClose: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const own = home.kind === "table" ? home : null
   const projectId = own ? "" : home.id
   const url = own ? tableFormsKey(own.id) : projectFormsKey(home.id)
@@ -124,14 +127,14 @@ function FormsDialog({ home, onClose }: { home: Home; onClose: () => void }) {
       setCopied(token)
       setTimeout(() => setCopied(null), 1500)
     } catch {
-      toast({ title: "Couldn't copy", description: formUrl(token), tone: "error" })
+      toast({ title: i18nT("couldnTCopy"), description: formUrl(token), tone: "error" })
     }
   }
   const remove = (f: SavedForm) =>
     confirm({
-      title: `Delete the form “${f.title}”?`,
-      description: `Its link stops working for anyone who has it. ${f.submissions ? (own ? `The ${plural(f.submissions, "row", "rows")} its answers added stay in the table.` : `The ${plural(f.submissions, "task", "tasks")} its answers made stay in the project.`) : "Nobody has answered it yet."}`,
-      confirmText: "Delete form",
+      title: i18nT("deleteTheForm", { value0: (f.title) }),
+      description: i18nT("itsLinkStopsWorkingFor", { value0: ((f.submissions ? ((own ? i18nT("itsLinkStopsWorkingForTheItsAnswersAdded", { value0: (plural(f.submissions, i18nT("itsLinkStopsWorkingForRow"), i18nT("itsLinkStopsWorkingForRows"))) }) : i18nT("itsLinkStopsWorkingForTheItsAnswersMade", { value0: (plural(f.submissions, i18nT("itsLinkStopsWorkingForTask"), i18nT("itsLinkStopsWorkingForTasks"))) }))) : i18nT("itsLinkStopsWorkingForNobodyHasAnsweredIt"))) }),
+      confirmText: i18nT("deleteForm"),
       destructive: true,
       onConfirm: async () => {
         try {
@@ -139,7 +142,7 @@ function FormsDialog({ home, onClose }: { home: Home; onClose: () => void }) {
           offerUndo(deletedTitle(f.title), () => restore(axiosInstance, "form", f.id, mutate), own ? "Rows it added stay in the table." : "Tasks it made stay in the project.")
           void mutate()
         } catch (e) {
-          toast({ title: "Couldn't delete it", description: apiErrorMessage(e, "Try again in a moment."), variant: "destructive" })
+          toast({ title: i18nT("couldnTDeleteIt"), description: apiErrorMessage(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
         }
       },
     })
@@ -153,7 +156,7 @@ function FormsDialog({ home, onClose }: { home: Home; onClose: () => void }) {
     try {
       const res = await axiosInstance.post(url, tidy)
       const saved = (res.data as { data?: ProjectForm }).data
-      toast({ title: view.draft.id ? "Saved" : "Form ready", description: saved?.token ? formUrl(saved.token) : undefined })
+      toast({ title: view.draft.id ? i18nT("saved2") : i18nT("formReady"), description: saved?.token ? formUrl(saved.token) : undefined })
       await mutate()
       setView({ kind: "list" })
     } catch (e) {
@@ -168,7 +171,7 @@ function FormsDialog({ home, onClose }: { home: Home; onClose: () => void }) {
     ? `Share a form with anyone: each answer adds a row to ${own.name}, its questions filling the columns you choose.`
     : `Share a form with anyone: each answer becomes a task here, or a row in a table, filled in as you choose.${triageOn ? " While triage is on, its answers arrive in Triage first." : ""}`
   let body: React.ReactNode
-  let footer: React.ReactNode = <Button type="button" variant="ghost" onClick={onClose}>Close</Button>
+  let footer: React.ReactNode = <Button type="button" variant="ghost" onClick={onClose}>{i18nT("closeAction")}</Button>
 
   if (view.kind === "edit") {
     title = view.draft.id ? "Edit form" : "New form"
@@ -179,31 +182,31 @@ function FormsDialog({ home, onClose }: { home: Home; onClose: () => void }) {
     footer = (
       <>
         {view.problem && <p role="alert" className="text-xs text-danger-ink sm:mr-auto sm:self-center">{view.problem.message}</p>}
-        <Button type="button" variant="ghost" onClick={() => guard(() => setView({ kind: "list" }))} disabled={saving}>Back</Button>
-        <Button type="button" onClick={() => void save()} busy={saving}>{saving ? "Saving…" : view.draft.id ? "Save" : "Create form"}</Button>
+        <Button type="button" variant="ghost" onClick={() => guard(() => setView({ kind: "list" }))} disabled={saving}>{i18nT("back")}</Button>
+        <Button type="button" onClick={() => void save()} busy={saving}>{saving ? i18nT("saving") : view.draft.id ? i18nT("save") : i18nT("createForm")}</Button>
       </>
     )
   } else if (view.kind === "answers") {
     title = `Answers: ${view.form.title}`
     description = view.form.target_table ? `The latest, newest first. Each one added a row to ${tableName(view.form.target_table)}.` : "The latest, newest first. Each one made a task in the project."
     body = <FormResponses url={url} projectId={projectId} form={view.form} hue={formHue(view.form.title, view.form.token)} />
-    footer = <Button type="button" variant="ghost" onClick={() => setView({ kind: "list" })}>Back</Button>
+    footer = <Button type="button" variant="ghost" onClick={() => setView({ kind: "list" })}>{i18nT("back")}</Button>
   } else if (isError && !loaded) {
     body = <ErrorState compact subject={own ? "this table's forms" : "this project's forms"} onRetry={() => void mutate()} />
   } else if (isLoading || !loaded) {
     body = (
-      <div role="status" aria-label="Loading forms" className="space-y-2">
+      <div role="status" aria-label={i18nT("loadingForms")} className="space-y-2">
         {[0, 1].map((i) => <Skeleton key={i} className="h-[68px] w-full rounded-xl" />)}
       </div>
     )
   } else {
     body = forms.length === 0 ? (
-      <EmptyState icon={ClipboardList} hue={PROJECTS_HUE} title="No forms yet"
+      <EmptyState icon={ClipboardList} hue={PROJECTS_HUE} title={i18nT("noFormsYet")}
         description={own
-          ? `Make one for sign-ups, orders or requests. A visitor answers it, page by page, and the answer lands in ${own.name} as a row.`
-          : "Make one for requests, bug reports or sign-ups. A visitor answers it, page by page, and the answer lands here as a task."} />
+          ? i18nT("makeOneForSignUps", { value0: (own.name) })
+          : i18nT("makeOneForRequestsBug")} />
     ) : (
-      <ul aria-label="Forms" className="space-y-2">
+      <ul aria-label={i18nT("forms")} className="space-y-2">
         {forms.map((f) => {
           const questions = f.fields.filter((x) => x.type !== "section").length
           const pages = pageCount(f.fields)
@@ -213,15 +216,15 @@ function FormsDialog({ home, onClose }: { home: Home; onClose: () => void }) {
               <Tile hue={PROJECTS_HUE} size="md" className="max-sm:hidden"><ClipboardList /></Tile>
               <div className="min-w-0 flex-1">
                 {/* The title has its own line (two at most); each fact under it stays whole. */}
-                <button type="button" aria-label={`Edit ${f.title}`} onClick={() => edit(f)} className="block w-full rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                <button type="button" aria-label={i18nT("edit2", { value0: (f.title) })} onClick={() => edit(f)} className="block w-full rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                   <span className="line-clamp-2 break-words text-sm font-semibold text-ink">{f.title}</span>
                 </button>
                 <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-meta text-ink-3">
-                  <StateWord tone={f.active ? "success" : "neutral"}>{f.active ? "Taking answers" : "Off"}</StateWord>
+                  <StateWord tone={f.active ? "success" : "neutral"}>{f.active ? i18nT("takingAnswers") : i18nT("offStatus")}</StateWord>
                   {f.target_table && !own && (
                     <span className="inline-flex items-center gap-1 whitespace-nowrap">
                       <Table2 aria-hidden="true" className="size-3.5" />
-                      Adds rows to {tableName(f.target_table)}
+                      {i18nT("addsRowsTo")}{" "}{tableName(f.target_table)}
                     </span>
                   )}
                   <span className="whitespace-nowrap tabular-nums">{plural(questions, "question", "questions")}</span>
@@ -232,17 +235,17 @@ function FormsDialog({ home, onClose }: { home: Home; onClose: () => void }) {
                       {plural(answers, "answer", "answers")}
                     </Button>
                   ) : (
-                    <span className="whitespace-nowrap">No answers yet</span>
+                    <span className="whitespace-nowrap">{i18nT("noAnswersYet")}</span>
                   )}
                 </span>
               </div>
-              <Button type="button" variant="ghost" size="icon" className="size-11 shrink-0 md:size-8" aria-label={`Copy the link to ${f.title}`} onClick={() => void copy(f.token!)}>
+              <Button type="button" variant="ghost" size="icon" className="size-11 shrink-0 md:size-8" aria-label={i18nT("copyTheLinkTo", { value0: (f.title) })} onClick={() => void copy(f.token!)}>
                 {copied === f.token ? <Check /> : <Copy />}
               </Button>
-              <RowMenu label={`More for ${f.title}`} items={[
-                { label: "Edit", icon: Pencil, onSelect: () => edit(f) },
-                { label: "Open the form", icon: ExternalLink, onSelect: () => window.open(formUrl(f.token!), "_blank", "noopener") },
-                { label: "Delete", icon: Trash2, onSelect: () => remove(f), destructive: true, separated: true },
+              <RowMenu label={i18nT("moreFor", { value0: (f.title) })} items={[
+                { label: i18nT("edit"), icon: Pencil, onSelect: () => edit(f) },
+                { label: i18nT("openTheForm"), icon: ExternalLink, onSelect: () => window.open(formUrl(f.token!), "_blank", "noopener") },
+                { label: i18nT("delete"), icon: Trash2, onSelect: () => remove(f), destructive: true, separated: true },
               ]} />
             </li>
           )
@@ -252,10 +255,9 @@ function FormsDialog({ home, onClose }: { home: Home; onClose: () => void }) {
     const full = forms.length >= MAX_FORMS
     footer = (
       <>
-        <Button type="button" variant="ghost" onClick={onClose}>Close</Button>
+        <Button type="button" variant="ghost" onClick={onClose}>{i18nT("closeAction")}</Button>
         <Button type="button" className="gap-1.5" disabled={full} disabledReason={full ? `A ${own ? "table" : "project"} keeps at most ${MAX_FORMS} forms. Delete one to make another.` : undefined} onClick={() => edit(blank())}>
-          <Plus className="size-4" /> New form
-        </Button>
+          <Plus className="size-4" /> {i18nT("newForm")}</Button>
       </>
     )
   }
@@ -279,6 +281,8 @@ function Editor({ view, project, tables, columns, onChange, onDraft, fixedTable 
   /** A table's own form: the table its answers go to, named and never picked. */
   fixedTable?: string
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const f = view.draft
   // Pictures picked while the builder is open (LookSection), drawn from the browser's copies, let go when it closes.
@@ -300,8 +304,8 @@ function Editor({ view, project, tables, columns, onChange, onDraft, fixedTable 
     draft({ fields, title_field: titleField })
     if (released.length) {
       toast({
-        title: released.length === 1 ? `“${released[0]}” shows to everyone now` : `“${released[0]}” and ${released.length - 1} more show to everyone now`,
-        description: "They showed only on the answer to the question you took out.",
+        title: released.length === 1 ? i18nT("showsToEveryoneNow", { value0: (released[0]) }) : i18nT("andMoreShowToEveryone", { value0: (released[0]), value1: (released.length - 1) }),
+        description: i18nT("theyShowedOnlyOnThe"),
       })
     }
   }
@@ -333,16 +337,16 @@ function Editor({ view, project, tables, columns, onChange, onDraft, fixedTable 
     // ("Shows when ‘What kind of request is it?’ is A bug") and ran 30px past
     // the screen at 390.
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,19rem)] lg:gap-6">
-      <SegmentedControl aria-label="Show" className="lg:hidden" value={view.pane} onValueChange={(pane) => onChange({ pane })}
-        options={[{ value: "questions", label: "Questions", icon: ListTodo }, { value: "preview", label: "Preview", icon: Eye }]} />
+      <SegmentedControl aria-label={i18nT("show")} className="lg:hidden" value={view.pane} onValueChange={(pane) => onChange({ pane })}
+        options={[{ value: "questions", label: i18nT("questions"), icon: ListTodo }, { value: "preview", label: i18nT("preview"), icon: Eye }]} />
       <div className={cn("grid content-start gap-4", view.pane === "preview" && "max-lg:hidden")} data-form-editor="">
         <div className="grid gap-1.5">
-          <Label htmlFor="form-title" className="text-xs text-ink-2">Title</Label>
-          <Input id="form-title" value={f.title} maxLength={120} placeholder="Design requests" onChange={(e) => draft({ title: e.target.value })} />
+          <Label htmlFor="form-title" className="text-xs text-ink-2">{i18nT("title")}</Label>
+          <Input id="form-title" value={f.title} maxLength={120} placeholder={i18nT("designRequests")} onChange={(e) => draft({ title: e.target.value })} />
         </div>
         <div className="grid gap-1.5">
-          <Label htmlFor="form-desc" className="text-xs text-ink-2">Intro <span className="font-normal text-ink-3">(optional)</span></Label>
-          <Textarea id="form-desc" value={f.description} maxLength={2000} rows={2} className="resize-none" placeholder="What this form is for, and what happens next." onChange={(e) => draft({ description: e.target.value })} />
+          <Label htmlFor="form-desc" className="text-xs text-ink-2">{i18nT("intro")}{" "}<span className="font-normal text-ink-3">{i18nT("optional2")}</span></Label>
+          <Textarea id="form-desc" value={f.description} maxLength={2000} rows={2} className="resize-none" placeholder={i18nT("whatThisFormIsFor")} onChange={(e) => draft({ description: e.target.value })} />
         </div>
 
         <LookSection
@@ -360,13 +364,13 @@ function Editor({ view, project, tables, columns, onChange, onDraft, fixedTable 
           {fixedTable ? (
             <h3 id="form-target" className="flex min-w-0 items-center gap-2 text-sm font-semibold text-ink">
               <Table2 aria-hidden="true" className="size-4 shrink-0 text-ink-3" />
-              <span className="min-w-0 truncate">Each answer adds a row to {fixedTable}</span>
+              <span className="min-w-0 truncate">{i18nT("eachAnswerAddsARow")}{" "}{fixedTable}</span>
             </h3>
           ) : (
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 id="form-target" className="text-sm font-semibold text-ink">Each answer becomes</h3>
+              <h3 id="form-target" className="text-sm font-semibold text-ink">{i18nT("eachAnswerBecomes")}</h3>
               <SegmentedControl aria-labelledby="form-target" value={view.target} onValueChange={retarget}
-                options={[{ value: "task", label: "A task", icon: ListTodo }, { value: "table", label: "A table row", icon: Table2 }]} />
+                options={[{ value: "task", label: i18nT("aTask"), icon: ListTodo }, { value: "table", label: i18nT("aTableRow"), icon: Table2 }]} />
             </div>
           )}
           {table && (
@@ -377,8 +381,7 @@ function Editor({ view, project, tables, columns, onChange, onDraft, fixedTable 
 
         <div className="grid grid-cols-1 gap-2">
           <h3 className="flex items-baseline justify-between gap-2 text-sm font-semibold text-ink">
-            Questions
-            <span className="text-meta font-normal tabular-nums text-ink-3">{questions} of {MAX_QUESTIONS}{sections ? ` · ${plural(pageCount(f.fields), "page", "pages")}` : ""}</span>
+            {i18nT("questions")}<span className="text-meta font-normal tabular-nums text-ink-3">{questions} {i18nT("of")}{" "}{MAX_QUESTIONS}{sections ? ` · ${plural(pageCount(f.fields), "page", "pages")}` : ""}</span>
           </h3>
           {f.fields.map((x, i) => (
             <ItemCard key={x.id} fields={f.fields} index={i} number={numbers[i]} titleField={f.title_field} hue={PROJECTS_HUE} project={project} table={table ? { columns } : undefined}
@@ -389,48 +392,45 @@ function Editor({ view, project, tables, columns, onChange, onDraft, fixedTable 
           <div className="flex flex-wrap gap-1">
             <Button type="button" variant="ghost" className="h-11 gap-1.5 text-brand-text md:h-8" disabled={questions >= MAX_QUESTIONS}
               disabledReason={questions >= MAX_QUESTIONS ? `A form asks at most ${MAX_QUESTIONS} questions.` : undefined} onClick={() => add(false)}>
-              <Plus className="size-4" /> Add a question
-            </Button>
+              <Plus className="size-4" /> {i18nT("addAQuestion")}</Button>
             <Button type="button" variant="ghost" className="h-11 gap-1.5 text-ink-2 md:h-8" disabled={sections >= MAX_SECTIONS}
               disabledReason={sections >= MAX_SECTIONS ? `A form has at most ${MAX_SECTIONS} sections.` : undefined} onClick={() => add(true)}>
-              <PanelTop className="size-4" /> Add a section
-            </Button>
+              <PanelTop className="size-4" /> {i18nT("addASection")}</Button>
           </div>
         </div>
 
         <section aria-labelledby="form-sent" className="grid gap-3 rounded-xl bg-sunken p-3">
-          <h3 id="form-sent" className="text-sm font-semibold text-ink">When it&apos;s sent</h3>
+          <h3 id="form-sent" className="text-sm font-semibold text-ink">{i18nT("whenItSSent")}</h3>
           {!table && <div className="grid gap-3 sm:grid-cols-2">
             <div className="grid gap-1.5">
-              <span className="text-xs font-medium text-ink-2">The task is named by</span>
-              <Pick label="Task name comes from" value={named.some((x) => x.id === f.title_field) ? f.title_field : named[0]?.id ?? ""}
+              <span className="text-xs font-medium text-ink-2">{i18nT("theTaskIsNamedBy")}</span>
+              <Pick label={i18nT("taskNameComesFrom")} value={named.some((x) => x.id === f.title_field) ? f.title_field : named[0]?.id ?? ""}
                 onChange={(title_field) => draft({ title_field })} options={named.map((x, i) => ({ value: x.id, label: x.label.trim() || `Question ${i + 1}` }))} className="w-full" />
             </div>
             <div className="grid gap-1.5">
-              <span className="text-xs font-medium text-ink-2">{setsPriority ? "Priority, when it isn't answered" : "Its priority"}</span>
+              <span className="text-xs font-medium text-ink-2">{setsPriority ? i18nT("priorityWhenItIsnT") : i18nT("itsPriority")}</span>
               {/* No priority is "" on the form; a select's choice can't be empty. */}
-              <Pick label="Priority" value={f.priority || "none"} onChange={(p) => draft({ priority: p === "none" ? "" : (p as ProjectForm["priority"]) })}
-                options={[{ value: "none", label: "No priority" }, { value: "high", label: "High" }, { value: "medium", label: "Medium" }, { value: "low", label: "Low" }]} className="w-full" />
+              <Pick label={i18nT("priority")} value={f.priority || "none"} onChange={(p) => draft({ priority: p === "none" ? "" : (p as ProjectForm["priority"]) })}
+                options={[{ value: "none", label: i18nT("noPriority") }, { value: "high", label: i18nT("high") }, { value: "medium", label: i18nT("medium") }, { value: "low", label: i18nT("low") }]} className="w-full" />
             </div>
           </div>}
           <div className="grid gap-1.5">
-            <Label htmlFor="form-after" className="text-xs text-ink-2">After sending</Label>
+            <Label htmlFor="form-after" className="text-xs text-ink-2">{i18nT("afterSending")}</Label>
             <Textarea id="form-after" value={f.confirmation ?? ""} maxLength={500} rows={2} className="resize-none"
-              placeholder={`Thanks. The team behind “${f.title.trim() || "this form"}” has it now.`} onChange={(e) => draft({ confirmation: e.target.value })} />
-            <p className="text-meta text-ink-3">What a visitor reads once it&apos;s sent. Left empty, it says the line above.</p>
+              placeholder={i18nT("thanksTheTeamBehindHas", { value0: (f.title.trim() || i18nT("thanksTheTeamBehindHasThisForm")) })} onChange={(e) => draft({ confirmation: e.target.value })} />
+            <p className="text-meta text-ink-3">{i18nT("whatAVisitorReadsOnce")}</p>
           </div>
           <div className="grid gap-1.5">
-            <Label htmlFor="form-redirect" className="text-xs text-ink-2">Or go to a page <span className="font-normal text-ink-3">(optional)</span></Label>
+            <Label htmlFor="form-redirect" className="text-xs text-ink-2">{i18nT("orGoToAPage")}{" "}<span className="font-normal text-ink-3">{i18nT("optional2")}</span></Label>
             <Input id="form-redirect" type="url" inputMode="url" value={f.redirect ?? ""} maxLength={500} placeholder="https://example.com/thanks"
               onChange={(e) => draft({ redirect: e.target.value })} />
-            <p className="text-meta text-ink-3">Once it&apos;s sent, the visitor goes there instead of reading the message.</p>
+            <p className="text-meta text-ink-3">{i18nT("onceItSSentThe")}</p>
           </div>
           <label className="flex items-center justify-between gap-3 text-sm text-ink">
             <span>
-              Taking answers
-              <span className="block text-meta text-ink-3">Turn it off to close the form without deleting it.</span>
+              {i18nT("takingAnswers")}<span className="block text-meta text-ink-3">{i18nT("turnItOffToClose")}</span>
             </span>
-            <Switch checked={f.active} onCheckedChange={(active) => draft({ active })} aria-label="Taking answers" />
+            <Switch checked={f.active} onCheckedChange={(active) => draft({ active })} aria-label={i18nT("takingAnswers")} />
           </label>
         </section>
       </div>
@@ -443,6 +443,8 @@ function Editor({ view, project, tables, columns, onChange, onDraft, fixedTable 
 
 /** The form as a visitor will answer it, working: answers open their questions and Next turns the page, but nothing is checked or sent. */
 export function FormPreview({ form, look }: { form: Pick<ProjectForm, "title" | "description" | "fields" | "confirmation">; look?: { cover?: string; logo?: string } }) {
+    const { t: i18nT } = useTranslation();
+  
   const content = React.useMemo(() => {
     const tidy = tidyForm({ title_field: "", priority: "medium", active: true, ...form })
     return {
@@ -454,8 +456,8 @@ export function FormPreview({ form, look }: { form: Pick<ProjectForm, "title" | 
     }
   }, [form, look?.cover, look?.logo])
   return (
-    <aside aria-label="Preview" data-form-preview="" className="grid content-start gap-2">
-      <p className="text-xs font-medium text-ink-3">Preview <span className="font-normal">· answers open their questions, and Next turns the page</span></p>
+    <aside aria-label={i18nT("preview")} data-form-preview="" className="grid content-start gap-2">
+      <p className="text-xs font-medium text-ink-3">{i18nT("preview")}{" "}<span className="font-normal">{i18nT("answersOpenTheirQuestionsAnd")}</span></p>
       <FormPages form={content} hue={formHue(form.title)} preview onSend={async () => ""} />
     </aside>
   )
@@ -476,6 +478,8 @@ function TableTarget({ fields, tables, tableId, columns, fixed, onTable, onField
   onTable: (id: string) => void
   onFields: (fields: FormField[]) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const needs = columns ? rowNeeds(fields, columns) : []
   const add = (c: FormColumn) => {
     const q = questionFor(c, fields)
@@ -485,19 +489,18 @@ function TableTarget({ fields, tables, tableId, columns, fixed, onTable, onField
     <div className="grid gap-3">
       <div className="flex flex-wrap items-center gap-2">
         {!fixed && (
-          <Pick label="Table" value={tableId} onChange={onTable} placeholder={tables.length ? "Pick a table" : "No tables you can add rows to"}
+          <Pick label={i18nT("table")} value={tableId} onChange={onTable} placeholder={tables.length ? i18nT("pickATable") : i18nT("noTablesYouCanAdd")}
             options={tables.map((t) => ({ value: t.id, label: <span className="flex items-center gap-2"><Table2 aria-hidden="true" className="size-3.5 text-ink-3" />{t.name}</span> }))}
             className="w-full md:w-64" />
         )}
         {columns && (
           <Button type="button" variant="ghost" className="h-11 gap-1.5 text-ink-2 md:h-8" onClick={() => onFields(columnsAsQuestions(fields, columns))}>
-            <Columns3 className="size-4" /> Ask for every column
-          </Button>
+            <Columns3 className="size-4" /> {i18nT("askForEveryColumn")}</Button>
         )}
       </div>
       {needs.length > 0 && (
         <div className="grid gap-1.5">
-          <p id="form-needs" className="text-xs font-medium text-ink-2">Every row needs</p>
+          <p id="form-needs" className="text-xs font-medium text-ink-2">{i18nT("everyRowNeeds")}</p>
           <ul aria-labelledby="form-needs" className="grid gap-1">
             {needs.map(({ column, state }) => (
               <li key={column.id} aria-label={column.name} data-filled={state === "always" ? "yes" : "no"} className="flex min-h-11 items-center gap-2 text-ui-sm md:min-h-8">
@@ -509,13 +512,12 @@ function TableTarget({ fields, tables, tableId, columns, fixed, onTable, onField
                 <span className="min-w-0 flex-1">
                   <span className="font-medium text-ink">{column.name}</span>
                   <span className="text-ink-3">
-                    {state === "always" ? " · asked of everyone" : state === "sometimes" ? " · make its question required and always shown" : state === "never" ? " · a form can't fill it" : " · no question asks for it"}
+                    {state === "always" ? i18nT("askedOfEveryone") : state === "sometimes" ? i18nT("makeItsQuestionRequiredAnd") : state === "never" ? i18nT("aFormCanTFill") : i18nT("noQuestionAsksForIt")}
                   </span>
                 </span>
                 {state === "missing" && (
                   <Button type="button" variant="ghost" className="h-11 shrink-0 text-brand-text md:h-7" onClick={() => add(column)}>
-                    Ask for it
-                  </Button>
+                    {i18nT("askForIt")}</Button>
                 )}
               </li>
             ))}

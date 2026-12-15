@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Admin > Import and export: the people earlier Todoist and Notion imports
 // added to projects, for an admin to look over. Each project opens its people:
@@ -61,6 +62,8 @@ const projectName = (p: ImportReviewProject) => p.project_name || "Untitled proj
 const personName = (p: ImportReviewPerson) => p.user_name || "Someone"
 
 function ProjectRow({ project, onOpen }: { project: ImportReviewProject; onOpen(): void }) {
+    const { t: i18nT } = useTranslation();
+  
   const name = projectName(project)
   const left = project.undecided > 0
   return (
@@ -79,9 +82,9 @@ function ProjectRow({ project, onOpen }: { project: ImportReviewProject; onOpen(
           size="sm"
           className={cn(!left && "max-sm:-ml-2.5")}
           onClick={onOpen}
-          aria-label={`${left ? "Review" : "See"} ${name}'s people`}
+          aria-label={i18nT("sPeople", { value0: ((left ? i18nT("sPeopleReview") : i18nT("sPeopleSee"))), value1: (name) })}
         >
-          {left ? "Review…" : "See who…"}
+          {left ? i18nT("review") : i18nT("seeWho")}
         </Button>
       </div>
     </li>
@@ -89,16 +92,18 @@ function ProjectRow({ project, onOpen }: { project: ImportReviewProject; onOpen(
 }
 
 function PersonRow({ person, running, onTakeOff, project }: { person: ImportReviewPerson; running: string | null; onTakeOff(): void; project: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const name = personName(person)
   return (
     <li className="flex items-center gap-3 py-2.5" data-review-person={person.id}>
       <IdentityMark variant="avatar" size={28} id={avatarSeed(name)} label={name} />
       <div className="min-w-0 flex-1">
         <p className="truncate text-ui font-medium text-ink">{name}</p>
-        <p className="text-meta text-ink-3">From {importProviderLabel(person.provider)}</p>
+        <p className="text-meta text-ink-3">{i18nT("from")}{" "}{importProviderLabel(person.provider)}</p>
       </div>
       {person.outcome ? (
-        <DotWord tone={person.outcome === "removed" ? "danger" : "ok"}>{person.outcome === "removed" ? "Taken off" : "Kept"}</DotWord>
+        <DotWord tone={person.outcome === "removed" ? "danger" : "ok"}>{person.outcome === "removed" ? i18nT("takenOff") : "Kept"}</DotWord>
       ) : (
         <Button
           variant="ghost"
@@ -106,10 +111,9 @@ function PersonRow({ person, running, onTakeOff, project }: { person: ImportRevi
           className="text-danger-ink hover:text-danger-ink"
           onClick={onTakeOff}
           {...busyWith(running, person.id)}
-          aria-label={`Take ${name} off ${project}`}
+          aria-label={i18nT("takeOff", { value0: (name), value1: (project) })}
         >
-          Take off
-        </Button>
+          {i18nT("takeOff2")}</Button>
       )}
     </li>
   )
@@ -117,8 +121,10 @@ function PersonRow({ person, running, onTakeOff, project }: { person: ImportRevi
 
 /** The people rows' own shape while the first page loads. */
 function PeopleSkeleton() {
+    const { t: i18nT } = useTranslation();
+  
   return (
-    <ul role="status" aria-label="Loading who was added" className="divide-y divide-line">
+    <ul role="status" aria-label={i18nT("loadingWhoWasAdded")} className="divide-y divide-line">
       {Array.from({ length: 4 }).map((_, i) => (
         <li key={i} aria-hidden="true" className="flex items-center gap-3 py-2.5">
           <Skeleton variant="circle" className="size-7 shrink-0" />
@@ -133,6 +139,8 @@ function PeopleSkeleton() {
 }
 
 function ReviewDialog({ project, onClose }: { project: ImportReviewProject; onClose(): void }) {
+    const { t: i18nT } = useTranslation();
+  
   const name = projectName(project)
   const left = project.undecided
   const [people, setPeople] = React.useState<ImportReviewPerson[]>([])
@@ -190,9 +198,9 @@ function ReviewDialog({ project, onClose }: { project: ImportReviewProject; onCl
     try {
       await takeOffImportReview(person.id)
       setPeople((prev) => prev.map((p) => (p.id === person.id ? { ...p, outcome: "removed" } : p)))
-      toast({ title: `${personName(person)} was taken off ${name}` })
+      toast({ title: i18nT("wasTakenOff", { value0: (personName(person)), value1: (name) }) })
     } catch (e) {
-      setProblem(apiErrorMessage(e, "Couldn't take them off the project. Try again."))
+      setProblem(apiErrorMessage(e, i18nT("couldnTTakeThemOff")))
       // Another admin decided them meanwhile: show the list as it is now.
       if (apiErrorStatus(e) === 409) void load()
     } finally {
@@ -207,10 +215,10 @@ function ReviewDialog({ project, onClose }: { project: ImportReviewProject; onCl
     setProblem("")
     try {
       const n = await keepEveryoneLeft(project.project_uuid)
-      toast({ title: `Kept ${peopleWords(n)} in ${name}` })
+      toast({ title: i18nT("keptIn", { value0: (peopleWords(n)), value1: (name) }) })
       await load()
     } catch (e) {
-      setProblem(apiErrorMessage(e, "Couldn't keep them. Try again."))
+      setProblem(apiErrorMessage(e, i18nT("couldnTKeepThemTry")))
     } finally {
       setBusy(null)
       await appMutate(IMPORT_REVIEWS_KEY)
@@ -233,10 +241,10 @@ function ReviewDialog({ project, onClose }: { project: ImportReviewProject; onCl
         moved = step.removed > 0
         setGoingLeft(step.left)
       }
-      if (went > 0) toast({ title: `Took ${peopleWords(went)} off ${name}` })
-      if (stillLeft > 0 && shown.current) setProblem(`${peopleWords(stillLeft)} couldn't be taken off: a project's creator always stays in it.`)
+      if (went > 0) toast({ title: i18nT("tookOff", { value0: (peopleWords(went)), value1: (name) }) })
+      if (stillLeft > 0 && shown.current) setProblem(i18nT("couldnTBeTakenOff", { value0: (peopleWords(stillLeft)) }))
     } catch (e) {
-      setProblem(apiErrorMessage(e, "Couldn't take everyone off the project. Try again."))
+      setProblem(apiErrorMessage(e, i18nT("couldnTTakeEveryoneOff")))
     } finally {
       setBusy(null)
       setGoingLeft(null)
@@ -247,9 +255,9 @@ function ReviewDialog({ project, onClose }: { project: ImportReviewProject; onCl
 
   const askTakeOffRest = () =>
     confirm({
-      title: `Take everyone left off ${name}?`,
-      description: `${left === 1 ? "The 1 person" : `The ${left.toLocaleString("en")} people`} not yet decided lose access to ${name} and everything in it. You can add anyone back from the project's people.`,
-      confirmText: "Take everyone left off",
+      title: i18nT("takeEveryoneLeftOff", { value0: (name) }),
+      description: i18nT("notYetDecidedLoseAccess", { value0: ((left === 1 ? i18nT("notYetDecidedLoseAccessThe1Person") : i18nT("notYetDecidedLoseAccessThePeople", { value0: (left.toLocaleString("en")) }))), value1: (name) }),
+      confirmText: i18nT("takeEveryoneLeftOff2"),
       destructive: true,
       // The question stays open, its action busy, until the first batch is
       // answered, and says why if it's refused. One that closed at once let
@@ -266,11 +274,11 @@ function ReviewDialog({ project, onClose }: { project: ImportReviewProject; onCl
   let body: React.ReactNode
   if (loading && people.length === 0) body = <PeopleSkeleton />
   else if (failed) body = <ErrorState compact subject="who was added" onRetry={() => void load()} retrying={loading} />
-  else if (people.length === 0) body = <p className="py-6 text-center text-ui text-ink-2">No one is left to review here.</p>
+  else if (people.length === 0) body = <p className="py-6 text-center text-ui text-ink-2">{i18nT("noOneIsLeftTo")}</p>
   else
     body = (
       <>
-        <ul aria-label={`People added to ${name}`} className="divide-y divide-line">
+        <ul aria-label={i18nT("peopleAddedTo", { value0: (name) })} className="divide-y divide-line">
           {people.map((p) => (
             <PersonRow key={p.id} person={p} project={name} running={busy} onTakeOff={() => void takeOff(p)} />
           ))}
@@ -280,11 +288,10 @@ function ReviewDialog({ project, onClose }: { project: ImportReviewProject; onCl
             {moreFailed ? (
               <p role="alert" className="text-xs text-danger-ink">
                 <SaysLoadFailure />
-                Couldn&apos;t load more. Try again.
-              </p>
+                {i18nT("couldnTLoadMoreTry")}</p>
             ) : null}
             <Button variant="ghost" size="sm" onClick={() => void load(people[people.length - 1].id)} disabled={loading}>
-              {loading ? "Loading…" : "Show more"}
+              {loading ? i18nT("loading") : i18nT("showMore2")}
             </Button>
           </div>
         ) : null}
@@ -296,28 +303,26 @@ function ReviewDialog({ project, onClose }: { project: ImportReviewProject; onCl
       title={name}
       description={
         left > 0
-          ? `An earlier import from ${providerWords(project.providers)} added these people. Take off anyone who shouldn't be here, then keep everyone left.`
-          : "Everyone an earlier import added here has been kept or taken off."
+          ? i18nT("anEarlierImportFromAdded", { value0: (providerWords(project.providers)) })
+          : i18nT("everyoneAnEarlierImportAdded")
       }
       onClose={onClose}
       footer={
         left > 0 || busy === "all" ? (
           <>
             <Button variant="ghost" className="text-danger-ink hover:text-danger-ink" onClick={askTakeOffRest} {...busyWith(busy, "all")}>
-              Take everyone left off
-            </Button>
+              {i18nT("takeEveryoneLeftOff2")}</Button>
             <Button onClick={() => void keepRest()} {...busyWith(busy, "keep")}>
-              Keep everyone left
-            </Button>
+              {i18nT("keepEveryoneLeft")}</Button>
           </>
         ) : (
-          <Button onClick={onClose}>Done</Button>
+          <Button onClick={onClose}>{i18nT("done")}</Button>
         )
       }
     >
       {goingLeft !== null ? (
         <p role="status" className="pb-2 text-meta text-ink-2">
-          Taking people off… {peopleWords(goingLeft)} left
+          {i18nT("takingPeopleOff")}{" "}{peopleWords(goingLeft)} left
         </p>
       ) : null}
       {body}
@@ -331,6 +336,8 @@ function ReviewDialog({ project, onClose }: { project: ImportReviewProject; onCl
 }
 
 export default function ImportReviewCard() {
+    const { t: i18nT } = useTranslation();
+  
   const reviews = useImportReviews()
   const [openUuid, setOpenUuid] = React.useState<string | null>(null)
   const projects = reviews.data?.projects ?? []
@@ -341,20 +348,20 @@ export default function ImportReviewCard() {
   return (
     <SettingsSection
       id="import-reviews"
-      title="People earlier imports added"
+      title={i18nT("peopleEarlierImportsAdded")}
       description={
         !reviews.data
-          ? "Choose who stays in the projects earlier imports added people to."
+          ? i18nT("chooseWhoStaysInThe")
           : pending > 0
-            ? `Earlier imports from ${providerWords(projects.flatMap((p) => p.providers))} added people to these projects. Choose who stays in each: ${peopleWords(pending)} left to review.`
-            : "All reviewed. Each project shows who was kept and who was taken off."
+            ? i18nT("earlierImportsFromAddedPeople", { value0: (providerWords(projects.flatMap((p) => p.providers))), value1: (peopleWords(pending)) })
+            : i18nT("allReviewedEachProjectShows")
       }
     >
       <SettingsCard>
         {reviews.isError && !reviews.data ? (
           <SettingsCardError what="who earlier imports added" onRetry={() => void reviews.mutate()} />
         ) : (
-          <ul aria-label="Projects with people to review" className="divide-y divide-line">
+          <ul aria-label={i18nT("projectsWithPeopleToReview")} className="divide-y divide-line">
             {projects.map((p) => (
               <ProjectRow key={p.project_uuid} project={p} onOpen={() => setOpenUuid(p.project_uuid)} />
             ))}

@@ -10,6 +10,7 @@
  * carry their tabs, and the "+3" those it hides, for reactions to rise from.
  */
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { cn } from "@/lib/utils/helpers/cn"
@@ -85,6 +86,8 @@ function Face({ user, person }: { user: ActiveUser; person?: PresencePerson }) {
 }
 
 export function ActiveUsersBar({ users, maxShown = 4, className }: ActiveUsersBarProps) {
+      const { t: i18nT } = useTranslation();
+    
     const [open, setOpen] = React.useState(false)
     const presence = usePresence(useDocBus().docId)
     const uniqueUsers = React.useMemo(() => {
@@ -118,7 +121,7 @@ export function ActiveUsersBar({ users, maxShown = 4, className }: ActiveUsersBa
                     <PopoverTrigger asChild>
                         <button
                             type="button"
-                            aria-label={`Here now: ${names}`}
+                            aria-label={i18nT("hereNow", { value0: (names) })}
                             data-presence-stack=""
                             // The list loads as the pointer or the focus arrives, so it opens at once.
                             onPointerEnter={() => void loadList()}
@@ -134,7 +137,7 @@ export function ActiveUsersBar({ users, maxShown = 4, className }: ActiveUsersBa
                             {remaining > 0 && (
                                 <span
                                     role="img"
-                                    aria-label={`${remaining} more: ${remainingNames}`}
+                                    aria-label={i18nT("more9", { value0: (remaining), value1: (remainingNames) })}
                                     data-presence-client={hidden.flatMap((u) => presence?.people[u.id]?.clients ?? []).join(" ") || undefined}
                                     className="relative flex size-6 items-center justify-center rounded-full bg-sunken text-micro font-semibold tabular-nums text-ink-2 ring-2 ring-sheet"
                                 >
@@ -150,7 +153,7 @@ export function ActiveUsersBar({ users, maxShown = 4, className }: ActiveUsersBa
                 </TooltipContent>
             </Tooltip>
             <PopoverContent align="end" sideOffset={8} className="content-float w-72 rounded-xl p-1 shadow-e3" data-presence-list="">
-                <p className="px-2 pb-1 pt-1.5 text-meta font-medium text-ink-3">Here now</p>
+                <p className="px-2 pb-1 pt-1.5 text-meta font-medium text-ink-3">{i18nT("hereNow2")}</p>
                 <React.Suspense fallback={<div className="h-9" />}>
                     <PresenceList users={uniqueUsers} onDone={() => setOpen(false)} />
                 </React.Suspense>

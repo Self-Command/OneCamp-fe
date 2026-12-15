@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import React from "react"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
@@ -19,6 +20,8 @@ interface AdminTeamMembersDialogProps {
  * its initial), as the row does. On a phone it is the whole screen.
  */
 const AdminTeamMembersDialog: React.FC<AdminTeamMembersDialogProps> = ({ isOpen, onOpenChange, teamId, teamName }) => {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
       <SheetContent
@@ -31,7 +34,7 @@ const AdminTeamMembersDialog: React.FC<AdminTeamMembersDialogProps> = ({ isOpen,
             <TeamMark team={{ team_uuid: teamId, team_name: teamName }} />
             <span className="truncate text-title-3">{teamName}</span>
           </SheetTitle>
-          <SheetDescription className="sr-only">The people in {teamName}.</SheetDescription>
+          <SheetDescription className="sr-only">{i18nT("thePeopleIn")}{" "}{teamName}.</SheetDescription>
         </SheetHeader>
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden p-5 pt-3">
           {teamId && <TeamMemberContent teamId={teamId} />}

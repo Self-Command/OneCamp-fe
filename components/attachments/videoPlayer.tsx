@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useRef, useState, useEffect } from "react"
 import { Play, Pause, Volume2, VolumeX, Maximize, Minimize, Settings } from "@/lib/icons";
@@ -25,6 +26,8 @@ interface VideoPlayerProps {
 const holdControlsFoot = () => holdOverlayFoot("80px")
 
 export default function VideoPlayer({ url, fileName, foot }: VideoPlayerProps) {
+      const { t: i18nT } = useTranslation();
+    
     const videoRef = useRef<HTMLVideoElement>(null)
     const containerRef = useRef<HTMLDivElement>(null)
     const [isPlaying, setIsPlaying] = useState(false)
@@ -234,7 +237,7 @@ export default function VideoPlayer({ url, fileName, foot }: VideoPlayerProps) {
 
                     <div className="flex items-center justify-between max-sm:mt-7">
                         <div className="flex items-center space-x-2">
-                            <Button data-tone="light" variant="ghost" size="icon" onClick={() => skip(-10)} className="text-white rounded-full h-8 w-8" aria-label="Skip back 10 seconds">
+                            <Button data-tone="light" variant="ghost" size="icon" onClick={() => skip(-10)} className="text-white rounded-full h-8 w-8" aria-label={i18nT("skipBack10Seconds")}>
                                 <SkipBack className="h-4 w-4" />
                             </Button>
 
@@ -247,12 +250,12 @@ export default function VideoPlayer({ url, fileName, foot }: VideoPlayerProps) {
                                     togglePlay()
                                 }}
                                 className="text-white rounded-full h-10 w-10"
-                                aria-label={isPlaying ? "Pause" : "Play"}
+                                aria-label={isPlaying ? i18nT("pause2") : "Play"}
                             >
                                 {isPlaying ? <Pause className="h-5 w-5 fill-current" /> : <Play className="h-5 w-5 fill-current" />}
                             </Button>
 
-                            <Button data-tone="light" variant="ghost" size="icon" onClick={() => skip(10)} className="text-white rounded-full h-8 w-8" aria-label="Skip forward 10 seconds">
+                            <Button data-tone="light" variant="ghost" size="icon" onClick={() => skip(10)} className="text-white rounded-full h-8 w-8" aria-label={i18nT("skipForward10Seconds")}>
                                 <SkipForward className="h-4 w-4" />
                             </Button>
 
@@ -263,7 +266,7 @@ export default function VideoPlayer({ url, fileName, foot }: VideoPlayerProps) {
 
                         <div className="flex items-center space-x-2">
                             <div className="relative flex items-center space-x-2 group/volume">
-                                <Button data-tone="light" variant="ghost" size="icon" onClick={toggleMute} className="text-white rounded-full h-8 w-8" aria-label={isMuted || volume === 0 ? "Unmute" : "Mute"}>
+                                <Button data-tone="light" variant="ghost" size="icon" onClick={toggleMute} className="text-white rounded-full h-8 w-8" aria-label={isMuted || volume === 0 ? i18nT("unmute") : i18nT("mute")}>
                                     {isMuted || volume === 0 ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
                                 </Button>
 
@@ -282,7 +285,7 @@ export default function VideoPlayer({ url, fileName, foot }: VideoPlayerProps) {
 
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
-                                    <Button data-tone="light" variant="ghost" size="icon" className="text-white rounded-full h-8 w-8" aria-label="Playback settings">
+                                    <Button data-tone="light" variant="ghost" size="icon" className="text-white rounded-full h-8 w-8" aria-label={i18nT("playbackSettings")}>
                                         <Settings className="h-4 w-4" />
                                     </Button>
                                 </DropdownMenuTrigger>
@@ -291,8 +294,7 @@ export default function VideoPlayer({ url, fileName, foot }: VideoPlayerProps) {
                                         {playbackRate === 0.5 ? "✓ " : ""}0.5x
                                     </DropdownMenuItem>
                                     <DropdownMenuItem data-tone="light" onClick={() => changePlaybackRate(1)} className="focus:text-white cursor-pointer">
-                                        {playbackRate === 1 ? "✓ " : ""}1x (Normal)
-                                    </DropdownMenuItem>
+                                        {playbackRate === 1 ? "✓ " : ""}{i18nT("t1xNormal")}</DropdownMenuItem>
                                     <DropdownMenuItem data-tone="light" onClick={() => changePlaybackRate(1.5)} className="focus:text-white cursor-pointer">
                                         {playbackRate === 1.5 ? "✓ " : ""}1.5x
                                     </DropdownMenuItem>
@@ -302,7 +304,7 @@ export default function VideoPlayer({ url, fileName, foot }: VideoPlayerProps) {
                                 </DropdownMenuContent>
                             </DropdownMenu>
 
-                            <Button data-tone="light" variant="ghost" size="icon" onClick={toggleFullscreen} className="text-white rounded-full h-8 w-8" aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}>
+                            <Button data-tone="light" variant="ghost" size="icon" onClick={toggleFullscreen} className="text-white rounded-full h-8 w-8" aria-label={isFullscreen ? i18nT("exitFullscreen") : i18nT("enterFullscreen")}>
                                 {isFullscreen ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />}
                             </Button>
                         </div>

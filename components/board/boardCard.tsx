@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { parseISO } from "date-fns"
@@ -40,6 +41,8 @@ export function BoardEmbedView({ embed, pointer = null }: { embed: NonNullable<B
 const NOUN_CAP = (noun: string) => noun.charAt(0).toUpperCase() + noun.slice(1)
 
 function LiveCard({ kind, id, pointer }: { kind: string; id: string; pointer: CardPointer }) {
+    const { t: i18nT } = useTranslation();
+  
   const spec = entityKind<unknown>(kind)
   const live = useLiveEntity<unknown>(kind, id)
   const today = useToday()
@@ -56,7 +59,7 @@ function LiveCard({ kind, id, pointer }: { kind: string; id: string; pointer: Ca
     <button
       type="button"
       onClick={open}
-      aria-label={`Open the ${noun}`}
+      aria-label={i18nT("openThe", { value0: (noun) })}
       className="grid size-7 shrink-0 place-items-center rounded-md text-ink-2 transition-colors hover:bg-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-brand"
     >
       <ArrowUpRight className="size-4" aria-hidden="true" />
@@ -65,7 +68,7 @@ function LiveCard({ kind, id, pointer }: { kind: string; id: string; pointer: Ca
 
   if (live.state === "loading") {
     return (
-      <CardShell kind={kind} state="loading" label={`Loading a ${noun}`} pointer={pointer}>
+      <CardShell kind={kind} state="loading" label={i18nT("loadingA", { value0: (noun) })} pointer={pointer}>
         <span className="h-3 w-1/3 rounded bg-hover" />
         <span className="h-4 w-4/5 rounded bg-hover" />
       </CardShell>
@@ -86,8 +89,7 @@ function LiveCard({ kind, id, pointer }: { kind: string; id: string; pointer: Ca
             onClick={() => refreshEntity(kind, id)}
             className="mt-auto self-start rounded-md px-2 py-1 text-meta font-[510] text-ink-2 transition-colors hover:bg-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-brand"
           >
-            Try again
-          </button>
+            {i18nT("tryAgain")}</button>
         ) : null}
       </CardShell>
     )
@@ -113,6 +115,8 @@ function LiveCard({ kind, id, pointer }: { kind: string; id: string; pointer: Ca
 }
 
 function TaskFace({ id, task, today, openButton, pointer }: { id: string; task: TaskChipData; today: string; openButton: React.ReactNode; pointer: CardPointer }) {
+    const { t: i18nT } = useTranslation();
+  
   const post = usePost()
   const [ticking, setTicking] = React.useState(false)
   const done = isClosedStatus(task.status)
@@ -134,7 +138,7 @@ function TaskFace({ id, task, today, openButton, pointer }: { id: string; task: 
   }
 
   return (
-    <CardShell kind="task" state="ok" label={`Task: ${name}`} pointer={pointer}>
+    <CardShell kind="task" state="ok" label={i18nT("task2", { value0: (name) })} pointer={pointer}>
       <div className="flex min-w-0 items-center gap-1.5 text-meta text-ink-2">
         <StatusGlyph status={CATEGORY_KIND[task.status] ?? "todo"} size={14} />
         <span className="truncate">{task.status_name}</span>
@@ -150,7 +154,7 @@ function TaskFace({ id, task, today, openButton, pointer }: { id: string; task: 
             <span className="min-w-0 truncate">{task.assignee.name}</span>
           </>
         ) : (
-          <span className="text-ink-3">No one yet</span>
+          <span className="text-ink-3">{i18nT("noOneYet")}</span>
         )}
         <span className="flex-1" />
         {task.due ? <DueLabel date={parseISO(task.due)} done={done} now={parseISO(today)} /> : null}
@@ -160,7 +164,7 @@ function TaskFace({ id, task, today, openButton, pointer }: { id: string; task: 
             onClick={tick}
             aria-busy={ticking || undefined}
             aria-pressed={done}
-            aria-label={done ? `Open ${name} again` : `Mark ${name} done`}
+            aria-label={done ? i18nT("openAgain", { value0: (name) }) : i18nT("markDone", { value0: (name) })}
             className={cn(
               "grid size-7 shrink-0 place-items-center rounded-md text-ink-2 transition-colors hover:bg-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-brand",
               done && "text-success-ink",

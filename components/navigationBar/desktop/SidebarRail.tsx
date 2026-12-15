@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { Hash, MessageCircle, MoreHorizontal, PanelLeft, Search } from "@/lib/icons"
@@ -38,6 +39,8 @@ export function RailItem({
   hue?: CampHue | "agent"
   children: ReactNode
 }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -46,7 +49,7 @@ export function RailItem({
           scroll={false}
           {...ix("nav", { hue })}
           aria-current={active ? "page" : undefined}
-          aria-label={spoken ? `${title}${spoken}` : badge ? `${title}, ${badge}` : dot ? `${title}, unread` : title}
+          aria-label={spoken ? `${title}${spoken}` : badge ? `${title}, ${badge}` : dot ? i18nT("unread", { value0: (title) }) : title}
           className={cn("shell-rail-item", active ? "nav-active" : "nav-idle")}
         >
           {children}
@@ -112,6 +115,8 @@ export function SidebarRail({
   /** Pages the sidebar shows as sections (Docs): after Channels and DMs, as it orders them. */
   sections?: DesktopNavType[]
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [peeking, setPeeking] = useState<"open" | "leaving" | null>(null)
   const openTimer = useRef<number | null>(null)
   const closeTimer = useRef<number | null>(null)
@@ -148,18 +153,20 @@ export function SidebarRail({
   }
   useEffect(() => clear, [])
   useEffect(() => (peeking ? onEscape("overlay", () => setPeeking(null)) : undefined), [peeking])
+  const moreCurrentLink = more?.some((l) => l.variant === "sidebarActive") ? more.find((l) => l.variant === "sidebarActive") : undefined
+  const moreCurrentTitle = moreCurrentLink ? (moreCurrentLink.titleKey ? i18nT(moreCurrentLink.titleKey, { defaultValue: moreCurrentLink.title }) : moreCurrentLink.title) : ""
 
   return (
     <>
       <nav
-        aria-label="Main"
+        aria-label={i18nT("main")}
         className="shell-side h-full w-14"
         data-rail="true"
         onPointerMove={(e) => (e.pointerType === "touch" ? undefined : onRailControl(e.target) ? holdOff() : arm())}
         onPointerLeave={(e) => (e.pointerType === "touch" ? undefined : disarm())}
       >
         <WorkspaceMenu isAdmin={isAdmin}>
-          <button type="button" aria-label="Workspace menu" className="mb-2.5 grid size-8 place-items-center rounded-md shell-hover">
+          <button type="button" aria-label={i18nT("workspaceMenu2")} className="mb-2.5 grid size-8 place-items-center rounded-md shell-hover">
             <WorkspaceMark size={24} />
           </button>
         </WorkspaceMenu>
@@ -167,38 +174,44 @@ export function SidebarRail({
           <>
         <Tooltip>
           <TooltipTrigger asChild>
-            <button type="button" data-palette-trigger="" onClick={() => openPalette({ mode: "search" })} aria-label="Search or ask" {...ix("nav")} className="shell-rail-item nav-idle">
+            <button type="button" data-palette-trigger="" onClick={() => openPalette({ mode: "search" })} aria-label={i18nT("searchOrAsk")} {...ix("nav")} className="shell-rail-item nav-idle">
               <Search className="h-4 w-4" aria-hidden="true" />
             </button>
           </TooltipTrigger>
-          <TooltipContent side="right">Search or ask</TooltipContent>
+          <TooltipContent side="right">{i18nT("searchOrAsk")}</TooltipContent>
         </Tooltip>
         <span className="shell-rail-sep" aria-hidden="true" />
-        {primary.map((l) => (
-          <RailItem key={l.title} href={String(l.path)} title={l.title} active={l.variant === "sidebarActive"} badge={l.title === "Inbox" && l.label ? l.label : undefined} dot={l.title !== "Inbox" && !!l.label}>
+        {primary.map((l) => {
+          const shown = l.titleKey ? i18nT(l.titleKey, { defaultValue: l.title }) : l.title;
+          return (
+          <RailItem key={l.title} href={String(l.path)} title={shown} active={l.variant === "sidebarActive"} badge={l.title === "Inbox" && l.label ? l.label : undefined} dot={l.title !== "Inbox" && !!l.label}>
             {l.icon && <l.icon className="h-4 w-4" aria-hidden="true" />}
           </RailItem>
-        ))}
+          );
+        })}
         {conversations && (
           <>
-            <RailItem href={app_channel_path} title="Channels" active={conversations.on === "channel"} badge={conversations.channels.badge} spoken={conversations.channels.spoken} dot={conversations.channels.unread}>
+            <RailItem href={app_channel_path} title={i18nT("channels")} active={conversations.on === "channel"} badge={conversations.channels.badge} spoken={conversations.channels.spoken} dot={conversations.channels.unread}>
               <Hash className="h-4 w-4" aria-hidden="true" />
             </RailItem>
-            <RailItem href={app_chat_path} title="DMs" active={conversations.on === "chat"} badge={conversations.dms.badge} spoken={conversations.dms.spoken} dot={conversations.dms.unread}>
+            <RailItem href={app_chat_path} title={i18nT("dMs")} active={conversations.on === "chat"} badge={conversations.dms.badge} spoken={conversations.dms.spoken} dot={conversations.dms.unread}>
               <MessageCircle className="h-4 w-4" aria-hidden="true" />
             </RailItem>
           </>
         )}
-        {sections.map((l) => (
-          <RailItem key={l.title} href={String(l.path)} title={l.title} active={l.variant === "sidebarActive"} dot={!!l.label}>
+        {sections.map((l) => {
+          const shown = l.titleKey ? i18nT(l.titleKey, { defaultValue: l.title }) : l.title;
+          return (
+          <RailItem key={l.title} href={String(l.path)} title={shown} active={l.variant === "sidebarActive"} dot={!!l.label}>
             {l.icon && <l.icon className="h-4 w-4" aria-hidden="true" />}
           </RailItem>
-        ))}
+          );
+        })}
         {more.length > 0 && (
           <MorePopover links={more}>
             <button
               type="button"
-              aria-label={more.some((l) => l.variant === "sidebarActive") ? `More, on ${more.find((l) => l.variant === "sidebarActive")!.title}` : "More"}
+              aria-label={moreCurrentLink ? i18nT("moreOn2", { value0: moreCurrentTitle }) : i18nT("more")}
               {...ix("nav")}
               className={cn("shell-rail-item", more.some((l) => l.variant === "sidebarActive") ? "nav-active" : "nav-idle")}
             >
@@ -223,14 +236,14 @@ export function SidebarRail({
         <span className="flex-1" />
         <Tooltip>
           <TooltipTrigger asChild>
-            <button type="button" onClick={onExpand} aria-label="Expand sidebar" {...ix("nav")} className="shell-rail-item nav-idle mb-1">
+            <button type="button" onClick={onExpand} aria-label={i18nT("expandSidebar")} {...ix("nav")} className="shell-rail-item nav-idle mb-1">
               <PanelLeft className="h-4 w-4" aria-hidden="true" />
             </button>
           </TooltipTrigger>
-          <TooltipContent side="right">Expand sidebar<span className="shell-tip-kbd">⌘\</span></TooltipContent>
+          <TooltipContent side="right">{i18nT("expandSidebar")}<span className="shell-tip-kbd">⌘\</span></TooltipContent>
         </Tooltip>
         <ProfileMenu>
-          <button type="button" aria-label="Profile and settings" className="grid size-9 place-items-center rounded-md shell-hover">
+          <button type="button" aria-label={i18nT("profileAndSettings")} className="grid size-9 place-items-center rounded-md shell-hover">
             <SelfAvatar />
           </button>
         </ProfileMenu>
@@ -250,7 +263,7 @@ export function SidebarRail({
           data-leaving={peeking === "leaving" ? "true" : undefined}
           role="dialog"
           data-escape-own=""
-          aria-label="Sidebar"
+          aria-label={i18nT("sidebar")}
           onPointerEnter={keep}
           onPointerLeave={disarm}
         >

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The workspace's calendar privacy (calendar A6, owner decision O7): members
 // see when other members are busy, and never what, on a calendar not shared
@@ -22,6 +23,8 @@ import { usePolicySwitch } from "@/components/admin/usePolicySwitch"
 const CALENDAR_FEEDS = "calendar.feeds.allowed"
 
 export default function CalendarPermissionsCard() {
+    const { t: i18nT } = useTranslation();
+  
   const policies = useFetch<{ data: PolicyInfo[] }>(ADMIN_POLICIES_KEY, undefined, undefined, OWN_ERRORS)
   const busyInfo = policies.data?.data?.find((p) => p.key === CALENDAR_FREEBUSY)
   const feedsInfo = policies.data?.data?.find((p) => p.key === CALENDAR_FEEDS)
@@ -31,7 +34,7 @@ export default function CalendarPermissionsCard() {
   let body: React.ReactNode
   if (!policies.data && !policies.isError) {
     body = (
-      <SettingsCard aria-label="Loading the calendar permissions">
+      <SettingsCard aria-label={i18nT("loadingTheCalendarPermissions")}>
         <SettingsRowsSkeleton rows={1} />
       </SettingsCard>
     )
@@ -46,15 +49,15 @@ export default function CalendarPermissionsCard() {
       <SettingsCard>
         {busyInfo ? (
           <SwitchRow
-            label="Members see when others are busy"
-            description="Only when, never what: a title, a place or a guest shows only on a calendar shared with them."
+            label={i18nT("membersSeeWhenOthersAre")}
+            description={i18nT("onlyWhenNeverWhatA")}
             {...busy}
           />
         ) : null}
         {feedsInfo ? (
           <SwitchRow
-            label="Members can show a calendar in another app"
-            description="Off stops every link at once. On, members make their own secret links."
+            label={i18nT("membersCanShowACalendar")}
+            description={i18nT("offStopsEveryLinkAt")}
             {...feeds}
           />
         ) : null}
@@ -63,7 +66,7 @@ export default function CalendarPermissionsCard() {
   }
 
   return (
-    <SettingsSection title="Calendars" description="What members see of each other's calendars, and whether they can show one in another app. Each person can share theirs to show more.">
+    <SettingsSection title={i18nT("calendars")} description={i18nT("whatMembersSeeOfEach")}>
       {body}
     </SettingsSection>
   )

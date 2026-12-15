@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * Breakout rooms for everyone in the call (calls package C, meet-10 and
@@ -71,6 +72,8 @@ export default function CallBreakoutBar({
   /** Hears the server only: the knock bar has the dock's notice. */
   hidden?: boolean
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [busy, setBusy] = React.useState(false)
   // What whoever runs the call said to every room, in the bar for 15 s (on a
   // phone a toast would sit on the bar); a toast only while the bar is hidden.
@@ -135,12 +138,11 @@ export default function CallBreakoutBar({
     return (
       <Bar onHeight={onHeight} said={said}>
         <span className="min-w-[9rem] flex-1 text-ui-sm">
-          <span className="font-medium">{inRoom.name || "Your breakout room"}</span>
+          <span className="font-medium">{inRoom.name || i18nT("yourBreakoutRoom")}</span>
           {when ? <span className="text-ink-2"> · {when}</span> : null}
         </span>
         <button type="button" className={LOBBY_SECONDARY} disabled={busy} onClick={() => void move(0)}>
-          Back to main room
-        </button>
+          {i18nT("backToMainRoom")}</button>
       </Bar>
     )
   }
@@ -151,26 +153,25 @@ export default function CallBreakoutBar({
   if (mine && !b.choose) {
     return (
       <Bar onHeight={onHeight} said={said}>
-        <span className="min-w-[9rem] flex-1 text-ui-sm font-medium">{`Breakout rooms are open: you're in ${mine.name}`}</span>
-        <button type="button" className={LOBBY_PRIMARY} disabled={busy} onClick={() => void move(mine.n, mine.name)} aria-label={`Join ${mine.name}`}>
-          Join
-        </button>
+        <span className="min-w-[9rem] flex-1 text-ui-sm font-medium">{i18nT("breakoutRoomsAreOpenYou", { value0: (mine.name) })}</span>
+        <button type="button" className={LOBBY_PRIMARY} disabled={busy} onClick={() => void move(mine.n, mine.name)} aria-label={i18nT("join2", { value0: (mine.name) })}>
+          {i18nT("join")}</button>
       </Bar>
     )
   }
   if (choices.length === 0) return saidOnly
   return (
     <Bar onHeight={onHeight} said={said}>
-      <span className="min-w-[9rem] flex-1 text-ui-sm font-medium">{runsCall && !b.choose ? "Visit a breakout room" : "Breakout rooms are open: pick one"}</span>
-      <span className="flex flex-wrap gap-1.5" role="group" aria-label="Breakout rooms">
+      <span className="min-w-[9rem] flex-1 text-ui-sm font-medium">{runsCall && !b.choose ? i18nT("visitABreakoutRoom") : i18nT("breakoutRoomsAreOpenPick")}</span>
+      <span className="flex flex-wrap gap-1.5" role="group" aria-label={i18nT("breakoutRooms")}>
         {choices.slice(0, 6).map((r) => (
-          <button key={r.n} type="button" className={r.n === mine?.n ? LOBBY_PRIMARY : LOBBY_SECONDARY} disabled={busy} onClick={() => void move(r.n, r.name)} aria-label={`Join ${r.name}`}>
+          <button key={r.n} type="button" className={r.n === mine?.n ? LOBBY_PRIMARY : LOBBY_SECONDARY} disabled={busy} onClick={() => void move(r.n, r.name)} aria-label={i18nT("join2", { value0: (r.name) })}>
             {r.name}
           </button>
         ))}
         {choices.length > 6 ? (
           <select
-            aria-label="More rooms"
+            aria-label={i18nT("moreRooms")}
             className={LOBBY_SECONDARY}
             value=""
             onChange={(e) => {
@@ -179,8 +180,7 @@ export default function CallBreakoutBar({
             }}
           >
             <option value="" disabled>
-              More rooms
-            </option>
+              {i18nT("moreRooms")}</option>
             {choices.slice(6).map((r) => (
               <option key={r.n} value={r.n}>
                 {r.name}
@@ -194,19 +194,21 @@ export default function CallBreakoutBar({
 }
 
 function Bar({ children, onHeight, said }: { children?: React.ReactNode; onHeight: (px: number) => void; said: { by?: string; text: string } | null }) {
+    const { t: i18nT } = useTranslation();
+  
   const ref = React.useRef<HTMLDivElement>(null)
   useTellHeight(ref, onHeight)
   return (
     <div
       ref={ref}
       role="region"
-      aria-label="Breakout rooms"
+      aria-label={i18nT("breakoutRooms")}
       data-breakout-bar=""
       className="hub-pop-down flex flex-wrap items-center gap-x-2.5 gap-y-1.5 rounded-[14px] bg-[#1F2024] p-1.5 pl-3 text-[#EEEEF0] shadow-e3 ring-1 ring-inset ring-white/[0.06]"
     >
       {said ? (
         <p role="status" data-breakout-said="" className="basis-full py-0.5 text-ui-sm">
-          <span className="font-medium">{said.by ? `${said.by}, to every room: ` : "To every room: "}</span>
+          <span className="font-medium">{said.by ? i18nT("toEveryRoom", { value0: (said.by) }) : i18nT("toEveryRoom2")}</span>
           <span className="text-ink-2">{said.text}</span>
         </p>
       ) : null}

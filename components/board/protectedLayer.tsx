@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Protected objects on the board (miro-44; the record and its words are lib/board/protection), in one chunk the
 // workbench loads only when the board has a protected object or the reader may protect:
@@ -55,6 +56,8 @@ export function ProtectControl({
   canProtect: boolean
   lead?: boolean
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const all = useSceneElements<SceneElement>(api)
   const plan = React.useMemo(() => protectionPlan(selectedIn(all, [...ids]), record), [all, ids, record])
@@ -65,7 +68,7 @@ export function ProtectControl({
   const press = async () => {
     if (busy) return
     if (plan.ids.length > MAX_PROTECT) {
-      toast({ variant: "destructive", title: plan.protect ? "Nothing was protected" : "No protection was lifted", description: `Choose at most ${MAX_PROTECT} objects at a time.` })
+      toast({ variant: "destructive", title: plan.protect ? i18nT("nothingWasProtected") : i18nT("noProtectionWasLifted"), description: i18nT("chooseAtMostObjectsAt", { value0: (MAX_PROTECT) }) })
       return
     }
     setBusy(true)
@@ -93,7 +96,7 @@ export function ProtectControl({
           {who && <FloatingBarDivider />}
           <FloatingBarButton label={protectionLabel(plan.protect, plan.ids.length)} disabled={busy} aria-busy={busy || undefined} onClick={() => void press()} className="px-2 text-ink" data-protect-action={plan.protect ? "protect" : "lift"}>
             {!who && <Lock />}
-            <span>{plan.protect ? "Protect" : "Lift protection"}</span>
+            <span>{plan.protect ? "Protect" : i18nT("liftProtection")}</span>
           </FloatingBarButton>
         </>
       )}

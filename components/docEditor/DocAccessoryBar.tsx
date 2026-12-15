@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { useEditorState, type Editor } from "@tiptap/react"
@@ -46,6 +47,8 @@ export function DocAccessoryBar({
   /** Comment, when the host handles it itself. */
   onComment?: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   // The bar is its own chunk: the text may have taken focus before it came.
   const [focused, setFocused] = React.useState(() => editor.isFocused)
   const [dock, setDock] = React.useState<KeyboardDock>({ keyboard: 0, raise: 0 })
@@ -130,7 +133,7 @@ export function DocAccessoryBar({
   return (
     <div
       role="toolbar"
-      aria-label="Formatting"
+      aria-label={i18nT("formatting")}
       data-doc-accessory-bar=""
       style={{ bottom: dock.raise }}
       className="fixed inset-x-0 z-[var(--z-sticky)] border-t border-line bg-raised"
@@ -158,7 +161,7 @@ export function DocAccessoryBar({
         </div>
       ) : (
         <div className="flex h-11 items-center gap-1 overflow-x-auto px-2 no-scrollbar" data-edge-fade="">
-          <button type="button" aria-label="Turn into" aria-expanded={turnOpen} onMouseDown={keep} onClick={() => setTurnOpen(true)} className={btn()}>
+          <button type="button" aria-label={i18nT("turnInto")} aria-expanded={turnOpen} onMouseDown={keep} onClick={() => setTurnOpen(true)} className={btn()}>
             <Type />
             <ChevronDown className="!size-3" />
           </button>
@@ -197,7 +200,7 @@ export function DocAccessoryBar({
           <span className="flex-1" />
           <button
             type="button"
-            aria-label="Hide keyboard"
+            aria-label={i18nT("hideKeyboard")}
             onMouseDown={keep}
             onClick={() => editor.commands.blur()}
             className={btn()}

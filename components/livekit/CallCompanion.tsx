@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Another device in a call (meet-04), a part of its own (LazyCompanion): the
 // green room's other ways in while a call is going on, a companion's mode on
@@ -50,6 +51,8 @@ export interface CompanionOffersProps {
  * a picker closed without a choice joins nothing.
  */
 export function CompanionOffers({ elsewhere, joining, onJoin }: CompanionOffersProps) {
+    const { t: i18nT } = useTranslation();
+  
   const [presentable] = useState(() => canShareScreen())
   const [picking, setPicking] = useState(false)
   const present = async () => {
@@ -67,20 +70,17 @@ export function CompanionOffers({ elsewhere, joining, onJoin }: CompanionOffersP
     <div className="mt-3" data-companion-offers="">
       {elsewhere ? (
         <p role="note" className="mb-2 text-ui-sm text-ink-2 text-pretty">
-          You&apos;re in this call on another device. Switch here moves you to this one, and the other leaves.
-        </p>
+          {i18nT("youReInThisCall")}</p>
       ) : null}
-      <p className="text-meta text-ink-3">Or use this device without a microphone, camera or sound</p>
+      <p className="text-meta text-ink-3">{i18nT("orUseThisDeviceWithout")}</p>
       <div className="mt-1.5 flex flex-col gap-1.5 sm:flex-row">
         <Button variant="secondary" className="flex-1 pointer-coarse:h-11" disabled={busy} onClick={() => onJoin({ mode: "companion" })}>
           <MicOff aria-hidden />
-          Join as a companion
-        </Button>
+          {i18nT("joinAsACompanion")}</Button>
         {presentable ? (
           <Button variant="secondary" className="flex-1 pointer-coarse:h-11" disabled={busy} busy={picking} onClick={() => void present()}>
             <MonitorUp aria-hidden />
-            Present only
-          </Button>
+            {i18nT("presentOnly")}</Button>
         ) : null}
       </div>
     </div>
@@ -93,12 +93,13 @@ export function CompanionOffers({ elsewhere, joining, onJoin }: CompanionOffersP
  * hunt for Unmute never starts. Read out with the place pill.
  */
 export function CompanionMode({ present }: { present: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <p className={cn(STAGE_PILL, "whitespace-nowrap text-ink-2")} data-companion-mode="">
-      {present ? "Presenting only" : "Companion"}
+      {present ? i18nT("presentingOnly") : "Companion"}
       <span aria-hidden> · </span>
-      no sound here
-    </p>
+      {i18nT("noSoundHere")}</p>
   )
 }
 
@@ -140,6 +141,8 @@ export interface CallMovedProps {
  * tall and the phone's page draws it under its header and banner.
  */
 export function CallMoved({ reason, call, companion, onBack, backLabel, embedded }: CallMovedProps) {
+    const { t: i18nT } = useTranslation();
+  
   const { title, detail } = SAID[reason]
   return (
     <div
@@ -160,21 +163,19 @@ export function CallMoved({ reason, call, companion, onBack, backLabel, embedded
         >
           {reason === "moved" && companion ? (
             <Button className="pointer-coarse:h-11" onClick={() => companion({ mode: "companion" })}>
-              Use here as a companion
-            </Button>
+              {i18nT("useHereAsACompanion")}</Button>
           ) : null}
           {reason === "share_held" ? (
             <Button className="pointer-coarse:h-11" onClick={call.reset}>
-              Join the call
-            </Button>
+              {i18nT("joinTheCall")}</Button>
           ) : (
             <Button variant={reason === "moved" ? "secondary" : "default"} className="pointer-coarse:h-11" onClick={reason === "moved" ? call.switchBack : call.retry}>
-              {reason === "moved" ? "Switch back" : "Join as a companion again"}
+              {reason === "moved" ? i18nT("switchBack") : i18nT("joinAsACompanionAgain")}
             </Button>
           )}
           {onBack ? (
             <Button variant="ghost" className="pointer-coarse:h-11" onClick={onBack}>
-              {backLabel ?? "Back"}
+              {backLabel ?? i18nT("back")}
             </Button>
           ) : null}
         </div>

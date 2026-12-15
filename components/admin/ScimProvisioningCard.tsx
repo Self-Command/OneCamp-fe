@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
@@ -55,6 +56,8 @@ const EXPIRY_OPTIONS = [
 ] as const
 
 const ScimProvisioningCard = () => {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const confirm = useConfirm()
   const { data, isLoading, isError, mutate } = useFetch<{ data: { tokens: ScimToken[] } }>(
@@ -106,19 +109,19 @@ const ScimProvisioningCard = () => {
 
   const handleRevoke = (t: ScimToken) => {
     confirm({
-      title: `Revoke the SCIM token "${t.name}"?`,
+      title: i18nT("revokeTheSCIMToken", { value0: (t.name) }),
       // Names the consequence in the operator's terms: joiners and leavers stop being synced, which
       // is a silence rather than an error.
       description:
         "Your identity provider will stop being able to create or deactivate accounts immediately. " +
         "Joiners and leavers will need handling by hand until you connect a new credential.",
-      confirmText: "Revoke token",
+      confirmText: i18nT("revokeToken"),
       destructive: true,
       onConfirm: async () => {
         setBusyId(t.id)
         try {
           await revokeScimToken(t.id)
-          toast({ title: "SCIM credential revoked" })
+          toast({ title: i18nT("sCIMCredentialRevoked") })
           mutate()
         } catch {
           // surfaced
@@ -135,7 +138,7 @@ const ScimProvisioningCard = () => {
   if (isLoading) {
     // The list's own rows stand in, so nothing moves when it arrives.
     rows = (
-      <ul role="status" aria-label="Loading SCIM credentials" className="set-rows">
+      <ul role="status" aria-label={i18nT("loadingSCIMCredentials")} className="set-rows">
         {[0, 1].map((i) => (
           <li key={i} aria-hidden="true" className="set-row flex items-center gap-3">
             <Skeleton className="size-8 shrink-0 rounded-md" />
@@ -156,14 +159,14 @@ const ScimProvisioningCard = () => {
           <Network className="size-4" />
         </span>
         <div className="min-w-0">
-          <p className="text-sm font-medium text-foreground">No directory connected</p>
-          <p className="text-xs text-muted-foreground text-pretty">Create a credential, then paste it into your identity provider&apos;s SCIM settings.</p>
+          <p className="text-sm font-medium text-foreground">{i18nT("noDirectoryConnected")}</p>
+          <p className="text-xs text-muted-foreground text-pretty">{i18nT("createACredentialThenPaste")}</p>
         </div>
       </div>
     )
   } else {
     rows = (
-      <ul aria-label="SCIM credentials" className="set-rows">
+      <ul aria-label={i18nT("sCIMCredentials")} className="set-rows">
         {tokens.map((t) => {
           const live = isScimTokenLive(t)
           const expired = !t.revoked_at && !live
@@ -182,22 +185,22 @@ const ScimProvisioningCard = () => {
                     {/* Expired is said apart from revoked: only one of them was intended. */}
                     {t.revoked_at ? (
                       <>
-                        <StatusWord>Revoked</StatusWord>
+                        <StatusWord>{i18nT("revoked")}</StatusWord>
                         <span aria-hidden="true">·</span>
                       </>
                     ) : expired ? (
                       <>
-                        <StatusWord tone="warning">Expired</StatusWord>
+                        <StatusWord tone="warning">{i18nT("expired")}</StatusWord>
                         <span aria-hidden="true">·</span>
                       </>
                     ) : null}
                     {/* last_used_at is the only signal that a connected directory is alive. */}
                     <span>
                       {t.last_used_at
-                        ? `Last used ${shortDateTime(new Date(t.last_used_at))}`
-                        : "Never used: your identity provider has not connected yet"}
+                        ? i18nT("lastUsed", { value0: (shortDateTime(new Date(t.last_used_at))) })
+                        : i18nT("neverUsedYourIdentityProvider")}
                     </span>
-                    {t.expires_at && <span>· Expires {shortDate(new Date(t.expires_at))}</span>}
+                    {t.expires_at && <span>{i18nT("expires2")}{" "}{shortDate(new Date(t.expires_at))}</span>}
                   </p>
                 </div>
               </div>
@@ -208,8 +211,8 @@ const ScimProvisioningCard = () => {
                   className="h-8 w-8 shrink-0 text-muted-foreground hover:text-danger-ink"
                   disabled={busyId === t.id}
                   onClick={() => handleRevoke(t)}
-                  title="Revoke"
-                  aria-label={`Revoke ${t.name}`}
+                  title={i18nT("revoke")}
+                  aria-label={i18nT("revoke2", { value0: (t.name) })}
                 >
                   {busyId === t.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
                 </Button>
@@ -224,14 +227,13 @@ const ScimProvisioningCard = () => {
   return (
     <SettingsSection
       id="security-scim"
-      title="Directory provisioning (SCIM)"
-      description="Okta, Azure AD or another identity provider creates accounts for joiners and deactivates leavers. The credential belongs to the workspace, so it outlives whoever set it up."
+      title={i18nT("directoryProvisioningSCIM")}
+      description={i18nT("oktaAzureADOrAnother")}
       action={
         !scimLocked ? (
           <Button size="sm" onClick={openCreate} className={cn(sectionActionClass, "gap-1.5")}>
             <Plus />
-            New credential
-          </Button>
+            {i18nT("newCredential")}</Button>
         ) : undefined
       }
     >
@@ -249,11 +251,11 @@ const ScimProvisioningCard = () => {
         {!scimLocked && baseUrl !== "" && liveCount > 0 && (
           <SettingRow
             layout="stacked"
-            label="Point your identity provider here"
-            description="Authentication is OAuth Bearer Token: paste the credential as the token, and map email to userName."
+            label={i18nT("pointYourIdentityProviderHere")}
+            description={i18nT("authenticationIsOAuthBearerToken")}
             controlId="scim-endpoint"
           >
-            <CodeRow value={baseUrl} label="SCIM base URL" />
+            <CodeRow value={baseUrl} label={i18nT("sCIMBaseURL")} />
           </SettingRow>
         )}
         {rows}
@@ -262,11 +264,11 @@ const ScimProvisioningCard = () => {
       <Dialog open={creating} onOpenChange={(o) => !o && setCreating(false)}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>{created ? "Credential created" : "New SCIM credential"}</DialogTitle>
+            <DialogTitle>{created ? i18nT("credentialCreated") : i18nT("newSCIMCredential")}</DialogTitle>
             <DialogDescription>
               {created
-                ? "Paste it into your identity provider before closing."
-                : "Name it so you can tell which identity provider it belongs to."}
+                ? i18nT("pasteItIntoYourIdentity")
+                : i18nT("nameItSoYouCan")}
             </DialogDescription>
           </DialogHeader>
 
@@ -275,23 +277,23 @@ const ScimProvisioningCard = () => {
               {/* Shown once: only a hash is stored. Losing it means minting another and
                   reconfiguring the IdP, so it says so where the decision is made. */}
               <div data-token-reveal="" className="cfg-reveal-card space-y-2">
-                <p className="text-xs font-medium text-camp-sun-ink">Copy it now, it won&apos;t be shown again</p>
-                <CodeRow value={created.plaintext} label="SCIM credential" ellipsis="wrap" />
+                <p className="text-xs font-medium text-camp-sun-ink">{i18nT("copyItNowItWon2")}</p>
+                <CodeRow value={created.plaintext} label={i18nT("sCIMCredential")} ellipsis="wrap" />
               </div>
               {baseUrl !== "" && (
                 <div className="space-y-1.5">
-                  <p className="text-xs font-medium text-foreground">SCIM base URL</p>
-                  <CodeRow value={baseUrl} label="SCIM base URL" />
+                  <p className="text-xs font-medium text-foreground">{i18nT("sCIMBaseURL")}</p>
+                  <CodeRow value={baseUrl} label={i18nT("sCIMBaseURL")} />
                 </div>
               )}
               <DialogFooter>
-                <Button onClick={() => setCreating(false)}>Done</Button>
+                <Button onClick={() => setCreating(false)}>{i18nT("done")}</Button>
               </DialogFooter>
             </div>
           ) : (
             <div className="space-y-4">
               <div className="grid gap-2">
-                <Label htmlFor="scim-name">Name</Label>
+                <Label htmlFor="scim-name">{i18nT("name")}</Label>
                 <Input
                   ref={nameRef}
                   id="scim-name"
@@ -302,7 +304,7 @@ const ScimProvisioningCard = () => {
                     setName(e.target.value)
                     setNameError("")
                   }}
-                  placeholder="Okta production…"
+                  placeholder={i18nT("oktaProduction")}
                   maxLength={120}
                   aria-invalid={nameError ? true : undefined}
                   aria-describedby={nameError ? "scim-name-error" : undefined}
@@ -315,7 +317,7 @@ const ScimProvisioningCard = () => {
               </div>
 
               <div className="grid gap-2">
-                <Label id="scim-expiry-label">Expiry</Label>
+                <Label id="scim-expiry-label">{i18nT("expiry")}</Label>
                 {/* Defaults to no expiry: a directory connection runs unattended for years, and an expiry
                     nobody watches turns into provisioning that stopped weeks ago. */}
                 <SegmentedControl
@@ -329,11 +331,9 @@ const ScimProvisioningCard = () => {
 
               <DialogFooter>
                 <Button variant="ghost" onClick={() => setCreating(false)}>
-                  Cancel
-                </Button>
+                  {i18nT("cancel")}</Button>
                 <Button onClick={handleCreate} busy={saving}>
-                  Create credential
-                </Button>
+                  {i18nT("createCredential")}</Button>
               </DialogFooter>
             </div>
           )}

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useSelector } from "react-redux"
@@ -114,6 +115,8 @@ export function UpdateComposer({
   /** A number goal: where the number is now, and its unit. */
   number?: { current: number; unit: string }
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const copy = COPY[subject]
   const { toast } = useToast()
   const [health, setHealth] = useState<Health | Ending>(editing?.health ?? initialHealth ?? "on_track")
@@ -181,7 +184,7 @@ export function UpdateComposer({
         setUndo(body)
         setBody(d.text)
       } else {
-        toast({ title: "The AI isn't available right now", description: copy.stillThere })
+        toast({ title: i18nT("theAIIsnTAvailable"), description: copy.stillThere })
       }
     } catch {
       /* the server's message is shown already */
@@ -203,7 +206,7 @@ export function UpdateComposer({
         const res = await post({ ...input, ...(valueChanged ? { value: moved } : {}), channel_uuid: channel === NO_CHANNEL ? undefined : channel })
         const title = closing ? "Goal closed" : copy.posted
         if (res.channel_error) toast({ title, description: res.channel_error })
-        else toast({ title, description: res.channel ? `Also in #${res.channel}.` : copy.told })
+        else toast({ title, description: res.channel ? i18nT("alsoIn", { value0: (res.channel) }) : copy.told })
       }
       onDone()
     } catch {
@@ -262,7 +265,7 @@ export function UpdateComposer({
           {healths.map(pill)}
           {offerEndings && (
             <>
-              <span className="mx-1 text-xs text-muted-foreground">or close it:</span>
+              <span className="mx-1 text-xs text-muted-foreground">{i18nT("orCloseIt")}</span>
               {ENDINGS.map(pill)}
             </>
           )}
@@ -272,8 +275,7 @@ export function UpdateComposer({
       {number && !editing && !closing && (
         <div className="flex flex-col gap-1.5">
           <label htmlFor="update-value" className="text-xs font-medium text-muted-foreground">
-            Where the number is now
-          </label>
+            {i18nT("whereTheNumberIsNow")}</label>
           <div className="flex items-center gap-2">
             <Input
               id="update-value"
@@ -303,8 +305,7 @@ export function UpdateComposer({
               }}
               className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
             >
-              <Undo2 className="h-3 w-3" /> Undo the AI summary
-            </button>
+              <Undo2 className="h-3 w-3" /> {i18nT("undoTheAISummary")}</button>
           )}
         </div>
         <div className="relative">
@@ -322,7 +323,7 @@ export function UpdateComposer({
           {(busy === "draft" || busy === "ai") && (
             <div className="absolute inset-0 flex items-center justify-center rounded-md bg-background/60 text-sm text-muted-foreground backdrop-blur-[1px]">
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              {busy === "ai" ? "Writing a summary…" : copy.drafting}
+              {busy === "ai" ? i18nT("writingASummary") : copy.drafting}
             </div>
           )}
         </div>
@@ -334,19 +335,18 @@ export function UpdateComposer({
           {clientShare && (
             <label className="flex cursor-pointer items-center gap-2 text-sm">
               <Checkbox checked={shared} onCheckedChange={(v) => setShared(v === true)} />
-              Show on the project&apos;s client link
-            </label>
+              {i18nT("showOnTheProjectS")}</label>
           )}
           {!editing && myChannels.length > 0 && (
             <Select value={channel} onValueChange={setChannel}>
-              <SelectTrigger className="h-8 w-full text-xs sm:w-52" aria-label="Also post in a channel">
+              <SelectTrigger className="h-8 w-full text-xs sm:w-52" aria-label={i18nT("alsoPostInAChannel")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={NO_CHANNEL}>Don&apos;t post in a channel</SelectItem>
+                <SelectItem value={NO_CHANNEL}>{i18nT("donTPostInA")}</SelectItem>
                 {myChannels.map((c) => (
                   <SelectItem key={c.ch_uuid} value={c.ch_uuid}>
-                    Also post in #{c.ch_name}
+                    {i18nT("alsoPostIn")}{c.ch_name}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -359,15 +359,13 @@ export function UpdateComposer({
         {hasAI && !editing && (
           <Button type="button" variant="ghost" size="sm" className="gap-1.5" onClick={withAI} disabled={busy !== null}>
             <Sparkles className="h-3.5 w-3.5 text-agent-ink" />
-            Add an AI summary
-          </Button>
+            {i18nT("addAnAISummary")}</Button>
         )}
-        <span className="ml-auto hidden text-2xs text-muted-foreground sm:inline">Ctrl/⌘ + Enter to post</span>
+        <span className="ml-auto hidden text-2xs text-muted-foreground sm:inline">{i18nT("ctrlEnterToPost")}</span>
         <Button type="button" variant="ghost" size="sm" onClick={onDone} disabled={busy === "post"}>
-          Cancel
-        </Button>
+          {i18nT("cancel")}</Button>
         <Button type="submit" size="sm" variant={closing ? "secondary" : "default"} disabled={!canPost || waiting} busy={posting}>
-          {editing ? "Save" : closing ? "Close the goal" : copy.post}
+          {editing ? i18nT("save") : closing ? i18nT("closeTheGoal") : copy.post}
         </Button>
       </div>
     </form>

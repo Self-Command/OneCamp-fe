@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { Pencil, Trash2, Type, SmilePlus } from "@/lib/icons";
 
@@ -36,6 +37,8 @@ interface docCommentOptionsDrawerProps {
  * Edit showed for everyone, and failed for all but the author.
  */
 export function DocCommentMessageLongPressDrawer({ drawerOpenState, deleteMessage, setOpenState, onAddEmoji, copyTextToClipboard, editMessage, handleEmojiClick, isOwner }: docCommentOptionsDrawerProps) {
+      const { t: i18nT } = useTranslation();
+    
     // The doc in the address: the thread page it was opened from.
     const params = useParams<{ "doc-id"?: string }>()
     const canDelete = !!isOwner || isPhoneModerator(params?.["doc-id"])
@@ -74,8 +77,8 @@ export function DocCommentMessageLongPressDrawer({ drawerOpenState, deleteMessag
             <DrawerContent>
                 <div className="w-full mb-6 relative">
                     <DrawerHeader className="hidden">
-                        <DrawerTitle>Comment</DrawerTitle>
-                        <DrawerDescription>React to the comment, copy it, or change it.</DrawerDescription>
+                        <DrawerTitle>{i18nT("comment")}</DrawerTitle>
+                        <DrawerDescription>{i18nT("reactToTheCommentCopy")}</DrawerDescription>
                     </DrawerHeader>
 
                     <div className="flex-col p-4 pb-6 space-y-4">
@@ -86,7 +89,7 @@ export function DocCommentMessageLongPressDrawer({ drawerOpenState, deleteMessag
                                 preSelectedEmojis.map(( e) => {
                                     return (
 
-                                        <Button variant="ghost" size="icon" className="rounded-full h-12 w-12 transition-colors" key={e.emojiId} aria-label={`React with ${e.emojiName}`} onClick={()=>{emojiClick(e.emojiId)}}>
+                                        <Button variant="ghost" size="icon" className="rounded-full h-12 w-12 transition-colors" key={e.emojiId} aria-label={i18nT("reactWith", { value0: (e.emojiName) })} onClick={()=>{emojiClick(e.emojiId)}}>
                                             <span className="text-2xl">{e.emojiString}</span>
                                         </Button>
                                     )
@@ -98,7 +101,7 @@ export function DocCommentMessageLongPressDrawer({ drawerOpenState, deleteMessag
                                 variant="ghost"
                                 size="icon"
                                 className="rounded-full h-12 w-12 transition-colors"
-                                aria-label="Pick another reaction"
+                                aria-label={i18nT("pickAnotherReaction")}
                                 onClick={() => onAddEmoji()}
                             >
                                 <SmilePlus aria-hidden="true" className="h-[22px] w-[22px] text-muted-foreground" />

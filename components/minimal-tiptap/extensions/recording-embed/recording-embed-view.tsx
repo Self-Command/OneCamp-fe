@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import React from "react"
 import { NodeViewWrapper } from "@tiptap/react"
@@ -18,6 +19,8 @@ import { useGuestReader } from "@/components/minimal-tiptap/guestReader"
 // node's attributes; for a DM the recording is addressed by the OTHER
 // participant, so we pick the id that isn't the current user.
 export const RecordingEmbedView: React.FC<NodeViewProps> = ({ node }) => {
+    const { t: i18nT } = useTranslation();
+  
   const dispatch = useDispatch()
   // A guest has no session: the recording is the workspace's, not the link's.
   const guest = useGuestReader()
@@ -85,8 +88,7 @@ export const RecordingEmbedView: React.FC<NodeViewProps> = ({ node }) => {
           <span className="flex size-5 items-center justify-center rounded-md bg-camp-sky-tint text-camp-sky-ink">
             <Video className="size-3" aria-hidden="true" />
           </span>
-          A meeting recording, not shared through this link
-        </span>
+          {i18nT("aMeetingRecordingNotShared")}</span>
       </NodeViewWrapper>
     )
   }
@@ -102,19 +104,19 @@ export const RecordingEmbedView: React.FC<NodeViewProps> = ({ node }) => {
           <span className="flex size-5 items-center justify-center rounded-md bg-camp-sky-tint text-camp-sky-ink">
             <Video className="size-3" />
           </span>
-          <span>Play recording</span>
+          <span>{i18nT("playRecording")}</span>
         </button>
         {canExtract && (
           <button
             type="button"
             onClick={handleCreateTasks}
-            title="Turn this meeting's action items into tasks"
+            title={i18nT("turnThisMeetingSAction")}
             className="inline-flex h-7 select-none items-center gap-1.5 rounded-lg bg-raised px-2.5 text-ui-sm font-medium text-ink shadow-e1 transition-shadow hover:shadow-e2"
           >
             <span className="flex size-5 items-center justify-center rounded-md bg-camp-moss-tint text-camp-moss-ink">
               <CheckSquare className="size-3" />
             </span>
-            <span>Create tasks</span>
+            <span>{i18nT("createTasks")}</span>
           </button>
         )}
       </span>

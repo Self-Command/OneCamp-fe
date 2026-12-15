@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 
@@ -36,6 +37,8 @@ export default function ConnectedOverlay({
   onClose(): void
   onNavigate?: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const sheet = useSheetMode()
   const [view, setView] = React.useState<View>("list")
   const [rootTitle, setRootTitle] = React.useState(title ?? "")
@@ -56,12 +59,10 @@ export default function ConnectedOverlay({
       // Secondary: the list is what people come for; orange stays for a page's one action.
       <Button type="button" variant="secondary" className="w-full gap-2" onClick={() => setView("find")} data-connected-find="">
         <Waypoints className="size-4" aria-hidden="true" />
-        How is this connected to…
-      </Button>
+        {i18nT("howIsThisConnectedTo")}</Button>
     ) : (
       <Button type="button" variant="secondary" className="w-full" onClick={() => setView("list")}>
-        Back to connected
-      </Button>
+        {i18nT("backToConnected")}</Button>
     )
 
   const back =
@@ -71,7 +72,7 @@ export default function ConnectedOverlay({
         onClick={() => setView("list")}
         data-interactive="icon"
         className="-ml-1.5 inline-flex size-8 items-center justify-center rounded-md text-ink-2 outline-none transition-colors duration-[140ms] hover:text-ink focus-visible:ring-2 focus-visible:ring-ring"
-        aria-label="Back to what's connected"
+        aria-label={i18nT("backToWhatSConnected")}
       >
         <ChevronLeft className="size-5" aria-hidden="true" />
       </button>

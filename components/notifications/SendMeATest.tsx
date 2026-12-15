@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { Button } from "@/components/ui/button"
@@ -15,10 +16,12 @@ import { failureOf, type NotifyState, type TestAnswer } from "@/lib/notification
  * the page draws its place (its id and title) while the code comes.
  */
 export function NotifyTestSection() {
+    const { t: i18nT } = useTranslation();
+  
   return (
-    <SettingsSection id="notifications-test" title="Test" description="Check that notifications reach you, and see why or why not.">
+    <SettingsSection id="notifications-test" title={i18nT("test")} description={i18nT("checkThatNotificationsReachYou")}>
       <SettingsList>
-        <SettingRow label="Test notifications" controlId="notify_test" description="Sends one to your own devices now, and shows each step it took.">
+        <SettingRow label={i18nT("testNotifications")} controlId="notify_test" description={i18nT("sendsOneToYourOwn")}>
           <SendMeATest id="notify_test" />
         </SettingRow>
         <PushDeviceRow />
@@ -37,6 +40,8 @@ export function NotifyTestSection() {
  * only; the shared demo visitor is refused (its devices are every visitor's).
  */
 export function SendMeATest({ id }: { id?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   // The open panel's door: this button's element, or null while it is shut.
   const [door, setDoor] = React.useState<HTMLElement | null>(null)
   const [state, setState] = React.useState<NotifyState<TestAnswer>>({ status: "loading" })
@@ -59,7 +64,7 @@ export function SendMeATest({ id }: { id?: string }) {
         type="button"
         size="sm"
         variant="outline"
-        aria-label="Send me a test"
+        aria-label={i18nT("sendMeATest")}
         aria-describedby={id ? `${id}-desc` : undefined}
         aria-haspopup="dialog"
         aria-expanded={!!door}
@@ -70,8 +75,7 @@ export function SendMeATest({ id }: { id?: string }) {
           send()
         }}
       >
-        Send me a test
-      </Button>
+        {i18nT("sendMeATest")}</Button>
       {door ? <NotifyWhyPanel kind="test" state={state} onAgain={send} door={door} id={panelId} onClose={close} /> : null}
     </>
   )

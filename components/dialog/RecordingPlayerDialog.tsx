@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { displayNameOf } from "@/lib/personName"
 import {Dialog, DialogContent, DialogTitle} from "@/components/ui/dialog";
@@ -38,6 +39,8 @@ import {toast} from "@/hooks/use-toast";
 import {tabStop} from "@/lib/keys/tabOrder";
 
 export const RecordingPlayerDialog = () => {
+      const { t: i18nT } = useTranslation();
+    
     const dispatch = useDispatch();
     const {isOpen, data} = useSelector((state: RootState) => state.ui.recordingPlayer);
     const { isMobile } = useMedia();
@@ -216,7 +219,7 @@ export const RecordingPlayerDialog = () => {
             >
                  <div className="flex justify-between items-center">
                      <span className={cn("font-semibold text-xs", isActive ? "text-primary" : "text-muted-foreground")}>
-                        {displayNameOf(item.transcript_from) || "Unknown"}
+                        {displayNameOf(item.transcript_from) || i18nT("unknown")}
                      </span>
                      <span className="flex items-center gap-1">
                         {mayCorrect ? (
@@ -224,8 +227,8 @@ export const RecordingPlayerDialog = () => {
                                 type="button"
                                 variant="ghost"
                                 size="icon"
-                                aria-label="Correct this line"
-                                title="Correct this line"
+                                aria-label={i18nT("correctThisLine")}
+                                title={i18nT("correctThisLine")}
                                 // A mouse finds it on the line's hover; a finger (a phone, or any screen without hover) always sees it, 44 px.
                                 className="size-6 text-muted-foreground opacity-0 focus-visible:opacity-100 group-hover/line:opacity-100 max-md:size-11 max-md:opacity-100 [@media(hover:none)]:size-11 [@media(hover:none)]:opacity-100"
                                 onClick={(event) => {
@@ -291,7 +294,7 @@ export const RecordingPlayerDialog = () => {
     // head beside Close, as at 1280, whether or not the words are beside it.
     // On the Transcript row it read as the transcript's own (V-189).
     const phoneDownload = (className: string) => mediaUrl && isMobile ? (
-        <Button aria-label="Download recording" variant="ghost" size="sm" onClick={() => void download()} className={className}>
+        <Button aria-label={i18nT("downloadRecording")} variant="ghost" size="sm" onClick={() => void download()} className={className}>
             <Download className="h-4 w-4" />
         </Button>
     ) : null;
@@ -331,17 +334,17 @@ export const RecordingPlayerDialog = () => {
                         {mediaUrl && (
                              <Button variant="outline" size="sm" onClick={() => void download()} className="hidden md:flex gap-2 h-8">
                                 <Download className="h-3.5 w-3.5" />
-                                <span className="text-xs">Download</span>
+                                <span className="text-xs">{i18nT("download")}</span>
                             </Button>
                         )}
                         {phoneDownload("h-8 w-8 p-0")}
 
                         {!isMobile && (
-                            <Button aria-label={isFullscreen ? "Exit full screen" : "Full screen"} variant="ghost" size="icon" onClick={toggleFullscreen} className="h-8 w-8">
+                            <Button aria-label={isFullscreen ? i18nT("exitFullScreen") : i18nT("fullScreen")} variant="ghost" size="icon" onClick={toggleFullscreen} className="h-8 w-8">
                                 {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
                             </Button>
                         )}
-                        <Button aria-label="Close" variant="ghost" size="icon" onClick={handleClose} className="h-8 w-8">
+                        <Button aria-label={i18nT("closeAction")} variant="ghost" size="icon" onClick={handleClose} className="h-8 w-8">
                             <X className="h-5 w-5" />
                         </Button>
                     </div>
@@ -403,7 +406,7 @@ export const RecordingPlayerDialog = () => {
                             <span className="flex min-w-0 flex-1 items-center gap-2">
                                 {transcriptOnly ? <Captions className="size-4 text-ink-3" aria-hidden /> : null}
                                 {/* "wasn't recorded" is the link's (media=0), never said of a call this person can't see. */}
-                                {transcriptOnly && !refused ? "Transcript · this call wasn't recorded" : "Transcript"}
+                                {transcriptOnly && !refused ? i18nT("transcriptThisCallWasnT") : i18nT("transcript")}
                             </span>
                             {shownLines.length > 0
                                 ? translate.control({ translation: readTranslation, error: transcriptInfo.isError, reread: async () => {
@@ -420,16 +423,14 @@ export const RecordingPlayerDialog = () => {
                         <div className="flex-1 overflow-hidden px-1 py-2 relative [--list-end-room:0px]">
                              {shownLines.length === 0 && transcriptInfo.isLoading ? (
                                 <div className="absolute inset-0 flex justify-center items-center text-muted-foreground text-sm">
-                                    <LoaderCircle className="animate-spin h-4 w-4 mr-2" /> Loading transcript…
-                                </div>
+                                    <LoaderCircle className="animate-spin h-4 w-4 mr-2" /> {i18nT("loadingTranscript")}</div>
                              ) : refused ? (
                                 <CallRefused kind={refused} className="absolute inset-0" />
                              ) : transcriptFailed ? (
                                 <ErrorState compact subject="the transcript" className="absolute inset-0" onRetry={() => void transcriptInfo.mutate()} />
                              ) : shownLines.length === 0 ? (
                                 <div className="absolute inset-0 flex justify-center items-center text-muted-foreground text-sm">
-                                    No transcript available
-                                </div>
+                                    {i18nT("noTranscriptAvailable")}</div>
                              ) : (
                                 <VirtualInfiniteScroll
                                     items={shownLines}
@@ -499,6 +500,8 @@ export function RecordingStageMessage({
     /** What a refusal names: the call, or the recording alone when its words read beside it (V-1104). */
     noun?: "call" | "recording"
 }) {
+      const { t: i18nT } = useTranslation();
+    
     const box = (icon: ReactNode, title: string, detail: string, retry = false) => (
         <div role="status" className="flex max-w-sm flex-col items-center gap-2 px-6 text-center text-white" data-recording-state={media?.status ?? (loadError ? "error" : "loading")}>
             {icon}
@@ -506,8 +509,7 @@ export function RecordingStageMessage({
             <p className="text-ui-sm text-white/70 text-pretty">{detail}</p>
             {retry ? (
                 <Button size="sm" variant="secondary" className="mt-1" onClick={onRetry}>
-                    Try again
-                </Button>
+                    {i18nT("tryAgain")}</Button>
             ) : null}
         </div>
     )
@@ -544,7 +546,7 @@ export function RecordingStageMessage({
     return (
         <div role="status" className="flex gap-2 items-center text-white/70" data-recording-state="loading">
             <LoaderCircle className="animate-spin h-5 w-5" aria-hidden />
-            <span className="text-sm">Loading the recording…</span>
+            <span className="text-sm">{i18nT("loadingTheRecording")}</span>
         </div>
     )
 }

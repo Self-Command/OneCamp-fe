@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // BoardVersionHistoryDialog: lists a board's snapshots (version history) and
 // lets an editor/owner preview one, then restore the board to it or restore it
@@ -60,6 +61,8 @@ const REASON_META: Record<BoardSnapshot["reason"], { label: string; warning: boo
 }
 
 export function BoardVersionHistoryDialog({ open, onOpenChange, boardId }: BoardVersionHistoryDialogProps) {
+    const { t: i18nT } = useTranslation();
+  
   // Fetch only while open so closing the dialog drops the request. A failed
   // read is said in the list's place, so it raises no toast too.
   const endpoint = open && boardId ? `${BoardsGet.GetBoardSnapshots}?board_uuid=${boardId}` : ""
@@ -117,7 +120,7 @@ export function BoardVersionHistoryDialog({ open, onOpenChange, boardId }: Board
         .catch((e: unknown) => {
           // A server without the copy's route yet is news, not a failure; any other refusal says why.
           const notHere = notOnThisServerYet(apiErrorStatus(e), e, "Restoring into a copy")
-          toast(notHere ? { title: notHere } : { variant: "destructive", title: "Couldn't make the copy", description: apiErrorMessage(e, "Try again in a moment.") })
+          toast(notHere ? { title: notHere } : { variant: "destructive", title: "Couldn't make the copy", description: apiErrorMessage(e, i18nT("tryAgainInAMoment")) })
         })
         .finally(() => setCopying(false))
     },
@@ -130,12 +133,12 @@ export function BoardVersionHistoryDialog({ open, onOpenChange, boardId }: Board
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <History className="h-4 w-4 shrink-0" />
-            {previewing ? <PreviewTitle snapshot={previewing} /> : "Version history"}
+            {previewing ? <PreviewTitle snapshot={previewing} /> : i18nT("versionHistory")}
           </DialogTitle>
           <DialogDescription>
             {previewing
-              ? "Nothing changes until you choose. A copy is a new board of yours; the board itself stays as it is."
-              : "Preview an earlier version, then restore the board to it or into a copy. A restore takes effect when the board is reopened with everyone disconnected, and is itself reversible."}
+              ? i18nT("nothingChangesUntilYouChoose")
+              : i18nT("previewAnEarlierVersionThen")}
           </DialogDescription>
         </DialogHeader>
 
@@ -143,11 +146,11 @@ export function BoardVersionHistoryDialog({ open, onOpenChange, boardId }: Board
           {previewing ? (
             <BoardVersionPreview boardId={boardId} snapshotId={previewing.id} />
           ) : isLoading ? (
-            <ResourceListSkeleton label="Loading versions" />
+            <ResourceListSkeleton label={i18nT("loadingVersions")} />
           ) : isError && !data ? (
             <ErrorState compact subject="this board's history" detail={refusalReason(isError)} onRetry={() => void mutate()} />
           ) : snapshots.length === 0 ? (
-            <ResourceListEmpty icon={History} title="No versions yet" description="A version is kept as it is edited, every so often and before a large deletion." />
+            <ResourceListEmpty icon={History} title={i18nT("noVersionsYet")} description={i18nT("aVersionIsKeptAs")} />
           ) : (
             snapshots.map((snap) => (
               <SnapshotRow key={snap.id} snapshot={snap} onPreview={() => setPreviewing(snap)} />
@@ -161,23 +164,20 @@ export function BoardVersionHistoryDialog({ open, onOpenChange, boardId }: Board
             tertiary={
               <Button variant="ghost" onClick={() => setPreviewing(null)} className="min-h-11 w-full gap-1.5 sm:min-h-9 sm:w-auto">
                 <ArrowLeft className="h-3.5 w-3.5" />
-                Back
-              </Button>
+                {i18nT("back")}</Button>
             }
           >
             <Button variant="outline" onClick={() => handleCopy(previewing.id)} disabled={copying || restoringId !== null} className="min-h-11 gap-1.5 sm:min-h-9">
               {copying ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Copy className="h-3.5 w-3.5" />}
-              Restore into a copy
-            </Button>
+              {i18nT("restoreIntoACopy")}</Button>
             <Button onClick={() => handleRestore(previewing.id)} disabled={copying || restoringId !== null} className="min-h-11 gap-1.5 sm:min-h-9">
               {restoringId === previewing.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RotateCcw className="h-3.5 w-3.5" />}
-              Restore this version
-            </Button>
+              {i18nT("restoreThisVersion")}</Button>
           </DialogFooter>
         ) : (
           <DialogFooter className="sm:hidden">
             <DialogClose asChild>
-              <Button variant="outline">Close</Button>
+              <Button variant="outline">{i18nT("closeAction")}</Button>
             </DialogClose>
           </DialogFooter>
         )}
@@ -188,11 +188,15 @@ export function BoardVersionHistoryDialog({ open, onOpenChange, boardId }: Board
 
 /** The preview's title: when the version was kept. */
 function PreviewTitle({ snapshot }: { snapshot: BoardSnapshot }) {
+    const { t: i18nT } = useTranslation();
+  
   const relative = useRelativeTime(snapshot.created_at)
-  return <span className="truncate">Version from {relative || "just now"}</span>
+  return <span className="truncate">{i18nT("versionFrom")}{" "}{relative || i18nT("justNow")}</span>
 }
 
 function SnapshotRow({ snapshot, onPreview }: { snapshot: BoardSnapshot; onPreview: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const relative = useRelativeTime(snapshot.created_at)
   const meta = REASON_META[snapshot.reason] ?? REASON_META.interval
   const contributors = snapshot.contributors ?? []
@@ -209,20 +213,19 @@ function SnapshotRow({ snapshot, onPreview }: { snapshot: BoardSnapshot; onPrevi
     <div className={cn(RESOURCE_ROW, "justify-between gap-3")}>
       <div className="min-w-0">
         <div className="flex items-center gap-2">
-          <span className="truncate text-sm font-medium">{relative || "Just now"}</span>
+          <span className="truncate text-sm font-medium">{relative || i18nT("justNow2")}</span>
           <VersionReason label={meta.label} warning={meta.warning} />
         </div>
         <div className="mt-0.5 flex items-center gap-1.5">
           <Faces people={contributors.map((c) => ({ user_uuid: c.user_uuid, name: contributorName(c) }))} size={16} />
           <span className="truncate text-xs text-muted-foreground">
-            {namesSummary ? `Edited by ${namesSummary}` : `${snapshot.element_count} element${snapshot.element_count === 1 ? "" : "s"}`}
+            {namesSummary ? i18nT("editedBy", { value0: (namesSummary) }) : i18nT("element", { value0: (snapshot.element_count), value1: ((snapshot.element_count === 1 ? "" : i18nT("elementS"))) })}
           </span>
         </div>
       </div>
       <Button variant="outline" size="sm" onClick={onPreview} className="min-h-11 shrink-0 gap-1.5 sm:min-h-8">
         <Eye className="h-3.5 w-3.5" />
-        Preview
-      </Button>
+        {i18nT("preview")}</Button>
     </div>
   )
 }

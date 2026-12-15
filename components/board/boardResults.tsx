@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { ix } from "@/lib/ui/interactive"
 
@@ -17,7 +18,9 @@ export interface ResultsListProps {
  * no loading state between the button and the list (design review, 29 Oct). A row goes to its note.
  */
 export default function ResultsList({ results, textOf, onGo }: ResultsListProps) {
-  if (results.length === 0) return <p className="text-ui-sm text-ink-2">Nobody voted.</p>
+    const { t: i18nT } = useTranslation();
+  
+  if (results.length === 0) return <p className="text-ui-sm text-ink-2">{i18nT("nobodyVoted")}</p>
   const max = results[0].count || 1
   return (
     <ol className="grid w-72 gap-0.5 max-sm:w-full">

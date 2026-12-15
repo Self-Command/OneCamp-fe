@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useOpenCount } from "@/components/conversation/openCount"
 import React, { useCallback, useEffect, useState } from "react"
@@ -44,6 +45,8 @@ const CatchMeUpBanner: React.FC<CatchMeUpBannerProps> = ({
     isChannel = true,
     type = "channel",
 }) => {
+      const { t: i18nT } = useTranslation();
+    
     const opened = useOpenCount()
     const unreadCount = given ?? opened ?? 0
     const [state, setState] = useState<"idle" | "loading" | "summary" | "dismissed">("idle")
@@ -128,19 +131,18 @@ const CatchMeUpBanner: React.FC<CatchMeUpBannerProps> = ({
                 "relative z-10 animate-in fade-in slide-in-from-top-2 duration-200",
             )}
             role="region"
-            aria-label="AI summary"
+            aria-label={i18nT("aISummary")}
         >
             {state === "idle" && (
                 <div className="flex items-center gap-3 flex-wrap">
                     <Sparkles className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                     <div className="flex-1 text-sm text-muted-foreground min-w-0">
                         <span className="font-semibold text-foreground">
-                            {unreadCount} unread messages
-                        </span>
+                            {unreadCount} {i18nT("unreadMessages")}</span>
                         {channelName && (
                             <>
                                 {" "}
-                                in <span className="text-foreground/80">{subjectLabel}</span>
+                                {i18nT("in")}{" "}<span className="text-foreground/80">{subjectLabel}</span>
                             </>
                         )}
                     </div>
@@ -150,14 +152,13 @@ const CatchMeUpBanner: React.FC<CatchMeUpBannerProps> = ({
                         busy={isSubmitting}
                         className="shrink-0"
                     >
-                        Catch me up
-                    </Button>
+                        {i18nT("catchMeUp")}</Button>
                     <Button
                         variant="ghost"
                         size="icon"
                         className="h-8 w-8 shrink-0"
                         onClick={handleDismiss}
-                        aria-label="Dismiss"
+                        aria-label={i18nT("dismiss")}
                     >
                         <X className="h-4 w-4" />
                     </Button>
@@ -169,8 +170,7 @@ const CatchMeUpBanner: React.FC<CatchMeUpBannerProps> = ({
                     <div className="flex items-center gap-3">
                         <Sparkles className="h-4 w-4 shrink-0 text-primary animate-pulse" aria-hidden="true" />
                         <span className="flex-1 text-sm text-muted-foreground">
-                            Reading {unreadCount} messages…
-                        </span>
+                            {i18nT("reading")}{" "}{unreadCount} {i18nT("messages2")}</span>
                     </div>
                     <div className="flex flex-col gap-2 pl-7">
                         <Skeleton className="h-3 w-[90%]" />
@@ -185,14 +185,14 @@ const CatchMeUpBanner: React.FC<CatchMeUpBannerProps> = ({
                     <div className="flex items-center gap-3">
                         <Sparkles className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                         <span className="flex-1 text-sm font-semibold text-foreground truncate">
-                            AI summary: {subjectLabel}
+                            {i18nT("aISummary2")}{" "}{subjectLabel}
                         </span>
                         <Button
                             variant="ghost"
                             size="icon"
                             className="h-8 w-8 shrink-0"
                             onClick={handleDismiss}
-                            aria-label="Dismiss"
+                            aria-label={i18nT("dismiss")}
                         >
                             <X className="h-4 w-4" />
                         </Button>
@@ -220,8 +220,7 @@ const CatchMeUpBanner: React.FC<CatchMeUpBannerProps> = ({
                         onClick={handleCatchMeUp}
                         className="border-destructive/30 text-danger-ink"
                     >
-                        Retry
-                    </Button>
+                        {i18nT("retry")}</Button>
                 </div>
             )}
         </div>

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import Link from "next/link"
 import type { ReactNode } from "react"
@@ -81,6 +82,8 @@ export interface CallCardProps {
  * nothing itself: the post's facts and the call's read come in as props.
  */
 export function CallCard({ facts, read, inChannel, faces, href, caller, mine = false, group = false }: CallCardProps) {
+    const { t: i18nT } = useTranslation();
+  
   const { state, came, people } = huddleCardState(facts, read, inChannel)
   const live = state === "live"
   const now = useNow(live)
@@ -115,7 +118,7 @@ export function CallCard({ facts, read, inChannel, faces, href, caller, mine = f
       </span>
       {live && href && (
         <Button asChild size="sm" className={ACTION}>
-          <Link href={href} prefetch={false} onClick={(e) => e.stopPropagation()} aria-label="Join the huddle">Join</Link>
+          <Link href={href} prefetch={false} onClick={(e) => e.stopPropagation()} aria-label={i18nT("joinTheHuddle")}>{i18nT("join")}</Link>
         </Button>
       )}
       {/* A missed call, in Join's place: the one called calls back, the one who called calls again (slack-06 H2). */}
@@ -123,7 +126,7 @@ export function CallCard({ facts, read, inChannel, faces, href, caller, mine = f
         <Button asChild size="sm" variant="outline" className={ACTION}>
           <Link href={href} prefetch={false} onClick={(e) => e.stopPropagation()} aria-label={mine ? undefined : callBackLabel(caller, group)}>
             <Phone aria-hidden="true" />
-            {mine ? "Call again" : "Call back"}
+            {mine ? i18nT("callAgain") : i18nT("callBack")}
           </Link>
         </Button>
       )}

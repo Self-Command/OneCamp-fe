@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * Following someone, said on screen (B8, miro-04 4): a ring in their hue
@@ -34,6 +35,8 @@ const hueOf = (leader: FollowLeader) =>
  * presenter, miro-21 3), so there is no way to stop.
  */
 export function FollowFrame({ leader, said, onStop, held = false, className }: { leader: FollowLeader | null; said: string; onStop: () => void; held?: boolean; className?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <>
       {leader && (
@@ -44,9 +47,9 @@ export function FollowFrame({ leader, said, onStop, held = false, className }: {
               className,
             )}
           >
-            <span>Following {leader.name || "them"}</span>
+            <span>{i18nT("following2")}{" "}{leader.name || "them"}</span>
             {held ? (
-              <span className="pr-1.5 text-white/80">· held</span>
+              <span className="pr-1.5 text-white/80">{i18nT("held2")}</span>
             ) : (
               <>
                 {/* A phone has no Esc key: a key hint, which a touch screen with no hover hides (globals.css, mobile T5). */}
@@ -60,8 +63,7 @@ export function FollowFrame({ leader, said, onStop, held = false, className }: {
                   onClick={onStop}
                   className="rounded-md px-1.5 py-0.5 outline-none transition-colors hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white"
                 >
-                  Stop
-                </button>
+                  {i18nT("stop")}</button>
               </>
             )}
           </div>

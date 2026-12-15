@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Share a project with a client: a link to its tasks by status, and, if the
 // admin allows it, the tasks' comments. Basecamp's client access, without
@@ -17,6 +18,8 @@ import { useProjectHue } from "@/lib/projectHue"
  * and can't do, in words.
  */
 export function ClientPreview({ projectId }: { projectId: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const hue = useProjectHue(projectId)
   return (
     <div data-client-preview="" className="grid gap-3 sm:grid-cols-[minmax(0,11rem)_1fr]">
@@ -26,7 +29,7 @@ export function ClientPreview({ projectId }: { projectId: string }) {
           <div className="flex items-center gap-1.5">
             <ProjectTile id={projectId} size={16} />
             <span className="h-1.5 w-12 rounded-sm bg-press" />
-            <span className="ml-auto rounded-sm bg-camp-sun-tint px-1 text-micro font-medium text-camp-sun-ink">Guest</span>
+            <span className="ml-auto rounded-sm bg-camp-sun-tint px-1 text-micro font-medium text-camp-sun-ink">{i18nT("guest")}</span>
           </div>
           <div className="grid grid-cols-3 gap-1">
             {[3, 2, 1].map((n, i) => (
@@ -38,21 +41,23 @@ export function ClientPreview({ projectId }: { projectId: string }) {
         </div>
       </div>
       <ul className="grid content-center gap-1.5 text-xs text-ink-2">
-        <li className="flex items-start gap-2"><Eye className="mt-px size-3.5 shrink-0 text-ink-3" aria-hidden="true" />Its tasks by status, its timeline and the updates you share.</li>
-        <li className="flex items-start gap-2"><Check className="mt-px size-3.5 shrink-0 text-camp-moss" aria-hidden="true" />Comments and approvals, if you allow them.</li>
-        <li className="flex items-start gap-2"><Lock className="mt-px size-3.5 shrink-0 text-ink-3" aria-hidden="true" />No other project, channel or person&apos;s profile.</li>
+        <li className="flex items-start gap-2"><Eye className="mt-px size-3.5 shrink-0 text-ink-3" aria-hidden="true" />{i18nT("itsTasksByStatusIts")}</li>
+        <li className="flex items-start gap-2"><Check className="mt-px size-3.5 shrink-0 text-camp-moss" aria-hidden="true" />{i18nT("commentsAndApprovalsIfYou")}</li>
+        <li className="flex items-start gap-2"><Lock className="mt-px size-3.5 shrink-0 text-ink-3" aria-hidden="true" />{i18nT("noOtherProjectChannelOr")}</li>
       </ul>
     </div>
   )
 }
 
 export function ProjectShareDialog({ projectId, open, onOpenChange }: { projectId: string; open: boolean; onOpenChange: (o: boolean) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Share with a client</DialogTitle>
-          <DialogDescription>Clients see where their work stands without asking, and need no account.</DialogDescription>
+          <DialogTitle>{i18nT("shareWithAClient")}</DialogTitle>
+          <DialogDescription>{i18nT("clientsSeeWhereTheirWork")}</DialogDescription>
         </DialogHeader>
         <ClientPreview projectId={projectId} />
         {/* Remounted on each open so a link shown once isn't shown again. */}

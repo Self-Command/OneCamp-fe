@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useEffect, useState } from "react"
 import { cn } from "@/lib/utils/helpers/cn"
@@ -20,6 +21,8 @@ const SHOW_AFTER_MS = 150
  * motion. A load faster than 150 ms never shows it at all.
  */
 export const ChatLoadingSkeleton = () => {
+      const { t: i18nT } = useTranslation();
+    
     const [shown, setShown] = useState(false)
     useEffect(() => {
         const t = window.setTimeout(() => setShown(true), SHOW_AFTER_MS)
@@ -30,7 +33,7 @@ export const ChatLoadingSkeleton = () => {
         // sits at its end (MessageListVirtua), and a skeleton at the top swapped
         // for messages at the bottom was a jump the length of the screen. On a
         // phone it keeps clear of the floating composer, as the list does.
-        <div data-message-skeleton="" data-shown={shown || undefined} role="status" aria-label="Loading messages" className={cn("flex h-full w-full flex-col justify-end overflow-hidden pb-[150px] md:pb-4", !shown && "invisible")}>
+        <div data-message-skeleton="" data-shown={shown || undefined} role="status" aria-label={i18nT("loadingMessages")} className={cn("flex h-full w-full flex-col justify-end overflow-hidden pb-[150px] md:pb-4", !shown && "invisible")}>
             {BODIES.map((lines, i) => (
                 <div
                     key={i}

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * The profile card (design v3, hub.md P1): a glance, not a modal. A 72px
@@ -96,6 +97,8 @@ export function AwayChip({ words }: { words: string }) {
 }
 
 export function ProfileCard(p: ProfileCardProps) {
+    const { t: i18nT } = useTranslation();
+  
   const hue = personHue(p.name)
   const agent = p.kind === "agent"
   const bot = p.kind === "bot"
@@ -113,7 +116,7 @@ export function ProfileCard(p: ProfileCardProps) {
           type="button"
           disabled={!p.onPhoto}
           onClick={p.onPhoto}
-          aria-label={`See ${p.name}'s photo`}
+          aria-label={i18nT("seeSPhoto", { value0: (p.name) })}
           className="hub-pop-in relative block rounded-full enabled:cursor-pointer disabled:cursor-default focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           style={{ animationDelay: "40ms", width: avatarPx, height: avatarPx }}
         >
@@ -139,7 +142,7 @@ export function ProfileCard(p: ProfileCardProps) {
 
       <div className="px-4 pb-4 pt-2">
         {p.loading && !p.name ? (
-          <div className="space-y-2" role="status" aria-label="Loading their profile">
+          <div className="space-y-2" role="status" aria-label={i18nT("loadingTheirProfile")}>
             <Skeleton className="h-5 w-40" />
             <Skeleton className="h-4 w-28" />
           </div>
@@ -188,12 +191,14 @@ export function ProfileCard(p: ProfileCardProps) {
 
 /** An agent's Active or Paused pill. */
 export function AgentStatePill({ active }: { active: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <span
       data-agent-state={active ? "active" : "paused"}
       className={cn("inline-flex h-[18px] items-center rounded-[5px] px-1.5 text-micro font-medium", active ? "bg-camp-moss-tint text-camp-moss-ink" : "bg-camp-sun-tint text-camp-sun-ink")}
     >
-      {active ? "Active" : "Paused"}
+      {active ? i18nT("activeStatus") : i18nT("paused")}
     </span>
   )
 }

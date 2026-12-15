@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * "Publish as a web page", inside a doc's "Anyone with the link" card (docs
@@ -50,6 +51,8 @@ export function PublishSection({ links, publishAllowed = true, onChanged }: {
   publishAllowed?: boolean
   onChanged: (link: ResourceGuestLink) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const view = links.find((l) => l.capability === "view")
   const published = view?.slug ? view : undefined
   const [busy, setBusy] = React.useState(false)
@@ -62,15 +65,13 @@ export function PublishSection({ links, publishAllowed = true, onChanged }: {
   if (!view) {
     return links.length ? (
       <p className="text-meta text-ink-3" data-publish="needs-view">
-        To publish this doc as a web page, make a “Can view” link: a published page is read-only.
-      </p>
+        {i18nT("toPublishThisDocAs")}</p>
     ) : null
   }
   if (!publishAllowed && !published) {
     return (
       <p className="text-meta text-ink-3" data-publish="off-for-workspace">
-        This workspace doesn&apos;t let pages be published to the web.
-      </p>
+        {i18nT("thisWorkspaceDoesnTLet")}</p>
     )
   }
 
@@ -82,7 +83,7 @@ export function PublishSection({ links, publishAllowed = true, onChanged }: {
       onChanged(next)
       return true
     } catch (err) {
-      setError(apiErrorMessage(err, "That couldn't be saved. Try again in a moment."))
+      setError(apiErrorMessage(err, i18nT("thatCouldnTBeSaved")))
       return false
     } finally {
       setBusy(false)
@@ -94,11 +95,11 @@ export function PublishSection({ links, publishAllowed = true, onChanged }: {
   const slugChanged = !!published && slugTyped !== "" && slugTyped !== published.slug
 
   return (
-    <section className="flex flex-col gap-2 rounded-xl bg-sunken p-3" aria-label="Publish as a web page" data-publish={published ? "on" : "off"}>
+    <section className="flex flex-col gap-2 rounded-xl bg-sunken p-3" aria-label={i18nT("publishAsAWebPage")} data-publish={published ? "on" : "off"}>
       <SettingRow
         name="publish"
         icon={<Globe aria-hidden="true" />}
-        label="Publish as a web page"
+        label={i18nT("publishAsAWebPage")}
         help={published ? "A fast, read-only page at its own address, with this link's expiry." : "Give this link a readable address, as a fast, read-only page."}
         checked={!!published}
         disabled={busy}
@@ -118,7 +119,7 @@ export function PublishSection({ links, publishAllowed = true, onChanged }: {
               <input
                 value={slugDraft}
                 onChange={(e) => setSlugDraft(e.target.value)}
-                aria-label="The page's address"
+                aria-label={i18nT("thePageSAddress")}
                 spellCheck={false}
                 autoCapitalize="none"
                 autoComplete="off"
@@ -128,15 +129,14 @@ export function PublishSection({ links, publishAllowed = true, onChanged }: {
             </label>
             {slugChanged ? (
               <Button size="sm" type="submit" busy={busy}>
-                Save
-              </Button>
+                {i18nT("save")}</Button>
             ) : (
               <>
-                <CopyLinkButton href={published.url} label="Copy address" className="shrink-0 max-md:h-11" />
+                <CopyLinkButton href={published.url} label={i18nT("copyAddress")} className="shrink-0 max-md:h-11" />
                 <Button asChild variant="ghost" size="sm" className="shrink-0 gap-1.5 max-md:h-11">
-                  <a href={published.url} target="_blank" rel="noopener noreferrer" aria-label="Open the page">
+                  <a href={published.url} target="_blank" rel="noopener noreferrer" aria-label={i18nT("openThePage")}>
                     <ExternalLink aria-hidden="true" className="size-3.5" />
-                    <span className="max-sm:sr-only">Open</span>
+                    <span className="max-sm:sr-only">{i18nT("open")}</span>
                   </a>
                 </Button>
               </>
@@ -145,7 +145,7 @@ export function PublishSection({ links, publishAllowed = true, onChanged }: {
           <SettingRow
             name="indexable"
             icon={<Globe aria-hidden="true" />}
-            label="Let search engines find this page"
+            label={i18nT("letSearchEnginesFindThis")}
             help="Google and others may list it in their results."
             checked={!!published.indexable}
             disabled={busy}
@@ -154,7 +154,7 @@ export function PublishSection({ links, publishAllowed = true, onChanged }: {
           <SettingRow
             name="copies"
             icon={<Copy aria-hidden="true" />}
-            label="Members can copy it"
+            label={i18nT("membersCanCopyIt")}
             help="People in this workspace can copy the page into their own docs."
             checked={!!published.allow_copies}
             disabled={busy}
@@ -163,7 +163,7 @@ export function PublishSection({ links, publishAllowed = true, onChanged }: {
           <SettingRow
             name="password"
             icon={<KeyRound aria-hidden="true" />}
-            label="Require a password"
+            label={i18nT("requireAPassword")}
             help={published.has_password ? "Readers enter it once on each device. A new one ends every unlock before it." : "Readers enter it once on each device."}
             checked={!!published.has_password || passwordOpen}
             disabled={busy}
@@ -194,20 +194,19 @@ export function PublishSection({ links, publishAllowed = true, onChanged }: {
                 type="password"
                 value={passwordDraft}
                 onChange={(e) => setPasswordDraft(e.target.value)}
-                placeholder={published.has_password ? "A new password" : SECRET_HINT}
-                aria-label="Password"
+                placeholder={published.has_password ? i18nT("aNewPassword") : SECRET_HINT}
+                aria-label={i18nT("password")}
                 autoComplete="new-password"
                 className="min-w-0 flex-1"
               />
               <Button size="sm" type="submit" disabled={!passwordDraft} busy={busy}>
-                {published.has_password ? "Change" : "Set password"}
+                {published.has_password ? i18nT("change2") : i18nT("setPassword")}
               </Button>
             </form>
           ) : published.has_password ? (
             <Button variant="ghost" size="sm" className="self-start text-ink-2 max-md:h-11 md:ml-10" onClick={() => setPasswordOpen(true)}>
               <KeyRound aria-hidden="true" className="size-3.5" />
-              Change the password
-            </Button>
+              {i18nT("changeThePassword")}</Button>
           ) : null}
         </div>
       ) : null}

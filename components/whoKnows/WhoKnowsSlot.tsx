@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 
@@ -96,6 +97,8 @@ export function WhoKnowsSlot({ words, typed, rowsBelow = false }: { words: strin
  * layer's fade when long names wrap at 390, never a hard cut.
  */
 export function WhoKnowsFrame({ words, action, children }: { words: string; action?: React.ReactNode; children: React.ReactNode }) {
+    const { t: i18nT } = useTranslation();
+  
   const titleId = "who-knows-strip-title"
   return (
     <section aria-labelledby={titleId} data-who-knows-strip="" className="mt-3 flex h-[276px] flex-col rounded-xl bg-raised p-2 shadow-e1 sm:h-[208px]">
@@ -104,7 +107,7 @@ export function WhoKnowsFrame({ words, action, children }: { words: string; acti
           <UserRoundSearch className="size-3.5" />
         </span>
         <h2 id={titleId} className="line-clamp-1 min-w-0 flex-1 break-words text-meta font-medium text-ink-2">
-          Who knows about <span className="text-ink">“{words.trim()}”</span>
+          {i18nT("whoKnowsAbout")}{" "}<span className="text-ink">“{words.trim()}”</span>
         </h2>
         {action}
       </div>
@@ -117,8 +120,10 @@ export function WhoKnowsFrame({ words, action, children }: { words: string; acti
 
 /** The strip while it finds who knows: its people's rows, waiting. */
 export function StripLoading() {
+    const { t: i18nT } = useTranslation();
+  
   return (
-    <div role="status" aria-label="Finding who knows">
+    <div role="status" aria-label={i18nT("findingWhoKnows")}>
       <SkeletonRows rows={STRIP_PEOPLE} avatar lines={2} />
     </div>
   )

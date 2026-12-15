@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 import MembersList from "@/components/member/membersList";
 import {useFetch} from "@/hooks/useFetch";
 import { GetEndpointUrl, PostEndpointUrl } from "@/services/endPoints";
@@ -25,6 +26,8 @@ interface memberContentProp {
 }
 
 export const ProjectMemberContent: React.FC<memberContentProp> = ({projectId}) => {
+      const { t: i18nT } = useTranslation();
+    
     const projectInfo = useFetch<ProjectInfoRawInterface>(projectId ? GetEndpointUrl.GetProjectMembers + '/' + projectId : '')
     const post = usePost()
 
@@ -58,7 +61,7 @@ export const ProjectMemberContent: React.FC<memberContentProp> = ({projectId}) =
             await setMemberRole(axiosInstance, projectId, id, custom ? `custom:${custom.id}` : role)
         } catch (err) {
             void projectInfo.mutate(before, false)
-            toast({title: apiErrorMessage(err, "Couldn't change their role."), variant: "destructive"})
+            toast({title: apiErrorMessage(err, i18nT("couldnTChangeTheirRole")), variant: "destructive"})
         } finally {
             setChanging("")
         }
@@ -165,9 +168,9 @@ export const ProjectMemberContent: React.FC<memberContentProp> = ({projectId}) =
             dispatch(openUI({
                 key: 'confirmAlert',
                 data: {
-                    title: "Remove this member from the project?",
-                    description: "They lose access to the project and its tasks. You can add them back later.",
-                    confirmText: "Remove member",
+                    title: i18nT("removeThisMemberFromThe2"),
+                    description: i18nT("theyLoseAccessToThe2"),
+                    confirmText: i18nT("removeMember"),
                     destructive: true,
                     onConfirm: ()=>{executeRemoveMember(id)}
                 }
@@ -227,7 +230,7 @@ export const ProjectMemberContent: React.FC<memberContentProp> = ({projectId}) =
                     url={projectId ? `${ProjectsGet.UserListNotBelongToProjectButBelongsToTeam}/${projectId}` : ""}
                     onAdd={handleAddMember}
                     searchPlaceholder="Find someone in the team…"
-                    empty="Nobody in the team by that name."
+                    empty={i18nT("nobodyInTheTeamBy")}
                 />
             )}
             <MembersList isAdmin={access.manage_people} usersList={projectInfo.data?.data.project_members || []}

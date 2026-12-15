@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useSearchParams } from "next/navigation"
 import { ScrollArea } from "@/components/ui/scroll-area"
@@ -81,6 +82,8 @@ const HitRow = memo(SearchResultRow)
  * read differently from what was typed is said under the field.
  */
 export default function SearchPage() {
+      const { t: i18nT } = useTranslation();
+    
     const searchParams = useSearchParams()
     // query is what the app links with; q is what people and browsers type; view, a saved search.
     const query = searchParams.get("query") || searchParams.get("q") || ""
@@ -215,9 +218,9 @@ export default function SearchPage() {
                             value={inputValue}
                             onValueChange={setInputValue}
                             onKeyDown={toFirstHit}
-                            aria-label="Search"
+                            aria-label={i18nT("search")}
                             name="query"
-                            placeholder={within ? `Search in ${withinName}…` : "Search messages, docs, tasks and people…"}
+                            placeholder={within ? i18nT("searchIn", { value0: (withinName) }) : i18nT("searchMessagesDocsTasksAnd")}
                             hint={SLASH_HINT}
                         />
                     </form>
@@ -274,12 +277,14 @@ const SLASH_HINT = <kbd className="kbd pointer-events-none me-0.5 hidden md:inli
  * top bar already says "Search". Drawn once: a key or an answer leaves it.
  */
 const SearchTitleRow = memo(function SearchTitleRowView({ onBack }: { onBack: () => void }) {
+      const { t: i18nT } = useTranslation();
+    
     return (
         <div data-search-title-row="" className="hidden h-[52px] shrink-0 items-center gap-2 border-b border-line px-4 sm:flex md:pl-5">
-            <Button variant="ghost" size="icon-sm" onClick={onBack} aria-label="Go back" className="-ml-1">
+            <Button variant="ghost" size="icon-sm" onClick={onBack} aria-label={i18nT("goBack")} className="-ml-1">
                 <ArrowLeft className="size-4" />
             </Button>
-            <h1 className="text-title-3 font-semibold text-foreground">Search</h1>
+            <h1 className="text-title-3 font-semibold text-foreground">{i18nT("search")}</h1>
         </div>
     )
 })
@@ -319,6 +324,8 @@ const SearchPageAnswer = memo(function SearchPageAnswerPart({
     inputRef: React.RefObject<HTMLInputElement | null>
     listRef: React.RefObject<HTMLDivElement | null>
 }) {
+      const { t: i18nT } = useTranslation();
+    
     const router = useRouter()
     const aiAvailable = useAIAvailable()
     const {
@@ -380,8 +387,8 @@ const SearchPageAnswer = memo(function SearchPageAnswerPart({
                 {!listLoading && results.length > 0 ? (
                     <>
                         <span data-search-count="" className="min-w-0 truncate">
-                            {total === 1 ? "1 result" : `${total.toLocaleString("en-GB")} results`}
-                            {countWords ? ` for “${countWords}”` : null}
+                            {total === 1 ? i18nT("t1Result") : i18nT("results", { value0: (total.toLocaleString("en-GB")) })}
+                            {countWords ? i18nT("for", { value0: (countWords) }) : null}
                         </span>
                         <span aria-hidden>·</span>
                         <SortPart sort={sort} onSort={setSort} />
@@ -402,7 +409,7 @@ const SearchPageAnswer = memo(function SearchPageAnswerPart({
             <WhoKnowsSlot words={!isError && !within ? words : ""} typed={inputValue} rowsBelow={!listLoading && results.length > 0} />
 
             {listLoading ? (
-                <div role="status" aria-label="Searching across all records" className="mt-3">
+                <div role="status" aria-label={i18nT("searchingAcrossAllRecords")} className="mt-3">
                     {[0, 1, 2, 3, 4, 5].map((i) => (
                         <HubRowSkeleton key={i} density="two-line" />
                     ))}
@@ -462,34 +469,31 @@ const SearchPageAnswer = memo(function SearchPageAnswerPart({
                                 disabled={isLoadingMore}
                                 busy={isLoadingMore}
                             >
-                                {isLoadingMore ? "Loading more…" : "Show more"}
+                                {isLoadingMore ? i18nT("loadingMore") : i18nT("showMore2")}
                             </Button>
                         </div>
                     ) : null}
                     <p className="hidden pl-7 text-meta text-ink-3 md:flex md:items-center md:gap-1">
                         <kbd className="kbd">↑</kbd>
-                        <kbd className="kbd">↓</kbd> to move through them
-                    </p>
+                        <kbd className="kbd">↓</kbd> {i18nT("toMoveThroughThem")}</p>
                 </div>
             ) : !shown ? (
                 <div data-search-empty="blank" className="mt-12 flex flex-col items-start">
                     <SpotPart className="mb-4" />
-                    <h2 className="text-heading font-semibold text-foreground">Search your workspace</h2>
+                    <h2 className="text-heading font-semibold text-foreground">{i18nT("searchYourWorkspace")}</h2>
                     <p className="mt-1 max-w-sm text-ui text-ink-2 text-pretty">
-                        Find chats, posts, docs and people across everything you have access to.
-                    </p>
+                        {i18nT("findChatsPostsDocsAnd")}</p>
                     <SavedListPart selfUUID={selfUUID} />
                 </div>
             ) : (
                 <div data-search-empty="none" className="mt-12 flex flex-col items-start">
                     <SpotPart className="mb-4" />
-                    <h2 className="text-heading font-semibold text-foreground">{answerDue ? answerDueLine(inputValue.trim()) : `Nothing matches “${shown}”`}</h2>
-                    {answerDue ? null : <p className="mt-1 max-w-sm text-ui text-ink-2 text-pretty">Check the spelling, or try fewer words.</p>}
+                    <h2 className="text-heading font-semibold text-foreground">{answerDue ? answerDueLine(inputValue.trim()) : i18nT("nothingMatches", { value0: (shown) })}</h2>
+                    {answerDue ? null : <p className="mt-1 max-w-sm text-ui text-ink-2 text-pretty">{i18nT("checkTheSpellingOrTry2")}</p>}
                     {question ? (
                         <Button variant="secondary" size="sm" className="mt-4" onClick={() => router.push(askAIHref(shown))}>
                             <Sparkles className="size-3.5 text-agent" />
-                            Ask OneCamp AI
-                        </Button>
+                            {i18nT("askOneCampAI")}</Button>
                     ) : null}
                 </div>
             )}

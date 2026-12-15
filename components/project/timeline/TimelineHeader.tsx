@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { memo, useMemo } from "react"
 import { headerTicks, offsetOf, type Range, type Zoom } from "@/lib/timeline"
@@ -31,6 +32,8 @@ export const TimelineHeader = memo(function TimelineHeader({
   /** What the rows are: tasks, or projects. */
   nameLabel?: string
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const { top, bottom } = useMemo(() => headerTicks(range, zoom, dayWidth), [range, zoom, dayWidth])
   const todayLeft = offsetOf(today, range, dayWidth)
   const todayKey = zoom === "day" ? today.toISOString() : ""
@@ -111,8 +114,7 @@ export const TimelineHeader = memo(function TimelineHeader({
             className="absolute top-1 z-10 flex h-4 -translate-x-1/2 items-center rounded-md bg-brand px-1.5 text-3xs font-[590] leading-none text-brand-foreground shadow-e1"
             style={{ left: todayLeft + dayWidth / 2 }}
           >
-            Today
-          </span>
+            {i18nT("today")}</span>
         )}
         {todayShown && <span className="absolute bottom-0 h-1.5 w-[1.5px] -translate-x-1/2 bg-brand" style={{ left: todayLeft + dayWidth / 2 }} />}
       </div>

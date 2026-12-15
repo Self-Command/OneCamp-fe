@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * The board on a call's stage, for a call's guest (calls package B): opened
@@ -69,6 +70,8 @@ export default function CallGuestBoardStage({
   /** The guest, as the call knows them: their identity and LiveKit name. */
   me: { identity: string; name: string }
 } & Opens) {
+    const { t: i18nT } = useTranslation();
+  
   // The board's token, which also lets the guest's pictures load; refreshed on every connect.
   const [token, setToken] = React.useState("")
   const tokenFetcher = React.useCallback(async () => {
@@ -99,9 +102,8 @@ export default function CallGuestBoardStage({
     <div ref={frameRef} className={STAGE_BOARD_FRAME} data-call-board={board.uuid} data-board-view-only={canDraw ? undefined : ""}>
       <div className={boardBarClass(compact)} data-board-bar={compact ? "row" : "overlay"}>
         <span className={`${STAGE_OVERLAY} truncate px-2 py-1 text-ui-sm font-medium`} data-board-presenter="">
-          {presenter}&apos;s board
-        </span>
-        {canDraw ? <span className={`${STAGE_OVERLAY} shrink-0 px-2 py-1 text-ui-sm`}>You can draw</span> : null}
+          {presenter}{i18nT("sBoard")}</span>
+        {canDraw ? <span className={`${STAGE_OVERLAY} shrink-0 px-2 py-1 text-ui-sm`}>{i18nT("youCanDraw")}</span> : null}
         {scene ? <StageSlides api={scene.api} doc={scene.doc} slide={slide} moves={false} refit={refit} stage={frameRef} /> : null}
       </div>
       <div className="relative min-h-0 flex-1">

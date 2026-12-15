@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Ring, in a channel's call (V-1436): someone in the call picks members of the
 // channel, up to RING_MAX at a time, and the call's door rings them. The list
@@ -39,6 +40,8 @@ export function ringable(members: UserProfileDataInterface[] | undefined, selfId
 }
 
 export default function RingPeople({ channelId, session, selfId }: { channelId: string; session: NonNullable<CallSessionRead["session"]>; selfId?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const members = useChannelMemberList(channelId)
   const sheet = useSheetMode()
   const [open, setOpen] = useState(false)
@@ -77,7 +80,7 @@ export default function RingPeople({ channelId, session, selfId }: { channelId: 
         setSaid("Nobody you chose can be rung.")
         return
       }
-      callToast({ title: `Ringing ${rung} ${rung === 1 ? "person" : "people"}` })
+      callToast({ title: i18nT("ringingPerson", { count: rung }) })
       setChosen([])
       setQuery("")
       show(false)
@@ -95,21 +98,21 @@ export default function RingPeople({ channelId, session, selfId }: { channelId: 
     list = <ErrorState subject="this channel's members" onRetry={() => void members.mutate()} retrying={members.isLoading} compact className="mt-2.5" />
   } else if (!members.data && members.isLoading) {
     list = (
-      <div role="status" aria-label="Loading this channel's members" className="mt-2.5 flex flex-col gap-2">
+      <div role="status" aria-label={i18nT("loadingThisChannelSMembers")} className="mt-2.5 flex flex-col gap-2">
         {[0, 1, 2].map((i) => (
           <Skeleton key={i} className="h-9 rounded-[8px]" />
         ))}
       </div>
     )
   } else if (!offered.length) {
-    list = <p className="mt-2.5 text-meta text-ink-3 text-pretty">Everyone in this channel is in the call.</p>
+    list = <p className="mt-2.5 text-meta text-ink-3 text-pretty">{i18nT("everyoneInThisChannelIs")}</p>
   } else {
     list = (
       <>
-        <SearchInput aria-label="Find someone" placeholder="Find someone" value={query} onValueChange={setQuery} className="mt-2.5" />
+        <SearchInput aria-label={i18nT("findSomeone2")} placeholder={i18nT("findSomeone2")} value={query} onValueChange={setQuery} className="mt-2.5" />
         {shown.length ? (
           // On a phone the drawer is the one scroller (responsive-sheet): the list grows in it.
-          <ul aria-label="This channel's members" className={cn("mt-1.5", !sheet && "max-h-64 overflow-y-auto overscroll-contain")}>
+          <ul aria-label={i18nT("thisChannelSMembers")} className={cn("mt-1.5", !sheet && "max-h-64 overflow-y-auto overscroll-contain")}>
             {shown.map((p) => {
               const on = picked.includes(p.uuid)
               return (
@@ -124,20 +127,20 @@ export default function RingPeople({ channelId, session, selfId }: { channelId: 
             })}
           </ul>
         ) : (
-          <p className="mt-2.5 text-meta text-ink-3 text-pretty">No one here matches “{query.trim()}”.</p>
+          <p className="mt-2.5 text-meta text-ink-3 text-pretty">{i18nT("noOneHereMatches")}{query.trim()}”.</p>
         )}
-        {full ? <p className="mt-2 text-meta text-ink-3">{`Ring up to ${RING_MAX} at a time.`}</p> : null}
+        {full ? <p className="mt-2 text-meta text-ink-3">{i18nT("ringUpToAtA", { value0: (RING_MAX) })}</p> : null}
       </>
     )
   }
 
   return (
     <InvitePanel
-      label="Ring people from this channel"
+      label={i18nT("ringPeopleFromThisChannel")}
       icon={Phone}
       word="Ring"
-      title="Ring people"
-      description={`Ring members of this channel to join you, up to ${RING_MAX} at a time.`}
+      title={i18nT("ringPeople")}
+      description={i18nT("ringMembersOfThisChannel", { value0: (RING_MAX) })}
       open={open}
       onOpenChange={show}
       body={
@@ -152,7 +155,7 @@ export default function RingPeople({ channelId, session, selfId }: { channelId: 
       }
       actions={
         <Button size="sm" onClick={() => void ring()} busy={busy} disabled={!picked.length}>
-          {picked.length ? `Ring ${picked.length}` : "Ring"}
+          {picked.length ? i18nT("ring", { value0: (picked.length) }) : "Ring"}
         </Button>
       }
     />

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { displayNameOf } from "@/lib/personName"
 import { useLaterList } from "@/hooks/useLater";
@@ -88,6 +89,8 @@ function useScrollFades() {
  * The width snaps; it never animates (it would lay the sheet out each frame).
  */
 function SidebarSeam({ width, onWidth, onDone }: { width: number; onWidth: (w: number) => void; onDone: (w: number) => void }) {
+      const { t: i18nT } = useTranslation();
+    
     const [dragging, setDragging] = useState(false)
     const [shake, setShake] = useState(false)
     const last = useRef(width)
@@ -108,7 +111,7 @@ function SidebarSeam({ width, onWidth, onDone }: { width: number; onWidth: (w: n
         <div
             role="separator"
             aria-orientation="vertical"
-            aria-label="Resize the sidebar"
+            aria-label={i18nT("resizeTheSidebar")}
             aria-valuenow={width}
             aria-valuemin={216}
             aria-valuemax={320}
@@ -176,6 +179,8 @@ export function DesktopNavigationBar({ children }: Readonly<{ children: React.Re
 
 // Memo with no props: it draws on its own reads (the path, the lists).
 const Sidebar = memo(function SideNav() {
+      const { t: i18nT } = useTranslation();
+    
     const dispatch = useDispatch();
     const pathname = usePathname()
     const path = useMemo(() => pathname.split('/'), [pathname])
@@ -408,10 +413,10 @@ const Sidebar = memo(function SideNav() {
                     {laid && sectionsCode ? (
                         <sectionsCode.LaidSections laid={laid} Section={SidebarSection} open={isFavOpen} setOpen={setIsFavOpen} />
                     ) : (
-                        <SidebarSection title="Starred" open={isFavOpen} setOpen={setIsFavOpen} rows={starredRows} cap={5} extras={sectionsCode?.listExtras("Starred", false)} />
+                        <SidebarSection title={i18nT("starred")} open={isFavOpen} setOpen={setIsFavOpen} rows={starredRows} cap={5} extras={sectionsCode?.listExtras("Starred", false)} />
                     )}
                     <SidebarSection
-                        title="Projects"
+                        title={i18nT("projects")}
                         href={app_project_path}
                         open={isProjectOpen}
                         setOpen={setIsProjectOpen}
@@ -422,7 +427,7 @@ const Sidebar = memo(function SideNav() {
                         invite="Start a project"
                     />
                     <SidebarSection
-                        title="Channels"
+                        title={i18nT("channels")}
                         open={isChannelOpen}
                         setOpen={setIsChannelOpen}
                         onAdd={add.channel}
@@ -433,7 +438,7 @@ const Sidebar = memo(function SideNav() {
                         extras={sectionsCode?.listExtras("Channels", !!laid)}
                     />
                     <SidebarSection
-                        title="Direct messages"
+                        title={i18nT("directMessages")}
                         open={isChatOpen}
                         setOpen={setIsChatOpen}
                         onAdd={add.chat}
@@ -445,7 +450,7 @@ const Sidebar = memo(function SideNav() {
                     />
                     {/* The boards the person opened lately (miro-46), with the
                         docs after the conversations, so Starred keeps the top. */}
-                    <RecentPlacesSection kind="board" title="Recent boards" href={app_board_path} path={path} />
+                    <RecentPlacesSection kind="board" title={i18nT("recentBoards")} href={app_board_path} path={path} />
                     {/* The docs tree after the conversations: above them, it put
                         Channels and DMs below the first screen at 1280 by 860
                         (PG1-02, the rivals review of 16 Oct). */}
@@ -466,8 +471,8 @@ const Sidebar = memo(function SideNav() {
     if (tablet) {
         const channelList = (
             <>
-                <SidebarSection title="Starred" open={isFavOpen} setOpen={setIsFavOpen} rows={starredRows} cap={5} />
-                <SidebarSection title="Channels" open={isChannelOpen} setOpen={setIsChannelOpen} rows={channelRows} bare={starredRows.length === 0} />
+                <SidebarSection title={i18nT("starred")} open={isFavOpen} setOpen={setIsFavOpen} rows={starredRows} cap={5} />
+                <SidebarSection title={i18nT("channels")} open={isChannelOpen} setOpen={setIsChannelOpen} rows={channelRows} bare={starredRows.length === 0} />
             </>
         )
         return (
@@ -483,7 +488,7 @@ const Sidebar = memo(function SideNav() {
                     listOpen={wide ? docked : listOpen}
                 />
                 {settingsShell && (
-                    <aside aria-label="Settings" className="shell-side h-full w-[240px] flex-none" data-settled="true">
+                    <aside aria-label={i18nT("settings")} className="shell-side h-full w-[240px] flex-none" data-settled="true">
                         <Suspense fallback={null}>
                             <SettingsNav isAdmin={isAdmin} />
                         </Suspense>
@@ -525,12 +530,12 @@ const Sidebar = memo(function SideNav() {
             }}
             isAdmin={isAdmin}
             onExpand={() => setCollapsed(false)}
-            peek={(pin) => <aside aria-label="Sidebar" className="shell-side h-full w-full" data-settled="true">{sidebarIn(pin)}</aside>}
+            peek={(pin) => <aside aria-label={i18nT("sidebar")} className="shell-side h-full w-full" data-settled="true">{sidebarIn(pin)}</aside>}
         />
     ) : (
         <>
             <aside
-                aria-label="Sidebar"
+                aria-label={i18nT("sidebar")}
                 data-settled={settled ? "true" : undefined}
                 className="shell-side h-full flex-none"
                 // The seam beside it is the sidebar's last 8px: rows end 8px

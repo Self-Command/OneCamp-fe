@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // AgentRunsDialog — run transparency for one agent. Lists recent runs (status,
 // trigger, duration, tokens) and lets the admin expand any run to see the full
@@ -133,6 +134,8 @@ function todayUsageParts(stats: AgentRunStats): string[] {
 // SignaturesPanel checks, on request, that the agent's recorded actions carry
 // its own signature and were not altered (a database alone cannot forge one).
 const SignaturesPanel: React.FC<{ agentId: string }> = ({ agentId }) => {
+    const { t: i18nT } = useTranslation();
+  
   const [result, setResult] = useState<ReturnType<typeof signatureSummary> | null>(null)
   const [checking, setChecking] = useState(false)
   const check = async () => {
@@ -140,7 +143,7 @@ const SignaturesPanel: React.FC<{ agentId: string }> = ({ agentId }) => {
     try {
       setResult(signatureSummary(await getAgentSignatures(agentId)))
     } catch {
-      setResult({ tone: "warn", text: "Couldn't check the signatures just now." })
+      setResult({ tone: "warn", text: i18nT("couldnTCheckTheSignatures") })
     } finally {
       setChecking(false)
     }
@@ -149,16 +152,18 @@ const SignaturesPanel: React.FC<{ agentId: string }> = ({ agentId }) => {
     <div className="flex flex-wrap items-center gap-3 rounded-lg bg-sunken p-3 text-sm">
       <ShieldAlert className="h-4 w-4 shrink-0 text-muted-foreground" />
       <span className={cn("min-w-0 flex-1", result?.tone === "warn" && "text-danger-ink", result?.tone === "ok" && "text-foreground")}>
-        {result ? result.text : "Every action this agent records is signed with its own key."}
+        {result ? result.text : i18nT("everyActionThisAgentRecords")}
       </span>
       <Button variant="outline" size="sm" onClick={check} disabled={checking}>
-        {checking ? "Checking…" : result ? "Check again" : "Check signatures"}
+        {checking ? i18nT("checking") : result ? i18nT("checkAgain") : i18nT("checkSignatures")}
       </Button>
     </div>
   )
 }
 
 const ReliabilityPanel: React.FC<{ stats: AgentRunStats }> = ({ stats }) => {
+    const { t: i18nT } = useTranslation();
+  
   const done = completedRuns(stats)
   const successRate = done > 0 ? Math.round((stats.succeeded / done) * 100) : null
   const pct = (n: number) => (done > 0 ? (n / done) * 100 : 0)
@@ -170,9 +175,9 @@ const ReliabilityPanel: React.FC<{ stats: AgentRunStats }> = ({ stats }) => {
       <div className="space-y-1 text-sm">
         <p className="text-foreground">
           {successRate === null
-            ? "No run has finished yet."
-            : `${successRate}% finished without an error (${stats.succeeded} of ${done}).`}
-          {stats.running > 0 ? ` ${stats.running} running now.` : ""}
+            ? i18nT("noRunHasFinishedYet")
+            : i18nT("finishedWithoutAnErrorOf", { value0: (successRate), value1: (stats.succeeded), value2: (done) })}
+          {stats.running > 0 ? i18nT("runningNow", { value0: (stats.running) }) : ""}
         </p>
         <p className="text-muted-foreground">
           {[
@@ -192,7 +197,7 @@ const ReliabilityPanel: React.FC<{ stats: AgentRunStats }> = ({ stats }) => {
           no sandbox sees nothing here at all. */}
       {(todayUsageParts(stats).length > 0) && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-2xs text-muted-foreground">
-          <span className="font-medium text-muted-foreground">Today</span>
+          <span className="font-medium text-muted-foreground">{i18nT("today")}</span>
           {todayUsageParts(stats).map((part) => (
             <span key={part}>{part}</span>
           ))}
@@ -203,9 +208,9 @@ const ReliabilityPanel: React.FC<{ stats: AgentRunStats }> = ({ stats }) => {
       {done > 0 && (
         <div>
           <div className="flex h-1.5 overflow-hidden rounded-full bg-muted">
-            <div className="bg-success" style={{ width: `${pct(stats.succeeded)}%` }} title={`${stats.succeeded} succeeded`} />
-            <div className="bg-destructive" style={{ width: `${pct(stats.failed)}%` }} title={`${stats.failed} failed`} />
-            <div className="bg-warning" style={{ width: `${pct(stats.stopped)}%` }} title={`${stats.stopped} stopped`} />
+            <div className="bg-success" style={{ width: `${pct(stats.succeeded)}%` }} title={i18nT("succeeded", { value0: (stats.succeeded) })} />
+            <div className="bg-destructive" style={{ width: `${pct(stats.failed)}%` }} title={i18nT("failed", { value0: (stats.failed) })} />
+            <div className="bg-warning" style={{ width: `${pct(stats.stopped)}%` }} title={i18nT("stopped", { value0: (stats.stopped) })} />
           </div>
           <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-2xs text-muted-foreground">
             <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-success" /> {stats.succeeded} succeeded</span>
@@ -219,7 +224,7 @@ const ReliabilityPanel: React.FC<{ stats: AgentRunStats }> = ({ stats }) => {
           surfaced for transparency into what long-running work it's advancing. */}
       {stats.working_notes && stats.working_notes.trim() !== "" && (
         <div className="rounded-md bg-raised p-3 shadow-e1">
-          <div className="mb-1 text-xs font-medium text-muted-foreground">Working notes</div>
+          <div className="mb-1 text-xs font-medium text-muted-foreground">{i18nT("workingNotes")}</div>
           <p className="whitespace-pre-wrap break-words text-xs text-foreground/80">{stats.working_notes}</p>
         </div>
       )}
@@ -233,6 +238,8 @@ const ReliabilityPanel: React.FC<{ stats: AgentRunStats }> = ({ stats }) => {
 // executed code is actually readable; the remaining params render as compact
 // JSON. Fully generic: any tool that carries a "code" param benefits.
 const ToolParamsView: React.FC<{ params?: Record<string, string> }> = ({ params }) => {
+    const { t: i18nT } = useTranslation();
+  
   if (!params || Object.keys(params).length === 0) return null
   const { code, ...rest } = params
   const restKeys = Object.keys(rest)
@@ -241,7 +248,7 @@ const ToolParamsView: React.FC<{ params?: Record<string, string> }> = ({ params 
       {typeof code === "string" && code.trim() !== "" && (
         <details className="mt-1">
           <summary className="cursor-pointer select-none text-2xs text-muted-foreground hover:text-foreground">
-            Code ({code.split("\n").length} line{code.split("\n").length === 1 ? "" : "s"})
+            {i18nT("code")}{code.split("\n").length} line{code.split("\n").length === 1 ? "" : "s"})
           </summary>
           <pre className="mt-1 max-h-64 overflow-auto whitespace-pre rounded bg-muted/50 p-2 font-mono text-2xs text-foreground">
             {code}
@@ -283,6 +290,8 @@ const RoutinesPanel: React.FC<{
   routines: AgentRoutine[]
   onChanged: () => Promise<void> | void
 }> = ({ agentId, routines, onChanged }) => {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const confirm = useConfirm()
   const [busyId, setBusyId] = useState<string | null>(null)
@@ -295,8 +304,8 @@ const RoutinesPanel: React.FC<{
     } catch (e) {
       saysWriteFailure(e)
       toast({
-        title: "Error",
-        description: e instanceof Error ? e.message : "Failed to update routine",
+        title: i18nT("error"),
+        description: e instanceof Error ? e.message : i18nT("failedToUpdateRoutine"),
         variant: "destructive",
       })
     } finally {
@@ -312,8 +321,8 @@ const RoutinesPanel: React.FC<{
     confirm({
       title: r.name ? `Cancel the routine "${r.name}"?` : "Cancel this routine?",
       description:
-        "It stops running for good. To pause it temporarily instead, use the toggle next to it.",
-      confirmText: "Cancel routine",
+        i18nT("itStopsRunningForGood"),
+      confirmText: i18nT("cancelRoutine"),
       destructive: true,
       onConfirm: () => {
         void remove(r)
@@ -326,12 +335,12 @@ const RoutinesPanel: React.FC<{
     try {
       await deleteAgentRoutine(agentId, r.id)
       await onChanged()
-      toast({ title: "Routine cancelled" })
+      toast({ title: i18nT("routineCancelled") })
     } catch (e) {
       saysWriteFailure(e)
       toast({
-        title: "Error",
-        description: e instanceof Error ? e.message : "Failed to cancel routine",
+        title: i18nT("error"),
+        description: e instanceof Error ? e.message : i18nT("failedToCancelRoutine"),
         variant: "destructive",
       })
     } finally {
@@ -342,8 +351,7 @@ const RoutinesPanel: React.FC<{
   return (
     <div className="rounded-lg bg-sunken p-3">
       <div className="mb-2 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-        <RefreshCw className="h-3 w-3" aria-hidden="true" /> Routines
-      </div>
+        <RefreshCw className="h-3 w-3" aria-hidden="true" /> {i18nT("routines")}</div>
       <div className="space-y-1.5">
         {routines.map((r) => (
           <div key={r.id} className="flex items-center gap-2 rounded-md bg-raised p-2 shadow-e1">
@@ -351,14 +359,14 @@ const RoutinesPanel: React.FC<{
               <div className="truncate text-xs font-medium text-foreground">{r.name || "Routine"}</div>
               <div className="truncate text-2xs text-muted-foreground">
                 {cadenceLabel(r.recurrence, r.at_minute_utc)}
-                {!r.enabled && " · paused"}
+                {!r.enabled && i18nT("paused2")}
               </div>
             </div>
             <Switch
               checked={r.enabled}
               disabled={busyId === r.id}
               onCheckedChange={() => toggle(r)}
-              aria-label={r.enabled ? "Pause routine" : "Resume routine"}
+              aria-label={r.enabled ? i18nT("pauseRoutine") : i18nT("resumeRoutine")}
             />
             <Button
               variant="ghost"
@@ -366,7 +374,7 @@ const RoutinesPanel: React.FC<{
               className="h-7 w-7 text-muted-foreground hover:text-danger-ink"
               disabled={busyId === r.id}
               onClick={() => confirmRemove(r)}
-              aria-label="Cancel routine"
+              aria-label={i18nT("cancelRoutine")}
             >
               <Trash2 className="h-3.5 w-3.5" />
             </Button>
@@ -384,6 +392,8 @@ const RoutinesPanel: React.FC<{
 // problem — unless it was a rescue after the provider refused the prompt, which
 // reads in amber so an operator can spot a chronically oversized agent.
 const CompactionDivider: React.FC<{ compaction: AgentRunCompaction }> = ({ compaction }) => {
+    const { t: i18nT } = useTranslation();
+  
   const rule = "h-px flex-1 " + (compaction.rescue ? "bg-warning/40" : "bg-border/60")
   return (
     // The detail is a tooltip on a pointer device and a tap-to-open line on
@@ -406,8 +416,7 @@ const CompactionDivider: React.FC<{ compaction: AgentRunCompaction }> = ({ compa
             }
           >
             <Layers className="h-3 w-3" />
-            Context compacted
-          </span>
+            {i18nT("contextCompacted")}</span>
           <span className={rule} />
         </>
       }
@@ -423,12 +432,11 @@ const CompactionDivider: React.FC<{ compaction: AgentRunCompaction }> = ({ compa
 // they took effect. Set apart in the people group's hue (sky): it is the one
 // thing in a transcript that isn't the agent's own doing. It was in the accent,
 // which is for the one action a view asks for.
-const SteeringNote: React.FC<{ steering: string[] }> = ({ steering }) => (
+const SteeringNote: React.FC<{ steering: string[] }> = ({ steering }) => { const { t: i18nT } = useTranslation(); return ((
   <div className={cn(HUE_CLASS[ADMIN_GROUP_HUE.people], "rounded-md border-l-2 border-hue/50 bg-hue-tint/50 px-2 py-1.5")}>
     <div className="flex items-center gap-1 text-2xs font-medium text-hue-ink">
       <MessageSquare className="h-3 w-3" aria-hidden="true" />
-      New instruction while working
-    </div>
+      {i18nT("newInstructionWhileWorking")}</div>
     <ul className="mt-1 space-y-0.5">
       {steering.map((s, i) => (
         <li key={i} className="whitespace-pre-wrap break-words text-2xs text-foreground/90">
@@ -437,7 +445,7 @@ const SteeringNote: React.FC<{ steering: string[] }> = ({ steering }) => (
       ))}
     </ul>
   </div>
-)
+)); }
 
 type ToolCall = NonNullable<AgentRunStep["tool_calls"]>[number] & { duration_ms?: number }
 
@@ -463,7 +471,7 @@ const NODE_GLYPH = { ok: Check, fail: X, idle: Minus } as const
  * was skipped or waits for a person. Each call was a bordered grey box of
  * badges, and the order of a run was only the order of the boxes.
  */
-const StepView: React.FC<{ step: AgentRunStep }> = ({ step }) => (
+const StepView: React.FC<{ step: AgentRunStep }> = ({ step }) => { const { t: i18nT } = useTranslation(); return ((
   <>
     {step.compaction && (
       <li className="ai-step ai-step-note">
@@ -481,7 +489,7 @@ const StepView: React.FC<{ step: AgentRunStep }> = ({ step }) => (
           <span className="ai-node-dot" />
         </span>
         <div className="min-w-0 flex-1 pt-0.5">
-          <div className="text-2xs font-medium text-muted-foreground">Step {step.iteration}</div>
+          <div className="text-2xs font-medium text-muted-foreground">{i18nT("step")}{" "}{step.iteration}</div>
           <p className="mt-0.5 whitespace-pre-wrap text-xs text-foreground">{step.assistant}</p>
         </div>
       </li>
@@ -510,7 +518,7 @@ const StepView: React.FC<{ step: AgentRunStep }> = ({ step }) => (
               {tc.remote && (
                 <span
                   className="ai-chip"
-                  title="The remote agent ran this itself, on its own machine. This workspace did not run it and could not have refused it; this is the remote's own account."
+                  title={i18nT("theRemoteAgentRanThis")}
                 >
                   remote
                 </span>
@@ -532,7 +540,7 @@ const StepView: React.FC<{ step: AgentRunStep }> = ({ step }) => (
             {tc.error && !gov && <p className="mt-1 whitespace-pre-wrap break-words text-2xs text-danger-ink">{tc.error}</p>}
             {tc.skipped && (
               <p className={"mt-1 text-2xs " + (gov ? "text-warning-ink" : "text-muted-foreground")}>
-                {gov ? gov.label + ": " : "Skipped: "}
+                {gov ? gov.label + ": " : i18nT("skipped")}
                 {tc.skipped}
               </p>
             )}
@@ -541,7 +549,7 @@ const StepView: React.FC<{ step: AgentRunStep }> = ({ step }) => (
       )
     })}
   </>
-)
+)); }
 
 /**
  * RunProvenance — what the agent was told, as opposed to what it did.
@@ -557,6 +565,8 @@ const StepView: React.FC<{ step: AgentRunStep }> = ({ step }) => (
  * debug the agent instead of reading the edit.
  */
 const RunProvenance: React.FC<{ run: AgentRun; current: Map<string, string> }> = ({ run, current }) => {
+    const { t: i18nT } = useTranslation();
+  
   const skills = parseRunSkills(run)
   if (!run.model && !run.prompt_sha256 && skills.length === 0) return null
 
@@ -565,12 +575,12 @@ const RunProvenance: React.FC<{ run: AgentRun; current: Map<string, string> }> =
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-2xs text-muted-foreground">
         {run.model && (
           <span>
-            Model <span className="font-medium text-foreground">{run.model}</span>
+            {i18nT("model")}{" "}<span className="font-medium text-foreground">{run.model}</span>
           </span>
         )}
         {run.prompt_sha256 && (
-          <span title={`Full fingerprint: ${run.prompt_sha256}`}>
-            Instructions{" "}
+          <span title={i18nT("fullFingerprint", { value0: (run.prompt_sha256) })}>
+            {i18nT("instructions")}{" "}
             <code className="font-mono text-foreground">{run.prompt_sha256.slice(0, 12)}</code>
           </span>
         )}
@@ -587,7 +597,7 @@ const RunProvenance: React.FC<{ run: AgentRun; current: Map<string, string> }> =
             return (
               <span
                 key={sk.id}
-                title={changed ? "This skill has been edited since this run" : undefined}
+                title={changed ? i18nT("thisSkillHasBeenEdited") : undefined}
                 className={cn(
                   "inline-flex items-center gap-1 rounded-sm border px-2 py-0.5 text-2xs",
                   // The semantic warning token rather than a raw hue: this chip
@@ -600,8 +610,8 @@ const RunProvenance: React.FC<{ run: AgentRun; current: Map<string, string> }> =
                 )}
               >
                 {sk.name}
-                {changed && <span className="opacity-80">edited since</span>}
-                {removed && <span className="opacity-80">deleted since</span>}
+                {changed && <span className="opacity-80">{i18nT("editedSince")}</span>}
+                {removed && <span className="opacity-80">{i18nT("deletedSince")}</span>}
               </span>
             )
           })}
@@ -620,6 +630,8 @@ const RUN_STATE: Record<AgentRun["status"], { word: string; ink: string; Icon: t
 }
 
 export const RunRow: React.FC<{ run: AgentRun; currentSkills: Map<string, string> }> = ({ run, currentSkills }) => {
+    const { t: i18nT } = useTranslation();
+  
   const [open, setOpen] = useState(false)
   const steps = parseRunSteps(run)
   const state = RUN_STATE[run.status] ?? RUN_STATE.stopped
@@ -642,7 +654,7 @@ export const RunRow: React.FC<{ run: AgentRun; currentSkills: Map<string, string
         </span>
         <span className="shrink-0 text-2xs tabular-nums text-ink-3">
           {run.step_count} step{run.step_count === 1 ? "" : "s"}
-          {run.tokens > 0 && ` · ${run.tokens.toLocaleString()} tok`}
+          {run.tokens > 0 && i18nT("tok", { value0: (run.tokens.toLocaleString()) })}
           {took && ` · ${took}`}
         </span>
       </button>
@@ -657,15 +669,13 @@ export const RunRow: React.FC<{ run: AgentRun; currentSkills: Map<string, string
             // policy working. The counts in the header are still the real ones.
             run.redacted_at ? (
               <p className="rounded-md bg-sunken p-2 text-xs text-muted-foreground">
-                The transcript and result of this run were cleared on{" "}
-                {formatWhen(run.redacted_at)} by the workspace retention policy. The status, step
-                count and token usage above are unchanged.
-              </p>
+                {i18nT("theTranscriptAndResultOf")}{" "}
+                {formatWhen(run.redacted_at)} {i18nT("byTheWorkspaceRetentionPolicy")}</p>
             ) : (
-              <p className="text-xs text-muted-foreground">No transcript recorded for this run.</p>
+              <p className="text-xs text-muted-foreground">{i18nT("noTranscriptRecordedForThis")}</p>
             )
           ) : (
-            <ol className="ai-steps" aria-label="Steps of this run">
+            <ol className="ai-steps" aria-label={i18nT("stepsOfThisRun")}>
               {steps.map((s, i) => (
                 <StepView key={i} step={s} />
               ))}
@@ -673,7 +683,7 @@ export const RunRow: React.FC<{ run: AgentRun; currentSkills: Map<string, string
           )}
           {run.result && (
             <div className="rounded-md bg-sunken p-2">
-              <div className="mb-1 text-2xs font-medium text-muted-foreground">Final result</div>
+              <div className="mb-1 text-2xs font-medium text-muted-foreground">{i18nT("finalResult")}</div>
               {/* The result is what the agent would have posted: markdown and any chart it
                   drew, rendered the way a channel would render them rather than as source. */}
               <MarkdownMessage content={run.result} className="text-xs text-foreground" />
@@ -691,6 +701,8 @@ export const AgentRunsDialog: React.FC<{
   open: boolean
   onClose: () => void
 }> = ({ agentId, agentName, open, onClose }) => {
+    const { t: i18nT } = useTranslation();
+  
   const [runs, setRuns] = useState<AgentRun[] | null>(null)
   const [stats, setStats] = useState<AgentRunStats | null>(null)
   const [routines, setRoutines] = useState<AgentRoutine[]>([])
@@ -751,16 +763,15 @@ export const AgentRunsDialog: React.FC<{
             <span className="size-7 shrink-0" aria-hidden="true">
               <AgentAvatar />
             </span>
-            Runs of {agentName}
+            {i18nT("runsOf")}{" "}{agentName}
           </DialogTitle>
           <DialogDescription>
-            Every run this agent made: what triggered it, the tools it called, and what it changed.
-          </DialogDescription>
+            {i18nT("everyRunThisAgentMade")}</DialogDescription>
         </DialogHeader>
 
         <div className="flex items-center justify-end">
           <Button variant="outline" size="sm" onClick={load} disabled={loading}>
-            {loading ? "Refreshing…" : "Refresh"}
+            {loading ? i18nT("refreshing") : i18nT("refresh")}
           </Button>
         </div>
 
@@ -775,7 +786,7 @@ export const AgentRunsDialog: React.FC<{
           {loading && !runs ? (
             // Run rows are collapsed headers, so one line each is the honest
             // shape — and the panel keeps its height while they load.
-            <div role="status" aria-label="Loading run history">
+            <div role="status" aria-label={i18nT("loadingRunHistory")}>
               <SkeletonRows rows={4} lines={1} avatar={false} />
             </div>
           ) : failed && !runs ? (
@@ -786,8 +797,8 @@ export const AgentRunsDialog: React.FC<{
             <EmptyState
               icon={History}
               hue={ADMIN_GROUP_HUE.ai}
-              title="No runs yet"
-              description="Trigger this agent or run it manually to see its activity here."
+              title={i18nT("noRunsYet")}
+              description={i18nT("triggerThisAgentOrRun")}
             />
           )}
         </div>

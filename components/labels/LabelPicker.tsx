@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Putting a sensitivity label on a board or a doc, or taking it off (miro-44
 // L): a dialog on a computer, the shared sheet on a phone with Save pinned in
@@ -27,6 +28,8 @@ import type { Labelling, SensitivityLabel } from "@/lib/labels/labelTypes"
 const NONE = ""
 
 export default function LabelPicker({ labelling, empty, onClose }: { labelling: Labelling; empty: React.ReactNode; onClose: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const { kind, label: current, labels: read } = labelling
   const { catalogue, loading, failed, retry } = read
   const [choice, setChoice] = React.useState<string | null>(null)
@@ -43,7 +46,7 @@ export default function LabelPicker({ labelling, empty, onClose }: { labelling: 
       await labelling.save(chosen || null)
       onClose()
     } catch (e) {
-      setError(labelRefusal(e) ?? saidHere(e, "The label didn't change. Try again."))
+      setError(labelRefusal(e) ?? saidHere(e, i18nT("theLabelDidnTChange")))
       setSaving(false)
     }
   }
@@ -66,8 +69,8 @@ export default function LabelPicker({ labelling, empty, onClose }: { labelling: 
       >
         <span className="mt-1.5 flex size-3 shrink-0 items-center justify-center">{hue ? <HueDot hue={hue} /> : null}</span>
         <span className="grid min-w-0 gap-0.5">
-          <span className="text-ui-sm font-medium text-ink [overflow-wrap:anywhere]">{label ? label.name : "No label"}</span>
-          <span className="text-meta text-ink-3">{label ? ruleLine(label.rules, catalogue?.rules) : "No rules hold beyond each person's access."}</span>
+          <span className="text-ui-sm font-medium text-ink [overflow-wrap:anywhere]">{label ? label.name : i18nT("noLabel")}</span>
+          <span className="text-meta text-ink-3">{label ? ruleLine(label.rules, catalogue?.rules) : i18nT("noRulesHoldBeyondEach")}</span>
         </span>
       </button>
     )
@@ -78,7 +81,7 @@ export default function LabelPicker({ labelling, empty, onClose }: { labelling: 
     body = <PartRetry what="the labels" retry={retry} />
   } else if (loading) {
     body = (
-      <div aria-label="Loading the labels" className="grid gap-2">
+      <div aria-label={i18nT("loadingTheLabels")} className="grid gap-2">
         {[0, 1].map((i) => (
           <Skeleton key={i} className="h-14 w-full rounded-lg" />
         ))}
@@ -90,7 +93,7 @@ export default function LabelPicker({ labelling, empty, onClose }: { labelling: 
     // A label removed since it was put on the item still shows, so the person sees what they would change.
     const shown = current && !labels.some((l) => l.id === current.id) ? [current, ...labels] : labels
     body = (
-      <div role="radiogroup" aria-label="Label" className="grid gap-2" data-label-picker="">
+      <div role="radiogroup" aria-label={i18nT("label")} className="grid gap-2" data-label-picker="">
         {shown.map((l) => option(l.id, l))}
         {option(NONE, null)}
       </div>
@@ -99,17 +102,15 @@ export default function LabelPicker({ labelling, empty, onClose }: { labelling: 
 
   return (
     <ResponsiveDialog
-      title={`Label this ${kind}`}
-      description="A label's rules hold on the server, for everyone."
+      title={i18nT("labelThis", { value0: (kind) })}
+      description={i18nT("aLabelSRulesHold")}
       onClose={onClose}
       footer={
         <>
           <Button variant="outline" onClick={onClose}>
-            Cancel
-          </Button>
+            {i18nT("cancel")}</Button>
           <Button onClick={() => void save()} disabled={!changed || loading || failed} busy={saving} data-label-save="">
-            Save
-          </Button>
+            {i18nT("save")}</Button>
         </>
       }
     >

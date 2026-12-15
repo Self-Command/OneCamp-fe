@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A form's latest answers, for the project's admins (GET .../submissions):
 // each one with its answers by question, its files by name, and the task it
@@ -33,6 +34,8 @@ import type { GetMediaURLRes } from "@/types/file"
 import { summarize } from "@/lib/forms/responses"
 
 export function FormResponses({ url, projectId, form, hue }: { url: string; projectId: string; form: ProjectForm; hue: CampHue }) {
+    const { t: i18nT } = useTranslation();
+  
   const { data, isLoading, isError, mutate } = useFetch<{ data: { submissions: Submission[]; total: number } }>(`${url}/${form.id}/submissions`, undefined, { revalidateOnFocus: false })
   const [view, setView] = useState<"each" | "questions">("each")
   // The questions whose answers in words are all shown (each card shows three until opened).
@@ -44,38 +47,38 @@ export function FormResponses({ url, projectId, form, hue }: { url: string; proj
   if (isError) return <ErrorState compact subject="this form's answers" onRetry={() => void mutate()} />
   if (isLoading || !data) {
     return (
-      <div role="status" aria-label="Loading the answers" className="space-y-2">
+      <div role="status" aria-label={i18nT("loadingTheAnswers")} className="space-y-2">
         {[0, 1, 2].map((i) => <Skeleton key={i} className="h-24 w-full rounded-xl" />)}
       </div>
     )
   }
   if (!subs.length) {
-    return <EmptyState icon={Inbox} hue={hue} title="No answers yet" description="Share the form's link: each answer lands here, and as a task in the project." />
+    return <EmptyState icon={Inbox} hue={hue} title={i18nT("noAnswersYet")} description={i18nT("shareTheFormSLink")} />
   }
   return (
     <div className={`${HUE_CLASS[hue]} space-y-3`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-meta tabular-nums text-ink-3">
           {total.toLocaleString("en")} {total === 1 ? "answer" : "answers"}
-          {total > subs.length ? ` · the latest ${subs.length} here` : ""}
+          {total > subs.length ? i18nT("theLatestHere", { value0: (subs.length) }) : ""}
         </p>
-        <SegmentedControl aria-label="Show" value={view} onValueChange={setView}
-          options={[{ value: "each", label: "Each answer" }, { value: "questions", label: "By question" }]} />
+        <SegmentedControl aria-label={i18nT("show")} value={view} onValueChange={setView}
+          options={[{ value: "each", label: i18nT("eachAnswer") }, { value: "questions", label: i18nT("byQuestion") }]} />
       </div>
       {view === "each" ? (
-        <ul aria-label="Answers" className="space-y-2">
+        <ul aria-label={i18nT("answers")} className="space-y-2">
           {subs.map((s) => (
             <li key={s.id} className="rounded-xl bg-raised p-3 shadow-e1">
               <div className="flex items-center justify-between gap-2">
                 <time dateTime={s.created_at} title={new Date(s.created_at).toLocaleString()} className="text-meta tabular-nums text-ink-3">{relativeTime(s.created_at)}</time>
                 {s.task_uuid && (
                   <Link href={`${app_task_path}/${s.task_uuid}`} className="inline-flex h-11 items-center gap-1 rounded-md px-2 text-xs font-medium text-brand-text md:h-7">
-                    Open its task <ExternalLink aria-hidden="true" className="size-3.5" />
+                    {i18nT("openItsTask")}{" "}<ExternalLink aria-hidden="true" className="size-3.5" />
                   </Link>
                 )}
                 {s.row_id && form.target_table && (
                   <Link href={`${app_tables_path}/${form.target_table}?row=${s.row_id}`} className="inline-flex h-11 items-center gap-1 rounded-md px-2 text-xs font-medium text-brand-text md:h-7">
-                    Open its row <ExternalLink aria-hidden="true" className="size-3.5" />
+                    {i18nT("openItsRow")}{" "}<ExternalLink aria-hidden="true" className="size-3.5" />
                   </Link>
                 )}
               </div>
@@ -118,7 +121,7 @@ export function FormResponses({ url, projectId, form, hue }: { url: string; proj
                       <li key={t.choice} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1">
                         <span className="truncate text-ui-sm text-ink-2">{t.choice}</span>
                         <span className="text-meta tabular-nums text-ink-3">{t.count}</span>
-                        <Bar className="col-span-2" size={6} tone="sky" value={(t.count / most) * 100} label={`${t.choice}: ${t.count} of ${q.answered}`} doneAtFull={false} />
+                        <Bar className="col-span-2" size={6} tone="sky" value={(t.count / most) * 100} label={i18nT("of4", { value0: (t.choice), value1: (t.count), value2: (q.answered) })} doneAtFull={false} />
                       </li>
                     ))}
                   </ul>
@@ -130,12 +133,12 @@ export function FormResponses({ url, projectId, form, hue }: { url: string; proj
                     {q.said.length > 3 && (
                       <button type="button" aria-expanded={opened.has(q.id)} {...ix("link")} className="mt-1 inline-flex h-11 items-center text-xs font-medium text-brand-text md:h-7"
                         onClick={() => setOpened((s) => { const n = new Set(s); if (n.has(q.id)) n.delete(q.id); else n.add(q.id); return n })}>
-                        {opened.has(q.id) ? "Show fewer" : `+${q.said.length - 3} more`}
+                        {opened.has(q.id) ? i18nT("showFewer") : i18nT("more5", { value0: (q.said.length - 3) })}
                       </button>
                     )}
                   </>
                 ) : (
-                  <p className="mt-1 text-meta text-ink-3">Nobody has answered it yet.</p>
+                  <p className="mt-1 text-meta text-ink-3">{i18nT("nobodyHasAnsweredItYet")}</p>
                 )}
               </section>
             )
@@ -158,6 +161,8 @@ const asMedia = (f: SentFile, when: string): AttachmentMediaReq => ({
  * project's files as its task holds them; one that can't open says why here.
  */
 function AnswerFile({ file, all, when, projectId }: { file: SentFile; all: SentFile[]; when: string; projectId: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const dispatch = useDispatch()
   const [why, setWhy] = useState("")
   const [opening, setOpening] = useState(false)
@@ -179,7 +184,7 @@ function AnswerFile({ file, all, when, projectId }: { file: SentFile; all: SentF
   }
   return (
     <li className="grid min-w-0 max-w-full gap-1">
-      <button type="button" aria-label={`Open ${name}`} aria-busy={opening} onClick={() => void open()} {...ix("row")}
+      <button type="button" aria-label={i18nT("open2", { value0: (name) })} aria-busy={opening} onClick={() => void open()} {...ix("row")}
         className="flex min-w-0 max-w-full items-center gap-2 rounded-lg bg-raised py-1.5 pl-1.5 pr-3 text-left shadow-e1">
         <FileGlyph name={name} fileType={file.mime} size={32} />
         <span className="min-w-0">

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { memo, useEffect, useState } from "react"
 import { useAppRouter } from "@/lib/navigation/appRouter"
@@ -101,6 +102,8 @@ interface SidebarHeaderProps {
  * G H, so the mark no longer goes home (owner decision 4).
  */
 export const SidebarHeader = memo(function SidebarHeader({ isAdmin, onCollapse, onPin }: SidebarHeaderProps) {
+    const { t: i18nT } = useTranslation();
+  
   const dispatch = useDispatch()
   const name = useWorkspaceName()
   const [draw, setDraw] = useState(false)
@@ -111,7 +114,7 @@ export const SidebarHeader = memo(function SidebarHeader({ isAdmin, onCollapse, 
       <WorkspaceMenu isAdmin={isAdmin}>
         <button
           type="button"
-          aria-label={`${name} workspace menu`}
+          aria-label={i18nT("workspaceMenu", { value0: (name) })}
           className="shell-ws shell-hover min-w-0 flex-1"
         >
           <WorkspaceMark draw={draw} />
@@ -122,11 +125,11 @@ export const SidebarHeader = memo(function SidebarHeader({ isAdmin, onCollapse, 
       {onPin ? (
         <Tooltip>
           <TooltipTrigger asChild>
-            <button type="button" onClick={onPin} aria-label="Keep the sidebar open" {...ix("icon")} className="shell-icon-btn" data-size="24">
+            <button type="button" onClick={onPin} aria-label={i18nT("keepTheSidebarOpen")} {...ix("icon")} className="shell-icon-btn" data-size="24">
               <Pin className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           </TooltipTrigger>
-          <TooltipContent side="bottom">Keep the sidebar open</TooltipContent>
+          <TooltipContent side="bottom">{i18nT("keepTheSidebarOpen")}</TooltipContent>
         </Tooltip>
       ) : (
         <Tooltip>
@@ -134,7 +137,7 @@ export const SidebarHeader = memo(function SidebarHeader({ isAdmin, onCollapse, 
             <button
               type="button"
               onClick={onCollapse}
-              aria-label="Collapse sidebar"
+              aria-label={i18nT("collapseSidebar")}
               {...ix("icon")} className="shell-icon-btn shell-reveal"
               data-size="24"
             >
@@ -142,7 +145,7 @@ export const SidebarHeader = memo(function SidebarHeader({ isAdmin, onCollapse, 
             </button>
           </TooltipTrigger>
           <TooltipContent side="bottom">
-            Collapse sidebar<span className="shell-tip-kbd">⌘\</span>
+            {i18nT("collapseSidebar")}<span className="shell-tip-kbd">⌘\</span>
           </TooltipContent>
         </Tooltip>
       )}
@@ -151,15 +154,14 @@ export const SidebarHeader = memo(function SidebarHeader({ isAdmin, onCollapse, 
           <button
             type="button"
             onClick={() => dispatch(openUI({ key: "createChatMessage" }))}
-            aria-label="New message"
+            aria-label={i18nT("newMessage")}
             {...ix("icon")} className="shell-icon-btn"
           >
             <SquarePen className="h-4 w-4" aria-hidden="true" />
           </button>
         </TooltipTrigger>
         <TooltipContent side="bottom">
-          New message
-        </TooltipContent>
+          {i18nT("newMessage")}</TooltipContent>
       </Tooltip>
     </div>
   )
@@ -172,6 +174,8 @@ export const SidebarHeader = memo(function SidebarHeader({ isAdmin, onCollapse, 
  * Admin-only rows are absent for everyone else, never greyed.
  */
 export function WorkspaceMenu({ isAdmin, children }: { isAdmin: boolean; children: React.ReactNode }) {
+    const { t: i18nT } = useTranslation();
+  
   const router = useAppRouter()
   // Invite people is offered to whoever may invite (admins, and members when
   // an admin allows it), as the palette and the phone's sheets offer it: a
@@ -187,7 +191,7 @@ export function WorkspaceMenu({ isAdmin, children }: { isAdmin: boolean; childre
       <DropdownMenuContent
         align="start"
         sideOffset={4}
-        aria-label="Workspace"
+        aria-label={i18nT("workspace")}
         onCloseAutoFocus={returnFocusOnlyForKeys}
         className="shell-menu shell-pop origin-[var(--radix-dropdown-menu-content-transform-origin)]"
       >
@@ -203,20 +207,17 @@ export function WorkspaceMenu({ isAdmin, children }: { isAdmin: boolean; childre
         {can(CAP_INVITATION_CREATE) && (
           <DropdownMenuItem className="shell-menu-item" onSelect={() => window.dispatchEvent(new CustomEvent("open-invite-people"))}>
             <UserPlus aria-hidden="true" />
-            Invite people
-            <span data-kbd-hint="" className="kbd ml-auto">I</span>
+            {i18nT("invitePeople")}<span data-kbd-hint="" className="kbd ml-auto">I</span>
           </DropdownMenuItem>
         )}
         {isAdmin && (
           <>
             <DropdownMenuItem className="shell-menu-item" onSelect={() => router.push("/app/admin?tab=settings")}>
               <Settings aria-hidden="true" />
-              Workspace settings
-            </DropdownMenuItem>
+              {i18nT("workspaceSettings")}</DropdownMenuItem>
             <DropdownMenuItem className="shell-menu-item" onSelect={() => router.push("/app/admin")}>
               <Shield aria-hidden="true" />
-              Admin
-              <span className="shell-menu-meta">audit, agents, SSO</span>
+              {i18nT("admin")}<span className="shell-menu-meta">{i18nT("auditAgentsSSO2")}</span>
             </DropdownMenuItem>
           </>
         )}
@@ -228,12 +229,10 @@ export function WorkspaceMenu({ isAdmin, children }: { isAdmin: boolean; childre
             {/* The release notes (QA SH-22): it opened the blog. */}
             <DropdownMenuItem className="shell-menu-item" onSelect={() => window.open(`${productSite()}/changelog`, "_blank", "noopener,noreferrer")}>
               <Gift aria-hidden="true" />
-              What&apos;s new
-            </DropdownMenuItem>
+              {i18nT("whatSNew")}</DropdownMenuItem>
             <DropdownMenuItem className="shell-menu-item" onSelect={() => window.open(`${productSite()}/docs`, "_blank", "noopener,noreferrer")}>
               <CircleHelp aria-hidden="true" />
-              Help and docs
-            </DropdownMenuItem>
+              {i18nT("helpAndDocs")}</DropdownMenuItem>
           </>
         )}
       </DropdownMenuContent>

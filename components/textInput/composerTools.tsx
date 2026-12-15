@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import dynamic from "next/dynamic"
@@ -88,13 +89,15 @@ export const ComposerPlusMenu = React.memo(function ComposerPlusMenu({
     /** The trigger's look where a surface draws it (the phone's 36px circle). */
     triggerClassName?: string
 }) {
+      const { t: i18nT } = useTranslation();
+    
     const dispatch = useDispatch()
     // "⌘J" on a Mac, "Ctrl+J" elsewhere, as the search pill says Ctrl K there.
     const mod = useModKey()
     return (
         <DropdownMenu modal={false}>
             <DropdownMenuTrigger asChild>
-                <Button type="button" variant="ghost" size="icon" aria-label="Add to the message" data-tip="Add to the message" className={cn(COMPOSER_TOOL, ACTION_TIP_ABOVE, triggerClassName)}>
+                <Button type="button" variant="ghost" size="icon" aria-label={i18nT("addToTheMessage")} data-tip="Add to the message" className={cn(COMPOSER_TOOL, ACTION_TIP_ABOVE, triggerClassName)}>
                     <Plus aria-hidden="true" />
                 </Button>
             </DropdownMenuTrigger>
@@ -106,13 +109,11 @@ export const ComposerPlusMenu = React.memo(function ComposerPlusMenu({
             >
                 {onUpload && (
                     <DropdownMenuItem onSelect={onUpload}>
-                        <MenuTile><Upload /></MenuTile> Upload a file
-                    </DropdownMenuItem>
+                        <MenuTile><Upload /></MenuTile> {i18nT("uploadAFile")}</DropdownMenuItem>
                 )}
                 {onRecordClip && (
                     <DropdownMenuItem onSelect={onRecordClip}>
-                        <MenuTile hue="berry"><Video /></MenuTile> Record a clip
-                    </DropdownMenuItem>
+                        <MenuTile hue="berry"><Video /></MenuTile> {i18nT("recordAClip")}</DropdownMenuItem>
                 )}
                 {onDictate && (
                     <DropdownMenuItem onSelect={onDictate}>
@@ -121,26 +122,22 @@ export const ComposerPlusMenu = React.memo(function ComposerPlusMenu({
                 )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onSelect={() => dispatch(openUI({ key: "createTask", data: {} }))}>
-                    <MenuTile hue="moss"><ListTodo /></MenuTile> Create a task
-                </DropdownMenuItem>
+                    <MenuTile hue="moss"><ListTodo /></MenuTile> {i18nT("createATask")}</DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => editor.chain().focus().clearContent().insertContent(pollStarter(editor.getText())).run()}>
-                    <MenuTile hue="sun"><BarChart3 /></MenuTile> Create a poll
-                </DropdownMenuItem>
+                    <MenuTile hue="sun"><BarChart3 /></MenuTile> {i18nT("createAPoll")}</DropdownMenuItem>
                 {onSendLater && (
                     <DropdownMenuItem disabled={nothingToSend} onSelect={() => onSendLater()}>
-                        <MenuTile hue="lake"><Clock /></MenuTile> Send later
-                    </DropdownMenuItem>
+                        <MenuTile hue="lake"><Clock /></MenuTile> {i18nT("sendLater")}</DropdownMenuItem>
                 )}
                 {((agents && agents.length > 0) || onDraftWithAI) && <DropdownMenuSeparator />}
                 {agents?.map((a) => (
                     <DropdownMenuItem key={a.id} onSelect={() => insertMention(editor, a)}>
-                        <MenuTile agent><Spark size={14} /></MenuTile> Ask {a.name}…
+                        <MenuTile agent><Spark size={14} /></MenuTile> {i18nT("ask")}{" "}{a.name}…
                     </DropdownMenuItem>
                 ))}
                 {onDraftWithAI && (
                     <DropdownMenuItem onSelect={onDraftWithAI}>
-                        <MenuTile agent><Spark size={14} /></MenuTile> Draft with AI
-                        <DropdownMenuShortcut>{mod === "⌘" ? "⌘J" : "Ctrl+J"}</DropdownMenuShortcut>
+                        <MenuTile agent><Spark size={14} /></MenuTile> {i18nT("draftWithAI")}<DropdownMenuShortcut>{mod === "⌘" ? "⌘J" : "Ctrl+J"}</DropdownMenuShortcut>
                     </DropdownMenuItem>
                 )}
             </DropdownMenuContent>
@@ -187,12 +184,14 @@ export function startMention(editor: Editor) {
  * comment box at rest, CommentComposer's waitForUse), `onRest` asks for the editor, to start the mention in it.
  */
 export const MentionTool = React.memo(function MentionTool({ editor, onRest }: { editor: Editor | null; onRest?: () => void }) {
+      const { t: i18nT } = useTranslation();
+    
     return (
         <Button
             type="button"
             variant="ghost"
             size="icon"
-            aria-label="Mention someone"
+            aria-label={i18nT("mentionSomeone")}
             data-tip="Mention someone"
             className={cn(COMPOSER_TOOL, ACTION_TIP_ABOVE)}
             onMouseDown={(e) => e.preventDefault()}
@@ -206,12 +205,14 @@ export const MentionTool = React.memo(function MentionTool({ editor, onRest }: {
 // ─── "Aa" (C40) ──────────────────────────────────────────────────────────
 
 export const FormatToggle = React.memo(function FormatToggle({ open, onToggle }: { open: boolean; onToggle: () => void }) {
+      const { t: i18nT } = useTranslation();
+    
     return (
         <Button
             type="button"
             variant="ghost"
             size="icon"
-            aria-label={open ? "Hide formatting" : "Show formatting"}
+            aria-label={open ? i18nT("hideFormatting") : i18nT("showFormatting")}
             data-tip={open ? "Hide formatting" : "Formatting"}
             aria-pressed={open}
             className={cn(COMPOSER_TOOL, ACTION_TIP_ABOVE)}
@@ -282,6 +283,8 @@ export function useComposerDictation(editor: Editor | null, onError?: (m: string
  * letting go stops.
  */
 export const RecordTool = React.memo(function RecordTool({ onRecordClip, dictation, triggerClassName }: { onRecordClip?: () => void; dictation: Dictation; triggerClassName?: string }) {
+      const { t: i18nT } = useTranslation();
+    
     const [open, setOpen] = React.useState(false)
     const hold = React.useRef(0)
     const held = React.useRef(false)
@@ -294,7 +297,7 @@ export const RecordTool = React.memo(function RecordTool({ onRecordClip, dictati
                     type="button"
                     variant="ghost"
                     size="icon"
-                    aria-label="Record"
+                    aria-label={i18nT("record")}
                     data-tip={canDictate ? "Record · hold to dictate" : "Record a clip"}
                     data-icon="mic"
                     className={cn(COMPOSER_TOOL, ACTION_TIP_ABOVE, triggerClassName)}
@@ -328,8 +331,8 @@ export const RecordTool = React.memo(function RecordTool({ onRecordClip, dictati
                     <DropdownMenuItem onSelect={onRecordClip} className="h-auto py-1.5">
                         <MenuTile hue="berry"><Video /></MenuTile>
                         <span>
-                            <span className="block text-ui-sm text-ink">Record a clip</span>
-                            <span className="block text-meta text-ink-3">Voice, video or screen, up to 5 min</span>
+                            <span className="block text-ui-sm text-ink">{i18nT("recordAClip")}</span>
+                            <span className="block text-meta text-ink-3">{i18nT("voiceVideoOrScreenUp")}</span>
                         </span>
                     </DropdownMenuItem>
                 )}
@@ -337,8 +340,8 @@ export const RecordTool = React.memo(function RecordTool({ onRecordClip, dictati
                     <DropdownMenuItem onSelect={dictation.toggle} disabled={dictation.busy} className="h-auto py-1.5">
                         <MenuTile hue="lake"><Mic /></MenuTile>
                         <span>
-                            <span className="block text-ui-sm text-ink">{dictation.label === "Dictate" ? "Dictate into the message" : dictation.label}</span>
-                            <span className="block text-meta text-ink-3">Or hold the button to talk</span>
+                            <span className="block text-ui-sm text-ink">{dictation.label === "Dictate" ? i18nT("dictateIntoTheMessage") : dictation.label}</span>
+                            <span className="block text-meta text-ink-3">{i18nT("orHoldTheButtonTo")}</span>
                         </span>
                     </DropdownMenuItem>
                 )}
@@ -349,6 +352,8 @@ export const RecordTool = React.memo(function RecordTool({ onRecordClip, dictati
 
 /** While dictating, the tool row is this live strip (C46). */
 export function DictationStrip({ dictation }: { dictation: Dictation }) {
+      const { t: i18nT } = useTranslation();
+    
     const [seconds, setSeconds] = React.useState(0)
     React.useEffect(() => {
         if (!dictation.recording) return
@@ -362,25 +367,24 @@ export function DictationStrip({ dictation }: { dictation: Dictation }) {
             <span className="hue-lake inline-flex h-7 items-center gap-2 rounded-lg bg-hue-tint px-2.5 text-ui-sm font-medium text-hue-ink">
                 {dictation.transcribing ? (
                     <>
-                        <Loader2 className="size-3 animate-spin" aria-hidden="true" /> Writing it down…
-                    </>
+                        <Loader2 className="size-3 animate-spin" aria-hidden="true" /> {i18nT("writingItDown")}</>
                 ) : (
                     <>
                         <span aria-hidden="true" className="relative flex size-2">
                             <span className="absolute inset-0 rounded-full bg-hue motion-safe:animate-live-halo" />
                             <span className="relative size-2 rounded-full bg-hue" />
                         </span>
-                        Listening <span className="tabular-nums text-hue-ink/80">{mm}</span>
+                        {i18nT("listening")}{" "}<span className="tabular-nums text-hue-ink/80">{mm}</span>
                     </>
                 )}
             </span>
             {dictation.recording && (
                 <>
                     <Button type="button" size="xs" variant="ghost" onClick={dictation.stop}>
-                        <Square className="!size-3 fill-current" aria-hidden="true" /> Stop <kbd className="kbd ml-0.5 pointer-coarse:hidden">⏎</kbd>
+                        <Square className="!size-3 fill-current" aria-hidden="true" /> {i18nT("stop")}{" "}<kbd className="kbd ml-0.5 pointer-coarse:hidden">⏎</kbd>
                     </Button>
                     <Button type="button" size="xs" variant="ghost" onClick={dictation.cancel}>
-                        Cancel <kbd className="kbd ml-0.5 pointer-coarse:hidden">esc</kbd>
+                        {i18nT("cancel")}{" "}<kbd className="kbd ml-0.5 pointer-coarse:hidden">esc</kbd>
                     </Button>
                 </>
             )}
@@ -472,6 +476,8 @@ export function SendLaterMenu({
     focusAfter?: () => void
     children: React.ReactNode
 }) {
+      const { t: i18nT } = useTranslation();
+    
     const [custom, setCustom] = React.useState(false)
     const pinned = useSheetMode() && custom
     const labelId = React.useId()
@@ -505,7 +511,7 @@ export function SendLaterMenu({
                 data-overlay-holds-footer={pinned ? "" : undefined}
                 className="pop-surface w-72 p-1"
             >
-                <DropdownMenuLabel id={labelId} className="px-2 pb-1 pt-1.5 text-meta font-medium text-ink-3">Send later</DropdownMenuLabel>
+                <DropdownMenuLabel id={labelId} className="px-2 pb-1 pt-1.5 text-meta font-medium text-ink-3">{i18nT("sendLater")}</DropdownMenuLabel>
                 {!custom ? (
                     <>
                         {sendLaterChoices(now).map((c) => (
@@ -521,8 +527,7 @@ export function SendLaterMenu({
                                 setCustom(true)
                             }}
                         >
-                            <Clock className="text-ink-3" aria-hidden="true" /> Custom time…
-                        </DropdownMenuItem>
+                            <Clock className="text-ink-3" aria-hidden="true" /> {i18nT("customTime")}</DropdownMenuItem>
                     </>
                 ) : (
                     // Its keys are its own: the menu would take Tab, and the
@@ -576,6 +581,8 @@ export const SendSplit = React.memo(function SendSplit({
     /** The box, which takes the focus once a time went (the chevron hides with the words). */
     focusAfter?: () => void
 }) {
+      const { t: i18nT } = useTranslation();
+    
     const arrow = React.useRef<SVGSVGElement>(null)
     const [open, setOpen] = React.useState(false)
     const ready = !nothingToSend && !disabled
@@ -607,7 +614,7 @@ export const SendSplit = React.memo(function SendSplit({
                 <SendLaterMenu open={open} onOpenChange={setOpen} onSchedule={onSchedule} focusAfter={focusAfter}>
                     <button
                         type="button"
-                        aria-label="Send later"
+                        aria-label={i18nT("sendLater")}
                         data-tip="Send later"
                         tabIndex={ready ? 0 : -1}
                         aria-hidden={!ready || undefined}
@@ -634,6 +641,8 @@ export const SendSplit = React.memo(function SendSplit({
  * message, seen in the queue, has left it (V-711 F2).
  */
 export function ScheduledChip({ at, schedule, onDone }: { at: Date; schedule?: ChipSchedule; onDone: () => void }) {
+      const { t: i18nT } = useTranslation();
+    
     React.useEffect(() => {
         const t = window.setTimeout(onDone, 6000)
         return () => window.clearTimeout(t)
@@ -647,13 +656,12 @@ export function ScheduledChip({ at, schedule, onDone }: { at: Date; schedule?: C
     return (
         <div role="status" data-scheduled-chip="" className="mb-2 inline-flex h-6 items-center gap-1.5 rounded-xl bg-sunken px-2.5 text-meta text-ink-2 animate-pill-in">
             <Clock className="size-3 motion-safe:animate-clock-once" aria-hidden="true" />
-            Scheduled for {formatSendAt(at)}
+            {i18nT("scheduledFor")}{" "}{formatSendAt(at)}
             {schedule && (
                 <>
                     <span aria-hidden="true">·</span>
                     <button type="button" onClick={() => { schedule.undo(at); onDone() }} className="rounded-sm font-medium text-brand-text hover:underline focus-visible:outline-2 focus-visible:outline-ring">
-                        Undo
-                    </button>
+                        {i18nT("undo")}</button>
                 </>
             )}
         </div>
@@ -687,12 +695,13 @@ export function countComposerSend() {
  * phone or a tablet has no Enter key to press.
  */
 export function SendHint() {
+      const { t: i18nT } = useTranslation();
+    
     const [show] = React.useState(() => typeof window === "undefined" || composerSends() < HINT_SENDS)
     if (!show) return null
     return (
         <span data-send-hint="" className="mr-2 hidden items-center gap-1 whitespace-nowrap text-meta text-ink-3 @[640px]/composer:pointer-fine:flex">
-            <kbd className="kbd">⏎</kbd> send <kbd className="kbd ml-1.5">⇧⏎</kbd> new line
-        </span>
+            <kbd className="kbd">⏎</kbd> send <kbd className="kbd ml-1.5">⇧⏎</kbd> {i18nT("newLine")}</span>
     )
 }
 

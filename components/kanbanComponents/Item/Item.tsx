@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import React, { Suspense } from "react"
 import type { DraggableSyntheticListeners } from "@dnd-kit/core"
@@ -122,6 +123,8 @@ function CardAvatar({ user }: { user: NonNullable<TaskInfoInterface["task_assign
  * the task, a pointer move never rebuilds a card's contents.
  */
 const TaskCardBody = React.memo(function TaskCardBody({ task, statusBadge, crossProject }: { task: TaskInfoInterface; statusBadge?: string; crossProject: boolean }) {
+      const { t: i18nT } = useTranslation();
+    
     const done = isClosedStatus(task.task_status)
     // How long it has sat in this status, shown only once it is stale.
     const inStatus = done ? null : timeInStatus(task.task_status_since, task.task_created_at, Date.now())
@@ -185,18 +188,18 @@ const TaskCardBody = React.memo(function TaskCardBody({ task, statusBadge, cross
                       </Suspense>
                     )}
                     {statusBadge && (
-                        <span className="max-w-[40%] truncate font-[510] text-ink-2" title="Status">
+                        <span className="max-w-[40%] truncate font-[510] text-ink-2" title={i18nT("status")}>
                             {statusBadge}
                         </span>
                     )}
                     {task.task_sub_task_count > 0 && (
-                        <span className="inline-flex items-center gap-1 tabular-nums" title="Subtasks">
+                        <span className="inline-flex items-center gap-1 tabular-nums" title={i18nT("subTasks")}>
                             <GitBranch className="size-3" aria-hidden="true" />
                             {task.task_sub_task_count}
                         </span>
                     )}
                     {task.task_comment_count > 0 && (
-                        <span className="inline-flex items-center gap-1 tabular-nums" title="Comments">
+                        <span className="inline-flex items-center gap-1 tabular-nums" title={i18nT("comments")}>
                             <MessageSquare className="size-3" aria-hidden="true" />
                             {task.task_comment_count}
                         </span>
@@ -204,7 +207,7 @@ const TaskCardBody = React.memo(function TaskCardBody({ task, statusBadge, cross
                     {inStatus?.stale && (
                         <span
                             className="inline-flex items-center gap-1 tabular-nums text-warning-ink"
-                            title={`In this status for ${inStatus.days} ${inStatus.days === 1 ? "day" : "days"}`}
+                            title={i18nT("inThisStatusFor", { value0: (inStatus.days), value1: ((inStatus.days === 1 ? i18nT("inThisStatusForDay") : i18nT("inThisStatusForDays"))) })}
                         >
                             <Clock className="size-3" aria-hidden="true" />
                             {inStatus.short}
@@ -230,6 +233,8 @@ const MENU_BUTTON =
 
 /** The card's menu: open it, or move it to another column (every drag has a menu alternative). */
 function CardMenu({ task, onOpen }: { task: TaskInfoInterface; onOpen: () => void }) {
+      const { t: i18nT } = useTranslation();
+    
     const board = useBoardActions()
     const canMove = board ? board.canMove(task) : false
     // On a phone the menu is the board's sheet (CardSheet).
@@ -238,7 +243,7 @@ function CardMenu({ task, onOpen }: { task: TaskInfoInterface; onOpen: () => voi
         return (
             <button
                 type="button"
-                aria-label="Card actions"
+                aria-label={i18nT("cardActions")}
                 aria-haspopup="dialog"
                 // A press here neither opens the card nor picks it up.
                 onPointerDown={(e) => e.stopPropagation()}
@@ -263,11 +268,10 @@ function CardMenu({ task, onOpen }: { task: TaskInfoInterface; onOpen: () => voi
             <DropdownMenuContent {...onDemand} align="end" className="w-52" onClick={(e) => e.stopPropagation()}>
                 <DropdownMenuItem onSelect={onOpen}>
                     <ArrowUpRight className="size-3.5" />
-                    Open
-                </DropdownMenuItem>
+                    {i18nT("open")}</DropdownMenuItem>
                 {board && canMove && (
                     <DropdownMenuSub>
-                        <DropdownMenuSubTrigger>Move to…</DropdownMenuSubTrigger>
+                        <DropdownMenuSubTrigger>{i18nT("moveTo")}</DropdownMenuSubTrigger>
                         <DropdownMenuSubContent className="w-52">
                             {/* The column it is in carries the check, as the phone's sheet marks it (current). */}
                             {board.columns().map((c) => {
@@ -287,7 +291,7 @@ function CardMenu({ task, onOpen }: { task: TaskInfoInterface; onOpen: () => voi
         >
             <button
                 type="button"
-                aria-label="Card actions"
+                aria-label={i18nT("cardActions")}
                 // A press here neither opens the card nor picks it up.
                 onPointerDown={(e) => e.stopPropagation()}
                 onClick={(e) => e.stopPropagation()}
@@ -337,6 +341,8 @@ export const Item = React.memo(
             },
             ref,
         ) => {
+              const { t: i18nT } = useTranslation();
+            
             const board = useBoardActions()
             const crossProject = Boolean(board?.crossProject)
             const taskProjectHue = useProjectHue(task.task_project?.project_uuid)
@@ -448,7 +454,7 @@ export const Item = React.memo(
                                 <Check className="size-3" />
                             </span>
                         )}
-                        {selected && <span className="sr-only">Selected.</span>}
+                        {selected && <span className="sr-only">{i18nT("selected3")}</span>}
                         <TaskCardBody task={task} statusBadge={statusBadge} crossProject={crossProject} />
 
                         {/* Open, and the card's menu: top right, on hover; on a touch screen the menu alone, always. */}
@@ -462,7 +468,7 @@ export const Item = React.memo(
                             >
                                 <button
                                     type="button"
-                                    aria-label="Open task"
+                                    aria-label={i18nT("openTask2")}
                                     // A touch screen has no hover to reveal it by, and a tap
                                     // on the card opens it: there it would only cover the
                                     // title (two 24px buttons over its 24px of room).

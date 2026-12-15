@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Backgrounds and sound, one picker for the green room and the call: what is
 // behind someone (none, a light or strong blur, a backdrop drawn in the camp
@@ -67,6 +68,8 @@ const TILE =
 const TILE_NAME = "relative m-1 truncate rounded-[6px] bg-black/55 px-1.5 py-0.5 text-micro font-medium text-[#EEEEF0]"
 
 export function EffectsPicker(p: EffectsPickerProps) {
+    const { t: i18nT } = useTranslation();
+  
   const { RadioGroup: RadioGroupPrimitive, SegmentedControl, User } = p.controls
   const headingId = React.useId()
   const noiseId = React.useId()
@@ -77,8 +80,7 @@ export function EffectsPicker(p: EffectsPickerProps) {
     <div className="space-y-5" data-effects-picker="">
       <section aria-labelledby={headingId}>
         <h3 id={headingId} className="mb-2 flex items-center gap-1.5 text-ui-sm font-medium text-[#EEEEF0]">
-          Background
-          {p.busy === "camera" ? <Loader2 className="size-3.5 animate-spin text-ink-3" aria-label="Putting it on" /> : null}
+          {i18nT("background")}{p.busy === "camera" ? <Loader2 className="size-3.5 animate-spin text-ink-3" aria-label={i18nT("puttingItOn")} /> : null}
         </h3>
         {off ? (
           <p className="mb-2 text-meta text-ink-3" data-effects-unavailable="">
@@ -96,11 +98,11 @@ export function EffectsPicker(p: EffectsPickerProps) {
           className={cn("grid gap-2", p.columns === 4 ? "grid-cols-4" : "grid-cols-3")}
           disabled={off}
         >
-          <RadioGroupPrimitive.Item value="none" className={TILE} aria-label="No effect">
+          <RadioGroupPrimitive.Item value="none" className={TILE} aria-label={i18nT("noEffect")}>
             <span className="absolute inset-0 grid place-items-center text-ink-3 [&_svg]:size-5">
               <CircleSlash aria-hidden />
             </span>
-            <span className={TILE_NAME}>None</span>
+            <span className={TILE_NAME}>{i18nT("noneValue")}</span>
           </RadioGroupPrimitive.Item>
           {(["light", "strong"] as const).map((strength) => (
             <RadioGroupPrimitive.Item key={strength} value={`blur-${strength}`} className={TILE} aria-label={backgroundName({ kind: "blur", strength })}>
@@ -109,7 +111,7 @@ export function EffectsPicker(p: EffectsPickerProps) {
               <span aria-hidden className="absolute inset-0 grid place-items-center text-white/90 [&_svg]:size-6">
                 <User />
               </span>
-              <span className={TILE_NAME}>{strength === "light" ? "Light blur" : "Strong blur"}</span>
+              <span className={TILE_NAME}>{strength === "light" ? i18nT("lightBlur") : i18nT("strongBlur")}</span>
             </RadioGroupPrimitive.Item>
           ))}
           {BACKDROPS.map((b) => (
@@ -145,16 +147,13 @@ export function EffectsPicker(p: EffectsPickerProps) {
       <section aria-labelledby={lookId} className="space-y-3">
         <h3 id={lookId} className="flex items-center gap-1.5 text-ui-sm font-medium text-[#EEEEF0] [&_svg]:size-4">
           <Sparkles aria-hidden className="text-ink-3" />
-          Touch-up and light
-        </h3>
+          {i18nT("touchUpAndLight")}</h3>
         <div className="space-y-2">
           <span className="flex min-w-0 flex-col">
             <span id={`${lookId}-touch-up`} className="text-ui-sm text-[#EEEEF0]">
-              Touch-up
-            </span>
+              {i18nT("touchUp")}</span>
             <span id={`${lookId}-touch-up-detail`} className="text-meta text-ink-3">
-              Softens skin. Your eyes and edges stay sharp.
-            </span>
+              {i18nT("softensSkinYourEyesAnd")}</span>
           </span>
           <SegmentedControl
             aria-labelledby={`${lookId}-touch-up`}
@@ -167,20 +166,18 @@ export function EffectsPicker(p: EffectsPickerProps) {
         </div>
         <label className="flex min-h-11 items-center justify-between gap-3">
           <span className="flex min-w-0 flex-col">
-            <span className="text-ui-sm text-[#EEEEF0]">Low light</span>
+            <span className="text-ui-sm text-[#EEEEF0]">{i18nT("lowLight")}</span>
             <span id={`${lookId}-low-light`} className="text-meta text-ink-3">
-              Brightens you when your room is dark.
-            </span>
+              {i18nT("brightensYouWhenYourRoom")}</span>
           </span>
-          <Switch aria-label="Low light" aria-describedby={`${lookId}-low-light`} checked={p.effects.lowLight} onCheckedChange={p.onLowLight} disabled={off} />
+          <Switch aria-label={i18nT("lowLight")} aria-describedby={`${lookId}-low-light`} checked={p.effects.lowLight} onCheckedChange={p.onLowLight} disabled={off} />
         </label>
       </section>
 
       <section aria-labelledby={noiseId}>
         <h3 id={noiseId} className="mb-2 flex items-center gap-1.5 text-ui-sm font-medium text-[#EEEEF0] [&_svg]:size-4">
           <AudioLines aria-hidden className="text-ink-3" />
-          Noise reduction
-          {p.busy === "noise" ? <Loader2 className="size-3.5 animate-spin text-ink-3" aria-label="Changing it" /> : null}
+          {i18nT("noiseReduction")}{p.busy === "noise" ? <Loader2 className="size-3.5 animate-spin text-ink-3" aria-label={i18nT("changingIt")} /> : null}
         </h3>
         <RadioGroupPrimitive.Root aria-labelledby={noiseId} value={p.effects.noise} onValueChange={(v) => p.onNoise(v as NoiseLevel)} className="space-y-1">
           {NOISE_LEVELS.map((n) => (
@@ -237,8 +234,7 @@ export function EffectsPicker(p: EffectsPickerProps) {
       ) : null}
 
       <p className="text-meta text-ink-3" data-effects-on-device="">
-        Effects run on this device. Nothing you show or say is sent anywhere to make them.
-      </p>
+        {i18nT("effectsRunOnThisDevice")}</p>
     </div>
   )
 }
@@ -262,6 +258,8 @@ function KeptTile({ Item, value, url, icon, names: [kept, empty, offer] }: { Ite
 
 /** Under the tiles, for a kept picture or scene: another in its place (where one can be had), or remove it. */
 function KeptLinks({ again, onAgain, onForget, forget }: { again: string; onAgain?: () => void; onForget: () => void; forget?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <div className="mt-2 flex items-center gap-3 text-meta">
       {onAgain ? (
@@ -271,8 +269,7 @@ function KeptLinks({ again, onAgain, onForget, forget }: { again: string; onAgai
       ) : null}
       <button type="button" aria-label={forget} className="inline-flex min-h-8 items-center gap-1 text-ink-3 hover:text-[#EEEEF0] focus-visible:outline-2 focus-visible:outline-brand max-md:min-h-11 [&_svg]:size-3.5" onClick={onForget}>
         <Trash2 aria-hidden />
-        Remove it
-      </button>
+        {i18nT("removeIt")}</button>
     </div>
   )
 }

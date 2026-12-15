@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * A row's page (tables T2, rows as pages): a doc of the row's own under its
@@ -32,7 +33,9 @@ import { saysWriteFailure } from "@/lib/http/writeSaid"
 const RowPageEditor = dynamic(() => import("./RowPageEditor"), { loading: () => <PageLoading /> })
 
 function PageLoading() {
-  return <Loader2 className="size-3.5 animate-spin text-ink-3" aria-label="Opening the row's page" />
+    const { t: i18nT } = useTranslation();
+  
+  return <Loader2 className="size-3.5 animate-spin text-ink-3" aria-label={i18nT("openingTheRowSPage")} />
 }
 
 export interface RowPageProps {
@@ -45,6 +48,8 @@ export interface RowPageProps {
 }
 
 export default function RowPage({ tableId, rowId, page, rests = false }: RowPageProps) {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const read = useFetch<{ data?: RowPageInfo }>(rowPagePath(tableId, rowId), undefined, undefined, OWN_ERRORS)
   const info = read.data?.data
@@ -78,33 +83,31 @@ export default function RowPage({ tableId, rowId, page, rests = false }: RowPage
 
   if (read.isError && !info) {
     return (
-      <section aria-label="Page" className="mt-6" data-row-page="">
+      <section aria-label={i18nT("page")} className="mt-6" data-row-page="">
         <div role="alert" className="flex flex-wrap items-center gap-2 text-meta text-danger-ink">
-          Couldn&apos;t read this row&apos;s page.
-          <Button size="sm" variant="ghost" onClick={() => void mutate()}>
-            Try again
-          </Button>
+          {i18nT("couldnTReadThisRow2")}<Button size="sm" variant="ghost" onClick={() => void mutate()}>
+            {i18nT("tryAgain")}</Button>
         </div>
       </section>
     )
   }
   if (!info) {
     return (
-      <section aria-label="Page" className="mt-6" data-row-page="">
+      <section aria-label={i18nT("page")} className="mt-6" data-row-page="">
         <PageLoading />
       </section>
     )
   }
   if (doc) {
     return (
-      <section aria-label="Page" className="mt-6" data-row-page={doc}>
+      <section aria-label={i18nT("page")} className="mt-6" data-row-page={doc}>
         <RowPageEditor key={doc} docId={doc} body={mine ? "" : info.body ?? ""} level={info.level} autoFocus={!!mine} />
       </section>
     )
   }
   if (info.level !== "edit" || rests) return null
   return (
-    <section aria-label="Page" className="mt-6" data-row-page="">
+    <section aria-label={i18nT("page")} className="mt-6" data-row-page="">
       <button
         type="button"
         onClick={() => void start()}
@@ -114,10 +117,9 @@ export default function RowPage({ tableId, rowId, page, rests = false }: RowPage
         className="group/start -mx-3 flex min-h-11 w-[calc(100%+24px)] items-center gap-2 rounded-lg px-3 text-left text-ui-sm text-ink-3 transition-colors duration-[140ms] ease-out hover:bg-hover hover:text-ink-2 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring disabled:cursor-progress"
       >
         {making ? <Loader2 className="size-4 shrink-0 animate-spin" aria-hidden /> : <FileText className="size-4 shrink-0" aria-hidden />}
-        <span>Write a page for this row</span>
+        <span>{i18nT("writeAPageForThis")}</span>
         <span className="ml-auto text-meta text-ink-3 opacity-0 transition-opacity duration-[140ms] group-hover/start:opacity-100 group-focus-visible/start:opacity-100 max-sm:hidden [@media(hover:none)]:opacity-100">
-          Notes, a brief, a checklist
-        </span>
+          {i18nT("notesABriefAChecklist")}</span>
       </button>
     </section>
   )

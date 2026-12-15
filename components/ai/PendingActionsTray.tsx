@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // PendingActionsTray renders the durable AI write-approval cards for one
 // conversation surface (a DM group, a channel, a group chat) just above the
@@ -38,6 +39,8 @@ interface PendingActionsTrayProps {
 }
 
 function PendingActionsTray({ surfaceId }: PendingActionsTrayProps) {
+      const { t: i18nT } = useTranslation();
+    
     const dispatch = useDispatch()
     const hydrated = useSelector((s: RootState) => s.pendingAction.hydrated)
     const allActions = useSelector((s: RootState) => s.pendingAction.actions)
@@ -93,24 +96,24 @@ function PendingActionsTray({ surfaceId }: PendingActionsTrayProps) {
             dispatch(removePendingAction(a.id))
             if (resolved?.status === "failed") {
                 toast({
-                    title: "Action failed",
-                    description: resolved.error || "The action could not be completed.",
+                    title: i18nT("actionFailed"),
+                    description: resolved.error || i18nT("theActionCouldNotBe"),
                     variant: "destructive",
                 })
             } else if (resolved?.status === "executed") {
-                toast({ title: "Done", description: resolved.result || a.description || "Action completed." })
+                toast({ title: i18nT("done"), description: resolved.result || a.description || i18nT("actionCompleted") })
             } else if (resolved?.status === "expired") {
-                toast({ title: "Expired", description: "This request expired before it ran.", variant: "destructive" })
+                toast({ title: i18nT("expired"), description: i18nT("thisRequestExpiredBeforeIt"), variant: "destructive" })
             } else if (resolved && resolved.status !== "pending") {
-                toast({ title: "Already handled", description: "This request was already resolved." })
+                toast({ title: i18nT("alreadyHandled"), description: i18nT("thisRequestWasAlreadyResolved") })
             } else {
-                toast({ title: "Done", description: a.description || "Action completed." })
+                toast({ title: i18nT("done"), description: a.description || i18nT("actionCompleted") })
             }
         } catch (error) {
             // Network / unexpected error: restore the card so the user can retry.
             dispatch(markPendingActionStatus({ id: a.id, status: "pending" }))
             saysWriteFailure(error)
-            toast({ title: "Error", description: "Could not process the approval. Please try again.", variant: "destructive" })
+            toast({ title: i18nT("error"), description: i18nT("couldNotProcessTheApproval"), variant: "destructive" })
         } finally {
             setBusyFor(a.id, false)
         }
@@ -122,10 +125,10 @@ function PendingActionsTray({ surfaceId }: PendingActionsTrayProps) {
         try {
             await rejectPendingAction(a.id)
             dispatch(removePendingAction(a.id))
-            toast({ title: "Dismissed", description: "I won't run that." })
+            toast({ title: i18nT("dismissed"), description: i18nT("iWonTRunThat") })
         } catch (error) {
             saysWriteFailure(error)
-            toast({ title: "Error", description: "Could not dismiss. Please try again.", variant: "destructive" })
+            toast({ title: i18nT("error"), description: i18nT("couldNotDismissPleaseTry"), variant: "destructive" })
         } finally {
             setBusyFor(a.id, false)
         }
@@ -171,15 +174,15 @@ function PendingActionsTray({ surfaceId }: PendingActionsTrayProps) {
                                         email, a delivered invitation) — and "Destructive" reads as
                                         plainly wrong on "send an email", which teaches people to
                                         distrust the warning on the cards where it matters most. */}
-                                    {destructive ? "Can't be undone · approval needed" : "Approval needed"}
+                                    {destructive ? i18nT("canTBeUndoneApproval") : i18nT("approvalNeeded")}
                                 </div>
                                 <p className="mt-0.5 text-sm text-foreground break-words">
                                     {a.description || a.tool_name}
                                 </p>
                                 <p className="mt-0.5 text-2xs text-muted-foreground">
                                     {destructive
-                                        ? "This is irreversible. Runs as you, with your permissions."
-                                        : "Runs as you, with your permissions."}
+                                        ? i18nT("thisIsIrreversibleRunsAs")
+                                        : i18nT("runsAsYouWithYour")}
                                 </p>
                             </div>
                         </div>
@@ -192,8 +195,7 @@ function PendingActionsTray({ surfaceId }: PendingActionsTrayProps) {
                                 className="h-8 gap-1.5 text-muted-foreground"
                             >
                                 <X size={15} />
-                                Dismiss
-                            </Button>
+                                {i18nT("dismiss")}</Button>
                             <Button
                                 size="sm"
                                 busy={isBusy}
@@ -206,7 +208,7 @@ function PendingActionsTray({ surfaceId }: PendingActionsTrayProps) {
                                 }
                             >
                                 <Check size={15} />
-                                {isBusy ? "Running…" : destructive ? "Approve anyway" : "Approve"}
+                                {isBusy ? i18nT("running") : destructive ? i18nT("approveAnyway") : i18nT("approve")}
                             </Button>
                         </div>
                     </div>

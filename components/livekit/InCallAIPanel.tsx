@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react";
 import { X, AlertCircle } from "@/lib/icons";
@@ -43,6 +44,8 @@ export function InCallAIPanel({
     onRetry,
     hearing,
 }: InCallAIPanelProps) {
+      const { t: i18nT } = useTranslation();
+    
     const { getStatus } = useAIStatus();
     // Read again while it listens, for how long it has heard.
     const now = useNow(hearing.on, 10_000);
@@ -93,14 +96,14 @@ export function InCallAIPanel({
         // AI's own pieces in dark (hub.md section 9): its mark, your question
         // in the neutral bubble, the answer flat beside the mark, the mark
         // breathing while it thinks (no spinner in the AI), and its composer.
-        <div data-in-call-ai="" role="complementary" aria-label="Ask about this call" className="hub-panel-in flex h-full w-full flex-col overflow-hidden bg-[#131416] text-foreground @3xl:my-3 @3xl:mr-3 @3xl:h-[calc(100%-24px-84px)] @7xl:h-[calc(100%-24px-100px)] @3xl:w-[360px] @3xl:rounded-[14px] @3xl:shadow-e3">
+        <div data-in-call-ai="" role="complementary" aria-label={i18nT("askAboutThisCall")} className="hub-panel-in flex h-full w-full flex-col overflow-hidden bg-[#131416] text-foreground @3xl:my-3 @3xl:mr-3 @3xl:h-[calc(100%-24px-84px)] @7xl:h-[calc(100%-24px-100px)] @3xl:w-[360px] @3xl:rounded-[14px] @3xl:shadow-e3">
             <div className="flex shrink-0 items-center justify-between border-b border-white/[0.06] px-4 py-3">
                 <div className="flex items-center gap-2.5">
                     {/* The AI is agent identity: the agent square, not the accent. */}
                     <AiMark size={24} />
                     <div>
-                        <p className="text-heading leading-tight">Ask about this call</p>
-                        <p data-in-call-hearing="" className="flex items-center gap-1.5 text-meta leading-tight text-ink-3" title={aiEnabled && modelLabel ? `Powered by ${modelLabel} · shared with the call` : undefined}>
+                        <p className="text-heading leading-tight">{i18nT("askAboutThisCall")}</p>
+                        <p data-in-call-hearing="" className="flex items-center gap-1.5 text-meta leading-tight text-ink-3" title={aiEnabled && modelLabel ? i18nT("poweredBySharedWithThe", { value0: (modelLabel) }) : undefined}>
                             <span aria-hidden className={cn("size-1.5 rounded-[3px]", heard.listening ? "bg-camp-moss" : "bg-ink-3")} />
                             {/* Only the state is a live region: the heard time changes every minute, and would be read out over the call. */}
                             <span>
@@ -110,14 +113,14 @@ export function InCallAIPanel({
                         </p>
                     </div>
                 </div>
-                <Button data-tone="light" aria-label="Close AI panel" variant="ghost" size="icon" onClick={onClose} className="h-8 w-8 rounded-lg text-ink-3 hover:text-foreground">
+                <Button data-tone="light" aria-label={i18nT("closeAIPanel")} variant="ghost" size="icon" onClick={onClose} className="h-8 w-8 rounded-lg text-ink-3 hover:text-foreground">
                     <X className="h-4 w-4" />
                 </Button>
             </div>
 
             <div ref={scrollRef} className="flex-1 space-y-5 overflow-y-auto px-4 py-4">
                 {statusLoading ? (
-                    <div role="status" aria-label="Getting the assistant ready" className="flex h-full items-center justify-center">
+                    <div role="status" aria-label={i18nT("gettingTheAssistantReady")} className="flex h-full items-center justify-center">
                         <AiMark size={32} breathing />
                     </div>
                 ) : !aiEnabled ? (
@@ -127,7 +130,7 @@ export function InCallAIPanel({
                             <AlertCircle className="size-6 text-warning-ink" />
                         </div>
                         <div className="space-y-1">
-                            <p className="text-heading">AI is turned off</p>
+                            <p className="text-heading">{i18nT("aIIsTurnedOff")}</p>
                             <p className="text-ui-sm text-pretty text-ink-2">
                                 An admin can switch on the AI assistant and pick a chat model in Admin, AI. Once it&apos;s on, you can ask about this call here.
                             </p>
@@ -141,21 +144,19 @@ export function InCallAIPanel({
                             <>
                                 <p className="text-ui-sm text-pretty text-ink-2">
                                     {hearing.onTurnOn
-                                        ? "Turn on captions so I can follow the call. Everyone in it is told first."
-                                        : "Transcripts are off for this workspace, so I can't follow the call."}
+                                        ? i18nT("turnOnCaptionsSoI")
+                                        : i18nT("transcriptsAreOffForThis")}
                                 </p>
                                 {hearing.onTurnOn ? (
-                                    <Button variant="secondary" aria-label="Turn on captions for everyone" onClick={hearing.onTurnOn}>
-                                        Turn on captions
-                                    </Button>
+                                    <Button variant="secondary" aria-label={i18nT("turnOnCaptionsForEveryone")} onClick={hearing.onTurnOn}>
+                                        {i18nT("turnOnCaptions")}</Button>
                                 ) : null}
                             </>
                         ) : (
                             <div className="space-y-1">
-                                <p className="text-heading">Ask about the call</p>
+                                <p className="text-heading">{i18nT("askAboutTheCall")}</p>
                                 <p className="text-ui-sm text-pretty text-ink-2">
-                                    I answer from what&apos;s been said so far: decisions, action items, or a quick recap. Everyone in the call sees the answer.
-                                </p>
+                                    {i18nT("iAnswerFromWhatS")}</p>
                             </div>
                         )}
                         {heard.ready ? (
@@ -178,7 +179,7 @@ export function InCallAIPanel({
                     items.map((it) => (
                         <div key={it.id} className="space-y-2" data-in-call-item="">
                             {/* Asker attribution, only for questions from others. */}
-                            {!it.mine && <p className="px-1 text-meta text-ink-3">{it.askedByName} asked</p>}
+                            {!it.mine && <p className="px-1 text-meta text-ink-3">{it.askedByName} {i18nT("asked2")}</p>}
                             <div className={cn("flex", it.mine ? "justify-end" : "justify-start")}>
                                 <div className="ai-user-bubble max-w-[85%] px-3.5 py-2 text-ui leading-[21px] text-foreground">{it.question}</div>
                             </div>
@@ -191,16 +192,14 @@ export function InCallAIPanel({
                                             {/* Your own ask, asked again in its place; someone else's is theirs to ask. */}
                                             {it.mine && onRetry && !isStreaming ? (
                                                 <Button variant="secondary" size="sm" onClick={() => onRetry(it.id)}>
-                                                    Try again
-                                                </Button>
+                                                    {i18nT("tryAgain")}</Button>
                                             ) : null}
                                         </div>
                                     ) : it.answer ? (
                                         <MarkdownMessage content={it.answer} className="text-ui leading-[22px]" />
                                     ) : (
                                         <span className="hub-shimmer" role="status">
-                                            Thinking…
-                                        </span>
+                                            {i18nT("thinking")}</span>
                                     )}
                                 </div>
                             </div>
@@ -219,7 +218,7 @@ export function InCallAIPanel({
                 streaming={isStreaming}
                 disabled={!aiEnabled}
                 disabledNote={!statusLoading && !aiEnabled ? "AI is unavailable" : undefined}
-                placeholder="Ask about this call…"
+                placeholder={i18nT("askAboutThisCall2")}
                 maxLength={2000}
             />
         </div>

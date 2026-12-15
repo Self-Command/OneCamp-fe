@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from 'react'
 import type { Editor } from '@tiptap/react'
@@ -49,6 +50,8 @@ export const DocMetaLine = React.memo(function DocMetaLine({ editor, authorName,
     lastEditedRelative?: string
     padded: string
 }) {
+      const { t: i18nT } = useTranslation();
+    
     const { minutes } = useDocCounts(editor)
     // While you type it says "Edited just now" (P3): the time the doc
     // opened with said "6 hours ago" under a doc being written. Someone
@@ -64,8 +67,8 @@ export const DocMetaLine = React.memo(function DocMetaLine({ editor, authorName,
     const by = theirs && (Object.values(presence!.people).filter((p) => p.name.split(/\s+/)[0] === first).length > 1 ? theirs.name : first)
     const parts = [
         authorName ? <span key="a" className="hover:text-ink-2">{authorName}</span> : null,
-        edited ? <span key="e">Edited {midSentence(edited)}{by ? ` by ${by}` : ""}</span> : null,
-        minutes > 0 ? <span key="m">{minutes} min read</span> : null,
+        edited ? <span key="e">{i18nT("edited2")}{" "}{midSentence(edited)}{by ? i18nT("by6", { value0: (by) }) : ""}</span> : null,
+        minutes > 0 ? <span key="m">{minutes} {i18nT("minRead")}</span> : null,
     ].filter(Boolean)
     if (!parts.length) return null
     return (

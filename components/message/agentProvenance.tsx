@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { memo } from "react"
 import { useDispatch } from "react-redux"
@@ -24,6 +25,8 @@ export interface AgentAsker {
  * one thing worse than naming nobody.
  */
 export const AgentProvenance = memo(function AgentProvenance({ asker }: { asker?: AgentAsker | null }) {
+      const { t: i18nT } = useTranslation();
+    
     const dispatch = useDispatch()
     // "Sam" from "Sam Rivera": the line names the person once in full.
     const first = asker ? firstNameOf(asker.name) || asker.name : ""
@@ -33,7 +36,7 @@ export const AgentProvenance = memo(function AgentProvenance({ asker }: { asker?
             <span className="min-w-0 truncate">
                 {asker ? (
                     <>
-                        Acting for{" "}
+                        {i18nT("actingFor")}{" "}
                         {asker.userUUID ? (
                             <button
                                 type="button"
@@ -45,10 +48,9 @@ export const AgentProvenance = memo(function AgentProvenance({ asker }: { asker?
                         ) : (
                             <span className="text-ink-2">{asker.name}</span>
                         )}
-                        {" · "}can do only what {first} can · on the record
-                    </>
+                        {" · "}{i18nT("canDoOnlyWhat")}{" "}{first} {i18nT("canOnTheRecord")}</>
                 ) : (
-                    "Acts only for whoever asks · can do only what they can · on the record"
+                    i18nT("actsOnlyForWhoeverAsks")
                 )}
             </span>
         </p>

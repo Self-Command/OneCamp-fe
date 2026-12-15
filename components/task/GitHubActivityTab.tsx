@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { Skeleton } from "@/components/ui/skeleton"
 import { useFetch } from "@/hooks/useFetch"
@@ -87,6 +88,8 @@ const activityLabel = (type: string) => {
 }
 
 export default function GitHubActivityTab({ taskUUID }: Props) {
+    const { t: i18nT } = useTranslation();
+  
   const activitiesRes = useFetch<{ activities: GitHubTaskActivity[] }>(
     taskUUID ? `${ProjectsGet.GetGitHubTaskActivity}/${taskUUID}` : ""
   )
@@ -97,7 +100,7 @@ export default function GitHubActivityTab({ taskUUID }: Props) {
   // while loading, not a line of text, and py-8 states.
   if (activitiesRes.isLoading) {
     return (
-      <div role="status" aria-label="Loading GitHub activity" className="flex flex-col gap-3">
+      <div role="status" aria-label={i18nT("loadingGitHubActivity")} className="flex flex-col gap-3">
         {[0, 1, 2].map((i) => (
           <div key={i} aria-hidden="true" className="flex items-start gap-3 p-2">
             <Skeleton className="h-4 w-4 rounded-sm" />
@@ -124,8 +127,8 @@ export default function GitHubActivityTab({ taskUUID }: Props) {
     return (
       <EmptyState
         icon={Github}
-        title="No GitHub activity yet"
-        description="Activity from linked issues, PRs, and branches will appear here."
+        title={i18nT("noGitHubActivityYet")}
+        description={i18nT("activityFromLinkedIssuesPRs")}
         className="py-8"
       />
     )

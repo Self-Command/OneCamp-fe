@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useId, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
@@ -36,6 +37,8 @@ const SCOPES_SHOWN = 3
  * revoked alone. An app holds up to MAX_APP_TOKENS.
  */
 export function AppTokens({ appId, identity, tokens, onChanged }: { appId: string; identity: AppIdentity; tokens: AppToken[]; onChanged: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const confirm = useConfirm()
   const [making, setMaking] = useState(false)
@@ -52,9 +55,9 @@ export function AppTokens({ appId, identity, tokens, onChanged }: { appId: strin
 
   const rotate = (t: AppToken) =>
     confirm({
-      title: `Rotate the token "${t.name}"?`,
-      description: "It gets a new secret now and the old one stops working at once. To swap without a gap, make a second token, move to it, then revoke this one.",
-      confirmText: "Rotate token",
+      title: i18nT("rotateTheToken", { value0: (t.name) }),
+      description: i18nT("itGetsANewSecret"),
+      confirmText: i18nT("rotateToken"),
       onConfirm: async () => {
         setBusy(t.id)
         try {
@@ -62,7 +65,7 @@ export function AppTokens({ appId, identity, tokens, onChanged }: { appId: strin
           setRotated({ name: t.name, secret })
           onChanged()
         } catch (e) {
-          toast({ title: `Couldn't rotate "${t.name}"`, description: saidHere(e, "Try again in a moment."), variant: "destructive" })
+          toast({ title: i18nT("couldnTRotate", { value0: (t.name) }), description: saidHere(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
         } finally {
           setBusy(null)
         }
@@ -71,18 +74,18 @@ export function AppTokens({ appId, identity, tokens, onChanged }: { appId: strin
 
   const revoke = (t: AppToken) =>
     confirm({
-      title: `Revoke the token "${t.name}"?`,
-      description: `Whatever uses it stops working now. This can't be undone, but you can make ${identity.name} a new token.`,
-      confirmText: "Revoke token",
+      title: i18nT("revokeTheToken", { value0: (t.name) }),
+      description: i18nT("whateverUsesItStopsWorking2", { value0: (identity.name) }),
+      confirmText: i18nT("revokeToken"),
       destructive: true,
       onConfirm: async () => {
         setBusy(t.id)
         try {
           await revokeAppToken(appId, t.id)
-          toast({ title: "Token revoked", tone: "success" })
+          toast({ title: i18nT("tokenRevoked"), tone: "success" })
           onChanged()
         } catch (e) {
-          toast({ title: `Couldn't revoke "${t.name}"`, description: saidHere(e, "Try again in a moment."), variant: "destructive" })
+          toast({ title: i18nT("couldnTRevoke", { value0: (t.name) }), description: saidHere(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
         } finally {
           setBusy(null)
         }
@@ -92,13 +95,12 @@ export function AppTokens({ appId, identity, tokens, onChanged }: { appId: strin
   return (
     <SettingsSection
       level={3}
-      title="Tokens"
-      description={`Each acts as the app's own user with some of its scopes. An app holds up to ${MAX_APP_TOKENS}: one in use, one being rotated in, and one more.`}
+      title={i18nT("tokens")}
+      description={i18nT("eachActsAsTheApp", { value0: (MAX_APP_TOKENS) })}
       action={
         <Button type="button" size="sm" variant="secondary" className={sectionActionClass} disabled={!!why} title={why || undefined} onClick={() => setMaking(true)}>
           <Plus aria-hidden="true" />
-          New token
-        </Button>
+          {i18nT("newToken")}</Button>
       }
     >
       {why && (
@@ -108,10 +110,9 @@ export function AppTokens({ appId, identity, tokens, onChanged }: { appId: strin
       )}
       {tokens.length === 0 ? (
         <p data-tokens-empty="" className="rounded-lg bg-muted/60 px-3 py-3 text-sm text-muted-foreground text-pretty">
-          No tokens yet. Make one for each place {identity.name} runs, so each can be revoked alone.
-        </p>
+          {i18nT("noTokensYetMakeOne")}{" "}{identity.name} {i18nT("runsSoEachCanBe")}</p>
       ) : (
-        <ul aria-label={`Tokens for ${identity.name}`} className="set-card">
+        <ul aria-label={i18nT("tokensFor", { value0: (identity.name) })} className="set-card">
           {tokens.map((t) => (
             <li key={t.id} data-app-token="" className="you-token-row">
               <span aria-hidden="true" className="you-key-tile">
@@ -139,13 +140,13 @@ export function AppTokens({ appId, identity, tokens, onChanged }: { appId: strin
                 </div>
               </div>
               {busy === t.id ? (
-                <Loader2 className="size-4 shrink-0 animate-spin text-muted-foreground" aria-label="Working…" />
+                <Loader2 className="size-4 shrink-0 animate-spin text-muted-foreground" aria-label={i18nT("working2")} />
               ) : (
                 <RowMenu
-                  label={`Actions for ${t.name}`}
+                  label={i18nT("actionsFor", { value0: (t.name) })}
                   items={[
-                    { label: "Rotate…", icon: RefreshCw, onSelect: () => rotate(t) },
-                    { label: "Revoke…", icon: Trash2, destructive: true, separated: true, onSelect: () => revoke(t) },
+                    { label: i18nT("rotate"), icon: RefreshCw, onSelect: () => rotate(t) },
+                    { label: i18nT("revoke3"), icon: Trash2, destructive: true, separated: true, onSelect: () => revoke(t) },
                   ]}
                 />
               )}
@@ -166,6 +167,8 @@ export function AppTokens({ appId, identity, tokens, onChanged }: { appId: strin
  * actions pinned under what scrolls.
  */
 function AppTokenForm({ appId, identity, onCreated, onDone }: { appId: string; identity: AppIdentity; onCreated: () => void; onDone: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [name, setName] = useState("")
   const [life, setLife] = useState<string>("90")
   const [scopes, setScopes] = useState<Set<string>>(() => new Set(identity.scopes))
@@ -202,7 +205,7 @@ function AppTokenForm({ appId, identity, onCreated, onDone }: { appId: string; i
       once.setSecret(made.plaintext)
       onCreated()
     } catch (e) {
-      setProblem(`Couldn't make the token. ${saidHere(e, "Try again in a moment.")}`)
+      setProblem(i18nT("couldnTMakeTheToken", { value0: (saidHere(e, i18nT("tryAgainInAMoment"))) }))
     } finally {
       setSaving(false)
     }
@@ -210,25 +213,23 @@ function AppTokenForm({ appId, identity, onCreated, onDone }: { appId: string; i
 
   if (once.secret) {
     return (
-      <ResponsiveDialog title="Token made" description={`Put it wherever ${identity.name} runs.`} onClose={close} wide footer={<Button onClick={close}>Done</Button>}>
+      <ResponsiveDialog title={i18nT("tokenMade")} description={i18nT("putItWhereverRuns", { value0: (identity.name) })} onClose={close} wide footer={<Button onClick={close}>{i18nT("done")}</Button>}>
         <RevealCard secret={once.secret} what="token" copied={once.copied} copyFailed={once.copyFailed} onCopy={() => void once.copySecret()} />
       </ResponsiveDialog>
     )
   }
   return (
     <ResponsiveDialog
-      title={`New token for ${identity.name}`}
-      description="Name it for where it runs, choose how long it lasts and what it carries."
+      title={i18nT("newTokenFor", { value0: (identity.name) })}
+      description={i18nT("nameItForWhereIt")}
       onClose={close}
       wide
       footer={
         <>
           <Button type="button" variant="ghost" onClick={onDone}>
-            Cancel
-          </Button>
+            {i18nT("cancel")}</Button>
           <Button type="submit" form={formId} busy={saving}>
-            Make token
-          </Button>
+            {i18nT("makeToken")}</Button>
         </>
       }
     >
@@ -241,7 +242,7 @@ function AppTokenForm({ appId, identity, onCreated, onDone }: { appId: string; i
             void create()
           }}
         >
-          <Field label="Name" error={errors.name}>
+          <Field label={i18nT("name")} error={errors.name}>
             <Input
               ref={nameRef}
               value={name}
@@ -249,18 +250,18 @@ function AppTokenForm({ appId, identity, onCreated, onDone }: { appId: string; i
                 setName(e.target.value)
                 setErrors((x) => ({ ...x, name: undefined }))
               }}
-              placeholder="Production server…"
+              placeholder={i18nT("productionServer")}
               maxLength={120}
               autoComplete="off"
               name="app-token-name"
             />
           </Field>
           <div className="grid gap-2">
-            <Label id={lifeId}>Lasts</Label>
+            <Label id={lifeId}>{i18nT("lasts")}</Label>
             <SegmentedControl value={life} onValueChange={setLife} aria-labelledby={lifeId} className="w-fit" options={APP_TOKEN_LIFE} />
           </div>
           <div className="grid gap-2">
-            <Label id={scopesId}>Scopes</Label>
+            <Label id={scopesId}>{i18nT("scopes")}</Label>
             <ScopeChecklist
               available={identity.scopes}
               selected={scopes}
@@ -286,15 +287,17 @@ function AppTokenForm({ appId, identity, onCreated, onDone }: { appId: string; i
 
 /** A rotated token's new secret, shown once. */
 function RotatedSecret({ name, secret, onDone }: { name: string; secret: string; onDone: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const once = useOneTimeSecret("You'd have to rotate it again.", secret)
   const close = () => once.mayClose(onDone) && onDone()
   return (
     <ResponsiveDialog
-      title={`New secret for ${name}`}
-      description="The old one stopped working just now. Put this one wherever it runs."
+      title={i18nT("newSecretFor", { value0: (name) })}
+      description={i18nT("theOldOneStoppedWorking")}
       onClose={close}
       wide
-      footer={<Button onClick={close}>Done</Button>}
+      footer={<Button onClick={close}>{i18nT("done")}</Button>}
     >
       <RevealCard secret={secret} what="token" copied={once.copied} copyFailed={once.copyFailed} onCopy={() => void once.copySecret()} />
     </ResponsiveDialog>

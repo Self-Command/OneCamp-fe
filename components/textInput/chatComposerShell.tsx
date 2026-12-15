@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { EditorContent, useEditorState, type Editor } from "@tiptap/react"
@@ -102,6 +103,8 @@ export const ChatComposerShell = React.forwardRef<HTMLDivElement, ChatComposerSh
     { editor, compact = false, className, editorContentClassName, nothingToSend, buttonLabel, onSend, onSchedule, chipSchedule, onUpload, onFiles, agents, onDraftWithAI, aiSlot, children, linkMenu },
     ref,
 ) {
+      const { t: i18nT } = useTranslation();
+    
     const { toast } = useToast()
     const [formatOpen, setFormatOpen] = React.useState(false)
     React.useEffect(() => setFormatOpen(readFormatOpen()), [])
@@ -189,7 +192,7 @@ export const ChatComposerShell = React.forwardRef<HTMLDivElement, ChatComposerSh
                             ) : asking ? (
                                 <span data-asking-hint="" className="mr-2 flex min-w-0 animate-fade-in items-center gap-1.5 truncate text-meta text-agent-ink">
                                     <ShieldCheck className="size-3 shrink-0" aria-hidden="true" />
-                                    <span className="truncate">{asking} will answer here · acts for you</span>
+                                    <span className="truncate">{asking} {i18nT("willAnswerHereActsFor")}</span>
                                 </span>
                             ) : (
                                 !compact && <SendHint />
@@ -241,8 +244,7 @@ export const ChatComposerShell = React.forwardRef<HTMLDivElement, ChatComposerSh
                 {asking && <span aria-hidden="true" className="absolute inset-x-3 top-0 h-0.5 rounded-full bg-agent animate-edge-draw" />}
                 {dragging && (
                     <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 flex animate-fade-in items-center justify-center gap-2 rounded-xl bg-brand-muted/40 text-ui font-medium text-brand-text outline-dashed outline-[1.5px] -outline-offset-1 outline-brand/60">
-                        <Upload className="size-5" /> Drop to attach
-                    </div>
+                        <Upload className="size-5" /> {i18nT("dropToAttach")}</div>
                 )}
                 {formatOpen && (
                     // The formatting row reveals inside the card's new room

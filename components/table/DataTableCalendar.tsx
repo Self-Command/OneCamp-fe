@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { cn } from "@/lib/utils/helpers/cn"
@@ -62,21 +63,22 @@ export const DAY_FIRST = 3
  * its end, the height of Sort and Filter beside it.
  */
 export function CalendarMonthNav({ month, onMonth }: { month: Date; onMonth: (m: Date) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   // The Calendar's own order and pieces: the month, back and forward, Today.
   return (
     <div className="flex items-center gap-1" data-calendar-month-nav="" data-touch-group="">
       <span className="mr-1 text-ui-sm font-semibold text-ink tabular-nums" aria-live="polite">
         {format(month, "MMMM yyyy")}
       </span>
-      <Button aria-label="Previous month" title="Previous month" variant="ghost" size="icon-sm" onClick={() => onMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}>
+      <Button aria-label={i18nT("previousMonth")} title={i18nT("previousMonth")} variant="ghost" size="icon-sm" onClick={() => onMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}>
         <ChevronLeft />
       </Button>
-      <Button aria-label="Next month" title="Next month" variant="ghost" size="icon-sm" onClick={() => onMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))}>
+      <Button aria-label={i18nT("nextMonth")} title={i18nT("nextMonth")} variant="ghost" size="icon-sm" onClick={() => onMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))}>
         <ChevronRight />
       </Button>
       <Button variant="secondary" size="xs" onClick={() => onMonth(monthOf(new Date()))}>
-        Today
-      </Button>
+        {i18nT("today")}</Button>
     </div>
   )
 }
@@ -107,6 +109,8 @@ export function DataTableCalendar({
   onOpenRow,
   compact = false,
 }: DataTableCalendarProps) {
+    const { t: i18nT } = useTranslation();
+  
   const [ownCursor, setCursor] = React.useState(() => monthOf(new Date()))
   // A reader who may only view the table (V-170) opens rows, and adds none.
   const canEdit = useTableEdit()
@@ -163,7 +167,7 @@ export function DataTableCalendar({
     const body = (
       <>
         <span aria-hidden="true" className="absolute inset-y-0 left-0 w-[3px] bg-hue" />
-        <span className="truncate">{title || "Untitled"}</span>
+        <span className="truncate">{title || i18nT("untitled")}</span>
       </>
     )
     return onOpenRow ? (
@@ -279,8 +283,8 @@ export function DataTableCalendar({
                     type="button"
                     onClick={() => addOnDay(d)}
                     className="extend-touch-target grid size-5 place-items-center rounded-md text-ink-3 opacity-0 pointer-events-none transition-opacity hover:bg-hover hover:text-ink focus-visible:opacity-100 focus-visible:pointer-events-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand group-hover:opacity-100 group-hover:pointer-events-auto [@media(hover:none)]:opacity-100 [@media(hover:none)]:pointer-events-auto"
-                    aria-label={`Add a row on ${format(d, "d MMMM")}`}
-                    title="Add a row on this day"
+                    aria-label={i18nT("addARowOn", { value0: (format(d, "d MMMM")) })}
+                    title={i18nT("addARowOnThis")}
                   >
                     <Plus className="size-3.5" aria-hidden="true" />
                   </button>
@@ -290,7 +294,7 @@ export function DataTableCalendar({
                 {dayRows.slice(0, DAY_FIRST).map((row) => rowChip(row))}
                 {dayRows.length > DAY_FIRST ? (
                   // The Calendar's own "+N more" (components/calendar): every row of a busy day, drawn when asked.
-                  <DayOverflowPopover day={d} hidden={dayRows.length - DAY_FIRST} today={today} add={canEdit ? { label: "Add a row", onAdd: () => void addOnDay(d) } : undefined}>
+                  <DayOverflowPopover day={d} hidden={dayRows.length - DAY_FIRST} today={today} add={canEdit ? { label: i18nT("addARow"), onAdd: () => void addOnDay(d) } : undefined}>
                     {(done) => dayRows.map((row) => rowChip(row, done))}
                   </DayOverflowPopover>
                 ) : null}
@@ -333,6 +337,8 @@ function PhoneMonth({
   /** Adds a row on a day; none for a reader who may only view the table. */
   onAdd?: (day: Date) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const inMonth = (d: Date) => d.getMonth() === cursor.getMonth()
   const [picked, setPicked] = React.useState(() => {
     const first = days.find((d) => inMonth(d) && localDay(d) === todayKey) ?? days.find((d) => inMonth(d) && (rowsByDay[localDay(d)]?.length ?? 0) > 0)
@@ -392,9 +398,8 @@ function PhoneMonth({
         <div className="flex h-11 items-center gap-2 pl-4 pr-2">
           <h2 className={cn("min-w-0 flex-1 truncate text-ui-sm font-semibold", isToday(picked) ? "text-ink" : "text-ink-2")}>{dayName}</h2>
           {onAdd ? (
-            <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => onAdd(picked)} aria-label={`Add a row on ${format(picked, "d MMMM")}`}>
-              <Plus className="size-3.5" aria-hidden="true" /> Add a row
-            </Button>
+            <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => onAdd(picked)} aria-label={i18nT("addARowOn", { value0: (format(picked, "d MMMM")) })}>
+              <Plus className="size-3.5" aria-hidden="true" /> {i18nT("addARow")}</Button>
           ) : null}
         </div>
         {dayRows.length ? (
@@ -428,7 +433,7 @@ function PhoneMonth({
             })}
           </ul>
         ) : (
-          <p className="px-4 pb-4 text-meta text-ink-3">Nothing on this day.</p>
+          <p className="px-4 pb-4 text-meta text-ink-3">{i18nT("nothingOnThisDay2")}</p>
         )}
       </section>
     </>

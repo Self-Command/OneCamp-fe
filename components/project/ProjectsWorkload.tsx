@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { displayNameOf } from "@/lib/personName"
 import { useRouter } from "next/navigation"
@@ -70,18 +71,18 @@ export const FILL: Record<Load, string> = {
 }
 
 /** Counting hours, a week whose tasks have no estimates: how many tasks, smaller, in the cell's own colour. */
-const Unestimated = ({ tasks }: { tasks: number }) => (
-  <span className="text-2xs font-normal" title={`${tasks} ${tasks === 1 ? "task" : "tasks"}, none estimated yet`}>
+const Unestimated = ({ tasks }: { tasks: number }) => { const { t: i18nT } = useTranslation(); return ((
+  <span className="text-2xs font-normal" title={i18nT("noneEstimatedYet", { value0: (tasks), value1: ((tasks === 1 ? i18nT("noneEstimatedYetTask") : i18nT("noneEstimatedYetTasks"))) })}>
     {loadText(0, "hours", tasks)}
   </span>
-)
+)); }
 
 /** A cell with nothing in it: blank to the eye, said to a screen reader. */
-const Empty = ({ title }: { title?: string }) => (
+const Empty = ({ title }: { title?: string }) => { const { t: i18nT } = useTranslation(); return ((
   <span title={title}>
-    <span className="sr-only">None</span>
+    <span className="sr-only">{i18nT("noneValue")}</span>
   </span>
-)
+)); }
 
 type Actions = {
   openTask: (taskUUID: string) => void
@@ -97,6 +98,8 @@ type Actions = {
  * plan, monday for Pro.
  */
 export function ProjectsWorkload({ projects, compact = false, tools }: { projects: ProjectOverview[]; compact?: boolean; tools?: ReactNode }) {
+    const { t: i18nT } = useTranslation();
+  
   const { data, isLoading, isError, mutate, moveLater, giveTo, setCapacity } = useWorkload()
   const { isDesktop } = useMedia()
   const router = useRouter()
@@ -151,9 +154,9 @@ export function ProjectsWorkload({ projects, compact = false, tools }: { project
         openUI({
           key: "confirmAlert",
           data: {
-            title: `Move “${t.task_name}” ${by} later?`,
-            description: `Its dates move by ${by}, and the tasks waiting on it move along as far as they must. Everyone on those tasks sees the new dates.`,
-            confirmText: "Move it",
+            title: i18nT("moveLater2", { value0: (t.task_name), value1: (by) }),
+            description: i18nT("itsDatesMoveByAnd", { value0: (by) }),
+            confirmText: i18nT("moveIt"),
             destructive: false,
             onConfirm: () => {
               restoreTo.current = t.assignee_uuid || UNASSIGNED
@@ -269,7 +272,7 @@ export function ProjectsWorkload({ projects, compact = false, tools }: { project
       <div className={frame}>
         {toolsRow()}
         <WorkState>
-          <EmptyState illustration={<SpotWelcome hue={areaHue("projects")} />} title="No one is in these projects yet" description="Add people to a project and their weeks show here." />
+          <EmptyState illustration={<SpotWelcome hue={areaHue("projects")} />} title={i18nT("noOneIsInThese")} description={i18nT("addPeopleToAProject")} />
         </WorkState>
       </div>
     )
@@ -282,12 +285,12 @@ export function ProjectsWorkload({ projects, compact = false, tools }: { project
       {toolsRow(
         <>
           <WorkSegmented
-            label="Count"
+            label={i18nT("count")}
             value={measure}
             onChange={setMeasure}
             options={[
-              { value: "tasks", label: "Tasks" },
-              { value: "hours", label: "Hours" },
+              { value: "tasks", label: i18nT("tasks") },
+              { value: "hours", label: i18nT("hours") },
             ]}
           />
           <div data-workload-key="" className="flex items-center gap-3 text-xs text-ink-2" aria-hidden>
@@ -314,26 +317,24 @@ export function ProjectsWorkload({ projects, compact = false, tools }: { project
         <span aria-hidden="true" className={cn("size-2 shrink-0 rounded-full", overLine ? "bg-destructive" : "bg-camp-moss")} />
         {overLine ? (
           <span>
-            {overLine.name} {overLine.more > 0 ? `and ${overLine.more} more are` : "is"} over capacity {overLine.when} ({overLine.value} of {overLine.capacity}).{" "}
+            {overLine.name} {overLine.more > 0 ? i18nT("andMoreAre", { value0: (overLine.more) }) : i18nT("is")} {i18nT("overCapacity")}{" "}{overLine.when} ({overLine.value} {i18nT("of")}{" "}{overLine.capacity}).{" "}
             <button
               type="button"
               className="font-[510] text-brand-text hover:underline"
               onClick={() => document.querySelector(`[data-row-key="${CSS.escape(overLine.key)}"]`)?.scrollIntoView({ block: "center", behavior: "smooth" })}
             >
-              Show
-            </button>
+              {i18nT("show")}</button>
           </span>
         ) : (
-          <span>Everyone has room this week.</span>
+          <span>{i18nT("everyoneHasRoomThisWeek")}</span>
         )}
       </p>
       {!anything && (
         <p className="rounded-md bg-sunken px-3 py-2 text-xs text-ink-2">
-          Nothing here has dates in the next {weeks.length} weeks. Give a task a start or due date and it shows in the weeks it runs.
-        </p>
+          {i18nT("nothingHereHasDatesIn")}{" "}{weeks.length} {i18nT("weeksGiveATaskA")}</p>
       )}
       <div className="relative min-h-[16rem] flex-1 overflow-hidden">
-        <div role="region" aria-label="Workload by person and week" className="h-full overflow-auto overscroll-x-contain">
+        <div role="region" aria-label={i18nT("workloadByPersonAndWeek")} className="h-full overflow-auto overscroll-x-contain">
           <table ref={tableRef} onKeyDown={onKeyDown} className="border-separate border-spacing-0 text-sm">
             <thead>
               <tr>
@@ -342,11 +343,9 @@ export function ProjectsWorkload({ projects, compact = false, tools }: { project
                   className="sticky left-0 top-0 z-30 h-8 border-b border-line bg-sheet px-3 text-left text-xs font-[510] text-ink-3"
                   style={{ width: nameWidth, minWidth: nameWidth }}
                 >
-                  Person
-                </th>
+                  {i18nT("person")}</th>
                 <th scope="col" className="sticky top-0 z-20 h-8 w-14 min-w-14 border-b border-line bg-sheet px-1 text-xs font-[510] text-ink-3">
-                  Overdue
-                </th>
+                  {i18nT("overdue")}</th>
                 {weeks.map((w, i) => (
                   <th
                     key={w.getTime()}
@@ -363,10 +362,9 @@ export function ProjectsWorkload({ projects, compact = false, tools }: { project
                 <th
                   scope="col"
                   className="sticky top-0 z-20 h-8 min-w-[4.5rem] whitespace-nowrap border-b border-line bg-sheet px-2 text-xs font-[510] text-ink-3"
-                  title="Open tasks with no dates, which no week can show"
+                  title={i18nT("openTasksWithNoDates")}
                 >
-                  No dates
-                </th>
+                  {i18nT("noDates")}</th>
               </tr>
             </thead>
             <tbody>
@@ -448,13 +446,14 @@ function RowName({
   defaults: { tasks: number; hours: number }
   onSave: (measure: Measure, value: number | null) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const p = row.person
   if (!p) {
     return (
       <span className="flex items-center gap-2 text-sm text-muted-foreground">
         <Users className="h-4 w-4 shrink-0" />
-        Nobody
-      </span>
+        {i18nT("nobody")}</span>
     )
   }
   // On a phone the capacity goes under the name, which needs the width.
@@ -488,6 +487,8 @@ function Capacity({
   defaults: { tasks: number; hours: number }
   onSave: (measure: Measure, value: number | null) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const hours = measure === "hours"
   const current = hours ? person.hours : person.capacity
   const isSet = hours ? person.hours_set : person.capacity_set
@@ -500,7 +501,7 @@ function Capacity({
   const sentence = hours ? `${displayNameOf(person)} works ${current} hours a week` : `${displayNameOf(person)} takes on ${current} tasks a week`
   if (!person.can_edit_capacity) {
     return (
-      <span className="shrink-0 text-xs tabular-nums text-muted-foreground" title={`${sentence}. They or a workspace admin can change it.`}>
+      <span className="shrink-0 text-xs tabular-nums text-muted-foreground" title={i18nT("theyOrAWorkspaceAdmin", { value0: (sentence) })}>
         {label}
       </span>
     )
@@ -525,18 +526,18 @@ function Capacity({
         <button
           type="button"
           className="shrink-0 rounded px-1 text-xs tabular-nums text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-          aria-label={`${sentence}. Change it`}
+          aria-label={i18nT("changeIt2", { value0: (sentence) })}
         >
           {label}
         </button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-64">
         <form onSubmit={submit} className="grid gap-2">
-          <Label htmlFor={id}>{hours ? "Hours a week" : "Tasks a week"}</Label>
+          <Label htmlFor={id}>{hours ? i18nT("hoursAWeek") : i18nT("tasksAWeek")}</Label>
           <p className="text-xs text-muted-foreground">
             {hours
-              ? `How many hours ${displayNameOf(person)} works in a week. Weeks with more estimated show as over.`
-              : `How many tasks ${displayNameOf(person)} takes on in a week. Weeks with more show as over.`}
+              ? i18nT("howManyHoursWorksIn", { value0: (displayNameOf(person)) })
+              : i18nT("howManyTasksTakesOn", { value0: (displayNameOf(person)) })}
           </p>
           <div className="flex gap-2">
             <Input
@@ -549,11 +550,10 @@ function Capacity({
               onChange={(e) => setValue(e.target.value)}
               className="h-8"
               aria-invalid={!valid}
-              aria-label={`${unit} a week`}
+              aria-label={i18nT("aWeek", { value0: (unit) })}
             />
             <Button type="submit" size="sm" className="h-8" disabled={!valid}>
-              Save
-            </Button>
+              {i18nT("save")}</Button>
           </div>
           {isSet && (
             <button
@@ -564,7 +564,7 @@ function Capacity({
                 onSave(measure, null)
               }}
             >
-              Use the default ({hours ? defaults.hours : defaults.tasks})
+              {i18nT("useTheDefault")}{hours ? defaults.hours : defaults.tasks})
             </button>
           )}
         </form>
@@ -589,6 +589,8 @@ type CellProps = {
 }
 
 function WeekCell({ row, tasks, week, when, ...rest }: CellProps & { tasks: WorkloadTask[]; week: number; when: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const { measure } = rest
   const capacity = row.capacities[week] ?? null
   const away = row.awayDays[week] ?? 0
@@ -599,11 +601,10 @@ function WeekCell({ row, tasks, week, when, ...rest }: CellProps & { tasks: Work
   if (tasks.length === 0) {
     // A week off says so; otherwise there's nothing to show.
     return away >= 5 ? (
-      <span className="text-2xs text-muted-foreground" title={`${displayNameOf(row.person) || "They"} are away all week`}>
-        Away
-      </span>
+      <span className="text-2xs text-muted-foreground" title={i18nT("areAwayAllWeek", { value0: (displayNameOf(row.person) || i18nT("areAwayAllWeekThey")) })}>
+        {i18nT("away")}</span>
     ) : (
-      <Empty title={away ? `Away ${away} ${away === 1 ? "day" : "days"}` : undefined} />
+      <Empty title={away ? i18nT("away2", { value0: (away), value1: ((away === 1 ? i18nT("away2Day") : i18nT("away2Days"))) }) : undefined} />
     )
   }
   return (
@@ -619,15 +620,15 @@ function WeekCell({ row, tasks, week, when, ...rest }: CellProps & { tasks: Work
           `${amount} nobody has`
         ) : (
           <>
-            {amount}, against the {measure === "hours" ? `${capacity} hours they work` : `${capacity} they take on`}{" "}
-            {away > 0 ? `this week, away ${away >= 5 ? "all week" : `${away} ${away === 1 ? "day" : "days"}`}` : "a week"}
+            {amount}{i18nT("againstThe")}{" "}{measure === "hours" ? i18nT("hoursTheyWork", { value0: (capacity) }) : i18nT("theyTakeOn", { value0: (capacity) })}{" "}
+            {away > 0 ? i18nT("thisWeekAway", { value0: (((away >= 5 ? i18nT("thisWeekAwayAllWeek") : `${away} ${(away === 1 ? i18nT("thisWeekAwayDay") : i18nT("thisWeekAwayDays"))}`))) }) : i18nT("aWeek2")}
             {load === "over" && (
-              <span className="font-medium text-danger-ink">: {formatLoad(Math.round((value - capacity) * 10) / 10, measure)} too many</span>
+              <span className="font-medium text-danger-ink">: {formatLoad(Math.round((value - capacity) * 10) / 10, measure)} {i18nT("tooMany")}</span>
             )}
           </>
         )
       }
-      hint={load === "over" ? "Move one to a later week, or give it to someone with room." : undefined}
+      hint={load === "over" ? i18nT("moveOneToALater") : undefined}
       kind="week"
       meter={capacity === null ? null : { load, share: Math.min(1, value / Math.max(1, capacity)) }}
     >
@@ -643,6 +644,8 @@ function WeekCell({ row, tasks, week, when, ...rest }: CellProps & { tasks: Work
 }
 
 function OverdueCell({ row, weeks, ...rest }: CellProps & { weeks: Date[] }) {
+    const { t: i18nT } = useTranslation();
+  
   const tasks = row.overdue
   if (tasks.length === 0) return <Empty />
   const who = row.person ? row.person.user_name : "Nobody"
@@ -655,10 +658,10 @@ function OverdueCell({ row, weeks, ...rest }: CellProps & { weeks: Date[] }) {
       tasks={tasks}
       week={0}
       weeks={weeks}
-      title="overdue"
-      label={`${who}: ${count} overdue${hours}`}
+      title={i18nT("overdue4")}
+      label={i18nT("overdue3", { value0: (who), value1: (count), value2: (hours) })}
       summary={`${count} open, due before this week${hours}`}
-      hint="Bring one to next week, or give it to someone with room."
+      hint={i18nT("bringOneToNextWeek")}
       kind="overdue"
       meter={null}
     >
@@ -778,6 +781,8 @@ function TaskLine({
   today: Date
   actions: Actions
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const span = spanOf(t)
   const by = weeks ? weeksToNextWeek(t, weeks) : 1
   const move = weeks ? "Bring it to next week" : "A week later"
@@ -797,7 +802,7 @@ function TaskLine({
           <ProjectTile id={t.project_uuid} size={14} />
           <span className="truncate">
             {t.project_name}
-            {t.parent_name && ` · in ${t.parent_name}`}
+            {t.parent_name && i18nT("in7", { value0: (t.parent_name) })}
             {span && ` · ${spanLabel(span, today)}`}
             {!!t.task_estimate_minutes && ` · ${formatDuration(t.task_estimate_minutes * 60)}`}
           </span>
@@ -825,6 +830,8 @@ function TaskLine({
 
 /** Give a task to someone else in its project, those with the most room that week first. */
 function GiveTo({ t, week, people, measure, onGive }: { t: WorkloadTask; week: number; people: WorkloadRow[]; measure: Measure; onGive: Actions["giveTo"] }) {
+    const { t: i18nT } = useTranslation();
+  
   const [open, setOpen] = useState(false)
   const candidates = people
     .filter((r) => r.person && r.person.user_uuid !== t.assignee_uuid && r.person.project_uuids.includes(t.project_uuid))
@@ -837,15 +844,15 @@ function GiveTo({ t, week, people, measure, onGive }: { t: WorkloadTask; week: n
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button type="button" variant="ghost" size="icon" className="h-7 w-7" title="Give it to…" aria-label={`Give ${t.task_name} to someone else`}>
+        <Button type="button" variant="ghost" size="icon" className="h-7 w-7" title={i18nT("giveItTo")} aria-label={i18nT("giveToSomeoneElse", { value0: (t.task_name) })}>
           <UserPlus className="h-3.5 w-3.5" />
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-64 p-0">
         <Command>
-          <CommandInput placeholder="Give it to…" />
+          <CommandInput placeholder={i18nT("giveItTo")} />
           <CommandList>
-            <CommandEmpty>No one in its project by that name.</CommandEmpty>
+            <CommandEmpty>{i18nT("noOneInItsProject")}</CommandEmpty>
             <CommandGroup>
               {candidates.map(({ r, n }) => {
                 const cap = r.capacities[week] ?? null
@@ -879,7 +886,7 @@ function GiveTo({ t, week, people, measure, onGive }: { t: WorkloadTask; week: n
                     onGive(t, null)
                   }}
                 >
-                  <span className="text-muted-foreground">Nobody</span>
+                  <span className="text-muted-foreground">{i18nT("nobody")}</span>
                 </CommandItem>
               )}
             </CommandGroup>

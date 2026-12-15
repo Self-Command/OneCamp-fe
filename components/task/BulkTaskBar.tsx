@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { displayNameOf, personKeywords } from "@/lib/personName"
 import * as React from "react"
@@ -107,6 +108,8 @@ export function BulkTaskBar({
   /** The Work Commands' words (lib/work/workWords), handed in with the bar from their one chunk (components/task/KeyboardList). */
   words: typeof WorkWords
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const selectedIds = useSelectedIds(store)
   const selected = React.useMemo(() => tasks.filter((t) => selectedIds.has(t.task_uuid)), [tasks, selectedIds])
   const editable = React.useMemo(() => selected.filter(canEdit), [selected, canEdit])
@@ -138,7 +141,7 @@ export function BulkTaskBar({
   React.useEffect(() => {
     if (!blocked) return
     onPicker(null)
-    toast(editable.length === 0 && line ? { title: line, description: why } : { title: "Pick tasks from one project to assign them" })
+    toast(editable.length === 0 && line ? { title: line, description: why } : { title: i18nT("pickTasksFromOneProject") })
   }, [blocked, editable.length, onPicker, line, why])
 
   // Each field's change, the pickers' below and the palette's: the request for
@@ -242,7 +245,7 @@ export function BulkTaskBar({
         onRemind: (at) =>
           void Promise.all(seen.map((t) => later.save({ item_type: "task", item_id: t.task_uuid, link: taskPageUrl(t.task_key, t.task_uuid), title: t.task_name, context: t.task_project?.project_name, remind_at: at }, { quiet: true }))).then(
             () => toast({ title: seen.length === 1 ? "You'll be reminded" : `You'll be reminded about ${tasksCount(seen.length)}` }),
-            () => toast({ variant: "destructive", title: "The reminder wasn't set", description: "Try again in a moment." }),
+            () => toast({ variant: "destructive", title: "The reminder wasn't set", description: i18nT("tryAgainInAMoment") }),
           ),
         // The copies' lines are made in the actions' chunk (selectionCopy), where the branch name's rule is.
         copied: seen.map((t) => ({ taskUUID: t.task_uuid, taskName: t.task_name, link: taskPageUrl(t.task_key, t.task_uuid) })),
@@ -296,7 +299,7 @@ export function BulkTaskBar({
       if (!s) return
       if (command === "take") {
         if (s.take) void s.take()
-        else toast(editable.length === 0 && line ? { title: line, description: why } : { title: "Pick tasks from one project to assign them" })
+        else toast(editable.length === 0 && line ? { title: line, description: why } : { title: i18nT("pickTasksFromOneProject") })
       } else if (command === "copy-link" || command === "copy-branch") void loadTaskActions().then((code) => code.selectionCopy(s, command))
       else if (s.onDelete) s.onDelete()
       else toast({ title: selected.length === 1 ? "You can't delete this task" : "You can't delete these tasks" })
@@ -316,11 +319,11 @@ export function BulkTaskBar({
     >
       <div
         role="toolbar"
-        aria-label={`${tasksCount(selected.length)} selected`}
+        aria-label={i18nT("selected2", { value0: (tasksCount(selected.length)) })}
         // A floating bar's material (design v3: --pop and e3, no border, no blur: PTC-34).
         className="pointer-events-auto flex max-w-[calc(100%-2rem)] items-center gap-1 overflow-x-auto rounded-xl bg-pop p-1.5 pl-3 shadow-e3 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2"
       >
-        <span className="mr-1 whitespace-nowrap text-sm font-medium tabular-nums">{selected.length} selected</span>
+        <span className="mr-1 whitespace-nowrap text-sm font-medium tabular-nums">{selected.length} {i18nT("selected")}</span>
         {words && (
           // The why in the app's tip (tipLayer), above the bar, not a native title.
           <span className="tip-above tip-wide mr-1 whitespace-nowrap text-xs text-muted-foreground" data-tip={words.why}>
@@ -339,7 +342,7 @@ export function BulkTaskBar({
                     size="sm"
                     className="h-8 gap-1.5 px-2"
                     disabled={needsProject}
-                    title={needsProject ? "Pick tasks from one project to assign them" : `${label} (${key})`}
+                    title={needsProject ? i18nT("pickTasksFromOneProject") : `${label} (${key})`}
                   >
                     {label}
                     <kbd className={kbd}>{key}</kbd>
@@ -348,7 +351,7 @@ export function BulkTaskBar({
                 <PopoverContent side="top" align="center" className={cn(field === "due" ? "w-auto" : "w-64", "p-0")}>
                   {field === "status" && (
                     <OptionList
-                      placeholder="Move to…"
+                      placeholder={i18nT("moveTo")}
                       items={options.map((o) => ({ value: o.value, search: `${o.label} ${o.value}`, node: <TaskStatusCell status={o} />, indent: o.custom }))}
                       onPick={change.status}
                     />
@@ -379,10 +382,10 @@ export function BulkTaskBar({
                   )}
                   {field === "cycle" && cycles && (
                     <OptionList
-                      placeholder="Move to…"
+                      placeholder={i18nT("moveTo")}
                       items={[
                         ...cycles.map((c) => ({ value: c.id, search: `${c.label} ${c.dates}`, node: <ChoiceItem label={c.label} detail={c.dates} /> })),
-                        { value: "", search: "Backlog", node: <span>Backlog</span> },
+                        { value: "", search: "Backlog", node: <span>{i18nT("backlog")}</span> },
                       ]}
                       onPick={change.cycle}
                     />
@@ -405,7 +408,7 @@ export function BulkTaskBar({
             variant="ghost"
             size="sm"
             className="h-8 gap-1.5 px-2 text-danger-ink hover:text-danger-ink"
-            aria-label={deletable.length < selected.length ? `Delete the ${tasksCount(deletable.length)} you may delete` : undefined}
+            aria-label={deletable.length < selected.length ? i18nT("deleteTheYouMayDelete", { value0: (tasksCount(deletable.length)) }) : undefined}
             onClick={() => {
               const these = deletable
               onPicker(null)
@@ -414,13 +417,12 @@ export function BulkTaskBar({
             }}
           >
             <Trash2 aria-hidden className="size-3.5" />
-            Delete{deletable.length < selected.length && <span className="tabular-nums">{deletable.length}</span>}
+            {i18nT("delete")}{deletable.length < selected.length && <span className="tabular-nums">{deletable.length}</span>}
           </Button>
         )}
         <span aria-hidden className="mx-1 h-5 w-px bg-border" />
         <Button variant="ghost" size="sm" className="h-8 gap-1.5 px-2 text-muted-foreground" onClick={() => store.clear()}>
-          Clear
-          <kbd className={kbd}>Esc</kbd>
+          {i18nT("clear2")}<kbd className={kbd}>Esc</kbd>
         </Button>
       </div>
     </div>
@@ -453,11 +455,13 @@ function ChoiceItem({ label, detail }: { label: string; detail?: string }) {
 
 /** "No milestone", then the project's milestones, read as the picker opens, each with its target day: the panel's Milestone row's order. */
 function MilestoneList({ projectId, onPick }: { projectId: string; onPick: (id: string, name: string) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const { read, milestones } = useProjectMilestones(projectId)
   if (read.isError && milestones === undefined) return <ErrorState compact subject="the milestones" onRetry={() => void read.mutate()} />
   if (milestones === undefined)
     return (
-      <div role="status" aria-label="Reading the milestones" className="p-2">
+      <div role="status" aria-label={i18nT("readingTheMilestones")} className="p-2">
         <SkeletonRows rows={3} />
       </div>
     )
@@ -467,26 +471,27 @@ function MilestoneList({ projectId, onPick }: { projectId: string; onPick: (id: 
   })
   return (
     <OptionList
-      placeholder={milestones.length ? "Put in…" : "This project has no milestones yet"}
-      items={[{ value: "", search: "No milestone", node: <span>No milestone</span> }, ...items]}
+      placeholder={milestones.length ? i18nT("putIn") : i18nT("thisProjectHasNoMilestones")}
+      items={[{ value: "", search: "No milestone", node: <span>{i18nT("noMilestone")}</span> }, ...items]}
       onPick={(value) => onPick(value, milestones.find((m) => m.id === value)?.name ?? "")}
     />
   )
 }
 
 function AssigneeList({ projectId, onPick, placeholder }: { projectId: string; onPick: (user: UserProfileDataInterface | null) => void; /** Its Work Command's label. */ placeholder: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const info = useFetch<ProjectInfoRawInterface>(membersKey(projectId))
   const members = info.data?.data.project_members ?? []
   return (
     <Command>
       <CommandInput placeholder={placeholder} autoFocus />
       <CommandList>
-        <CommandEmpty>{info.isLoading ? "Loading people…" : "No one by that name."}</CommandEmpty>
+        <CommandEmpty>{info.isLoading ? i18nT("loadingPeople") : i18nT("noOneByThatName")}</CommandEmpty>
         <CommandGroup>
           <CommandItem value="no one unassign nobody" onSelect={() => onPick(null)} className="gap-2 text-muted-foreground">
             <span aria-hidden className="h-6 w-6 rounded-full border border-dashed border-muted-foreground/50" />
-            No one
-          </CommandItem>
+            {i18nT("noOne")}</CommandItem>
           {members.map((m) => (
             <CommandItem key={m.user_uuid} value={m.user_uuid} keywords={personKeywords(m)} onSelect={() => onPick(m)} className="gap-2">
               <DesktopNavigationChatAvatar userInfo={m} />
@@ -504,6 +509,8 @@ function AssigneeList({ projectId, onPick, placeholder }: { projectId: string; o
  * that some or none have goes on the rest. Typing makes a new one.
  */
 function TagList({ projectId, tasks, onPick }: { projectId: string | undefined; tasks: TaskInfoInterface[]; onPick: (tag: string, add: boolean) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [query, setQuery] = React.useState("")
   const { tags: known } = useProjectTags(projectId)
   // The palette's Add or remove tag… lists the same tags (lib/bulkTasks).
@@ -512,14 +519,14 @@ function TagList({ projectId, tasks, onPick }: { projectId: string | undefined; 
   const isNew = typed !== "" && !names.some((n) => n.toLowerCase() === typed.toLowerCase())
   return (
     <Command>
-      <CommandInput placeholder="Find or make a tag…" value={query} onValueChange={setQuery} maxLength={MAX_TAG_LENGTH} autoFocus />
+      <CommandInput placeholder={i18nT("findOrMakeATag")} value={query} onValueChange={setQuery} maxLength={MAX_TAG_LENGTH} autoFocus />
       <CommandList>
-        <CommandEmpty>{typed ? null : "No tags yet."}</CommandEmpty>
+        <CommandEmpty>{typed ? null : i18nT("noTagsYet")}</CommandEmpty>
         {isNew && (
           <CommandGroup>
             <CommandItem value={`__new__${typed}`} onSelect={() => onPick(typed, true)}>
               <Plus className="mr-2 h-4 w-4" />
-              Tag them <span className={cn("ml-1 truncate rounded px-1.5 text-xs font-medium", tagTone(typed))}>{typed}</span>
+              {i18nT("tagThem")}{" "}<span className={cn("ml-1 truncate rounded px-1.5 text-xs font-medium", tagTone(typed))}>{typed}</span>
             </CommandItem>
           </CommandGroup>
         )}
@@ -530,7 +537,7 @@ function TagList({ projectId, tasks, onPick }: { projectId: string | undefined; 
               return (
                 <CommandItem key={name} checked={state === "all" ? true : state === "some" ? "indeterminate" : false} value={name} onSelect={() => onPick(name, state !== "all")}>
                   <span className={cn("truncate rounded px-1.5 text-xs font-medium", tagTone(name))}>{name}</span>
-                  <span className="sr-only">{state === "all" ? ", on all of them" : state === "some" ? ", on some of them" : ""}</span>
+                  <span className="sr-only">{state === "all" ? i18nT("onAllOfThem") : state === "some" ? i18nT("onSomeOfThem") : ""}</span>
                 </CommandItem>
               )
             })}

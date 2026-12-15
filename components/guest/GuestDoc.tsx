@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useCallback, useEffect, useId } from "react";
 import dynamic from "next/dynamic";
@@ -36,6 +37,8 @@ export function GuestDoc({ token }: { token: string }) {
  * here, in the app, as it always did.
  */
 function SharedDoc({ token }: { token: string }) {
+      const { t: i18nT } = useTranslation();
+    
 
     // Validate the link and resolve the document name before mounting the
     // collaborative viewer, trying again while the server is busy or out of
@@ -55,7 +58,7 @@ function SharedDoc({ token }: { token: string }) {
     if (pageURL) {
         return (
             <PublicFrame surface="guest-doc" mainClassName="sm:px-6 sm:pt-12">
-                <PublicPaperSkeleton label="Opening the shared document…" />
+                <PublicPaperSkeleton label={i18nT("openingTheSharedDocument")} />
             </PublicFrame>
         );
     }
@@ -66,7 +69,7 @@ function SharedDoc({ token }: { token: string }) {
     if (!session) {
         return (
             <PublicFrame surface="guest-doc" mainClassName="sm:px-6 sm:pt-12">
-                <PublicPaperSkeleton label={trouble ? retryingText[trouble] : "Opening the shared document…"} />
+                <PublicPaperSkeleton label={trouble ? retryingText[trouble] : i18nT("openingTheSharedDocument")} />
             </PublicFrame>
         )
     }
@@ -95,6 +98,8 @@ function SharedDoc({ token }: { token: string }) {
 
 /** 18 px, r5, 11/510: "Can comment" on the sky tint, "Read only" neutral. */
 function PermissionTag({ canComment }: { canComment: boolean }) {
+      const { t: i18nT } = useTranslation();
+    
     return (
         <span
             data-permission-tag=""
@@ -104,7 +109,7 @@ function PermissionTag({ canComment }: { canComment: boolean }) {
             )}
         >
             {canComment ? <MessageSquare className="size-3" aria-hidden="true" /> : <Eye className="size-3" aria-hidden="true" />}
-            {canComment ? "Can comment" : "Read only"}
+            {canComment ? i18nT("canComment") : i18nT("readOnly")}
         </span>
     )
 }

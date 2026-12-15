@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // One filter for all of a project's own fields: each field the list can be
 // narrowed by (choices, people, checkboxes), with its values, any value, or
@@ -34,6 +35,8 @@ export function filterChoices(field: TaskField, people: { id: string; name: stri
 }
 
 export function TaskTableFieldFilter<TData>({ table, fields, people, variant }: { table: Table<TData>; fields: TaskField[]; people: { id: string; name: string }[]; variant?: "ghost" }) {
+    const { t: i18nT } = useTranslation();
+  
   // A field the server hides from the reader (V-698) narrows nothing for them there, so it is never offered.
   const filterable = readableFields(fields).filter((f) => FILTERABLE.includes(f.type) && f.filter_id && table.getColumn(f.filter_id))
   if (filterable.length === 0) return null
@@ -54,11 +57,11 @@ export function TaskTableFieldFilter<TData>({ table, fields, people, variant }: 
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <FilterChip title="Fields" count={active} variant={variant} onPointerEnter={() => void warmFieldFilter()} onFocus={() => void warmFieldFilter()} />
+        <FilterChip title={i18nT("fields")} count={active} variant={variant} onPointerEnter={() => void warmFieldFilter()} onFocus={() => void warmFieldFilter()} />
       </PopoverTrigger>
       <PopoverContent className="w-[260px] p-0" align="start">
         <Menu.View
-          fallback={<p className="p-3 text-sm text-ink-2">Loading…</p>}
+          fallback={<p className="p-3 text-sm text-ink-2">{i18nT("loading")}</p>}
           render={(m) => (
             <m.FieldFilterMenu
               groups={filterable.map((f) => ({ field: f, choices: filterChoices(f, people), chosen: valuesOf(f) }))}

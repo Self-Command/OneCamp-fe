@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Accepting an invitation.
 //
@@ -39,6 +40,8 @@ interface Providers {
 }
 
 function SignupForm() {
+    const { t: i18nT } = useTranslation();
+  
   const searchParams = useSearchParams()
   const token = searchParams.get("token") || ""
   const router = useRouter()
@@ -118,14 +121,14 @@ function SignupForm() {
     }
 
     if (password.length < 8) {
-      setError("Use at least 8 characters.")
+      setError(i18nT("useAtLeast8Characters"))
       setErrorField("password")
       passwordRef.current?.focus()
       return
     }
 
     if (password.length > 72) {
-      setError("Use 72 characters or fewer.")
+      setError(i18nT("use72CharactersOrFewer"))
       setErrorField("password")
       passwordRef.current?.focus()
       return
@@ -146,7 +149,7 @@ function SignupForm() {
         setError(result.msg)
       }
     } catch {
-      setError("Your account wasn't created. Try again.")
+      setError(i18nT("yourAccountWasnTCreated"))
     } finally {
       setIsLoading(false)
     }
@@ -172,18 +175,16 @@ function SignupForm() {
   const workspace = useNamedWorkspace() || invitedBy.workspace
 
   if (isValidating) {
-    return shell(<AuthPlaceholder label="Checking your invitation" fields={2} />)
+    return shell(<AuthPlaceholder label={i18nT("checkingYourInvitation")} fields={2} />)
   }
 
   if (checkFailed) {
     return shell(
       <>
-        <AuthHeading title="Couldn't check your invitation" art={<SpotError />}>
-          This workspace didn&apos;t answer, so the link may well be fine. Check your connection and try again.
-        </AuthHeading>
+        <AuthHeading title={i18nT("couldnTCheckYourInvitation")} art={<SpotError />}>
+          {i18nT("thisWorkspaceDidnTAnswer")}</AuthHeading>
         <Button size="lg" className={authControl} onClick={checkInvitation}>
-          Try again
-        </Button>
+          {i18nT("tryAgain")}</Button>
       </>,
     )
   }
@@ -192,10 +193,10 @@ function SignupForm() {
     return shell(
       <>
         {/* The envelope with its sun spark: an invitation, not a breakage. */}
-        <AuthHeading title="This invitation can't be used" art={<SpotInbox size={96} />}>
-          {error || "The link is incomplete or has expired. Ask whoever invited you to send a new one."}
+        <AuthHeading title={i18nT("thisInvitationCanTBe")} art={<SpotInbox size={96} />}>
+          {error || i18nT("theLinkIsIncompleteOr")}
         </AuthHeading>
-        <Button variant="secondary" size="lg" className={authControl} asChild><Link href="/">Go to sign in</Link></Button>
+        <Button variant="secondary" size="lg" className={authControl} asChild><Link href="/">{i18nT("goToSignIn")}</Link></Button>
       </>,
     )
   }
@@ -203,13 +204,10 @@ function SignupForm() {
   if (joined) {
     return shell(
       <div role="status" aria-live="polite">
-        <AuthHeading title={`You're in, ${joined.name}`} art={<SpotWelcome />}>
-          Your handle is <span className="font-medium text-foreground">@{joined.handle}</span>. You can change it in your
-          profile.
-        </AuthHeading>
+        <AuthHeading title={i18nT("youReIn", { value0: (joined.name) })} art={<SpotWelcome />}>
+          {i18nT("yourHandleIs")}{" "}<span className="font-medium text-foreground">@{joined.handle}</span>{i18nT("youCanChangeItIn")}</AuthHeading>
         <Button size="lg" className={authControl} onClick={() => router.push(joined.destination)}>
-          Continue
-        </Button>
+          {i18nT("continue")}</Button>
       </div>,
     )
   }
@@ -222,9 +220,9 @@ function SignupForm() {
 
   return shell(
     <>
-      <AuthHeading display title={workspace ? <>Join <span translate="no">{workspace}</span></> : "Join your team"}>
+      <AuthHeading display title={workspace ? <>{i18nT("join")}{" "}<span translate="no">{workspace}</span></> : i18nT("joinYourTeam")}>
         <p>
-          {invitedBy.inviter ? <><span className="font-medium text-foreground">{invitedBy.inviter}</span> invited </> : "An invitation for "}
+          {invitedBy.inviter ? <><span className="font-medium text-foreground">{invitedBy.inviter}</span> invited </> : i18nT("anInvitationFor")}
           <span className="font-medium text-foreground" translate="no">{invitationEmail}</span>.
         </p>
       </AuthHeading>
@@ -250,34 +248,33 @@ function SignupForm() {
             <Button variant="secondary" size="lg" className={`${authControl} auth-wide`} asChild>
               <Link href="/?tab=directory">
                 <Users aria-hidden="true" />
-                Sign in with your directory account
-              </Link>
+                {i18nT("signInWithYourDirectory")}</Link>
             </Button>
           )}
           </div>
           <p className="auth-hint">
-            Use the account for {invitationEmail}.
+            {i18nT("useTheAccountFor")}{" "}{invitationEmail}.
           </p>
         </div>
       )}
 
       {providers.email && (
         <>
-          {hasOtherWays && <AuthDivider>or set a password</AuthDivider>}
+          {hasOtherWays && <AuthDivider>{i18nT("orSetAPassword")}</AuthDivider>}
 
           <form onSubmit={handleSignup} className="space-y-4" noValidate>
             <AuthField
               ref={nameRef}
               id="name"
               name="name"
-              label="Your name"
+              label={i18nT("yourName")}
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
               maxLength={60}
               autoComplete="name"
-              hint="How your team will see you, in any language."
+              hint={i18nT("howYourTeamWillSee")}
               error={errorField === "name" ? error : undefined}
             />
 
@@ -285,13 +282,13 @@ function SignupForm() {
               ref={passwordRef}
               id="password"
               name="new-password"
-              label="Password"
+              label={i18nT("password")}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
               minLength={8}
               autoComplete="new-password"
-              hint="At least 8 characters."
+              hint={i18nT("atLeast8Characters")}
               error={errorField === "password" ? error : undefined}
               visible={showPassword}
               onVisibleChange={setShowPassword}
@@ -305,7 +302,7 @@ function SignupForm() {
             {errorField === null && <FormProblem>{error}</FormProblem>}
 
             <Button type="submit" size="lg" className={authControlXl} busy={isLoading}>
-              {isLoading ? "Joining…" : joinLabel}
+              {isLoading ? i18nT("joining") : joinLabel}
             </Button>
           </form>
         </>
@@ -314,8 +311,8 @@ function SignupForm() {
       {!providers.email && <FormProblem>{error}</FormProblem>}
 
       <p className="text-sm text-muted-foreground">
-        Already have an account?{" "}
-        <Link href="/" className="font-medium text-foreground underline-offset-4 hover:underline">Sign in</Link>
+        {i18nT("alreadyHaveAnAccount")}{" "}
+        <Link href="/" className="font-medium text-foreground underline-offset-4 hover:underline">{i18nT("signIn")}</Link>
       </p>
       </div>
     </>,

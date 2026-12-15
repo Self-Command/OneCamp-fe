@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * The months this workspace has already fingerprinted.
@@ -76,6 +77,8 @@ export function receiptSummary(
 }
 
 export const EvidenceReceipts: React.FC = () => {
+      const { t: i18nT } = useTranslation();
+    
     const [receipts, setReceipts] = useState<EvidenceReceipt[]>([])
 
     useEffect(() => {
@@ -101,10 +104,10 @@ export const EvidenceReceipts: React.FC = () => {
         <SettingsSection
             id="audit-receipts"
             className="pt-5"
-            title="Monthly receipts"
-            description="What each completed month's pack said, recorded while its rows were intact. A pack rebuilt later is a weaker document, and this is how you can tell."
+            title={i18nT("monthlyReceipts")}
+            description={i18nT("whatEachCompletedMonthS")}
         >
-            <SettingsCard aria-label="Monthly receipts">
+            <SettingsCard aria-label={i18nT("monthlyReceipts")}>
                 <ul className="set-rows">
                     {receipts.map((r) => (
                         <li key={r.id} data-receipt="" className="set-row !min-h-10 !py-0">
@@ -113,9 +116,9 @@ export const EvidenceReceipts: React.FC = () => {
                                 className="-mx-4 flex min-h-10 items-center gap-3 px-4 transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
                             >
                                 {r.chain_ok ? (
-                                    <ShieldCheck className="size-4 shrink-0 text-success-ink" aria-label="Verified" />
+                                    <ShieldCheck className="size-4 shrink-0 text-success-ink" aria-label={i18nT("verified")} />
                                 ) : (
-                                    <ShieldAlert className="size-4 shrink-0 text-danger-ink" aria-label="Did not verify" />
+                                    <ShieldAlert className="size-4 shrink-0 text-danger-ink" aria-label={i18nT("didNotVerify")} />
                                 )}
                                 <span className="w-32 shrink-0 whitespace-nowrap text-sm font-medium">{receiptLabel(r)}</span>
                                 <span className="min-w-0 flex-1 truncate text-xs text-ink-2">{receiptSummary(r)}</span>
@@ -123,8 +126,7 @@ export const EvidenceReceipts: React.FC = () => {
                                     {shortFingerprint(r.pack_fingerprint)}
                                 </span>
                                 <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-ink-2">
-                                    Evidence pack
-                                    <ArrowRight className="size-3.5" aria-hidden="true" />
+                                    {i18nT("evidencePack")}<ArrowRight className="size-3.5" aria-hidden="true" />
                                 </span>
                             </Link>
                         </li>

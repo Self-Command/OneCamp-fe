@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // In-channel "AI teammates" management. Lists the workspace's mention-trigger
 // AI agents and lets a channel admin/member toggle whether each one responds to
@@ -26,6 +27,8 @@ interface ChannelAITeammatesProps {
 }
 
 export default function ChannelAITeammates({ channelId }: ChannelAITeammatesProps) {
+    const { t: i18nT } = useTranslation();
+  
   const [options, setOptions] = React.useState<ChannelAgentOption[]>([])
   const [loading, setLoading] = React.useState(true)
   const [busy, setBusy] = React.useState<Record<string, boolean>>({})
@@ -58,19 +61,19 @@ export default function ChannelAITeammates({ channelId }: ChannelAITeammatesProp
     try {
       await setChannelAITeammate(channelId, opt.id, next)
       toast({
-        title: next ? `${opt.name} added` : `${opt.name} removed`,
+        title: next ? i18nT("added3", { value0: (opt.name) }) : i18nT("removed2", { value0: (opt.name) }),
         description: next
           ? opt.global
-            ? "It now replies to @mentions in this channel only."
-            : "It now replies to @mentions in this channel."
-          : "It no longer replies in this channel.",
+            ? i18nT("itNowRepliesToMentions")
+            : i18nT("itNowRepliesToMentions2")
+          : i18nT("itNoLongerRepliesIn"),
       })
     } catch (e) {
       // Revert on failure: the whole row as it was, its reach everywhere too.
       setOptions((prev) => prev.map((o) => (o.id === opt.id ? opt : o)))
       toast({
-        title: next ? `Couldn't add ${opt.name} to this channel` : `Couldn't take ${opt.name} out of this channel`,
-        description: apiErrorMessage(e, "Try again in a moment."),
+        title: next ? i18nT("couldnTAddToThis", { value0: (opt.name) }) : i18nT("couldnTTakeOutOf", { value0: (opt.name) }),
+        description: apiErrorMessage(e, i18nT("tryAgainInAMoment")),
         variant: "destructive",
       })
     } finally {
@@ -85,10 +88,10 @@ export default function ChannelAITeammates({ channelId }: ChannelAITeammatesProp
   const handleToggle = (opt: ChannelAgentOption, next: boolean) => {
     if (!(opt.global && next)) return void save(opt, next)
     confirm({
-      title: "Reply only in this channel?",
-      description: `${opt.name} replies to @mentions in every channel now. Turned on here, it replies only in this channel, and stops replying in the others for everyone.`,
-      confirmText: "This channel only",
-      cancelText: "Keep it everywhere",
+      title: i18nT("replyOnlyInThisChannel"),
+      description: i18nT("repliesToMentionsInEvery", { value0: (opt.name) }),
+      confirmText: i18nT("thisChannelOnly"),
+      cancelText: i18nT("keepItEverywhere"),
       onConfirm: () => save(opt, next),
     })
   }
@@ -118,17 +121,17 @@ export default function ChannelAITeammates({ channelId }: ChannelAITeammatesProp
             </div>
             <p className="truncate text-meta text-ink-3">
               {opt.in_channel
-                ? "Replies to @mentions here"
+                ? i18nT("repliesToMentionsHere")
                 : opt.global
-                  ? "Currently replies everywhere it's mentioned"
-                  : "Not in this channel"}
+                  ? i18nT("currentlyRepliesEverywhereItS")
+                  : i18nT("notInThisChannel")}
             </p>
           </div>
           <Switch
             checked={opt.in_channel}
             disabled={!!busy[opt.id]}
             onCheckedChange={(v) => handleToggle(opt, v)}
-            aria-label={opt.in_channel ? `Remove ${opt.name} from channel` : `Add ${opt.name} to channel`}
+            aria-label={opt.in_channel ? i18nT("removeFromChannel2", { value0: (opt.name) }) : i18nT("addToChannel", { value0: (opt.name) })}
           />
         </div>
       ))}

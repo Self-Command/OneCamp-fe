@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { format } from "date-fns"
@@ -101,6 +102,8 @@ export default function CalendarTrashDialog({
   /** A failed read as the opener says it (the shared error states reach the toast, which this chunk doesn't). */
   failed: TrashFailed
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const list = useTrashPages(read)
   const [restored, setRestored] = React.useState<ReadonlySet<string>>(new Set())
   const [busy, setBusy] = React.useState<string | null>(null)
@@ -135,10 +138,10 @@ export default function CalendarTrashDialog({
       </div>
     )
   } else if (items.length === 0) {
-    body = <EmptyState icon={CalendarDays} hue="sun" title="Nothing in the trash" description={`Events you delete stay here for ${TRASH_DAYS} days.`} className="py-8" />
+    body = <EmptyState icon={CalendarDays} hue="sun" title={i18nT("nothingInTheTrash")} description={i18nT("eventsYouDeleteStayHere", { value0: (TRASH_DAYS) })} className="py-8" />
   } else {
     body = (
-      <ul className="-mx-2 grid gap-0.5" aria-label="Deleted events">
+      <ul className="-mx-2 grid gap-0.5" aria-label={i18nT("deletedEvents")}>
         {items.map((e) => {
           const title = e.title.trim() || "Untitled event"
           const by = e.deleted_by ? displayNameOf(e.deleted_by) : ""
@@ -158,9 +161,8 @@ export default function CalendarTrashDialog({
                 }
                 meta={{ verb: "Deleted", at: e.deleted_at, who: by }}
               >
-                <Button size="sm" variant="secondary" onClick={() => void restore(e)} {...busyWith(busy, e.id)} aria-label={`Restore ${title}`} className="shrink-0">
-                  Restore
-                </Button>
+                <Button size="sm" variant="secondary" onClick={() => void restore(e)} {...busyWith(busy, e.id)} aria-label={i18nT("restore2", { value0: (title) })} className="shrink-0">
+                  {i18nT("restore")}</Button>
               </TrashRow>
               {refused[e.id] ? (
                 <p role="alert" className="px-2 pb-2 pl-[30px] text-meta text-danger-ink">
@@ -176,13 +178,12 @@ export default function CalendarTrashDialog({
 
   return (
     <ResponsiveDialog
-      title="Trash"
-      description={`Events you deleted in the last ${TRASH_DAYS} days. Restore puts one back on your calendar.`}
+      title={i18nT("trash")}
+      description={i18nT("eventsYouDeletedInThe", { value0: (TRASH_DAYS) })}
       onClose={onClose}
       footer={
         <Button variant="secondary" onClick={onClose}>
-          Done
-        </Button>
+          {i18nT("done")}</Button>
       }
     >
       <div data-calendar-trash="" className="grid">
@@ -191,8 +192,7 @@ export default function CalendarTrashDialog({
         {items.length > 0 && list.state !== "failed" && list.next ? (
           <div className="flex justify-center py-2">
             <Button variant="ghost" size="sm" onClick={() => void list.look(list.next)} busy={list.state === "loading"}>
-              Show older
-            </Button>
+              {i18nT("showOlder")}</Button>
           </div>
         ) : null}
       </div>

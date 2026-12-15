@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer"
@@ -226,6 +227,8 @@ export function MessageActionSheet({
     unread,
     quoted,
 }: MessageActionSheetProps) {
+      const { t: i18nT } = useTranslation();
+    
     const router = useRouter()
     const copyToClipboard = useCopyToClipboard()
     // What an edition adds to a message (lib/addOns): rows here, and what shows under them.
@@ -314,14 +317,14 @@ export function MessageActionSheet({
                     </div>
                 )}
             >
-                <DrawerTitle className="sr-only">Message actions</DrawerTitle>
+                <DrawerTitle className="sr-only">{i18nT("messageActions")}</DrawerTitle>
                 <div className="flex flex-col gap-4 px-4 pb-4 pt-3">
                     <div className="flex items-center justify-between">
                         {emojis.map((e) => (
                             <button
                                 key={e.id}
                                 type="button"
-                                aria-label={`React with ${e.label}`}
+                                aria-label={i18nT("reactWith", { value0: (e.label) })}
                                 onClick={then(() => {
                                     noteReaction(e)
                                     handleEmojiClick(e.id)
@@ -346,7 +349,7 @@ export function MessageActionSheet({
                         <div className="flex gap-2">
                             {threadPath && !inThread && <Tile action="thread" icon={MessageSquareText} label={says("thread")} onClick={then(() => router.push(threadPath))} />}
                             {onReply && <Tile action="quote" icon={Reply} label={says("quote")} onClick={then(onReply)} />}
-                            {laterTarget && <Tile action="save" icon={saved ? BookmarkCheck : Bookmark} label={saved ? "Saved" : says("save")} active={!!saved} onClick={toggleSave} />}
+                            {laterTarget && <Tile action="save" icon={saved ? BookmarkCheck : Bookmark} label={saved ? i18nT("saved2") : says("save")} active={!!saved} onClick={toggleSave} />}
                         </div>
                     )}
 
@@ -386,7 +389,7 @@ export function MessageActionSheet({
                         {previewCount > 0 && (
                             <Row
                                 icon={X}
-                                label={previewCount > 1 ? "Remove previews" : "Remove preview"}
+                                label={previewCount > 1 ? i18nT("removePreviews") : i18nT("removePreview")}
                                 onClick={then(() => window.dispatchEvent(new CustomEvent(REMOVE_PREVIEWS_EVENT, { detail: linkPreviewsOf })))}
                             />
                         )}
@@ -395,11 +398,9 @@ export function MessageActionSheet({
                             (confirmingDelete ? (
                                 <DeleteConfirm className="py-3">
                                     <Button ref={cancelDeleteRef} size="lg" variant="ghost" onClick={() => setConfirmingDelete(false)}>
-                                        Cancel
-                                    </Button>
+                                        {i18nT("cancel")}</Button>
                                     <Button size="lg" variant="destructive" onClick={then(deleteMessage, 100)}>
-                                        Delete
-                                    </Button>
+                                        {i18nT("delete")}</Button>
                                 </DeleteConfirm>
                             ) : (
                                 <Row action="delete" icon={Trash2} label={says("delete")} danger onClick={() => setConfirmingDelete(true)} buttonRef={deleteRowRef} />

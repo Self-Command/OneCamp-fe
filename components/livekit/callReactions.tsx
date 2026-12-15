@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * Reactions in a call (step 3, part 2): a tray of six from the dock, sent to
@@ -67,10 +68,12 @@ export function useCallReactions(room: Room | undefined) {
  * reader hears each.
  */
 export function FloatingReactions({ reactions }: { reactions: FloatingReaction[] }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <ul
       role="log"
-      aria-label="Reactions"
+      aria-label={i18nT("reactions")}
       aria-live="polite"
       className="pointer-events-none absolute bottom-[148px] left-6 z-20 flex flex-col-reverse gap-2 @3xl:bottom-[140px] @7xl:bottom-[156px]"
     >

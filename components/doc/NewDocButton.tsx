@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // "New doc" on the docs home (docs programme B5): one press makes a blank doc
 // (content.md D27: no dialog), and its chevron offers the other two ways to
@@ -26,6 +27,8 @@ const ImportDocDialog = lazyPiece(() => import("@/components/doc/ImportDocDialog
  * Workspace tab made a private doc); left out, it's private.
  */
 export function NewDocButton({ space }: { space?: DocSpace } = {}) {
+    const { t: i18nT } = useTranslation();
+  
   const { create, busy } = useCreateDoc()
   const [open, setOpen] = React.useState<"template" | "import" | null>(null)
 
@@ -33,31 +36,27 @@ export function NewDocButton({ space }: { space?: DocSpace } = {}) {
     <div className="inline-flex shrink-0 items-stretch" data-new-doc-button="">
       <Button size="sm" onClick={() => void create({ space })} {...busyWith(busy, "blank")} className="gap-1.5 rounded-r-none" aria-keyshortcuts="N">
         <Plus className="size-3.5" aria-hidden="true" />
-        New doc
-        {/* The primary draws its kbd outlined on its own fill, so the key reads at AA. */}
+        {i18nT("newDoc")}{/* The primary draws its kbd outlined on its own fill, so the key reads at AA. */}
         <kbd className="kbd ml-0.5" aria-hidden="true">
           N
         </kbd>
       </Button>
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger asChild>
-          <Button size="sm" aria-label="More ways to start a doc" disabled={!!busy} className={splitMoreClass}>
+          <Button size="sm" aria-label={i18nT("moreWaysToStartA2")} disabled={!!busy} className={splitMoreClass}>
             <ChevronDown className="size-3.5" aria-hidden="true" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" sideOffset={6} className="w-56" onCloseAutoFocus={returnFocusOnlyForKeys}>
           <DropdownMenuItem onSelect={() => void create({ space })} className="gap-2">
             <Plus className="size-4 text-ink-3" aria-hidden="true" />
-            Blank doc
-          </DropdownMenuItem>
+            {i18nT("blankDoc")}</DropdownMenuItem>
           <DropdownMenuItem onSelect={() => setOpen("template")} className="gap-2">
             <LayoutTemplate className="size-4 text-ink-3" aria-hidden="true" />
-            From a template…
-          </DropdownMenuItem>
+            {i18nT("fromATemplate")}</DropdownMenuItem>
           <DropdownMenuItem onSelect={() => setOpen("import")} className="gap-2">
             <Upload className="size-4 text-ink-3" aria-hidden="true" />
-            Import files…
-          </DropdownMenuItem>
+            {i18nT("importFiles2")}</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       <React.Suspense fallback={null}>

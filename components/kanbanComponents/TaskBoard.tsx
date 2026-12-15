@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * TaskBoard: the drag-and-drop board behind both the project board and My
@@ -268,6 +269,8 @@ export function TaskBoard({
      */
     columnOrder?: Omit<ColumnOrdering, "drag">
 }) {
+      const { t: i18nT } = useTranslation();
+    
     const [collapsed, toggleCollapsed] = useCollapsedColumns(boardKey)
     const [foldedLanes, toggleLane] = useCollapsedColumns(boardKey ? `${boardKey}:lanes` : undefined)
     // With lanes the board's lists are cells (one lane's share of one column);
@@ -733,11 +736,9 @@ export function TaskBoard({
                 />
             )}
             <p id={instructions} className="sr-only">
-                Press Space to pick the task up, the arrow keys to move it, and Space again to put it down. Escape puts it back.
-            </p>
+                {i18nT("pressSpaceToPickThe")}</p>
             <p id={columnHelp} className="sr-only">
-                Moves the column for everyone in the project. Press Space to pick it up, the left and right arrow keys to move it, and Space again to put it down. Escape puts it back.
-            </p>
+                {i18nT("movesTheColumnForEveryone")}</p>
             <p aria-live="assertive" aria-atomic="true" className="sr-only">
                 {said}
             </p>
@@ -911,6 +912,8 @@ function CardStack({
     onShowMore?: (column: string) => void
     className?: string
 }) {
+      const { t: i18nT } = useTranslation();
+    
     const [limit, setLimit] = useState(CARDS_PER_PAGE)
     const shown = tasks.length > limit ? tasks.slice(0, limit) : tasks
     const sentinel = useRef<HTMLDivElement>(null)
@@ -976,7 +979,7 @@ function CardStack({
                 {!more && total !== undefined && total > tasks.length && (
                     <div className="flex flex-col items-center gap-1 px-2 py-2 text-center text-xs text-muted-foreground">
                         <span>
-                            {paging?.closed === false ? "The first" : "The newest"} {tasks.length} of {total}.
+                            {paging?.closed === false ? i18nT("theFirst") : i18nT("theNewest")} {tasks.length} {i18nT("of")}{" "}{total}.
                         </span>
                         {onShowMore && tasks.length < (paging?.max ?? BOARD_CLOSED_MAX) ? (
                             <button
@@ -985,10 +988,10 @@ function CardStack({
                                 data-touch-target=""
                                 className="rounded-md px-2 py-1 font-medium text-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70"
                             >
-                                Show {Math.min(paging?.step ?? BOARD_CLOSED_STEP, total - tasks.length)} more
+                                {i18nT("show")}{" "}{Math.min(paging?.step ?? BOARD_CLOSED_STEP, total - tasks.length)} more
                             </button>
                         ) : (
-                            <span>The list view has them all.</span>
+                            <span>{i18nT("theListViewHasThem")}</span>
                         )}
                     </div>
                 )}
@@ -1049,6 +1052,8 @@ function LaneGrid({
     heldColumn?: string | null
     heldByPointer?: boolean
 }) {
+      const { t: i18nT } = useTranslation();
+    
     const inColumn = (status: string) => lanes.reduce((n, l) => n + (items[cellKey(l.id, status)]?.length ?? 0), 0)
     const order = useColumnOrder()
     return (
@@ -1106,12 +1111,11 @@ function LaneGrid({
                                     <button
                                         type="button"
                                         onClick={() => onShowMore(status.value)}
-                                        title={`The ${paging.closed ? "newest" : "first"} ${loaded} of ${total} are on the board`}
+                                        title={i18nT("theOfAreOnThe", { value0: ((paging.closed ? i18nT("theOfAreOnTheNewest") : i18nT("theOfAreOnTheFirst"))), value1: (loaded), value2: (total) })}
                                         data-touch-target=""
                                         className="rounded-md px-1.5 py-0.5 text-xs font-medium text-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70"
                                     >
-                                        Show more
-                                    </button>
+                                        {i18nT("showMore2")}</button>
                                 )}
                             </div>
                         )
@@ -1335,6 +1339,8 @@ function QuickAdd({
     onOpenChange?: (open: boolean) => void
     empty?: boolean
 }) {
+      const { t: i18nT } = useTranslation();
+    
     const [own, setOwn] = useState(false)
     const open = controlled ?? own
     const setOpen = (v: boolean) => (onOpenChange ? onOpenChange(v) : setOwn(v))
@@ -1356,8 +1362,7 @@ function QuickAdd({
                 )}
             >
                 <Plus className="size-3.5" />
-                New task
-            </button>
+                {i18nT("newTask")}</button>
         )
     }
     const submit = async () => {
@@ -1388,8 +1393,8 @@ function QuickAdd({
                     }
                 })}
                 onBlur={() => !name.trim() && setOpen(false)}
-                placeholder="Task name, then Enter"
-                aria-label="New task name"
+                placeholder={i18nT("taskNameThenEnter")}
+                aria-label={i18nT("newTaskName")}
                 maxLength={200}
                 className="h-9 w-full rounded-[10px] bg-raised px-3 text-sm shadow-e1 outline-none placeholder:text-ink-3 focus:outline-1 focus:outline-brand/50 focus:ring-[3px] focus:ring-brand/12 disabled:opacity-60"
             />

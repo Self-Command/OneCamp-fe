@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Add a widget to a dashboard, or change one (B9-b3). A widget is a question:
 // what it shows (its kind and, for a number, which; for a breakdown, by what;
@@ -44,14 +45,16 @@ const ALL = "all"
 
 /** The goal picker: the goals the reader may see, open ones. */
 function GoalPick({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const { goals, isLoading, isError, refresh } = useGoals()
   const open = (goals ?? []).filter((g) => g.status === "open" || g.id === value)
   // A failed read of the goals, said with Try again: "No open goals" said there were none (UX review A27).
   if (isError && !goals) return <ErrorState compact subject="goals" onRetry={() => void refresh()} />
   return (
     <Select value={value} onValueChange={onChange}>
-      <SelectTrigger id="widget-goal" aria-label="Goal">
-        <SelectValue placeholder={isLoading ? "Loading goals…" : open.length ? "Pick a goal" : "No open goals"} />
+      <SelectTrigger id="widget-goal" aria-label={i18nT("goal")}>
+        <SelectValue placeholder={isLoading ? i18nT("loadingGoals") : open.length ? i18nT("pickAGoal") : i18nT("noOpenGoals")} />
       </SelectTrigger>
       <SelectContent>
         {open.map((g) => (
@@ -66,14 +69,16 @@ function GoalPick({ value, onChange }: { value: string; onChange: (v: string) =>
 
 /** The projects picker: all the reader's, or one of them. */
 function ProjectPick({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const { projects } = useProjectsOverview()
   return (
     <Select value={value} onValueChange={onChange}>
-      <SelectTrigger id="widget-projects" aria-label="Projects">
+      <SelectTrigger id="widget-projects" aria-label={i18nT("projects")}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
-        <SelectItem value={ALL}>All the projects I&apos;m in</SelectItem>
+        <SelectItem value={ALL}>{i18nT("allTheProjectsIM")}</SelectItem>
         {(projects ?? []).map((p) => (
           <SelectItem key={p.project_uuid} value={p.project_uuid}>
             {p.project_name}
@@ -86,6 +91,8 @@ function ProjectPick({ value, onChange }: { value: string; onChange: (v: string)
 
 /** The saved view picker: the reader's views of a list (My Tasks or a project's; a project's dashboard, that project's alone). */
 function ViewPick({ project, list, onList, value, onChange }: { project?: string; list: string; onList: (scope: string) => void; value: string; onChange: (id: string) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const { projects } = useProjectsOverview()
   const { views, isLoading, isError, refresh } = useTaskViews(project ? taskViewScope(project) : list, true)
   const none = !isLoading && !isError && views.length === 0
@@ -93,7 +100,7 @@ function ViewPick({ project, list, onList, value, onChange }: { project?: string
     <div className="grid gap-4 sm:grid-cols-2">
       {!project && (
         <div className="grid gap-1.5">
-          <Label htmlFor="widget-view-list">List</Label>
+          <Label htmlFor="widget-view-list">{i18nT("list")}</Label>
           <Select
             value={list}
             onValueChange={(v) => {
@@ -101,11 +108,11 @@ function ViewPick({ project, list, onList, value, onChange }: { project?: string
               onChange("")
             }}
           >
-            <SelectTrigger id="widget-view-list" aria-label="List">
+            <SelectTrigger id="widget-view-list" aria-label={i18nT("list")}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={taskViewScope()}>My Tasks</SelectItem>
+              <SelectItem value={taskViewScope()}>{i18nT("myTasks2")}</SelectItem>
               {(projects ?? []).map((p) => (
                 <SelectItem key={p.project_uuid} value={taskViewScope(p.project_uuid)}>
                   {p.project_name}
@@ -116,14 +123,14 @@ function ViewPick({ project, list, onList, value, onChange }: { project?: string
         </div>
       )}
       <div className="grid gap-1.5">
-        <Label htmlFor="widget-view">Saved view</Label>
+        <Label htmlFor="widget-view">{i18nT("savedView")}</Label>
         {isError ? (
           // A failed read of the list's views, said with Try again: "No saved views in this list yet." said there were none.
           <ErrorState compact subject="the saved views" onRetry={() => void refresh()} />
         ) : (
         <Select value={value} onValueChange={onChange} disabled={none}>
-          <SelectTrigger id="widget-view" aria-label="Saved view">
-            <SelectValue placeholder={isLoading ? "Loading views…" : none ? "None yet" : "Pick a view"} />
+          <SelectTrigger id="widget-view" aria-label={i18nT("savedView")}>
+            <SelectValue placeholder={isLoading ? i18nT("loadingViews") : none ? i18nT("noneYet") : i18nT("pickAView")} />
           </SelectTrigger>
           <SelectContent>
             {views.map((v) => (
@@ -134,7 +141,7 @@ function ViewPick({ project, list, onList, value, onChange }: { project?: string
           </SelectContent>
         </Select>
         )}
-        {none && <p className="text-xs text-ink-2">No saved views in this list yet. Save one from its Display menu.</p>}
+        {none && <p className="text-xs text-ink-2">{i18nT("noSavedViewsInThis")}</p>}
       </div>
     </div>
   )
@@ -172,6 +179,8 @@ export function WidgetDialog({
   onSave: (w: WidgetFields) => Promise<unknown>
   onClose: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const start = editing?.query ?? preset?.query ?? {}
   const [kind, setKind] = useState<WidgetKind>(editing?.kind ?? preset?.kind ?? "metric")
   const [title, setTitle] = useState(editing?.title ?? "")
@@ -207,7 +216,7 @@ export function WidgetDialog({
   // an admin of its project), as the server slices.
   const oneProject = dashboardProject ?? (overView ? scopeProject(list) : project !== ALL ? project : undefined)
   const { fields } = useProjectFields(kind === "breakdown" ? oneProject : undefined)
-  const splits = [...BREAKDOWNS, ...readableFields(fields).map((f) => ({ value: `field:${f.id}` as const, label: `By ${f.name}` }))]
+  const splits = [...BREAKDOWNS, ...readableFields(fields).map((f) => ({ value: `field:${f.id}` as const, label: i18nT("by5", { value0: (f.name) }) }))]
   // A field it splits by already stays offered while the fields load, or from another project's list.
   if (!splits.some((b) => b.value === by)) splits.push({ value: by as `field:${string}`, label: editing?.title.trim() || "By its field" })
 
@@ -246,8 +255,8 @@ export function WidgetDialog({
     <Dialog open onOpenChange={(open) => !open && !busy && onClose()}>
       <DialogContent className="flex max-h-[90dvh] flex-col sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{heading ?? (editing ? "Edit the widget" : "Add a widget")}</DialogTitle>
-          <DialogDescription>{others ? "Everyone who opens this dashboard sees it worked out from the work they may see." : "Only you see this dashboard."}</DialogDescription>
+          <DialogTitle>{heading ?? (editing ? i18nT("editTheWidget") : i18nT("addAWidget"))}</DialogTitle>
+          <DialogDescription>{others ? i18nT("everyoneWhoOpensThisDashboard") : i18nT("onlyYouSeeThisDashboard")}</DialogDescription>
         </DialogHeader>
         <form
           id="widget-form"
@@ -259,9 +268,9 @@ export function WidgetDialog({
         >
           {head}
           <div className="grid gap-1.5">
-            <Label htmlFor="widget-kind">Shows</Label>
+            <Label htmlFor="widget-kind">{i18nT("shows")}</Label>
             <Select value={kind} onValueChange={(v) => pickKind(v as WidgetKind)}>
-              <SelectTrigger id="widget-kind" aria-label="Shows">
+              <SelectTrigger id="widget-kind" aria-label={i18nT("shows")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -276,9 +285,9 @@ export function WidgetDialog({
           </div>
           {kind === "metric" && (
             <div className="grid gap-1.5">
-              <Label htmlFor="widget-measure">Number</Label>
+              <Label htmlFor="widget-measure">{i18nT("number")}</Label>
               <Select value={measure} onValueChange={(v) => setMeasure(v as MetricMeasure)}>
-                <SelectTrigger id="widget-measure" aria-label="Number">
+                <SelectTrigger id="widget-measure" aria-label={i18nT("number")}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -293,9 +302,9 @@ export function WidgetDialog({
           )}
           {kind === "breakdown" && (
             <div className="grid gap-1.5">
-              <Label htmlFor="widget-by">Split</Label>
+              <Label htmlFor="widget-by">{i18nT("split")}</Label>
               <Select value={by} onValueChange={(v) => setBy(v as BreakdownBy)}>
-                <SelectTrigger id="widget-by" aria-label="Split">
+                <SelectTrigger id="widget-by" aria-label={i18nT("split")}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -310,9 +319,9 @@ export function WidgetDialog({
           )}
           {kind === "breakdown" && (
             <div className="grid gap-1.5">
-              <Label htmlFor="widget-split-measure">Measure</Label>
+              <Label htmlFor="widget-split-measure">{i18nT("measure")}</Label>
               <Select value={split} onValueChange={(v) => setSplit(v as BreakdownMeasure)}>
-                <SelectTrigger id="widget-split-measure" aria-label="Measure">
+                <SelectTrigger id="widget-split-measure" aria-label={i18nT("measure")}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -323,25 +332,25 @@ export function WidgetDialog({
                   ))}
                 </SelectContent>
               </Select>
-              <p className="text-xs text-ink-2">{split === "effort" ? "The open and done work's estimates: points where a project counts them, else hours." : "The tasks open, overdue and done."}</p>
+              <p className="text-xs text-ink-2">{split === "effort" ? i18nT("theOpenAndDoneWork") : i18nT("theTasksOpenOverdueAnd")}</p>
             </div>
           )}
           {kind === "goal" ? (
             <div className="grid gap-1.5">
-              <Label htmlFor="widget-goal">Goal</Label>
+              <Label htmlFor="widget-goal">{i18nT("goal")}</Label>
               <GoalPick value={goal} onChange={setGoal} />
             </div>
           ) : (
             <>
               <div className="grid gap-1.5">
-                <Label htmlFor="widget-source">Reads</Label>
+                <Label htmlFor="widget-source">{i18nT("reads")}</Label>
                 <Select value={source} onValueChange={(v) => setSource(v as "projects" | "view")}>
-                  <SelectTrigger id="widget-source" aria-label="Reads">
+                  <SelectTrigger id="widget-source" aria-label={i18nT("reads")}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="projects">Projects</SelectItem>
-                    <SelectItem value="view">A saved view</SelectItem>
+                    <SelectItem value="projects">{i18nT("projects")}</SelectItem>
+                    <SelectItem value="view">{i18nT("aSavedView")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -350,7 +359,7 @@ export function WidgetDialog({
                   <ViewPick project={dashboardProject} list={list} onList={setList} value={view} onChange={setView} />
                 ) : (
                   <div className="flex items-center justify-between gap-3 rounded-md bg-sunken px-3 py-2" data-widget-view="">
-                    <p className="min-w-0 truncate text-sm">{viewName ?? "A saved view only its owner can see"}</p>
+                    <p className="min-w-0 truncate text-sm">{viewName ?? i18nT("aSavedViewOnlyIts")}</p>
                     <Button
                       type="button"
                       variant="ghost"
@@ -361,32 +370,30 @@ export function WidgetDialog({
                         setView("")
                       }}
                     >
-                      Choose another view
-                    </Button>
+                      {i18nT("chooseAnotherView")}</Button>
                   </div>
                 ))}
               {source === "view" && others && (choosing || viewName) && (
                 <p className="text-xs text-ink-2" data-view-note="">
-                  Unlike the rest of this dashboard, only you will see this widget&apos;s numbers: a saved view is yours alone, so everyone else sees a note in its place.
-                </p>
+                  {i18nT("unlikeTheRestOfThis")}</p>
               )}
               <div className="grid gap-4 sm:grid-cols-2">
                 {source === "projects" && !inProject && (
                   <div className="grid gap-1.5">
-                    <Label htmlFor="widget-projects">Projects</Label>
-                    {kept ? <p className="text-sm text-ink-2">The {kept.length} projects it was given</p> : <ProjectPick value={project} onChange={setProject} />}
+                    <Label htmlFor="widget-projects">{i18nT("projects")}</Label>
+                    {kept ? <p className="text-sm text-ink-2">{i18nT("the")}{" "}{kept.length} {i18nT("projectsItWasGiven")}</p> : <ProjectPick value={project} onChange={setProject} />}
                   </div>
                 )}
                 <div className="grid gap-1.5">
-                  <Label htmlFor="widget-weeks">Weeks</Label>
+                  <Label htmlFor="widget-weeks">{i18nT("weeks2")}</Label>
                   <Select value={weeks} onValueChange={setWeeks}>
-                    <SelectTrigger id="widget-weeks" aria-label="Weeks">
+                    <SelectTrigger id="widget-weeks" aria-label={i18nT("weeks2")}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
                       {REPORT_WEEKS.map((n) => (
                         <SelectItem key={n} value={String(n)}>
-                          The last {n} weeks
+                          {i18nT("theLast")}{" "}{n} weeks
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -397,13 +404,13 @@ export function WidgetDialog({
           )}
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="grid gap-1.5">
-              <Label htmlFor="widget-title">Name</Label>
+              <Label htmlFor="widget-title">{i18nT("name")}</Label>
               <Input id="widget-title" value={title} maxLength={MAX_NAME} placeholder={kind === "metric" ? MEASURES.find((m) => m.value === measure)?.label : about.label} onChange={(e) => setTitle(e.target.value)} />
             </div>
             <div className="grid gap-1.5">
-              <Label htmlFor="widget-width">Width</Label>
+              <Label htmlFor="widget-width">{i18nT("width")}</Label>
               <Select value={width} onValueChange={setWidth}>
-                <SelectTrigger id="widget-width" aria-label="Width">
+                <SelectTrigger id="widget-width" aria-label={i18nT("width")}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -419,10 +426,9 @@ export function WidgetDialog({
         </form>
         <DialogFooter>
           <Button type="button" variant="ghost" onClick={onClose} disabled={busy}>
-            Cancel
-          </Button>
+            {i18nT("cancel")}</Button>
           <Button type="submit" form="widget-form" disabled={!ready} busy={busy}>
-            {editing ? "Save" : "Add widget"}
+            {editing ? i18nT("save") : i18nT("addWidget")}
           </Button>
         </DialogFooter>
       </DialogContent>

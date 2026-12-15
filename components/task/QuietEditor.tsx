@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { EditorContent, type Editor } from "@tiptap/react"
@@ -72,13 +73,15 @@ const MARKS = [
 ] as const
 
 function SelectionToolbar({ editor }: { editor: Editor }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <BubbleMenu
       editor={editor}
       shouldShow={({ editor: e, from, to }) => from !== to && e.isEditable}
       tippyOptions={{ duration: 120, placement: "top" }}
     >
-      <div role="toolbar" aria-label="Formatting" data-selection-toolbar="" className="flex items-center gap-0.5 rounded-lg bg-pop p-1 shadow-e3">
+      <div role="toolbar" aria-label={i18nT("formatting")} data-selection-toolbar="" className="flex items-center gap-0.5 rounded-lg bg-pop p-1 shadow-e3">
         {MARKS.map(({ name, label, Icon, run }) => (
           <button
             key={name}

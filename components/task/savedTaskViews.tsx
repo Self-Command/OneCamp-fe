@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Saved views for a task list: Linear's and Asana's saved filters. Name what
 // the list shows now (filters, sort, columns) and come back to it in one
@@ -33,25 +34,27 @@ interface PanelProps {
 }
 
 export function SavedTaskViewsPanel({ scope, current, apply, withColumns = true, enabled = true, unapplied = false }: PanelProps) {
+    const { t: i18nT } = useTranslation();
+  
   const { views, isLoading, isError, refresh, save, remove, busy } = useTaskViews(scope, enabled)
   const { toast } = useToast()
   const confirm = useConfirm()
   const use = (state: TaskViewState) =>
     unapplied
       ? confirm({
-          title: "Use this view instead?",
-          description: "The filters and sort you picked here and haven't applied are dropped.",
-          confirmText: "Use this view",
-          cancelText: "Keep my picks",
+          title: i18nT("useThisViewInstead"),
+          description: i18nT("theFiltersAndSortYou"),
+          confirmText: i18nT("useThisView"),
+          cancelText: i18nT("keepMyPicks"),
           onConfirm: () => apply(state),
         })
       : apply(state)
   // One tap on the bin deleted a view, for everyone it was shared with too (UX review A20).
   const askRemove = (v: SavedTaskView) =>
     confirm({
-      title: `Delete the view “${v.name}”?`,
+      title: i18nT("deleteTheView", { value0: (v.name) }),
       description: viewDeleteNote(v),
-      confirmText: "Delete view",
+      confirmText: i18nT("deleteView"),
       destructive: true,
       onConfirm: () => void remove(v.id),
     })
@@ -70,23 +73,22 @@ export function SavedTaskViewsPanel({ scope, current, apply, withColumns = true,
     const view = await save(trimmed, current)
     if (view) {
       setName("")
-      toast({ title: replacing ? `Updated “${view.name}”` : `Saved “${view.name}”` })
+      toast({ title: replacing ? i18nT("updated", { value0: (view.name) }) : i18nT("saved4", { value0: (view.name) }) })
     }
   }
 
   return (
     <div className="grid gap-2">
       {isLoading ? (
-        <p className="px-1 text-xs text-muted-foreground">Loading views…</p>
+        <p className="px-1 text-xs text-muted-foreground">{i18nT("loadingViews")}</p>
       ) : isError ? (
         // A failed read, said with Try again: "No saved views yet" invited saving again what is there (UX review A27).
         <ErrorState compact subject="the saved views" onRetry={() => void refresh()} className="px-1" />
       ) : views.length === 0 ? (
         <p className="px-1 text-xs text-muted-foreground">
-          No saved views yet. Set the filters and sort you want, then name them here.
-        </p>
+          {i18nT("noSavedViewsYetSet")}</p>
       ) : (
-        <ul className="grid gap-0.5" aria-label="Saved views">
+        <ul className="grid gap-0.5" aria-label={i18nT("savedViews")}>
           {views.map((v) => (
             <li key={v.id} className="group flex items-center gap-1">
               <button
@@ -111,7 +113,7 @@ export function SavedTaskViewsPanel({ scope, current, apply, withColumns = true,
                   variant="ghost"
                   size="icon"
                   className="h-7 w-7 shrink-0 text-muted-foreground sm:pointer-events-none sm:opacity-0 sm:group-hover:pointer-events-auto sm:group-hover:opacity-100 focus-visible:pointer-events-auto focus-visible:opacity-100 [@media(hover:none)]:opacity-100 [@media(hover:none)]:pointer-events-auto"
-                  aria-label={`Delete view ${v.name}`}
+                  aria-label={i18nT("deleteView2", { value0: (v.name) })}
                   disabled={busy}
                   onClick={() => askRemove(v)}
                 >
@@ -127,13 +129,12 @@ export function SavedTaskViewsPanel({ scope, current, apply, withColumns = true,
           value={name}
           onChange={(e) => setName(e.target.value)}
           maxLength={60}
-          placeholder={active ? `Save as… (showing “${active.name}”)` : "Name this view"}
-          aria-label="View name"
+          placeholder={active ? i18nT("saveAsShowing", { value0: (active.name) }) : i18nT("nameThisView")}
+          aria-label={i18nT("viewName")}
           className="h-8 min-w-0 flex-1"
         />
         <Button type="submit" size="sm" className="h-8" disabled={!name.trim()} busy={busy}>
-          Save
-        </Button>
+          {i18nT("save")}</Button>
       </form>
     </div>
   )

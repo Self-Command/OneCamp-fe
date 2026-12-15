@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -80,6 +81,8 @@ function Section({ title, action, children }: { title: string; action?: React.Re
 
 /** One project serving the goal: how much of it is done, what's late, and its people's last word. */
 function ProjectRow({ p, canEdit, onRemove, forecasts, due }: { p: GoalProjectLine; canEdit: boolean; onRemove: () => void; forecasts: ForecastPages | undefined; due?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const total = p.open + p.done
   return (
     <li className="group flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-lg border border-border/60 px-3 py-2.5">
@@ -93,13 +96,12 @@ function ProjectRow({ p, canEdit, onRemove, forecasts, due }: { p: GoalProjectLi
         </Link>
         <p className="pl-[18px] text-xs text-muted-foreground">
           {p.archived ? (
-            "Archived: it no longer counts"
+            i18nT("archivedItNoLongerCounts")
           ) : total === 0 ? (
-            "No tasks yet: it doesn't count until it has some"
+            i18nT("noTasksYetItDoesn")
           ) : (
             <>
-              {p.done} of {total} tasks done
-              {p.overdue > 0 && <span className="font-medium text-danger-ink"> · {p.overdue} overdue</span>}
+              {p.done} {i18nT("of")}{" "}{total} {i18nT("tasksDone")}{p.overdue > 0 && <span className="font-medium text-danger-ink"> · {p.overdue} {i18nT("overdue4")}</span>}
             </>
           )}
         </p>
@@ -113,7 +115,7 @@ function ProjectRow({ p, canEdit, onRemove, forecasts, due }: { p: GoalProjectLi
       </div>
       {!p.archived && total > 0 && <GoalProgress goal={{ title: p.project_name, progress: p.progress, status: "open" }} className="w-36" />}
       <div className="flex w-36 items-center gap-1.5">
-        {p.health ? <HealthPill health={p.health} /> : <span className="text-xs text-muted-foreground">No update yet</span>}
+        {p.health ? <HealthPill health={p.health} /> : <span className="text-xs text-muted-foreground">{i18nT("noUpdateYet")}</span>}
         {p.updated_at && <span className="truncate text-2xs text-muted-foreground">{daysAgo(p.updated_at)}</span>}
       </div>
       {canEdit && (
@@ -121,7 +123,7 @@ function ProjectRow({ p, canEdit, onRemove, forecasts, due }: { p: GoalProjectLi
           size="icon"
           variant="ghost"
           className="h-7 w-7 pointer-coarse:h-11 pointer-coarse:w-11 md:pointer-events-none md:opacity-0 md:focus-visible:pointer-events-auto md:focus-visible:opacity-100 md:group-hover:pointer-events-auto md:group-hover:opacity-100 [@media(hover:none)]:opacity-100 [@media(hover:none)]:pointer-events-auto"
-          aria-label={`Take ${p.project_name} off the goal`}
+          aria-label={i18nT("takeOffTheGoal", { value0: (p.project_name) })}
           onClick={onRemove}
         >
           <X className="h-3.5 w-3.5" />
@@ -133,6 +135,8 @@ function ProjectRow({ p, canEdit, onRemove, forecasts, due }: { p: GoalProjectLi
 
 /** Adding one of the reader's projects to the goal. */
 function AddProject({ linked, onAdd }: { linked: Set<string>; onAdd: (id: string) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [open, setOpen] = useState(false)
   const { projects } = useProjectsOverview()
   const choices = (projects ?? []).filter((p) => !linked.has(p.project_uuid))
@@ -140,14 +144,13 @@ function AddProject({ linked, onAdd }: { linked: Set<string>; onAdd: (id: string
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button size="sm" variant="outline" className="h-7 text-xs">
-          Add a project
-        </Button>
+          {i18nT("addAProject")}</Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-64 p-0">
         <Command>
-          <CommandInput placeholder="Search your projects…" className="h-9" />
+          <CommandInput placeholder={i18nT("searchYourProjects")} className="h-9" />
           <CommandList>
-            <CommandEmpty>{choices.length === 0 && (projects?.length ?? 0) > 0 ? "Every project you're in is on it" : "No project found"}</CommandEmpty>
+            <CommandEmpty>{choices.length === 0 && (projects?.length ?? 0) > 0 ? i18nT("everyProjectYouReIn") : i18nT("noProjectFound")}</CommandEmpty>
             <CommandGroup>
               {choices.map((p) => (
                 <CommandItem
@@ -171,6 +174,8 @@ function AddProject({ linked, onAdd }: { linked: Set<string>; onAdd: (id: string
 
 /** Where a check-in moved the goal (W43): "4.5 → 3.5 h" as a chip, from the check-in before it. */
 function Moved({ c, prev, unit }: { c: GoalCheckIn; prev?: GoalCheckIn; unit?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   if (c.value === undefined && c.progress === undefined) return null
   return (
     <p className="mb-2 flex flex-wrap items-center gap-1.5 text-xs tabular-nums text-ink-2">
@@ -179,7 +184,7 @@ function Moved({ c, prev, unit }: { c: GoalCheckIn; prev?: GoalCheckIn; unit?: s
           {prev?.value !== undefined && prev.value !== c.value ? `${prev.value} → ${amount(c.value, unit)}` : amount(c.value, unit)}
         </span>
       )}
-      {c.progress !== undefined && <span>{percent(c.progress)} of the way</span>}
+      {c.progress !== undefined && <span>{percent(c.progress)} {i18nT("ofTheWay")}</span>}
     </p>
   )
 }
@@ -244,6 +249,8 @@ export function GoalSparkline({ points, start, target }: { points: number[]; sta
  * word), and its check-ins, the next one drafted from all of that.
  */
 export function GoalPage({ goalId }: { goalId: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const router = useRouter()
   const { toast } = useToast()
   const hasAI = useFeature(FEATURE_AI)
@@ -279,11 +286,11 @@ export function GoalPage({ goalId }: { goalId: string }) {
       <div className="flex h-full items-center justify-center p-8">
         <StatePlaceholder
           type="empty"
-          title="This goal is gone"
-          description="It was deleted, or the link is wrong. Its sub-goals, if it had any, are still there."
+          title={i18nT("thisGoalIsGone")}
+          description={i18nT("itWasDeletedOrThe")}
           action={
             <Button variant="outline" size="sm" asChild>
-              <Link href={GOALS_PATH}>See every goal</Link>
+              <Link href={GOALS_PATH}>{i18nT("seeEveryGoal")}</Link>
             </Button>
           }
         />
@@ -340,10 +347,9 @@ export function GoalPage({ goalId }: { goalId: string }) {
     <div className="h-full overflow-y-auto">
       <div className="mx-auto flex w-full max-w-4xl flex-col gap-8 px-4 py-6 md:px-8 md:py-8">
         <header className="flex flex-col gap-4">
-          <nav aria-label="Where this goal is" className={cn(kicker, "flex flex-wrap items-center gap-1.5")}>
+          <nav aria-label={i18nT("whereThisGoalIs")} className={cn(kicker, "flex flex-wrap items-center gap-1.5")}>
             <Link href={GOALS_PATH} className="hover:text-foreground">
-              Goals
-            </Link>
+              {i18nT("goals")}</Link>
             {goal.parent && (
               <>
                 <span aria-hidden>/</span>
@@ -361,7 +367,7 @@ export function GoalPage({ goalId }: { goalId: string }) {
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
                   <GoalOwner owner={goal.owner} />
                   <span className={cn(late && "font-medium text-danger-ink")}>
-                    {open ? (late ? "Was due" : "Due") : "Was due"} {dueLabel(goal.due_date)}
+                    {open ? (late ? i18nT("wasDue") : i18nT("due")) : i18nT("wasDue")} {dueLabel(goal.due_date)}
                   </span>
                   {!open && <HealthWord health={goal.status} />}
                   {open && goal.health && <HealthWord health={goal.health} />}
@@ -374,22 +380,20 @@ export function GoalPage({ goalId }: { goalId: string }) {
                 {open && !composer && (
                   <Button size="sm" className="gap-1.5" data-due={due || undefined} onClick={() => setComposer({})}>
                     <Megaphone className="h-4 w-4" />
-                    Check in
-                  </Button>
+                    {i18nT("checkIn")}</Button>
                 )}
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="More for this goal">
+                    <Button size="icon" variant="ghost" className="h-8 w-8" aria-label={i18nT("moreForThisGoal")}>
                       <MoreHorizontal className="h-4 w-4" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
-                    <DropdownMenuItem onSelect={() => setDialog("edit")}>Edit the goal</DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => setDialog("subgoal")}>Add a sub-goal</DropdownMenuItem>
-                    {!open && <DropdownMenuItem onSelect={act(reopen, "Goal reopened")}>Reopen the goal</DropdownMenuItem>}
+                    <DropdownMenuItem onSelect={() => setDialog("edit")}>{i18nT("editTheGoal")}</DropdownMenuItem>
+                    <DropdownMenuItem onSelect={() => setDialog("subgoal")}>{i18nT("addASubGoal")}</DropdownMenuItem>
+                    {!open && <DropdownMenuItem onSelect={act(reopen, "Goal reopened")}>{i18nT("reopenTheGoal")}</DropdownMenuItem>}
                     <DropdownMenuItem className="text-danger-ink focus:text-danger-ink" onSelect={() => setDeleting(true)}>
-                      Delete the goal
-                    </DropdownMenuItem>
+                      {i18nT("deleteTheGoal")}</DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
               </div>
@@ -405,20 +409,20 @@ export function GoalPage({ goalId }: { goalId: string }) {
         {/* The hero (W43): a 96 px ring that fills on reveal, what it measures,
             the pace bar with its tick and the words for ahead or behind, and
             the line of its check-ins. */}
-        <section aria-label="Progress" data-goal-hero="" className="flex flex-col gap-6 rounded-lg bg-raised p-6 shadow-e1 sm:flex-row sm:items-center">
+        <section aria-label={i18nT("progress2")} data-goal-hero="" className="flex flex-col gap-6 rounded-lg bg-raised p-6 shadow-e1 sm:flex-row sm:items-center">
           <div ref={ringRef} className="flex shrink-0 justify-center">
             <GoalRing goal={goal} size={96} weight={6} duration={480}>
               {goal.progress !== null && (
                 <span className="flex flex-col items-center">
                   <span className="text-title-1 font-semibold tabular-nums text-foreground">{percent(goal.progress)}</span>
-                  {target && <span className="max-w-[72px] truncate text-3xs text-ink-3">of {target}</span>}
+                  {target && <span className="max-w-[72px] truncate text-3xs text-ink-3">{i18nT("of")}{" "}{target}</span>}
                 </span>
               )}
             </GoalRing>
           </div>
           <div className="min-w-0 flex-1 space-y-3">
             {goal.progress === null ? (
-              <p className="text-body text-ink-2">Nothing to measure yet</p>
+              <p className="text-body text-ink-2">{i18nT("nothingToMeasureYet")}</p>
             ) : (
               <p className="text-body text-foreground">{progressSource(goal)}</p>
             )}
@@ -427,7 +431,7 @@ export function GoalPage({ goalId }: { goalId: string }) {
                 value={Math.round(Math.min(1, Math.max(0, goal.progress)) * 100)}
                 size={8}
                 pace={goal.expected !== undefined && open ? Math.round(goal.expected * 100) : undefined}
-                label={`${goal.title}: ${percent(goal.progress)} of the way${goal.expected !== undefined && open ? `, with ${percent(goal.expected)} of its time gone` : ""}`}
+                label={i18nT("ofTheWay2", { value0: (goal.title), value1: (percent(goal.progress)), value2: ((goal.expected !== undefined && open ? i18nT("ofTheWay2WithOfItsTime", { value0: (percent(goal.expected)) }) : "")) })}
               />
             )}
             {gap !== undefined && <p className={cn("text-xs font-[510]", gap < 0 ? "text-danger-ink" : "text-camp-moss-ink")}>{paceLine(gap)}</p>}
@@ -439,12 +443,12 @@ export function GoalPage({ goalId }: { goalId: string }) {
 
         {(goal.measure === "projects" || goal.project_list.length > 0 || goal.hidden_projects > 0) && (
           <Section
-            title="Projects serving it"
+            title={i18nT("projectsServingIt")}
             action={goal.can_edit && <AddProject linked={linked} onAdd={(id) => void act(() => linkProject(id), "Project added")()} />}
           >
             {goal.project_list.length === 0 && goal.hidden_projects === 0 ? (
               <p className="rounded-lg border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground">
-                No project serves this goal yet. {goal.can_edit ? "Add the projects whose work moves it; their done tasks fill in its progress." : ""}
+                {i18nT("noProjectServesThisGoal")}{" "}{goal.can_edit ? i18nT("addTheProjectsWhoseWork") : ""}
               </p>
             ) : (
               <ul className="flex flex-col gap-2">
@@ -460,9 +464,7 @@ export function GoalPage({ goalId }: { goalId: string }) {
                 ))}
                 {goal.hidden_projects > 0 && (
                   <li className="px-1 text-xs text-muted-foreground">
-                    And {goal.hidden_projects === 1 ? "1 project" : `${goal.hidden_projects} projects`} you&apos;re not in, which count
-                    {goal.hidden_projects === 1 ? "s" : ""} too.
-                  </li>
+                    {i18nT("and3")}{" "}{goal.hidden_projects === 1 ? i18nT("t1Project") : i18nT("projects2", { value0: (goal.hidden_projects) })} {i18nT("youReNotInWhich")}{goal.hidden_projects === 1 ? "s" : ""} {i18nT("too")}</li>
                 )}
               </ul>
             )}
@@ -471,19 +473,17 @@ export function GoalPage({ goalId }: { goalId: string }) {
 
         {(goal.measure === "subgoals" || goal.subgoal_list.length > 0) && (
           <Section
-            title="Sub-goals"
+            title={i18nT("subGoals")}
             action={
               goal.can_edit && (
                 <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => setDialog("subgoal")}>
-                  Add a sub-goal
-                </Button>
+                  {i18nT("addASubGoal")}</Button>
               )
             }
           >
             {goal.subgoal_list.length === 0 ? (
               <p className="rounded-lg border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground">
-                No sub-goals yet. Each team&apos;s or person&apos;s part of this goal goes under it, and their progress averages into it.
-              </p>
+                {i18nT("noSubGoalsYetEach")}</p>
             ) : (
               <ul className="flex flex-col gap-2">
                 {goal.subgoal_list.map((s) => (
@@ -493,7 +493,7 @@ export function GoalPage({ goalId }: { goalId: string }) {
                         {s.title}
                       </Link>
                       <p className="text-xs text-muted-foreground">
-                        {measureLine(s)} · due {dueLabel(s.due_date)}
+                        {measureLine(s)} {i18nT("due4")}{" "}{dueLabel(s.due_date)}
                       </p>
                     </div>
                     <GoalOwner owner={s.owner} compact />
@@ -504,7 +504,7 @@ export function GoalPage({ goalId }: { goalId: string }) {
                       ) : s.health ? (
                         <HealthPill health={s.health} />
                       ) : (
-                        <span className="text-xs text-muted-foreground">No check-in</span>
+                        <span className="text-xs text-muted-foreground">{i18nT("noCheckIn")}</span>
                       )}
                     </div>
                   </li>
@@ -520,10 +520,10 @@ export function GoalPage({ goalId }: { goalId: string }) {
               <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border px-4 py-8 text-center">
                 <p className="max-w-md text-sm text-muted-foreground">
                   {goal.can_edit
-                    ? "A check-in says where the goal stands, with a short note. OneCamp drafts it from what serves the goal: how far each project got and what's late."
-                    : "Its owner's check-ins show here: where the goal stands, and what changed."}
+                    ? i18nT("aCheckInSaysWhere")
+                    : i18nT("itsOwnerSCheckIns")}
                 </p>
-                {goal.can_edit && open && <Button onClick={() => setComposer({})}>Check in</Button>}
+                {goal.can_edit && open && <Button onClick={() => setComposer({})}>{i18nT("checkIn")}</Button>}
               </div>
             )
           ) : (
@@ -564,7 +564,7 @@ export function GoalPage({ goalId }: { goalId: string }) {
           parentId={dialog === "subgoal" ? goal.id : undefined}
           onClose={() => setDialog(null)}
           onSaved={() => {
-            toast({ title: dialog === "edit" ? "Goal saved" : "Sub-goal added" })
+            toast({ title: dialog === "edit" ? i18nT("goalSaved") : i18nT("subGoalAdded") })
             setDialog(null)
           }}
         />
@@ -573,26 +573,25 @@ export function GoalPage({ goalId }: { goalId: string }) {
       <AlertDialog open={deleting} onOpenChange={setDeleting}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete this goal?</AlertDialogTitle>
+            <AlertDialogTitle>{i18nT("deleteThisGoal")}</AlertDialogTitle>
             <AlertDialogDescription>
-              Its check-ins go with it. Its projects stay as they are, and its sub-goals move up to {goal.parent ? `"${goal.parent.title}"` : "the top"}.
+              {i18nT("itsCheckInsGoWith")}{" "}{goal.parent ? `"${goal.parent.title}"` : i18nT("theTop")}.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Keep it</AlertDialogCancel>
+            <AlertDialogCancel>{i18nT("keepIt")}</AlertDialogCancel>
             <AlertDialogAction
               variant="dangerSolid"
               onClick={() =>
                 void remove()
                   .then(() => {
-                    toast({ title: "Goal deleted" })
+                    toast({ title: i18nT("goalDeleted") })
                     router.push(GOALS_PATH)
                   })
                   .catch(() => {})
               }
             >
-              Delete
-            </AlertDialogAction>
+              {i18nT("delete")}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

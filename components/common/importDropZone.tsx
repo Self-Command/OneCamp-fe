@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { FileUp } from "lucide-react"
@@ -41,6 +42,8 @@ export const ImportDropZone = React.forwardRef<HTMLButtonElement, ImportDropZone
   { accept, multiple = true, onFiles, label = "Choose files", chosen, disabled = false, id, "aria-describedby": describedBy, "aria-invalid": invalid },
   ref,
 ) {
+    const { t: i18nT } = useTranslation();
+  
   const [dragging, setDragging] = React.useState(false)
   const input = React.useRef<HTMLInputElement>(null)
   const words = React.useId()
@@ -85,13 +88,13 @@ export const ImportDropZone = React.forwardRef<HTMLButtonElement, ImportDropZone
             <span className="truncate text-meta tabular-nums text-ink-3">{formatFileSizeForAttachment(chosen.size)}</span>
           </span>
           <Button type="button" variant="outline" size="sm" {...button}>
-            <span id={words}>Choose another</span>
+            <span id={words}>{i18nT("chooseAnother")}</span>
           </Button>
         </div>
       ) : (
         <>
           <FileUp className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
-          <p className="text-muted-foreground pointer-coarse:hidden">Drop {multiple ? "files" : "a file"} here, or</p>
+          <p className="text-muted-foreground pointer-coarse:hidden">{i18nT("drop")}{" "}{multiple ? "files" : i18nT("aFile2")} {i18nT("hereOr")}</p>
           <Button type="button" variant="outline" size="sm" {...button}>
             <span id={words}>{label}</span>
           </Button>

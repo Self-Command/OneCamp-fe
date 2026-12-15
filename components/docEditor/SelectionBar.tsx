@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { getMarkRange, useEditorState, type Editor } from "@tiptap/react"
@@ -70,6 +71,8 @@ type Menu = null | "turn" | "link"
 const BubbleMenu = lazyPiece(() => import("@/components/minimal-tiptap/components/bubble-menu/bubble-menu").then((m) => ({ default: m.BubbleMenu })))
 
 export function SelectionBar({ editor, context, onAIClick, onComment, hide }: SelectionBarProps) {
+    const { t: i18nT } = useTranslation();
+  
   const barRef = React.useRef<HTMLDivElement>(null)
   // Its buttons beyond Turn into and the link are the actions registered for
   // the selection (actions/text.ts: Ask AI behind the AI gate, the marks,
@@ -262,7 +265,7 @@ export function SelectionBar({ editor, context, onAIClick, onComment, hide }: Se
       >
         <Popover open={menu === "turn"} onOpenChange={(o) => !o && setMenu(null)}>
           <PopoverAnchor asChild>
-            <FloatingBar ref={barRef} label="Formatting" onEscape={back} data-doc-selection-bar="">
+            <FloatingBar ref={barRef} label={i18nT("formatting")} onEscape={back} data-doc-selection-bar="">
               {menu === "link" ? (
                 <form
                   className="flex items-center gap-1 px-1"
@@ -285,11 +288,11 @@ export function SelectionBar({ editor, context, onAIClick, onComment, hide }: Se
                         back()
                       }
                     }}
-                    placeholder="Paste a link"
-                    aria-label="Link address"
+                    placeholder={i18nT("pasteALink")}
+                    aria-label={i18nT("linkAddress")}
                     className="h-7 w-56 rounded-md bg-transparent px-2 text-ui-sm text-ink outline-none placeholder:text-ink-3"
                   />
-                  <FloatingBarButton label="Add link" type="submit">
+                  <FloatingBarButton label={i18nT("addLink")} type="submit">
                     <Check />
                   </FloatingBarButton>
                 </form>
@@ -311,14 +314,14 @@ export function SelectionBar({ editor, context, onAIClick, onComment, hide }: Se
                   {actionsIn("ai").length > 0 && !reader && <FloatingBarDivider />}
                   {!reader && (<>
                   <FloatingBarButton
-                    label={`Turn into, now ${on?.block ?? "Text"}`}
+                    label={i18nT("turnIntoNow", { value0: (on?.block ?? i18nT("turnIntoNowText")) })}
                     className="gap-1 px-2 font-[450]"
                     aria-haspopup="listbox"
                     aria-expanded={menu === "turn"}
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => openMenu("turn")}
                   >
-                    <span>{on?.block ?? "Text"}</span>
+                    <span>{on?.block ?? i18nT("text")}</span>
                     <ChevronDown className="!size-3 text-ink-3" />
                   </FloatingBarButton>
                   <FloatingBarDivider />
@@ -328,7 +331,7 @@ export function SelectionBar({ editor, context, onAIClick, onComment, hide }: Se
                     </MarkButton>
                   ))}
                   <MarkButton
-                    label={on?.link ? "Remove link" : "Link"}
+                    label={on?.link ? i18nT("removeLink") : i18nT("link2")}
                     active={on?.link}
                     disabled={on?.codeBlock}
                     onClick={() => {
@@ -376,7 +379,7 @@ export function SelectionBar({ editor, context, onAIClick, onComment, hide }: Se
             <div ref={menuRef}>
             {menu === "turn" ? (
               <CommandList
-                label="Turn into"
+                label={i18nT("turnInto")}
                 header="Turn into"
                 focusable
                 className="w-60"

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
@@ -39,14 +40,23 @@ import { onAnswered } from "@/lib/http/answered"
 import { whenOnScreen } from "@/lib/ui/whenOnScreen"
 import { useUndoToast } from "@/components/ui/undoToast"
 
+function ThreadsLoading() {
+    const { t: i18nT } = useTranslation()
+    return <ActivityFeedSkeleton label={i18nT("loadingThreads")} />
+}
+function MyAIActivityLoading() {
+    const { t: i18nT } = useTranslation()
+    return <ActivityFeedSkeleton label={i18nT("loadingAIActivity")} />
+}
+
 // The Threads tab's list loads the first time the tab opens, not with the Inbox.
 const ThreadsList = dynamic(() => import("@/components/activity/threadsList"), {
-    loading: () => <ActivityFeedSkeleton label="Loading threads" />,
+    loading: ThreadsLoading,
 })
 
 // So does the AI tab's record of what agents did, with its drill and its rows.
 const MyAIActivityCard = dynamic(() => import("@/components/ai/MyAIActivityCard"), {
-    loading: () => <ActivityFeedSkeleton label="Loading AI activity" />,
+    loading: MyAIActivityLoading,
 })
 
 /** Marks every thread you follow read (lib/conversation/threads, loaded when asked). */
@@ -92,6 +102,8 @@ export const RECORD_HAS_NO_UNREAD = "The agents record isn't marked read or unre
  * controls pushed the Mentions badge out of sight.
  */
 export function ActivityListTabs() {
+      const { t: i18nT } = useTranslation();
+    
     const pathname = usePathname()
     const searchParams = useSearchParams()
     const router = useRouter()
@@ -165,15 +177,15 @@ export function ActivityListTabs() {
 
     const tabs = useMemo<HubTab[]>(
         () => [
-            { value: "priority", label: "Priority", count: counts.priority },
-            { value: "all", label: "All", count: counts.all },
+            { value: "priority", label: i18nT("priority"), count: counts.priority },
+            { value: "all", label: i18nT("all"), count: counts.all },
             // A mention is you: its count is the brand badge.
-            { value: "mentions", label: "Mentions", count: counts.mentions, badge: true },
-            { value: "threads", label: "Threads", count: threadCount },
+            { value: "mentions", label: i18nT("mentions"), count: counts.mentions, badge: true },
+            { value: "threads", label: i18nT("threads"), count: threadCount },
             // Only when there is AI to account for. On the AI-free edition, and
             // on v2 with AI switched off, the tab would advertise a subsystem
             // this server does not have.
-            ...(aiAvailable ? [{ value: "ai", label: "Agents" }] : []),
+            ...(aiAvailable ? [{ value: "ai", label: i18nT("agents") }] : []),
         ],
         [counts, threadCount, aiAvailable],
     )
@@ -276,7 +288,7 @@ export function ActivityListTabs() {
                     data: {
                         title: threadCount === 1 ? "Mark the thread read?" : `Mark all ${threadCount} threads read?`,
                         description: "Their new replies stop showing as new, for you on every device. A thread's own menu marks it unread again.",
-                        confirmText: "Mark all read",
+                        confirmText: i18nT("markAllRead"),
                         destructive: false,
                         onConfirm: () => void readAllThreads().catch(() => {}),
                     },
@@ -319,25 +331,23 @@ export function ActivityListTabs() {
     return (
         <HubFrame
             icon={InboxIcon}
-            title="Inbox"
-            tabs={<HubTabs label="Inbox" tabs={tabs} value={effectiveTab} onChange={handleChangeTab} />}
+            title={i18nT("inbox")}
+            tabs={<HubTabs label={i18nT("inbox")} tabs={tabs} value={effectiveTab} onChange={handleChangeTab} />}
             controls={
                 <>
                     <label className="hidden items-center gap-2 text-xs text-ink-2 @[46rem]/hubhead:flex" title={feed ? undefined : RECORD_HAS_NO_UNREAD}>
-                        Unread only
-                        <Switch checked={feed && unreadOnly} onCheckedChange={setUnreadOnly} disabled={!feed} aria-label="Unread only" />
+                        {i18nT("unreadOnly")}<Switch checked={feed && unreadOnly} onCheckedChange={setUnreadOnly} disabled={!feed} aria-label={i18nT("unreadOnly")} />
                         {feed ? null : <span className="sr-only">{RECORD_HAS_NO_UNREAD}</span>}
                     </label>
                     {canMarkAll ? (
                         <Button variant="ghost" size="sm" onClick={markAll} data-mark-all={effectiveTab} className="hidden @[46rem]/hubhead:inline-flex">
-                            Mark all read
-                        </Button>
+                            {i18nT("markAllRead")}</Button>
                     ) : null}
                     {/* What reaches you, and how, is decided in settings. */}
                     <Link
                         href="/app/settings/notifications"
-                        aria-label="Notification settings"
-                        title="Notification settings"
+                        aria-label={i18nT("notificationSettings")}
+                        title={i18nT("notificationSettings")}
                         className="hidden size-7 place-items-center rounded-md text-ink-3 transition-colors hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-brand @[46rem]/hubhead:grid [&_svg]:size-4"
                     >
                         <SlidersHorizontal aria-hidden="true" />
@@ -348,20 +358,19 @@ export function ActivityListTabs() {
                         menu={(onDemand) => (
                             <DropdownMenuContent {...onDemand} align="end" className="w-56">
                                 <DropdownMenuCheckboxItem checked={feed && unreadOnly} onCheckedChange={(on) => setUnreadOnly(on === true)} disabled={!feed}>
-                                    Unread only
-                                </DropdownMenuCheckboxItem>
+                                    {i18nT("unreadOnly")}</DropdownMenuCheckboxItem>
                                 {feed ? null : <p className="px-2 pb-1.5 text-meta text-ink-3">{RECORD_HAS_NO_UNREAD}</p>}
-                                {canMarkAll ? <DropdownMenuItem onSelect={markAll}>Mark all read</DropdownMenuItem> : null}
+                                {canMarkAll ? <DropdownMenuItem onSelect={markAll}>{i18nT("markAllRead")}</DropdownMenuItem> : null}
                                 <DropdownMenuSeparator />
                                 <DropdownMenuItem asChild>
-                                    <Link href="/app/settings/notifications">Notification settings</Link>
+                                    <Link href="/app/settings/notifications">{i18nT("notificationSettings")}</Link>
                                 </DropdownMenuItem>
                             </DropdownMenuContent>
                         )}
                     >
                         <button
                             type="button"
-                            aria-label="Inbox options"
+                            aria-label={i18nT("inboxOptions")}
                             data-touch-target=""
                             className="grid size-7 place-items-center rounded-md text-ink-3 transition-colors hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-brand @[46rem]/hubhead:hidden [&_svg]:size-4"
                         >
@@ -423,23 +432,25 @@ export function ActivityListTabs() {
  * barely moves the list.
  */
 function ReadingPaneHint() {
+      const { t: i18nT } = useTranslation();
+    
     return (
         <aside
             data-reading-pane=""
-            aria-label="Reading pane"
+            aria-label={i18nT("readingPane")}
             className="my-3 mr-3 hidden shrink-0 flex-col items-center justify-center gap-3 rounded-lg bg-sunken px-6 text-center ring-1 ring-inset ring-line @[60rem]/inbox:flex"
             style={{ width: "max(420px, calc(100% - 788px))" }}
         >
             <HubSpot kind="message" size={56} />
-            <p className="text-ui font-medium text-foreground">Threads, tasks and events open here</p>
+            <p className="text-ui font-medium text-foreground">{i18nT("threadsTasksAndEventsOpen")}</p>
             <p className="flex flex-wrap items-center justify-center gap-1 text-meta text-ink-3">
                 <kbd className="kbd">J</kbd>
                 <kbd className="kbd">K</kbd>
-                <span className="mr-1.5">to move</span>
+                <span className="mr-1.5">{i18nT("toMove")}</span>
                 <kbd className="kbd">Enter</kbd>
-                <span className="mr-1.5">to open</span>
+                <span className="mr-1.5">{i18nT("toOpen")}</span>
                 <kbd className="kbd">U</kbd>
-                <span>to mark read</span>
+                <span>{i18nT("toMarkRead")}</span>
             </p>
         </aside>
     )

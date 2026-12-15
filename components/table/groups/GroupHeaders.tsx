@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A grouped view's headers (tables V2b): the group's value, how many rows it
 // holds and, in the grid, its totals under the summary bar's columns. One
@@ -146,6 +147,8 @@ export const GroupHeaderRow = React.memo(function GroupHeaderRow({
   /** Every row the browser holds, in the view's order, the collapsed groups' too: group.from indexes them. */
   held?: TableRow[]
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const { group, depth } = head
   const totals = React.useMemo(
     () =>
@@ -176,7 +179,7 @@ export const GroupHeaderRow = React.memo(function GroupHeaderRow({
               <span className={cn("flex items-center gap-1 truncate px-3 text-meta", alignsRight(f) && "justify-end")} title={totals[i - 1]?.title}>
                 {totals[i - 1]?.label ? <span className="text-ink-3">{totals[i - 1]?.label}</span> : null}
                 {/* The band's chip says its rows are the ones loaded; a screen reader hears it with each total. */}
-                {head.partial ? <span className="sr-only">{` of the ${formatLocale(head.group.count, {})} loaded `}</span> : null}
+                {head.partial ? <span className="sr-only">{i18nT("ofTheLoaded", { value0: (formatLocale(head.group.count, {})) })}</span> : null}
                 <span className="tabular-nums text-ink-2">{totals[i - 1]?.value}</span>
               </span>
             ) : null}

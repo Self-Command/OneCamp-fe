@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { DropdownMenuItem, DropdownMenuShortcut } from "@/components/ui/dropdown-menu"
 import { usePins } from "@/components/conversation/pins/usePins"
@@ -12,12 +13,13 @@ import { Pin } from "@/lib/icons"
  * C01); a tab of its own comes with conversation tabs (B16).
  */
 export function PinnedMenuItem({ conversation, onOpen }: { conversation: ConversationRef | null; onOpen: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const count = usePins(conversation).pins.length
   if (!conversation || count === 0) return null
   return (
     <DropdownMenuItem onClick={onOpen}>
-      <Pin className="text-ink-3" aria-hidden="true" /> Pinned messages
-      <DropdownMenuShortcut className="tabular-nums">{count}</DropdownMenuShortcut>
+      <Pin className="text-ink-3" aria-hidden="true" /> {i18nT("pinnedMessages")}<DropdownMenuShortcut className="tabular-nums">{count}</DropdownMenuShortcut>
     </DropdownMenuItem>
   )
 }

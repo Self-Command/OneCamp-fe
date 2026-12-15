@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * The evidence pack as its own page.
@@ -56,6 +57,8 @@ const AUDIT_LOG_HREF = "/app/admin?tab=audit"
  * breadcrumb is its way back. Not printed: it is furniture, not the document.
  */
 function PackFrame({ children, action }: { children: ReactNode; action?: ReactNode }) {
+      const { t: i18nT } = useTranslation();
+    
     const place = SETTINGS_PLACES.find((p) => p.key === "evidence")
     return (
         <div className="h-full overflow-y-auto bg-background">
@@ -63,9 +66,9 @@ function PackFrame({ children, action }: { children: ReactNode; action?: ReactNo
                 <PageFrameHeader
                     hue={place?.hue ?? "lake"}
                     icon={place?.icon ?? FileCheck2}
-                    title="Evidence pack"
-                    description={place?.description ?? "A record of the log an auditor can check for themselves."}
-                    breadcrumb={[{ label: "Audit log", href: AUDIT_LOG_HREF }, { label: "Evidence pack" }]}
+                    title={i18nT("evidencePack")}
+                    description={place?.description ?? i18nT("aRecordOfTheLog")}
+                    breadcrumb={[{ label: i18nT("auditLog"), href: AUDIT_LOG_HREF }, { label: i18nT("evidencePack") }]}
                     actions={action}
                     className="ev-print-hide"
                 />
@@ -76,6 +79,8 @@ function PackFrame({ children, action }: { children: ReactNode; action?: ReactNo
 }
 
 export default function EvidencePackPage() {
+      const { t: i18nT } = useTranslation();
+    
     const searchParams = useSearchParams()
     const [pack, setPack] = useState<EvidencePack | null>(null)
     const [failed, setFailed] = useState(false)
@@ -113,8 +118,8 @@ export default function EvidencePackPage() {
                     tone="accent"
                     headingLevel={2}
                     illustration={<SpotDocs />}
-                    title="Evidence packs come with a licence"
-                    description="A pack is the log with its chain recomputed and every section fingerprinted, a document an auditor can check for themselves. The free plan keeps the log and Verify."
+                    title={i18nT("evidencePacksComeWithA")}
+                    description={i18nT("aPackIsTheLog")}
                     action={
                         plan.upgradeUrl ? (
                             <Button asChild size="sm">
@@ -142,14 +147,13 @@ export default function EvidencePackPage() {
             action={
                 <Button variant="secondary" size="sm" className="h-11 md:h-7" onClick={() => window.print()} disabled={!pack}>
                     <Printer aria-hidden="true" />
-                    Print or save as PDF
-                </Button>
+                    {i18nT("printOrSaveAsPDF")}</Button>
             }
         >
             {pack ? (
                 <EvidencePackView pack={pack} onDownload={download} />
             ) : (
-                <div role="status" aria-label="Assembling the evidence pack" className="mx-auto max-w-[720px] space-y-3">
+                <div role="status" aria-label={i18nT("assemblingTheEvidencePack")} className="mx-auto max-w-[720px] space-y-3">
                     <Skeleton className="h-4 w-40 rounded" />
                     <Skeleton className="h-9 w-2/3 rounded" />
                     <Skeleton className="h-16 w-full rounded" />

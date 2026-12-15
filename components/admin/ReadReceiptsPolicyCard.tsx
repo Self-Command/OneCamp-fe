@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The workspace's read receipts: on (each person can turn theirs off), or
 // off for everyone. On by default, as in Teams and Zulip.
@@ -56,6 +57,8 @@ function PolicySwitchSection({ policy, id, title, description, label, row, what 
     /** The setting, as a failure or the loading row names it. */
     what: string
 }) {
+      const { t: i18nT } = useTranslation();
+    
     const policies = useFetch<{ data: PolicyInfo[] }>(ADMIN_POLICIES_KEY, undefined, undefined, OWN_ERRORS)
     const info = policies.data?.data?.find((p) => p.key === policy)
     const sw = usePolicySwitch(policy, label, info)
@@ -69,7 +72,7 @@ function PolicySwitchSection({ policy, id, title, description, label, row, what 
                 {policies.isError && !policies.data ? (
                     <SettingsCardError what={what} onRetry={() => void policies.mutate()} />
                 ) : !info ? (
-                    <div aria-label={`Loading ${what}`} className="contents">
+                    <div aria-label={i18nT("loading3", { value0: (what) })} className="contents">
                         <SettingsRowsSkeleton rows={1} />
                     </div>
                 ) : (
@@ -81,6 +84,8 @@ function PolicySwitchSection({ policy, id, title, description, label, row, what 
 }
 
 export default function ReadReceiptsPolicyCard() {
+      const { t: i18nT } = useTranslation();
+    
     // The workspace's settings, read once for every card that shows a part of
     // them. The switch is never drawn from a guess: a failed read used to leave
     // it at its default, on, beside a toast that soon left.
@@ -110,20 +115,20 @@ export default function ReadReceiptsPolicyCard() {
         <>
             <SettingsSection
                 id="general-read-receipts"
-                title="Read receipts"
-                description="In DMs and group chats of up to 20 people. Each person can turn theirs off. Changes save as you make them."
+                title={i18nT("readReceipts")}
+                description={i18nT("inDMsAndGroupChats")}
             >
                 <SettingsCard>
                     {failed ? (
                         <SettingsCardError what="the read receipts setting" onRetry={() => void mutate()} />
                     ) : enabled === null ? (
-                        <div aria-label="Loading the read receipts setting" className="contents">
+                        <div aria-label={i18nT("loadingTheReadReceiptsSetting")} className="contents">
                             <SettingsRowsSkeleton rows={1} />
                         </div>
                     ) : (
                         <SwitchRow
-                            label="Allow read receipts"
-                            description="When off, nobody sees who has read their messages."
+                            label={i18nT("allowReadReceipts")}
+                            description={i18nT("whenOffNobodySeesWho")}
                             checked={enabled}
                             disabled={status.state === "saving"}
                             status={status}
@@ -135,14 +140,14 @@ export default function ReadReceiptsPolicyCard() {
             <PolicySwitchSection
                 policy={JOIN_LINES}
                 id="join-lines"
-                title="Joins and leaves"
-                description="Who came and went, as a line in the conversation. Changes save as you make them."
-                label="Join and leave lines in large channels"
+                title={i18nT("joinsAndLeaves")}
+                description={i18nT("whoCameAndWentAs")}
+                label={i18nT("joinAndLeaveLinesIn")}
                 row={(sw) => (
                     <SwitchRow
                         id="chat-join-lines"
-                        label="Join and leave lines in large channels"
-                        description="Public channels over 20 people; smaller or private ones always show them."
+                        label={i18nT("joinAndLeaveLinesIn")}
+                        description={i18nT("publicChannelsOver20People")}
                         {...sw}
                     />
                 )}
@@ -151,14 +156,14 @@ export default function ReadReceiptsPolicyCard() {
             <PolicySwitchSection
                 policy={LINK_PREVIEWS}
                 id="link-previews"
-                title="Link previews"
-                description="A card under a message for a link to another site, read by this workspace's server. Changes save as you make them."
-                label="Link previews in messages"
+                title={i18nT("linkPreviews")}
+                description={i18nT("aCardUnderAMessage")}
+                label={i18nT("linkPreviewsInMessages")}
                 row={(sw) => (
                     <SwitchRow
                         id="chat-link-previews"
-                        label="Link previews in messages"
-                        description="When off, nothing is fetched and links stay plain. The sender, or a channel's admin, can remove a card."
+                        label={i18nT("linkPreviewsInMessages")}
+                        description={i18nT("whenOffNothingIsFetched")}
                         {...sw}
                     />
                 )}
@@ -167,15 +172,15 @@ export default function ReadReceiptsPolicyCard() {
             <PolicySwitchSection
                 policy={CUSTOM_EMOJI_ADMINS_ONLY}
                 id="custom-emoji"
-                title="Custom emoji"
-                description="Who adds the workspace's own emoji. Changes save as you make them."
-                label="Only admins add custom emoji"
+                title={i18nT("customEmoji")}
+                description={i18nT("whoAddsTheWorkspaceS")}
+                label={i18nT("onlyAdminsAddCustomEmoji")}
                 row={(sw) => (
                     <>
                         <SwitchRow
                             id="chat-custom-emoji-admins-only"
-                            label="Only admins add custom emoji"
-                            description="When off, any member can add one in Settings › Custom emoji. Whoever added an emoji, or an admin, can delete it."
+                            label={i18nT("onlyAdminsAddCustomEmoji")}
+                            description={i18nT("whenOffAnyMemberCan")}
                             {...sw}
                         />
                         {/* The list, adding and deleting live in Settings, for every member. */}
@@ -184,8 +189,7 @@ export default function ReadReceiptsPolicyCard() {
                                 href="/app/settings/emoji"
                                 className="inline-flex min-h-11 items-center rounded-sm font-medium text-brand-text underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-ring md:min-h-0"
                             >
-                                Manage custom emoji in Settings
-                            </Link>
+                                {i18nT("manageCustomEmojiInSettings")}</Link>
                         </p>
                     </>
                 )}

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // ConnectorsCard — the user-facing connector directory. Each connector lets the
 // workspace AI read and (with confirmation) act on the user's external account.
@@ -60,8 +61,10 @@ export function connectedOn(iso?: string): string | null {
 
 /** The list's cards while it loads: a header row each, in a card's shape. */
 function LoadingRows() {
+      const { t: i18nT } = useTranslation();
+    
     return (
-        <div role="status" aria-label="Loading your connectors" className="space-y-3">
+        <div role="status" aria-label={i18nT("loadingYourConnectors")} className="space-y-3">
             {Array.from({ length: 3 }).map((_, i) => (
                 <div key={i} aria-hidden="true" className="cx-conn">
                     <div className="cx-conn-head">
@@ -104,6 +107,8 @@ function ConnectorCard({
     onConnect: () => void
     onDisconnect: () => void
 }) {
+      const { t: i18nT } = useTranslation();
+    
     const morph = useConnectMorph(`connector:${c.id}`, c.connected, returned)
     // Secondary: one primary per view (DESIGN_V3 §3.4), and the page lists
     // three of these (QA SH-12: three orange Connect buttons).
@@ -121,18 +126,18 @@ function ConnectorCard({
             name={c.name}
             state={
                 c.connected && c.failing ? (
-                    <StateWord tone="warning">Needs attention</StateWord>
+                    <StateWord tone="warning">{i18nT("needsAttention")}</StateWord>
                 ) : (
                     <StateWord tone={morph.tone} className={morph.morphing ? "cx-int-morph" : undefined}>
-                        {c.connected ? "Connected" : "Not connected"}
+                        {c.connected ? i18nT("connected") : i18nT("notConnected")}
                     </StateWord>
                 )
             }
             action={
                 c.connected ? (
                     <RowMenu
-                        label={`${c.name} actions`}
-                        items={[{ label: `Disconnect ${c.name}`, icon: Unlink, destructive: true, disabled: busy, onSelect: onDisconnect }]}
+                        label={i18nT("actions2", { value0: (c.name) })}
+                        items={[{ label: i18nT("disconnect2", { value0: (c.name) }), icon: Unlink, destructive: true, disabled: busy, onSelect: onDisconnect }]}
                     />
                 ) : (
                     connectButton()
@@ -141,8 +146,7 @@ function ConnectorCard({
         >
             {c.connected && c.failing && (
                 <ConnectionBanner action={connectButton("Reconnect")}>
-                    {c.name} stopped accepting our access.
-                </ConnectionBanner>
+                    {c.name} {i18nT("stoppedAcceptingOurAccess")}</ConnectionBanner>
             )}
             <div data-connector={c.id} className="cx-int-note space-y-2">
                 {c.connected && <AccountChip c={c} />}
@@ -180,6 +184,8 @@ export default function ConnectorsCard() {
 }
 
 function ConnectorList() {
+      const { t: i18nT } = useTranslation();
+    
     const { data: connectors, error, isLoading, mutate } = useSWR("user-connectors", listConnectors, {
         revalidateOnFocus: false,
     })
@@ -195,7 +201,7 @@ function ConnectorList() {
         const params = new URLSearchParams(window.location.search)
         const status = params.get("connector")
         if (status === "success") {
-            toast({ title: "Connected", description: "Your account is now connected.", tone: "success" })
+            toast({ title: i18nT("connected"), description: "Your account is now connected.", tone: "success" })
             setReturned(true)
             mutate()
         } else if (status === "error") {
@@ -230,13 +236,13 @@ function ConnectorList() {
             setBusyId(c.id)
             try {
                 await disconnectConnector(c.id)
-                toast({ title: `${c.name} disconnected` })
+                toast({ title: i18nT("disconnected", { value0: (c.name) }) })
                 mutate()
             } catch (e) {
                 saysWriteFailure(e)
                 toast({
-                    title: `Couldn't disconnect ${c.name}`,
-                    description: apiErrorMessage(e, "Try again in a moment."),
+                    title: i18nT("couldnTDisconnect", { value0: (c.name) }),
+                    description: apiErrorMessage(e, i18nT("tryAgainInAMoment")),
                     variant: "destructive",
                 })
             } finally {
@@ -248,9 +254,9 @@ function ConnectorList() {
 
     const askDisconnect = (c: ConnectorStatus) =>
         confirm({
-            title: `Disconnect your ${c.name} account?`,
-            description: `The AI will no longer be able to access your ${c.name} account. Your stored access token is deleted. You can connect it again any time.`,
-            confirmText: "Disconnect account",
+            title: i18nT("disconnectYourAccount", { value0: (c.name) }),
+            description: i18nT("theAIWillNoLonger", { value0: (c.name) }),
+            confirmText: i18nT("disconnectAccount"),
             destructive: true,
             onConfirm: () => void disconnect(c),
         })
@@ -267,8 +273,8 @@ function ConnectorList() {
                 <EmptyState
                     tone="accent"
                     illustration={<SpotPlug hue={SECTION_HUE} />}
-                    title="No connectors are set up on this server"
-                    description="They appear here once an admin sets up Google or GitHub sign-in, under Admin, Integrations."
+                    title={i18nT("noConnectorsAreSetUp")}
+                    description={i18nT("theyAppearHereOnceAn")}
                 />
             ) : (
                 <div className="space-y-3">

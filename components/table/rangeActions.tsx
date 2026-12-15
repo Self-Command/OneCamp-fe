@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * A grid range's writes (tables G1: gsheets-grid-01, airtable-04): a paste, a
@@ -130,6 +131,8 @@ const tooMany = (w: RangeKit) =>
 
 /** A refusal's lines, the first few and how many more. */
 function Lines({ lines, count }: { lines: string[]; count: (n: number) => string }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <span className="block">
       {lines.slice(0, LISTED).map((line, i) => (
@@ -137,7 +140,7 @@ function Lines({ lines, count }: { lines: string[]; count: (n: number) => string
           {line}
         </span>
       ))}
-      {lines.length > LISTED ? <span className="block">and {count(lines.length - LISTED)} more</span> : null}
+      {lines.length > LISTED ? <span className="block">{i18nT("and")}{" "}{count(lines.length - LISTED)} more</span> : null}
     </span>
   )
 }

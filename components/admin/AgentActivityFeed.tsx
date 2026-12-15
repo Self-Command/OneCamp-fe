@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // AgentActivityFeed — the "show your work" timeline for the agent builder.
 // A calm, chronological feed of what agents actually did (which agent, when,
@@ -54,6 +55,8 @@ function triggerLabel(src: string): string {
 }
 
 const AgentActivityFeed: React.FC = () => {
+    const { t: i18nT } = useTranslation();
+  
   const [items, setItems] = useState<AgentActivityItem[] | null>(null)
   const [loading, setLoading] = useState(true)
   // A failed read used to set an empty list, which hides the panel: as if no
@@ -80,10 +83,9 @@ const AgentActivityFeed: React.FC = () => {
   if (failed && items === null) {
     return (
       <div data-settings-card="" className="set-card mb-4 flex flex-wrap items-center gap-2 px-4 py-3">
-        <p role="alert" className="text-sm text-muted-foreground">Couldn&apos;t load recent agent activity.<SaysLoadFailure /></p>
+        <p role="alert" className="text-sm text-muted-foreground">{i18nT("couldnTLoadRecentAgent")}<SaysLoadFailure /></p>
         <Button variant="outline" size="sm" className="h-8" onClick={load} disabled={loading}>
-          Try again
-        </Button>
+          {i18nT("tryAgain")}</Button>
       </div>
     )
   }
@@ -98,16 +100,15 @@ const AgentActivityFeed: React.FC = () => {
     <section aria-labelledby="agent-activity-title" className="mb-4">
       <div className="mb-3 flex items-center gap-2">
         <h3 id="agent-activity-title" className="text-heading text-foreground">
-          Recent agent activity
-        </h3>
+          {i18nT("recentAgentActivity")}</h3>
         <Button
           variant="ghost"
           size="icon"
           className="ml-auto h-7 w-7 text-muted-foreground"
           onClick={load}
           disabled={loading}
-          title="Refresh"
-          aria-label="Refresh agent activity"
+          title={i18nT("refresh")}
+          aria-label={i18nT("refreshAgentActivity")}
         >
           <RefreshCw className="h-3.5 w-3.5" />
         </Button>

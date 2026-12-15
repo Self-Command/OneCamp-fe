@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { HubSegmented } from "@/components/activity/hubFrame"
 import { usePhone } from "@/hooks/usePhone"
@@ -19,17 +20,19 @@ export const INBOX_DENSITY_KEY = "oc_inbox_density"
  * a phone).
  */
 export function useInboxDensity(): { compact: boolean; densitySwitch: React.ReactNode } {
+      const { t: i18nT } = useTranslation();
+    
     const phone = usePhone()
     // Not read on a phone, which never uses it: a second render of the Inbox (fluid-02).
     const [density, setDensity] = useStoredState<InboxDensity>(phone ? undefined : INBOX_DENSITY_KEY, "comfortable", isDensity)
     const densitySwitch = phone ? undefined : (
         <HubSegmented
-            label="Row size"
+            label={i18nT("rowSize")}
             value={density}
             onChange={(v) => setDensity(v as InboxDensity)}
             segments={[
-                { value: "comfortable", label: "Comfortable", glyph: <Rows2 aria-hidden />, iconOnly: true },
-                { value: "compact", label: "Compact", glyph: <Rows4 aria-hidden />, iconOnly: true },
+                { value: "comfortable", label: i18nT("comfortable"), glyph: <Rows2 aria-hidden />, iconOnly: true },
+                { value: "compact", label: i18nT("inboxCompact"), glyph: <Rows4 aria-hidden />, iconOnly: true },
             ]}
         />
     )

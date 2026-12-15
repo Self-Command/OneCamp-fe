@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { Clapperboard, MessageSquare, Star, Users, Video } from "@/lib/icons"
 import { toggleUserChannelFavorite } from "@/store/slice/userSlice"
@@ -39,6 +40,8 @@ export function ChannelOptionsDrawer({
     setOpenState,
     channelId,
 }: ChannelOptionsDrawerProps) {
+      const { t: i18nT } = useTranslation();
+    
     const channelInfo = useFetch<ChannelInfoInterfaceResp>(
         `${channelId ? GetEndpointUrl.ChannelBasicInfo + "/" + channelId : ""}`,
     )
@@ -81,14 +84,14 @@ export function ChannelOptionsDrawer({
                     <DrawerTitle>
                         <WorkspaceName />
                     </DrawerTitle>
-                    <DrawerDescription>Channel options</DrawerDescription>
+                    <DrawerDescription>{i18nT("channelOptions")}</DrawerDescription>
                 </DrawerHeader>
                 <div className="pb-2">
-                    <SheetGroup label="Channel">
+                    <SheetGroup label={i18nT("channel")}>
 
                     <DrawerItem
                         icon={Star}
-                        label={favourite ? "Remove from favourites" : "Add to favourites"}
+                        label={favourite ? i18nT("removeFromFavourites") : i18nT("addToFavourites")}
                         onClick={toggleFavourite}
                     />
 
@@ -96,7 +99,7 @@ export function ChannelOptionsDrawer({
                         about, members, agents, settings and leave. */}
                     <DrawerItem
                         icon={Users}
-                        label="Details and members"
+                        label={i18nT("detailsAndMembers")}
                         onClick={() => {
                             dispatch(openChannelDetails(channelId))
                             closeDrawer()
@@ -119,7 +122,7 @@ export function ChannelOptionsDrawer({
                     </SheetGroup>
                 <NotificationChoiceRows level={channelNotification} busy={notification.busy} onChoose={notification.choose} />
 
-                    <SheetGroup label="Calls">
+                    <SheetGroup label={i18nT("calls")}>
                     {/* Calls need a LiveKit server, which the shipped stack does not include.
                         Hidden rather than shown-and-failing when the operator has not run one. */}
                     <FeatureGate feature={FEATURE_CALLS}>
@@ -127,7 +130,7 @@ export function ChannelOptionsDrawer({
                         icon={Video}
                         // As the desktop header says it: "Join call" offered to
                         // join a call nobody had started.
-                        label={callActive ? "Join the call in progress" : "Start a call"}
+                        label={callActive ? i18nT("joinTheCallInProgress") : i18nT("startACall")}
                         onClick={() => {
                             closeDrawer()
                             router.push(app_channel_call + "/" + channelId)
@@ -137,7 +140,7 @@ export function ChannelOptionsDrawer({
 
                     <DrawerItem
                         icon={Clapperboard}
-                        label="Call recordings"
+                        label={i18nT("callRecordings")}
                         onClick={() => {
                             closeDrawer()
                             router.push(`/app/channel/${channelId}/recording`)

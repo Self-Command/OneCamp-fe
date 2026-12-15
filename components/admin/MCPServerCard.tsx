@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * MCPServerCard — the admin control for the governed MCP surface.
@@ -107,6 +108,8 @@ function parseGroups(csv: string): string[] {
 }
 
 function MCPServerCard() {
+      const { t: i18nT } = useTranslation();
+    
     const { toast } = useToast()
     const [stored, setStored] = useState<MCPServerSettings | undefined>()
     const [enabled, setEnabled] = useState(false)
@@ -184,20 +187,20 @@ function MCPServerCard() {
         try {
             await setAIMCPServer(enabled, toolGroups)
             toast({
-                title: "External agent access saved",
+                title: i18nT("externalAgentAccessSaved"),
                 description: enabled
-                    ? "Outside agents can reach the groups you chose."
-                    : "Outside agents can't connect.",
+                    ? i18nT("outsideAgentsCanReachThe")
+                    : i18nT("outsideAgentsCanTConnect"),
             })
             // Re-read rather than assume: the stored value is the truth this form must
             // show, and the server normalises what it was sent.
             await load()
         } catch (e) {
             toast({
-                title: "Couldn't save external agent access",
+                title: i18nT("couldnTSaveExternalAgent"),
                 // The server names the valid groups when one is unrecognised, so its
                 // message is more useful than anything written here.
-                description: saidHere(e, "Try again in a moment."),
+                description: saidHere(e, i18nT("tryAgainInAMoment")),
                 variant: "destructive",
             })
         } finally {
@@ -209,16 +212,15 @@ function MCPServerCard() {
         <SettingsSection
             title={
                 <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    External agent access (MCP)
-                    {stored ? (
+                    {i18nT("externalAgentAccessMCP")}{stored ? (
                         // A state, so a dot and a word rather than a tinted badge.
                         <StatusWord tone={stored.enabled ? "success" : "neutral"} className="text-sm font-normal">
-                            {stored.enabled ? "On" : "Off"}
+                            {stored.enabled ? i18nT("onEnabled") : i18nT("offStatus")}
                         </StatusWord>
                     ) : null}
                 </span>
             }
-            description="Let outside agents work here over the Model Context Protocol, from a local model on Ollama to Claude, ChatGPT or Grok Bot. Each call runs as the person who approved the agent, so it can't reach anything they couldn't open, and every call, allowed or refused, goes in the audit log. Choosing groups here narrows what is reachable; it never widens anyone's permissions."
+            description={i18nT("letOutsideAgentsWorkHere")}
         >
             {!stored && failed ? (
                 <ErrorState
@@ -232,13 +234,13 @@ function MCPServerCard() {
                     }}
                 />
             ) : !stored ? (
-                <SectionListSkeleton label="Loading the external agent access setting" rows={1} trailing="switch" />
+                <SectionListSkeleton label={i18nT("loadingTheExternalAgentAccess")} rows={1} trailing="switch" />
             ) : (
             <div className="space-y-5">
                 <SettingsList>
                     <SwitchRow
-                        label="Allow external agents to connect"
-                        description="Off by default. While it's off, every call is refused, whatever a token allows."
+                        label={i18nT("allowExternalAgentsToConnect")}
+                        description={i18nT("offByDefaultWhileIt")}
                         checked={enabled}
                         disabled={saving}
                         onChange={setEnabled}
@@ -246,13 +248,9 @@ function MCPServerCard() {
                 </SettingsList>
 
                 <fieldset className="space-y-3" disabled={!enabled}>
-                    <legend className="text-sm font-medium">What agents can reach</legend>
+                    <legend className="text-sm font-medium">{i18nT("whatAgentsCanReach")}</legend>
                     <p className="text-xs text-muted-foreground">
-                        Start with one group, watch the agent activity in the audit log, then widen.
-                        Nothing is exposed until you choose at least one. A group covers both
-                        reading and writing in that area: a token still needs the matching write
-                        scope to change anything, so a read-only token stays read-only.
-                    </p>
+                        {i18nT("startWithOneGroupWatch")}</p>
 
                     <div className="flex items-start gap-2.5">
                         <Checkbox
@@ -263,12 +261,9 @@ function MCPServerCard() {
                         />
                         <div className="space-y-0.5">
                             <Label htmlFor="mcp-all" className="text-sm">
-                                Everything
-                            </Label>
+                                {i18nT("everything")}</Label>
                             <p className="text-xs text-muted-foreground">
-                                Including groups added by future updates, so you won&apos;t need to
-                                revisit this screen.
-                            </p>
+                                {i18nT("includingGroupsAddedByFuture")}</p>
                         </div>
                     </div>
 
@@ -276,8 +271,7 @@ function MCPServerCard() {
                         <div className="grid gap-2.5 sm:grid-cols-2">
                             {available.length === 0 ? (
                                 <p className="text-xs text-muted-foreground sm:col-span-2">
-                                    No tool groups are available in this build.
-                                </p>
+                                    {i18nT("noToolGroupsAreAvailable")}</p>
                             ) : (
                                 available.map((group) => (
                                     <div key={group} className="flex items-start gap-2.5">
@@ -311,15 +305,13 @@ function MCPServerCard() {
                     >
                         <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-warning-ink" />
                         <p className="text-xs leading-relaxed text-foreground/80">
-                            Nothing selected, so agents would connect and find no tools. Choose at
-                            least one group, or turn the switch off.
-                        </p>
+                            {i18nT("nothingSelectedSoAgentsWould")}</p>
                     </div>
                 )}
 
                 <p className="text-xs text-muted-foreground">
-                    Agent calls, including refused ones, appear in Admin, Audit log, under{" "}
-                    <span className="font-medium">Agent</span>.
+                    {i18nT("agentCallsIncludingRefusedOnes")}{" "}
+                    <span className="font-medium">{i18nT("agent2")}</span>.
                 </p>
 
                 {/*
@@ -343,14 +335,14 @@ function MCPServerCard() {
                     // address and each tab's code blocks are the only boxes.
                     <SettingsSection
                         level={3}
-                        title="Connecting an agent"
-                        description="Paste the address into the agent and sign in. Whoever approves it picks the agent it acts as, so it arrives with a sponsor, shows up in the agent inventory, and stops when that agent is paused."
+                        title={i18nT("connectingAnAgent")}
+                        description={i18nT("pasteTheAddressIntoThe")}
                     >
                         {endpoint ? (
                             <div className="space-y-3">
                                 <div className="space-y-1.5">
-                                    <p className="text-xs text-muted-foreground">Address</p>
-                                    <CopyableCode value={endpoint} label="MCP address" />
+                                    <p className="text-xs text-muted-foreground">{i18nT("address")}</p>
+                                    <CopyableCode value={endpoint} label={i18nT("mCPAddress")} />
                                 </div>
 
                                 <Tabs defaultValue={recipes[0].id} className="space-y-2">
@@ -361,8 +353,7 @@ function MCPServerCard() {
                                             </TabsTrigger>
                                         ))}
                                         <TabsTrigger value="token" className="text-xs">
-                                            Scripts & other clients
-                                        </TabsTrigger>
+                                            {i18nT("scriptsOtherClients")}</TabsTrigger>
                                     </TabsList>
                                     {recipes.map((r) => (
                                         <TabsContent key={r.id} value={r.id} className="mt-0 space-y-2">
@@ -372,7 +363,7 @@ function MCPServerCard() {
                                                 ))}
                                             </ol>
                                             {r.snippet && r.snippet !== endpoint && (
-                                                <CopyableCode value={r.snippet} label={`${r.name} setup`} />
+                                                <CopyableCode value={r.snippet} label={i18nT("setup", { value0: (r.name) })} />
                                             )}
                                         </TabsContent>
                                     ))}
@@ -382,22 +373,17 @@ function MCPServerCard() {
                                     <TabsContent value="token" className="mt-0 space-y-2">
                                         <ol className={STEPS}>
                                             <li className="space-y-1.5">
-                                                <p>Give the client this configuration.</p>
-                                                <CopyableCode value={clientConfig} label="client config" />
+                                                <p>{i18nT("giveTheClientThisConfiguration")}</p>
+                                                <CopyableCode value={clientConfig} label={i18nT("clientConfig")} />
                                             </li>
                                             <li>
-                                                It can&apos;t sign in, so replace{" "}
-                                                <code className="rounded bg-muted px-1">{MCP_TOKEN_PLACEHOLDER}</code> with a
-                                                token from <span className="font-medium">Settings, API tokens</span>, ideally
-                                                bound to an agent. Tokens are shown once.
-                                            </li>
+                                                {i18nT("itCanTSignIn")}{" "}
+                                                <code className="rounded bg-muted px-1">{MCP_TOKEN_PLACEHOLDER}</code> {i18nT("withATokenFrom")}{" "}<span className="font-medium">{i18nT("settingsAPITokens")}</span>{i18nT("ideallyBoundToAnAgent")}</li>
                                             <li className="space-y-1.5">
-                                                <p>Check it works.</p>
-                                                <CopyableCode value={curlExample} label="test command" />
+                                                <p>{i18nT("checkItWorks")}</p>
+                                                <CopyableCode value={curlExample} label={i18nT("testCommand")} />
                                                 <p>
-                                                    An empty tool list means the token holds no scopes, or no group above
-                                                    is enabled, not that the connection failed.
-                                                </p>
+                                                    {i18nT("anEmptyToolListMeans")}</p>
                                             </li>
                                         </ol>
                                     </TabsContent>
@@ -409,11 +395,8 @@ function MCPServerCard() {
                                 inside a block people copy without reading is worse than saying so.
                             */
                             <p className="text-xs text-danger-ink">
-                                The address can&apos;t be shown because this server has no API
-                                address set (NEXT_PUBLIC_BACKEND_URL). It is{" "}
-                                <code className="rounded bg-muted px-1">/v1/mcp</code> on your API
-                                host.
-                            </p>
+                                {i18nT("theAddressCanTBe")}{" "}
+                                <code className="rounded bg-muted px-1">/v1/mcp</code> {i18nT("onYourAPIHost")}</p>
                         )}
                     </SettingsSection>
                 )}

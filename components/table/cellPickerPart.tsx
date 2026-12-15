@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { Loader2 } from "@/lib/icons"
@@ -40,9 +41,10 @@ export const warmCellPickers = () => void cellPickers.prefetch()
 
 /** A picker while its chunk is on its way: a moment, the first time. */
 export function PickerLoading() {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <div className="content-float flex h-10 w-64 items-center gap-2 rounded-xl px-3 text-meta text-ink-3 shadow-e3" role="status">
-      <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> Opening…
-    </div>
+      <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> {i18nT("opening2")}</div>
   )
 }

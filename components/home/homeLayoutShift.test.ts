@@ -19,7 +19,7 @@ const read = (p: string) => readFileSync(resolve(__dirname, "..", "..", p), "utf
 describe("every Home section draws its own shape while it loads", () => {
   it("the lower row, until the first paint is done", () => {
     const src = read("components/home/desktop/desktopDashboard.tsx")
-    expect(src).toMatch(/\{below \? \([\s\S]*?<JumpBackIn \/>[\s\S]*?\) : \([\s\S]*?<SectionSkeleton title="Jump back in"[\s\S]*?<SectionSkeleton title="Create"/)
+    expect(src).toMatch(/\{below \? \([\s\S]*?<JumpBackIn \/>[\s\S]*?\) : \([\s\S]*?<SectionSkeleton title=\{i18nT\("jumpBackIn"\)\}[\s\S]*?<SectionSkeleton title=\{i18nT\("create"\)\}/)
   })
   it("needs-me, Today and Projects, from their own loading state", () => {
     expect(read("components/home/NeedsMeSection.tsx")).toMatch(/if \(loading\) \{[\s\S]*?<HubRowSkeleton/)
@@ -53,8 +53,8 @@ describe("home layout while things load", () => {
 
   it("the lazy agenda and projects hold their sections' height", () => {
     const src = read("components/home/desktop/desktopDashboard.tsx")
-    expect(src).toMatch(/loading: \(\) => <SectionSkeleton title="Today" rows=\{1\} card \/>/)
-    expect(src).toMatch(/loading: \(\) => <SectionSkeleton title="Projects" rows=\{1\} \/>/)
+    expect(src).toMatch(/function TodayAgendaLoading\(\)[\s\S]*?<SectionSkeleton title=\{i18nT\("today"\)\} rows=\{1\} card \/>/)
+    expect(src).toMatch(/function ProjectsStripLoading\(\)[\s\S]*?<SectionSkeleton title=\{i18nT\("projects"\)\} rows=\{1\} \/>/)
   })
 
   it("the agents' strip puts up nothing until a job runs", () => {

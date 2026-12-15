@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import type { Editor } from "@tiptap/core"
@@ -70,6 +71,8 @@ function useLeaving() {
  * Says whether it is still inside, for the list's heading and Add all.
  */
 function PageRow({ page, docId, canAdd, onInside, onAdd }: { page: PageInside; docId: string; canAdd: boolean; onInside(uuid: string, inside: boolean): void; onAdd(uuid: string, button: HTMLButtonElement): void }) {
+    const { t: i18nT } = useTranslation();
+  
   const live = useLiveEntity<DocChipData>("doc", page.uuid)
   const inside = live.state === "loading" || live.state === "error" || (live.state === "ok" && live.data?.parent_id === docId)
   React.useEffect(() => onInside(page.uuid, inside), [onInside, page.uuid, inside])
@@ -85,12 +88,11 @@ function PageRow({ page, docId, canAdd, onInside, onAdd }: { page: PageInside; d
         <span className="inline-flex size-[18px] shrink-0 items-center justify-center">
           <DocIcon icon={now ? now.icon : page.icon} id={page.uuid} size={18} />
         </span>
-        <span className="min-w-0 truncate font-[510] underline decoration-line-3 decoration-1 underline-offset-[3px]">{title || <span className="text-ink-3">Untitled</span>}</span>
+        <span className="min-w-0 truncate font-[510] underline decoration-line-3 decoration-1 underline-offset-[3px]">{title || <span className="text-ink-3">{i18nT("untitled")}</span>}</span>
       </IntentLink>
       {canAdd ? (
-        <Button type="button" variant="ghost" size="sm" data-add-page="" aria-label={`Add to page, “${title || "Untitled"}”`} className="shrink-0" onClick={(e) => onAdd(page.uuid, e.currentTarget)}>
-          Add to page
-        </Button>
+        <Button type="button" variant="ghost" size="sm" data-add-page="" aria-label={i18nT("addToPage", { value0: (title || i18nT("addToPageUntitled")) })} className="shrink-0" onClick={(e) => onAdd(page.uuid, e.currentTarget)}>
+          {i18nT("addToPage2")}</Button>
       ) : null}
     </li>
   )
@@ -102,6 +104,8 @@ export default function PagesInside({ docId, editor }: SlotProps) {
 }
 
 function PagesInsideList({ docId, editor }: { docId: string; editor: Editor }) {
+    const { t: i18nT } = useTranslation();
+  
   const keyOf = React.useCallback((cursor?: string) => childrenKey(docId, { limit: PAGE, cursor }), [docId])
   const list = usePagedList(keyOf, readLevel, uuidOf)
   const held = useHeld(editor)
@@ -166,10 +170,8 @@ function PagesInsideList({ docId, editor }: { docId: string; editor: Editor }) {
         {list.loaders}
         <p role="alert" data-pages-inside="" data-doc-foot="" className="mb-8 mt-6 flex flex-wrap items-center gap-x-2 px-1.5 text-ui-sm text-ink-3">
           <SaysLoadFailure />
-          Couldn&apos;t load the pages inside this one.
-          <button type="button" onClick={list.retry} className="font-medium text-ink-2 underline-offset-2 hover:underline">
-            Try again
-          </button>
+          {i18nT("couldnTLoadThePages")}<button type="button" onClick={list.retry} className="font-medium text-ink-2 underline-offset-2 hover:underline">
+            {i18nT("tryAgain")}</button>
         </p>
       </>
     )
@@ -182,15 +184,13 @@ function PagesInsideList({ docId, editor }: { docId: string; editor: Editor }) {
       <section ref={section} aria-labelledby={headingId} data-pages-inside="" data-doc-foot="" hidden={!shown.length} className="mb-8 mt-6 flex flex-col gap-0.5">
         <div className="flex min-h-8 items-center gap-2 px-1.5">
           <h2 id={headingId} className="text-meta font-medium text-ink-3">
-            Pages inside
-          </h2>
+            {i18nT("pagesInside")}</h2>
           <span aria-hidden="true" className="rounded-sm bg-hover px-1.5 text-meta tabular-nums text-ink-3">
             {shown.length}
           </span>
           {canAdd && shown.length > 1 ? (
-            <Button type="button" variant="ghost" size="sm" aria-label="Add all to page" className="ml-auto" onClick={() => add(shown.map((p) => p.uuid))}>
-              Add all
-            </Button>
+            <Button type="button" variant="ghost" size="sm" aria-label={i18nT("addAllToPage")} className="ml-auto" onClick={() => add(shown.map((p) => p.uuid))}>
+              {i18nT("addAll")}</Button>
           ) : null}
         </div>
         <ul className="flex flex-col gap-0.5">
@@ -202,8 +202,7 @@ function PagesInsideList({ docId, editor }: { docId: string; editor: Editor }) {
           <PagedListFooter what="pages" failed={list.moreFailed} loading={list.isLoading} onRetry={list.retryMore} />
         ) : offerMore ? (
           <Button type="button" variant="ghost" size="sm" className="self-start" onClick={list.loadMore}>
-            Show more
-          </Button>
+            {i18nT("showMore2")}</Button>
         ) : null}
       </section>
     </>

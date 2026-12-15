@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { CheckSquare, ChevronDown, FolderKanban, Link2 } from "@/lib/icons"
@@ -37,6 +38,8 @@ export const backlinkCount = (n: number, capped?: boolean) => (capped ? `${n}+ b
  * hidden for oneself (Customize page).
  */
 export default function LinkedFromList({ links, refType, refUUID, className }: { links: Partial<DocBacklinks>; refType: "doc" | "board"; refUUID: string; className?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const [shown] = useBacklinksShown(refUUID)
   const [open, setOpen] = React.useState(false)
   const all = linksOf(links)
@@ -66,12 +69,12 @@ export default function LinkedFromList({ links, refType, refUUID, className }: {
           onClick={() => setOpen((o) => !o)}
           className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-meta text-ink-3 outline-none hover:bg-hover hover:text-ink focus-visible:ring-2 focus-visible:ring-brand"
         >
-          {open ? "Fewer" : `${more} more`}
+          {open ? i18nT("fewer") : i18nT("more4", { value0: (more) })}
           <ChevronDown aria-hidden="true" className={cn("size-3.5 transition-transform duration-[140ms]", open && "rotate-180")} />
         </button>
       ) : null}
       {/* Backlinks are one hop of the work graph: the rest of it, a press away. */}
-      {refType === "doc" ? <LazyConnected kind="doc" id={refUUID} showLabel label="All connections" className="h-7 px-1.5" /> : null}
+      {refType === "doc" ? <LazyConnected kind="doc" id={refUUID} showLabel label={i18nT("allConnections")} className="h-7 px-1.5" /> : null}
     </section>
   )
 }

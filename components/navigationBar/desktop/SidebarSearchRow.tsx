@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { memo, useEffect, useState } from "react"
 import { useDispatch, useSelector } from "react-redux"
@@ -23,6 +24,8 @@ import { useModKey } from "@/hooks/useModKey"
  * "Search": no dead controls.
  */
 export const SidebarSearchRow = memo(function SidebarSearchRow() {
+    const { t: i18nT } = useTranslation();
+  
   const dispatch = useDispatch()
   const mod = useModKey()
   const aiAvailable = useAIAvailable()
@@ -41,12 +44,12 @@ export const SidebarSearchRow = memo(function SidebarSearchRow() {
         data-palette-trigger=""
         data-open={paletteOpen ? "true" : undefined}
         onClick={() => openPalette({ mode: "search" })}
-        aria-label={aiAvailable ? "Search or ask" : "Search"}
+        aria-label={aiAvailable ? i18nT("searchOrAsk") : i18nT("search")}
         aria-keyshortcuts="Meta+K Control+K"
         className="shell-pill min-w-0 flex-1"
       >
         <Search className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-        <span className="min-w-0 flex-1 truncate">{aiAvailable ? "Search or ask" : "Search"}</span>
+        <span className="min-w-0 flex-1 truncate">{aiAvailable ? i18nT("searchOrAsk") : i18nT("search")}</span>
         <span className="flex shrink-0 items-center gap-0.5" aria-hidden="true">
           <span className="kbd">{mod}</span>
           <span className="kbd">K</span>
@@ -58,7 +61,7 @@ export const SidebarSearchRow = memo(function SidebarSearchRow() {
             <button
               type="button"
               onClick={toggleAI}
-              aria-label="Ask OneCamp AI"
+              aria-label={i18nT("askOneCampAI")}
               aria-pressed={aiOpen}
               aria-keyshortcuts="Meta+J Control+J"
               className="shell-ai"
@@ -67,7 +70,7 @@ export const SidebarSearchRow = memo(function SidebarSearchRow() {
             </button>
           </TooltipTrigger>
           <TooltipContent side="bottom">
-            Ask OneCamp AI<span className="shell-tip-kbd">{mod}J</span>
+            {i18nT("askOneCampAI")}<span className="shell-tip-kbd">{mod}J</span>
           </TooltipContent>
         </Tooltip>
       </FeatureGate>

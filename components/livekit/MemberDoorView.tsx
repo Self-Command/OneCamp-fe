@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A member at a link, as themselves (calls HU13): a meeting's link, a room's
 // address, or a call's invite, opened from the guest page's "Join as
@@ -49,6 +50,8 @@ import type { UserProfileInterface } from "@/types/user"
 type DoorStatus = { title?: string; state?: string; workspace_name?: string } & Pick<CallStateRead, "recording" | "transcription">
 
 export function MemberDoorView({ door }: { door: MemberDoor }) {
+    const { t: i18nT } = useTranslation();
+  
   const router = useRouter()
   const self = useFetchOnlyOnce<UserProfileInterface>(GetEndpointUrl.SelfProfile)
   // Backgrounds made from words (meet-09), where the workspace's AI is on.
@@ -119,9 +122,9 @@ export function MemberDoorView({ door }: { door: MemberDoor }) {
   // event's is a refusal, as the call's own are said.
   const gone =
     "event" in door ? (
-      <CallRemoved kind="unavailable" title="You can't join this event's call" detail="It may have been deleted, or you're not on it. Ask its organiser to invite you." onBack={home} backLabel="Go home" />
+      <CallRemoved kind="unavailable" title={i18nT("youCanTJoinThis")} detail="It may have been deleted, or you're not on it. Ask its organiser to invite you." onBack={home} backLabel="Go home" />
     ) : (
-      <PublicGone surface="guest-meeting" credit={false} {...("token" in door ? LINK_GONE : ROOM_GONE)} back={{ label: "Go home", href: app_home_path }} />
+      <PublicGone surface="guest-meeting" credit={false} {...("token" in door ? LINK_GONE : ROOM_GONE)} back={{ label: i18nT("goHome"), href: app_home_path }} />
     )
 
   if (ended === "gone" || trouble === "gone") return gone
@@ -130,9 +133,9 @@ export function MemberDoorView({ door }: { door: MemberDoor }) {
     return (
       <CallRemoved
         kind="unavailable"
-        title="This room needs its passcode"
+        title={i18nT("thisRoomNeedsItsPasscode")}
         detail="Enter it at the room's address, then join as yourself from there."
-        primary={{ label: "Enter the passcode", onClick: () => router.push(`/r/${encodeURIComponent(slug)}`) }}
+        primary={{ label: i18nT("enterThePasscode"), onClick: () => router.push(`/r/${encodeURIComponent(slug)}`) }}
         onBack={home}
       />
     )
@@ -145,7 +148,7 @@ export function MemberDoorView({ door }: { door: MemberDoor }) {
     // Until the door answers, the call's shape says what it is doing, as the
     // guest door's does, and nothing asks for the camera: the green room comes
     // only for a link that can join.
-    if (!status && !joiningAtOnce) return <GuestNotYet trouble={trouble} gone={gone} shape="call" label="Checking the link…" />
+    if (!status && !joiningAtOnce) return <GuestNotYet trouble={trouble} gone={gone} shape="call" label={i18nT("checkingTheLink")} />
     const name = displayNameOf(self.data?.data) || ""
     return (
       <div data-member-door="" className="flex min-h-dvh w-full flex-col">
@@ -154,7 +157,7 @@ export function MemberDoorView({ door }: { door: MemberDoor }) {
           {joiningAtOnce ? (
             <div role="status" className={cn("flex flex-1 items-center justify-center gap-2 text-ui text-ink-2", GREEN_ROOM_GROUND)}>
               <Loader2 className="size-4 motion-safe:animate-spin" aria-hidden />
-              {status?.title ? `Joining ${status.title}…` : "Joining the call…"}
+              {status?.title ? i18nT("joining2", { value0: (status.title) }) : i18nT("joiningTheCall")}
             </div>
           ) : (
             <MemberPreJoin

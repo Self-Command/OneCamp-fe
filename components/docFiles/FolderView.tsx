@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A folder, opened in place (docs F1b; Basecamp's Docs & Files): where it is
 // (a breadcrumb up to Docs), its tile and name, how many things it holds,
@@ -63,15 +64,16 @@ export function useAncestors(id: string): TreeNodeJSON[] {
  * NodeLink.
  */
 export function NodeCrumbs({ ancestors, current }: { ancestors: TreeNodeJSON[]; current: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const router = useRouter()
   const crumbs = ancestors.filter((a) => a.uuid || a.redacted)
   return (
-    <nav aria-label="Breadcrumb" data-node-crumbs="" className="min-w-0">
+    <nav aria-label={i18nT("breadcrumb")} data-node-crumbs="" className="min-w-0">
       <ol className="flex min-w-0 items-center gap-1 text-ui-sm text-ink-3">
         <li className="shrink-0 max-sm:hidden">
           <NodeLink href={app_doc_path} className="rounded-md px-1 py-0.5 outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-brand">
-            Docs
-          </NodeLink>
+            {i18nT("docs")}</NodeLink>
         </li>
         {crumbs.map((a, i) => {
           const Crumb = a.node_kind ? NodeLink : IntentLink
@@ -93,7 +95,7 @@ export function NodeCrumbs({ ancestors, current }: { ancestors: TreeNodeJSON[]; 
                   }}
                   className="min-w-0 truncate rounded-md px-1 py-0.5 outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-brand"
                 >
-                  {a.title?.trim() || "Untitled"}
+                  {a.title?.trim() || i18nT("untitled")}
                 </Crumb>
               )}
             </li>
@@ -111,20 +113,21 @@ export function NodeCrumbs({ ancestors, current }: { ancestors: TreeNodeJSON[]; 
 }
 
 function FolderEmpty({ title, canEdit, onUpload }: { title: string; canEdit: boolean; onUpload: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <div className="flex flex-col items-center px-6 py-14 text-center" data-folder-empty="">
       <span data-empty-illustration="" data-hue={DOCS_HUE}>
         <SpotDocs size={96} hue={DOCS_HUE} />
       </span>
-      <h2 className="mt-4 text-heading text-ink">This folder is empty</h2>
+      <h2 className="mt-4 text-heading text-ink">{i18nT("thisFolderIsEmpty")}</h2>
       <p className="mt-1 max-w-[42ch] text-ui text-ink-2">
-        {canEdit ? `Drop files here to upload them to “${title}”, or add a page, a folder or a link with New doc.` : `Nothing has been put in “${title}” yet.`}
+        {canEdit ? i18nT("dropFilesHereToUpload", { value0: (title) }) : i18nT("nothingHasBeenPutIn", { value0: (title) })}
       </p>
       {canEdit ? (
         <Button variant="secondary" size="sm" className="mt-5 gap-1.5" onClick={onUpload}>
           <Upload className="size-3.5" aria-hidden="true" />
-          Upload files
-        </Button>
+          {i18nT("uploadFiles")}</Button>
       ) : null}
     </div>
   )

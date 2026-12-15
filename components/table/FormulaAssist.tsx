@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The AI's help in a table's formula editor (claude-sheets-03, gsheets-ai-01):
 // "Write with AI" asks in words for a formula; "Fix with AI", shown while the
@@ -30,26 +31,26 @@ const PILL =
 
 /** Under the buttons while the dialog's code comes: a moment, the first time. */
 function Opening() {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <p className="flex items-center gap-1.5 text-meta text-ink-3" role="status">
       <Spark size={12} className="animate-pulse text-agent" />
-      Opening…
-    </p>
+      {i18nT("opening2")}</p>
   )
 }
 
 /** Under the buttons when the dialog's code couldn't come (offline): says so, with a way to try again. */
 function OpenFailed({ retry, onClose }: FormulaAssistDialogProps & { retry: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <p className="flex flex-wrap items-center gap-1.5 text-meta text-danger-ink" role="alert">
       <AlertTriangle className="size-3.5 shrink-0" aria-hidden />
-      The AI couldn&apos;t open just now.
-      <button type="button" onClick={retry} className={PILL}>
-        Try again
-      </button>
+      {i18nT("theAICouldnTOpen")}<button type="button" onClick={retry} className={PILL}>
+        {i18nT("tryAgain")}</button>
       <button type="button" onClick={onClose} className={PILL}>
-        Dismiss
-      </button>
+        {i18nT("dismiss")}</button>
     </p>
   )
 }
@@ -60,6 +61,8 @@ const Dialog = lazyPart<FormulaAssistDialogProps>(() => import("@/components/tab
 })
 
 export function FormulaAssist({ tableId, fieldId, at, write }: { tableId: string; fieldId?: string; at: FormulaAt; write: FormulaWriter }) {
+    const { t: i18nT } = useTranslation();
+  
   // Only where AI is on: with it off, or on the edition without it, a click could only fail.
   const ai = useAIAvailable()
   const [mode, setMode] = React.useState<AssistMode | null>(null)
@@ -78,13 +81,11 @@ export function FormulaAssist({ tableId, fieldId, at, write }: { tableId: string
       <div className="flex flex-wrap items-center gap-1" data-formula-assist="">
         <button type="button" onClick={() => open("write")} className={PILL}>
           <Spark size={12} className="text-agent" />
-          Write with AI
-        </button>
+          {i18nT("writeWithAI")}</button>
         {at.error ? (
           <button type="button" onClick={() => open("fix")} className={PILL}>
             <Spark size={12} className="text-agent" />
-            Fix with AI
-          </button>
+            {i18nT("fixWithAI")}</button>
         ) : null}
       </div>
       {mode ? <Dialog.Part mode={mode} ask={ask} at={at} write={write} onClose={close} /> : null}

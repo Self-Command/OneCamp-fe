@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useMemo, useState } from "react"
 import * as DialogPrimitive from "@radix-ui/react-dialog"
@@ -59,6 +60,8 @@ export default function ConversationDetailsSheet({ place, adding = false, open, 
     open: boolean
     onOpenChange: (open: boolean) => void
 }) {
+      const { t: i18nT } = useTranslation();
+    
     const dispatch = useDispatch()
     const store = useStore<RootState>()
     const router = useRouter()
@@ -85,8 +88,8 @@ export default function ConversationDetailsSheet({ place, adding = false, open, 
         router.push(`${app_grp_chat_path}/${opened.id}`)
         const sharing = opened.sharing ? ` Sharing ${opened.sharing.toLocaleString("en-GB")} earlier ${opened.sharing === 1 ? "message" : "messages"} with them.` : ""
         toast(opened.existed
-            ? { title: "There's a group of exactly these people already", description: `It's open now.${sharing}` }
-            : { title: "Group started", description: sharing.trim() || "They'll see what's said from now on." })
+            ? { title: i18nT("thereSAGroupOf"), description: i18nT("itSOpenNow", { value0: (sharing) }) }
+            : { title: i18nT("groupStarted"), description: sharing.trim() || i18nT("theyLlSeeWhatS") })
     }
 
     const rename = async (next: string) => {
@@ -94,10 +97,10 @@ export default function ConversationDetailsSheet({ place, adding = false, open, 
             await renameGroup(place.id, next)
             nameSidebarChat(dispatch, store.getState().users.userSidebar.userChats, place.id, next)
             void info.mutate()
-            toast({ title: next ? `Named “${next}”` : "Name taken away" })
+            toast({ title: next ? i18nT("named", { value0: (next) }) : i18nT("nameTakenAway") })
             return true
         } catch (e) {
-            toast({ title: "The name wasn't saved", description: apiErrorMessage(e, "Try again in a moment."), variant: "destructive" })
+            toast({ title: i18nT("theNameWasnTSaved"), description: apiErrorMessage(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
             return false
         }
     }
@@ -105,7 +108,7 @@ export default function ConversationDetailsSheet({ place, adding = false, open, 
     const made = (opened: Opened, channelName: string) => {
         close()
         router.push(`${app_channel_path}/${opened.id}`)
-        toast({ title: `#${channelName} is ready`, description: opened.sharing ? "This conversation's history is on its way there." : "This conversation stays, with a line saying where it went." })
+        toast({ title: `#${channelName} is ready`, description: opened.sharing ? i18nT("thisConversationSHistoryIs") : i18nT("thisConversationStaysWithA") })
     }
 
     // Out of the sidebar and the chat list, and away from the conversation
@@ -125,27 +128,27 @@ export default function ConversationDetailsSheet({ place, adding = false, open, 
         try {
             await leaveGroup(place.id)
         } catch (e) {
-            toast({ title: "You're still in the conversation", description: apiErrorMessage(e, "Try again in a moment."), variant: "destructive" })
+            toast({ title: i18nT("youReStillInThe"), description: apiErrorMessage(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
             return
         } finally {
             setLeaving(false)
         }
         dropFromSidebar()
-        toast({ title: "You left the conversation", description: "Its messages won't reach you any more." })
+        toast({ title: i18nT("youLeftTheConversation"), description: i18nT("itsMessagesWonTReach") })
     }
 
     const hide = async () => {
         try {
             await setHidden(place, true)
         } catch (e) {
-            toast({ title: "It wasn't hidden", description: apiErrorMessage(e, "Try again in a moment."), variant: "destructive" })
+            toast({ title: i18nT("itWasnTHidden"), description: apiErrorMessage(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
             return
         }
         dropFromSidebar()
         toast({
-            title: "Conversation hidden",
-            description: "It comes back when someone writes in it.",
-            action: <ToastAction altText="Show it again" onClick={() => void unhide()}>Undo</ToastAction>,
+            title: i18nT("conversationHidden"),
+            description: i18nT("itComesBackWhenSomeone"),
+            action: <ToastAction altText="Show it again" onClick={() => void unhide()}>{i18nT("undo")}</ToastAction>,
         })
     }
     const unhide = async () => {
@@ -154,7 +157,7 @@ export default function ConversationDetailsSheet({ place, adding = false, open, 
             void appMutate(GetEndpointUrl.SelfProfileSideNav)
             void appMutate(GetEndpointUrl.GetUserLatestChatList)
         } catch (e) {
-            toast({ title: "It's still hidden", description: apiErrorMessage(e, "Try again in a moment."), variant: "destructive" })
+            toast({ title: i18nT("itSStillHidden"), description: apiErrorMessage(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
         }
     }
 
@@ -176,16 +179,16 @@ export default function ConversationDetailsSheet({ place, adding = false, open, 
                         </span>
                         <div className="min-w-0 flex-1">
                             <DialogPrimitive.Title className="truncate text-heading text-ink">{title}</DialogPrimitive.Title>
-                            <p className="text-meta text-ink-3">{people.length ? `${people.length} ${people.length === 1 ? "person" : "people"}` : place.kind === "group" ? "Group" : "Direct message"}</p>
+                            <p className="text-meta text-ink-3">{people.length ? `${people.length} ${people.length === 1 ? "person" : "people"}` : place.kind === "group" ? "Group" : i18nT("directMessage")}</p>
                         </div>
                         <DialogPrimitive.Close asChild>
-                            <Button variant="ghost" size="icon" aria-label="Close details"><X /></Button>
+                            <Button variant="ghost" size="icon" aria-label={i18nT("closeDetails")}><X /></Button>
                         </DialogPrimitive.Close>
                     </header>
 
                     <div className="flex-1 space-y-6 overflow-y-auto overscroll-contain px-4 py-5">
                         {place.kind === "group" && (
-                            <Section title="About">
+                            <Section title={i18nT("about2")}>
                                 <GroupNameRow name={name} onRename={rename} />
                             </Section>
                         )}
@@ -202,8 +205,8 @@ export default function ConversationDetailsSheet({ place, adding = false, open, 
                         )}
 
                         <Section
-                            title={<>People{people.length ? <> <span className="font-normal text-ink-3">· {people.length}</span></> : null}</>}
-                            action={!addingOpen ? <Button variant="secondary" size="sm" onClick={() => setAddingOpen(true)}>Add people</Button> : undefined}
+                            title={<>{i18nT("people")}{people.length ? <> <span className="font-normal text-ink-3">· {people.length}</span></> : null}</>}
+                            action={!addingOpen ? <Button variant="secondary" size="sm" onClick={() => setAddingOpen(true)}>{i18nT("addPeople")}</Button> : undefined}
                         >
                             {addingOpen && (
                                 <AddPeoplePanel
@@ -226,7 +229,7 @@ export default function ConversationDetailsSheet({ place, adding = false, open, 
                             </div>
                         </Section>
 
-                        <Section title="More">
+                        <Section title={i18nT("more")}>
                             <PrivateChannelRow
                                 place={place}
                                 people={channelPeople}
@@ -235,18 +238,18 @@ export default function ConversationDetailsSheet({ place, adding = false, open, 
                                 onCancel={() => setChannelPeople(null)}
                                 onMade={made}
                             />
-                            <Row icon={<EyeOff />} label="Hide conversation" description="Takes it out of your sidebar until someone writes in it again.">
-                                <Button variant="secondary" size="sm" onClick={() => void hide()}>Hide</Button>
+                            <Row icon={<EyeOff />} label={i18nT("hideConversation")} description={i18nT("takesItOutOfYour")}>
+                                <Button variant="secondary" size="sm" onClick={() => void hide()}>{i18nT("hide")}</Button>
                             </Row>
                         </Section>
 
                         {place.kind === "group" && (
-                            <Section title="Danger zone" tone="danger">
+                            <Section title={i18nT("dangerZone")} tone="danger">
                                 <InlineConfirm
-                                    label="Leave conversation"
+                                    label={i18nT("leaveConversation")}
                                     description={people.length > 0 && people.length <= MIN_GROUP_PEOPLE
-                                        ? "A group needs at least three people. Hide it instead, or make it a private channel."
-                                        : "Its messages and notifications stop reaching you."}
+                                        ? i18nT("aGroupNeedsAtLeast")
+                                        : i18nT("itsMessagesAndNotificationsStop")}
                                     disabled={people.length <= MIN_GROUP_PEOPLE}
                                     question="Leave this conversation?"
                                     warning="To come back, someone starts a group with all of you again."
@@ -284,6 +287,8 @@ function PersonRow({ user, isSelf }: { user: UserProfileDataInterface; isSelf: b
 
 /** A group's name: shown, and set or taken away in place by any of its people. */
 function GroupNameRow({ name, onRename }: { name: string; onRename: (next: string) => Promise<boolean> }) {
+      const { t: i18nT } = useTranslation();
+    
     const [editing, setEditing] = useState(false)
     const [value, setValue] = useState(name)
     const [saving, setSaving] = useState(false)
@@ -305,8 +310,8 @@ function GroupNameRow({ name, onRename }: { name: string; onRename: (next: strin
 
     if (!editing) {
         return (
-            <Row label="Name" description={name || "No name yet: its people's names stand for it."}>
-                <Button variant="ghost" size="icon-sm" aria-label={name ? "Rename group" : "Name group"} onClick={() => { setValue(name); setEditing(true) }}>
+            <Row label={i18nT("name")} description={name || i18nT("noNameYetItsPeople")}>
+                <Button variant="ghost" size="icon-sm" aria-label={name ? i18nT("renameGroup") : i18nT("nameGroup")} onClick={() => { setValue(name); setEditing(true) }}>
                     <Pencil />
                 </Button>
             </Row>
@@ -314,14 +319,14 @@ function GroupNameRow({ name, onRename }: { name: string; onRename: (next: strin
     }
     return (
         <div className="space-y-2 px-3 py-3">
-            <Label htmlFor="group-name" className="text-meta font-medium text-ink-2">Name</Label>
+            <Label htmlFor="group-name" className="text-meta font-medium text-ink-2">{i18nT("name")}</Label>
             <Input
                 id="group-name"
                 data-escape-own=""
                 autoFocus
                 value={value}
                 maxLength={MAX_GROUP_NAME + 20}
-                placeholder="Name this group"
+                placeholder={i18nT("nameThisGroup")}
                 aria-invalid={!!problem || undefined}
                 aria-describedby="group-name-hint"
                 onChange={(e) => setValue(e.target.value)}
@@ -331,12 +336,12 @@ function GroupNameRow({ name, onRename }: { name: string; onRename: (next: strin
                 })}
             />
             <p id="group-name-hint" aria-live="polite" className={problem ? "text-meta text-danger-ink" : "text-meta text-ink-3"}>
-                {problem || (next ? "Everyone in the group sees it." : name ? "Saving with no name takes the name away." : "")}
+                {problem || (next ? i18nT("everyoneInTheGroupSees") : name ? i18nT("savingWithNoNameTakes") : "")}
             </p>
             <div className="flex justify-end gap-2">
-                <Button variant="ghost" size="sm" onClick={cancel}>Cancel</Button>
+                <Button variant="ghost" size="sm" onClick={cancel}>{i18nT("cancel")}</Button>
                 <Button size="sm" onClick={() => void submit()} disabled={!!problem} busy={saving}>
-                    {saving ? "Saving…" : "Save"}
+                    {saving ? i18nT("saving") : i18nT("save")}
                 </Button>
             </div>
         </div>
@@ -357,6 +362,8 @@ function PrivateChannelRow({ place, people, open, onOpen, onCancel, onMade }: {
     onCancel: () => void
     onMade: (opened: Opened, name: string) => void
 }) {
+      const { t: i18nT } = useTranslation();
+    
     const [value, setValue] = useState("")
     const [history, setHistory] = useState(false)
     const [busy, setBusy] = useState(false)
@@ -367,8 +374,8 @@ function PrivateChannelRow({ place, people, open, onOpen, onCancel, onMade }: {
 
     if (!open) {
         return (
-            <Row icon={<Lock />} label="Make a private channel" description="Carry on in a private channel with everyone here. This conversation stays as it is.">
-                <Button variant="secondary" size="sm" onClick={onOpen}>Make channel</Button>
+            <Row icon={<Lock />} label={i18nT("makeAPrivateChannel")} description={i18nT("carryOnInAPrivate")}>
+                <Button variant="secondary" size="sm" onClick={onOpen}>{i18nT("makeChannel")}</Button>
             </Row>
         )
     }
@@ -380,7 +387,7 @@ function PrivateChannelRow({ place, people, open, onOpen, onCancel, onMade }: {
             const opened = await makePrivateChannel(place, next, history, (people ?? []).map((p) => p.user_uuid))
             onMade(opened, next)
         } catch (e) {
-            setError(apiErrorMessage(e, "The channel wasn't made. Try again in a moment."))
+            setError(apiErrorMessage(e, i18nT("theChannelWasnTMade")))
         } finally {
             setBusy(false)
         }
@@ -389,14 +396,14 @@ function PrivateChannelRow({ place, people, open, onOpen, onCancel, onMade }: {
     return (
         <div data-private-channel="" className="space-y-3 px-3 py-3">
             <div className="space-y-2">
-                <Label htmlFor="private-channel-name" className="text-meta font-medium text-ink-2">Channel name</Label>
+                <Label htmlFor="private-channel-name" className="text-meta font-medium text-ink-2">{i18nT("channelName")}</Label>
                 <Input
                     id="private-channel-name"
                     data-escape-own=""
                     autoFocus
                     value={value}
                     maxLength={40}
-                    placeholder="e.g. launch-plan"
+                    placeholder={i18nT("eGLaunchPlan")}
                     aria-invalid={!!problem || taken || undefined}
                     aria-describedby="private-channel-hint"
                     onChange={(e) => setValue(channelSlug(e.target.value))}
@@ -408,17 +415,17 @@ function PrivateChannelRow({ place, people, open, onOpen, onCancel, onMade }: {
                 <p id="private-channel-hint" aria-live="polite" className={problem || taken ? "text-meta text-danger-ink" : "text-meta text-ink-3"}>{hint}</p>
             </div>
             {!!people?.length && (
-                <p className="text-meta text-ink-2">With {people.map((p) => displayNameOf(p)).join(", ")} too.</p>
+                <p className="text-meta text-ink-2">{i18nT("with")}{" "}{people.map((p) => displayNameOf(p)).join(", ")} {i18nT("too")}</p>
             )}
             <div className="flex items-center justify-between gap-3">
-                <Label htmlFor="private-channel-history" className="text-ui text-ink">Bring this conversation&apos;s history</Label>
+                <Label htmlFor="private-channel-history" className="text-ui text-ink">{i18nT("bringThisConversationSHistory")}</Label>
                 <Switch id="private-channel-history" checked={history} onCheckedChange={setHistory} />
             </div>
             {error && <p role="alert" className="text-meta text-danger-ink">{error}</p>}
             <div className="flex justify-end gap-2">
-                <Button variant="ghost" size="sm" onClick={onCancel}>Cancel</Button>
+                <Button variant="ghost" size="sm" onClick={onCancel}>{i18nT("cancel")}</Button>
                 <Button size="sm" onClick={() => void submit()} disabled={!next || !!problem || taken} busy={busy}>
-                    {busy ? "Making it…" : "Make channel"}
+                    {busy ? i18nT("makingIt") : i18nT("makeChannel")}
                 </Button>
             </div>
         </div>

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * An equation's editor (docs programme B3, editor.md P1-9): its TeX in a
@@ -30,6 +31,8 @@ interface MathEditorOptions {
 const mac = () => typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform)
 
 function Editor({ options, close, value }: { options: MathEditorOptions; close: () => void; value: { current: string } }) {
+    const { t: i18nT } = useTranslation();
+  
   const [latex, setLatex] = React.useState(options.latex)
   const [error, setError] = React.useState<string | null>(null)
   const field = React.useRef<HTMLTextAreaElement>(null)
@@ -73,7 +76,7 @@ function Editor({ options, close, value }: { options: MathEditorOptions; close: 
         spellCheck={false}
         autoCapitalize="off"
         autoCorrect="off"
-        aria-label={options.display ? "Block equation, in TeX" : "Equation, in TeX"}
+        aria-label={options.display ? i18nT("blockEquationInTeX") : i18nT("equationInTeX")}
         aria-describedby="doc-math-error"
         placeholder={options.display ? "\\sum_{i=1}^{n} x_i" : "E = mc^2"}
         onChange={(e) => setLatex(e.target.value)}
@@ -89,11 +92,10 @@ function Editor({ options, close, value }: { options: MathEditorOptions; close: 
       />
       <div className="flex min-h-6 items-center gap-2">
         <p id="doc-math-error" role="status" className={cn("min-w-0 flex-1 truncate text-meta", error ? "text-danger-ink" : "text-ink-3")} title={error ?? undefined}>
-          {error ? `Can't read this yet: ${error}` : options.display ? "TeX, as in LaTeX. ↩ starts a new line." : "TeX, as in LaTeX."}
+          {error ? i18nT("canTReadThisYet", { value0: (error) }) : options.display ? i18nT("teXAsInLaTeXStarts") : i18nT("teXAsInLaTeX")}
         </p>
         <Button size="sm" onClick={close} className="shrink-0">
-          Done
-          <Kbd className="pointer-coarse:hidden">{done}</Kbd>
+          {i18nT("done")}<Kbd className="pointer-coarse:hidden">{done}</Kbd>
         </Button>
       </div>
     </div>

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { displayNameOf } from "@/lib/personName"
 import * as React from "react"
@@ -75,6 +76,8 @@ interface ProjectTaskFilterDrawerProps {
 }
 
 export function ProjectTaskFilterDrawer({ drawerOpenState, setOpenState, projectId }: ProjectTaskFilterDrawerProps) {
+      const { t: i18nT } = useTranslation();
+    
     const [activeTab, setActiveTab] = React.useState("sort")
     const projectInfo = useFetch<ProjectInfoRawInterface>(projectId ? ProjectsGet.GetProjectMemberInfo + '/' + projectId : '')
     const { options: statusOpts } = useProjectStatuses(projectId)
@@ -146,19 +149,19 @@ export function ProjectTaskFilterDrawer({ drawerOpenState, setOpenState, project
     },[projectId])
 
     const filterCategories = [
-        { id: "views", label: "Views" },
-        { id: "cycle", label: "Cycle" },
-        { id: "sort", label: "Sort" },
-        { id: "priority", label: "Priority" },
-        { id: "type", label: "Type" },
-        { id: "release", label: "Release" },
+        { id: "views", label: i18nT("views") },
+        { id: "cycle", label: i18nT("cycle") },
+        { id: "sort", label: i18nT("sort") },
+        { id: "priority", label: i18nT("priority") },
+        { id: "type", label: i18nT("type3") },
+        { id: "release", label: i18nT("release2") },
         ...(sla.shows ? [{ id: "sla", label: "SLA" }] : []),
-        { id: "status", label: "Status" },
-        { id: "assignee", label: "Assignee" },
+        { id: "status", label: i18nT("status") },
+        { id: "assignee", label: i18nT("assignee") },
     ]
 
     // As the computer's Display menu has it: the order tasks are dragged into, then the dates.
-    const sortOptions = [{ ...MANUAL, label: "Manual" }, ...DATE_SORTS, ...(sla.shows ? [SLA_SORT] : [])]
+    const sortOptions = [{ ...MANUAL, label: i18nT("manual") }, ...DATE_SORTS, ...(sla.shows ? [SLA_SORT] : [])]
 
 
 
@@ -218,13 +221,12 @@ export function ProjectTaskFilterDrawer({ drawerOpenState, setOpenState, project
             return (
                 <div className="grid gap-1">
                     <button type="button" onClick={() => pick(null)} className={cn("rounded-md px-3 py-2.5 text-left text-sm", !current && "bg-secondary")}>
-                        All tasks
-                    </button>
-                    {cycles.length === 0 && <p className="px-3 py-2 text-sm text-muted-foreground">This project has no cycles yet.</p>}
+                        {i18nT("allTasks")}</button>
+                    {cycles.length === 0 && <p className="px-3 py-2 text-sm text-muted-foreground">{i18nT("thisProjectHasNoCycles")}</p>}
                     {[...cycles].sort((a, b) => b.number - a.number).map((c) => (
                         <button key={c.id} type="button" onClick={() => pick(c.id)} className={cn("rounded-md px-3 py-2.5 text-left text-sm", current === c.id && "bg-secondary")}>
                             <span className="block font-medium">{cycleLabel(c)}</span>
-                            <span className="block text-xs text-muted-foreground">{cycleDates(c)} · {c.progress?.done ?? 0} of {c.progress?.total ?? 0} done</span>
+                            <span className="block text-xs text-muted-foreground">{cycleDates(c)} · {c.progress?.done ?? 0} {i18nT("of")}{" "}{c.progress?.total ?? 0} done</span>
                         </button>
                     ))}
                 </div>
@@ -357,7 +359,7 @@ export function ProjectTaskFilterDrawer({ drawerOpenState, setOpenState, project
                 <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 w-full flex-1 flex-col">
                     <DrawerHeader className="flex shrink-0 flex-row items-start justify-between gap-2 text-left">
                         <div className="min-w-0">
-                            <DrawerTitle>Sort and filter</DrawerTitle>
+                            <DrawerTitle>{i18nT("sortAndFilter")}</DrawerTitle>
                             <DrawerDescription></DrawerDescription>
                         </div>
                         <span className="-mr-2 flex shrink-0 items-center">
@@ -394,8 +396,8 @@ export function ProjectTaskFilterDrawer({ drawerOpenState, setOpenState, project
                             </div>
                         </div>
                         <DrawerFooter className="flex shrink-0 flex-row space-x-2 w-full">
-                            <Button type="button" variant="outline" className="flex-1" onClick={handleClear}>Clear filters</Button>
-                            <Button type="submit" className="flex-1">Apply</Button>
+                            <Button type="button" variant="outline" className="flex-1" onClick={handleClear}>{i18nT("clearFilters")}</Button>
+                            <Button type="submit" className="flex-1">{i18nT("apply")}</Button>
                         </DrawerFooter>
                     </div>
                 </form>

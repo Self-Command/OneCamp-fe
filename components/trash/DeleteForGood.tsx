@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Delete for good, from a trash: the one button and confirmation docs' trash
 // and the tables' trash share (V-121), so both ask the same way. It sits
@@ -24,19 +25,21 @@ export interface DeleteForGoodProps {
 }
 
 export function DeleteForGood({ name, warning, busy = false, disabled = false, onDelete }: DeleteForGoodProps) {
+    const { t: i18nT } = useTranslation();
+  
   const confirm = useConfirm()
   const ask = () =>
     confirm({
-      title: `Delete “${name}” for good?`,
+      title: i18nT("deleteForGood2", { value0: (name) }),
       description: warning,
-      confirmText: "Delete for good",
+      confirmText: i18nT("deleteForGood"),
       destructive: true,
       onConfirm: onDelete,
     })
   return (
-    <Button size="sm" variant="ghost" onClick={ask} disabled={disabled} aria-label={`Delete “${name}” for good`} className="shrink-0 text-danger-ink max-sm:size-11 max-sm:p-0">
+    <Button size="sm" variant="ghost" onClick={ask} disabled={disabled} aria-label={i18nT("deleteForGood3", { value0: (name) })} className="shrink-0 text-danger-ink max-sm:size-11 max-sm:p-0">
       {busy ? <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> : <Trash2 className="size-4 sm:hidden" aria-hidden="true" />}
-      <span className="max-sm:hidden">Delete for good</span>
+      <span className="max-sm:hidden">{i18nT("deleteForGood")}</span>
     </Button>
   )
 }

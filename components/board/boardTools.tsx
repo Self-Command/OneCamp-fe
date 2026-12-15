@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // BoardTools: the empty board's first move, and the dialog that makes notes
 // into tasks.
@@ -84,6 +85,8 @@ export async function insertBoardTemplate(api: ExcalidrawImperativeAPI, t: Board
 }
 
 export default function BoardTools({ api, editable, synced = true, quiet = false, onMoreTemplates, style }: BoardToolsProps) {
+    const { t: i18nT } = useTranslation();
+  
   const [empty, setEmpty] = React.useState(false)
   // A tool other than select in hand (a shape, the pen, text, the hand): a press in the canvas's middle met the card, not the canvas.
   const [drawing, setDrawing] = React.useState(false)
@@ -139,8 +142,8 @@ export default function BoardTools({ api, editable, synced = true, quiet = false
           offer ? "pointer-events-auto" : "pointer-events-none scale-[0.98] opacity-0",
         )}
       >
-        <p className="text-heading text-ink">Start with a template</p>
-        <ul className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5" aria-label="Templates">
+        <p className="text-heading text-ink">{i18nT("startWithATemplate")}</p>
+        <ul className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5" aria-label={i18nT("templates")}>
           {BOARD_TEMPLATES.map((t) => (
             <li key={t.id}>
               <button
@@ -161,14 +164,12 @@ export default function BoardTools({ api, editable, synced = true, quiet = false
           {onMoreTemplates && (
             <>
               <button type="button" onClick={onMoreTemplates} className="rounded-md px-1 font-medium text-ink-2 outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-brand" data-more-templates="">
-                See all templates
-              </button>
+                {i18nT("seeAllTemplates")}</button>
               <span aria-hidden="true">·</span>
             </>
           )}
           <span>
-            or press <kbd className="rounded-[4px] bg-sunken px-1 font-sans text-ink-2">N</kbd> for a note
-          </span>
+            {i18nT("orPress")}{" "}<kbd className="rounded-[4px] bg-sunken px-1 font-sans text-ink-2">N</kbd> {i18nT("forANote")}</span>
         </div>
       </div>
     </div>
@@ -190,6 +191,8 @@ export function NotesToTasksDialog({
   /** What each one is called: a note, or a mind map's idea (miro-15's Make tasks from a branch). */
   what?: "note" | "idea"
 }) {
+    const { t: i18nT } = useTranslation();
+  
   // The projects you may add tasks to, a member's as well as an admin's (UX-PROJECTS-H2).
   const { projects, status: projectsStatus, retry: retryProjects } = useProjectsForNewTask(open)
   const { revalidateTaskKeys } = useTaskUpdate()
@@ -244,12 +247,12 @@ export function NotesToTasksDialog({
     }
     setBusy(false)
     if (made.size === chosen.length) {
-      toast({ title: made.size === 1 ? "Made a task" : `Made ${made.size} tasks`, description: `Each ${what} now links to its task.` })
+      toast({ title: made.size === 1 ? i18nT("madeATask") : i18nT("madeTasks", { value0: (made.size) }), description: i18nT("eachNowLinksToIts", { value0: (what) }) })
       onOpenChange(false)
     } else {
       toast({
-        title: `Made ${made.size} of ${plural(chosen.length, "task")}`,
-        description: "The rest could not be created. Try again to make only those.",
+        title: i18nT("madeOf", { value0: (made.size), value1: (plural(chosen.length, i18nT("madeOfTask"), i18nT("madeOfTasks"))) }),
+        description: i18nT("theRestCouldNotBe"),
         variant: "destructive",
       })
     }
@@ -260,11 +263,10 @@ export function NotesToTasksDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           {/* No count here: the ticks change it, and the button says it (DB-27). */}
-          <DialogTitle>{fresh.length === 1 ? `Make this ${what} a task` : `Make ${what}s into tasks`}</DialogTitle>
+          <DialogTitle>{fresh.length === 1 ? i18nT("makeThisATask", { value0: (what) }) : i18nT("makeSIntoTasks", { value0: (what) })}</DialogTitle>
           <DialogDescription>
-            Each {what} becomes a task in the project you choose, and links to it from the board.
-            {already > 0 && ` ${already} selected ${already === 1 ? `${what} is` : `${what}s are`} already a task and will be skipped.`}
-            {waiting > 0 && ` ${waiting} private ${waiting === 1 ? "note waits" : "notes wait"} for the round to end.`}
+            {i18nT("each")}{" "}{what} {i18nT("becomesATaskInThe")}{already > 0 && i18nT("selectedAlreadyATaskAnd", { value0: (already), value1: ((already === 1 ? i18nT("selectedAlreadyATaskAndIs", { value0: (what) }) : i18nT("selectedAlreadyATaskAndSAre", { value0: (what) }))) })}
+            {waiting > 0 && i18nT("privateForTheRoundTo", { value0: (waiting), value1: ((waiting === 1 ? i18nT("privateForTheRoundToNoteWaits") : i18nT("privateForTheRoundToNotesWait"))) })}
           </DialogDescription>
         </DialogHeader>
         <ul className="max-h-48 overflow-y-auto rounded-xl bg-sunken p-1 text-ui">
@@ -281,8 +283,8 @@ export function NotesToTasksDialog({
           <ProjectsForNewTaskNote status={projectsStatus} none retry={retryProjects} className="rounded-xl bg-sunken p-3" />
         ) : (
         <Select value={project} onValueChange={setProject}>
-          <SelectTrigger aria-label="Project">
-            <SelectValue placeholder={projects ? "Choose a project" : "Loading projects…"} />
+          <SelectTrigger aria-label={i18nT("project")}>
+            <SelectValue placeholder={projects ? i18nT("chooseAProject") : i18nT("loadingProjects")} />
           </SelectTrigger>
           <SelectContent>
             {(projects ?? []).map((p) => (
@@ -295,8 +297,7 @@ export function NotesToTasksDialog({
         )}
         <DialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={busy}>
-            Cancel
-          </Button>
+            {i18nT("cancel")}</Button>
           <Button onClick={create} disabled={!project || chosen.length === 0} busy={busy}>
             {makeTasksLabel(chosen.length)}
           </Button>

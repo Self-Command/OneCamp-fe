@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { parseISO } from "date-fns"
@@ -30,6 +31,8 @@ type Props = Pick<NodeViewProps, "editor" | "getPos" | "node" | "updateAttribute
  * and the popover stays open to try again.
  */
 export default function DatePopover({ anchor, editor, getPos, node, updateAttributes, onClose }: Props) {
+    const { t: i18nT } = useTranslation();
+  
   const sheet = useSheetMode()
   const { save, remind, remove } = useLaterActions()
   const later = useLaterList("open").data?.data
@@ -82,25 +85,24 @@ export default function DatePopover({ anchor, editor, getPos, node, updateAttrib
     when && !mine ? (
       <Button size={sheet ? "lg" : "sm"} variant={sheet ? "default" : "secondary"} className={sheet ? "h-11 w-full sm:w-auto sm:flex-1" : undefined} busy={busy} onClick={remindMe}>
         <Bell aria-hidden="true" />
-        {reminder ? "Remind me too" : "Remind me"} · {reminderWords(when)}
+        {reminder ? i18nT("remindMeToo") : i18nT("remindMe")} · {reminderWords(when)}
       </Button>
     ) : null
   const removeButton =
     reminder && (mine || canEdit) ? (
       <Button size={sheet ? "lg" : "sm"} variant={sheet ? "secondary" : "ghost"} className={sheet ? "h-11 w-full sm:w-auto sm:flex-1" : undefined} disabled={busy} onClick={takeOff}>
-        Remove reminder
-      </Button>
+        {i18nT("removeReminder")}</Button>
     ) : null
   const said = reminder ? (
     <div className="flex items-center gap-2 text-ui-sm text-ink-2">
       <Bell className="size-4 text-ink-3" aria-hidden="true" />
-      {mine ? "You'll be reminded on this day." : "Someone set a reminder on this day."}
+      {mine ? i18nT("youLlBeRemindedOn") : i18nT("someoneSetAReminderOn")}
     </div>
   ) : null
-  const goneBy = !when && !reminder ? <p className="text-ui-sm text-ink-3">This day has gone by, so it can&apos;t remind you.</p> : null
+  const goneBy = !when && !reminder ? <p className="text-ui-sm text-ink-3">{i18nT("thisDayHasGoneBy")}</p> : null
   const month = canEdit ? (
     <>
-      <p className="px-1 pb-1 text-meta text-ink-3">Change the date</p>
+      <p className="px-1 pb-1 text-meta text-ink-3">{i18nT("changeTheDate")}</p>
       {/* In a sheet, the sheet's month: its width, 44px a day. */}
       <Calendar mode="single" weekStartsOn={WEEK_STARTS_ON} selected={parseISO(date)} defaultMonth={parseISO(date)} onSelect={moveTo} className={sheet ? "p-0" : undefined} classNames={sheet ? SHEET_MONTH : undefined} />
     </>

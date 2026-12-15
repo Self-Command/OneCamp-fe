@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // ⌘K's Space preview (linear-28 P3; V-db63-1 S2), part of the palette's own
 // lazy chunk. It shows what the highlighted row can't: a task's status,
@@ -107,9 +108,11 @@ function Fact({ fact }: { fact: Exclude<PeekFact, { kind: "label" }> }) {
 }
 
 function Facts({ facts }: { facts: PeekFact[] }) {
+    const { t: i18nT } = useTranslation();
+  
   if (facts.length === 0) return null
   return (
-    <ul aria-label="Properties" className="mt-3 flex flex-wrap gap-1.5">
+    <ul aria-label={i18nT("properties")} className="mt-3 flex flex-wrap gap-1.5">
       {facts.map((f, i) => (
         <li key={`${f.kind}-${i}`} data-peek-fact={f.kind} data-due={f.kind === "due" ? f.state : undefined} className="flex min-w-0 max-w-full">
           {f.kind === "label" ? (
@@ -128,12 +131,14 @@ function Facts({ facts }: { facts: PeekFact[] }) {
 
 /** The preview card. The CSS (.palette-peek) sets it beside the palette where the window has room, and under the list where it hasn't. */
 export function PalettePeek({ peek }: { peek: PeekInfo }) {
+    const { t: i18nT } = useTranslation();
+  
   // The selection's rest is the card's, which stays while the preview is open.
   // Arrowing through a doc's row and back onto a task keeps waiting, where the
   // facts' own wait would start again as they mount and read that task at once.
   const rested = useDebounce(peek.task?.id, PEEK_READ_REST_MS)
   return (
-    <div className="palette-peek" role="note" aria-label={`Preview of ${peek.title}`}>
+    <div className="palette-peek" role="note" aria-label={i18nT("previewOf", { value0: (peek.title) })}>
       <div className="text-2xs font-medium text-ink-3">{peek.kind}</div>
       <div className="mt-1 text-heading font-semibold text-ink">{peek.title}</div>
       {peek.meta && <div className="mt-2 text-xs text-ink-2">{peek.meta}</div>}
@@ -141,7 +146,7 @@ export function PalettePeek({ peek }: { peek: PeekInfo }) {
       {peek.line && <p data-peek-body="" className="mt-3 line-clamp-3 text-xs text-ink-2">{peek.line}</p>}
       <div className="mt-4 flex items-center gap-3 text-2xs text-ink-3">
         <span><kbd className="kbd">⏎</kbd> open</span>
-        <span><kbd className="kbd">Space</kbd> close preview</span>
+        <span><kbd className="kbd">Space</kbd> {i18nT("closePreview")}</span>
       </div>
     </div>
   )

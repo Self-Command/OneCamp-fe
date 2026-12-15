@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * GuestDocComments — the external guest's feedback thread for a shared doc.
@@ -57,6 +58,8 @@ const NO_NAME = "Add your name first, so the team knows who wrote this."
  * Comment once both are filled; a new comment rises in.
  */
 export function GuestDocComments({ token }: GuestDocCommentsProps) {
+    const { t: i18nT } = useTranslation();
+  
   const { data, trouble } = useGuestAnswer(`doc-comments:${token}`, () => listGuestDocComments(token))
   const [posted, setPosted] = React.useState<GuestDocComment[]>([])
   const canComment = data?.capability === "comment"
@@ -105,7 +108,7 @@ export function GuestDocComments({ token }: GuestDocCommentsProps) {
         {trouble ? (
           <p role="status" className="text-ui-sm text-ink-3">{retryingText[trouble]}</p>
         ) : (
-          <p role="status" className="sr-only">Loading comments…</p>
+          <p role="status" className="sr-only">{i18nT("loadingComments")}</p>
         )}
         <div aria-hidden="true" className="mt-3 grid gap-3">
           <Skeleton className="h-3 w-24" />
@@ -120,18 +123,17 @@ export function GuestDocComments({ token }: GuestDocCommentsProps) {
     <PaperCard elevation="e1" className="max-w-[816px] p-5 sm:p-6" data-guest-comments="">
       <section aria-labelledby="guest-comments-title">
         <h2 id="guest-comments-title" className="flex items-baseline gap-2 text-heading text-ink">
-          Comments
-          {comments.length > 0 && <span className="text-ui-sm font-normal tabular-nums text-ink-3">{comments.length}</span>}
+          {i18nT("comments")}{comments.length > 0 && <span className="text-ui-sm font-normal tabular-nums text-ink-3">{comments.length}</span>}
         </h2>
 
         {comments.length === 0 ? (
-          <p className="mt-2 text-ui text-ink-2">{canComment ? "No comments yet. Leave the first one below." : "No comments yet."}</p>
+          <p className="mt-2 text-ui text-ink-2">{canComment ? i18nT("noCommentsYetLeaveThe") : i18nT("noCommentsYet")}</p>
         ) : (
           <ul className="mt-3 grid gap-4">
             {threadsOf(comments).flatMap((t) => [t.comment, ...t.replies]).map((c) => (
               <li key={c.id} className={cn("flex gap-3", c.from_team && "ml-10", posted.some((p) => p.id === c.id) && "content-row-in")} data-guest-reply={c.from_team ? "" : undefined}>
                 {/* A teammate's face is their own, seeded by their name as in the workspace; the label says where they're from. */}
-                <IdentityMark variant="avatar" size={28} id={avatarSeed(c.author_name || c.guest_name)} label={c.author_name || c.guest_name || "Guest"} />
+                <IdentityMark variant="avatar" size={28} id={avatarSeed(c.author_name || c.guest_name)} label={c.author_name || c.guest_name || i18nT("guest")} />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                     <span className="text-ui font-medium text-ink">{c.guest_name}</span>
@@ -149,8 +151,7 @@ export function GuestDocComments({ token }: GuestDocCommentsProps) {
         )}
         {justPosted ? (
           <p className="mt-3 text-ui-sm text-ink-2" role="status">
-            The team sees your comment beside the doc.
-          </p>
+            {i18nT("theTeamSeesYourComment")}</p>
         ) : null}
 
         {canComment ? (
@@ -164,8 +165,7 @@ export function GuestDocComments({ token }: GuestDocCommentsProps) {
           >
             <div className="grid gap-1">
               <label htmlFor={nameId} className="text-ui-sm font-medium text-ink-2">
-                Your name
-              </label>
+                {i18nT("yourName")}</label>
               <Input
                 ref={nameRef}
                 id={nameId}
@@ -179,7 +179,7 @@ export function GuestDocComments({ token }: GuestDocCommentsProps) {
                 maxLength={GUEST_NAME_MAX}
                 aria-invalid={!!nameError}
                 aria-describedby={nameError ? `${nameId}-err` : undefined}
-                placeholder="So the team knows who wrote this"
+                placeholder={i18nT("soTheTeamKnowsWho")}
               />
             </div>
             {nameError ? (
@@ -188,8 +188,7 @@ export function GuestDocComments({ token }: GuestDocCommentsProps) {
               </p>
             ) : null}
             <label htmlFor={bodyId} className="sr-only">
-              Comment
-            </label>
+              {i18nT("comment")}</label>
             <Textarea
               id={bodyId}
               name="comment"
@@ -199,7 +198,7 @@ export function GuestDocComments({ token }: GuestDocCommentsProps) {
                 setSendError("")
                 setJustPosted(false)
               }}
-              placeholder="What would you change, or what works?"
+              placeholder={i18nT("whatWouldYouChangeOr")}
               rows={3}
               maxLength={4000}
               className="mt-2 max-h-60"
@@ -211,8 +210,7 @@ export function GuestDocComments({ token }: GuestDocCommentsProps) {
             )}
             <div className="mt-2 flex justify-end">
               <Button type="submit" size="sm" disabled={!draft.trim() || !name.trim()} busy={posting}>
-                Comment
-              </Button>
+                {i18nT("comment")}</Button>
             </div>
           </form>
         ) : null}
@@ -220,8 +218,7 @@ export function GuestDocComments({ token }: GuestDocCommentsProps) {
           <GuestDocVerdict token={token} name={name} onNoName={() => { setNameError(NO_NAME); nameRef.current?.focus() }} />
         ) : (
           <p className="mt-4 inline-flex items-center gap-1.5 text-meta text-ink-3">
-            <Eye className="size-3.5" aria-hidden="true" /> This link is view only.
-          </p>
+            <Eye className="size-3.5" aria-hidden="true" /> {i18nT("thisLinkIsViewOnly")}</p>
         )}
       </section>
     </PaperCard>

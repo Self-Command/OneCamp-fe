@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { OWN_ERRORS } from "@/lib/axiosInstance"
@@ -140,6 +141,8 @@ function PageCrumb({ node }: { node: TreeNodeJSON }) {
 }
 
 function HiddenCrumb({ count }: { count: number }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -147,15 +150,17 @@ function HiddenCrumb({ count }: { count: number }) {
           …
         </span>
       </TooltipTrigger>
-      <TooltipContent>{count === 1 ? "A page you can't open" : `${count} pages you can't open`}</TooltipContent>
+      <TooltipContent>{count === 1 ? i18nT("aPageYouCanT") : i18nT("pagesYouCanTOpen", { value0: (count) })}</TooltipContent>
     </Tooltip>
   )
 }
 
 function MoreCrumb({ nodes, hidden }: { nodes: TreeNodeJSON[]; hidden: number }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="inline-flex size-6 items-center justify-center rounded-md text-ink-3 outline-none hover:bg-hover hover:text-ink focus-visible:ring-2 focus-visible:ring-brand" aria-label={`${nodes.length} more ${nodes.length === 1 ? "page" : "pages"} in the path`}>
+      <DropdownMenuTrigger className="inline-flex size-6 items-center justify-center rounded-md text-ink-3 outline-none hover:bg-hover hover:text-ink focus-visible:ring-2 focus-visible:ring-brand" aria-label={i18nT("moreInThePath", { value0: (nodes.length), value1: ((nodes.length === 1 ? i18nT("moreInThePathPage") : i18nT("moreInThePathPages"))) })}>
         <Ellipsis className="size-4" aria-hidden="true" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="content-float w-56 rounded-xl p-1 shadow-e3">
@@ -163,14 +168,14 @@ function MoreCrumb({ nodes, hidden }: { nodes: TreeNodeJSON[]; hidden: number })
           <DropdownMenuItem key={n.uuid} asChild className="h-[30px] gap-2 rounded-lg text-ui-sm">
             <IntentLink href={`/app/doc/${n.uuid}`}>
               {n.icon ? <DocIcon icon={n.icon} id={n.uuid} size={14} /> : <span aria-hidden="true" className="size-3.5" />}
-              <span className="truncate">{n.title?.trim() || "Untitled"}</span>
+              <span className="truncate">{n.title?.trim() || i18nT("untitled")}</span>
             </IntentLink>
           </DropdownMenuItem>
         ))}
         {hidden ? (
           <DropdownMenuItem disabled className="h-[30px] gap-2 rounded-lg text-ui-sm text-ink-3">
             <span aria-hidden="true" className="size-3.5" />
-            {hidden === 1 ? "A page you can't open" : `${hidden} pages you can't open`}
+            {hidden === 1 ? i18nT("aPageYouCanT") : i18nT("pagesYouCanTOpen", { value0: (hidden) })}
           </DropdownMenuItem>
         ) : null}
       </DropdownMenuContent>
@@ -180,6 +185,8 @@ function MoreCrumb({ nodes, hidden }: { nodes: TreeNodeJSON[]; hidden: number })
 
 /** The doc's own crumb: its icon and title; whoever may edit renames it in place. */
 function DocCrumb({ docId, title, icon, canEdit }: { docId: string; title: string; icon?: string; canEdit: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   const [editing, setEditing] = React.useState(false)
   const [draft, setDraft] = React.useState(title)
   const input = React.useRef<HTMLInputElement>(null)
@@ -197,7 +204,7 @@ function DocCrumb({ docId, title, icon, canEdit }: { docId: string; title: strin
     try {
       await renameDoc(store.dispatch, docId, next)
     } catch (e) {
-      toast({ title: "The title didn't change", description: saidHere(e, "Try again in a moment."), variant: "destructive" })
+      toast({ title: i18nT("theTitleDidnTChange"), description: saidHere(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
     }
   }
   if (editing)
@@ -205,7 +212,7 @@ function DocCrumb({ docId, title, icon, canEdit }: { docId: string; title: strin
       <input
         ref={input}
         value={draft}
-        aria-label="Doc title"
+        aria-label={i18nT("docTitle")}
         onChange={(e) => setDraft(e.target.value)}
         onBlur={() => void save()}
         data-escape-own=""
@@ -229,7 +236,7 @@ function DocCrumb({ docId, title, icon, canEdit }: { docId: string; title: strin
       type="button"
       disabled={!canEdit}
       onClick={() => setEditing(true)}
-      title={canEdit ? "Rename" : undefined}
+      title={canEdit ? i18nT("rename") : undefined}
       aria-current="page"
       {...drop.props}
       className={cn(
@@ -244,7 +251,7 @@ function DocCrumb({ docId, title, icon, canEdit }: { docId: string; title: strin
       {/* Cut at its end, on a word ("Q4 launch…"): its start is how people know a
           doc, as in browser tabs. One line, clamped, so whole words wrap out of sight. */}
       <span key={title} className="content-rise line-clamp-1 [overflow-wrap:anywhere]">
-        {title || "Untitled"}
+        {title || i18nT("untitled")}
       </span>
     </button>
   )
@@ -286,6 +293,8 @@ function useRestAtEnd(holds: string) {
 }
 
 function Trail({ docId }: { docId: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const doc = useDoc(docId)
   const path = useFetch<Envelope<DocAncestors>>(docId ? ancestorsKey(docId) : "", undefined, undefined, OWN_ERRORS).data?.data
   const top = useDropTarget(null, "Docs")
@@ -301,10 +310,9 @@ function Trail({ docId }: { docId: string }) {
     // way first, then the trail scrolls, resting at its end so the title shows,
     // its start fading where more is past it (data-edge-fade). A crumb Tab
     // reaches scrolls into view.
-    <nav ref={nav} aria-label="Breadcrumb" data-edge-fade="" className="no-scrollbar flex min-w-[5.5rem] items-center gap-1 overflow-x-auto px-0.5 py-1 text-ui" data-doc-breadcrumbs="" data-titled={inPane ? undefined : ""}>
+    <nav ref={nav} aria-label={i18nT("breadcrumb")} data-edge-fade="" className="no-scrollbar flex min-w-[5.5rem] items-center gap-1 overflow-x-auto px-0.5 py-1 text-ui" data-doc-breadcrumbs="" data-titled={inPane ? undefined : ""}>
       <IntentLink href="/app/doc" data-crumb-root="" className={cn(crumbClass, "shrink-0", top.over && "bg-press text-ink ring-2 ring-brand/50")} {...top.props}>
-        Docs
-      </IntentLink>
+        {i18nT("docs")}</IntentLink>
       {path?.truncated ? (
         <>
           <Sep />
@@ -332,23 +340,25 @@ function Trail({ docId }: { docId: string }) {
  * each a link; the header that holds the breadcrumb isn't drawn on a phone.
  */
 export function PathLine({ docId }: { docId: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const path = useFetch<Envelope<DocAncestors>>(docId ? ancestorsKey(docId) : "", undefined, undefined, OWN_ERRORS).data?.data
   const steps = crumbsOf(path?.ancestors ?? [])
   if (!steps.length) return null
   return (
-    <nav aria-label="Pages above this doc" className="flex min-w-0 items-center gap-0.5 text-ui-sm" data-doc-path-line="">
+    <nav aria-label={i18nT("pagesAboveThisDoc")} className="flex min-w-0 items-center gap-0.5 text-ui-sm" data-doc-path-line="">
       {steps.map((s, i) => (
         <React.Fragment key={s.kind === "page" ? s.node.uuid : `${s.kind}-${i}`}>
           {i > 0 ? <ChevronRight aria-hidden="true" className="size-3 shrink-0 text-ink-4" /> : null}
           {s.kind === "page" ? (
             <IntentLink href={`/app/doc/${s.node.uuid}`} className="inline-flex min-w-0 max-w-[140px] items-center gap-1 rounded px-0.5 text-ink-3 outline-none focus-visible:ring-2 focus-visible:ring-brand">
               {s.node.icon ? <DocIcon icon={s.node.icon} id={s.node.uuid} size={12} /> : null}
-              <span className="truncate">{s.node.title?.trim() || "Untitled"}</span>
+              <span className="truncate">{s.node.title?.trim() || i18nT("untitled")}</span>
             </IntentLink>
           ) : s.kind === "more" ? (
             <span className="px-0.5 text-ink-3">…</span>
           ) : (
-            <span className="px-0.5 text-ink-3" aria-label="Pages you can't open">
+            <span className="px-0.5 text-ink-3" aria-label={i18nT("pagesYouCanTOpen2")}>
               …
             </span>
           )}

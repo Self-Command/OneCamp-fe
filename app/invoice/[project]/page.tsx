@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 import { format } from "date-fns"
 
 // An invoice from a project's billable time. Fill in your details and the
@@ -76,6 +77,8 @@ const longDay = (iso: string) => format(new Date(`${iso}T00:00:00`), "d MMMM yyy
 const dayOf = (d: Date) => format(d, "d MMM yyyy")
 
 export default function InvoicePage({ params }: { params: Promise<{ project: string }> }) {
+    const { t: i18nT } = useTranslation();
+  
   const { project } = use(params)
   const search = useSearchParams()
   const router = useRouter()
@@ -241,7 +244,7 @@ export default function InvoicePage({ params }: { params: Promise<{ project: str
       if (undo) offerUndo(done, undo)
       else toast({ title: done })
     } catch (e) {
-      toast({ title: failed, description: apiErrorMessage(e, "Try again in a moment."), variant: "destructive" })
+      toast({ title: failed, description: apiErrorMessage(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
     } finally {
       setBusy(false)
     }
@@ -273,7 +276,7 @@ export default function InvoicePage({ params }: { params: Promise<{ project: str
   }
 
   if (error) return <Centered><p className="text-sm text-danger-ink">{error}</p></Centered>
-  if (!invoice || (!saved && !report)) return <Centered><Loader2 className="size-6 animate-spin text-ink-3" aria-label="Loading the invoice" /></Centered>
+  if (!invoice || (!saved && !report)) return <Centered><Loader2 className="size-6 animate-spin text-ink-3" aria-label={i18nT("loadingTheInvoice")} /></Centered>
 
   return (
     <main id="main-content" data-invoice-page="" className="h-dvh overflow-y-auto bg-frame print:h-auto print:overflow-visible print:bg-white">
@@ -282,32 +285,32 @@ export default function InvoicePage({ params }: { params: Promise<{ project: str
           <Link href={`${app_project_path}/${project}`} className="inline-flex w-fit items-center gap-1.5 rounded-sm text-ui-sm text-ink-2 hover:text-foreground">
             <ArrowLeft className="size-3.5" aria-hidden="true" />
             <ProjectTile id={project} size={16} />
-            <span className="truncate">{projectName || "Back to the project"}</span>
+            <span className="truncate">{projectName || i18nT("backToTheProject")}</span>
           </Link>
           <div className="grid gap-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-title-3 font-semibold text-foreground">Invoice for {projectName}</h1>
+              <h1 className="text-title-3 font-semibold text-foreground">{i18nT("invoiceFor")}{" "}{projectName}</h1>
               {status && <Badge variant={status === "overdue" ? "destructive" : status === "paid" ? "soft" : "secondary"} size="sm" caps>{STATUS_LABEL[status]}</Badge>}
             </div>
             <p className="text-sm text-muted-foreground">
               {saved
-                ? `Billed time from ${dayOf(periodFrom)} to ${dayOf(lastDay)}: ${invoice.hours.toFixed(2)} hours.`
-                : `Billable time from ${dayOf(range.from)} to ${dayOf(lastDay)}: ${formatHours(report!.billable_seconds)} hours.`}
+                ? i18nT("billedTimeFromToHours", { value0: (dayOf(periodFrom)), value1: (dayOf(lastDay)), value2: (invoice.hours.toFixed(2)) })
+                : i18nT("billableTimeFromToHours", { value0: (dayOf(range.from)), value1: (dayOf(lastDay)), value2: (formatHours(report!.billable_seconds)) })}
             </p>
             {saved && saved.status !== "draft" && (
               <p className="text-xs text-muted-foreground">
-                {saved.status === "void" ? "Void: kept so its number is never used again." : saved.status === "paid" ? "Paid. To void it, mark it unpaid first." : "Sent invoices stay as they were sent. Void this one and make a new one to change it."}
+                {saved.status === "void" ? i18nT("voidKeptSoItsNumber") : saved.status === "paid" ? i18nT("paidToVoidItMark") : i18nT("sentInvoicesStayAsThey")}
               </p>
             )}
           </div>
 
           {!saved && (
-            <Group title="Rate">
+            <Group title={i18nT("rate")}>
               <div className="grid grid-cols-[1fr_7rem] gap-2">
-                <Field label="Hourly rate" problem={rateWrong ? { id: problemIds.rate, text: "Not a number" } : null}><Input inputMode="decimal" aria-invalid={rateWrong || undefined} aria-describedby={rateWrong ? problemIds.rate : undefined} value={client.rate} onChange={(e) => setClient({ ...client, rate: e.target.value })} placeholder={report!.amount_cents !== undefined ? "Project's rates" : "2000"} /></Field>
-                <Field label="Currency">
+                <Field label={i18nT("hourlyRate")} problem={rateWrong ? { id: problemIds.rate, text: i18nT("notANumber") } : null}><Input inputMode="decimal" aria-invalid={rateWrong || undefined} aria-describedby={rateWrong ? problemIds.rate : undefined} value={client.rate} onChange={(e) => setClient({ ...client, rate: e.target.value })} placeholder={report!.amount_cents !== undefined ? i18nT("projectSRates") : "2000"} /></Field>
+                <Field label={i18nT("currency")}>
                   <Select value={currency} onValueChange={(v) => setClient({ ...client, currency: v })} disabled={byProject}>
-                    <SelectTrigger aria-label="Currency"><SelectValue /></SelectTrigger>
+                    <SelectTrigger aria-label={i18nT("currency")}><SelectValue /></SelectTrigger>
                     <SelectContent>{CURRENCIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
                   </Select>
                 </Field>
@@ -315,18 +318,18 @@ export default function InvoicePage({ params }: { params: Promise<{ project: str
               {report!.amount_cents !== undefined && (
                 <p className="text-xs text-muted-foreground">
                   {typedRate
-                    ? "Everything bills at the rate typed here. Clear it to use the project's rates."
-                    : "Each person bills at their rate on this project. Type one rate here to bill everything at it instead."}
+                    ? i18nT("everythingBillsAtTheRate")
+                    : i18nT("eachPersonBillsAtTheir")}
                 </p>
               )}
               <div className="grid grid-cols-2 gap-2">
-                <Field label="Tax %" problem={taxWrong ? { id: problemIds.tax, text: "Not a number" } : null}><Input inputMode="decimal" aria-invalid={taxWrong || undefined} aria-describedby={taxWrong ? problemIds.tax : undefined} value={client.taxPercent} onChange={(e) => setClient({ ...client, taxPercent: e.target.value })} /></Field>
-                <Field label="One line per">
+                <Field label={i18nT("tax")} problem={taxWrong ? { id: problemIds.tax, text: i18nT("notANumber") } : null}><Input inputMode="decimal" aria-invalid={taxWrong || undefined} aria-describedby={taxWrong ? problemIds.tax : undefined} value={client.taxPercent} onChange={(e) => setClient({ ...client, taxPercent: e.target.value })} /></Field>
+                <Field label={i18nT("oneLinePer")}>
                   <Select value={client.by} onValueChange={(v) => setClient({ ...client, by: v as LineBy })}>
-                    <SelectTrigger aria-label="One line per"><SelectValue /></SelectTrigger>
+                    <SelectTrigger aria-label={i18nT("oneLinePer")}><SelectValue /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="task">Task</SelectItem>
-                      <SelectItem value="person">Person</SelectItem>
+                      <SelectItem value="task">{i18nT("task")}</SelectItem>
+                      <SelectItem value="person">{i18nT("person")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </Field>
@@ -334,99 +337,90 @@ export default function InvoicePage({ params }: { params: Promise<{ project: str
             </Group>
           )}
           {saved && draft && (
-            <Group title="Tax">
-              <Field label="Tax %" problem={taxWrong ? { id: problemIds.tax, text: "Not a number" } : null}><Input inputMode="decimal" aria-invalid={taxWrong || undefined} aria-describedby={taxWrong ? problemIds.tax : undefined} value={client.taxPercent} onChange={(e) => setClient({ ...client, taxPercent: e.target.value })} /></Field>
+            <Group title={i18nT("tax2")}>
+              <Field label={i18nT("tax")} problem={taxWrong ? { id: problemIds.tax, text: i18nT("notANumber") } : null}><Input inputMode="decimal" aria-invalid={taxWrong || undefined} aria-describedby={taxWrong ? problemIds.tax : undefined} value={client.taxPercent} onChange={(e) => setClient({ ...client, taxPercent: e.target.value })} /></Field>
             </Group>
           )}
 
           <fieldset disabled={!draft || busy} className="grid gap-5">
-            <Group title="Bill to">
-              <Field label="Client"><Input value={client.name} onChange={(e) => setClient({ ...client, name: e.target.value })} placeholder="Acme Ltd" /></Field>
-              <Field label="Address"><Textarea rows={3} value={client.address} onChange={(e) => setClient({ ...client, address: e.target.value })} /></Field>
+            <Group title={i18nT("billTo")}>
+              <Field label={i18nT("client")}><Input value={client.name} onChange={(e) => setClient({ ...client, name: e.target.value })} placeholder={i18nT("acmeLtd")} /></Field>
+              <Field label={i18nT("address")}><Textarea rows={3} value={client.address} onChange={(e) => setClient({ ...client, address: e.target.value })} /></Field>
             </Group>
 
-            <Group title={saved ? "From" : "From (remembered in this browser)"}>
-              <Field label="Your business"><Input value={seller.name} onChange={(e) => setSeller({ ...seller, name: e.target.value })} /></Field>
-              <Field label="Address"><Textarea rows={3} value={seller.address} onChange={(e) => setSeller({ ...seller, address: e.target.value })} /></Field>
-              <Field label="Tax ID (GSTIN, VAT…)"><Input value={seller.taxId} onChange={(e) => setSeller({ ...seller, taxId: e.target.value })} /></Field>
-              <Field label="How to pay"><Textarea rows={3} value={seller.payment} onChange={(e) => setSeller({ ...seller, payment: e.target.value })} placeholder="Bank, account number, IFSC or UPI ID" /></Field>
+            <Group title={saved ? i18nT("from") : i18nT("fromRememberedInThisBrowser")}>
+              <Field label={i18nT("yourBusiness")}><Input value={seller.name} onChange={(e) => setSeller({ ...seller, name: e.target.value })} /></Field>
+              <Field label={i18nT("address")}><Textarea rows={3} value={seller.address} onChange={(e) => setSeller({ ...seller, address: e.target.value })} /></Field>
+              <Field label={i18nT("taxIDGSTINVAT")}><Input value={seller.taxId} onChange={(e) => setSeller({ ...seller, taxId: e.target.value })} /></Field>
+              <Field label={i18nT("howToPay")}><Textarea rows={3} value={seller.payment} onChange={(e) => setSeller({ ...seller, payment: e.target.value })} placeholder={i18nT("bankAccountNumberIFSCOr")} /></Field>
             </Group>
 
-            <Group title="Invoice">
-              <Field label="Number"><Input value={number} onChange={(e) => setNumber(e.target.value)} /></Field>
+            <Group title={i18nT("invoice")}>
+              <Field label={i18nT("number")}><Input value={number} onChange={(e) => setNumber(e.target.value)} /></Field>
               <div className="grid grid-cols-2 gap-2">
-                <Field label="Issued"><DateField value={issued} onChange={setIssued} /></Field>
-                <Field label="Due"><DateField value={due} onChange={setDue} min={issued || undefined} /></Field>
+                <Field label={i18nT("issued")}><DateField value={issued} onChange={setIssued} /></Field>
+                <Field label={i18nT("due")}><DateField value={due} onChange={setDue} min={issued || undefined} /></Field>
               </div>
-              <Field label="Notes"><Textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Thank you for your business." /></Field>
+              <Field label={i18nT("notes")}><Textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={i18nT("thankYouForYourBusiness")} /></Field>
             </Group>
           </fieldset>
 
-          <div ref={actions} className="grid gap-2" role="group" aria-label="Invoice actions">
+          <div ref={actions} className="grid gap-2" role="group" aria-label={i18nT("invoiceActions")}>
             {!saved && (
               <div className="grid grid-cols-2 gap-2">
                 <Button onClick={() => void create("draft")} disabled={invoice.lines.length === 0 || rateWrong || taxWrong} busy={busy} className="gap-2">
                   <Save className="h-4 w-4" />
-                  Save draft
-                </Button>
+                  {i18nT("saveDraft")}</Button>
                 <Button variant="outline" onClick={() => void create("sent")} disabled={busy || invoice.lines.length === 0 || rateWrong || taxWrong} className="gap-2">
                   <Send className="h-4 w-4" />
-                  Save as sent
-                </Button>
+                  {i18nT("saveAsSent")}</Button>
               </div>
             )}
             {saved?.status === "draft" && (
               <div className="grid grid-cols-2 gap-2">
                 <Button onClick={() => void update()} disabled={taxWrong} busy={busy} className="gap-2">
                   <Save className="h-4 w-4" />
-                  Save draft
-                </Button>
+                  {i18nT("saveDraft")}</Button>
                 <Button variant="outline" onClick={() => void mark("sent", "Marked sent")} disabled={busy} className="gap-2">
                   <Send className="h-4 w-4" />
-                  Mark sent
-                </Button>
+                  {i18nT("markSent")}</Button>
                 <Button variant="ghost" onClick={() => void remove()} disabled={busy} className="col-span-2 gap-2 text-danger-ink hover:text-danger-ink">
                   <Trash2 className="h-4 w-4" />
-                  Delete draft
-                </Button>
+                  {i18nT("deleteDraft")}</Button>
               </div>
             )}
             {saved?.status === "sent" && (
               <div className="grid grid-cols-2 gap-2">
                 <Button onClick={() => void mark("paid", "Marked paid")} busy={busy} className="col-span-2 gap-2">
                   <CheckCircle2 className="h-4 w-4" />
-                  Mark paid
-                </Button>
+                  {i18nT("markPaid")}</Button>
                 <Button variant="outline" onClick={() => void mark("draft", "Back to a draft")} disabled={busy} className="gap-2">
                   <Undo2 className="h-4 w-4" />
-                  Back to draft
-                </Button>
+                  {i18nT("backToDraft")}</Button>
                 <Button variant="ghost" onPointerEnter={ConfirmAlertDialog.warm} onFocus={ConfirmAlertDialog.warm} onClick={() => setVoiding(true)} disabled={busy} className="text-danger-ink hover:text-danger-ink">
-                  Void
-                </Button>
+                  {i18nT("void")}</Button>
               </div>
             )}
             {saved?.status === "paid" && (
               <Button variant="outline" onClick={() => void mark("sent", "Marked unpaid")} disabled={busy} className="gap-2">
                 <Undo2 className="h-4 w-4" />
-                Mark unpaid
-              </Button>
+                {i18nT("markUnpaid")}</Button>
             )}
             {voiding !== null && saved && (
               <ConfirmAlertDialog
                 open={voiding}
                 onOpenChange={(o) => ((home.current = !o), setVoiding(o))}
-                title={`Void invoice ${saved.number}?`}
-                description="Its number is retired and it can't be paid. This can't be undone; make a new invoice to bill again."
-                confirmText="Void invoice"
-                cancelText="Keep it"
+                title={i18nT("voidInvoice", { value0: (saved.number) })}
+                description={i18nT("itsNumberIsRetiredAnd")}
+                confirmText={i18nT("voidInvoice2")}
+                cancelText={i18nT("keepIt")}
                 destructive
                 // A refusal is said in the dialog; the invoice is re-read behind it.
                 onConfirm={() =>
                   axiosInstance.post(`${invoices}/${saved.id}/status`, { status: "void" }).then(
                     (r) => {
                       show(r.data.data as SavedInvoice)
-                      toast({ title: "Voided" })
+                      toast({ title: i18nT("voided") })
                     },
                     (e) => {
                       void axiosInstance.get(`${invoices}/${saved.id}`).then((r) => show(r.data.data as SavedInvoice), () => {})
@@ -439,34 +433,33 @@ export default function InvoicePage({ params }: { params: Promise<{ project: str
             )}
             <Button variant={saved ? "outline" : "secondary"} onClick={() => window.print()} disabled={invoice.lines.length === 0} className="gap-2">
               <Printer className="h-4 w-4" />
-              Print or save as PDF
-            </Button>
-            {invoice.lines.length === 0 && <p className="text-xs text-muted-foreground">No billable time in this range.</p>}
+              {i18nT("printOrSaveAsPDF")}</Button>
+            {invoice.lines.length === 0 && <p className="text-xs text-muted-foreground">{i18nT("noBillableTimeInThis")}</p>}
           </div>
         </aside>
 
-        <article aria-label="Invoice" className="invoice-paper rounded-md bg-card p-8 text-sm text-card-foreground shadow-e2 sm:p-10 print:rounded-none print:border-0 print:p-0 print:shadow-none">
+        <article aria-label={i18nT("invoice")} className="invoice-paper rounded-md bg-card p-8 text-sm text-card-foreground shadow-e2 sm:p-10 print:rounded-none print:border-0 print:p-0 print:shadow-none">
           <header className="flex flex-wrap justify-between gap-6">
             <div className="grid gap-0.5">
-              <p className="text-lg font-semibold">{seller.name || "Your business"}</p>
+              <p className="text-lg font-semibold">{seller.name || i18nT("yourBusiness")}</p>
               {seller.address && <p className="whitespace-pre-line text-muted-foreground">{seller.address}</p>}
-              {seller.taxId && <p className="text-muted-foreground">Tax ID: {seller.taxId}</p>}
+              {seller.taxId && <p className="text-muted-foreground">{i18nT("taxID")}{" "}{seller.taxId}</p>}
             </div>
             <div className="grid gap-0.5 text-right">
-              <p className="text-2xl font-semibold tracking-tight">{saved?.status === "void" ? "Invoice (void)" : "Invoice"}</p>
+              <p className="text-2xl font-semibold tracking-tight">{saved?.status === "void" ? i18nT("invoiceVoid") : i18nT("invoice")}</p>
               <p className="tabular-nums">{number}</p>
-              <p className="text-muted-foreground">Issued {longDay(issued)}</p>
-              <p className="text-muted-foreground">Due {longDay(due)}</p>
-              {saved?.status === "paid" && saved.paid_at && <p className="font-medium">Paid {longDay(localDay(new Date(saved.paid_at)))}</p>}
+              <p className="text-muted-foreground">{i18nT("issued")}{" "}{longDay(issued)}</p>
+              <p className="text-muted-foreground">{i18nT("due")}{" "}{longDay(due)}</p>
+              {saved?.status === "paid" && saved.paid_at && <p className="font-medium">{i18nT("paid")}{" "}{longDay(localDay(new Date(saved.paid_at)))}</p>}
             </div>
           </header>
 
           <section className="mt-8 grid gap-0.5">
-            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Bill to</p>
-            <p className="font-medium">{client.name || "Client"}</p>
+            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{i18nT("billTo")}</p>
+            <p className="font-medium">{client.name || i18nT("client")}</p>
             {client.address && <p className="whitespace-pre-line text-muted-foreground">{client.address}</p>}
             <p className="mt-2 text-muted-foreground">
-              {projectName}: work from {dayOf(periodFrom)} to {dayOf(lastDay)}
+              {projectName}{i18nT("workFrom")}{" "}{dayOf(periodFrom)} {i18nT("to")}{" "}{dayOf(lastDay)}
             </p>
           </section>
 
@@ -474,10 +467,10 @@ export default function InvoicePage({ params }: { params: Promise<{ project: str
             <table className="w-full border-collapse tabular-nums">
               <thead>
                 <tr className="border-b text-left text-xs uppercase tracking-wide text-muted-foreground">
-                  <th className="py-2 font-medium">{saved ? "Work" : client.by === "task" ? "Task" : "Person"}</th>
-                  <th className="py-2 text-right font-medium">Hours</th>
-                  <th className="py-2 text-right font-medium">Rate</th>
-                  <th className="py-2 text-right font-medium">Amount</th>
+                  <th className="py-2 font-medium">{saved ? i18nT("work") : client.by === "task" ? i18nT("task") : i18nT("person")}</th>
+                  <th className="py-2 text-right font-medium">{i18nT("hours")}</th>
+                  <th className="py-2 text-right font-medium">{i18nT("rate")}</th>
+                  <th className="py-2 text-right font-medium">{i18nT("amount")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -491,11 +484,11 @@ export default function InvoicePage({ params }: { params: Promise<{ project: str
                 ))}
               </tbody>
               <tfoot>
-                <tr><td colSpan={3} className="pt-4 text-right text-muted-foreground">Subtotal</td><td className="pt-4 text-right">{fmt(invoice.subtotal)}</td></tr>
+                <tr><td colSpan={3} className="pt-4 text-right text-muted-foreground">{i18nT("subtotal")}</td><td className="pt-4 text-right">{fmt(invoice.subtotal)}</td></tr>
                 {invoice.tax > 0 && (
-                  <tr><td colSpan={3} className="pt-1 text-right text-muted-foreground">Tax ({formatLocale(taxPercent ?? 0, { maximumFractionDigits: 2 })}%)</td><td className="pt-1 text-right">{fmt(invoice.tax)}</td></tr>
+                  <tr><td colSpan={3} className="pt-1 text-right text-muted-foreground">{i18nT("tax3")}{formatLocale(taxPercent ?? 0, { maximumFractionDigits: 2 })}%)</td><td className="pt-1 text-right">{fmt(invoice.tax)}</td></tr>
                 )}
-                <tr><td colSpan={3} className="pt-2 text-right font-semibold">Total</td><td className="pt-2 text-right text-base font-semibold">{fmt(invoice.total)}</td></tr>
+                <tr><td colSpan={3} className="pt-2 text-right font-semibold">{i18nT("total")}</td><td className="pt-2 text-right text-base font-semibold">{fmt(invoice.total)}</td></tr>
               </tfoot>
             </table>
           </div>
@@ -504,7 +497,7 @@ export default function InvoicePage({ params }: { params: Promise<{ project: str
             <footer className="mt-10 grid gap-4 border-t pt-6">
               {seller.payment && (
                 <div>
-                  <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">How to pay</p>
+                  <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{i18nT("howToPay")}</p>
                   <p className="mt-1 whitespace-pre-line">{seller.payment}</p>
                 </div>
               )}

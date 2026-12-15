@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // ---------------------------------------------------------------------------
 // BoardCanvas: Excalidraw bound to a Yjs document for real-time collaboration.
@@ -148,6 +149,8 @@ function BoardCanvas({
   opensAt,
   onEditCode,
 }: BoardCanvasProps) {
+    const { t: i18nT } = useTranslation();
+  
   const sheetMode = useSheetMode()
   const apiRef = React.useRef<DrawnApi | null>(null)
   // Marks for e2e and scripts/fluidity, written to the DOM (no render):
@@ -534,7 +537,7 @@ function BoardCanvas({
           const approxBytes = approxDataUrlBytes(f.dataURL)
           if (exceedsUploadLimit(approxBytes, clientConfig.upload_limit_bytes)) {
             toast({
-              title: "Image too large",
+              title: i18nT("imageTooLarge"),
               description: uploadLimitMessage(approxBytes, clientConfig.upload_limit_mb),
               variant: "destructive",
             })

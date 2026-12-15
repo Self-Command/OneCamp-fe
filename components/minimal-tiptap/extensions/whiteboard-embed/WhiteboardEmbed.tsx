@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { useGuestReader } from "@/components/minimal-tiptap/guestReader"
@@ -39,6 +40,8 @@ const FILL_STAGE = "h-[calc(100dvh-220px)] min-h-[320px]"
  * as nothing scrolls past it) draw it.
  */
 export function WhiteboardEmbed({ boardId, selected = false, fill = false }: { boardId: string; selected?: boolean; fill?: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   const guest = useGuestReader()
   const board = useLiveEntity<BoardChipData>("board", guest || !boardId ? null : boardId)
   const router = useAppRouter()
@@ -53,7 +56,7 @@ export function WhiteboardEmbed({ boardId, selected = false, fill = false }: { b
   const head = (
     <>
       <Presentation className="size-4 text-ink-3" aria-hidden="true" />
-      <span className="min-w-0 truncate font-[510] text-ink">{guest || !ok ? "Whiteboard" : `${board.data?.title || "Untitled board"} · Whiteboard`}</span>
+      <span className="min-w-0 truncate font-[510] text-ink">{guest || !ok ? i18nT("whiteboard") : i18nT("whiteboard2", { value0: (board.data?.title || i18nT("whiteboard2UntitledBoard")) })}</span>
       <span className="flex-1" />
       {ok ? (
         <a
@@ -64,8 +67,7 @@ export function WhiteboardEmbed({ boardId, selected = false, fill = false }: { b
           }}
           className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-meta text-ink-2 hover:bg-hover hover:text-ink"
         >
-          Open board
-          <ArrowUpRight className="size-3.5" aria-hidden="true" />
+          {i18nT("openBoard")}<ArrowUpRight className="size-3.5" aria-hidden="true" />
         </a>
       ) : null}
     </>
@@ -116,10 +118,10 @@ export function WhiteboardEmbed({ boardId, selected = false, fill = false }: { b
               setLooking(true)
               stageRef.current?.focus({ preventScroll: true })
             }}
-            aria-label="Look around the whiteboard"
+            aria-label={i18nT("lookAroundTheWhiteboard")}
             className="absolute inset-0 flex items-end justify-center pb-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand"
           >
-            <span className="rounded-md bg-raised px-3 py-1 text-meta text-ink-2 shadow-e1">Look around</span>
+            <span className="rounded-md bg-raised px-3 py-1 text-meta text-ink-2 shadow-e1">{i18nT("lookAround")}</span>
           </button>
         )}
       </div>

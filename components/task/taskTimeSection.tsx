@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 import { shortDate } from "@/lib/utils/date/shortDate"
 
 // The task panel's Time row: start or stop a timer on the task, add time by
@@ -27,6 +28,8 @@ import { localDay } from "@/lib/utils/timeZone"
 const shortDay = (iso: string) => shortDate(new Date(iso))
 
 export function TaskTimeSection({ taskUUID, estimateMinutes }: { taskUUID: string; estimateMinutes?: number }) {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const { time, add, update, remove } = useTaskTime(taskUUID)
   const { running } = useRunningTimer()
@@ -46,7 +49,7 @@ export function TaskTimeSection({ taskUUID, estimateMinutes }: { taskUUID: strin
     try {
       await fn()
     } catch (e) {
-      toast({ title: failed, description: apiErrorMessage(e, "Try again in a moment."), variant: "destructive" })
+      toast({ title: failed, description: apiErrorMessage(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
     } finally {
       setBusy(false)
     }
@@ -60,8 +63,8 @@ export function TaskTimeSection({ taskUUID, estimateMinutes }: { taskUUID: strin
     // The live chip (W34): brand-muted, a breathing dot, the clock, and stop.
     <span data-timer-live="" className="inline-flex h-7 items-center gap-2 rounded-md bg-brand-muted pl-2 pr-0.5 text-brand-text">
       <span aria-hidden="true" className="size-2 rounded-full bg-brand" style={{ animation: "work-pulse 1.6s ease-in-out infinite" }} />
-      <span className="text-ui-sm font-[510] tabular-nums" aria-label={`Timer running, ${formatClock(elapsed)}`}>{formatClock(elapsed)}</span>
-      <Button size="icon" variant="ghost" className="size-6 text-brand-text hover:text-brand-text" aria-label="Stop the timer" disabled={busy} onClick={() => act(() => stopTimer(taskUUID), "Couldn't stop the timer")}>
+      <span className="text-ui-sm font-[510] tabular-nums" aria-label={i18nT("timerRunning", { value0: (formatClock(elapsed)) })}>{formatClock(elapsed)}</span>
+      <Button size="icon" variant="ghost" className="size-6 text-brand-text hover:text-brand-text" aria-label={i18nT("stopTheTimer")} disabled={busy} onClick={() => act(() => stopTimer(taskUUID), "Couldn't stop the timer")}>
         <Square className="size-3 fill-current" />
       </Button>
     </span>
@@ -71,17 +74,16 @@ export function TaskTimeSection({ taskUUID, estimateMinutes }: { taskUUID: strin
       variant="ghost"
       className={action}
       disabled={busy}
-      title={running ? `Stops the timer on "${running.task_name}"` : undefined}
+      title={running ? i18nT("stopsTheTimerOn", { value0: (running.task_name) }) : undefined}
       onClick={() => act(() => startTimer(taskUUID, running?.entry.task_uuid), "Couldn't start the timer")}
     >
       <Play className="size-3.5" />
-      Start
-    </Button>
+      {i18nT("start")}</Button>
   )
 
   return (
     <div className={propertyRow("start")} data-property="time">
-      <span className={propertyLabel}>Time</span>
+      <span className={propertyLabel}>{i18nT("time")}</span>
       <div className="min-w-0 grid gap-1 py-0.5">
         {/* -ml-2: each line's first control starts where every other value
             does, at the label column's edge (PTC-45: 8 px further in). */}
@@ -89,12 +91,11 @@ export function TaskTimeSection({ taskUUID, estimateMinutes }: { taskUUID: strin
           {startOrStop}
           <Button size="sm" variant="ghost" className={action} onClick={() => { setOpen(true); setEditing("new") }}>
             <Plus className="size-3.5" />
-            Log time
-          </Button>
+            {i18nT("logTime")}</Button>
           {(time?.entries.length ?? 0) > 0 && (
             <Button size="sm" variant="ghost" className="h-7 gap-1 px-2 font-normal text-ink-3 hover:text-foreground" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
               <span className="tabular-nums">{formatDuration(total)}</span> logged
-              {!!estimateMinutes && <span className={total > estimateMinutes * 60 ? "text-warning-ink" : undefined}>of {formatDuration(estimateMinutes * 60)}</span>}
+              {!!estimateMinutes && <span className={total > estimateMinutes * 60 ? "text-warning-ink" : undefined}>{i18nT("of")}{" "}{formatDuration(estimateMinutes * 60)}</span>}
               <ChevronDown aria-hidden className={cn("size-3.5 transition-transform", open && "rotate-180")} />
             </Button>
           )}
@@ -126,13 +127,13 @@ export function TaskTimeSection({ taskUUID, estimateMinutes }: { taskUUID: strin
                     {e.person}
                     {e.note && <span className="text-muted-foreground"> · {e.note}</span>}
                   </span>
-                  {!e.billable && <span className="rounded bg-muted px-1.5 text-2xs text-muted-foreground">not billable</span>}
+                  {!e.billable && <span className="rounded bg-muted px-1.5 text-2xs text-muted-foreground">{i18nT("notBillable")}</span>}
                   {e.mine && e.ended_at && (
                     <span className="flex shrink-0 gap-0.5 sm:pointer-events-none sm:opacity-0 sm:group-hover:pointer-events-auto sm:group-hover:opacity-100 sm:group-focus-within:pointer-events-auto sm:group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 [@media(hover:none)]:pointer-events-auto" data-touch-group="">
-                      <Button size="icon" variant="ghost" className="h-7 w-7" aria-label="Change this time" onClick={() => setEditing(e)}>
+                      <Button size="icon" variant="ghost" className="h-7 w-7" aria-label={i18nT("changeThisTime")} onClick={() => setEditing(e)}>
                         <Pencil className="h-3.5 w-3.5" />
                       </Button>
-                      <Button size="icon" variant="ghost" className="h-7 w-7" aria-label="Delete this time" onClick={() => act(async () => {
+                      <Button size="icon" variant="ghost" className="h-7 w-7" aria-label={i18nT("deleteThisTime")} onClick={() => act(async () => {
                         await remove(e.id)
                         offerUndo(`Deleted ${formatDuration(e.seconds)}`, () => restore(axiosInstance, "time_entry", e.id, () => appMutate(`${GetEndpointUrl.TaskTime}/${taskUUID}`)))
                       }, "Couldn't delete that time")}>
@@ -151,6 +152,8 @@ export function TaskTimeSection({ taskUUID, estimateMinutes }: { taskUUID: strin
 }
 
 function SpanForm({ entry, onSave, onCancel }: { entry?: TimeEntryView; onSave: (span: SpanInput) => void; onCancel: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [day, setDay] = React.useState(() => localDay(entry ? new Date(entry.started_at) : new Date()))
   const [duration, setDuration] = React.useState(entry ? formatDuration(entry.seconds) : "")
   const [note, setNote] = React.useState(entry?.note ?? "")
@@ -180,11 +183,11 @@ function SpanForm({ entry, onSave, onCancel }: { entry?: TimeEntryView; onSave: 
     <form onSubmit={submit} className="grid gap-2 rounded-md border bg-muted/30 p-2">
       <div className="grid grid-cols-2 gap-2">
         <div className="grid gap-1">
-          <Label htmlFor={`${id}-day`} className="text-2xs text-muted-foreground">Day</Label>
+          <Label htmlFor={`${id}-day`} className="text-2xs text-muted-foreground">{i18nT("day")}</Label>
           <DateField id={`${id}-day`} value={day} max={localDay(new Date())} onChange={setDay} className="h-8" required />
         </div>
         <div className="grid gap-1">
-          <Label htmlFor={`${id}-dur`} className="text-2xs text-muted-foreground">How long</Label>
+          <Label htmlFor={`${id}-dur`} className="text-2xs text-muted-foreground">{i18nT("howLong")}</Label>
           <Input
             id={`${id}-dur`}
             value={duration}
@@ -196,16 +199,15 @@ function SpanForm({ entry, onSave, onCancel }: { entry?: TimeEntryView; onSave: 
           />
         </div>
       </div>
-      {duration !== "" && !minutes && <p className="text-xs text-danger-ink">Try &ldquo;45m&rdquo;, &ldquo;1h 30m&rdquo; or &ldquo;1:30&rdquo;, up to 24 hours.</p>}
-      <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder="What did you do? (optional)" aria-label="Note" maxLength={500} className="h-8" />
+      {duration !== "" && !minutes && <p className="text-xs text-danger-ink">{i18nT("try45m1h30mOr")}</p>}
+      <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder={i18nT("whatDidYouDoOptional")} aria-label={i18nT("note")} maxLength={500} className="h-8" />
       <div className="flex items-center justify-between gap-2">
         <label className="flex items-center gap-2 text-xs">
-          <Switch checked={billable} onCheckedChange={setBillable} aria-label="Billable" />
-          Billable
-        </label>
+          <Switch checked={billable} onCheckedChange={setBillable} aria-label={i18nT("billable")} />
+          {i18nT("billable")}</label>
         <div className="flex gap-2">
-          <Button type="button" size="sm" variant="ghost" className="h-8" onClick={onCancel}>Cancel</Button>
-          <Button type="submit" size="sm" className="h-8" disabled={!minutes}>{entry ? "Save" : "Add"}</Button>
+          <Button type="button" size="sm" variant="ghost" className="h-8" onClick={onCancel}>{i18nT("cancel")}</Button>
+          <Button type="submit" size="sm" className="h-8" disabled={!minutes}>{entry ? i18nT("save") : i18nT("add")}</Button>
         </div>
       </div>
     </form>

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useCallback, useEffect, useRef } from "react"
 
@@ -29,6 +30,8 @@ export type GlanceKind = "open" | "overdue" | "week" | "done"
 const LINK = "-mx-1 rounded-sm px-1 underline-offset-[3px] hover:underline focus-visible:outline-2 focus-visible:outline-ring"
 
 export function ProjectGlanceLine({ projectId, className, onGlance, onPick, triage }: { projectId: string; className?: string; onGlance?: (g: ProjectGlance) => void; /** Each count filters the list to what it counts (work.md W16). */ onPick?: (kind: GlanceKind) => void; triage?: { count: number; onOpen: () => void } }) {
+    const { t: i18nT } = useTranslation();
+  
   // Four numbers, where the whole board list was read for them (V-1242 C).
   const glance = useFetch<GlanceAnswer>(projectId ? glancePath(projectId, browserTZ()) : "")
   const counts = glance.data?.data
@@ -63,7 +66,7 @@ export function ProjectGlanceLine({ projectId, className, onGlance, onPick, tria
   if (g.open === 0 && g.done === 0)
     return (
       <p className={cn("text-ui-sm text-ink-2", className)}>
-        {triage?.count ? <button type="button" data-touch-target="" onClick={triage.onOpen} className={LINK}>{triage.count} waiting in Triage</button> : "No tasks yet"}
+        {triage?.count ? <button type="button" data-touch-target="" onClick={triage.onOpen} className={LINK}>{triage.count} {i18nT("waitingInTriage")}</button> : i18nT("noTasksYet")}
       </p>
     )
   const parts: { n: number; word: string; kind: GlanceKind; late?: boolean }[] = [{ n: g.open, word: "open", kind: "open" }]
@@ -87,7 +90,7 @@ export function ProjectGlanceLine({ projectId, className, onGlance, onPick, tria
               data-touch-target=""
               data-glance-count={part.kind}
               onClick={() => onPick(part.kind)}
-              title={`Show the ${part.word} tasks`}
+              title={i18nT("showTheTasks", { value0: (part.word) })}
               className={cn(LINK, part.late && "text-danger-ink")}
             >
               <CountTick value={part.n} className={cn("font-[510]", part.late ? "text-danger-ink" : "text-foreground")} /> {part.word}

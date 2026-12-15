@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * The board's React button (miro-24), for everyone on it, viewers too: the six reactions a call has (lib/reactions/set)
@@ -21,13 +22,15 @@ import { lazyPiece } from "@/lib/lazy/lazyPiece"
 const BoardReactTray = lazyPiece(() => import("@/components/board/boardReactTray"))
 
 export default function BoardReact({ hereKey }: { hereKey: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const control = usePresenceControl(hereKey)
   const [open, setOpen] = React.useState(false)
   const up = control?.hand?.up ?? false
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <ClusterButton label={up ? "React, or lower your hand" : "React or raise your hand"} data-board-react="" disabled={!control?.react} onPointerEnter={BoardReactTray.warm} onFocus={BoardReactTray.warm} className="relative disabled:opacity-60">
+        <ClusterButton label={up ? i18nT("reactOrLowerYourHand") : i18nT("reactOrRaiseYourHand")} data-board-react="" disabled={!control?.react} onPointerEnter={BoardReactTray.warm} onFocus={BoardReactTray.warm} className="relative disabled:opacity-60">
           <SmilePlus />
           {up && (
             <span aria-hidden="true" data-board-hand-up="" className="absolute -right-0.5 -top-0.5 text-3xs leading-none">
@@ -36,7 +39,7 @@ export default function BoardReact({ hereKey }: { hereKey: string }) {
           )}
         </ClusterButton>
       </PopoverTrigger>
-      <PopoverContent align="end" sideOffset={8} aria-label="React" className="content-float w-auto min-w-64 rounded-xl p-1.5 shadow-e3" data-board-react-tray="">
+      <PopoverContent align="end" sideOffset={8} aria-label={i18nT("react")} className="content-float w-auto min-w-64 rounded-xl p-1.5 shadow-e3" data-board-react-tray="">
         <React.Suspense fallback={<div aria-hidden="true" className="h-28" />}>
           <BoardReactTray hereKey={hereKey} onDone={() => setOpen(false)} />
         </React.Suspense>

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The last-resort error page. A failed code chunk (a page from before a
 // deploy) reloads into the new build; anything else gets a way back instead
@@ -14,6 +15,8 @@ import { isChunkLoadError } from "@/lib/chunkRecovery"
 import { reloadForNewBuild } from "@/lib/newBuild"
 
 export default function GlobalError({ error }: { error: Error & { digest?: string }; reset: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const chunk = isChunkLoadError(error)
   // Only when the server says the old build's code is gone (lib/chunkRecovery):
   // with no network the page stays, and its button reloads when asked.
@@ -59,11 +62,10 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
               <circle cx="48" cy="48" r="20" fill="none" stroke="#B98200" strokeWidth="7" strokeDasharray="30 200" strokeDashoffset="-100" strokeLinecap="round" transform="rotate(30 48 48)" opacity=".45" />
             </svg>
           )}
-          <h1>{chunk ? "OneCamp was just updated" : "Something went wrong"}</h1>
-          <p>{chunk ? "Reloading to get the new version…" : "Reload the page to carry on. If it keeps happening, tell your admin."}</p>
+          <h1>{chunk ? i18nT("oneCampWasJustUpdated") : i18nT("somethingWentWrong")}</h1>
+          <p>{chunk ? i18nT("reloadingToGetTheNew") : i18nT("reloadThePageToCarry")}</p>
           <button type="button" onClick={() => location.reload()}>
-            Reload
-          </button>
+            {i18nT("reload")}</button>
         </main>
       </body>
     </html>

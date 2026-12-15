@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useDispatch } from "react-redux"
 
@@ -14,12 +15,14 @@ import { openUI } from "@/store/slice/uiSlice"
  * tall under a finger, 32px with a mouse.
  */
 export function NothingAssigned() {
+    const { t: i18nT } = useTranslation();
+  
   const dispatch = useDispatch()
   return (
     <EmptyState
       illustration={<SpotTasks />}
-      title="Nothing assigned to you"
-      description="Tasks you're given, or make for yourself, land here."
+      title={i18nT("nothingAssignedToYou")}
+      description={i18nT("tasksYouReGivenOr")}
       action={
         <Button
           size="sm"
@@ -27,8 +30,7 @@ export function NothingAssigned() {
           onClick={() => dispatch(openUI({ key: "createTask", data: { assignToMe: true } }))}
           className="pointer-coarse:h-11"
         >
-          New task
-        </Button>
+          {i18nT("newTask")}</Button>
       }
     />
   )

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A release's burndown (jira-04), the sheet's Burndown view (./ReleaseSheet):
 // how its work went down day by day, against an even pace to its target day,
@@ -37,13 +38,15 @@ export default function ReleaseBurndown({
   calls: ReleaseCalls
   failed: (retry: () => void, part: string) => React.ReactNode
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const load = React.useCallback(() => calls.burndown(release.id), [calls, release.id])
   const read = useKeptRead<Read>(releaseBurndownPath(projectId, release.id), load)
   if (!read.data) {
     return read.failed ? (
       <>{failed(() => void read.again(), "the burndown")}</>
     ) : (
-      <div role="status" aria-label="Loading the burndown">
+      <div role="status" aria-label={i18nT("loadingTheBurndown")}>
         <SkeletonRows rows={4} />
       </div>
     )
@@ -53,7 +56,7 @@ export default function ReleaseBurndown({
       burndown={read.data.burndown}
       of="release"
       state={releaseStage(read.data.release ?? release)}
-      empty="No tasks in this release yet. Put tasks in it from their Release field, and its burndown starts here."
+      empty={i18nT("noTasksInThisRelease")}
     />
   )
 }

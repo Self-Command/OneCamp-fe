@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { Button } from "@/components/ui/button"
@@ -41,6 +42,8 @@ const PAD_LOOK = `linear-gradient(to bottom, rgb(255 255 255 / 0.94), rgb(255 25
 const CAPTION = { light: "#67696f", dark: "#95979e" } as const
 
 function Pad({ at, colour, onMove }: { at: PadPlace; colour: string; onMove: (p: PadPlace) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const place = (e: React.PointerEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect()
     const x = Math.min(1, Math.max(0, (e.clientX - r.left) / (r.width || 1)))
@@ -51,11 +54,11 @@ function Pad({ at, colour, onMove }: { at: PadPlace; colour: string; onMove: (p:
     <div
       role="slider"
       tabIndex={0}
-      aria-label="Colour"
+      aria-label={i18nT("colour")}
       aria-valuemin={0}
       aria-valuemax={359}
       aria-valuenow={at.hue}
-      aria-valuetext={`Hue ${at.hue}°, lightness ${Math.round(at.lightness * 100)}%`}
+      aria-valuetext={i18nT("hueLightness", { value0: (at.hue), value1: (Math.round(at.lightness * 100)) })}
       data-colour-pad=""
       onPointerDown={(e) => {
         e.currentTarget.setPointerCapture?.(e.pointerId)
@@ -88,6 +91,8 @@ function Swatch({ hex, className }: { hex: string; className?: string }) {
 }
 
 export default function ColourPicker({ value, recent, sample = "Your event", sheet = false, onSave, onCancel }: ColourPickerProps) {
+    const { t: i18nT } = useTranslation();
+  
   const id = React.useId()
   const first = hexOf(value ?? "")
   const [text, setText] = React.useState(first ?? padColour(START.hue, START.lightness))
@@ -111,8 +116,7 @@ export default function ColourPicker({ value, recent, sample = "Your event", she
       <div className="grid gap-1">
         <div className="flex items-center gap-2">
           <label htmlFor={`${id}-hex`} className="w-8 shrink-0 text-meta font-medium text-ink-2">
-            Hex
-          </label>
+            {i18nT("hex")}</label>
           <Input
             id={`${id}-hex`}
             value={text}
@@ -134,14 +138,12 @@ export default function ColourPicker({ value, recent, sample = "Your event", she
         </div>
         {hex ? null : (
           <p id={`${id}-bad`} role="alert" className="pl-10 text-meta text-danger-ink">
-            Write it as # and six digits or letters a to f, like #3b7ddd.
-          </p>
+            {i18nT("writeItAsAndSix")}</p>
         )}
       </div>
       <div className="grid gap-1.5">
         <p id={`${id}-yours`} className="text-meta font-medium text-ink-2">
-          Your colours
-        </p>
+          {i18nT("yourColours")}</p>
         {recent.length ? (
           <div role="group" aria-labelledby={`${id}-yours`} className="flex flex-wrap gap-1.5" data-touch-group="24">
             {recent.map((c) => (
@@ -163,18 +165,18 @@ export default function ColourPicker({ value, recent, sample = "Your event", she
             ))}
           </div>
         ) : (
-          <p className="text-meta text-ink-3">Colours you save show here.</p>
+          <p className="text-meta text-ink-3">{i18nT("coloursYouSaveShowHere")}</p>
         )}
       </div>
       <div className="grid gap-1.5">
-        <p className="text-meta font-medium text-ink-2">Preview</p>
+        <p className="text-meta font-medium text-ink-2">{i18nT("preview")}</p>
         <div className="grid grid-cols-2 gap-1.5">
           {(["light", "dark"] as const).map((theme) => {
             const tones = colour?.[theme]
             return (
               <div key={theme} data-preview={theme} className="min-w-0 rounded-lg px-2 pb-2 pt-1.5 ring-1 ring-inset ring-line" style={{ background: SHEET[theme] }}>
                 <span className="mb-1 block text-micro font-medium" style={{ color: CAPTION[theme] }}>
-                  {theme === "light" ? "Light" : "Dark"}
+                  {theme === "light" ? i18nT("light") : i18nT("dark")}
                 </span>
                 <span
                   className="relative flex h-[26px] items-center overflow-hidden rounded-md pl-[9px] pr-1.5 text-meta font-medium"
@@ -192,14 +194,12 @@ export default function ColourPicker({ value, recent, sample = "Your event", she
             {colour.clamped.light ? (
               <p className="flex items-center gap-1.5">
                 <Swatch hex={colour.light.solid} />
-                On a light screen it shows a little darker, so it stands out.
-              </p>
+                {i18nT("onALightScreenIt")}</p>
             ) : null}
             {colour.clamped.dark ? (
               <p className="flex items-center gap-1.5">
                 <Swatch hex={colour.dark.solid} />
-                On a dark screen it shows a little lighter, so it stands out.
-              </p>
+                {i18nT("onADarkScreenIt")}</p>
             ) : null}
           </div>
         ) : null}
@@ -210,11 +210,9 @@ export default function ColourPicker({ value, recent, sample = "Your event", she
   const actions = (
     <div className="flex items-center justify-end gap-2">
       <Button type="button" variant="ghost" size={sheet ? "default" : "sm"} onClick={onCancel}>
-        Cancel
-      </Button>
+        {i18nT("cancel")}</Button>
       <Button type="button" size={sheet ? "default" : "sm"} onClick={save} disabled={!hex}>
-        Save
-      </Button>
+        {i18nT("save")}</Button>
     </div>
   )
 
@@ -223,8 +221,8 @@ export default function ColourPicker({ value, recent, sample = "Your event", she
       <Drawer open onOpenChange={(open) => !open && onCancel()}>
         <DrawerContent data-colour-sheet="" footer={actions}>
           <DrawerHeader className="px-5 pb-1 pt-2">
-            <DrawerTitle className="text-sm font-[510] leading-5">More colours</DrawerTitle>
-            <DrawerDescription className="text-meta text-ink-3">Pick any colour; the calendar keeps its words readable.</DrawerDescription>
+            <DrawerTitle className="text-sm font-[510] leading-5">{i18nT("moreColours")}</DrawerTitle>
+            <DrawerDescription className="text-meta text-ink-3">{i18nT("pickAnyColourTheCalendar")}</DrawerDescription>
           </DrawerHeader>
           <div className="min-h-0 overflow-y-auto px-5 pb-2 pt-1">{body}</div>
         </DrawerContent>
@@ -233,7 +231,7 @@ export default function ColourPicker({ value, recent, sample = "Your event", she
   }
   return (
     <div className="grid w-[18.5rem] max-w-full gap-3">
-      <p className="text-ui font-medium text-ink">More colours</p>
+      <p className="text-ui font-medium text-ink">{i18nT("moreColours")}</p>
       {body}
       <div className="-mx-3 -mb-3 border-t border-line px-3 py-2">{actions}</div>
     </div>

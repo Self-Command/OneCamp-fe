@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { format, isValid, parse } from "date-fns"
@@ -73,6 +74,8 @@ export function typedDate(text: string, now: Date = new Date()): Date | undefine
  * days 16px apart, so no tap lands on a neighbour.
  */
 export function DatePanel({ day, from, to, clearable, sheet, onPick, onClear }: { day?: Date; from?: Date; to?: Date; clearable: boolean; sheet?: boolean; onPick: (d: Date) => void; onClear: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const today = new Date()
   today.setHours(0, 0, 0, 0)
   const inRange = (d: Date) => (!from || d >= from) && (!to || d <= to)
@@ -111,18 +114,18 @@ export function DatePanel({ day, from, to, clearable, sheet, onPick, onClear }: 
               onPick(typed)
             }
           })}
-          placeholder="Type a date, like 15/10 or tomorrow"
-          aria-label="Type a date"
+          placeholder={i18nT("typeADateLike15")}
+          aria-label={i18nT("typeADate")}
           className="field-surface h-8 w-full rounded-md px-2.5 text-ui-sm text-ink max-sm:text-base pointer-coarse:h-11"
         />
         {typed ? (
           <p className="mt-1 px-0.5 text-meta tabular-nums text-ink-3" aria-live="polite">
-            {format(typed, "EEE d MMM yyyy")} · {inRange(typed) ? "press Enter" : "out of range"}
+            {format(typed, "EEE d MMM yyyy")} · {inRange(typed) ? i18nT("pressEnter") : i18nT("outOfRange")}
           </p>
         ) : null}
       </div>
       {quick.length ? (
-        <div role="group" aria-label="Quick days" className={cn("flex pt-2", sheet ? "gap-2 px-4" : "flex-wrap gap-1.5 px-3 pointer-coarse:gap-4")}>
+        <div role="group" aria-label={i18nT("quickDays")} className={cn("flex pt-2", sheet ? "gap-2 px-4" : "flex-wrap gap-1.5 px-3 pointer-coarse:gap-4")}>
           {quick.map((q) => (
             // In a sheet, the row's width shared, a finger's 44px, as "Clear after"'s chips.
             <button key={q.label} type="button" {...ix("chip")} onClick={() => onPick(q.day)} className={sheet ? "hub-chip-rest inline-flex h-11 flex-1 items-center justify-center rounded-[22px] text-meta font-medium text-ink" : "chip h-6 pointer-coarse:h-11 pointer-coarse:px-3"}>
@@ -144,8 +147,7 @@ export function DatePanel({ day, from, to, clearable, sheet, onPick, onClear }: 
       {clearable && day ? (
         <div className="flex justify-end border-t border-line px-2 py-1.5">
           <button type="button" {...ix("button")} onClick={onClear} className="h-7 rounded-md px-2.5 text-ui-sm text-ink-2 pointer-coarse:h-11 pointer-coarse:px-4">
-            Clear
-          </button>
+            {i18nT("clear2")}</button>
         </div>
       ) : null}
     </div>
@@ -158,6 +160,8 @@ export function DatePanel({ day, from, to, clearable, sheet, onPick, onClear }: 
  * scroller and the hours flow under it, 44px each.
  */
 export function TimePanel({ minutes, since, after, sheet, onPick }: { minutes: number | null; since?: number; after?: number; sheet?: boolean; onPick: (minutes: number) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [text, setText] = React.useState("")
   const typed = React.useMemo(() => (text.trim() ? parseEventText(text, undefined, { clock: true }).startMinutes : undefined), [text])
   return (
@@ -172,12 +176,12 @@ export function TimePanel({ minutes, since, after, sheet, onPick }: { minutes: n
               onPick(typed)
             }
           })}
-          placeholder="Type a time, like 9:30"
-          aria-label="Type a time"
+          placeholder={i18nT("typeATimeLike9")}
+          aria-label={i18nT("typeATime")}
           className="field-surface h-8 w-full rounded-md px-2.5 text-ui-sm text-ink max-sm:text-base pointer-coarse:h-11"
         />
         {typed !== undefined ? (
-          <p className="mt-1 px-0.5 text-meta text-ink-3">{clockTime(new Date(2000, 0, 1, Math.floor(typed / 60), typed % 60))} · press Enter</p>
+          <p className="mt-1 px-0.5 text-meta text-ink-3">{clockTime(new Date(2000, 0, 1, Math.floor(typed / 60), typed % 60))} {i18nT("pressEnter2")}</p>
         ) : null}
       </div>
       <TimeList value={minutes} onPick={onPick} since={since} after={after} flow={sheet} className={sheet ? "px-2 pb-2" : "mt-1 border-t border-line"} />

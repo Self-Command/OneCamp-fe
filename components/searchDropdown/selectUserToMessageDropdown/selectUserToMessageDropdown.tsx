@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { addressOrHandleOf, displayNameOf, matchesPerson, normalizePersonQuery } from "@/lib/personName"
 import { Check, X } from "@/lib/icons";
@@ -27,6 +28,8 @@ export function SelectUserToMessageDropdown({
                                            onSelect,
                                            placeholder = "Search users…",
                                        }: ForwardMessageDropdownProps) {
+      const { t: i18nT } = useTranslation();
+    
 
     const [searchQuery, setSearchQuery] = useState("")
     const [selectedUsers, setSelectedUsers] = useState<UserProfileDataInterface[]>([])
@@ -114,7 +117,7 @@ export function SelectUserToMessageDropdown({
     // column. Who is chosen sits above as neutral chips with a ×.
     return (
         <div className="flex flex-col gap-3">
-            <SearchInput placeholder={placeholder} aria-label="Search people" value={searchQuery} onValueChange={setSearchQuery} />
+            <SearchInput placeholder={placeholder} aria-label={i18nT("searchPeople")} value={searchQuery} onValueChange={setSearchQuery} />
             {selectedUsers.length > 0 && (
                 <div data-picked="" className="flex flex-wrap gap-1.5">
                     {selectedUsers.map((user) => (
@@ -129,7 +132,7 @@ export function SelectUserToMessageDropdown({
                             <span className="text-meta font-medium">{displayNameOf(user)}</span>
                             <button
                                 type="button"
-                                aria-label={`Remove ${displayNameOf(user)}`}
+                                aria-label={i18nT("remove2", { value0: (displayNameOf(user)) })}
                                 // 20px drawn, a finger's 44px to tap (app/phone.css F3).
                                 data-touch-target=""
                                 onClick={(e) => {
@@ -148,12 +151,12 @@ export function SelectUserToMessageDropdown({
                 // A failed read of the people, said as one with Try again, not "No one to message yet".
                 <ErrorState compact subject="people" onRetry={() => void usersList.mutate()} />
             ) : (
-            <div role="listbox" aria-label="People" aria-multiselectable="true" className="-mx-2 max-h-80 overflow-y-auto">
+            <div role="listbox" aria-label={i18nT("people")} aria-multiselectable="true" className="-mx-2 max-h-80 overflow-y-auto">
                 {usersList.isLoading && !usersList.data ? (
-                    <p role="status" className="px-2 py-6 text-center text-ui-sm text-ink-3">Finding people…</p>
+                    <p role="status" className="px-2 py-6 text-center text-ui-sm text-ink-3">{i18nT("findingPeople")}</p>
                 ) : filteredUsers.length === 0 ? (
                     <p className="px-2 py-6 text-center text-ui-sm text-ink-3">
-                        {searchQuery.trim() ? `No one called \u201c${searchQuery.trim()}\u201d here` : "No one to message yet"}
+                        {searchQuery.trim() ? i18nT("noOneCalledHere", { value0: (searchQuery.trim()) }) : i18nT("noOneToMessageYet")}
                     </p>
                 ) : (
                     filteredUsers.map((user) => {
@@ -185,7 +188,7 @@ export function SelectUserToMessageDropdown({
                                 <div className="min-w-0 flex-1">
                                     <div className="flex min-w-0 items-center gap-2">
                                         <span className="truncate text-ui font-medium text-ink">{displayNameOf(user)}</span>
-                                        {isSelf && <span className="shrink-0 text-meta text-ink-3">(you)</span>}
+                                        {isSelf && <span className="shrink-0 text-meta text-ink-3">{i18nT("you2")}</span>}
                                         {user.is_bot && <BotTag userUUID={user.user_uuid} />}
                                     </div>
                                     {second && (

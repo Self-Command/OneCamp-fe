@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The plan and its seats in the workspace menu, for admins (SHELL-15): which
 // plan the workspace is on, how full it is, and the way past the free plan's
@@ -31,6 +32,8 @@ const FILL = { moss: "bg-camp-moss", sun: "bg-camp-sun", danger: "bg-danger" }
  * names no plan), "waiting" while the plan comes.
  */
 function usePlanRow(): null | "waiting" | { label: string; go: () => void; body: ReactNode } {
+    const { t: i18nT } = useTranslation();
+  
   const p = usePlan({ quiet: true })
   const router = useAppRouter()
   const grow = useGrow("plan-row", p.known)
@@ -43,7 +46,7 @@ function usePlanRow(): null | "waiting" | { label: string; go: () => void; body:
   const url = limited ? p.upgradeUrl : undefined
   const cta = url ? removeLimit(p.limit) : ""
   return {
-    label: `Plan: ${planName(p.plan)}, ${seats}.${cta ? ` ${cta}` : ""}`,
+    label: i18nT("plan", { value0: (planName(p.plan)), value1: (seats), value2: (cta ? ` ${cta}` : "") }),
     go: () => (url ? window.open(url, "_blank", "noopener,noreferrer") : router.push("/app/admin?tab=users")),
     body: (
       <>
@@ -70,8 +73,10 @@ function usePlanRow(): null | "waiting" | { label: string; go: () => void; body:
 
 /** The row's room while the plan comes. */
 function Waiting({ className }: { className: string }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
-    <div role="status" aria-label="Loading the plan" aria-busy="true" className={cn("flex h-11 flex-col justify-center gap-2", className)}>
+    <div role="status" aria-label={i18nT("loadingThePlan")} aria-busy="true" className={cn("flex h-11 flex-col justify-center gap-2", className)}>
       <Skeleton className="h-3 w-2/5 rounded" />
       <Skeleton className="h-1 w-full rounded-full" />
     </div>

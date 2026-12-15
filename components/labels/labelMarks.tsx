@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A board's or a doc's sensitivity label on its header (miro-44 L): the chip.
 // It only presents: the label comes from the page's hook (./labelData). The
@@ -20,6 +21,8 @@ import type { SensitivityLabel } from "@/lib/labels/labelTypes"
  * (someone who may change the label); without, a plain mark.
  */
 export function SensitivityChip({ label, onOpen, className }: { label: SensitivityLabel; onOpen?: () => void; className?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const hue = campHueOf(label.colour)
   const rules = ruleLine(label.rules)
   const inner = (
@@ -32,7 +35,7 @@ export function SensitivityChip({ label, onOpen, className }: { label: Sensitivi
   const shape = cn("chip min-w-0 max-w-[10rem] gap-1", className)
   if (!onOpen) {
     return (
-      <span data-item-label={label.name} title={`Labelled ${label.name}: ${rules}`} className={shape}>
+      <span data-item-label={label.name} title={i18nT("labelled2", { value0: (label.name), value1: (rules) })} className={shape}>
         {inner}
       </span>
     )
@@ -42,8 +45,8 @@ export function SensitivityChip({ label, onOpen, className }: { label: Sensitivi
       type="button"
       data-item-label={label.name}
       data-touch-target=""
-      title={`Labelled ${label.name}: ${rules}`}
-      aria-label={`Label: ${label.name}. Change the label`}
+      title={i18nT("labelled2", { value0: (label.name), value1: (rules) })}
+      aria-label={i18nT("labelChangeTheLabel", { value0: (label.name) })}
       onClick={onOpen}
       className={cn(shape, "outline-none transition-colors hover:bg-press focus-visible:ring-2 focus-visible:ring-brand")}
     >

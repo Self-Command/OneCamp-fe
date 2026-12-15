@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The sizes a frame starts at (miro-11: FRAME_PRESETS, 16:9, A4, phone…), as one list: the Frame tool's popover beside
 // the tools on a computer, and the Frames panel's Add a frame (a sheet on a phone, which has no tool bar of ours).
@@ -22,8 +23,10 @@ export function FrameGlyph() {
  * where the Frames panel's ref keeps the sheet cut across a row (components/ui/sheetPeek).
  */
 export function FramePresetList({ onPick, sheet = false, ref }: { onPick: (presetId: string) => void; sheet?: boolean; ref?: React.Ref<HTMLUListElement> }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
-    <ul ref={ref} className="grid gap-px" aria-label="Frame sizes" data-frame-preset-list="">
+    <ul ref={ref} className="grid gap-px" aria-label={i18nT("frameSizes")} data-frame-preset-list="">
       {FRAME_PRESETS.map((p) => {
         const w = 18
         const h = Math.round((p.height / p.width) * w)

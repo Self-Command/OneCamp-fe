@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { addressOrHandleOf, displayNameOf } from "@/lib/personName"
 import { ChatFace } from "@/components/message/chatFace"
@@ -30,12 +31,14 @@ interface MemberRowProps {
  * gone: a role is a word, not a decoration on someone's face.
  */
 export function MemberRow({ user, canManage, isSelf, isCreator, onMakeAdmin, onRemoveAdmin, onRemove }: MemberRowProps) {
+      const { t: i18nT } = useTranslation();
+    
     const name = displayNameOf(user)
     const botKind = useBotKind(user.user_uuid, user.is_bot)
     const second = user.is_bot ? botSubtitle(botKind) : addressOrHandleOf(user)
     // Agents are managed in the Agents section; the creator stays as they are.
     const menu = canManage && !user.is_bot && !isCreator && !isSelf
-    const role = user.user_is_admin || isCreator ? <span className="chip shrink-0">{isCreator ? "Owner" : "Admin"}</span> : null
+    const role = user.user_is_admin || isCreator ? <span className="chip shrink-0">{isCreator ? i18nT("owner") : i18nT("admin")}</span> : null
 
     return (
         <div data-member-row="" className="flex min-h-12 items-center gap-3 rounded-lg px-2 transition-colors duration-[140ms] hover:bg-hover">
@@ -52,20 +55,19 @@ export function MemberRow({ user, canManage, isSelf, isCreator, onMakeAdmin, onR
             {menu ? (
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon-sm" aria-label={`More for ${name}`} className="shrink-0">
+                        <Button variant="ghost" size="icon-sm" aria-label={i18nT("moreFor", { value0: (name) })} className="shrink-0">
                             <MoreHorizontal />
                         </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-44">
                         {user.user_is_admin ? (
-                            <DropdownMenuItem onSelect={() => onRemoveAdmin(user.user_uuid)}>Remove admin role</DropdownMenuItem>
+                            <DropdownMenuItem onSelect={() => onRemoveAdmin(user.user_uuid)}>{i18nT("removeAdminRole2")}</DropdownMenuItem>
                         ) : (
-                            <DropdownMenuItem onSelect={() => onMakeAdmin(user.user_uuid)}>Make admin</DropdownMenuItem>
+                            <DropdownMenuItem onSelect={() => onMakeAdmin(user.user_uuid)}>{i18nT("makeAdmin")}</DropdownMenuItem>
                         )}
                         <DropdownMenuSeparator />
                         <DropdownMenuItem className="text-danger-ink" onSelect={() => onRemove(user.user_uuid)}>
-                            Remove from channel
-                        </DropdownMenuItem>
+                            {i18nT("removeFromChannel")}</DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>
             ) : (

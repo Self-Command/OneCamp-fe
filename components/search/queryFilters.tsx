@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * The search page's filters (docs C2-1): each modifier in the text as a chip
@@ -109,6 +110,8 @@ const GroupChip = memo(function GroupChipView({ group, onRemove, edit, at }: {
   /** Which group of the text it is: a pick finds it again in the text as it is then. */
   at: number
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const label = `Any of: ${group.members.map((m) => (m.mod ? modifierLabel(m.mod) : m.text)).join(", ")}`
   const field = group.field
   const picker =
@@ -127,7 +130,7 @@ const GroupChip = memo(function GroupChipView({ group, onRemove, edit, at }: {
         </Chip>
       </span>
       {picker ? (
-        <FilterButton label="or" filter="or" icon={null} searched>
+        <FilterButton label={i18nT("or2")} filter="or" icon={null} searched>
           {picker}
         </FilterButton>
       ) : null}
@@ -147,6 +150,8 @@ const TASK_STEPS = [
  * searched as the reader may see them), or open, done or unassigned tasks.
  */
 function TaskFields({ edit, close }: { edit: (change: (text: string) => string) => void; close: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [step, setStep] = useState<string | null>(null)
   if (step) {
     const label = TASK_STEPS.find((s) => s.field === step)?.label ?? step
@@ -177,7 +182,7 @@ function TaskFields({ edit, close }: { edit: (change: (text: string) => string) 
           </ComboboxItem>
         ))}
       </ComboboxGroup>
-      <ComboboxGroup heading="Show">
+      <ComboboxGroup heading={i18nT("show")}>
         {TASK_IS_CHOICES.map((c) => (
           <ComboboxItem key={c.value} value={`is-${c.value}`} onSelect={() => edit((text) => setModifier(text, "is", c.value))}>
             {c.label}
@@ -203,6 +208,8 @@ function Choices({ choices, onPick }: { choices: { value: string; label: string 
 
 /** Priority: one, or one and those above it (priority:>=high). */
 function PriorityChoices({ onPick }: { onPick: Pick }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <ComboboxList>
       <ComboboxGroup>
@@ -212,11 +219,10 @@ function PriorityChoices({ onPick }: { onPick: Pick }) {
           </ComboboxItem>
         ))}
       </ComboboxGroup>
-      <ComboboxGroup heading="At least">
+      <ComboboxGroup heading={i18nT("atLeast")}>
         {PRIORITY_CHOICES.slice(1, 3).map((c) => (
           <ComboboxItem key={c.value} value={`at-least-${c.value}`} onSelect={() => onPick(c.value, ">=")}>
-            {c.label} or higher
-          </ComboboxItem>
+            {c.label} {i18nT("orHigher")}</ComboboxItem>
         ))}
       </ComboboxGroup>
     </ComboboxList>
@@ -232,20 +238,22 @@ const AddFilters = memo(function AddFilterButtons({ from, place, date, task, edi
   /** Writes a filter into the text as it is when picked. */
   edit: (change: (text: string) => string) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <>
       {from ? (
-        <FilterButton label="From" icon={<AtSign className="size-3.5" />} searched>
-          <PeopleAndPlaces placeholder="Search people…" people me onPick={(token) => edit((text) => setModifier(text, "from", token))} />
+        <FilterButton label={i18nT("from")} icon={<AtSign className="size-3.5" />} searched>
+          <PeopleAndPlaces placeholder={i18nT("searchPeople2")} people me onPick={(token) => edit((text) => setModifier(text, "from", token))} />
         </FilterButton>
       ) : null}
       {place ? (
-        <FilterButton label="In" icon={<Hash className="size-3.5" />} searched>
-          <PeopleAndPlaces placeholder="Search channels, people, projects…" people places onPick={(token) => edit((text) => setModifier(text, "in", token))} />
+        <FilterButton label={i18nT("in4")} icon={<Hash className="size-3.5" />} searched>
+          <PeopleAndPlaces placeholder={i18nT("searchChannelsPeopleProjects")} people places onPick={(token) => edit((text) => setModifier(text, "in", token))} />
         </FilterButton>
       ) : null}
       {date ? (
-        <FilterButton label="Date" icon={<Calendar className="size-3.5" />}>
+        <FilterButton label={i18nT("date")} icon={<Calendar className="size-3.5" />}>
           <ComboboxList>
             {DATE_PRESETS.map((p) => (
               <ComboboxItem key={p.label} value={p.label} onSelect={() => edit((text) => replaceModifiers(text, DATE_FIELDS, p.field, p.value))}>
@@ -256,7 +264,7 @@ const AddFilters = memo(function AddFilterButtons({ from, place, date, task, edi
         </FilterButton>
       ) : null}
       {task ? (
-        <FilterButton label="Task" icon={<CheckCircle2 className="size-3.5" />} searched>
+        <FilterButton label={i18nT("task")} icon={<CheckCircle2 className="size-3.5" />} searched>
           {(close) => <TaskFields edit={edit} close={close} />}
         </FilterButton>
       ) : null}
@@ -324,6 +332,8 @@ function PeopleAndPlaces({ placeholder, people = false, places = false, projects
   me?: boolean
   onPick: (token: string) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [query, setQuery] = useState("")
   const typed = useDebounce(query.trim(), 200)
   const [found, setFound] = useState<ChannelAndUserListInterfaceResp[]>([])
@@ -353,13 +363,13 @@ function PeopleAndPlaces({ placeholder, people = false, places = false, projects
   const options = useMemo(() => {
     const out: { heading: string; rows: Option[] }[] = []
     const words = typed.toLowerCase()
-    if (me && (!words || "me".startsWith(words))) out.push({ heading: "", rows: [{ key: "me", label: "Me", token: "me" }] })
+    if (me && (!words || "me".startsWith(words))) out.push({ heading: "", rows: [{ key: "me", label: i18nT("me"), token: "me" }] })
     if (people) {
       const rows = found
         .filter((r) => r.type === "user" && r.user_handle)
         .slice(0, 6)
         .map((r) => ({ key: `u-${r.user_uuid}`, label: r.user_name || `@${r.user_handle}`, hint: `@${r.user_handle}`, token: `@${r.user_handle}` }))
-      if (rows.length) out.push({ heading: "People", rows })
+      if (rows.length) out.push({ heading: i18nT("people"), rows })
     }
     const named = (list: { id: string; name: string }[], kind: string) =>
       list
@@ -375,11 +385,11 @@ function PeopleAndPlaces({ placeholder, people = false, places = false, projects
         .filter((r) => r.type === "channel" && r.channel_name)
         .slice(0, 6)
         .map((r) => ({ key: `c-${r.channel_uuid}`, label: `#${r.channel_name}`, token: `#${r.channel_name}` }))
-      if (channels.length) out.push({ heading: "Channels", rows: channels })
+      if (channels.length) out.push({ heading: i18nT("channels"), rows: channels })
       const projectRows = named((projects.data?.data?.user_projects ?? []).map((p) => ({ id: p.project_uuid, name: p.project_name })), "p")
-      if (projectRows.length) out.push({ heading: "Projects", rows: projectRows })
+      if (projectRows.length) out.push({ heading: i18nT("projects"), rows: projectRows })
       const teamRows = named((teams.data?.data ?? []).map((t) => ({ id: t.team_uuid, name: t.team_name })), "t")
-      if (teamRows.length) out.push({ heading: "Teams", rows: teamRows })
+      if (teamRows.length) out.push({ heading: i18nT("teams"), rows: teamRows })
     }
     return out
   }, [typed, found, me, people, places, projectsOnly, projects.data, teams.data])
@@ -388,7 +398,7 @@ function PeopleAndPlaces({ placeholder, people = false, places = false, projects
     <>
       <ComboboxInput value={query} onValueChange={setQuery} placeholder={placeholder} />
       <ComboboxList>
-        <ComboboxEmpty>{projectsOnly ? (projects.data ? "No project of yours by that name." : "Loading…") : typed ? "Nobody and nothing by that name." : "Type a name."}</ComboboxEmpty>
+        <ComboboxEmpty>{projectsOnly ? (projects.data ? i18nT("noProjectOfYoursBy") : i18nT("loading")) : typed ? i18nT("nobodyAndNothingByThat") : i18nT("typeAName")}</ComboboxEmpty>
         {options.map((g) => (
           <ComboboxGroup key={g.heading || "first"} heading={g.heading || undefined}>
             {g.rows.map((o) => (

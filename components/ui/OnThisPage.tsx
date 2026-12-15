@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react"
 import { jumpTo, type Jump } from "@/components/admin/SectionJumps"
@@ -12,6 +13,8 @@ import { cn } from "@/lib/utils/helpers/cn"
  * the page's header carries the same jumps as a menu.
  */
 export function OnThisPageRail({ items, scrollRoot }: { items: Jump[]; scrollRoot: RefObject<HTMLElement | null> }) {
+    const { t: i18nT } = useTranslation();
+  
   const [active, setActive] = useState(items[0]?.id)
   const listRef = useRef<HTMLOListElement>(null)
   const tickRef = useRef<HTMLSpanElement>(null)
@@ -60,8 +63,8 @@ export function OnThisPageRail({ items, scrollRoot }: { items: Jump[]; scrollRoo
   }, [active])
 
   return (
-    <nav aria-label="On this page" data-on-this-page="" className="sticky top-10">
-      <p className="mb-2 text-2xs font-medium text-ink-3">On this page</p>
+    <nav aria-label={i18nT("onThisPage")} data-on-this-page="" className="sticky top-10">
+      <p className="mb-2 text-2xs font-medium text-ink-3">{i18nT("onThisPage")}</p>
       <ol ref={listRef} className="relative space-y-0.5 pl-3">
         <span
           ref={tickRef}

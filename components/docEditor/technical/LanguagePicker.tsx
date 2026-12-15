@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * A code block's language list (docs programme B3, editor.md P1-8): a search
@@ -63,6 +64,8 @@ export function languageRows(query: string, current: string | null, recent: stri
 }
 
 function Picker({ current, onPick, close }: { current: string | null; onPick(id: string): void; close(): void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [query, setQuery] = React.useState("")
   const list = React.useRef<CommandListHandle>(null)
   const input = React.useRef<HTMLInputElement>(null)
@@ -85,8 +88,8 @@ function Picker({ current, onPick, close }: { current: string | null; onPick(id:
           onKeyDown={(e) => {
             if (list.current?.onKeyDown(e)) e.preventDefault()
           }}
-          placeholder="Search languages"
-          aria-label="Search languages"
+          placeholder={i18nT("searchLanguages")}
+          aria-label={i18nT("searchLanguages")}
           className="h-full w-full bg-transparent text-ui-sm text-ink outline-none placeholder:text-ink-3 max-sm:text-base pointer-coarse:text-base"
         />
       </label>
@@ -94,9 +97,9 @@ function Picker({ current, onPick, close }: { current: string | null; onPick(id:
         ref={list}
         items={items}
         onSelect={pick}
-        label="Languages"
+        label={i18nT("languages")}
         query={query}
-        empty="No language by that name"
+        empty={i18nT("noLanguageByThatName")}
         maxHeight={280}
         className="w-full shadow-none"
         comboboxFor={input.current}

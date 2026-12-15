@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // ScheduledMessagesBar: above the message box, what is queued to go in this
 // conversation, and the controls Slack gives for it: send now, reschedule,
@@ -15,6 +16,8 @@ import { useScheduledMessages, type ScheduledMessage } from "@/hooks/useSchedule
 import { SchedulePicker } from "./scheduleSendButton"
 
 export function ScheduledMessagesBar({ target }: { target: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const { items, cancel, sendNow, reschedule } = useScheduledMessages(target)
   const [open, setOpen] = React.useState(false)
   // The list leaves with its last message and is shut when the bar comes back:
@@ -38,13 +41,13 @@ export function ScheduledMessagesBar({ target }: { target: string }) {
       >
         <CalendarClock className="h-3.5 w-3.5 shrink-0" />
         <span className="truncate">{summary}</span>
-        <span className="ml-auto shrink-0 underline underline-offset-2">View</span>
+        <span className="ml-auto shrink-0 underline underline-offset-2">{i18nT("view")}</span>
       </button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Scheduled messages</DialogTitle>
-            <DialogDescription>They send as you, at the time shown, if you can still post here then.</DialogDescription>
+            <DialogTitle>{i18nT("scheduledMessages")}</DialogTitle>
+            <DialogDescription>{i18nT("theySendAsYouAt")}</DialogDescription>
           </DialogHeader>
           <ul className="max-h-[60vh] space-y-2 overflow-y-auto">
             {items.map((m) => (
@@ -68,28 +71,28 @@ function Row({
   onSendNow: (id: string) => Promise<boolean>
   onReschedule: (id: string, at: Date) => Promise<boolean>
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [pick, setPick] = React.useState(false)
   const failed = m.status === "failed"
   return (
     <li className="rounded-md border p-3">
       <p className="line-clamp-3 text-sm">{m.preview || "(attachment)"}</p>
       <p className={`mt-1 text-xs ${failed ? "text-danger-ink" : "text-muted-foreground"}`}>
-        {failed ? m.last_error || "Couldn't be sent" : m.status === "running" ? "Sending…" : `Sends ${formatSendAt(new Date(m.send_at))}`}
+        {failed ? m.last_error || i18nT("couldnTBeSent") : m.status === "running" ? i18nT("sending") : i18nT("sends", { value0: (formatSendAt(new Date(m.send_at))) })}
       </p>
       {m.status !== "running" && (
         <div className="mt-2 flex flex-wrap gap-1.5">
           {!failed && (
             <Button size="sm" variant="secondary" className="h-7 gap-1" onClick={() => onSendNow(m.id)}>
-              <Send className="h-3.5 w-3.5" /> Send now
-            </Button>
+              <Send className="h-3.5 w-3.5" /> {i18nT("sendNow")}</Button>
           )}
           {!failed && (
             <Popover open={pick} onOpenChange={setPick}>
               {/* Open, it tints in ink beside the popover's orange Schedule. */}
               <PopoverTrigger asChild>
                 <Button size="sm" variant="secondary" className="h-7 gap-1" data-tone={pick ? "neutral" : undefined}>
-                  <CalendarClock className="h-3.5 w-3.5" /> Reschedule
-                </Button>
+                  <CalendarClock className="h-3.5 w-3.5" /> {i18nT("reschedule")}</Button>
               </PopoverTrigger>
               {/* Held sideways, the custom time ran off the top: the shared PopoverContent keeps it to the room, scrolling. */}
               <PopoverContent className="w-64 p-2">
@@ -103,7 +106,7 @@ function Row({
             </Popover>
           )}
           <Button size="sm" variant="ghost" className="h-7 gap-1 text-danger-ink hover:text-danger-ink" onClick={() => onCancel(m.id)}>
-            <Trash2 className="h-3.5 w-3.5" /> {failed ? "Dismiss" : "Delete"}
+            <Trash2 className="h-3.5 w-3.5" /> {failed ? i18nT("dismiss") : i18nT("delete")}
           </Button>
         </div>
       )}

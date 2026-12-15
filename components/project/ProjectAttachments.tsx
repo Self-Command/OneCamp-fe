@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { fieldKeyDown } from "@/lib/keys/ime"
@@ -49,6 +50,8 @@ const VIEW_KEY = "oc-project-files-view"
  * keeps its failure on the card with Retry.
  */
 export function ProjectAttachments({ projectId, projectName, canLink = false }: ProjectAttachmentsProps) {
+      const { t: i18nT } = useTranslation();
+    
     const p = useProjectFiles(projectId)
     const fileInputRef = React.useRef<HTMLInputElement>(null)
     const [type, setType] = React.useState<FileTypeFilter>("all")
@@ -127,7 +130,7 @@ export function ProjectAttachments({ projectId, projectName, canLink = false }: 
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="sm" className="gap-1 px-2 text-ui-sm font-[510] text-ink-2" aria-label={`${label}: ${options.find((o) => o.value === value)?.label}`}>
-                    {value === options[0].value && label === "Type" ? "Type" : options.find((o) => o.value === value)?.label}
+                    {value === options[0].value && label === "Type" ? i18nT("type3") : options.find((o) => o.value === value)?.label}
                     <ChevronDown className="size-3.5" aria-hidden="true" />
                 </Button>
             </DropdownMenuTrigger>
@@ -161,20 +164,20 @@ export function ProjectAttachments({ projectId, projectName, canLink = false }: 
                                 onChange={(e) => setQuery(e.target.value)}
                                 data-escape-own=""
                                 onKeyDown={fieldKeyDown((e) => e.key === "Escape" && (setQuery(""), setSearching(false)))}
-                                placeholder="Search files"
-                                aria-label="Search files"
+                                placeholder={i18nT("searchFiles")}
+                                aria-label={i18nT("searchFiles")}
                                 className="min-w-0 flex-1 bg-transparent text-ui-sm text-ink outline-none placeholder:text-ink-3"
                             />
-                            <button type="button" aria-label="Close search" onClick={() => (setQuery(""), setSearching(false))} className="text-ink-3 hover:text-ink">
+                            <button type="button" aria-label={i18nT("closeSearch")} onClick={() => (setQuery(""), setSearching(false))} className="text-ink-3 hover:text-ink">
                                 <X className="size-3.5" />
                             </button>
                         </label>
                     ) : (
-                        <Button variant="ghost" size="icon-sm" className="text-ink-2" aria-label="Search files" onClick={() => setSearching(true)}>
+                        <Button variant="ghost" size="icon-sm" className="text-ink-2" aria-label={i18nT("searchFiles")} onClick={() => setSearching(true)}>
                             <Search className="size-3.5" />
                         </Button>
                     )}
-                    <div role="radiogroup" aria-label="View" className="inline-flex h-7 items-center rounded-md bg-press p-0.5">
+                    <div role="radiogroup" aria-label={i18nT("view")} className="inline-flex h-7 items-center rounded-md bg-press p-0.5">
                         {([["grid", LayoutGrid, "Grid"], ["list", List, "List"]] as const).map(([v, Icon, name]) => (
                             <button
                                 key={v}
@@ -200,8 +203,7 @@ export function ProjectAttachments({ projectId, projectName, canLink = false }: 
                     {p.canAdd && (
                         <Button size="sm" className="gap-1.5" onClick={pickFiles} aria-keyshortcuts="U">
                             <Upload className="size-3.5" aria-hidden="true" />
-                            Upload
-                            <kbd className="ml-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-xs bg-white/20 px-1 text-micro font-medium" aria-hidden="true">U</kbd>
+                            {i18nT("upload")}<kbd className="ml-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-xs bg-white/20 px-1 text-micro font-medium" aria-hidden="true">U</kbd>
                         </Button>
                     )}
                 </div>
@@ -218,7 +220,7 @@ export function ProjectAttachments({ projectId, projectName, canLink = false }: 
                 ) : (
                     <div className="space-y-8">
                         {(p.files.length > 0 || p.uploading.length > 0) && (
-                            <section aria-label="Files">
+                            <section aria-label={i18nT("files2")}>
                                 {filtering && shown.length === 0 && p.uploading.length === 0 ? (
                                     <ProjectFilesNoMatch query={query.trim() || TYPE_FILTERS.find((t) => t.value === type)!.label.toLowerCase()} className="py-10" />
                                 ) : (
@@ -248,10 +250,10 @@ export function ProjectAttachments({ projectId, projectName, canLink = false }: 
                             </section>
                         )}
                         {linked > 0 && (
-                            <section aria-label="Linked docs and boards">
+                            <section aria-label={i18nT("linkedDocsAndBoards")}>
                                 <div className="mb-3 flex max-w-xl items-baseline gap-2">
                                     <h3 className={cn(sectionTitle, "flex items-baseline gap-2")}>
-                                        Linked docs and boards <span className="text-meta font-normal tabular-nums text-ink-3">{linked}</span>
+                                        {i18nT("linkedDocsAndBoards")}{" "}<span className="text-meta font-normal tabular-nums text-ink-3">{linked}</span>
                                     </h3>
                                     <ProjectBoardsLink projectId={projectId} boards={links.boards.length} className="ml-auto" />
                                 </div>
@@ -272,7 +274,7 @@ export function ProjectAttachments({ projectId, projectName, canLink = false }: 
                     <span className="inline-flex size-12 items-center justify-center rounded-xl bg-brand/10 text-brand-text">
                         <Upload className="size-5" />
                     </span>
-                    <p className="text-heading font-semibold text-ink">Drop to upload{projectName ? ` to ${projectName}` : ""}</p>
+                    <p className="text-heading font-semibold text-ink">{i18nT("dropToUpload")}{projectName ? i18nT("to3", { value0: (projectName) }) : ""}</p>
                 </div>
             ) : null}
             {p.canAdd && (

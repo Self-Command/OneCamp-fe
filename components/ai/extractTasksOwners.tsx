@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * A draft's owner and date in the extract dialog's approve list, set before Make tasks (a board's themes,
@@ -33,6 +34,8 @@ export interface DraftOwnerAndDateProps {
 const TOUCH_ROWS = "pointer-coarse:[&>div]:min-h-11 pointer-coarse:[&>div]:items-center pointer-coarse:[&_button]:h-11"
 
 export function DraftOwnerAndDate({ task: t, members, onChange }: DraftOwnerAndDateProps) {
+    const { t: i18nT } = useTranslation();
+  
   const owner: UserProfileDataInterface | undefined =
     members?.find((m) => m.user_uuid === t.assignee_uuid) ?? (t.assignee_uuid ? { user_uuid: t.assignee_uuid, user_name: t.assignee_name ?? "", user_profile_object_key: "" } : undefined)
   const unseeing = !!members && !!t.assignee_uuid && !members.some((m) => m.user_uuid === t.assignee_uuid)
@@ -40,24 +43,23 @@ export function DraftOwnerAndDate({ task: t, members, onChange }: DraftOwnerAndD
     <div className={TOUCH_ROWS}>
       <TaskAssigneePicker
         isAdmin={!!members}
-        label="Owner"
+        label={i18nT("owner")}
         members={members ?? []}
         assignee={owner}
         onChange={(p) => onChange({ assignee_uuid: p?.user_uuid, assignee_name: p ? displayNameOf(p) : undefined })}
       />
       <DateProperty
         isAdmin
-        label="Due"
+        label={i18nT("due")}
         value={dueDate(t.due)}
         onSelect={(d) => onChange({ due: d ? d.toISOString() : undefined })}
         onClear={() => onChange({ due: undefined })}
       />
       {unseeing ? (
         <p role="alert" className="text-2xs text-danger-ink">
-          {t.assignee_name || "This person"} can&apos;t see this project, so this one won&apos;t be made. Pick someone who can.
-        </p>
+          {t.assignee_name || i18nT("thisPerson")} {i18nT("canTSeeThisProject")}</p>
       ) : t.assignee_name && !t.assignee_uuid ? (
-        <p className="text-2xs text-muted-foreground">&ldquo;{t.assignee_name}&rdquo; isn&apos;t anyone here yet. Pick who it is.</p>
+        <p className="text-2xs text-muted-foreground">&ldquo;{t.assignee_name}{i18nT("isnTAnyoneHereYet")}</p>
       ) : null}
     </div>
   )

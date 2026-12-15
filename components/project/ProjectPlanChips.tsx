@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The plan's chips (linear-15), a chunk of its own that ProjectPlanStrip loads
 // once the plan is read. It is handed everything but the lead picker's members,
@@ -78,6 +79,8 @@ export interface PlanChipsProps {
 }
 
 export function PlanChips({ plan, canEdit, canLead, projectId, membersError, registry, registryError, open, onOpen, onPick }: PlanChipsProps) {
+    const { t: i18nT } = useTranslation();
+  
   const opened = (field: PlanField): Opened => ({ open: open === field, onOpenChange: (o) => onOpen(o ? field : null) })
   /** What a part shows: its picker's chip for whoever may change it, else the part as it reads. */
   const part = (field: PlanField, label: string, face: ReactNode, editable: boolean, picker: (chipEl: ReactNode) => ReactNode, approach = false) =>
@@ -125,7 +128,7 @@ export function PlanChips({ plan, canEdit, canLead, projectId, membersError, reg
           ) : (
             <>
               <CircleUser aria-hidden="true" className="size-3.5" />
-              <span className={ghost}>Lead</span>
+              <span className={ghost}>{i18nT("lead")}</span>
             </>
           ),
           canLead,
@@ -137,7 +140,7 @@ export function PlanChips({ plan, canEdit, canLead, projectId, membersError, reg
           dates ? `Dates: ${dates}` : "Set dates",
           <>
             <CalendarRange aria-hidden="true" className="size-3.5" />
-            <span className={cn("whitespace-nowrap tabular-nums", dates ? "text-foreground" : ghost)}>{dates || "Dates"}</span>
+            <span className={cn("whitespace-nowrap tabular-nums", dates ? "text-foreground" : ghost)}>{dates || i18nT("dates")}</span>
           </>,
           canEdit,
           (chipEl) => <PopoverPart field="dates" plan={plan} onPick={onPick} opened={opened("dates")} chipEl={chipEl} />,
@@ -160,7 +163,7 @@ export function PlanChips({ plan, canEdit, canLead, projectId, membersError, reg
           ) : (
             <>
               <Tag aria-hidden="true" className="size-3.5" />
-              <span className={ghost}>Labels</span>
+              <span className={ghost}>{i18nT("labels")}</span>
             </>
           ),
           canEdit,
@@ -189,14 +192,16 @@ function PopoverPart({ field, plan, onPick, opened, chipEl }: PickerProps & { fi
 
 /** Each category's built-in status, then the workspace's own in it, in their order: a task's status picker's look. */
 function StatusPicker({ plan, registry, registryError, onPick, opened, chipEl }: PickerProps & { registry: PlanRegistry | undefined; registryError: ReactNode }) {
+    const { t: i18nT } = useTranslation();
+  
   const own = registry?.statuses ?? []
   return (
     <Combobox {...opened}>
       <ComboboxTrigger asChild>{chipEl}</ComboboxTrigger>
-      <ComboboxContent label="Status">
-        <ComboboxInput placeholder="Change status…" />
+      <ComboboxContent label={i18nT("status")}>
+        <ComboboxInput placeholder={i18nT("changeStatusPlaceHolder")} />
         <ComboboxList>
-          <ComboboxEmpty>No status matches.</ComboboxEmpty>
+          <ComboboxEmpty>{i18nT("noStatusMatches")}</ComboboxEmpty>
           {PLAN_CATEGORIES.map((c) => {
             const color = registry?.categories.find((k) => k.key === c.key)?.color ?? "slate"
             return (
@@ -241,6 +246,8 @@ function StatusPicker({ plan, registry, registryError, onPick, opened, chipEl }:
  * Once opened it keeps the read, so the list stays whole while it closes (its fade, or the sheet's slide at 390).
  */
 function LeadPicker({ plan, projectId, membersError, onPick, opened, chipEl }: PickerProps & Pick<PlanChipsProps, "projectId" | "membersError">) {
+    const { t: i18nT } = useTranslation();
+  
   const asked = useLatch(opened.open)
   const read = useProjectMembers(asked ? projectId : undefined)
   const members: PlanMember[] | undefined = read.members
@@ -255,12 +262,12 @@ function LeadPicker({ plan, projectId, membersError, onPick, opened, chipEl }: P
   return (
     <Combobox {...opened}>
       <ComboboxTrigger asChild>{chipEl}</ComboboxTrigger>
-      <ComboboxContent label="Lead">
-        <ComboboxInput placeholder="Choose a lead…" />
+      <ComboboxContent label={i18nT("lead")}>
+        <ComboboxInput placeholder={i18nT("chooseALead")} />
         <ComboboxList>
-          <ComboboxEmpty>No member matches.</ComboboxEmpty>
+          <ComboboxEmpty>{i18nT("noMemberMatches2")}</ComboboxEmpty>
           <ComboboxItem value="no lead" checked={!current} onSelect={() => onPick({ lead_uuid: null }, { lead: null })}>
-            <span className="truncate text-ink-3">No lead</span>
+            <span className="truncate text-ink-3">{i18nT("noLead")}</span>
           </ComboboxItem>
           {people.map((m) => (
             <ComboboxItem
@@ -279,8 +286,7 @@ function LeadPicker({ plan, projectId, membersError, onPick, opened, chipEl }: P
           ? membersError(read.retry)
           : !members && (
               <p role="status" className="px-3 py-2 text-xs text-ink-3">
-                Reading the members…
-              </p>
+                {i18nT("readingTheMembers")}</p>
             )}
       </ComboboxContent>
     </Combobox>
@@ -289,6 +295,8 @@ function LeadPicker({ plan, projectId, membersError, onPick, opened, chipEl }: P
 
 /** The workspace's labels to tick, and a new one made from what's typed (it joins the workspace's list). */
 function LabelsPicker({ plan, registry, registryError, onPick, opened, chipEl }: PickerProps & { registry: PlanRegistry | undefined; registryError: ReactNode }) {
+    const { t: i18nT } = useTranslation();
+  
   const [query, setQuery] = useState("")
   const all = registry?.labels ?? []
   const on = new Set((plan.labels ?? []).map((l) => l.id))
@@ -313,13 +321,13 @@ function LabelsPicker({ plan, registry, registryError, onPick, opened, chipEl }:
       }}
     >
       <ComboboxTrigger asChild>{chipEl}</ComboboxTrigger>
-      <ComboboxContent label="Labels">
+      <ComboboxContent label={i18nT("labels")}>
         {/* Not knowing the workspace's labels, it can't tell a new one from one that exists: a failed read offers Try again, never Make. */}
         {registryError ?? (
           <>
-            <ComboboxInput value={query} onValueChange={setQuery} placeholder="Find or make a label…" maxLength={40} />
+            <ComboboxInput value={query} onValueChange={setQuery} placeholder={i18nT("findOrMakeALabel")} maxLength={40} />
             <ComboboxList>
-              <ComboboxEmpty>{registry ? (name ? "No label matches." : "No labels yet: type a name to make one.") : "Reading the labels…"}</ComboboxEmpty>
+              <ComboboxEmpty>{registry ? (name ? i18nT("noLabelMatches") : i18nT("noLabelsYetTypeA")) : i18nT("readingTheLabels")}</ComboboxEmpty>
               {all.map((l) => {
                 const has = on.has(l.id)
                 return (
@@ -332,11 +340,11 @@ function LabelsPicker({ plan, registry, registryError, onPick, opened, chipEl }:
               {registry && name && !taken && !full && (
                 <ComboboxItem value={`__make__${name}`} onSelect={make}>
                   <Plus aria-hidden="true" className="size-3.5 text-ink-3" />
-                  <span className="truncate">Make “{name}”</span>
+                  <span className="truncate">{i18nT("make2")}{name}”</span>
                 </ComboboxItem>
               )}
             </ComboboxList>
-            {full && <p className="border-t border-line px-2 pt-1.5 text-xs text-ink-3">A project carries at most {MOST_PLAN_LABELS} labels.</p>}
+            {full && <p className="border-t border-line px-2 pt-1.5 text-xs text-ink-3">{i18nT("aProjectCarriesAtMost")}{" "}{MOST_PLAN_LABELS} {i18nT("labels2")}</p>}
           </>
         )}
       </ComboboxContent>

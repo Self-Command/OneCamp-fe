@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // ResourceViewersDialog: generic "Viewed by" list for any resource (doc, board,
 // ...). One row per distinct viewer with their most recent view time (Google
@@ -62,6 +63,8 @@ function ResourceViewersDialog({
   insightsEndpoint,
   hue,
 }: ResourceViewersDialogProps) {
+    const { t: i18nT } = useTranslation();
+  
   const [viewers, setViewers] = React.useState<ResourceViewer[]>([])
   const [total, setTotal] = React.useState(0)
   const [hasMore, setHasMore] = React.useState(false)
@@ -122,9 +125,9 @@ function ResourceViewersDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Eye className="h-4 w-4" />
-            Viewed by {total > 0 ? total : ""}
+            {i18nT("viewedBy")}{" "}{total > 0 ? total : ""}
           </DialogTitle>
-          <DialogDescription>Everyone who has opened this {noun}, most recent first.</DialogDescription>
+          <DialogDescription>{i18nT("everyoneWhoHasOpenedThis")}{" "}{noun}{i18nT("mostRecentFirst")}</DialogDescription>
         </DialogHeader>
 
         {insights && <InsightsStrip load={insights} hue={hue} />}
@@ -133,9 +136,9 @@ function ResourceViewersDialog({
           {failedFirst ? (
             <ErrorState compact subject={`who viewed this ${noun}`} detail={refusalReason(load.error)} onRetry={() => void fetchPage(0)} />
           ) : load.state === "loading" && viewers.length === 0 ? (
-            <ResourceListSkeleton label="Loading viewers" />
+            <ResourceListSkeleton label={i18nT("loadingViewers")} />
           ) : viewers.length === 0 ? (
-            <ResourceListEmpty icon={Eye} title="No views yet" description={`People who open this ${noun} show here, most recent first.`} />
+            <ResourceListEmpty icon={Eye} title={i18nT("noViewsYet")} description={i18nT("peopleWhoOpenThisShow", { value0: (noun) })} />
           ) : (
             <>
               {viewers.map((v) => (
@@ -143,10 +146,9 @@ function ResourceViewersDialog({
               ))}
               {failedMore && (
                 <div role="alert" className="flex items-center justify-between gap-2 px-2 pt-2 text-xs text-muted-foreground">
-                  <span>{refusalReason(load.error) ?? "Couldn't load more viewers. Nothing has been lost."}</span>
+                  <span>{refusalReason(load.error) ?? i18nT("couldnTLoadMoreViewers")}</span>
                   <Button variant="ghost" size="sm" onClick={() => void fetchPage(pageIndexRef.current + 1)}>
-                    Try again
-                  </Button>
+                    {i18nT("tryAgain")}</Button>
                 </div>
               )}
               {hasMore && !failedMore && (
@@ -159,8 +161,7 @@ function ResourceViewersDialog({
                     onClick={() => fetchPage(pageIndexRef.current + 1)}
                   >
                     {load.state === "loading" ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : null}
-                    Load more
-                  </Button>
+                    {i18nT("loadMore")}</Button>
                 </div>
               )}
             </>
@@ -175,6 +176,8 @@ function ResourceViewersDialog({
 type Load = { state: "loading" } | { state: "ready" } | { state: "failed"; error: unknown; page: number }
 
 function ViewerRow({ viewer, isSelf }: { viewer: ResourceViewer; isSelf: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   const relative = useRelativeTime(viewer.last_viewed_at)
   const { src } = useUserAvatar(viewer.user_profile_object_key)
   const name = displayNameOf(viewer) || "Someone"
@@ -185,9 +188,9 @@ function ViewerRow({ viewer, isSelf }: { viewer: ResourceViewer; isSelf: boolean
       <div className="min-w-0 flex-1">
         <div className="truncate text-sm font-medium">
           {name}
-          {isSelf && <span className="ml-1 text-xs font-normal text-muted-foreground">(you)</span>}
+          {isSelf && <span className="ml-1 text-xs font-normal text-muted-foreground">{i18nT("you2")}</span>}
         </div>
-        <div className="text-xs text-muted-foreground">Viewed {midSentence(relative) || "just now"}</div>
+        <div className="text-xs text-muted-foreground">{i18nT("viewed")}{" "}{midSentence(relative) || i18nT("justNow")}</div>
       </div>
     </div>
   )

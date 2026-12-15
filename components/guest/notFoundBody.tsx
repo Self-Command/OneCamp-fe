@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
@@ -12,15 +13,17 @@ import { app_home_path, app_login_path } from "@/types/paths"
  * It comes in as a chunk of its own, only when a 404 is drawn (notFoundView).
  */
 export default function NotFoundBody() {
+      const { t: i18nT } = useTranslation();
+    
     return (
         <PublicGone
             surface="not-found"
             noun="page"
             detail="The link may be old or mistyped, or what it pointed to was deleted."
-            back={{ label: "Go to your workspace", href: app_home_path }}
+            back={{ label: i18nT("goToYourWorkspace"), href: app_home_path }}
             more={
                 <Button asChild variant="ghost" size="sm">
-                    <Link href={app_login_path}>Sign in</Link>
+                    <Link href={app_login_path}>{i18nT("signIn")}</Link>
                 </Button>
             }
         />

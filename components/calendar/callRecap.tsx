@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useEffect, useId, useRef, useState } from "react"
 import Link from "next/link"
@@ -53,6 +54,8 @@ type Step = "idle" | "loading" | "error" | "pick" | "making"
 type Spot = "make" | "select" | "retry" | "close" | "task"
 
 function Item({ item, index, callKey, means }: { item: ActionItem; index: number; callKey: string; means?: RecapMeans }) {
+    const { t: i18nT } = useTranslation();
+  
   const [step, setStep] = useState<Step>("idle")
   const [list, setList] = useState<{ uuid: string; name: string }[]>([])
   const [project, setProject] = useState("")
@@ -104,13 +107,12 @@ function Item({ item, index, callKey, means }: { item: ActionItem; index: number
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
         <span className="min-w-0 flex-1 basis-40 text-foreground">{item.text}</span>
         {item.owner && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">{item.owner}</span>}
-        {due && <span className="text-xs text-muted-foreground">{`Due ${due}`}</span>}
+        {due && <span className="text-xs text-muted-foreground">{i18nT("due3", { value0: (due) })}</span>}
         {item.task ? (
           <Button asChild size="sm" variant="ghost" className="max-sm:min-h-10">
-            <Link ref={taskRef} href={`${app_task_path}/${item.task}`} aria-label={`Open task: ${item.text}`}>
+            <Link ref={taskRef} href={`${app_task_path}/${item.task}`} aria-label={i18nT("openTask", { value0: (item.text) })}>
               <ListTodo className="size-4" aria-hidden />
-              Task
-            </Link>
+              {i18nT("task")}</Link>
           </Button>
         ) : means && (step === "idle" || step === "loading") ? (
           <Button
@@ -119,41 +121,36 @@ function Item({ item, index, callKey, means }: { item: ActionItem; index: number
             size="sm"
             variant="secondary"
             className="max-sm:min-h-10"
-            aria-label={`Make task: ${item.text}`}
+            aria-label={i18nT("makeTask", { value0: (item.text) })}
             busy={step === "loading"}
             onClick={() => void open()}
           >
             <ListTodo className="size-4" aria-hidden />
-            Make task
-          </Button>
+            {i18nT("makeTask2")}</Button>
         ) : null}
       </div>
       {step === "loading" && (
         <p role="status" className="text-xs text-muted-foreground">
-          Reading your projects…
-        </p>
+          {i18nT("readingYourProjects")}</p>
       )}
       {step === "error" && (
         <div role="alert" className="flex flex-wrap items-center gap-2 text-xs text-danger-ink">
-          {typeof navigator !== "undefined" && navigator.onLine === false ? "You're offline. Couldn't load your projects." : "Couldn't load your projects."}
+          {typeof navigator !== "undefined" && navigator.onLine === false ? i18nT("youReOfflineCouldnT") : i18nT("couldnTLoadYourProjects")}
           <Button ref={retryRef} type="button" size="sm" variant="ghost" className="max-sm:min-h-10" onClick={() => void open()}>
-            Try again
-          </Button>
+            {i18nT("tryAgain")}</Button>
         </div>
       )}
       {(step === "pick" || step === "making") &&
         (list.length === 0 ? (
           <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-            You&apos;re in no project to add it to.
-            <Button ref={closeRef} type="button" size="sm" variant="ghost" className="max-sm:min-h-10" onClick={() => go("make", "idle")}>
-              Close
-            </Button>
+            {i18nT("youReInNoProject")}<Button ref={closeRef} type="button" size="sm" variant="ghost" className="max-sm:min-h-10" onClick={() => go("make", "idle")}>
+              {i18nT("closeAction")}</Button>
           </div>
         ) : (
           <div className="flex flex-wrap items-center gap-1.5">
             <select
               ref={selectRef}
-              aria-label="Project for the task"
+              aria-label={i18nT("projectForTheTask")}
               value={project}
               onChange={(e) => setProject(e.target.value)}
               className="h-11 min-w-0 flex-1 basis-40 rounded-md border border-border bg-background px-2 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring md:h-9"
@@ -165,11 +162,9 @@ function Item({ item, index, callKey, means }: { item: ActionItem; index: number
               ))}
             </select>
             <Button type="button" size="sm" className="max-sm:min-h-10" busy={step === "making"} onClick={() => void make()}>
-              Make
-            </Button>
+              {i18nT("make")}</Button>
             <Button type="button" size="sm" variant="ghost" className="max-sm:min-h-10" onClick={() => go("make", "idle")}>
-              Cancel
-            </Button>
+              {i18nT("cancel")}</Button>
           </div>
         ))}
     </li>
@@ -177,6 +172,8 @@ function Item({ item, index, callKey, means }: { item: ActionItem; index: number
 }
 
 export function CallRecap({ callKey, recap, items, means }: { callKey: string; recap?: string; items?: ActionItem[]; means?: RecapMeans }) {
+    const { t: i18nT } = useTranslation();
+  
   const titleId = useId()
   const sections = recap ? recapSections(recap) : []
   const has = items?.some((it) => it.text)
@@ -185,8 +182,7 @@ export function CallRecap({ callKey, recap, items, means }: { callKey: string; r
     <section aria-labelledby={titleId} className="flex flex-col gap-2 rounded-lg bg-primary/5 px-3 py-2.5">
       <h4 id={titleId} className="flex items-center gap-1.5 text-xs font-semibold text-primary">
         <Sparkles className="size-3.5" aria-hidden />
-        Recap
-      </h4>
+        {i18nT("recap")}</h4>
       {sections.map((s, i) => (
         <div key={i} className="flex flex-col gap-0.5">
           {s.heading && <h5 className="text-xs font-medium text-muted-foreground">{s.heading}</h5>}
@@ -199,7 +195,7 @@ export function CallRecap({ callKey, recap, items, means }: { callKey: string; r
       ))}
       {has && (
         <div className="flex flex-col gap-1">
-          <h5 className="text-xs font-medium text-muted-foreground">Action items</h5>
+          <h5 className="text-xs font-medium text-muted-foreground">{i18nT("actionItems")}</h5>
           <ul className="flex flex-col gap-1.5">
             {items!.map((it, i) => (it.text ? <Item key={i} item={it} index={i} callKey={callKey} means={means} /> : null))}
           </ul>

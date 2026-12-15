@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import dynamic from "next/dynamic"
 import { useEffect, useState } from "react"
@@ -50,6 +51,8 @@ const PLACE_HREFS = Object.values(PLACES)
  * 25-36 ms of self time).
  */
 export function ProfileMenuBody() {
+    const { t: i18nT } = useTranslation();
+  
   const self = useFetchOnlyOnce<UserProfileInterface>(GetEndpointUrl.SelfProfile)
   const profile = self.data?.data
   const dispatch = useDispatch()
@@ -76,7 +79,7 @@ export function ProfileMenuBody() {
 
   return (
     <>
-      <DropdownMenuContent side="top" align="start" sideOffset={6} aria-label="Profile and settings" onCloseAutoFocus={returnFocusUnlessLeft} className="shell-menu shell-pop">
+      <DropdownMenuContent side="top" align="start" sideOffset={6} aria-label={i18nT("profileAndSettings")} onCloseAutoFocus={returnFocusUnlessLeft} className="shell-menu shell-pop">
         <WarmRoutes hrefs={PLACE_HREFS} />
         <div className="flex items-center gap-2.5 px-2 pb-2.5 pt-2">
           <FootAvatar profile={profile} size={36} />
@@ -102,15 +105,15 @@ export function ProfileMenuBody() {
             {status ? (
               <>
                 {status.emoji && <span className="text-sm leading-none">{status.emoji}</span>}
-                <span className="truncate text-ink">{status.text || "Status set"}</span>
+                <span className="truncate text-ink">{status.text || i18nT("statusSet")}</span>
               </>
             ) : (
-              <span className="truncate text-ink-3">Set a status</span>
+              <span className="truncate text-ink-3">{i18nT("setAStatus")}</span>
             )}
           </DropdownMenuItem>
           {status && (
             <DropdownMenuItem asChild onSelect={(e) => { e.preventDefault(); clearStatus() }} className="grid size-6 place-items-center rounded-[6px] p-0 text-ink-3 data-[highlighted]:text-ink [&>svg]:size-3.5">
-              <button type="button" aria-label="Clear status">
+              <button type="button" aria-label={i18nT("clearStatus")}>
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </DropdownMenuItem>
@@ -120,24 +123,22 @@ export function ProfileMenuBody() {
         {focus.focusUntil ? (
           <DropdownMenuItem className="shell-menu-item" onSelect={() => void focus.end()}>
             <Focus aria-hidden="true" />
-            End focus time
-            <span className="shell-menu-meta">{left} left</span>
+            {i18nT("endFocusTime")}<span className="shell-menu-meta">{left} left</span>
           </DropdownMenuItem>
         ) : (
           <DropdownMenuItem className="shell-menu-item" onSelect={() => void focus.start(60)}>
             <Focus aria-hidden="true" />
-            Start focus time
-            <span className="shell-menu-meta">1 h</span>
+            {i18nT("startFocusTime")}<span className="shell-menu-meta">1 h</span>
             <span data-kbd-hint="" className="kbd ml-1.5">F</span>
           </DropdownMenuItem>
         )}
         <DropdownMenuSub>
           <DropdownMenuSubTrigger className="shell-menu-item" textValue={pausedUntil ? "Notifications paused" : "Pause notifications"}>
             <BellOff aria-hidden="true" />
-            <span className="min-w-0 flex-1 truncate">{pausedUntil ? "Notifications paused" : "Pause notifications"}</span>
+            <span className="min-w-0 flex-1 truncate">{pausedUntil ? i18nT("notificationsPaused") : i18nT("pauseNotifications")}</span>
             {/* How long is left, as the hub's pill (pauseLeftLabel). */}
             {pausedUntil ? (
-              <span data-pause-pill="" title={`Paused until ${formatSendAt(pausedUntil)}`} className="inline-flex h-5 items-center rounded-[10px] bg-camp-sun-tint px-2 text-micro font-medium tabular-nums text-camp-sun-ink">
+              <span data-pause-pill="" title={i18nT("pausedUntil", { value0: (formatSendAt(pausedUntil)) })} className="inline-flex h-5 items-center rounded-[10px] bg-camp-sun-tint px-2 text-micro font-medium tabular-nums text-camp-sun-ink">
                 {pauseLeftLabel(pausedUntil).replace("Paused · ", "")} left
               </span>
             ) : null}
@@ -145,7 +146,7 @@ export function ProfileMenuBody() {
           <DropdownMenuSubContent sideOffset={6} alignOffset={-4} className="shell-menu shell-pop">
             {pausedUntil && (
               <>
-                <DropdownMenuItem className="shell-menu-item" onSelect={() => void resume()}>Resume notifications</DropdownMenuItem>
+                <DropdownMenuItem className="shell-menu-item" onSelect={() => void resume()}>{i18nT("resumeNotifications")}</DropdownMenuItem>
                 <div className="shell-menu-sep" />
               </>
             )}
@@ -157,25 +158,22 @@ export function ProfileMenuBody() {
                 <span className="shell-menu-meta tabular-nums">{pauseEndsLine(p, clockTime)}</span>
               </DropdownMenuItem>
             ))}
-            <DropdownMenuItem className="shell-menu-item" onSelect={() => setPauseOpen(true)}>Custom…</DropdownMenuItem>
+            <DropdownMenuItem className="shell-menu-item" onSelect={() => setPauseOpen(true)}>{i18nT("custom2")}</DropdownMenuItem>
             <div className="shell-menu-sep" />
-            <DropdownMenuItem className="shell-menu-item" onSelect={() => go(PLACES.schedule)}>Notification schedule…</DropdownMenuItem>
+            <DropdownMenuItem className="shell-menu-item" onSelect={() => go(PLACES.schedule)}>{i18nT("notificationSchedule")}</DropdownMenuItem>
           </DropdownMenuSubContent>
         </DropdownMenuSub>
         <div className="shell-menu-sep" />
         <DropdownMenuItem className="shell-menu-item" onSelect={() => dispatch(openUI({ key: "selfUserProfile" }))}>
           <CircleUser aria-hidden="true" />
-          Your profile
-        </DropdownMenuItem>
+          {i18nT("yourProfile2")}</DropdownMenuItem>
         <DropdownMenuItem className="shell-menu-item" onSelect={() => go(PLACES.settings)}>
           <Settings aria-hidden="true" />
-          Settings
-          <span data-kbd-hint="" className="kbd ml-auto">,</span>
+          {i18nT("settings")}<span data-kbd-hint="" className="kbd ml-auto">,</span>
         </DropdownMenuItem>
         <DropdownMenuItem className="shell-menu-item" onSelect={() => openShortcuts()}>
           <Keyboard aria-hidden="true" />
-          Keyboard shortcuts
-          <span data-kbd-hint="" className="kbd ml-auto">?</span>
+          {i18nT("keyboardShortcuts")}<span data-kbd-hint="" className="kbd ml-auto">?</span>
         </DropdownMenuItem>
         {/* Appearance (hub P2): Light, Dark and System as one sliding
             segmented control, and the six theme colours under it. */}
@@ -184,8 +182,7 @@ export function ProfileMenuBody() {
           more={
             <DropdownMenuItem asChild onSelect={() => go(PLACES.colours)} className="shrink-0 rounded-sm px-1 py-0 text-meta text-ink-3 hover:text-foreground data-[highlighted]:text-foreground">
               <button type="button" data-more-colours="">
-                More colours
-              </button>
+                {i18nT("moreColours")}</button>
             </DropdownMenuItem>
           }
         />
@@ -194,8 +191,7 @@ export function ProfileMenuBody() {
             and Slack draw it. Danger ink is for what destroys (hub critic). */}
         <DropdownMenuItem className="shell-menu-item" onSelect={logout}>
           <LogOut aria-hidden="true" />
-          Sign out
-        </DropdownMenuItem>
+          {i18nT("signOut")}</DropdownMenuItem>
       </DropdownMenuContent>
       {pauseOpen || pauseUsed ? <PauseNotificationsDialog open={pauseOpen} onOpenChange={setPauseOpen} /> : null}
     </>

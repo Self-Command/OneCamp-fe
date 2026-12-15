@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { personHue } from "@/lib/utils/getAvatarColor"
 import React from "react"
@@ -89,10 +90,12 @@ export function InviteAvatar({ inv, joinedNow, spanRef }: { inv: Invitation; joi
 }
 
 function Expiry({ inv }: { inv: Invitation }) {
-  if (inv.status === "joined") return <DotWord tone="ok">Joined</DotWord>
-  if (inv.status === "expired") return <DotWord tone="neutral">Expired</DotWord>
+    const { t: i18nT } = useTranslation();
+  
+  if (inv.status === "joined") return <DotWord tone="ok">{i18nT("joined")}</DotWord>
+  if (inv.status === "expired") return <DotWord tone="neutral">{i18nT("expired")}</DotWord>
   const text = expiryText(inv)
-  if (!text) return <DotWord tone="neutral">Pending</DotWord>
+  if (!text) return <DotWord tone="neutral">{i18nT("pending")}</DotWord>
   return <DotWord tone={expiresSoon(inv) ? "sun" : "neutral"}>{text}</DotWord>
 }
 
@@ -111,8 +114,10 @@ export const AdminInvitationList: React.FC<AdminInvitationListProps> = ({
   justJoined,
   celebrateRef,
 }) => {
+    const { t: i18nT } = useTranslation();
+  
   return (
-    <PeopleRows label="Invitations">
+    <PeopleRows label={i18nT("invitations")}>
       {invitations.map((inv) => {
         const live = isLive(inv)
         const now = justJoined?.has(inv.id)
@@ -131,32 +136,31 @@ export const AdminInvitationList: React.FC<AdminInvitationListProps> = ({
             }
             cells={[<Expiry key="exp" inv={inv} />]}
             menu={
-              <RowMenu label={`Actions for the invitation to ${inv.email}`}>
+              <RowMenu label={i18nT("actionsForTheInvitationTo", { value0: (inv.email) })}>
                 {inv.status !== "joined" && (
                   <DropdownMenuItem
                     disabled={isSubmitting || resendingEmail === inv.email}
                     onSelect={() => onResend(inv.email)}
-                    aria-label={inv.status === "expired" ? `Send ${inv.email} a new invitation link` : `Resend invitation to ${inv.email}`}
+                    aria-label={inv.status === "expired" ? i18nT("sendANewInvitationLink", { value0: (inv.email) }) : i18nT("resendInvitationTo", { value0: (inv.email) })}
                   >
                     <RefreshCw aria-hidden="true" className={resendingEmail === inv.email ? "animate-spin" : undefined} />
-                    {inv.status === "expired" ? "Send a new link" : "Resend"}
+                    {inv.status === "expired" ? i18nT("sendANewLink") : "Resend"}
                   </DropdownMenuItem>
                 )}
                 {inv.invite_link && live && (
-                  <DropdownMenuItem onSelect={() => onCopyLink(inv.invite_link!)} aria-label={`Copy the invitation link for ${inv.email}`}>
+                  <DropdownMenuItem onSelect={() => onCopyLink(inv.invite_link!)} aria-label={i18nT("copyTheInvitationLinkFor", { value0: (inv.email) })}>
                     <Copy aria-hidden="true" />
-                    Copy link
-                  </DropdownMenuItem>
+                    {i18nT("copyLink")}</DropdownMenuItem>
                 )}
                 {inv.status !== "joined" && <DropdownMenuSeparator />}
                 <DropdownMenuItem
                   variant={live ? "destructive" : "default"}
                   disabled={isSubmitting}
                   onSelect={() => onDelete(inv)}
-                  aria-label={live ? `Revoke the invitation to ${inv.email}` : `Clear ${inv.email}'s invitation from the list`}
+                  aria-label={live ? i18nT("revokeTheInvitationTo2", { value0: (inv.email) }) : i18nT("clearSInvitationFromThe2", { value0: (inv.email) })}
                 >
                   <Trash2 aria-hidden="true" />
-                  {live ? "Revoke…" : "Clear from the list"}
+                  {live ? i18nT("revoke3") : i18nT("clearFromTheList")}
                 </DropdownMenuItem>
               </RowMenu>
             }

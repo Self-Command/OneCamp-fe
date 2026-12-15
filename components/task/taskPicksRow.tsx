@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // TaskPickRow's twin (./taskPickRow) for a list a task may be in several of:
 // its Release row (jira-04). The same row (PickRowShell), with a list to
@@ -32,6 +33,8 @@ export function TaskPicksRow({
   disabled: boolean
   property?: string
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const ids = chosen.map((c) => c.id)
   const toggle = (id: string) => onPick(ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id])
   return (
@@ -41,9 +44,9 @@ export function TaskPicksRow({
           {chosen.length ? chosen.map((c) => c.label).join(", ") : undefined}
         </ComboboxField>
         <ComboboxContent label={label}>
-          <ComboboxInput placeholder={`Find a ${label.toLowerCase()}…`} />
+          <ComboboxInput placeholder={i18nT("findA", { value0: (label.toLowerCase()) })} />
           <ComboboxList>
-            <ComboboxEmpty>None by that name.</ComboboxEmpty>
+            <ComboboxEmpty>{i18nT("noneByThatName")}</ComboboxEmpty>
             {options.map((o) => (
               <ComboboxItem key={o.id} value={o.id} keywords={[o.label]} checked={ids.includes(o.id)} disabled={o.disabled} onSelect={toggle}>
                 {o.label}

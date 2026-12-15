@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A project's releases (P10-1b web; jira-04, Jira's Releases tied to Git;
 // linear-36: a release ties tasks to a deploy, with notes drafted by the AI
@@ -55,6 +56,8 @@ export interface ReleasesProps {
 }
 
 export default function ProjectReleases({ projectId, http, ai, failed, empty }: ReleasesProps) {
+    const { t: i18nT } = useTranslation();
+  
   const calls = React.useMemo(() => releaseCalls(http, projectId), [http, projectId])
   const list = useKeptRead<ReleaseListing>(releasesPath(projectId), calls.list)
   const [more, setMore] = React.useState<{ releases: Release[]; next: string } | null>(null)
@@ -73,15 +76,14 @@ export default function ProjectReleases({ projectId, http, ai, failed, empty }: 
   const newRelease = canEdit ? (
     <Button size="sm" onClick={() => setMaking(true)}>
       <Plus aria-hidden />
-      New release
-    </Button>
+      {i18nT("newRelease")}</Button>
   ) : undefined
 
   return (
     <div data-releases="" className="mx-auto flex w-full max-w-5xl flex-col gap-3 px-4 py-4 sm:px-5">
       {releases.length === 0 ? (
         empty({
-          title: "No releases yet",
+          title: i18nT("noReleasesYet"),
           description: canEdit
             ? "A release gathers the tasks that ship together, with a target day and its notes. Tag it in Git and its builds and deploys report here."
             : "A release gathers the tasks that ship together. The project's admins make them.",
@@ -90,11 +92,11 @@ export default function ProjectReleases({ projectId, http, ai, failed, empty }: 
       ) : (
         <>
           <div className="flex items-center justify-between gap-2">
-            <p className="text-ui-sm text-ink-3">{releases.length === 1 ? "1 release" : `${releases.length} releases`}</p>
+            <p className="text-ui-sm text-ink-3">{releases.length === 1 ? i18nT("t1Release") : i18nT("releases", { value0: (releases.length) })}</p>
             {newRelease}
           </div>
-          {list.failed && <p role="alert" className="text-meta text-danger-ink">The releases couldn&apos;t be read again. What&apos;s shown is from before.</p>}
-          <ul className="flex flex-col gap-2" aria-label="Releases">
+          {list.failed && <p role="alert" className="text-meta text-danger-ink">{i18nT("theReleasesCouldnTBe")}</p>}
+          <ul className="flex flex-col gap-2" aria-label={i18nT("releases2")}>
             {releases.map((r) => (
               <li key={r.id}>
                 <ReleaseRow release={r} onOpen={() => setOpen(r.id)} />
@@ -120,13 +122,15 @@ export default function ProjectReleases({ projectId, http, ai, failed, empty }: 
   )
 }
 
-const Waiting = () => (
-  <div role="status" aria-label="Loading the releases" className="px-5 py-4">
+const Waiting = () => { const { t: i18nT } = useTranslation(); return ((
+  <div role="status" aria-label={i18nT("loadingTheReleases")} className="px-5 py-4">
     <SkeletonRows rows={4} />
   </div>
-)
+)); }
 
 function ShowMore({ calls, cursor, onMore }: { calls: ReleaseCalls; cursor: string; onMore: (got: ReleaseListing) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [busy, setBusy] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
   return (
@@ -141,19 +145,20 @@ function ShowMore({ calls, cursor, onMore }: { calls: ReleaseCalls; cursor: stri
           try {
             onMore(await calls.list(cursor))
           } catch (e) {
-            setError(apiErrorMessage(e, "The next releases couldn't be read. Try again."))
+            setError(apiErrorMessage(e, i18nT("theNextReleasesCouldnT")))
           }
           setBusy(false)
         }}
       >
-        Show more
-      </Button>
+        {i18nT("showMore2")}</Button>
       {error && <p role="alert" className="text-meta text-danger-ink">{error}</p>}
     </div>
   )
 }
 
 function ReleaseRow({ release: r, onOpen }: { release: Release; onOpen: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const target = targetWords(r)
   const stages = latestStages(r.stages)
   return (
@@ -180,7 +185,7 @@ function ReleaseRow({ release: r, onOpen }: { release: Release; onOpen: () => vo
           {r.state === "planned" && !!r.unfinished && <span aria-hidden>·</span>}
           {r.state === "planned" && !!r.unfinished && <span>{r.unfinished} unfinished</span>}
           {target && <span aria-hidden>·</span>}
-          {target && <span className={cn(target.late && "text-danger-ink")}>{target.late ? `Due ${target.text}, late` : `Due ${target.text}`}</span>}
+          {target && <span className={cn(target.late && "text-danger-ink")}>{target.late ? i18nT("dueLate", { value0: (target.text) }) : i18nT("due3", { value0: (target.text) })}</span>}
         </span>
       </span>
       <span className="col-span-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 sm:col-span-1 sm:justify-end">
@@ -194,6 +199,8 @@ function ReleaseRow({ release: r, onOpen }: { release: Release; onOpen: () => vo
 }
 
 function NewRelease({ calls, onClose, onMade }: { calls: ReleaseCalls; onClose: () => void; onMade: (r: Release) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const id = React.useId()
   const [name, setName] = React.useState("")
   const [day, setDay] = React.useState("")
@@ -205,23 +212,21 @@ function NewRelease({ calls, onClose, onMade }: { calls: ReleaseCalls; onClose: 
     try {
       onMade(await calls.create(name.trim(), day))
     } catch (e) {
-      setError(apiErrorMessage(e, "The release couldn't be made. Try again."))
+      setError(apiErrorMessage(e, i18nT("theReleaseCouldnTBe")))
       setSaving(false)
     }
   }
   return (
     <ResponsiveDialog
-      title="New release"
-      description="The tasks that ship together, with a target day."
+      title={i18nT("newRelease")}
+      description={i18nT("theTasksThatShipTogether")}
       onClose={onClose}
       footer={
         <>
           <Button variant="ghost" size="sm" onClick={onClose}>
-            Cancel
-          </Button>
+            {i18nT("cancel")}</Button>
           <Button type="submit" form={`${id}-form`} size="sm" busy={saving} disabled={!name.trim()}>
-            Make release
-          </Button>
+            {i18nT("makeRelease")}</Button>
         </>
       }
     >
@@ -234,11 +239,11 @@ function NewRelease({ calls, onClose, onMade }: { calls: ReleaseCalls; onClose: 
         }}
       >
         <div className="grid gap-1.5">
-          <Label htmlFor={`${id}-name`}>Name</Label>
-          <Input id={`${id}-name`} value={name} maxLength={NAME_MOST} placeholder="Spring launch" onChange={(e) => setName(e.target.value)} autoFocus required />
+          <Label htmlFor={`${id}-name`}>{i18nT("name")}</Label>
+          <Input id={`${id}-name`} value={name} maxLength={NAME_MOST} placeholder={i18nT("springLaunch")} onChange={(e) => setName(e.target.value)} autoFocus required />
         </div>
         <div className="grid gap-1.5">
-          <Label htmlFor={`${id}-day`}>Target date</Label>
+          <Label htmlFor={`${id}-day`}>{i18nT("targetDate")}</Label>
           <DateField id={`${id}-day`} value={day} onChange={setDay} className="w-auto" />
         </div>
         {error && (

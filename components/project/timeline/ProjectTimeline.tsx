@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import type * as React from "react"
 import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react"
@@ -196,6 +197,8 @@ function Timeline({
   /** The project's colour where it has no id to read it by: a client's view (T-1). */
   hue?: CampHue
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const fetched = useProjectTimeline(given ? "" : projectId)
   const { isLoading, isError, mutate, reschedule } = fetched
   const data: TimelineData | undefined = given ? { tasks: given, total: given.length, can_edit: false, project_access: NO_ACCESS } : fetched.data
@@ -759,11 +762,11 @@ function Timeline({
             <WorkState className="flex-1">
               <EmptyState
                 illustration={<SpotCalendar hue={projectHue} />}
-                title="Nothing on the timeline yet"
+                title={i18nT("nothingOnTheTimelineYet")}
                 description={
                   given
-                    ? "The project's tasks show here as bars across the days they run, once they have dates."
-                    : "Give tasks a start and due date, and they show here as bars across the days they run."
+                    ? i18nT("theProjectSTasksShow")
+                    : i18nT("giveTasksAStartAnd")
                 }
               />
             </WorkState>
@@ -786,7 +789,7 @@ function Timeline({
         <div
           ref={scrollerRef}
           role="region"
-          aria-label="Timeline"
+          aria-label={i18nT("timeline")}
           className="relative min-w-0 flex-1 select-none overflow-auto overscroll-x-contain"
           // A bar brought into view stops beside the names, by a scroll margin on
           // what scrolls under them (globals.css, data-scroll-lead), never a padding
@@ -969,17 +972,16 @@ function Timeline({
             {nothingDated && (
               <div className="absolute inset-x-0 top-6 flex justify-center px-4" style={{ paddingLeft: nameWidth }}>
                 {!showDone && tasks.some((t) => t.task_status === "done" && spanOf(t)) ? (
-                  <p className="max-w-sm text-center text-sm text-ink-2">Every dated task is done. Show done tasks from Display.</p>
+                  <p className="max-w-sm text-center text-sm text-ink-2">{i18nT("everyDatedTaskIsDone")}</p>
                 ) : (
                   <EmptyState
                     illustration={<SpotCalendar hue={projectHue} />}
-                    title="Nothing on the timeline yet"
-                    description={canEdit ? "Give tasks a start and due date, or drag one in from Unscheduled." : "No task has a date yet."}
+                    title={i18nT("nothingOnTheTimelineYet")}
+                    description={canEdit ? i18nT("giveTasksAStartAnd2") : i18nT("noTaskHasADate")}
                     action={
                       canEdit && unscheduled.length > 0 && !sideShown ? (
                         <Button variant="secondary" size="sm" onClick={() => setSideOpen(true)}>
-                          Open Unscheduled
-                        </Button>
+                          {i18nT("openUnscheduled")}</Button>
                       ) : undefined
                     }
                   />
@@ -1006,9 +1008,7 @@ function Timeline({
       </div>
 
       <p id={helpId} className="sr-only">
-        Left and right arrows move the task a day. Shift with an arrow changes when it&apos;s due. Enter opens it, and its
-        panel sets what it waits on.
-      </p>
+        {i18nT("leftAndRightArrowsMove")}</p>
     </div>
   )
 }
@@ -1076,6 +1076,8 @@ const TimelineTools = memo(function TimelineTools({
   onShiftAlong: (v: boolean) => void
   onCreateTask?: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     // The band (components/task/workFrame) grows when its controls wrap: at a
     // fixed 44 px the phone's second row of controls slid under the grid.
@@ -1083,13 +1085,12 @@ const TimelineTools = memo(function TimelineTools({
       <div className="flex flex-wrap items-center gap-1.5">
         {leading}
         <Button variant="ghost" size="sm" className="h-7 gap-1.5 px-2.5 text-ink-2 hover:text-foreground" onClick={onToday} disabled={!drawn} aria-keyshortcuts="T">
-          Today
-          <kbd className="kbd">T</kbd>
+          {i18nT("today")}<kbd className="kbd">T</kbd>
         </Button>
         <ZoomSwitch value={zoom} onChange={onZoom} />
         {newest !== undefined && (
           <span className="text-xs text-ink-3">
-            The newest {newest.toLocaleString()} of {total.toLocaleString()} tasks
+            {i18nT("theNewest")}{" "}{newest.toLocaleString()} {i18nT("of")}{" "}{total.toLocaleString()} tasks
           </span>
         )}
       </div>
@@ -1100,18 +1101,17 @@ const TimelineTools = memo(function TimelineTools({
           className="h-7 gap-1.5 px-2.5 text-ink-2 hover:text-foreground aria-pressed:text-foreground"
           aria-pressed={sideShown}
           disabled={unscheduled === 0}
-          title={unscheduled === 0 ? "Every open task has a date" : undefined}
+          title={unscheduled === 0 ? i18nT("everyOpenTaskHasA") : undefined}
           onClick={onSide}
         >
           <CalendarOff className="size-3.5" />
-          Unscheduled
-          <span className="chip h-[18px] px-1.5 tabular-nums">{unscheduled}</span>
+          {i18nT("unscheduled")}<span className="chip h-[18px] px-1.5 tabular-nums">{unscheduled}</span>
         </Button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="sm" className="h-7 gap-1.5 px-2.5 text-ink-2 hover:text-foreground" aria-label="Display">
+            <Button variant="ghost" size="sm" className="h-7 gap-1.5 px-2.5 text-ink-2 hover:text-foreground" aria-label={i18nT("display")}>
               <SlidersHorizontal className="size-3.5" />
-              <span className="hidden sm:inline">Display</span>
+              <span className="hidden sm:inline">{i18nT("display")}</span>
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-56">
@@ -1122,7 +1122,7 @@ const TimelineTools = memo(function TimelineTools({
                 <DropdownMenuSeparator />
               </>
             )}
-            <DropdownMenuLabel>Group by</DropdownMenuLabel>
+            <DropdownMenuLabel>{i18nT("groupBy")}</DropdownMenuLabel>
             <DropdownMenuRadioGroup value={grouping} onValueChange={(v) => isGrouping(v) && onGrouping(v)}>
               {GROUPINGS.map((g) => (
                 <DropdownMenuRadioItem key={g.value} value={g.value}>
@@ -1132,26 +1132,22 @@ const TimelineTools = memo(function TimelineTools({
             </DropdownMenuRadioGroup>
             <DropdownMenuSeparator />
             <DropdownMenuCheckboxItem checked={showDone} onCheckedChange={(v) => onShowDone(Boolean(v))}>
-              Show done tasks
-            </DropdownMenuCheckboxItem>
+              {i18nT("showDoneTasks")}</DropdownMenuCheckboxItem>
             <DropdownMenuCheckboxItem checked={showDeps} onCheckedChange={(v) => onShowDeps(Boolean(v))}>
-              Show dependencies
-            </DropdownMenuCheckboxItem>
+              {i18nT("showDependencies")}</DropdownMenuCheckboxItem>
             <DropdownMenuCheckboxItem checked={showWeekends} onCheckedChange={(v) => onShowWeekends(Boolean(v))}>
-              Show weekends
-            </DropdownMenuCheckboxItem>
+              {i18nT("showWeekends")}</DropdownMenuCheckboxItem>
             {canEdit && (
               <DropdownMenuCheckboxItem checked={shiftAlong} onCheckedChange={(v) => onShiftAlong(Boolean(v))}>
-                Move waiting tasks along
-              </DropdownMenuCheckboxItem>
+                {i18nT("moveWaitingTasksAlong")}</DropdownMenuCheckboxItem>
             )}
           </DropdownMenuContent>
         </DropdownMenu>
         {/* The one filled button, where the List and the Board keep it. */}
         {onCreateTask && (
-          <Button size="sm" className="h-7 gap-1.5 px-2.5" aria-label="New task" aria-keyshortcuts="C" onClick={onCreateTask}>
+          <Button size="sm" className="h-7 gap-1.5 px-2.5" aria-label={i18nT("newTask")} aria-keyshortcuts="C" onClick={onCreateTask}>
             <Plus className="size-3.5" />
-            <span className="hidden sm:inline">New task</span>
+            <span className="hidden sm:inline">{i18nT("newTask")}</span>
             {/* The List's and the Board's key, said the same way (PTC-6). */}
             <span className="kbd hidden sm:inline-flex" aria-hidden="true">C</span>
           </Button>
@@ -1180,12 +1176,13 @@ function GridDrop({ disabled, bodyRef, ...props }: { disabled: boolean; bodyRef:
  * when the tasks land.
  */
 function TimelineSkeleton({ nameWidth }: { nameWidth: number }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
-    <div role="status" aria-label="Loading the timeline" className="flex-1">
+    <div role="status" aria-label={i18nT("loadingTheTimeline")} className="flex-1">
       <div className="flex border-b border-line" style={{ height: HEADER_HEIGHT }}>
         <div className="flex shrink-0 items-end border-r border-line px-5 pb-2 text-xs font-[510] text-ink-3" style={{ width: nameWidth }}>
-          Task
-        </div>
+          {i18nT("task")}</div>
       </div>
       {Array.from({ length: 8 }, (_, i) => (
         <div key={i} aria-hidden="true" className="flex items-center" style={{ height: ROW_HEIGHT }}>

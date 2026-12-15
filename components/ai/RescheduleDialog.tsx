@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * RescheduleDialog — "Find a better time" for an existing event.
@@ -43,6 +44,8 @@ const RescheduleDialog: React.FC<{
   /** After a time is confirmed: where the meeting moved to. */
   onRescheduled?: (to: { start: string; end: string }) => void
 }> = ({ open, onOpenChange, eventUUID, onRescheduled }) => {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const [loading, setLoading] = useState(false)
   const [confirming, setConfirming] = useState<string | null>(null)
@@ -54,7 +57,7 @@ const RescheduleDialog: React.FC<{
     try {
       const res = await proposeReschedule(eventUUID)
       if (!res.enabled) {
-        toast({ title: "AI is not enabled for this workspace", variant: "destructive" })
+        toast({ title: i18nT("aIIsNotEnabledFor"), variant: "destructive" })
         return
       }
       setResult(res)
@@ -85,10 +88,10 @@ const RescheduleDialog: React.FC<{
   const pick = (c: ScheduleCandidate) => {
     const n = result?.participants.length ?? 0
     confirm({
-      title: "Move this meeting for everyone?",
-      description: `It moves to ${formatSlot(c.start, c.end)}${n ? `, and ${n === 1 ? "the person on it sees" : `all ${n} people on it see`} the new time` : ""}. A linked Google Calendar moves too.`,
-      confirmText: "Move meeting",
-      cancelText: "Keep the time",
+      title: i18nT("moveThisMeetingForEveryone"),
+      description: i18nT("itMovesToALinked", { value0: (formatSlot(c.start, c.end)), value1: ((n ? i18nT("itMovesToALinkedAndTheNewTime", { value0: ((n === 1 ? i18nT("itMovesToALinkedThePersonOnIt") : i18nT("itMovesToALinkedAllPeopleOnIt", { value0: (n) }))) }) : "")) }),
+      confirmText: i18nT("moveMeeting"),
+      cancelText: i18nT("keepTheTime"),
       onConfirm: () => move(c),
     })
   }
@@ -102,7 +105,7 @@ const RescheduleDialog: React.FC<{
         end: c.end,
         sync_to_google: true,
       })
-      toast({ title: "Meeting moved", description: formatSlot(c.start, c.end) })
+      toast({ title: i18nT("meetingMoved"), description: formatSlot(c.start, c.end) })
       onRescheduled?.({ start: c.start, end: c.end })
       onOpenChange(false)
     } catch {
@@ -117,23 +120,19 @@ const RescheduleDialog: React.FC<{
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <CalendarClock className="h-4 w-4 text-primary" /> Find a better time
-          </DialogTitle>
+            <CalendarClock className="h-4 w-4 text-primary" /> {i18nT("findABetterTime")}</DialogTitle>
           <DialogDescription>
-            The assistant proposes times that work across everyone&apos;s calendars. Pick one to move
-            this meeting; participants and details stay the same.
-          </DialogDescription>
+            {i18nT("theAssistantProposesTimesThat")}</DialogDescription>
         </DialogHeader>
 
         {loading ? (
           <div className="flex items-center gap-2 py-8 text-sm text-muted-foreground">
-            <Loader2 className="h-4 w-4 animate-spin" /> Checking calendars…
-          </div>
+            <Loader2 className="h-4 w-4 animate-spin" /> {i18nT("checkingCalendars")}</div>
         ) : result ? (
           <div className="flex flex-col gap-3 min-w-0">
             {/* Current time + conflict summary */}
             <div className="rounded-lg border border-border/70 bg-muted/40 px-3 py-2 space-y-1">
-              <div className="text-2xs uppercase tracking-wide text-muted-foreground">Currently</div>
+              <div className="text-2xs uppercase tracking-wide text-muted-foreground">{i18nT("currently")}</div>
               <div className="text-sm font-medium truncate">
                 {formatSlot(result.current_start, result.current_end)}
               </div>
@@ -141,14 +140,12 @@ const RescheduleDialog: React.FC<{
                 <div className="flex items-start gap-1.5 text-2xs text-warning-ink">
                   <AlertTriangle className="h-3 w-3 mt-0.5 shrink-0" />
                   <span>
-                    {result.conflict_count} {result.conflict_count === 1 ? "person has" : "people have"} a
-                    conflict{result.conflicts.length > 0 ? `: ${result.conflicts.join(", ")}` : ""}
+                    {result.conflict_count} {result.conflict_count === 1 ? i18nT("personHas") : i18nT("peopleHave")} {i18nT("aConflict")}{result.conflicts.length > 0 ? `: ${result.conflicts.join(", ")}` : ""}
                   </span>
                 </div>
               ) : (
                 <div className="text-2xs text-success-ink">
-                  No conflicts right now, but you can still move it.
-                </div>
+                  {i18nT("noConflictsRightNowBut")}</div>
               )}
             </div>
 
@@ -161,7 +158,7 @@ const RescheduleDialog: React.FC<{
 
             {result.candidates.length === 0 ? (
               <p className="text-sm text-muted-foreground">
-                {result.note || "No open slots found. Try again later or move it manually."}
+                {result.note || i18nT("noOpenSlotsFoundTry2")}
               </p>
             ) : (
               <ul className="flex flex-col gap-1.5">
@@ -182,7 +179,7 @@ const RescheduleDialog: React.FC<{
                               c.all_free ? "text-success-ink" : "text-warning-ink"
                             }`}
                           >
-                            {c.all_free ? "All free" : `${c.free_count} of ${c.total} free`}
+                            {c.all_free ? i18nT("allFree") : i18nT("ofFree", { value0: (c.free_count), value1: (c.total) })}
                           </span>
                         </span>
                         {isConfirming ? (

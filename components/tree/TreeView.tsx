@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A tree of any kind of thing (docs today; channel folders, calendar lists and
 // recording folders later), read a level at a time and changed by dragging or
@@ -183,6 +184,8 @@ interface LevelProps {
 }
 
 const TreeLevel = memo(function TreeLevel({ ctx, parent, depth, ancestors }: LevelProps) {
+    const { t: i18nT } = useTranslation();
+  
   const p = ctx.props.current
   const { pageSize, readLimit } = p.tree
   const asked = useTreeSelect(ctx.store, (s) => s.showAll.has(parent ?? ""))
@@ -222,10 +225,9 @@ const TreeLevel = memo(function TreeLevel({ ctx, parent, depth, ancestors }: Lev
   if (failed) {
     return (
       <div role="treeitem" aria-level={depth + 1} aria-selected={false} tabIndex={-1} className="shell-row w-full !text-ink-3" style={indent}>
-        <span className="truncate text-2xs">Couldn&apos;t load these.<SaysLoadFailure /></span>
+        <span className="truncate text-2xs">{i18nT("couldnTLoadThese")}<SaysLoadFailure /></span>
         <button type="button" onClick={retry} className="ml-1 text-2xs font-medium text-ink-2 underline-offset-2 hover:underline">
-          Try again
-        </button>
+          {i18nT("tryAgain")}</button>
       </div>
     )
   }
@@ -253,7 +255,7 @@ const TreeLevel = memo(function TreeLevel({ ctx, parent, depth, ancestors }: Lev
       {level.hidden > 0 && <TreeHiddenRow depth={depth} inset={inset} label={p.hiddenLabel(level.hidden)} />}
       {level.count > nodes.length && (
         <button type="button" onClick={() => p.tree.expandAll(parent)} {...ix("nav")} className="shell-row nav-idle w-full text-left !text-2xs !font-medium !text-ink-3" style={indent}>
-          Show {level.count - nodes.length} more
+          {i18nT("show")}{" "}{level.count - nodes.length} more
         </button>
       )}
       {depth > 0 && nodes.length === 0 && level.hidden === 0 && p.emptyLabel && (

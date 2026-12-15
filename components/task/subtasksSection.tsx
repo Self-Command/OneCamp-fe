@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { RestrictedMark } from "@/components/task/BlockedBadge"
 import React, { useCallback, useEffect, useRef, useState } from "react"
@@ -59,6 +60,8 @@ const EMPTY_DRAFT: NewSubTaskDraft = { task_name: "", task_assignee_uuid: "", ta
  * with its status in the box's place.
  */
 export function SubtasksSection({ isAdmin, restricted = false, subtasks, projectMembers, onToggleStatus, onRename, onDropRename, onUpdateAssignee, onOpen, onCreateSubtask, canAdd = isAdmin, epic }: SubtasksSectionProps) {
+      const { t: i18nT } = useTranslation();
+    
     const [adding, setAdding] = useState(false)
     const [draft, setDraft] = useState("")
     const [draftKey, setDraftKey] = useState(0)
@@ -102,10 +105,10 @@ export function SubtasksSection({ isAdmin, restricted = false, subtasks, project
                 {total > 0 && (
                     <>
                         <span className="text-meta tabular-nums text-ink-3">
-                            {done} of {total}
+                            {done} {i18nT("of")}{" "}{total}
                         </span>
                         <span className="relative inline-flex w-16">
-                            <Bar value={(done / total) * 100} size={4} label={`${done} of ${total} ${words.done}`} />
+                            <Bar value={(done / total) * 100} size={4} label={i18nT("of5", { value0: (done), value1: (total), value2: (words.done) })} />
                             <span ref={barEnd} aria-hidden className="absolute right-0 top-1/2 size-0" data-subtask-bar-end="" />
                         </span>
                     </>
@@ -207,6 +210,8 @@ type SubtaskItemProps = {
 }
 
 const SubtaskItem = React.memo(function SubtaskItem({ subtask, isAdmin, locked, projectMembers, status, justDone, onToggle, onRename, onDropRename, onUpdateAssignee, onOpen }: SubtaskItemProps) {
+      const { t: i18nT } = useTranslation();
+    
     const isCompleted = subtask.task_status === "done"
     return (
         <li className="group/sub -ml-1 flex h-[30px] items-center gap-2 rounded-md px-1 transition-colors hover:bg-hover" data-subtask={subtask.task_uuid}>
@@ -224,7 +229,7 @@ const SubtaskItem = React.memo(function SubtaskItem({ subtask, isAdmin, locked, 
                             onDropRename(subtask.task_uuid)
                             return subtask.task_name
                         }}
-                        placeholder="Subtask name"
+                        placeholder={i18nT("subtaskName")}
                         className="!min-h-0 !border-0 !bg-transparent !px-0 !py-0 text-sm truncate !shadow-none"
                     />
                 ) : (
@@ -243,7 +248,7 @@ const SubtaskItem = React.memo(function SubtaskItem({ subtask, isAdmin, locked, 
             <button
                 type="button"
                 onClick={() => onOpen(subtask.task_uuid)}
-                aria-label={`Open ${subtask.task_name}`}
+                aria-label={i18nT("open2", { value0: (subtask.task_name) })}
                 className="inline-flex size-6 shrink-0 items-center justify-center rounded-sm text-ink-3 opacity-0 transition-opacity hover:bg-press hover:text-foreground focus-visible:opacity-100 group-hover/sub:opacity-100 [@media(hover:none)]:opacity-100"
             >
                 <ArrowUpRight className="size-3.5" />
@@ -257,12 +262,14 @@ const SubtaskItem = React.memo(function SubtaskItem({ subtask, isAdmin, locked, 
  * a moss fill with a white check that springs in on the click that ticked it.
  */
 function SubtaskBox({ checked, spring, disabled, name, onToggle }: { checked: boolean; spring: boolean; disabled: boolean; name: string; onToggle: () => void }) {
+      const { t: i18nT } = useTranslation();
+    
     return (
         <button
             type="button"
             role="checkbox"
             aria-checked={checked}
-            aria-label={checked ? `Mark ${name} as not done` : `Mark ${name} done`}
+            aria-label={checked ? i18nT("markAsNotDone2", { value0: (name) }) : i18nT("markDone", { value0: (name) })}
             disabled={disabled}
             onClick={(e) => {
                 e.stopPropagation()

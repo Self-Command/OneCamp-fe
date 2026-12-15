@@ -1,4 +1,5 @@
 'use client';
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { X } from "@/lib/icons";
 import { AttachmentType} from "@/types/attachment";
@@ -25,6 +26,8 @@ const UploadingAttachmentIcon = ({
                                      attachmentOnCLick,
                                     attachmentType,
                                  }: ConditionalIconProps) => {
+      const { t: i18nT } = useTranslation();
+    
 
 
     const {isDesktop } = useMedia();
@@ -40,7 +43,7 @@ const UploadingAttachmentIcon = ({
         >
             <button
                 type="button"
-                aria-label="Cancel upload"
+                aria-label={i18nT("cancelUpload")}
                 className="absolute right-1 top-1 z-[1] rounded-md bg-pop p-0.5 text-ink-3 shadow-e1 hover:text-ink"
                 onClick={(e) => {
                     e.stopPropagation();
@@ -56,14 +59,14 @@ const UploadingAttachmentIcon = ({
                     {fileName}
                 </div>
                 <div className="max-w-40 truncate text-meta tabular-nums text-ink-3">
-                    Uploading · {progress}%
+                    {i18nT("uploading3")}{" "}{progress}%
                 </div>
             </div>}
             {/* How far it has got, on every tile, the picture-only ones on a
                 phone too: the words above are not always shown. */}
             <div
                 role="progressbar"
-                aria-label={`Uploading ${fileName}`}
+                aria-label={i18nT("uploading4", { value0: (fileName) })}
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={progress}

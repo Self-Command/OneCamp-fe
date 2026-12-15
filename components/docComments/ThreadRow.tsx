@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * A thread as the phone's comments page lists it (docs programme B7): the
@@ -16,6 +17,8 @@ import { onPage, quoteLine, threadLabel } from "./threadView"
 import { UnreadDot } from "./UnreadDot"
 
 export function ThreadRow({ docId, thread }: { docId: string; thread: ThreadView }) {
+      const { t: i18nT } = useTranslation();
+    
     const first = thread.comments[0]
     const last = thread.comments[thread.comments.length - 1]
     const replies = thread.comments.length - 1
@@ -31,7 +34,7 @@ export function ThreadRow({ docId, thread }: { docId: string; thread: ThreadView
             className="content-rise flex flex-col gap-1.5 rounded-xl bg-sunken px-3.5 py-3 transition-colors duration-[140ms] ease-out active:bg-press focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
             {!onPage(thread) && (
-                <span className="line-clamp-2 border-l-2 border-camp-sun pl-2 text-ui-sm text-ink-2">{quoteLine(thread.anchor.quote) || "This block"}</span>
+                <span className="line-clamp-2 border-l-2 border-camp-sun pl-2 text-ui-sm text-ink-2">{quoteLine(thread.anchor.quote) || i18nT("thisBlock")}</span>
             )}
             <span className="flex min-w-0 items-center gap-2">
                 <span className="size-6 shrink-0">
@@ -52,7 +55,7 @@ export function ThreadRow({ docId, thread }: { docId: string; thread: ThreadView
             {(replies > 0 || thread.unread) && (
                 <span className="flex items-center gap-1.5 text-meta text-ink-2">
                     {thread.unread && <UnreadDot />}
-                    {replies > 0 ? (replies === 1 ? "1 reply" : `${replies} replies`) : "New"}
+                    {replies > 0 ? (replies === 1 ? i18nT("t1Reply") : i18nT("replies", { value0: (replies) })) : i18nT("new")}
                 </span>
             )}
         </NodeLink>

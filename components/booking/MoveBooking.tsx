@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A guest moves their booking from its link (gcal-7): the page's own free
 // times on the booking page's picker, in the guest's zone, then the move. It
@@ -39,6 +40,8 @@ export function MovePicker({
   /** The guest keeps their time: the page closes the picker and offers Change time and Cancel booking again. */
   onClose: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const picker = useSlotPicker(slug, tz)
   const [h24, setH24] = React.useState(false)
   const [busy, setBusy] = React.useState(false)
@@ -70,13 +73,12 @@ export function MovePicker({
   }
 
   return (
-    <section ref={ref} aria-label="Change time" aria-busy={busy} className="mt-5 self-stretch border-t border-line pt-4 text-left max-sm:-mx-5 sm:-mx-9" data-move-picker="">
+    <section ref={ref} aria-label={i18nT("changeTime")} aria-busy={busy} className="mt-5 self-stretch border-t border-line pt-4 text-left max-sm:-mx-5 sm:-mx-9" data-move-picker="">
       <div className="flex flex-wrap items-center justify-between gap-2 px-5 sm:px-6">
         <div className="flex w-full items-center justify-between gap-2">
-          <h2 className="text-heading font-semibold text-ink">Pick a new time</h2>
+          <h2 className="text-heading font-semibold text-ink">{i18nT("pickANewTime")}</h2>
           <Button variant="ghost" size="sm" className="max-sm:h-11" onClick={onClose} disabled={busy}>
-            Keep this time
-          </Button>
+            {i18nT("keepThisTime")}</Button>
         </div>
         <TimeZoneButton tz={tz} onTz={onTz} h24={h24} onH24={setH24} className="max-w-full" />
       </div>
@@ -87,13 +89,12 @@ export function MovePicker({
       ) : null}
       {busy ? (
         <p role="status" className="mx-5 mt-2 text-meta text-ink-2 sm:mx-6">
-          Moving it…
-        </p>
+          {i18nT("movingIt")}</p>
       ) : null}
       {picker.state === "ready" ? (
         <DayAndTimes picker={picker} tz={tz} onTz={onTz} h24={h24} onH24={setH24} onNext={(s) => void move(s)} next="Move here" />
       ) : picker.state === "loading" ? (
-        <div role="status" aria-label="Loading the times" className="px-5 pb-6 pt-4 sm:px-6">
+        <div role="status" aria-label={i18nT("loadingTheTimes")} className="px-5 pb-6 pt-4 sm:px-6">
           {picker.trouble ? <p className="mb-2 text-ui-sm text-ink-2">{retryingText[picker.trouble]}</p> : null}
           <Skeleton className="h-64 w-full rounded-xl" />
         </div>
@@ -101,13 +102,12 @@ export function MovePicker({
         // A refused read, not a closed page: said as one, with Try again (it read "isn't taking bookings now"). In
         // words and a button: the app's error state, with its drawing, cost a guest's page 19 KB of source.
         <div role="alert" className="flex flex-col items-start gap-2 px-5 pb-6 pt-4 sm:px-6">
-          <p className="text-ui-sm text-ink-2">Couldn&apos;t load the times.</p>
+          <p className="text-ui-sm text-ink-2">{i18nT("couldnTLoadTheTimes")}</p>
           <Button variant="outline" size="sm" className="max-sm:h-11" onClick={picker.reload}>
-            Try again
-          </Button>
+            {i18nT("tryAgain")}</Button>
         </div>
       ) : (
-        <p className="px-5 pb-6 pt-4 text-ui-sm text-ink-2 sm:px-6">This page isn&apos;t taking bookings now.</p>
+        <p className="px-5 pb-6 pt-4 text-ui-sm text-ink-2 sm:px-6">{i18nT("thisPageIsnTTaking")}</p>
       )}
     </section>
   )

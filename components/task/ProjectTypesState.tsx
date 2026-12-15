@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { SaysLoadFailure } from "@/lib/http/loadFailure"
 
@@ -8,12 +9,13 @@ import { SaysLoadFailure } from "@/lib/http/loadFailure"
  * (hooks/useProjectTypes) raises no toast, so this line is where it's said.
  */
 export function ProjectTypesState({ loading, failed, what = "types" }: { loading: boolean; failed: boolean; what?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   if (failed)
     return (
       <p className="px-2 py-1.5 text-ui-sm text-danger-ink">
         <SaysLoadFailure />
-        Couldn&apos;t load the {what}. Close and try again.
-      </p>
+        {i18nT("couldnTLoadThe")}{" "}{what}{i18nT("closeAndTryAgain")}</p>
     )
-  return loading ? <p className="px-2 py-1.5 text-ui-sm text-ink-3">Loading {what}…</p> : null
+  return loading ? <p className="px-2 py-1.5 text-ui-sm text-ink-3">{i18nT("loading4")}{" "}{what}…</p> : null
 }

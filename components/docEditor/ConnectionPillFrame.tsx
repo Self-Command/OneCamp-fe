@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 
@@ -81,15 +82,16 @@ export function PillFrame({ shown, docked, className, children }: { shown: NonNu
 export const needsNoCode = (shown: Shown): shown is "offline" | "unavailable" => shown === "offline" || shown === "unavailable"
 
 export function ProblemWords({ shown, onRetry, docked, besideNotice }: { shown: "offline" | "unavailable"; onRetry?: () => void; docked: boolean; besideNotice?: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <>
       <span aria-hidden="true" className="size-1.5 rounded-full bg-camp-sun" />
       {shown === "offline" ? (
-        besideNotice ? "Offline" : `Offline. ${CHANGES_KEPT}`
+        besideNotice ? i18nT("offline") : i18nT("offline2", { value0: (CHANGES_KEPT) })
       ) : (
         <>
-          Couldn&apos;t open this doc.
-          {onRetry && <PillAction onClick={onRetry} docked={docked}>Retry</PillAction>}
+          {i18nT("couldnTOpenThisDoc")}{onRetry && <PillAction onClick={onRetry} docked={docked}>{i18nT("retry")}</PillAction>}
         </>
       )}
     </>

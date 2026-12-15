@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * Raised hands (a board's, miro-24), first raised first, as Here now and a board's React tray list them: each with its
@@ -14,6 +15,8 @@ import { handsUp } from "./hands"
 import { usePresenceControl } from "./control"
 
 export function HandQueue({ docId, busKey, divider }: { docId: string; busKey: string; divider: "before" | "after" }) {
+    const { t: i18nT } = useTranslation();
+  
   const presence = usePresence(docId)
   const control = usePresenceControl(busKey)
   const hands = handsUp(presence?.people)
@@ -22,8 +25,8 @@ export function HandQueue({ docId, busKey, divider }: { docId: string; busKey: s
   return (
     <>
       {divider === "before" && line}
-      <section aria-label="Raised hands" data-hand-queue="">
-        <p className="px-2 pb-1 pt-1.5 text-meta font-medium text-ink-3">Raised hands</p>
+      <section aria-label={i18nT("raisedHands")} data-hand-queue="">
+        <p className="px-2 pb-1 pt-1.5 text-meta font-medium text-ink-3">{i18nT("raisedHands")}</p>
         <ol>
           {hands.map((h, i) => {
             const you = h.id === presence?.self
@@ -34,11 +37,10 @@ export function HandQueue({ docId, busKey, divider }: { docId: string; busKey: s
                 <span aria-hidden="true" className="text-ui leading-none">
                   ✋
                 </span>
-                <span className="min-w-0 flex-1 truncate text-ui font-[450] text-ink">{you ? "You" : h.name}</span>
+                <span className="min-w-0 flex-1 truncate text-ui font-[450] text-ink">{you ? i18nT("you") : h.name}</span>
                 {lower && (
-                  <RowButton label={you ? "Lower your hand" : `Lower ${h.name}'s hand`} onClick={lower}>
-                    Lower
-                  </RowButton>
+                  <RowButton label={you ? i18nT("lowerYourHand") : i18nT("lowerSHand", { value0: (h.name) })} onClick={lower}>
+                    {i18nT("lower")}</RowButton>
                 )}
               </li>
             )

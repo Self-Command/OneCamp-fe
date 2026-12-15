@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * What the AI did for you — including when it was stopped.
@@ -60,6 +61,8 @@ const keyOf = (it: AIActivityItem, i: number) =>
  * Never a claim beyond the chain: no "compliant", no "certified".
  */
 function ProveBanner({ check, at, onShow }: { check: ChainCheck; at: Date | null; onShow: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   // The app's one clock, as the rows' times are ("6:38 AM" beside "09:15"
   // read as two clocks).
   const when = at ? shortDateTime(at) : ""
@@ -67,10 +70,9 @@ function ProveBanner({ check, at, onShow }: { check: ChainCheck; at: Date | null
     return (
       <div data-prove-banner="broken" role="status" className="hub-pop-down flex h-10 items-center gap-2.5 rounded-[10px] bg-[color-mix(in_oklab,var(--destructive)_10%,transparent)] px-3 text-xs font-medium text-danger-ink">
         <AlertTriangle className="size-4 shrink-0" aria-hidden />
-        <span className="min-w-0 flex-1 truncate">Entry #{check.brokenSeq} doesn&apos;t match the one before it.</span>
+        <span className="min-w-0 flex-1 truncate">{i18nT("entry2")}{check.brokenSeq} {i18nT("doesnTMatchTheOne")}</span>
         <button type="button" onClick={onShow} className="h-6 rounded-sm px-2 text-2xs font-medium hover:bg-hover">
-          Show entry
-        </button>
+          {i18nT("showEntry")}</button>
       </div>
     )
   }
@@ -82,7 +84,7 @@ function ProveBanner({ check, at, onShow }: { check: ChainCheck; at: Date | null
     <div data-prove-banner="ok" role="status" className="hub-pop-down flex h-10 items-center gap-2.5 rounded-[10px] bg-camp-moss-tint px-3 text-xs font-medium text-camp-moss-ink">
       <ShieldCheck className="size-4 shrink-0" aria-hidden />
       <span className="min-w-0 flex-1 truncate tabular-nums">
-        Chain intact · {what}
+        {i18nT("chainIntact")}{" "}{what}
         {when ? ` · ${when}` : ""}
       </span>
     </div>
@@ -105,6 +107,8 @@ interface MyAIActivityCardProps {
 }
 
 function MyAIActivityCard({ variant = "card" }: MyAIActivityCardProps) {
+    const { t: i18nT } = useTranslation();
+  
   const feed = variant === "feed"
   // The server answers up to FEED_MAX entries and has no cursor, so the feed
   // asks for a longer list as the reader scrolls.
@@ -271,14 +275,12 @@ function MyAIActivityCard({ variant = "card" }: MyAIActivityCardProps) {
           aria-live="polite"
         >
           {running ? (
-            "Running the governance drill you asked for. An agent acting as you is about to try something you are not allowed to do."
+            i18nT("runningTheGovernanceDrillYou")
           ) : result?.passed ? (
             <>
-              That is the drill you asked for, and the refusal is on the record below with its position in
-              the chain. Download it and anyone can check it without this workspace.
-            </>
+              {i18nT("thatIsTheDrillYou")}</>
           ) : (
-            "The governance drill you asked for is below."
+            i18nT("theGovernanceDrillYouAsked")
           )}
         </p>
       ) : null}
@@ -293,8 +295,8 @@ function MyAIActivityCard({ variant = "card" }: MyAIActivityCardProps) {
         <div className={feed ? "space-y-3 rounded-md bg-muted/30 p-3" : "space-y-3 rounded-lg border border-border bg-muted/20 p-3"}>
           <p className="text-sm font-medium">
             {result.passed
-              ? `An agent acting as you tried to post in #${status?.forbidden_channel} and was refused.`
-              : "The drill did not pass. The steps below say which part."}
+              ? i18nT("anAgentActingAsYou", { value0: (status?.forbidden_channel) })
+              : i18nT("theDrillDidNotPass")}
           </p>
           {result.refusal_reason ? (
             /* The permission layer's own sentence, quoted rather than
@@ -330,21 +332,19 @@ function MyAIActivityCard({ variant = "card" }: MyAIActivityCardProps) {
         // "what they were refu…", which is the half that matters.
         filter={
           <p data-record-intro="" className="hidden min-w-0 text-xs leading-4 text-pretty text-ink-2 line-clamp-2 sm:block">
-            Your own record: what agents did as you, and what they were refused.
-          </p>
+            {i18nT("yourOwnRecordWhatAgents")}</p>
         }
         actions={
           <>
             {items.length > 0 ? (
               <Button size="sm" variant="secondary" className="extend-touch-target" onClick={saveRecord} disabled={saving}>
                 {saving ? <Loader2 className="animate-spin" /> : <Download />}
-                Download the record
-              </Button>
+                {i18nT("downloadTheRecord")}</Button>
             ) : null}
             {status?.seeded || items.some((i) => i.entry_hash) ? (
               <Button ref={proveRef} size="sm" variant="secondary" className="extend-touch-target" onClick={prove} disabled={running || proving}>
                 {running || proving ? <Loader2 className="animate-spin" /> : <ShieldCheck />}
-                {running ? "Running the drill…" : proving ? checkingLabel : "Prove it"}
+                {running ? i18nT("runningTheDrill") : proving ? checkingLabel : i18nT("proveIt")}
               </Button>
             ) : null}
           </>
@@ -374,11 +374,11 @@ function MyAIActivityCard({ variant = "card" }: MyAIActivityCardProps) {
           ) : items.length === 0 ? (
             <HubEmpty
               spot="shield"
-              title="No agent has acted as you"
+              title={i18nT("noAgentHasActedAs")}
               description={
                 status?.seeded
-                  ? "Press Prove it and an agent acting as you will try to post in a channel you are not in. It's written here and can't be edited."
-                  : "When an agent does something for you, or is stopped, it's written here and can't be edited."
+                  ? i18nT("pressProveItAndAn")
+                  : i18nT("whenAnAgentDoesSomething")
               }
             />
           ) : null
@@ -415,13 +415,9 @@ function MyAIActivityCard({ variant = "card" }: MyAIActivityCardProps) {
           <div className="min-w-0">
             <CardTitle className="flex items-center gap-2 text-lg font-semibold">
               <ShieldCheck className="h-4 w-4 text-muted-foreground" />
-              What the AI did for you
-            </CardTitle>
+              {i18nT("whatTheAIDidFor")}</CardTitle>
             <CardDescription>
-              Every action an agent took as you, and every one it was refused. Your own
-              record: an admin sees the whole workspace, you see yourself. The download
-              carries the steps for checking it, so anyone can, without this workspace.
-            </CardDescription>
+              {i18nT("everyActionAnAgentTook")}</CardDescription>
           </div>
           <div className="flex shrink-0 items-center gap-2">
             {/* The record, as a file. A row on a screen is something this
@@ -442,8 +438,7 @@ function MyAIActivityCard({ variant = "card" }: MyAIActivityCardProps) {
                 ) : (
                   <Download className="mr-1.5 h-3.5 w-3.5" />
                 )}
-                Download the record
-              </Button>
+                {i18nT("downloadTheRecord")}</Button>
             )}
             {status?.seeded ? (
               <Button size="sm" variant="outline" onClick={run} disabled={running}>
@@ -452,7 +447,7 @@ function MyAIActivityCard({ variant = "card" }: MyAIActivityCardProps) {
                 ) : (
                   <Play className="mr-1.5 h-3.5 w-3.5" />
                 )}
-                {running ? "Running" : "Prove it"}
+                {running ? i18nT("running2") : i18nT("proveIt")}
               </Button>
             ) : null}
           </div>
@@ -462,7 +457,7 @@ function MyAIActivityCard({ variant = "card" }: MyAIActivityCardProps) {
         {notice}
 
         {isLoading ? (
-          <div role="status" aria-label="Loading your AI activity" className="py-1">
+          <div role="status" aria-label={i18nT("loadingYourAIActivity")} className="py-1">
             <SkeletonRows rows={3} />
           </div>
         ) : isError && items.length === 0 ? (
@@ -476,8 +471,8 @@ function MyAIActivityCard({ variant = "card" }: MyAIActivityCardProps) {
              happen. */
           <p className="py-6 text-sm text-muted-foreground">
             {status?.seeded
-              ? "Nothing yet. Press Prove it and an agent acting as you will try to post in a channel you are not in."
-              : "Nothing yet. When an agent acts as you, or is stopped from acting, it appears here with the reason."}
+              ? i18nT("nothingYetPressProveIt")
+              : i18nT("nothingYetWhenAnAgent")}
           </p>
         ) : (
           <ul className="flex flex-col divide-y divide-border/60">

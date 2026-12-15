@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A task of this project to pick, by its name: the menu a task's "waits on"
 // row opened (TaskDependencies), now its own so a release's "Add tasks" and a
@@ -54,20 +55,22 @@ export function ProjectTaskPick<T extends PickableTask>({
   /** The control that opens it. */
   children: ReactElement
 }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <Combobox open={open} onOpenChange={onOpenChange}>
       <ComboboxTrigger asChild>{children}</ComboboxTrigger>
       {/* Wider under a head, so its five ways sit in two even rows of chips. */}
-      <ComboboxContent label="A task in this project" className={head ? "w-80" : "w-72"} onOpenAutoFocus={head ? filterFirst : undefined}>
+      <ComboboxContent label={i18nT("aTaskInThisProject")} className={head ? "w-80" : "w-72"} onOpenAutoFocus={head ? filterFirst : undefined}>
         {failed ? (
           failed
         ) : (
           <>
             {/* Its keys stay its own: a radio group marks its arrows and Enter used, which the list (cmdk) passes over. */}
             {head && <div className="px-1 pb-2 pt-1">{head}</div>}
-            <ComboboxInput placeholder="Find a task in this project" />
+            <ComboboxInput placeholder={i18nT("findATaskInThis")} />
             <ComboboxList>
-              <ComboboxEmpty>{loading ? "Loading…" : "No task to pick."}</ComboboxEmpty>
+              <ComboboxEmpty>{loading ? i18nT("loading") : i18nT("noTaskToPick")}</ComboboxEmpty>
               <ComboboxGroup>
                 {tasks.map((t) => (
                   <ComboboxItem key={t.task_uuid} value={`${t.task_key ?? ""} ${t.task_name} ${t.task_uuid}`} onSelect={() => onPick(t)} keepOpen={keepOpen}>

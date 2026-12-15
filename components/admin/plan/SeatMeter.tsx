@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { seatWords } from "@/lib/people/seatWords"
@@ -12,6 +13,8 @@ import { removeLimit } from "@/lib/plan/planWords"
  * the limit is removed (usePlan's upgradeUrl), and says so to a screen reader.
  */
 export function SeatMeter({ used, limit, href }: { used: number; limit: number; href?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   if (!limit || limit <= 0) return null
   const { words, near, ratio } = seatWords(used, limit)
   const label = `${used} of ${limit} seats used. ${href ? removeLimit(limit) : "Free plan, seats lift on purchase"}`
@@ -45,7 +48,7 @@ export function SeatMeter({ used, limit, href }: { used: number; limit: number; 
           </span>
         )}
       </TooltipTrigger>
-      <TooltipContent>Free plan · seats lift on purchase</TooltipContent>
+      <TooltipContent>{i18nT("freePlanSeatsLiftOn")}</TooltipContent>
     </Tooltip>
   )
 }

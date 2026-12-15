@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { memo, useMemo, type ReactNode } from "react"
 
@@ -27,8 +28,10 @@ function TaskStream({
   /** Older history lines than these exist: a way to them at the top (hooks/useEarlierHistory). */
   earlier?: Pick<EarlierHistory, "more" | "loading" | "loadEarlier">
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const items = useMemo(() => buildStream(collapseHistory(activities), comments), [activities, comments])
-  if (items.length === 0) return <p className="py-6 text-center text-ui-sm text-ink-3">Nothing here yet.</p>
+  if (items.length === 0) return <p className="py-6 text-center text-ui-sm text-ink-3">{i18nT("nothingHereYet")}</p>
   return (
     <div className="flex flex-col gap-1" data-stream="">
       <EarlierHistoryButton earlier={earlier} />

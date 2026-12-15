@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { SavedTick, type SaveStatus } from "@/components/ui/saveStatus"
 import { cn } from "@/lib/utils/helpers/cn"
@@ -11,21 +12,20 @@ import { cn } from "@/lib/utils/helpers/cn"
  * hundred chunks, and only the task's title and description need these words.
  */
 export function AutosaveTick({ status, className, onRetry }: { status?: SaveStatus; className?: string; onRetry: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const state = status?.state ?? "idle"
   return (
     <>
       <SavedTick status={status} className={className} />
       {state === "saving" && (
         <span data-saving="" aria-hidden="true" className={cn("text-2xs font-medium text-ink-3 [animation:saved-tick-in_220ms_var(--ease-out)_500ms_both]", className)}>
-          Saving…
-        </span>
+          {i18nT("saving")}</span>
       )}
       {state === "error" && (
         <span data-not-saved="" className={cn("inline-flex items-center gap-1 text-2xs font-medium text-danger-ink", className)}>
-          Not saved ·
-          <button type="button" data-touch-target="" onClick={onRetry} className="rounded-sm underline underline-offset-2 hover:text-foreground">
-            Retry
-          </button>
+          {i18nT("notSaved3")}<button type="button" data-touch-target="" onClick={onRetry} className="rounded-sm underline underline-offset-2 hover:text-foreground">
+            {i18nT("retry")}</button>
         </span>
       )}
     </>

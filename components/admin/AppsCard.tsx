@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // AppsCard — the admin app directory. Install/configure third-party apps that
 // provide slash commands (Giphy, Zoom, Jira, custom bots, …). Secrets are
@@ -78,6 +79,8 @@ function AppRowSkeleton() {
 }
 
 export default function AppsCard() {
+      const { t: i18nT } = useTranslation();
+    
     const { toast } = useToast()
     const confirm = useConfirm()
     const { data: apps, isLoading, error, mutate } = useSWR("admin-apps", listApps, { revalidateOnFocus: false })
@@ -124,7 +127,7 @@ export default function AppsCard() {
             mutate()
             globalMutate("admin-marketplace")
         } catch (e) {
-            toast({ title: `Couldn't remove ${confirmDelete.name}`, description: saidHere(e, "Try again in a moment."), variant: "destructive" })
+            toast({ title: `Couldn't remove ${confirmDelete.name}`, description: saidHere(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
         } finally {
             setBusy(false)
         }
@@ -134,16 +137,16 @@ export default function AppsCard() {
     // first and says what stops. It used to happen on one click.
     const handleDisconnect = (app: AppView) =>
         confirm({
-            title: `Disconnect the ${app.name} app?`,
-            description: `Its commands stop working until someone connects ${app.name} again. Its settings stay.`,
-            confirmText: "Disconnect app",
+            title: i18nT("disconnectTheApp", { value0: (app.name) }),
+            description: i18nT("itsCommandsStopWorkingUntil", { value0: (app.name) }),
+            confirmText: i18nT("disconnectApp"),
             destructive: true,
             onConfirm: async () => {
                 try {
                     await disconnectApp(app.id)
                     mutate()
                 } catch (e) {
-                    toast({ title: `Couldn't disconnect ${app.name}`, description: saidHere(e, "Try again in a moment."), variant: "destructive" })
+                    toast({ title: i18nT("couldnTDisconnect", { value0: (app.name) }), description: saidHere(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
                 }
             },
         })
@@ -156,20 +159,19 @@ export default function AppsCard() {
         // admin comes back to manage; it used to sit under the whole
         // directory, a long scroll down. The directory follows, to add more.
         <SettingsSection
-            title="Apps"
-            description="Apps add slash commands, like /giphy or /zoom, to every conversation."
+            title={i18nT("apps")}
+            description={i18nT("appsAddSlashCommandsLike")}
             action={
                 // Outline: the directory is the main way in, one click per app;
                 // this is for an app of your own.
                 <Button onClick={() => setCreateOpen(true)} size="sm" variant="outline" className={cn(sectionActionClass, "gap-1.5")}>
-                    <Plus className="h-4 w-4" /> Add your own app
-                </Button>
+                    <Plus className="h-4 w-4" /> {i18nT("addYourOwnApp")}</Button>
             }
         >
             <div className="space-y-8">
-                <SettingsSection level={3} title="Installed apps">
+                <SettingsSection level={3} title={i18nT("installedApps")}>
                     {isLoading ? (
-                        <div role="status" aria-label="Loading the installed apps" className="set-card cx-app-list">
+                        <div role="status" aria-label={i18nT("loadingTheInstalledApps")} className="set-card cx-app-list">
                             {[0, 1, 2].map((i) => <AppRowSkeleton key={i} />)}
                         </div>
                     ) : error ? (
@@ -178,8 +180,8 @@ export default function AppsCard() {
                     ) : installedApps.length === 0 ? (
                         <EmptyState
                             illustration={<SpotPlug hue={ADMIN_GROUP_HUE.connections} />}
-                            title="No apps installed yet"
-                            description="Install one from the directory below, or add an app of your own."
+                            title={i18nT("noAppsInstalledYet")}
+                            description={i18nT("installOneFromTheDirectory")}
                         />
                     ) : (
                         <div className="set-card cx-app-list">
@@ -230,15 +232,14 @@ export default function AppsCard() {
             <Dialog open={!!confirmDelete} onOpenChange={(o) => !o && setConfirmDelete(null)}>
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>Remove {confirmDelete?.name}?</DialogTitle>
+                        <DialogTitle>{i18nT("remove")}{" "}{confirmDelete?.name}?</DialogTitle>
                     </DialogHeader>
                     <p className="text-sm text-muted-foreground">
-                        This removes the app, its commands, and any stored credentials. This cannot be undone.
-                    </p>
+                        {i18nT("thisRemovesTheAppIts")}</p>
                     <DialogFooter>
-                        <Button variant="ghost" onClick={() => setConfirmDelete(null)}>Cancel</Button>
+                        <Button variant="ghost" onClick={() => setConfirmDelete(null)}>{i18nT("cancel")}</Button>
                         <Button variant="destructive" onClick={handleDelete} disabled={busy}>
-                            {busy ? "Removing…" : "Remove app"}
+                            {busy ? i18nT("removing") : i18nT("removeApp")}
                         </Button>
                     </DialogFooter>
                 </DialogContent>
@@ -258,6 +259,8 @@ function AppRow({
     onConnect: () => void
     onDisconnect: () => void
 }) {
+      const { t: i18nT } = useTranslation();
+    
     return (
         // Below sm the controls fold under the words, so four controls never
         // squeeze the name and its line into a hundred pixels at 390.
@@ -269,9 +272,9 @@ function AppRow({
                     <span className="truncate text-sm font-medium">{app.name}</span>
                     <span className="text-xs text-muted-foreground">{KIND_LABELS[app.kind] || app.kind}</span>
                     {app.kind === "oauth" && (
-                        <StatusWord tone={app.is_connected ? "success" : "neutral"} className="text-xs">{app.is_connected ? "Connected" : "Not connected"}</StatusWord>
+                        <StatusWord tone={app.is_connected ? "success" : "neutral"} className="text-xs">{app.is_connected ? i18nT("connected") : i18nT("notConnected")}</StatusWord>
                     )}
-                    {app.has_api_key && <StatusWord tone="success" className="text-xs">Key set</StatusWord>}
+                    {app.has_api_key && <StatusWord tone="success" className="text-xs">{i18nT("keySet2")}</StatusWord>}
                 </div>
                 {app.description && <p className="text-xs text-muted-foreground truncate mt-0.5">{app.description}</p>}
                 {(app.commands?.length ?? 0) > 0 && (
@@ -285,26 +288,26 @@ function AppRow({
             <div className="flex items-center gap-1 shrink-0">
                 {app.kind === "oauth" && (
                     app.is_connected
-                        ? <Button size="sm" variant="ghost" className="mr-1 h-8" onClick={onDisconnect}>Disconnect</Button>
-                        : <Button size="sm" variant="outline" className="mr-1 h-8" onClick={onConnect}>Connect</Button>
+                        ? <Button size="sm" variant="ghost" className="mr-1 h-8" onClick={onDisconnect}>{i18nT("disconnect")}</Button>
+                        : <Button size="sm" variant="outline" className="mr-1 h-8" onClick={onConnect}>{i18nT("connect")}</Button>
                 )}
                 <InstantSwitch
                     checked={app.is_enabled}
                     onSave={(v) => onToggle(app, v)}
                     what={(v) => (v ? `${app.name} is on` : `${app.name} is off`)}
-                    aria-label={`Use ${app.name}`}
+                    aria-label={i18nT("use2", { value0: (app.name) })}
                     className="mr-1"
                 />
                 {/* A built-in app is OneCamp's own: it has no tokens of its own to give. */}
                 {app.kind !== "builtin" && (
-                    <Button size="icon" variant="ghost" className="size-11 md:size-8" onClick={onAccess} aria-label={`Access and tokens for ${app.name}`} title="Access and tokens">
+                    <Button size="icon" variant="ghost" className="size-11 md:size-8" onClick={onAccess} aria-label={i18nT("accessAndTokensFor", { value0: (app.name) })} title={i18nT("accessAndTokens")}>
                         <Key className="h-4 w-4" />
                     </Button>
                 )}
-                <Button size="icon" variant="ghost" className="size-11 md:size-8" onClick={onEdit} aria-label={`Edit ${app.name}`}>
+                <Button size="icon" variant="ghost" className="size-11 md:size-8" onClick={onEdit} aria-label={i18nT("edit2", { value0: (app.name) })}>
                     <Pencil className="h-4 w-4" />
                 </Button>
-                <Button size="icon" variant="ghost" className="size-11 text-danger-ink hover:text-danger-ink md:size-8" onClick={onDelete} aria-label={`Remove ${app.name}`}>
+                <Button size="icon" variant="ghost" className="size-11 text-danger-ink hover:text-danger-ink md:size-8" onClick={onDelete} aria-label={i18nT("remove2", { value0: (app.name) })}>
                     <Trash2 className="h-4 w-4" />
                 </Button>
             </div>
@@ -315,6 +318,8 @@ function AppRow({
 
 // AppEditor — create or edit an app, including commands and secrets.
 function AppEditor({ app, onClose, onSaved }: { app?: AppView; onClose: () => void; onSaved: () => void }) {
+      const { t: i18nT } = useTranslation();
+    
     const { toast } = useToast()
     const isEdit = !!app
     const [busy, setBusy] = useState(false)
@@ -401,7 +406,7 @@ function AppEditor({ app, onClose, onSaved }: { app?: AppView; onClose: () => vo
                     secrets: Object.keys(secrets).length ? secrets : undefined,
                     commands,
                 })
-                toast({ title: "App updated" })
+                toast({ title: i18nT("appUpdated") })
             } else {
                 const req: CreateAppRequest = {
                     slug, name, description, icon_url: iconUrl, kind,
@@ -412,11 +417,11 @@ function AppEditor({ app, onClose, onSaved }: { app?: AppView; onClose: () => vo
                     commands,
                 }
                 await createApp(req)
-                toast({ title: "App installed" })
+                toast({ title: i18nT("appInstalled") })
             }
             onSaved()
         } catch (e) {
-            toast({ title: "Couldn't save the app", description: saidHere(e, "Try again in a moment."), variant: "destructive" })
+            toast({ title: i18nT("couldnTSaveTheApp"), description: saidHere(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
         } finally {
             setBusy(false)
         }
@@ -426,14 +431,13 @@ function AppEditor({ app, onClose, onSaved }: { app?: AppView; onClose: () => vo
         <Sheet open onOpenChange={(o) => !o && onClose()}>
             <SheetContent className="w-full sm:max-w-lg overflow-y-auto">
                 <SheetHeader>
-                    <SheetTitle>{isEdit ? `Edit ${app?.name}` : "Add app"}</SheetTitle>
+                    <SheetTitle>{isEdit ? i18nT("edit2", { value0: (app?.name) }) : i18nT("addApp")}</SheetTitle>
                     <SheetDescription>
-                        Configure an integration and the slash commands it provides. Secrets are stored encrypted and never shown again.
-                    </SheetDescription>
+                        {i18nT("configureAnIntegrationAndThe")}</SheetDescription>
                 </SheetHeader>
 
                 <div className="space-y-4 py-4">
-                    <Field label="Name" required error={errors.name}>
+                    <Field label={i18nT("name")} required error={errors.name}>
                         <Input
                             ref={nameRef}
                             value={name}
@@ -441,12 +445,12 @@ function AppEditor({ app, onClose, onSaved }: { app?: AppView; onClose: () => vo
                                 setName(e.target.value)
                                 if (errors.name) setErrors((er) => ({ ...er, name: undefined }))
                             }}
-                            placeholder="Giphy…"
+                            placeholder={i18nT("giphy")}
                             autoComplete="off"
                         />
                     </Field>
                     {!isEdit && (
-                        <Field label="Short name" required error={errors.slug} help="Lowercase, no spaces. It names the app in links.">
+                        <Field label={i18nT("shortName")} required error={errors.slug} help="Lowercase, no spaces. It names the app in links.">
                             <Input
                                 ref={slugRef}
                                 value={slug}
@@ -454,14 +458,14 @@ function AppEditor({ app, onClose, onSaved }: { app?: AppView; onClose: () => vo
                                     setSlug(e.target.value)
                                     if (errors.slug) setErrors((er) => ({ ...er, slug: undefined }))
                                 }}
-                                placeholder="giphy…"
+                                placeholder={i18nT("giphy2")}
                                 spellCheck={false}
                                 autoComplete="off"
                             />
                         </Field>
                     )}
-                    <Field label="What it does">
-                        <Input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Search and send GIFs…" autoComplete="off" />
+                    <Field label={i18nT("whatItDoes")}>
+                        <Input value={description} onChange={(e) => setDescription(e.target.value)} placeholder={i18nT("searchAndSendGIFs")} autoComplete="off" />
                     </Field>
                     <IconField value={iconUrl} onChange={setIconUrl} />
 
@@ -470,7 +474,7 @@ function AppEditor({ app, onClose, onSaved }: { app?: AppView; onClose: () => vo
                         // hand-made pair that marked the choice with the page
                         // colour alone, 1.03:1 against its well.
                         <div className="grid gap-2">
-                            <p id={kindLabelId} className="text-sm font-medium">Kind</p>
+                            <p id={kindLabelId} className="text-sm font-medium">{i18nT("kind")}</p>
                             <SegmentedControl
                                 aria-labelledby={kindLabelId}
                                 value={kind}
@@ -480,93 +484,89 @@ function AppEditor({ app, onClose, onSaved }: { app?: AppView; onClose: () => vo
                             />
                             <p className="text-xs text-muted-foreground">
                                 {kind === "oauth"
-                                    ? "Each person connects their own account with the provider."
-                                    : "Commands are sent to an address you run."}
+                                    ? i18nT("eachPersonConnectsTheirOwn")
+                                    : i18nT("commandsAreSentToAn")}
                             </p>
                         </div>
                     )}
 
                     {isBuiltin && (
                         <div className="cx-app-panel p-3 text-xs text-muted-foreground">
-                            This app is built into OneCamp, so it needs no command address or
-                            signing secret. Add its key below if it needs one.
-                        </div>
+                            {i18nT("thisAppIsBuiltInto")}</div>
                     )}
 
                     {!isBuiltin && (
-                        <Field label="Command address" help="Where commands are sent, for an external app.">
+                        <Field label={i18nT("commandAddress")} help="Where commands are sent, for an external app.">
                             <Input value={handlerUrl} onChange={(e) => setHandlerUrl(e.target.value)} placeholder="https://your-app.example.com/commands…" type="url" inputMode="url" spellCheck={false} autoComplete="off" />
                         </Field>
                     )}
 
                     {/* new-password: a browser must not fill the admin's own
                         saved password into a key field and save it as the app's. */}
-                    <Field label="API key" help={app?.has_api_key ? "A key is saved. Leave this empty to keep it, or paste a new one to replace it." : "Stored encrypted and never shown again."}>
-                        <Input type="password" autoComplete="new-password" value={apiKey} onChange={(e) => setApiKey(e.target.value)} placeholder={app?.has_api_key ? "Saved" : ""} />
+                    <Field label={i18nT("aPIKey")} help={app?.has_api_key ? "A key is saved. Leave this empty to keep it, or paste a new one to replace it." : "Stored encrypted and never shown again."}>
+                        <Input type="password" autoComplete="new-password" value={apiKey} onChange={(e) => setApiKey(e.target.value)} placeholder={app?.has_api_key ? i18nT("saved2") : ""} />
                     </Field>
 
                     {!isBuiltin && (
-                        <Field label="Signing secret" help="Signs what is sent to the app. Leave it empty and one is made for you.">
+                        <Field label={i18nT("signingSecret")} help="Signs what is sent to the app. Leave it empty and one is made for you.">
                             <Input type="password" autoComplete="new-password" value={signingSecret} onChange={(e) => setSigningSecret(e.target.value)} />
                         </Field>
                     )}
 
                     {kind === "oauth" && (
                         <section className="cx-app-panel space-y-3 p-3" aria-labelledby={`${kindLabelId}-oauth`}>
-                            <h3 id={`${kindLabelId}-oauth`} className="text-sm font-medium">OAuth settings</h3>
-                            <Field label="Client ID"><Input value={clientId} onChange={(e) => setClientId(e.target.value)} spellCheck={false} autoComplete="off" /></Field>
+                            <h3 id={`${kindLabelId}-oauth`} className="text-sm font-medium">{i18nT("oAuthSettings")}</h3>
+                            <Field label={i18nT("clientID")}><Input value={clientId} onChange={(e) => setClientId(e.target.value)} spellCheck={false} autoComplete="off" /></Field>
                             <div className="grid gap-2">
-                                <Field label="Client secret" help={app?.has_client_secret ? "A secret is saved. Leave this empty to keep it, or enter a new one to replace it." : "Stored encrypted."}>
+                                <Field label={i18nT("clientSecret")} help={app?.has_client_secret ? "A secret is saved. Leave this empty to keep it, or enter a new one to replace it." : "Stored encrypted."}>
                                     <Input
                                         {...secretReentry.inputProps}
                                         type="password"
                                         autoComplete="new-password"
                                         value={clientSecret}
                                         onChange={(e) => setClientSecret(e.target.value)}
-                                        placeholder={secretReentry.placeholder ?? (app?.has_client_secret ? "Saved" : "")}
+                                        placeholder={secretReentry.placeholder ?? (app?.has_client_secret ? i18nT("saved2") : "")}
                                     />
                                 </Field>
                                 {secretReentry.note}
                             </div>
-                            <Field label="Sign-in address"><Input value={authUrl} onChange={(e) => setAuthUrl(e.target.value)} placeholder="https://provider.com/oauth/authorize…" type="url" spellCheck={false} autoComplete="off" /></Field>
-                            <Field label="Token address"><Input value={tokenUrl} onChange={(e) => setTokenUrl(e.target.value)} placeholder="https://provider.com/oauth/token…" type="url" spellCheck={false} autoComplete="off" /></Field>
-                            <Field label="Scopes" help="Separated by commas."><Input value={scopes} onChange={(e) => setScopes(e.target.value)} placeholder="read,write…" spellCheck={false} autoComplete="off" /></Field>
+                            <Field label={i18nT("signInAddress")}><Input value={authUrl} onChange={(e) => setAuthUrl(e.target.value)} placeholder="https://provider.com/oauth/authorize…" type="url" spellCheck={false} autoComplete="off" /></Field>
+                            <Field label={i18nT("tokenAddress")}><Input value={tokenUrl} onChange={(e) => setTokenUrl(e.target.value)} placeholder="https://provider.com/oauth/token…" type="url" spellCheck={false} autoComplete="off" /></Field>
+                            <Field label={i18nT("scopes")} help="Separated by commas."><Input value={scopes} onChange={(e) => setScopes(e.target.value)} placeholder={i18nT("readWrite")} spellCheck={false} autoComplete="off" /></Field>
                         </section>
                     )}
 
                     <section className="cx-app-panel space-y-3 p-3" aria-labelledby={`${kindLabelId}-commands`}>
                         <div className="flex items-center justify-between">
-                            <h3 id={`${kindLabelId}-commands`} className="text-sm font-medium">Commands</h3>
+                            <h3 id={`${kindLabelId}-commands`} className="text-sm font-medium">{i18nT("commands")}</h3>
                             {!isBuiltin && (
                                 <Button type="button" size="sm" variant="outline" className="h-8 gap-1" onClick={addCommand}>
-                                    <Plus className="h-3 w-3" /> Add a command
-                                </Button>
+                                    <Plus className="h-3 w-3" /> {i18nT("addACommand")}</Button>
                             )}
                         </div>
                         {isBuiltin ? (
                             <div className="flex flex-wrap gap-1.5">
-                                {commands.length === 0 && <p className="text-xs text-muted-foreground">No commands.</p>}
+                                {commands.length === 0 && <p className="text-xs text-muted-foreground">{i18nT("noCommands")}</p>}
                                 {commands.map((c, i) => (
                                     <CommandChip key={i} command={c.command} hint={c.usage_hint || undefined} />
                                 ))}
                                 <p className="w-full text-2xs text-muted-foreground/80 mt-1">
-                                    Built-in commands are provided by OneCamp and can&apos;t be edited.
-                                </p>
+                                    {i18nT("builtInCommandsAreProvided")}</p>
                             </div>
                         ) : (
                             <>
-                                {commands.length === 0 && <p className="text-xs text-muted-foreground">No commands yet.</p>}
+                                {commands.length === 0 && <p className="text-xs text-muted-foreground">{i18nT("noCommandsYet")}</p>}
                                 {commands.map((c, i) => (
                                     <div key={i} className="flex items-start gap-2">
                                         <div className="flex-1 space-y-1.5">
                                             <div className="flex items-center gap-1">
                                                 <span className="text-sm text-muted-foreground">/</span>
-                                                <Input aria-label={`Command ${i + 1}`} value={c.command} onChange={(e) => updateCommand(i, { command: e.target.value })} placeholder="giphy…" className="h-8" spellCheck={false} autoComplete="off" />
+                                                <Input aria-label={i18nT("command", { value0: (i + 1) })} value={c.command} onChange={(e) => updateCommand(i, { command: e.target.value })} placeholder={i18nT("giphy2")} className="h-8" spellCheck={false} autoComplete="off" />
                                             </div>
-                                            <Input aria-label={`What command ${i + 1} does`} value={c.description} onChange={(e) => updateCommand(i, { description: e.target.value })} placeholder="What it does…" className="h-8" autoComplete="off" />
-                                            <Input aria-label={`How to use command ${i + 1}`} value={c.usage_hint ?? ""} onChange={(e) => updateCommand(i, { usage_hint: e.target.value })} placeholder="How to use it (optional)…" className="h-8" autoComplete="off" />
+                                            <Input aria-label={i18nT("whatCommandDoes", { value0: (i + 1) })} value={c.description} onChange={(e) => updateCommand(i, { description: e.target.value })} placeholder={i18nT("whatItDoes2")} className="h-8" autoComplete="off" />
+                                            <Input aria-label={i18nT("howToUseCommand", { value0: (i + 1) })} value={c.usage_hint ?? ""} onChange={(e) => updateCommand(i, { usage_hint: e.target.value })} placeholder={i18nT("howToUseItOptional")} className="h-8" autoComplete="off" />
                                         </div>
-                                        <Button aria-label={`Remove command ${i + 1}`} type="button" size="icon" variant="ghost" className="h-8 w-8 text-danger-ink" onClick={() => removeCommand(i)}>
+                                        <Button aria-label={i18nT("removeCommand", { value0: (i + 1) })} type="button" size="icon" variant="ghost" className="h-8 w-8 text-danger-ink" onClick={() => removeCommand(i)}>
                                             <Trash2 className="h-3.5 w-3.5" />
                                         </Button>
                                     </div>
@@ -592,7 +592,7 @@ function AppEditor({ app, onClose, onSaved }: { app?: AppView; onClose: () => vo
                 )}
 
                 <SheetFooter>
-                    <Button variant="ghost" onClick={onClose}>Cancel</Button>
+                    <Button variant="ghost" onClick={onClose}>{i18nT("cancel")}</Button>
                     {isEdit && app && (
                         <Button
                             type="button"
@@ -611,10 +611,10 @@ function AppEditor({ app, onClose, onSaved }: { app?: AppView; onClose: () => vo
                                 }
                             }}
                         >
-                            {testing ? "Testing…" : "Test"}
+                            {testing ? i18nT("testing") : i18nT("test")}
                         </Button>
                     )}
-                    <Button onClick={handleSave} busy={busy}>{busy ? "Saving…" : isEdit ? "Save changes" : "Install app"}</Button>
+                    <Button onClick={handleSave} busy={busy}>{busy ? i18nT("saving") : isEdit ? i18nT("saveChanges") : i18nT("installApp")}</Button>
                 </SheetFooter>
             </SheetContent>
         </Sheet>
@@ -626,6 +626,8 @@ function AppEditor({ app, onClose, onSaved }: { app?: AppView; onClose: () => vo
 // value is a stable backend serve URL (/public/app-icon/{uuid}) that resolves
 // to a freshly presigned MinIO URL on each request, so it never expires.
 function IconField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+      const { t: i18nT } = useTranslation();
+    
     const { toast } = useToast()
     const { makeRequestToUploadToPublic, validateFiles, uploadLimitMB } = useUploadFile()
     const [uploading, setUploading] = useState(false)
@@ -645,7 +647,7 @@ function IconField({ value, onChange }: { value: string; onChange: (v: string) =
         }
         const file = ok[0]
         if (!file.type.startsWith("image/")) {
-            toast({ title: "That file isn't an image", description: "Choose a PNG, JPG, GIF or WebP file.", variant: "destructive" })
+            toast({ title: i18nT("thatFileIsnTAn"), description: i18nT("chooseAPNGJPGGIF"), variant: "destructive" })
             if (inputRef.current) inputRef.current.value = ""
             return
         }
@@ -657,9 +659,9 @@ function IconField({ value, onChange }: { value: string; onChange: (v: string) =
             const objUuid = res?.[0]?.object_uuid
             if (!objUuid) throw new Error("no object id")
             onChange(`${backendBase}/public/app-icon/${objUuid}`)
-            toast({ title: "Icon uploaded" })
+            toast({ title: i18nT("iconUploaded") })
         } catch (e) {
-            toast({ title: "Couldn't upload the icon", description: apiErrorMessage(e, "Try again, or paste the image's address instead."), variant: "destructive" })
+            toast({ title: i18nT("couldnTUploadTheIcon"), description: apiErrorMessage(e, i18nT("tryAgainOrPasteThe")), variant: "destructive" })
         } finally {
             setUploading(false)
             if (inputRef.current) inputRef.current.value = ""
@@ -668,7 +670,7 @@ function IconField({ value, onChange }: { value: string; onChange: (v: string) =
 
     return (
         <div className="space-y-1.5">
-            <Label htmlFor={urlId}>Icon</Label>
+            <Label htmlFor={urlId}>{i18nT("icon")}</Label>
             <div className="flex items-center gap-3">
                 <div className="cx-app-icon cx-app-icon-lg">
                     {value ? (
@@ -683,7 +685,7 @@ function IconField({ value, onChange }: { value: string; onChange: (v: string) =
                         id={urlId}
                         value={value}
                         onChange={(e) => onChange(e.target.value)}
-                        placeholder="Paste an image address, or upload one…"
+                        placeholder={i18nT("pasteAnImageAddressOr")}
                         className="h-8"
                         type="url"
                         spellCheck={false}
@@ -699,14 +701,13 @@ function IconField({ value, onChange }: { value: string; onChange: (v: string) =
                             onClick={() => inputRef.current?.click()}
                         >
                             {uploading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Upload className="h-3 w-3" />}
-                            {uploading ? "Uploading…" : "Upload image"}
+                            {uploading ? i18nT("uploading") : i18nT("uploadImage")}
                         </Button>
                         {value && (
                             <Button type="button" size="sm" variant="ghost" className="h-8 text-muted-foreground" onClick={() => onChange("")}>
-                                Remove
-                            </Button>
+                                {i18nT("remove")}</Button>
                         )}
-                        <span className="text-2xs text-muted-foreground">PNG, JPG, GIF, WebP · max {uploadLimitMB} MB</span>
+                        <span className="text-2xs text-muted-foreground">{i18nT("pNGJPGGIFWebPMax")}{" "}{uploadLimitMB} MB</span>
                     </div>
                 </div>
                 <input ref={inputRef} type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/bmp,image/x-icon" className="hidden" onChange={handlePick} />

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { Button } from "@/components/ui/button"
@@ -15,6 +16,8 @@ import { ResponsiveDialog } from "@/components/ui/responsive-dialog"
  * that was selected.
  */
 export default function ImageTextDialog({ onClose }: { docId: string; onClose(): void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [target] = React.useState(takePendingImage)
   React.useEffect(() => () => target?.done(), [target])
   const alt = target?.mode === "alt"
@@ -28,7 +31,7 @@ export default function ImageTextDialog({ onClose }: { docId: string; onClose():
 
   const save = (next: string | null) => {
     if (!alt && next && !webHref(next)) {
-      setProblem("Give a link that starts with http:// or https://.")
+      setProblem(i18nT("giveALinkThatStarts"))
       return
     }
     target.save(alt ? { alt: next } : { href: next }, alt ? "alt text" : "link")
@@ -37,22 +40,19 @@ export default function ImageTextDialog({ onClose }: { docId: string; onClose():
 
   return (
     <ResponsiveDialog
-      title={alt ? "Alt text" : "Link the picture"}
-      description={alt ? "Say what the picture shows, for someone who can't see it. It's also shown if the picture can't load." : "Clicking the picture opens this link, in a new tab."}
+      title={alt ? i18nT("altText") : i18nT("linkThePicture")}
+      description={alt ? i18nT("sayWhatThePictureShows") : i18nT("clickingThePictureOpensThis")}
       onClose={onClose}
       footer={
         <>
           {!alt && initial ? (
             <Button type="button" variant="ghost" className="mr-auto" onClick={() => save(null)}>
-              Remove link
-            </Button>
+              {i18nT("removeLink")}</Button>
           ) : null}
           <Button type="button" variant="secondary" onClick={onClose}>
-            Cancel
-          </Button>
+            {i18nT("cancel")}</Button>
           <Button type="submit" form="media-text">
-            Save
-          </Button>
+            {i18nT("save")}</Button>
         </>
       }
     >
@@ -65,7 +65,7 @@ export default function ImageTextDialog({ onClose }: { docId: string; onClose():
       >
         {alt ? (
           <textarea
-            aria-label="Alt text"
+            aria-label={i18nT("altText")}
             value={value}
             maxLength={500}
             rows={3}
@@ -76,14 +76,14 @@ export default function ImageTextDialog({ onClose }: { docId: string; onClose():
                 save(value.trim() || null)
               }
             }}
-            placeholder="A team of five around a whiteboard, sketching the launch plan"
+            placeholder={i18nT("aTeamOfFiveAround")}
             className="w-full resize-none rounded-lg bg-raised px-3 py-2 text-ui-sm text-ink shadow-e1 outline-none placeholder:text-ink-3 focus-visible:ring-2 focus-visible:ring-brand"
           />
         ) : (
           <Input
             type="url"
             inputMode="url"
-            aria-label="Link"
+            aria-label={i18nT("link2")}
             aria-invalid={problem ? true : undefined}
             placeholder="https://"
             value={value}

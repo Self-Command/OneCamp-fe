@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { use } from "react";
 import { getGuestTable } from "@/services/guestService";
@@ -18,13 +19,15 @@ const gone = <PublicGone surface="guest-table" noun="shared table" detail="The l
  * table on a paper card, read only, in the grid's own look.
  */
 export default function GuestTablePage({ params }: { params: Promise<{ token: string }> }) {
+      const { t: i18nT } = useTranslation();
+    
     const { token } = use(params);
 
     // Retried while the server is busy or out of reach; a dead link stops it.
     const { data: bundle, trouble } = useGuestAnswer(`table:${token}`, () => getGuestTable(token));
 
     if (!bundle) {
-        return <GuestNotYet trouble={trouble} gone={gone} shape="table" label="Opening the shared table…" />;
+        return <GuestNotYet trouble={trouble} gone={gone} shape="table" label={i18nT("openingTheSharedTable")} />;
     }
     if (!bundle.table || !Array.isArray(bundle.fields)) return gone;
 
@@ -40,8 +43,7 @@ export default function GuestTablePage({ params }: { params: Promise<{ token: st
             title={<span title={name}>{name}</span>}
             actions={
                 <span className="chip h-6 gap-1 text-ink-2">
-                    <Eye className="size-3" aria-hidden="true" /> Read only
-                </span>
+                    <Eye className="size-3" aria-hidden="true" /> {i18nT("readOnly")}</span>
             }
             mainClassName="px-0 pt-2 sm:px-6 sm:pt-6"
         >

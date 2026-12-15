@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import dynamic from "next/dynamic"
 import { useState } from "react"
@@ -20,6 +21,8 @@ const WaitingApprovalsSheet = dynamic(() => import("@/components/work/approvals/
  * an open list stays open when its last request is answered elsewhere.
  */
 export function WaitingForMe({ className }: { className?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const waiting = useWaitingApprovals()
   const [open, setOpen] = useState(false)
   const count = waiting.data?.data?.items?.length ?? 0
@@ -39,8 +42,7 @@ export function WaitingForMe({ className }: { className?: string }) {
       >
         <BadgeCheck className="size-3.5" aria-hidden />
         <span>
-          <CountTick value={count} className="font-[590]" /> to approve
-        </span>
+          <CountTick value={count} className="font-[590]" /> {i18nT("toApprove")}</span>
       </button>
       {open ? <WaitingApprovalsSheet onClose={() => setOpen(false)} /> : null}
     </>

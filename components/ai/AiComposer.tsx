@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import "./ai.css"
 /**
@@ -57,6 +58,8 @@ export function AiComposer({
   placeholder = "Ask your workspace anything…",
   maxLength,
 }: AiComposerProps) {
+    const { t: i18nT } = useTranslation();
+  
   const local = React.useRef<HTMLTextAreaElement | null>(null)
   const setRef = (el: HTMLTextAreaElement | null) => {
     local.current = el
@@ -126,8 +129,8 @@ export function AiComposer({
             <button
               type="button"
               onClick={onStop}
-              aria-label="Stop generating"
-              title="Stop (Esc)"
+              aria-label={i18nT("stopGenerating")}
+              title={i18nT("stopEsc")}
               data-touch-target=""
               data-stop=""
               className="grid size-7 place-items-center rounded-md bg-foreground transition-transform duration-[90ms] active:scale-95"
@@ -139,8 +142,8 @@ export function AiComposer({
               type="button"
               onClick={onSend}
               disabled={empty || disabled}
-              aria-label="Send message"
-              title="Send (Enter)"
+              aria-label={i18nT("sendMessage")}
+              title={i18nT("sendEnter")}
               data-touch-target=""
               data-send={empty ? "empty" : "ready"}
               className={cn(
@@ -163,8 +166,7 @@ export function AiComposer({
           className={cn("mt-1.5 hidden h-[18px] items-center gap-1 px-1 text-meta text-ink-3 sm:flex [@media(pointer:coarse)]:hidden", !empty && "invisible")}
           data-composer-hint=""
         >
-          <kbd className="kbd">↵</kbd> send · <kbd className="kbd">⇧↵</kbd> new line
-        </p>
+          <kbd className="kbd">↵</kbd> {i18nT("send2")}{" "}<kbd className="kbd">⇧↵</kbd> {i18nT("newLine")}</p>
       )}
     </div>
   )

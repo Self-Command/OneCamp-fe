@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import type { ReactNode } from "react"
 import { usePathname, useSearchParams } from "next/navigation"
@@ -27,13 +28,15 @@ export function AdminPhoneTitle() {
  * the browser's gesture alone.
  */
 export function AdminPhoneLeading({ mark }: { mark: ReactNode }) {
+    const { t: i18nT } = useTranslation();
+  
   const pathname = usePathname() || ""
   const tab = useSearchParams()?.get("tab")
   const router = useAppRouter()
   if (pathname === "/app/admin" && !tab) return <>{mark}</>
   return (
     <Button
-      aria-label="Back"
+      aria-label={i18nT("back")}
       variant="ghost"
       size="icon"
       className="h-11 w-11"

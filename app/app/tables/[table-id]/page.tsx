@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import Link from "next/link"
@@ -122,6 +123,8 @@ const VERSION_MORE = <MoreHorizontal className="size-4" />
  * tap. A saved view (TableViews) keeps one.
  */
 function ViewTabs({ active, onPick, hue, onForms }: { active: ViewChoice; onPick: (v: ViewChoice) => void; hue: CampHue; onForms?: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const narrow = useNarrow()
   const wrap = React.useRef<HTMLDivElement>(null)
   const bar = React.useRef<HTMLSpanElement>(null)
@@ -134,7 +137,7 @@ function ViewTabs({ active, onPick, hue, onForms }: { active: ViewChoice; onPick
     b.dataset.on = "true"
   }, [active, narrow])
   return (
-    <div ref={wrap} data-hue={hue} data-edge-fade="" className="relative flex h-10 min-w-0 items-center gap-1 overflow-x-auto" role="group" aria-label="View">
+    <div ref={wrap} data-hue={hue} data-edge-fade="" className="relative flex h-10 min-w-0 items-center gap-1 overflow-x-auto" role="group" aria-label={i18nT("view")}>
       {VIEW_LAYOUTS.map((tab) => {
         const Icon = tab.icon
         const on = active === tab.type
@@ -166,7 +169,7 @@ function ViewTabs({ active, onPick, hue, onForms }: { active: ViewChoice; onPick
           {...ix("tab")}
           className="flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-ui-sm font-medium text-ink-3 hover:text-ink-2"
         >
-          <ClipboardList className="size-3.5" aria-hidden="true" /> <span className="max-sm:sr-only">Form</span>
+          <ClipboardList className="size-3.5" aria-hidden="true" /> <span className="max-sm:sr-only">{i18nT("form")}</span>
         </button>
       ) : null}
       <span
@@ -181,6 +184,8 @@ function ViewTabs({ active, onPick, hue, onForms }: { active: ViewChoice; onPick
 }
 
 export default function TableDetailPage() {
+    const { t: i18nT } = useTranslation();
+  
   const params = useParams()
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -291,7 +296,7 @@ export default function TableDetailPage() {
   const openForms = () =>
     void FormsPart.warm().then(
       () => setForms(true),
-      () => toast({ title: "Couldn't open the forms. Try again.", variant: "destructive" }),
+      () => toast({ title: i18nT("couldnTOpenTheForms"), variant: "destructive" }),
     )
   // The table's automations (#83): from the toolbar, or a link's ?rules=1 (a paused rule's notice), which closing drops.
   const [automations, setAutomations] = React.useState(false)
@@ -543,8 +548,7 @@ export default function TableDetailPage() {
       title: `This row isn't among the first ${formatLocale(ROWS_HELD_MAX, {})} loaded`,
       action: (
         <ToastAction altText="Load every row" onClick={() => holdAll(true)}>
-          Load all
-        </ToastAction>
+          {i18nT("loadAll")}</ToastAction>
       ),
     })
   }, [pastHeld, openRow, toast, holdAll])
@@ -605,8 +609,7 @@ export default function TableDetailPage() {
               bringIn(id)
             }}
           >
-            Load all
-          </ToastAction>
+            {i18nT("loadAll")}</ToastAction>
         ),
       })
     },
@@ -671,7 +674,7 @@ export default function TableDetailPage() {
           const r = want === "undo" ? await (aim.kind === "set" ? undoChange(tableId, aim.set) : undoChange(tableId)) : await redoChange(tableId)
           toast(undoneNote(r, want === "redo"))
         } catch (err) {
-          toast({ title: apiErrorMessage(err, want === "undo" ? "Couldn't undo that" : "Couldn't redo that") })
+          toast({ title: apiErrorMessage(err, want === "undo" ? i18nT("couldnTUndoThat") : "Couldn't redo that") })
         } finally {
           reload()
         }
@@ -709,7 +712,7 @@ export default function TableDetailPage() {
     return () => document.removeEventListener("keydown", onKey)
   }, [bundle?.table, keys, tableId, toast, reload, finds, openRow, openFind, activeView, addRow, canEdit, press])
   // The keys list's Tables group while the table is open; ⌘J's switcher, once its chunk has come (none: ⌘J opens Search).
-  React.useEffect(() => (keys ? showPageKeys({ title: "Tables", rows: keys.tableShortcutRows(isMacLike()) }) : undefined), [keys])
+  React.useEffect(() => (keys ? showPageKeys({ title: i18nT("tables"), rows: keys.tableShortcutRows(isMacLike()) }) : undefined), [keys])
   React.useEffect(() => {
     let stop: (() => void) | undefined
     let gone = false
@@ -761,7 +764,7 @@ export default function TableDetailPage() {
   if (!bundle?.table) {
     // Not yours, gone, or not loaded, said as every screen says it
     // (LoadFailureState): a dropped connection isn't a missing table.
-    return <LoadFailureState error={isError} noun="table" onRetry={reload} back={{ label: "Back to tables", href: tablesPath() }} className="pt-20" />
+    return <LoadFailureState error={isError} noun="table" onRetry={reload} back={{ label: i18nT("backToTables"), href: tablesPath() }} className="pt-20" />
   }
 
   const t = bundle.table
@@ -790,7 +793,7 @@ export default function TableDetailPage() {
       const { exportRows: write } = await import("@/lib/tables/exportRows")
       await write({ ...v, format, view: viewName, name: t.name, shown: shownFields, widths: display.widths, total: held.total, toast })
     } catch {
-      toast({ tone: "error", variant: "destructive", title: `Couldn't ${format === "pdf" ? "print" : "export"} the table`, description: "Check your connection and try again." })
+      toast({ tone: "error", variant: "destructive", title: i18nT("couldnTTheTable", { value0: ((format === "pdf" ? i18nT("couldnTTheTablePrint") : i18nT("couldnTTheTableExport"))) }), description: i18nT("checkYourConnectionAndTry") })
     } finally {
       exporting.current = false
     }
@@ -832,18 +835,18 @@ export default function TableDetailPage() {
                 setSearching(false)
               }
             })}
-            aria-label="Search rows"
-            placeholder="Search rows"
+            aria-label={i18nT("searchRows")}
+            placeholder={i18nT("searchRows")}
             className="min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-ink-3"
           />
           {query ? (
-            <button type="button" aria-label="Clear the search" onClick={() => setQuery("")} className="text-ink-3 hover:text-ink">
+            <button type="button" aria-label={i18nT("clearTheSearch")} onClick={() => setQuery("")} className="text-ink-3 hover:text-ink">
               <X className="size-3" />
             </button>
           ) : null}
         </label>
       ) : (
-        <Button variant="ghost" size="icon-sm" aria-label="Search rows (/)" onClick={() => setSearching(true)}>
+        <Button variant="ghost" size="icon-sm" aria-label={i18nT("searchRows2")} onClick={() => setSearching(true)}>
           <Search className="size-3.5" />
         </Button>
       )}
@@ -852,13 +855,13 @@ export default function TableDetailPage() {
           {menuTrigger(
             "fields",
             <Button ref={carryFocus} variant="ghost" size="sm" className={cn("h-7 gap-1.5 px-2 text-ui-sm", hidden.size ? "text-ink" : "text-ink-2")} onPointerEnter={warmMenus} onFocus={warmMenus} onPointerDown={warmMenus}>
-              <EyeOff className="size-3.5" /> <span className="max-sm:hidden">{hidden.size ? `${hidden.size} hidden` : "Fields"}</span>
+              <EyeOff className="size-3.5" /> <span className="max-sm:hidden">{hidden.size ? `${hidden.size} hidden` : i18nT("fields")}</span>
             </Button>,
             (m, trigger, open) => <m.FieldsMenu trigger={trigger} {...open} fields={sortedFields} hidden={display.hidden} onHidden={(h) => changeDisplay({ hidden: h })} />,
           )}
           {menuTrigger(
             "height",
-            <Button ref={carryFocus} variant="ghost" size="icon-sm" aria-label="Row height and colour" aria-haspopup="menu" className="text-ink-2" onPointerEnter={warmMenus} onFocus={warmMenus} onPointerDown={warmMenus}>
+            <Button ref={carryFocus} variant="ghost" size="icon-sm" aria-label={i18nT("rowHeightAndColour")} aria-haspopup="menu" className="text-ink-2" onPointerEnter={warmMenus} onFocus={warmMenus} onPointerDown={warmMenus}>
               <SlidersHorizontal className="size-3.5" />
             </Button>,
             (m, trigger, open) => (
@@ -876,8 +879,8 @@ export default function TableDetailPage() {
             ),
           )}
           {canEdit ? (
-            <Button size="sm" onClick={() => void addRow()} className="ml-1 gap-1.5" aria-label="New row">
-              <Plus className="size-3.5" /> <span className="max-sm:hidden">New row</span>
+            <Button size="sm" onClick={() => void addRow()} className="ml-1 gap-1.5" aria-label={i18nT("newRow")}>
+              <Plus className="size-3.5" /> <span className="max-sm:hidden">{i18nT("newRow")}</span>
               <kbd className="kbd max-sm:hidden">R</kbd>
             </Button>
           ) : null}
@@ -896,14 +899,13 @@ export default function TableDetailPage() {
     <div className="flex min-h-full flex-col" data-table-page="">
       {/* The header row (T03): breadcrumb and save dot, then Share and More. */}
       <header className="flex h-[52px] shrink-0 items-center gap-2 px-4 sm:px-6" data-touch-group="">
-        <nav aria-label="Breadcrumb" className="flex min-w-0 flex-1 items-center gap-1 text-ui-sm">
+        <nav aria-label={i18nT("breadcrumb")} className="flex min-w-0 flex-1 items-center gap-1 text-ui-sm">
           <Link
             href={tablesPath()}
-            aria-label="Back to tables"
+            aria-label={i18nT("backToTables")}
             className="hidden shrink-0 rounded-md px-1.5 py-1 text-ink-3 transition-colors hover:bg-hover hover:text-ink sm:inline-flex"
           >
-            Tables
-          </Link>
+            {i18nT("tables")}</Link>
           <ChevronRight className="hidden size-3.5 shrink-0 text-ink-4 sm:block" aria-hidden="true" />
           {/* On a phone the name is the hero's alone, under the app's bar. */}
           <span className="truncate px-1 font-medium text-ink max-sm:hidden">{t.name}</span>
@@ -919,15 +921,15 @@ export default function TableDetailPage() {
         </nav>
         {bundle.can_manage ? null : (
           // The trash gives rows back to their editors, columns to managers, own views to anyone.
-          <Button variant="ghost" size="icon-sm" aria-label="Trash" title="Trash and versions" onPointerEnter={() => void TrashPart.prefetch()} onFocus={() => void TrashPart.prefetch()} onClick={() => setTrashOpen("trash")}>
+          <Button variant="ghost" size="icon-sm" aria-label={i18nT("trash")} title={i18nT("trashAndVersions")} onPointerEnter={() => void TrashPart.prefetch()} onFocus={() => void TrashPart.prefetch()} onClick={() => setTrashOpen("trash")}>
             <RotateCcw className="size-4" />
           </Button>
         )}
-        <Button variant="ghost" size="icon-sm" aria-label="Automations" title="Automations" onPointerEnter={AutomationsPart.prefetch} onFocus={AutomationsPart.prefetch} onClick={() => setAutomations(true)}>
+        <Button variant="ghost" size="icon-sm" aria-label={i18nT("automations")} title={i18nT("automations")} onPointerEnter={AutomationsPart.prefetch} onFocus={AutomationsPart.prefetch} onClick={() => setAutomations(true)}>
           <Zap className="size-4" />
         </Button>
         {/* Every thread on the table's rows and cells, open or resolved (gsheets-collab-02). */}
-        <Button variant="ghost" size="icon-sm" aria-label="Comments" title="Comments" onPointerEnter={() => void CommentsPart.prefetch()} onFocus={() => void CommentsPart.prefetch()} onClick={() => void CommentsPart.warm().then((m) => m.openTableComments(tableId), () => toast({ title: "Couldn't open the comments. Try again.", variant: "destructive" }))}>
+        <Button variant="ghost" size="icon-sm" aria-label={i18nT("comments")} title={i18nT("comments")} onPointerEnter={() => void CommentsPart.prefetch()} onFocus={() => void CommentsPart.prefetch()} onClick={() => void CommentsPart.warm().then((m) => m.openTableComments(tableId), () => toast({ title: i18nT("couldnTOpenTheComments"), variant: "destructive" }))}>
           <MessageCircle className="size-4" />
         </Button>
         {bundle.presence_topic ? <PresencePart.View fallback={null} render={(m) => <m.default tableId={tableId} topic={bundle.presence_topic ?? ""} onGoTo={goTo} />} /> : null}
@@ -941,14 +943,14 @@ export default function TableDetailPage() {
               onFocus={() => void SharePart.prefetch()}
               onClick={() => setSharing(true)}
               className="gap-1.5"
-              aria-label="Share"
-              title="Share externally"
+              aria-label={i18nT("share")}
+              title={i18nT("shareExternally")}
             >
-              <Share2 className="size-3.5" /> <span className="max-sm:hidden">Share</span>
+              <Share2 className="size-3.5" /> <span className="max-sm:hidden">{i18nT("share")}</span>
             </Button>
             {menuTrigger(
               "more",
-              <Button ref={carryFocus} variant="ghost" size="icon-sm" aria-label="More" aria-haspopup="menu" onPointerEnter={warmMore} onFocus={warmMore} onPointerDown={warmMenus}>
+              <Button ref={carryFocus} variant="ghost" size="icon-sm" aria-label={i18nT("more")} aria-haspopup="menu" onPointerEnter={warmMore} onFocus={warmMore} onPointerDown={warmMenus}>
                 <MoreHorizontal className="size-4" />
               </Button>,
               (m, trigger, open) => (
@@ -987,7 +989,7 @@ export default function TableDetailPage() {
                   onChange={(e) => setName(e.target.value)}
                   onBlur={commitName}
                   onKeyDown={(e) => e.key === "Enter" && !isComposingKey(e.nativeEvent) && e.currentTarget.blur()}
-                  aria-label="Table name"
+                  aria-label={i18nT("tableName")}
                   {...ix("field")}
                   className="-mx-1 block w-full truncate rounded-md border-b border-transparent bg-transparent px-1 font-display text-title-1 text-ink"
                   maxLength={120}
@@ -1002,8 +1004,8 @@ export default function TableDetailPage() {
                 onChange={(e) => setDescription(e.target.value)}
                 onBlur={commitDescription}
                 onKeyDown={(e) => e.key === "Enter" && !isComposingKey(e.nativeEvent) && e.currentTarget.blur()}
-                aria-label="What this table is for"
-                placeholder="Add a description"
+                aria-label={i18nT("whatThisTableIsFor")}
+                placeholder={i18nT("addADescription")}
                 {...ix("field")}
                 className="-mx-1 mt-0.5 block w-full truncate rounded-md bg-transparent px-1 text-ui text-ink-2 placeholder:text-ink-3"
                 maxLength={500}
@@ -1014,12 +1016,11 @@ export default function TableDetailPage() {
             {bundle.can_manage ? null : canEdit ? (
               // Its column menus open read-only, and nothing said why (QA PTC-62).
               <p className="mt-0.5 text-meta text-ink-3" data-rows-only="">
-                You can edit its rows. Its owner changes its columns.
-              </p>
+                {i18nT("youCanEditItsRows")}</p>
             ) : (
               // Its rows too (V-170): the mark says so at a glance (as a board's does), the line says why.
               <p className="mt-0.5 flex items-start gap-1.5 text-meta text-ink-3" data-view-only="">
-                <span className="tag shrink-0 bg-hover text-ink-2">View only</span>
+                <span className="tag shrink-0 bg-hover text-ink-2">{i18nT("viewOnly")}</span>
                 <span className="min-w-0">{VIEW_ONLY_WHY}</span>
               </p>
             )}
@@ -1350,8 +1351,10 @@ export default function TableDetailPage() {
  * the table arrives.
  */
 function TablePageSkeleton({ view = "grid" }: { view?: ViewChoice }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
-    <div className="flex flex-col" role="status" aria-label="Loading table" data-table-skeleton={view}>
+    <div className="flex flex-col" role="status" aria-label={i18nT("loadingTable")} data-table-skeleton={view}>
       <div className="flex h-[52px] items-center px-4 sm:px-6" aria-hidden="true">
         <Skeleton className="h-3.5 w-40 rounded" />
       </div>

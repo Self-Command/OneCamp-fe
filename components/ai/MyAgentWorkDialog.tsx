@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * MyAgentWorkDialog — the member-facing "AI teammates" view: the open durable
@@ -32,6 +33,8 @@ const MyAgentWorkDialog: React.FC<{ open: boolean; onOpenChange: (v: boolean) =>
   open,
   onOpenChange,
 }) => {
+    const { t: i18nT } = useTranslation();
+  
   const [items, setItems] = useState<ActiveWorkItem[] | null>(null)
   const [loading, setLoading] = useState(false)
   // A failed read, kept as one: an empty list said "Nothing in progress" while an agent waited on you.
@@ -89,7 +92,7 @@ const MyAgentWorkDialog: React.FC<{ open: boolean; onOpenChange: (v: boolean) =>
           </DialogTitle>
           <DialogDescription>
             What your AI teammates are doing for you right now
-            {blockedCount > 0 ? `: ${blockedCount} waiting on you` : ""}.
+            {blockedCount > 0 ? i18nT("waitingOnYou2", { value0: (blockedCount) }) : ""}.
           </DialogDescription>
         </DialogHeader>
 
@@ -104,7 +107,7 @@ const MyAgentWorkDialog: React.FC<{ open: boolean; onOpenChange: (v: boolean) =>
         ) : items.length === 0 ? (
           <EmptyState
             icon={Sparkles}
-            title="Nothing in progress"
+            title={i18nT("nothingInProgress")}
             description="When you hand work to an AI teammate, it shows up here."
           />
         ) : (
@@ -115,7 +118,7 @@ const MyAgentWorkDialog: React.FC<{ open: boolean; onOpenChange: (v: boolean) =>
                 item={it}
                 className="px-1"
                 onChanged={load}
-                onError={(msg) => toast({ title: "Couldn't stop it", description: msg, variant: "destructive" })}
+                onError={(msg) => toast({ title: i18nT("couldnTStopIt"), description: msg, variant: "destructive" })}
               />
             ))}
           </ul>

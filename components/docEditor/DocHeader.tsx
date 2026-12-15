@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import type { Editor } from "@tiptap/react"
@@ -73,6 +74,8 @@ function DocSaveDot({ source }: { source: DocSaveSource }) {
 }
 
 export function DocHeader(props: DocHeaderProps) {
+    const { t: i18nT } = useTranslation();
+  
   const { doc, canEdit, canShare, scrolled, save, users, commentCount, onComments, onShare } = props
   return (
     <header
@@ -88,8 +91,7 @@ export function DocHeader(props: DocHeaderProps) {
       <DocSaveDot source={save} />
       {!canEdit && (
         <span className="tag ml-1 bg-hover text-ink-2" data-read-only="">
-          Read only
-        </span>
+          {i18nT("readOnly")}</span>
       )}
       <SlotOutlet slot="titleChips" gate={props.gate} docId={doc.doc_uuid} editor={props.editor} />
       <div className="flex-1" />
@@ -102,14 +104,14 @@ export function DocHeader(props: DocHeaderProps) {
           <button
             type="button"
             onClick={onComments}
-            aria-label={`Comments, ${commentCount || 0}`}
+            aria-label={i18nT("comments2", { value0: (commentCount || 0) })}
             className="inline-flex h-7 items-center gap-1 rounded-lg px-1.5 text-ink-3 outline-none transition-colors hover:bg-hover hover:text-ink focus-visible:ring-2 focus-visible:ring-brand"
           >
             <MessageCircle className="size-4" aria-hidden="true" />
             {commentCount > 0 && <span className="text-meta tabular-nums text-ink-2">{commentCount}</span>}
           </button>
         </TooltipTrigger>
-        <TooltipContent>Comments</TooltipContent>
+        <TooltipContent>{i18nT("comments")}</TooltipContent>
       </Tooltip>
       <DocMoreMenu {...props} />
       {canShare && (
@@ -117,8 +119,7 @@ export function DocHeader(props: DocHeaderProps) {
           <span aria-hidden="true" className="mx-2 h-4 w-px bg-line-2" />
           <Button variant="secondary" size="sm" onClick={onShare} data-doc-share="" className="gap-1.5">
             {doc.doc_private ? <Lock className="!size-3.5" aria-hidden="true" /> : <Globe className="!size-3.5" aria-hidden="true" />}
-            Share
-          </Button>
+            {i18nT("share")}</Button>
         </>
       )}
     </header>
@@ -137,6 +138,8 @@ function shortcutLabel(chord: string, mac: boolean): string {
 }
 
 function DocMoreMenu({ doc, editor, actions, gate }: DocHeaderProps) {
+    const { t: i18nT } = useTranslation();
+  
   const [open, setOpen] = React.useState(false)
   const mac = useModKey() === "⌘"
   const item = "h-[30px] gap-2.5 rounded-lg text-ui-sm [&_svg]:size-4 [&_svg]:text-ink-3"
@@ -149,14 +152,14 @@ function DocMoreMenu({ doc, editor, actions, gate }: DocHeaderProps) {
           <DropdownMenuTrigger asChild>
             <button
               type="button"
-              aria-label="More doc actions"
+              aria-label={i18nT("moreDocActions")}
               className="inline-flex size-7 items-center justify-center rounded-lg text-ink-3 outline-none transition-colors hover:bg-hover hover:text-ink focus-visible:ring-2 focus-visible:ring-brand data-[state=open]:bg-press data-[state=open]:text-ink"
             >
               <Ellipsis className="size-4" />
             </button>
           </DropdownMenuTrigger>
         </TooltipTrigger>
-        <TooltipContent>More</TooltipContent>
+        <TooltipContent>{i18nT("more")}</TooltipContent>
       </Tooltip>
       <DropdownMenuContent align="end" sideOffset={6} className="content-float w-60 rounded-xl p-1 shadow-e3" data-doc-more-menu="">
         {groups.map((g, i) => (
@@ -201,14 +204,16 @@ function DocMoreMenu({ doc, editor, actions, gate }: DocHeaderProps) {
  * this computer's keyboard does (⌘ on a Mac, Ctrl elsewhere).
  */
 export function DocShortcutsDialog({ open, onClose, gate = { ai: false } }: { open: boolean; onClose: () => void; gate?: EditionGate }) {
+    const { t: i18nT } = useTranslation();
+  
   const mac = useModKey() === "⌘"
   const SHORTCUT_GROUPS = React.useMemo(() => shortcutDialogGroups(shortcutRowsFor("doc", gate)), [gate])
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-[560px]">
         <DialogHeader>
-          <DialogTitle>Keyboard shortcuts</DialogTitle>
-          <DialogDescription className="sr-only">The doc editor&apos;s shortcuts. Press Escape to close.</DialogDescription>
+          <DialogTitle>{i18nT("keyboardShortcuts")}</DialogTitle>
+          <DialogDescription className="sr-only">{i18nT("theDocEditorSShortcuts")}</DialogDescription>
         </DialogHeader>
         <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2" data-doc-shortcuts="">
           {SHORTCUT_GROUPS.map((g) => (
@@ -220,7 +225,7 @@ export function DocShortcutsDialog({ open, onClose, gate = { ai: false } }: { op
                   <span className="flex shrink-0 items-center gap-1">
                     {r.ways.map((way, i) => (
                       <React.Fragment key={way.join("+")}>
-                        {i > 0 && <span className="px-0.5 text-meta text-ink-3">{r.sequence ? "then" : "or"}</span>}
+                        {i > 0 && <span className="px-0.5 text-meta text-ink-3">{r.sequence ? "then" : i18nT("or2")}</span>}
                         {way.map((k) => (
                           <Kbd key={k}>{keyLabel(k, mac)}</Kbd>
                         ))}

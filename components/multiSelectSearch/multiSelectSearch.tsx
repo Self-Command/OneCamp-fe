@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import type React from "react"
 
@@ -37,6 +38,8 @@ export function MultiSelectSearch<T extends SearchableItem>({
                                                                 className,
                                                                 initialSelectedItems = [],
                                                             }: MultiSelectSearchProps<T>) {
+      const { t: i18nT } = useTranslation();
+    
     const [query, setQuery] = useState("")
     const [isOpen, setIsOpen] = useState(false)
     const [selectedItems, setSelectedItems] = useState<T[]>(initialSelectedItems)
@@ -148,7 +151,7 @@ export function MultiSelectSearch<T extends SearchableItem>({
                             }}
                         >
                             <X className="h-3 w-3" />
-                            <span className="sr-only">Remove {item.name}</span>
+                            <span className="sr-only">{i18nT("remove")}{" "}{item.name}</span>
                         </button>
                     </Badge>
                 ))}

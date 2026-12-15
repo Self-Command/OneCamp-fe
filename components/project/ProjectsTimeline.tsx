@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import Link from "next/link"
 import { useMemo, useRef, useState } from "react"
@@ -76,6 +77,8 @@ export function ProjectsTimeline({
   milestones?: Map<string, Milestone[]>
   workload?: WorkloadData
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [zoom, setZoom, zoomReady] = useStoredState<Zoom>("oc_projects_timeline_zoom", "week", isZoom)
   const projectHues = useProjectHues()
   const [today] = useState(() => startOfDay(new Date()))
@@ -118,12 +121,11 @@ export function ProjectsTimeline({
       <div data-work-toolbar="" className={cn(workToolbar, compact && "-mx-4")}>
         {tools}
         <Button variant="ghost" size="sm" className="h-7 px-2.5 text-ink-2 hover:text-foreground" onClick={goToday}>
-          Today
-        </Button>
+          {i18nT("today")}</Button>
         <ZoomSwitch value={zoom} onChange={setZoom} />
       </div>
       <div className="relative min-h-[16rem] flex-1 overflow-hidden bg-sheet">
-        <div ref={scrollerRef} role="region" aria-label="Projects on a timeline" className="h-full overflow-auto overscroll-x-contain" onScroll={onScroll}>
+        <div ref={scrollerRef} role="region" aria-label={i18nT("projectsOnATimeline")} className="h-full overflow-auto overscroll-x-contain" onScroll={onScroll}>
           <TimelineHeader range={range} zoom={zoom} dayWidth={dayWidth} today={today} nameWidth={nameWidth} nameLabel="Project" />
           <div className="relative" style={{ width: nameWidth + gridWidth, height: rows.length * ROW_HEIGHT }}>
             <div aria-hidden className="pointer-events-none absolute inset-y-0" style={{ left: nameWidth, width: gridWidth }}>
@@ -199,8 +201,7 @@ export function ProjectsTimeline({
                       </>
                     ) : (
                       <span className="sticky inline-flex h-full items-center px-2 text-xs text-ink-3" style={{ left: nameWidth + 4 }}>
-                        No dates yet
-                      </span>
+                        {i18nT("noDatesYet")}</span>
                     )}
                     {marks.length > 0 && <MilestoneMarks marks={marks.map(({ m, day }) => ({ m, left: offsetOf(day, range, dayWidth) + dayWidth / 2 }))} today={today} />}
                   </div>
@@ -321,6 +322,8 @@ function LeadFace({ name, size = 18 }: { name: string; size?: number }) {
  * timeline, pinned in the footer. A sheet on a phone (app/overlay.css).
  */
 function PlanPeek({ p, span, today }: { p: ProjectOverview; span: { start: Date; end: Date } | null; today: Date }) {
+    const { t: i18nT } = useTranslation();
+  
   const lead = p.plan?.lead?.name
   const level = priorityLevel(p.plan?.priority)
   const labels = p.plan?.labels ?? []
@@ -334,7 +337,7 @@ function PlanPeek({ p, span, today }: { p: ProjectOverview; span: { start: Date;
       </OverlayHeader>
       <OverlayBody>
         <dl className="grid grid-cols-[72px_minmax(0,1fr)] gap-x-3 px-4 py-2 text-sm">
-          <dt className={term}>Lead</dt>
+          <dt className={term}>{i18nT("lead")}</dt>
           <dd className={value}>
             {lead ? (
               <>
@@ -342,12 +345,12 @@ function PlanPeek({ p, span, today }: { p: ProjectOverview; span: { start: Date;
                 <span className="truncate">{lead}</span>
               </>
             ) : (
-              <span className="text-ink-3">No lead</span>
+              <span className="text-ink-3">{i18nT("noLead")}</span>
             )}
           </dd>
-          <dt className={term}>Dates</dt>
-          <dd className={value}>{span ? spanLabel(span, today) : <span className="text-ink-3">No dates yet</span>}</dd>
-          <dt className={term}>Priority</dt>
+          <dt className={term}>{i18nT("dates")}</dt>
+          <dd className={value}>{span ? spanLabel(span, today) : <span className="text-ink-3">{i18nT("noDatesYet")}</span>}</dd>
+          <dt className={term}>{i18nT("priority")}</dt>
           <dd className={value}>
             {level ? (
               <>
@@ -355,10 +358,10 @@ function PlanPeek({ p, span, today }: { p: ProjectOverview; span: { start: Date;
                 {PRIORITY_NAMES[level]}
               </>
             ) : (
-              <span className="text-ink-3">No priority</span>
+              <span className="text-ink-3">{i18nT("noPriority")}</span>
             )}
           </dd>
-          <dt className={term}>Labels</dt>
+          <dt className={term}>{i18nT("labels")}</dt>
           <dd className={cn(value, "flex-wrap py-1.5")}>
             {labels.length > 0 ? (
               labels.map((l) => (
@@ -368,14 +371,14 @@ function PlanPeek({ p, span, today }: { p: ProjectOverview; span: { start: Date;
                 </span>
               ))
             ) : (
-              <span className="text-ink-3">No labels</span>
+              <span className="text-ink-3">{i18nT("noLabels")}</span>
             )}
           </dd>
         </dl>
       </OverlayBody>
       <OverlayFooter className="px-4 pb-4 pt-2">
         <Button asChild className="w-full">
-          <Link href={timelineOf(p)}>Open timeline</Link>
+          <Link href={timelineOf(p)}>{i18nT("openTimeline")}</Link>
         </Button>
       </OverlayFooter>
     </PopoverContent>

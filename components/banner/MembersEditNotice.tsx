@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Tells the admins, once, that members now change tasks (Work Access, A1).
 //
@@ -40,6 +41,8 @@ export function membersNoticeShowsOn(pathname: string, tab: string | null): bool
 }
 
 export function MembersEditNotice() {
+    const { t: i18nT } = useTranslation();
+  
   const pathname = usePathname() ?? ""
   const tab = useSearchParams()?.get("tab") ?? null
   const here = membersNoticeShowsOn(pathname, tab)
@@ -66,7 +69,7 @@ export function MembersEditNotice() {
         </Link>
       }
     >
-      {link.perProject ? "Choose who can, per project:" : "Choose who can, per project or for the whole workspace:"}
+      {link.perProject ? i18nT("chooseWhoCanPerProject") : i18nT("chooseWhoCanPerProject2")}
     </NoticeBar>
   )
 }

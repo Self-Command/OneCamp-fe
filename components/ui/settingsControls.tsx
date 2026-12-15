@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Controls the settings area shares (design v3, admin §1.4).
 
@@ -62,13 +63,15 @@ export function CopyGlyph({ copied, className }: { copied: boolean; className?: 
 
 /** A 28px icon button that copies, its glyph crossfading to a moss check. */
 export function CopyButton({ value, label, className, size = "sm" }: { value: string; label: string; className?: string; size?: "sm" | "md" }) {
+    const { t: i18nT } = useTranslation();
+  
   const { state, copy } = useCopy()
   return (
     <>
       <button
         type="button"
         onClick={() => void copy(value)}
-        aria-label={state === "copied" ? `${label} copied` : `Copy ${label}`}
+        aria-label={state === "copied" ? i18nT("copied2", { value0: (label) }) : i18nT("copy", { value0: (label) })}
         data-copy-state={state}
         className={cn(
           "relative inline-grid shrink-0 place-items-center rounded-md text-ink-3 transition-colors hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
@@ -79,7 +82,7 @@ export function CopyButton({ value, label, className, size = "sm" }: { value: st
         <CopyGlyph copied={state === "copied"} className="size-3.5" />
       </button>
       <span role="status" aria-live="polite" className="sr-only">
-        {state === "copied" ? `${label} copied` : state === "failed" ? `Couldn't copy the ${label}. Select it and copy it by hand.` : ""}
+        {state === "copied" ? i18nT("copied2", { value0: (label) }) : state === "failed" ? i18nT("couldnTCopyTheSelect", { value0: (label) }) : ""}
       </span>
     </>
   )

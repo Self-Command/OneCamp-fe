@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The stage's grid and strip pieces (Stage Layout, A4, #54): a page of the
 // grid at the tile size stageLayout chose, its pager, and the strip's "+N".
@@ -40,6 +41,8 @@ export function useContentBox(ref: RefObject<HTMLElement | null>): Size {
  * so a side column opening beside it would be pushed off the screen, and the stage, never narrower, never measured anew.
  */
 export function StageGrid({ grid, cell, onPage }: { grid: NonNullable<StageLayout["grid"]>; cell: (key: StageKey) => ReactNode; onPage: (page: number) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <div className="flex h-full w-full flex-col items-center justify-center" style={{ gap: STAGE_GAP }} data-stage-grid="">
       <div className="grid" style={{ gridTemplateColumns: `repeat(${grid.cols}, minmax(0, ${grid.tile.w}px))`, gridAutoRows: `minmax(0, ${grid.tile.h}px)`, gap: STAGE_GAP }}>
@@ -50,14 +53,14 @@ export function StageGrid({ grid, cell, onPage }: { grid: NonNullable<StageLayou
         ))}
       </div>
       {grid.pages > 1 ? (
-        <nav aria-label="Pages of people" className="flex shrink-0 items-center gap-3 text-ui-sm tabular-nums text-[#EEEEF0]" style={{ height: PAGER_H }} data-stage-pager="">
-          <button type="button" aria-label="Previous page" className={PAGE_BUTTON} disabled={grid.page === 0} onClick={() => onPage(grid.page - 1)}>
+        <nav aria-label={i18nT("pagesOfPeople")} className="flex shrink-0 items-center gap-3 text-ui-sm tabular-nums text-[#EEEEF0]" style={{ height: PAGER_H }} data-stage-pager="">
+          <button type="button" aria-label={i18nT("previousPage")} className={PAGE_BUTTON} disabled={grid.page === 0} onClick={() => onPage(grid.page - 1)}>
             <ChevronLeft className="size-4" aria-hidden />
           </button>
           <span aria-live="polite">
-            Page {grid.page + 1} of {grid.pages}
+            {i18nT("page")}{" "}{grid.page + 1} {i18nT("of")}{" "}{grid.pages}
           </span>
-          <button type="button" aria-label="Next page" className={PAGE_BUTTON} disabled={grid.page === grid.pages - 1} onClick={() => onPage(grid.page + 1)}>
+          <button type="button" aria-label={i18nT("nextPage")} className={PAGE_BUTTON} disabled={grid.page === grid.pages - 1} onClick={() => onPage(grid.page + 1)}>
             <ChevronRight className="size-4" aria-hidden />
           </button>
         </nav>
@@ -74,10 +77,12 @@ export const PLACE_FOCUS = "focus-visible:outline-2 focus-visible:-outline-offse
 
 /** The strip's last place, at the strip's place size: how many more are in the call than it shows, which opens the grid of everyone. */
 export function StageMore({ more, onShow, style }: { more: number; onShow: () => void; style?: CSSProperties }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <button
       type="button"
-      aria-label={`Show everyone (${more} more)`}
+      aria-label={i18nT("showEveryoneMore", { value0: (more) })}
       className={`${STAGE_PLACE} grid shrink-0 place-items-center text-title-2 font-semibold tabular-nums text-[#EEEEF0] transition-colors hover:bg-[#1D1E22] ${PLACE_FOCUS}`}
       style={style}
       onClick={onShow}

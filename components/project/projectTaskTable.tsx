@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 import { useProjectStatuses } from "@/hooks/useProjectStatuses"
 import { useProjectFields, usePeople } from "@/hooks/useProjectFields"
 import { readableFields } from "@/components/task/hiddenField"
@@ -77,6 +78,8 @@ const safeJsonParse = <T,>(value: string | null, fallback: T): T => {
 }
 
 export const ProjectTaskTable = ({ projectId, onLayout }: ProjectTaskTableProps) => {
+      const { t: i18nT } = useTranslation();
+    
     const searchParams = useSearchParams()
 
     const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(() =>
@@ -195,7 +198,7 @@ export const ProjectTaskTable = ({ projectId, onLayout }: ProjectTaskTableProps)
             const typeId = group.workType?.id
             // keysApi comes on use: it is no part of the list's first load (app/firstLoad).
             if (typeId) await import("@/lib/work/keysApi").then(({ typeMade }) => typeMade(made?.task_uuid, typeId)).catch((e) =>
-                toast({ title: "Couldn't change the type", description: apiErrorMessage(e, "The task was made as a Task."), tone: "error" }),
+                toast({ title: i18nT("couldnTChangeTheType"), description: apiErrorMessage(e, "The task was made as a Task."), tone: "error" }),
             )
             revalidateTaskKeys(projectId)
         },
@@ -295,7 +298,7 @@ export const ProjectTaskTable = ({ projectId, onLayout }: ProjectTaskTableProps)
                     onClick={pages.showMore}
                     className="flex h-9 w-full items-center pl-[66px] text-left text-ui-sm text-ink-3 hover:bg-hover hover:text-ink-2"
                 >
-                    {byCustomers && demand ? demand.more : "Show more tasks"}
+                    {byCustomers && demand ? demand.more : i18nT("showMoreTasks")}
                 </button>
             )}
             {access.manage && managing && <ProjectStatusesDialog projectId={projectId} open={managing} onOpenChange={setManaging} />}

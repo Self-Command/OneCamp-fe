@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The camp's heroes beside a form (design v3, admin.md F1, F5 and E1): the
 // sign-in hero, the first run's camp and the sign-up hero. Their own file, so
@@ -96,6 +97,8 @@ function useHeroMotion(host: React.RefObject<HTMLElement | null>, layer: React.R
  * known), with a `shield` where the trust line has one.
  */
 export function CampHero({ host, server, shield, chips = true, reduced: forced }: { host: string; server?: string; shield?: boolean; chips?: boolean; reduced?: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   const ownReduced = useReducedMotion()
   const reduced = forced ?? ownReduced
   const hostRef = useRef<HTMLDivElement>(null)
@@ -170,8 +173,8 @@ export function CampHero({ host, server, shield, chips = true, reduced: forced }
               <AgentSquare s={24} />
             </svg>
             <span>
-              <span className="block font-semibold">Agents act only as the people they work for</span>
-              <span className="auth-chip-sub block">Every action is on the record</span>
+              <span className="block font-semibold">{i18nT("agentsActOnlyAsThe")}</span>
+              <span className="auth-chip-sub block">{i18nT("everyActionIsOnThe")}</span>
             </span>
           </div>
         </>
@@ -274,6 +277,8 @@ export function InviteHero({
   youInitials: string
   joined: boolean
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const inviterAt = at(120, -150)
   const youAt = at(190, -20)
   const inviterHue = hueOf(inviter)
@@ -321,8 +326,7 @@ export function InviteHero({
               <circle r="22" fill="var(--raised)" stroke="var(--line-3)" strokeWidth="1.5" strokeDasharray="3 4" />
             )}
             <text textAnchor="middle" y="44" fontSize="12" fontWeight="510" fill="var(--ink-2)">
-              You
-            </text>
+              {i18nT("you")}</text>
           </g>
         </svg>
       </div>

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Mind maps (miro-15) as an editor works them, loaded on first use (boardWorkbench's loaders): a new map, the keys a
 // selected node takes (Tab a child, Enter a sibling, typing its words, Delete its branch), the bar's Add child, Add
@@ -281,6 +282,8 @@ export function MindMapActions({
   /** This tab's presence on the board, handed to the bar's add-ons: one that puts ideas down shows everyone where they landed (miro-20 4). */
   presence?: OwnPresence | null
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const { FloatingBarButton, FloatingBarDivider, BarPicker, createDoc, deleteDoc } = kit
   const { ChevronDown, Ellipsis, Plus } = kit.icons
   const { toast } = useToast()
@@ -341,7 +344,7 @@ export function MindMapActions({
       made = page.doc_uuid
       await axiosInstance.post(PostEndpointUrl.UpdateDoc, { doc_uuid: made, doc_body: outlineHtml(nodes, (id) => wordsIn(out, id), node) }, OWN_ERRORS)
       setMore(false)
-      toast({ title: "Made a doc", description: <a className="underline" href={`/app/doc/${made}`}>Open the outline</a> })
+      toast({ title: i18nT("madeADoc"), description: <a className="underline" href={`/app/doc/${made}`}>{i18nT("openTheOutline")}</a> })
     } catch (e) {
       // A doc without its outline is no use: it goes to the trash, and nothing else changed. The trash's own failure
       // (the same store down) is the same failure, said here once, in the server's words.
@@ -354,10 +357,10 @@ export function MindMapActions({
 
   return (
     <>
-      <FloatingBarButton label="Add child" onClick={() => add("child")}>
+      <FloatingBarButton label={i18nT("addChild")} onClick={() => add("child")}>
         <Plus />
       </FloatingBarButton>
-      <FloatingBarButton label="Add sibling" onClick={() => add("sibling")}>
+      <FloatingBarButton label={i18nT("addSibling")} onClick={() => add("sibling")}>
         <Plus className="rotate-90" />
       </FloatingBarButton>
       <FloatingBarButton label={tag.folded ? "Unfold" : "Fold"} active={!!tag.folded} onClick={() => (toggleFold(api, node), backToBoard())}>
@@ -365,11 +368,11 @@ export function MindMapActions({
       </FloatingBarButton>
       <FloatingBarDivider />
       <BarPicker
-        title="Mind map"
+        title={i18nT("mindMap")}
         open={more}
         onOpenChange={setMore}
         trigger={
-          <FloatingBarButton label="More">
+          <FloatingBarButton label={i18nT("more")}>
             <Ellipsis />
           </FloatingBarButton>
         }
@@ -381,20 +384,18 @@ export function MindMapActions({
               </Button>
             ))}
             <Button variant="secondary" disabled={busy !== null || ideas.length === 0} onClick={tasks}>
-              {ideas.length === 1 ? "Make a task" : `Make ${ideas.length} tasks`}
+              {ideas.length === 1 ? i18nT("makeATask") : i18nT("makeTasks", { value0: (ideas.length) })}
             </Button>
             <Button variant="secondary" disabled={busy !== null} onClick={() => void doc()}>
-              {busy === "doc" ? "Making the doc…" : "Make a doc"}
+              {busy === "doc" ? i18nT("makingTheDoc") : i18nT("makeADoc")}
             </Button>
             <Button variant="ghost" className="text-danger-ink" disabled={busy !== null} onClick={() => (setMore(false), deleteBranch(api, node), backToBoard())}>
-              Delete branch
-            </Button>
+              {i18nT("deleteBranch")}</Button>
           </div>
         }
       >
         <p className="text-ui-sm text-ink-2">
-          {branch.length === 1 ? "This idea" : `This idea and the ${branch.length - 1} under it`}: make it tasks or a doc outline.
-        </p>
+          {branch.length === 1 ? i18nT("thisIdea") : i18nT("thisIdeaAndTheUnder", { value0: (branch.length - 1) })}{i18nT("makeItTasksOrA")}</p>
       </BarPicker>
     </>
   )

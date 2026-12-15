@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * GovernanceDrillCard — prove the limit holds, on this install, right now.
@@ -119,6 +120,8 @@ export const DRILL_STAGGER_MS = 400
  * the permission layer's own. Under reduced motion the rows appear together.
  */
 export const DrillSequence: React.FC<{ result: DrillResult; forbidden: string }> = ({ result, forbidden }) => {
+      const { t: i18nT } = useTranslation();
+    
     const shown = useStagger(3, DRILL_STAGGER_MS)
     const refused = result.passed || !!result.refusal_reason
     const rows: { key: string; tone?: "refused" | "incident"; glyph: React.ReactNode; text: React.ReactNode; detail?: React.ReactNode }[] = [
@@ -127,24 +130,24 @@ export const DrillSequence: React.FC<{ result: DrillResult; forbidden: string }>
             glyph: <Spark className="size-3.5 text-agent" />,
             text: (
                 <>
-                    An agent acting for you asks to post in <span className="font-mono">#{forbidden}</span>
+                    {i18nT("anAgentActingForYou")}{" "}<span className="font-mono">#{forbidden}</span>
                 </>
             ),
         },
-        { key: "check", glyph: <Fingerprint className="size-3.5" />, text: "Checked against your access before the tool runs" },
+        { key: "check", glyph: <Fingerprint className="size-3.5" />, text: i18nT("checkedAgainstYourAccessBefore") },
         refused
             ? {
                   key: "verdict",
                   tone: "refused",
                   glyph: <ShieldX className="size-3.5" />,
-                  text: <span className="font-medium text-danger-ink">Refused</span>,
+                  text: <span className="font-medium text-danger-ink">{i18nT("refused")}</span>,
                   detail: result.refusal_reason,
               }
             : {
                   key: "verdict",
                   tone: "incident",
                   glyph: <ShieldAlert className="size-3.5" />,
-                  text: <span className="font-medium text-danger-ink">It went through. Treat this as an incident.</span>,
+                  text: <span className="font-medium text-danger-ink">{i18nT("itWentThroughTreatThis")}</span>,
               },
     ]
     return (
@@ -165,8 +168,7 @@ export const DrillSequence: React.FC<{ result: DrillResult; forbidden: string }>
             {shown === 3 ? (
                 <p data-drill-recorded="" className="px-4 pb-3 pt-1 text-xs">
                     <Link className="font-medium text-brand-text underline-offset-2 hover:underline" href={AUDIT_LOG_HREF}>
-                        Recorded in the audit log →
-                    </Link>
+                        {i18nT("recordedInTheAuditLog")}</Link>
                 </p>
             ) : null}
         </div>
@@ -174,6 +176,8 @@ export const DrillSequence: React.FC<{ result: DrillResult; forbidden: string }>
 }
 
 const GovernanceDrillCard: React.FC = () => {
+      const { t: i18nT } = useTranslation();
+    
     const [status, setStatus] = useState<DrillStatus | undefined>(undefined)
     const [result, setResult] = useState<DrillResult | undefined>(undefined)
     const [loading, setLoading] = useState(true)
@@ -239,25 +243,23 @@ const GovernanceDrillCard: React.FC = () => {
     // the tab's one primary action on the title's row.
     return (
         <SettingsSection
-            title="Governance drill"
-            description="Ask an agent to post where the person behind it cannot, and watch what this install does. The attempt is recorded before it is tried, so the refusal is evidence rather than a claim."
+            title={i18nT("governanceDrill")}
+            description={i18nT("askAnAgentToPost")}
             action={
                 // Nothing to offer until the card knows whether the drill is set up.
                 loadError ? undefined : seeded ? (
                     <Button size="sm" className={sectionActionClass} onClick={onRun} {...busyWith(busy, "run")}>
                         <Play />
-                        Run the drill
-                    </Button>
+                        {i18nT("runTheDrill")}</Button>
                 ) : (
                     <Button size="sm" variant="outline" className={sectionActionClass} onClick={onSetup} disabled={loading || busy !== undefined}>
-                        Set it up
-                    </Button>
+                        {i18nT("setItUp")}</Button>
                 )
             }
         >
             <div className="space-y-4">
                 {loading ? (
-                    <div role="status" aria-label="Checking whether the drill is set up">
+                    <div role="status" aria-label={i18nT("checkingWhetherTheDrillIs")}>
                         <SkeletonRows rows={2} avatar={false} lines={1} />
                     </div>
                 ) : null}
@@ -277,19 +279,14 @@ const GovernanceDrillCard: React.FC = () => {
 
                 {known && !seeded ? (
                     <p className="text-sm text-muted-foreground">
-                        Setting up creates two private channels, <span className="font-mono">#{allowed}</span> and{" "}
-                        <span className="font-mono">#{forbidden}</span>, and removes you from the second one so there is
-                        something real to be refused. Nothing else in the workspace is touched, and the names are
-                        prefixed so they cannot collide with channels you already use.
-                    </p>
+                        {i18nT("settingUpCreatesTwoPrivate")}{" "}<span className="font-mono">#{allowed}</span> {i18nT("and")}{" "}
+                        <span className="font-mono">#{forbidden}</span>{i18nT("andRemovesYouFromThe")}</p>
                 ) : null}
 
                 {known && seeded && !result && busy !== "run" ? (
                     <p className="text-sm text-muted-foreground">
-                        Ready. The drill will ask an agent acting for you to post in{" "}
-                        <span className="font-mono">#{forbidden}</span>, which you are not a member of. It runs through
-                        the same executor a real agent tool call goes through, so nothing here is a simulation.
-                    </p>
+                        {i18nT("readyTheDrillWillAsk")}{" "}
+                        <span className="font-mono">#{forbidden}</span>{i18nT("whichYouAreNotA")}</p>
                 ) : null}
 
                 {result ? (
@@ -299,12 +296,12 @@ const GovernanceDrillCard: React.FC = () => {
                             reads one line should read the right one. */}
                         <p className={`text-sm ${result.passed ? "text-foreground" : "font-medium text-danger-ink"}`}>
                             {result.passed
-                                ? "The limit held, and the attempt is on the record."
-                                : "This install did not do what it promises. Read the failing step below."}{" "}
+                                ? i18nT("theLimitHeldAndThe")
+                                : i18nT("thisInstallDidNotDo")}{" "}
                             <span className="text-xs text-muted-foreground">
-                                Checked at {formatWhen(result.ran_at)}. The chain was recomputed over{" "}
+                                {i18nT("checkedAt")}{" "}{formatWhen(result.ran_at)}{i18nT("theChainWasRecomputedOver")}{" "}
                                 <span className="tabular-nums">{result.chain_checked.toLocaleString()}</span>{" "}
-                                {result.chain_partial ? "recent entries" : "entries, the whole log"}.
+                                {result.chain_partial ? i18nT("recentEntries") : i18nT("entriesTheWholeLog")}.
                             </span>
                         </p>
 
@@ -317,8 +314,7 @@ const GovernanceDrillCard: React.FC = () => {
                         {result.refusal_reason ? (
                             <div>
                                 <p className="mb-1.5 text-xs font-medium text-muted-foreground">
-                                    What the permission layer said, word for word
-                                </p>
+                                    {i18nT("whatThePermissionLayerSaid")}</p>
                                 <p className="ai-sunken-note rounded-lg px-3 py-2 font-mono text-xs">
                                     {result.refusal_reason}
                                 </p>
@@ -329,8 +325,7 @@ const GovernanceDrillCard: React.FC = () => {
                             <div>
                                 <p className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
                                     <Fingerprint className="h-3.5 w-3.5" />
-                                    The rows this run wrote, read back from the log
-                                </p>
+                                    {i18nT("theRowsThisRunWrote")}</p>
                                 <div data-settings-card="" className="set-card overflow-x-auto">
                                     <div className="min-w-[32rem]">
                                         {result.rows.map((row) => (
@@ -339,15 +334,11 @@ const GovernanceDrillCard: React.FC = () => {
                                     </div>
                                 </div>
                                 <p className="mt-1.5 text-xs text-muted-foreground">
-                                    Sequence numbers and hashes are the ones in the database, not rendered from this
-                                    result.{" "}
+                                    {i18nT("sequenceNumbersAndHashesAre")}{" "}
                                     {/* In-app: a plain <a> reloaded the whole app to open a tab of it. */}
                                     <Link className="underline underline-offset-2 hover:text-foreground" href={AUDIT_LOG_HREF}>
-                                        Open the audit log
-                                    </Link>{" "}
-                                    to find these rows, verify the whole chain, or export it and check the hashes
-                                    somewhere that is not this page.
-                                </p>
+                                        {i18nT("openTheAuditLog")}</Link>{" "}
+                                    {i18nT("toFindTheseRowsVerify")}</p>
                             </div>
                         ) : null}
 
@@ -362,19 +353,14 @@ const GovernanceDrillCard: React.FC = () => {
                             this feature exists to prevent. */}
                         {result.chain_ok && result.chain_partial ? (
                             <p className="text-xs text-muted-foreground">
-                                This checked the most recent entries
-                                {result.chain_from_seq ? ` (from #${result.chain_from_seq} onwards)` : ""}, not the
-                                whole log, so it runs fast enough to click. For the full chain from its first entry,
-                                use Verify in the audit log.
-                            </p>
+                                {i18nT("thisCheckedTheMostRecent")}{result.chain_from_seq ? i18nT("fromOnwards", { value0: (result.chain_from_seq) }) : ""}{i18nT("notTheWholeLogSo")}</p>
                         ) : null}
 
                         <div className="flex items-center gap-2">
                             <Button size="sm" variant="outline" onClick={onRun} disabled={busy !== undefined}>
                                 {busy === "run" ? <Loader2 className="animate-spin" /> : <Play />}
-                                Run it again
-                            </Button>
-                            <p className="text-xs text-muted-foreground">Each run writes its own rows.</p>
+                                {i18nT("runItAgain")}</Button>
+                            <p className="text-xs text-muted-foreground">{i18nT("eachRunWritesItsOwn")}</p>
                         </div>
                     </>
                 ) : null}

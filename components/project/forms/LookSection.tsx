@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Tables B5c-2 (airtable-07's branding): the builder's Look, a form's cover and its logo. Each picture goes up
 // through the app's one upload (POST /user/uploadFile, src_key "form"), the form keeps its id when it's saved, and
@@ -41,10 +42,12 @@ export function LookSection({ form, picked, onPicked, onRemove }: {
   onPicked: (kind: LookKind, id: string, src: string) => void
   onRemove: (kind: LookKind) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const shown = lookShown(form, picked)
   return (
     <section aria-labelledby="form-look" data-form-look-edit="" className="grid gap-3 rounded-xl bg-sunken p-3">
-      <h3 id="form-look" className="text-sm font-semibold text-ink">Look</h3>
+      <h3 id="form-look" className="text-sm font-semibold text-ink">{i18nT("look")}</h3>
       <Picture kind="cover" form={form} src={shown.cover} own={!!form.cover_id} onPicked={onPicked} onRemove={onRemove} />
       <Picture kind="logo" form={form} src={shown.logo} own={!!form.logo_id} onPicked={onPicked} onRemove={onRemove} />
     </section>
@@ -60,6 +63,8 @@ function Picture({ kind, form, src, own, onPicked, onRemove }: {
   onPicked: (kind: LookKind, id: string, src: string) => void
   onRemove: (kind: LookKind) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const input = React.useRef<HTMLInputElement>(null)
   const [busy, setBusy] = React.useState(false)
   const [problem, setProblem] = React.useState("")
@@ -69,14 +74,14 @@ function Picture({ kind, form, src, own, onPicked, onRemove }: {
   const pick = async (file: File | undefined) => {
     if (!file) return
     setProblem("")
-    if (!LOOK_TYPES.includes(file.type)) return setProblem("Add a PNG, JPEG, WebP or GIF picture.")
+    if (!LOOK_TYPES.includes(file.type)) return setProblem(i18nT("addAPNGJPEGWebP"))
     setBusy(true)
     try {
       // OWN_ERRORS: the row says what went wrong, in the server's words, with no toast as well.
       const res = await postUpload(file, { src_key: "form", src_value: form.id || "new" }, OWN_ERRORS)
       onPicked(kind, res.data.object_uuid, URL.createObjectURL(file))
     } catch (e) {
-      setProblem(apiErrorMessage(e, `Couldn't add the ${kind}. Try again.`))
+      setProblem(apiErrorMessage(e, i18nT("couldnTAddTheTry", { value0: (kind) })))
     } finally {
       setBusy(false)
       if (input.current) input.current.value = ""
@@ -117,12 +122,11 @@ function Picture({ kind, form, src, own, onPicked, onRemove }: {
       </span>
       <span className="flex shrink-0 gap-1.5">
         <Button type="button" variant="secondary" size="sm" disabled={busy} onClick={() => input.current?.click()}>
-          {own ? `Replace ${kind}` : `Add a ${kind}`}
+          {own ? i18nT("replace2", { value0: (kind) }) : i18nT("addA", { value0: (kind) })}
         </Button>
         {own ? (
-          <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => onRemove(kind)} aria-label={`Remove the ${kind}`}>
-            Remove
-          </Button>
+          <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => onRemove(kind)} aria-label={i18nT("removeThe", { value0: (kind) })}>
+            {i18nT("remove")}</Button>
         ) : null}
       </span>
       <input
@@ -131,7 +135,7 @@ function Picture({ kind, form, src, own, onPicked, onRemove }: {
         accept={LOOK_TYPES.join(",")}
         className="sr-only"
         tabIndex={-1}
-        aria-label={`The form's ${kind} picture`}
+        aria-label={i18nT("theFormSPicture", { value0: (kind) })}
         onChange={(e) => void pick(e.target.files?.[0])}
       />
     </div>

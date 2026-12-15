@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { useHandoff } from "@/hooks/useHandoff"
@@ -38,6 +39,8 @@ const WORDS: Record<ProjectPurpose, { title: string; description: string; none: 
  * a phone.
  */
 export default function ProjectPickerDialog({ onClose }: { docId: string; onClose(): void }) {
+    const { t: i18nT } = useTranslation();
+  
   const question = useHandoff(() => peekPick(PICK_PROJECT), releasePick)
   const purpose: ProjectPurpose = question?.purpose ?? "tasks"
   const forTask = purpose === "task"
@@ -71,7 +74,7 @@ export default function ProjectPickerDialog({ onClose }: { docId: string; onClos
   }
 
   return (
-    <ResponsiveDialog title={words.title} description={words.description} onClose={onClose} footer={<Button variant="ghost" onClick={onClose}>Cancel</Button>}>
+    <ResponsiveDialog title={words.title} description={words.description} onClose={onClose} footer={<Button variant="ghost" onClick={onClose}>{i18nT("cancel")}</Button>}>
       <div className="flex flex-col gap-2 pb-2" data-project-picker={purpose}>
         <Input
           ref={setInput}
@@ -81,8 +84,8 @@ export default function ProjectPickerDialog({ onClose }: { docId: string; onClos
           onKeyDown={(e) => {
             if (list.current?.onKeyDown(e)) e.preventDefault()
           }}
-          placeholder="Find a project"
-          aria-label="Find a project"
+          placeholder={i18nT("findAProject")}
+          aria-label={i18nT("findAProject")}
         />
         {noList ? (
           <ProjectsForNewTaskNote status={forNew.status} none retry={forNew.retry} className="px-1" />
@@ -92,12 +95,12 @@ export default function ProjectPickerDialog({ onClose }: { docId: string; onClos
           <CommandList
             ref={list}
             comboboxFor={input}
-            label="Projects"
+            label={i18nT("projects")}
             maxHeight={8 * 36}
             query={query}
             items={shown.map((p) => ({ id: p.project_uuid, label: p.project_name, tile: <CommandTile><FolderKanban /></CommandTile> }))}
             onSelect={(item) => choose(item.id)}
-            empty={<span className="text-ink-3">{(forTask ? forNew.status === "loading" : res.isLoading) ? "Loading your projects…" : q ? `No project called “${query.trim()}”` : words.none}</span>}
+            empty={<span className="text-ink-3">{(forTask ? forNew.status === "loading" : res.isLoading) ? i18nT("loadingYourProjects2") : q ? i18nT("noProjectCalled", { value0: (query.trim()) }) : words.none}</span>}
           />
         )}
       </div>

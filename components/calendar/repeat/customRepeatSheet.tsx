@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useState } from "react";
 import { format } from "date-fns";
@@ -49,6 +50,8 @@ export function CustomRepeatSheet({
     onDone: (c: CustomRepeat) => void;
     onCancel: () => void;
 }) {
+      const { t: i18nT } = useTranslation();
+    
     const [c, setC] = useState<CustomRepeat>(initial);
     const set = (patch: Partial<CustomRepeat>) => setC((prev) => ({ ...prev, ...patch }));
     const place = placeInMonth(start);
@@ -62,7 +65,7 @@ export function CustomRepeatSheet({
         <Dialog open onOpenChange={(open) => !open && onCancel()}>
             <DialogContent size="sm" data-custom-repeat="">
                 <DialogHeader>
-                    <DialogTitle>Custom repeat</DialogTitle>
+                    <DialogTitle>{i18nT("customRepeat")}</DialogTitle>
                     <DialogDescription aria-live="polite" data-repeat-sentence="">
                         {describeCustom(c, start)}
                     </DialogDescription>
@@ -77,8 +80,7 @@ export function CustomRepeatSheet({
                 >
                     <div className="flex items-center gap-2">
                         <Label htmlFor="repeat-interval" className="shrink-0 font-normal">
-                            Every
-                        </Label>
+                            {i18nT("every")}</Label>
                         <Input
                             id="repeat-interval"
                             type="number"
@@ -90,7 +92,7 @@ export function CustomRepeatSheet({
                             onChange={(e) => set({ interval: Math.max(1, Math.min(1000, Number(e.target.value) || 1)) })}
                         />
                         <Select value={c.freq} onValueChange={(v) => set({ freq: v as Freq, days: c.days.length ? c.days : [startDay] })}>
-                            <SelectTrigger aria-label="Repeat unit" className="w-32">
+                            <SelectTrigger aria-label={i18nT("repeatUnit")} className="w-32">
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
@@ -105,11 +107,11 @@ export function CustomRepeatSheet({
 
                     {c.freq === "WEEKLY" ? (
                         <div className="grid gap-2">
-                            <span className="text-ui-sm text-ink-3">On</span>
+                            <span className="text-ui-sm text-ink-3">{i18nT("onDate")}</span>
                             <ToggleGroup
                                 type="multiple"
                                 variant="outline"
-                                aria-label="Days of the week"
+                                aria-label={i18nT("daysOfTheWeek")}
                                 className="justify-start"
                                 value={c.days}
                                 onValueChange={(days) => set({ days: days.length ? (days as Weekday[]) : [startDay] })}
@@ -125,42 +127,40 @@ export function CustomRepeatSheet({
 
                     {c.freq === "MONTHLY" ? (
                         <Select value={c.monthly} onValueChange={(v) => set({ monthly: v as CustomRepeat["monthly"] })}>
-                            <SelectTrigger aria-label="Which day of the month">
+                            <SelectTrigger aria-label={i18nT("whichDayOfTheMonth")}>
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="date">On day {start.getDate()}</SelectItem>
+                                <SelectItem value="date">{i18nT("onDay")}{" "}{start.getDate()}</SelectItem>
                                 <SelectItem value="place">
-                                    On the {place === -1 ? "last" : PLACE[place - 1]} {dayName(startDay)}
+                                    {i18nT("onThe")}{" "}{place === -1 ? "last" : PLACE[place - 1]} {dayName(startDay)}
                                 </SelectItem>
                             </SelectContent>
                         </Select>
                     ) : null}
 
                     <div className="grid gap-2">
-                        <span className="text-ui-sm text-ink-3">Ends</span>
+                        <span className="text-ui-sm text-ink-3">{i18nT("ends")}</span>
                         <RadioGroup
                             value={c.end.kind}
                             onValueChange={(kind) =>
                                 setEnd(kind === "on" ? { kind: "on", date: endDate } : kind === "after" ? { kind: "after", count: endCount } : { kind: "never" })
                             }
-                            aria-label="Ends"
+                            aria-label={i18nT("ends")}
                             className="gap-2.5"
                         >
                             <div className="flex h-8 items-center gap-2.5">
                                 <RadioGroupItem value="never" id="repeat-never" />
                                 <Label htmlFor="repeat-never" className="font-normal">
-                                    Never
-                                </Label>
+                                    {i18nT("never")}</Label>
                             </div>
                             <div className="flex h-8 items-center gap-2.5">
                                 <RadioGroupItem value="on" id="repeat-on" />
                                 <Label htmlFor="repeat-on" className="w-12 font-normal">
-                                    On
-                                </Label>
+                                    {i18nT("onDate")}</Label>
                                 {/* The app's one date field (D14), with its sheet on a phone. */}
                                 <DateField
-                                    aria-label="Last date"
+                                    aria-label={i18nT("lastDate")}
                                     className="w-40"
                                     min={format(start, "yyyy-MM-dd")}
                                     value={endDate}
@@ -171,12 +171,11 @@ export function CustomRepeatSheet({
                             <div className="flex h-8 items-center gap-2.5">
                                 <RadioGroupItem value="after" id="repeat-after" />
                                 <Label htmlFor="repeat-after" className="w-12 font-normal">
-                                    After
-                                </Label>
+                                    {i18nT("after")}</Label>
                                 <Input
                                     type="number"
                                     inputMode="numeric"
-                                    aria-label="How many times"
+                                    aria-label={i18nT("howManyTimes")}
                                     className="w-20"
                                     min={1}
                                     max={MAX_COUNT}
@@ -191,11 +190,9 @@ export function CustomRepeatSheet({
                 </form>
                 <DialogFooter>
                     <Button type="button" variant="ghost" onClick={onCancel}>
-                        Cancel
-                    </Button>
+                        {i18nT("cancel")}</Button>
                     <Button type="submit" form="custom-repeat" disabled={!valid}>
-                        Done
-                    </Button>
+                        {i18nT("done")}</Button>
                 </DialogFooter>
             </DialogContent>
         </Dialog>

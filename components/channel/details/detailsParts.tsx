@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { useId, useState } from "react"
@@ -58,6 +59,8 @@ export function InlineConfirm({ label, question, warning, confirmLabel, onConfir
     disabled?: boolean
     description?: string
 }) {
+      const { t: i18nT } = useTranslation();
+    
     const [asking, setAsking] = useState(false)
     if (!asking) {
         return (
@@ -71,7 +74,7 @@ export function InlineConfirm({ label, question, warning, confirmLabel, onConfir
             <p className="text-ui font-medium text-ink">{question}</p>
             {warning && <p className="text-meta text-warning-ink">{warning}</p>}
             <div className="flex justify-end gap-2">
-                <Button variant="ghost" size="sm" onClick={() => setAsking(false)} autoFocus>Cancel</Button>
+                <Button variant="ghost" size="sm" onClick={() => setAsking(false)} autoFocus>{i18nT("cancel")}</Button>
                 <Button variant="destructive" size="sm" busy={busy} onClick={onConfirm}>{confirmLabel}</Button>
             </div>
         </div>

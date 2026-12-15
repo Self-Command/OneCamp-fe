@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import {usePathname} from "next/navigation";
 import { useAppRouter } from "@/lib/navigation/appRouter";
@@ -17,10 +18,12 @@ import { AdminPhoneLeading } from "@/components/admin/AdminPhoneBar";
  * link), never out of the app (lib/navigation/back.ts). 44px, for a thumb.
  */
 function BackButton() {
+      const { t: i18nT } = useTranslation();
+    
     const router = useAppRouter();
     const pathname = usePathname();
     return (
-        <Button aria-label='Back' variant='ghost' size='icon' className="h-11 w-11" onClick={() => goBack(router, pathname)}>
+        <Button aria-label={i18nT("back")} variant='ghost' size='icon' className="h-11 w-11" onClick={() => goBack(router, pathname)}>
             <ArrowLeft className='h-5' />
         </Button>
     );
@@ -31,12 +34,14 @@ function BackButton() {
  * (design v3, M8) in a 44px target, opening the workspace sheet.
  */
 function OrgButton() {
+      const { t: i18nT } = useTranslation();
+    
     const dispatch = useDispatch();
     return (
         <button
             type="button"
             onClick={() => dispatch(openUI({ key: 'orgProfileDrawer' }))}
-            aria-label="Open organisation profile"
+            aria-label={i18nT("openOrganisationProfile")}
             className="h-11 w-11 flex items-center justify-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70"
         >
             <PhoneMark/>

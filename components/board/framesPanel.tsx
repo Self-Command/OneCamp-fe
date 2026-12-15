@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The Frames panel (miro-04, miro-11): every frame on the board, in an order
 // the board keeps for everyone (and presenting will follow, W-3). A press
@@ -81,6 +82,8 @@ export default function FramesPanel({
   frameNotes?: FrameNotesSource
   onClose: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const sheet = useSheetMode()
   const { toast } = useToast()
   const meta = React.useMemo(() => provider.document.getMap<unknown>("boardMeta"), [provider])
@@ -122,9 +125,9 @@ export default function FramesPanel({
     const link = frameLink(window.location.origin, boardId, id)
     try {
       await navigator.clipboard.writeText(link)
-      toast({ title: "Link copied", description: "It opens the board at this frame." })
+      toast({ title: i18nT("linkCopied"), description: i18nT("itOpensTheBoardAt") })
     } catch {
-      toast({ title: "The link couldn't be copied", description: link })
+      toast({ title: i18nT("theLinkCouldnTBe"), description: link })
     }
   }
 
@@ -168,7 +171,7 @@ export default function FramesPanel({
     <>
       {adding ? (
         <div data-frame-add="">
-          <p className="px-2 pb-1 pt-1.5 text-meta font-medium text-ink-3">Add a frame</p>
+          <p className="px-2 pb-1 pt-1.5 text-meta font-medium text-ink-3">{i18nT("addAFrame")}</p>
           <FramePresetList onPick={add} sheet={sheet} ref={sheet ? peekRows : undefined} />
         </div>
       ) : rows.length === 0 ? (
@@ -176,13 +179,12 @@ export default function FramesPanel({
           <svg viewBox="0 0 48 32" aria-hidden="true" className="h-8 w-12 text-ink-3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
             <path d="M4 10V4h6M38 4h6v6M44 22v6h-6M10 28H4v-6" />
           </svg>
-          <p className="text-ui font-medium text-ink">No frames yet</p>
+          <p className="text-ui font-medium text-ink">{i18nT("noFramesYet")}</p>
           <p className="text-ui-sm text-ink-3">
-            {editable ? (sheet ? "Add one below. " : "Add one below, or draw one with F. ") : ""}Frames keep a part of the board together, and present as slides.
-          </p>
+            {editable ? (sheet ? i18nT("addOneBelow") : i18nT("addOneBelowOrDraw")) : ""}{i18nT("framesKeepAPartOf")}</p>
         </div>
       ) : (
-        <ol ref={list} className="grid gap-px" aria-label="Frames, in order">
+        <ol ref={list} className="grid gap-px" aria-label={i18nT("framesInOrder")}>
           {rows.map((row, i) => {
             const shifted = drag && drag.from !== i && ((drag.from < i && drag.to >= i) || (drag.from > i && drag.to <= i))
             return (
@@ -198,7 +200,7 @@ export default function FramesPanel({
                 {editable && (
                   <button
                     type="button"
-                    aria-label={`Move ${row.frame.name || "frame"}: drag, or Alt with the arrow keys`}
+                    aria-label={i18nT("moveDragOrAltWith", { value0: (row.frame.name || i18nT("moveDragOrAltWithFrame")) })}
                     // Touch has no Alt: the grip itself takes a finger, its reach 44px (app/phone.css F3).
                     data-touch-target=""
                     onPointerDown={startDrag(i)}
@@ -223,7 +225,7 @@ export default function FramesPanel({
                   <input
                     autoFocus
                     defaultValue={row.frame.name ?? ""}
-                    aria-label="Frame name"
+                    aria-label={i18nT("frameName")}
                     data-escape-own=""
                     onBlur={(e) => rename(row.frame.id, e.target.value)}
                     onKeyDown={fieldKeyDown((e) => {
@@ -247,16 +249,16 @@ export default function FramesPanel({
                       }
                     }}
                     className="min-w-0 flex-1 rounded-md px-1 py-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-brand"
-                    title="Go to this frame. Double-click to rename."
+                    title={i18nT("goToThisFrameDouble")}
                   >
-                    <span className="block truncate text-ui font-[450] text-ink">{row.frame.name || "Untitled frame"}</span>
+                    <span className="block truncate text-ui font-[450] text-ink">{row.frame.name || i18nT("untitledFrame")}</span>
                     <span className="block text-meta text-ink-3 tabular-nums">{row.holds}</span>
                   </button>
                 )}
                 <button
                   type="button"
-                  aria-label={`Copy a link to ${row.frame.name || "this frame"}`}
-                  title="Copy a link to this frame"
+                  aria-label={i18nT("copyALinkTo", { value0: (row.frame.name || i18nT("copyALinkToThisFrame")) })}
+                  title={i18nT("copyALinkToThis")}
                   onClick={() => void copyLink(row.frame.id)}
                   className="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-ink-3 opacity-0 outline-none transition-opacity hover:bg-hover hover:text-ink focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-brand group-hover/frame:opacity-100 max-sm:size-11 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100 [&_svg]:size-4"
                 >
@@ -281,7 +283,7 @@ export default function FramesPanel({
           className={sheet ? "h-11 flex-1" : "flex-1"}
           onClick={() => setAdding((a) => !a)}
         >
-          {adding ? "Back to frames" : "Add a frame"}
+          {adding ? i18nT("backToFrames") : i18nT("addAFrame")}
         </Button>
       </div>
     )

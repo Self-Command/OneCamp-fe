@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * An empty doc's AI rows (docs programme B9; the shell's 'emptyStarter' slot,
@@ -48,6 +49,8 @@ function useArrowIn(editor: Editor | null | undefined, root: React.RefObject<HTM
 }
 
 export default function DocAiStarter({ editor, docId }: SlotProps) {
+    const { t: i18nT } = useTranslation();
+  
   const first = React.useRef<HTMLButtonElement>(null)
   const [project, setProject] = React.useState<DocProject | null>(null)
   useArrowIn(editor, first)
@@ -96,12 +99,10 @@ export default function DocAiStarter({ editor, docId }: SlotProps) {
   return (
     <div className="flex flex-col items-start gap-0.5">
       <Row ref={first} onClick={() => open(false)} data-escape-own="" onKeyDown={onKeyDown}>
-        Ask AI to draft
-      </Row>
+        {i18nT("askAIToDraft")}</Row>
       {project && (
         <Row onClick={() => open(true)} data-escape-own="" onKeyDown={onKeyDown}>
-          Draft from {project.name}&apos;s open tasks
-          <span className="text-ink-3"> · {project.open_tasks}</span>
+          {i18nT("draftFrom")}{" "}{project.name}{i18nT("sOpenTasks")}<span className="text-ink-3"> · {project.open_tasks}</span>
         </Row>
       )}
     </div>

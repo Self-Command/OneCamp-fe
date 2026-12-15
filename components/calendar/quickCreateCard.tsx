@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactElement } from "react";
 import { format, startOfDay } from "date-fns";
@@ -85,6 +86,8 @@ const nameChip = "inline-flex min-h-6 max-w-full shrink-0 flex-wrap items-center
 const chipButton = "inline-flex items-center rounded-[4px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand";
 
 export function QuickCreateCard({ draft, anchor, onDraftChange, onClose, onCreated, onMoreOptions, onBlockTime }: QuickCreateCardProps) {
+    const { t: i18nT } = useTranslation();
+  
   const [text, setText] = useState("");
   const [focus, setFocus] = useState(false);
   const [guests, setGuests] = useState<PickedPerson[]>([]);
@@ -275,7 +278,7 @@ export function QuickCreateCard({ draft, anchor, onDraftChange, onClose, onCreat
           inputRef.current?.focus();
         }}
         className="content-float w-[340px] rounded-xl bg-pop p-0 shadow-e3"
-        aria-label="New event"
+        aria-label={i18nT("newEvent2")}
         data-quick-create=""
       >
         <form
@@ -293,13 +296,13 @@ export function QuickCreateCard({ draft, anchor, onDraftChange, onClose, onCreat
               ref={inputRef}
               value={text}
               onChange={(e) => setText(e.target.value)}
-              placeholder={task ? task.task_name || "Time for a task" : "Lunch with Maya at 1pm tomorrow"}
-              aria-label="Event title"
+              placeholder={task ? task.task_name || i18nT("timeForATask") : i18nT("lunchWithMayaAt1pm")}
+              aria-label={i18nT("eventTitle")}
               className="relative w-full bg-transparent text-body text-ink outline-none placeholder:text-ink-3"
             />
           </div>
           {!task && namedPeople.some((n) => !n.setAside) ? (
-            <ul className="flex flex-wrap gap-1.5 px-4 pt-2.5" aria-label="People named" data-named-people="">
+            <ul className="flex flex-wrap gap-1.5 px-4 pt-2.5" aria-label={i18nT("peopleNamed")} data-named-people="">
               {namedPeople.map((n) =>
                 n.setAside ? null : (
                   <li key={n.key} className="flex max-w-full">
@@ -313,12 +316,12 @@ export function QuickCreateCard({ draft, anchor, onDraftChange, onClose, onCreat
                           src={n.person.avatarKey ? `${GetEndpointUrl.PublicAttachmentURL}?objKey=${n.person.avatarKey}` : undefined}
                         />
                         <span className="max-w-[11rem] truncate text-ink">{n.person.name}</span>
-                        <button type="button" aria-label={`Don't invite ${n.person.name}`} onClick={() => setDecided((d) => ({ ...d, [n.key]: null }))} className={cn(chipButton, "size-5 justify-center text-ink-3 hover:bg-press hover:text-ink")}>
+                        <button type="button" aria-label={i18nT("donTInvite", { value0: (n.person.name) })} onClick={() => setDecided((d) => ({ ...d, [n.key]: null }))} className={cn(chipButton, "size-5 justify-center text-ink-3 hover:bg-press hover:text-ink")}>
                           <X aria-hidden="true" />
                         </button>
                       </span>
                     ) : n.match.state === "choose" ? (
-                      <span role="group" aria-label={`Who is ${n.name}?`} className={cn(nameChip, "pr-1")} data-guest="choose">
+                      <span role="group" aria-label={i18nT("whoIs", { value0: (n.name) })} className={cn(nameChip, "pr-1")} data-guest="choose">
                         <span className="text-ink">{n.name}?</span>
                         {n.match.options.map((o, i) => (
                           <Fragment key={o.uuid}>
@@ -328,13 +331,13 @@ export function QuickCreateCard({ draft, anchor, onDraftChange, onClose, onCreat
                             </button>
                           </Fragment>
                         ))}
-                        <button type="button" aria-label={`Invite nobody for ${n.name}`} onClick={() => setDecided((d) => ({ ...d, [n.key]: null }))} className={cn(chipButton, "size-5 justify-center text-ink-3 hover:bg-press hover:text-ink")}>
+                        <button type="button" aria-label={i18nT("inviteNobodyFor", { value0: (n.name) })} onClick={() => setDecided((d) => ({ ...d, [n.key]: null }))} className={cn(chipButton, "size-5 justify-center text-ink-3 hover:bg-press hover:text-ink")}>
                           <X aria-hidden="true" />
                         </button>
                       </span>
                     ) : (
                       <span className={cn(nameChip, "text-ink-3")} aria-busy={n.match.state === "looking" || undefined} data-guest={n.match.state}>
-                        {n.match.state === "none" ? `No one called ${n.name}` : n.match.state === "failed" ? `Couldn't look up ${n.name}` : `Finding ${n.name}…`}
+                        {n.match.state === "none" ? i18nT("noOneCalled", { value0: (n.name) }) : n.match.state === "failed" ? i18nT("couldnTLookUp", { value0: (n.name) }) : i18nT("finding", { value0: (n.name) })}
                       </span>
                     )}
                   </li>
@@ -394,18 +397,17 @@ export function QuickCreateCard({ draft, anchor, onDraftChange, onClose, onCreat
                 <PopoverAnchor asChild>
                   <button type="button" className={chip} onClick={() => setPicker("guests")} data-touch-target="">
                     <UserPlus aria-hidden="true" />
-                    {guests.length ? `${guests.slice(0, 2).map((g) => g.name.split(" ")[0]).join(", ")}${guests.length > 2 ? ` +${guests.length - 2}` : ""}` : "Add guests"}
+                    {guests.length ? `${guests.slice(0, 2).map((g) => g.name.split(" ")[0]).join(", ")}${guests.length > 2 ? ` +${guests.length - 2}` : ""}` : i18nT("addGuests")}
                   </button>
                 </PopoverAnchor>
                 <PopoverContent align="start" className="content-float w-[280px] rounded-xl bg-pop p-3 shadow-e3">
-                  <PeoplePicker value={guests} onChange={setGuests} exclude={namedPeople.flatMap((n) => (n.person ? [n.person.uuid] : []))} placeholder="Add guests by name" />
+                  <PeoplePicker value={guests} onChange={setGuests} exclude={namedPeople.flatMap((n) => (n.person ? [n.person.uuid] : []))} placeholder={i18nT("addGuestsByName")} />
                 </PopoverContent>
               </Popover>
             )}
-            <span className={cn(chip, "cursor-default hover:bg-hover hover:text-ink-2")} title="Your OneCamp calendar">
+            <span className={cn(chip, "cursor-default hover:bg-hover hover:text-ink-2")} title={i18nT("yourOneCampCalendar")}>
               <IdentityMark hue={OWN_HUE} variant="dot" size={6} className="!size-1.5" />
-              Personal
-            </span>
+              {i18nT("personal")}</span>
             {task ? null : (
               <button
                 type="button"
@@ -415,8 +417,7 @@ export function QuickCreateCard({ draft, anchor, onDraftChange, onClose, onCreat
                 className={cn(chip, isFocus && "focus-hatch text-ink ring-ink-3")}
               >
                 <Moon aria-hidden="true" />
-                Focus
-              </button>
+                {i18nT("focus")}</button>
             )}
             {canBlock && draft && !allDay ? (
               task ? (
@@ -424,22 +425,21 @@ export function QuickCreateCard({ draft, anchor, onDraftChange, onClose, onCreat
                 <span className={cn(chip, HUE_CLASS[projectHue(task.project_uuid)], "max-w-full gap-0 bg-hue-tint p-0 text-hue-ink ring-transparent hover:bg-hue-tint hover:text-hue-ink")} data-quick-task="">
                   {pickTask(
                     draft.start,
-                    <button type="button" aria-label={`Time for ${task.task_name || "a task"}. Change the task`} data-touch-target="" className={cn(chipButton, "h-full min-w-0 gap-1.5 pl-2 pr-1")}>
+                    <button type="button" aria-label={i18nT("timeForChangeTheTask", { value0: (task.task_name || i18nT("timeForChangeTheTaskATask")) })} data-touch-target="" className={cn(chipButton, "h-full min-w-0 gap-1.5 pl-2 pr-1")}>
                       <StatusGlyph status={taskGlyphStatus(task.task_status)} size={12} />
-                      <span className="max-w-[12rem] truncate">{task.task_name || "A task"}</span>
+                      <span className="max-w-[12rem] truncate">{task.task_name || i18nT("aTask")}</span>
                     </button>,
                   )}
-                  <button type="button" aria-label="Not for a task" onClick={() => setTask(null)} data-touch-target="" className={cn(chipButton, "h-full px-1 opacity-70 hover:opacity-100")}>
+                  <button type="button" aria-label={i18nT("notForATask")} onClick={() => setTask(null)} data-touch-target="" className={cn(chipButton, "h-full px-1 opacity-70 hover:opacity-100")}>
                     <X aria-hidden="true" />
                   </button>
                 </span>
               ) : (
                 pickTask(
                   draft.start,
-                  <button type="button" aria-label="Block time for a task" data-touch-target="" className={chip}>
+                  <button type="button" aria-label={i18nT("blockTimeForATask")} data-touch-target="" className={chip}>
                     <ListTodo aria-hidden="true" />
-                    Time for a task
-                  </button>,
+                    {i18nT("timeForATask")}</button>,
                 )
               )
             ) : null}
@@ -454,15 +454,13 @@ export function QuickCreateCard({ draft, anchor, onDraftChange, onClose, onCreat
                 if (v) onMoreOptions(v);
               }}
             >
-              More options
-            </Button>
+              {i18nT("moreOptions")}</Button>
             <div className="flex items-center gap-1">
-              <Button type="button" variant="ghost" size="icon-xs" aria-label="Discard" onClick={onClose}>
+              <Button type="button" variant="ghost" size="icon-xs" aria-label={i18nT("discard")} onClick={onClose}>
                 <X />
               </Button>
               <Button type="submit" size="sm" busy={post.isSubmitting || blocking}>
-                Save
-                <kbd className="kbd" aria-hidden="true">
+                {i18nT("save")}<kbd className="kbd" aria-hidden="true">
                   ⏎
                 </kbd>
               </Button>

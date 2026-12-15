@@ -51,17 +51,17 @@ export function TaskStatusPriorityControl({
   return (
     <>
       <div className={propertyRow()} data-property="status">
-        <span className={propertyLabel}>{t("status", { defaultValue: "Status" })}</span>
+        <span className={propertyLabel}>{t("status", { defaultValue: t("statusStatus") })}</span>
         <div className="min-w-0">
           <Popover open={openStatus} onOpenChange={setOpenStatus}>
             <PopoverTrigger asChild>
-              <button type="button" data-touch-target="" className={cn(propertyValue, "w-fit")} disabled={!canSetStatus} aria-label={`Status: ${selectedStatus?.label ?? "none"}. Change status`}>
+              <button type="button" data-touch-target="" className={cn(propertyValue, "w-fit")} disabled={!canSetStatus} aria-label={t("statusChangeStatus", { value0: (selectedStatus?.label ?? t("statusChangeStatusNone")) })}>
                 {selectedStatus ? (
                   <span key={selectedStatus.value} className={cn("inline-flex", changed.current && "[animation:work-glyph-in_220ms_var(--ease-spring)_both]")}>
                     <TaskStatusCell status={selectedStatus} />
                   </span>
                 ) : (
-                  <span className="text-ink-3">{t("setStatus", { defaultValue: "Set status" })}</span>
+                  <span className="text-ink-3">{t("setStatus", { defaultValue: t("setStatusSetStatus") })}</span>
                 )}
               </button>
             </PopoverTrigger>
@@ -89,11 +89,11 @@ export function TaskStatusPriorityControl({
       </div>
 
       <div className={propertyRow()} data-property="priority">
-        <span className={propertyLabel}>{t("priority", { defaultValue: "Priority" })}</span>
+        <span className={propertyLabel}>{t("priority", { defaultValue: t("priorityPriority") })}</span>
         <div className="min-w-0">
           <Popover open={openPriority} onOpenChange={setOpenPriority}>
             <PopoverTrigger asChild>
-              <button type="button" data-touch-target="" className={cn(propertyValue, "w-fit")} disabled={!isAdmin} aria-label={`Priority: ${selectedPriority?.label ?? "none"}. Change priority`}>
+              <button type="button" data-touch-target="" className={cn(propertyValue, "w-fit")} disabled={!isAdmin} aria-label={t("priorityChangePriority", { value0: (selectedPriority?.label ?? t("priorityChangePriorityNone")) })}>
                 <span key={selectedPriority?.value ?? "none"} className={cn("inline-flex", changed.current && "[animation:work-glyph-in_220ms_var(--ease-spring)_both]")}>
                   <TaskPriorityCell priority={selectedPriority?.value ?? ""} className={cn(!selectedPriority?.value && "text-ink-3")} />
                 </span>

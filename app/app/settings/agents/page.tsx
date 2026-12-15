@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
@@ -17,6 +18,8 @@ import { SectionLoading } from "../SectionLoading"
 const HREF = "/app/settings/agents"
 
 export default function AgentsSettingsPage() {
+    const { t: i18nT } = useTranslation();
+  
   const { can, isLoading } = useCapabilities()
   // Three answers, not two: "not yet known" is not "no AI here". Read as a
   // yes or no, the page said "This server runs without AI" on servers that
@@ -31,7 +34,7 @@ export default function AgentsSettingsPage() {
     return (
       <div className="space-y-10">
         <SectionHeader href={HREF} />
-        <SectionLoading label="Loading agents and skills" />
+        <SectionLoading label={i18nT("loadingAgentsAndSkills")} />
       </div>
     )
   }
@@ -40,8 +43,7 @@ export default function AgentsSettingsPage() {
     return (
       <div className="space-y-10">
         <SectionHeader href={HREF}>
-          This server runs without AI, so there are no agents to build or watch here.
-        </SectionHeader>
+          {i18nT("thisServerRunsWithoutAI")}</SectionHeader>
       </div>
     )
   }
@@ -54,9 +56,7 @@ export default function AgentsSettingsPage() {
     return (
       <div className="space-y-10">
         <SectionHeader href={HREF}>
-          Building agents is turned off for you. An admin can turn it on under Admin, Permissions. Everything an
-          agent did in your name is below.
-        </SectionHeader>
+          {i18nT("buildingAgentsIsTurnedOff")}</SectionHeader>
         <MyAIActivityCard />
       </div>
     )
@@ -71,8 +71,7 @@ export default function AgentsSettingsPage() {
         actions={
           <Button size="sm" className={sectionActionClass} onClick={() => setCreating(true)}>
             <Plus />
-            New agent
-          </Button>
+            {i18nT("newAgent")}</Button>
         }
       />
       <AgentsCard creating={creating} onCreatingChange={setCreating} />

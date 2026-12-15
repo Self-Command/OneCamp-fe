@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * A column's menu, its pages (content.md T07): the name, the type and what a
@@ -145,6 +146,8 @@ function SelectOptions({
   tintedNow: boolean
   onSave: (config: Record<string, unknown>) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [options, setOptions] = React.useState<FieldOption[]>(() => optionsOf(field))
   const [tinted, setTinted] = React.useState(tintedNow)
   React.useEffect(() => {
@@ -163,12 +166,12 @@ function SelectOptions({
     <div className="space-y-1">
       <label className="flex h-9 items-center gap-2.5 rounded-lg px-2 hover:bg-hover">
         <span className="min-w-0 flex-1">
-          <span className="block text-ui text-ink">Tinted chips</span>
-          <span className="block text-meta text-ink-3">For options that mean something, like a status</span>
+          <span className="block text-ui text-ink">{i18nT("tintedChips")}</span>
+          <span className="block text-meta text-ink-3">{i18nT("forOptionsThatMeanSomething")}</span>
         </span>
         <Switch
           checked={tinted}
-          aria-label="Tinted chips"
+          aria-label={i18nT("tintedChips")}
           onCheckedChange={(on) => {
             setTinted(on)
             save(options, on)
@@ -176,7 +179,7 @@ function SelectOptions({
         />
       </label>
       {tinted && otherTinted ? (
-        <p className="mx-2 rounded-lg bg-camp-sun-tint px-2 py-1.5 text-meta text-camp-sun-ink">Another column already tints its chips. One per table keeps the grid calm.</p>
+        <p className="mx-2 rounded-lg bg-camp-sun-tint px-2 py-1.5 text-meta text-camp-sun-ink">{i18nT("anotherColumnAlreadyTintsIts")}</p>
       ) : null}
       <Divider />
       <OptionsEditor
@@ -185,7 +188,7 @@ function SelectOptions({
         make={(label) => ({ id: newOptionId(), label, ...(status ? { group: "todo" } : {}) })}
         aside={
           status
-            ? (o, change) => <StatusGroupSelect value={statusGroupOf(o)} label={`${o.label}'s group`} onChange={(g: StatusGroup) => change({ ...o, group: g })} />
+            ? (o, change) => <StatusGroupSelect value={statusGroupOf(o)} label={i18nT("sGroup", { value0: (o.label) })} onChange={(g: StatusGroup) => change({ ...o, group: g })} />
             : undefined
         }
         onChange={(next, removed) => {
@@ -214,6 +217,8 @@ function SelectOptions({
  * gives, and a style for a date. Saves as it changes.
  */
 function NumberFormatEditor({ field, onSave }: { field: TableField; onSave: (config: Record<string, unknown>) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [fmt, setFmt] = React.useState<ResultFormat>(() => (parseFieldConfig(field).format as ResultFormat) || {})
   const set = (next: ResultFormat) => {
     // Unset choices aren't sent, so the server keeps only what's chosen.
@@ -228,11 +233,11 @@ function NumberFormatEditor({ field, onSave }: { field: TableField; onSave: (con
   if (gives === "date") {
     return (
       <div className="space-y-2 px-1 pb-1">
-        <p className="px-1 pb-1 text-meta font-medium text-ink-3">Show the date</p>
-        <div className="flex gap-0.5 rounded-lg bg-hover p-0.5" role="group" aria-label="Date style">
+        <p className="px-1 pb-1 text-meta font-medium text-ink-3">{i18nT("showTheDate")}</p>
+        <div className="flex gap-0.5 rounded-lg bg-hover p-0.5" role="group" aria-label={i18nT("dateStyle")}>
           {([undefined, "long", "relative", "iso"] as const).map((d) => (
             <button key={d ?? "short"} type="button" aria-pressed={fmt.date === d} data-touch-target="" className={seg(fmt.date === d)} onClick={() => set({ ...fmt, date: d })}>
-              {d === "long" ? "Long" : d === "relative" ? "Ago" : d === "iso" ? "ISO" : "Short"}
+              {d === "long" ? "Long" : d === "relative" ? "Ago" : d === "iso" ? "ISO" : i18nT("short")}
             </button>
           ))}
         </div>
@@ -243,8 +248,8 @@ function NumberFormatEditor({ field, onSave }: { field: TableField; onSave: (con
     <div className="space-y-2 px-1 pb-1">
       {computed ? (
         <div>
-          <p className="px-1 pb-1 text-meta font-medium text-ink-3">Show it as</p>
-          <div className="flex gap-0.5 rounded-lg bg-hover p-0.5" role="group" aria-label="Show it as">
+          <p className="px-1 pb-1 text-meta font-medium text-ink-3">{i18nT("showItAs")}</p>
+          <div className="flex gap-0.5 rounded-lg bg-hover p-0.5" role="group" aria-label={i18nT("showItAs")}>
             {([undefined, "h:mm", "h:mm:ss"] as const).map((d) => (
               <button
                 key={d ?? "number"}
@@ -254,7 +259,7 @@ function NumberFormatEditor({ field, onSave }: { field: TableField; onSave: (con
                 className={seg(fmt.duration === d)}
                 onClick={() => set(d ? { duration: d } : { ...fmt, duration: undefined })}
               >
-                {d === "h:mm" ? "Duration" : d === "h:mm:ss" ? "With seconds" : "Number"}
+                {d === "h:mm" ? i18nT("duration") : d === "h:mm:ss" ? i18nT("withSeconds") : i18nT("number")}
               </button>
             ))}
           </div>
@@ -263,33 +268,31 @@ function NumberFormatEditor({ field, onSave }: { field: TableField; onSave: (con
       {fmt.duration ? null : (
         <>
       <div>
-        <p className="px-1 pb-1 text-meta font-medium text-ink-3">Currency</p>
-        <div className="flex gap-0.5 rounded-lg bg-hover p-0.5" role="group" aria-label="Currency">
+        <p className="px-1 pb-1 text-meta font-medium text-ink-3">{i18nT("currency")}</p>
+        <div className="flex gap-0.5 rounded-lg bg-hover p-0.5" role="group" aria-label={i18nT("currency")}>
           {([undefined, "INR", "USD"] as const).map((c) => (
             <button key={c ?? "none"} type="button" aria-pressed={fmt.currency === c} data-touch-target="" className={seg(fmt.currency === c)} onClick={() => set({ ...fmt, currency: c })}>
-              {c === "INR" ? "₹" : c === "USD" ? "$" : "None"}
+              {c === "INR" ? "₹" : c === "USD" ? "$" : i18nT("noneValue")}
             </button>
           ))}
         </div>
       </div>
       <div>
-        <p className="px-1 pb-1 text-meta font-medium text-ink-3">Decimal places</p>
-        <div className="flex gap-0.5 rounded-lg bg-hover p-0.5" role="group" aria-label="Decimal places">
+        <p className="px-1 pb-1 text-meta font-medium text-ink-3">{i18nT("decimalPlaces")}</p>
+        <div className="flex gap-0.5 rounded-lg bg-hover p-0.5" role="group" aria-label={i18nT("decimalPlaces")}>
           {([undefined, 0, 1, 2] as const).map((d) => (
             <button key={d ?? "auto"} type="button" aria-pressed={fmt.decimals === d} data-touch-target="" className={seg(fmt.decimals === d)} onClick={() => set({ ...fmt, decimals: d })}>
-              {d === undefined ? "Auto" : d}
+              {d === undefined ? i18nT("auto") : d}
             </button>
           ))}
         </div>
       </div>
       <label className="flex h-8 items-center justify-between rounded-lg px-1 text-ui text-ink">
-        Percent
-        <Switch checked={!!fmt.percent} aria-label="Percent" onCheckedChange={(on) => set({ ...fmt, percent: on || undefined, bar: on ? fmt.bar : undefined })} />
+        {i18nT("percent")}<Switch checked={!!fmt.percent} aria-label={i18nT("percent")} onCheckedChange={(on) => set({ ...fmt, percent: on || undefined, bar: on ? fmt.bar : undefined })} />
       </label>
       {fmt.percent && !computed ? (
         <label className="flex h-8 items-center justify-between rounded-lg px-1 text-ui text-ink">
-          Show a bar
-          <Switch checked={!!fmt.bar} aria-label="Show a bar" onCheckedChange={(on) => set({ ...fmt, bar: on || undefined })} />
+          {i18nT("showABar")}<Switch checked={!!fmt.bar} aria-label={i18nT("showABar")} onCheckedChange={(on) => set({ ...fmt, bar: on || undefined })} />
         </label>
       ) : null}
         </>
@@ -329,6 +332,8 @@ function ProblemRow({ problem, className }: { problem: string; className?: strin
 }
 
 export function ColumnMenuBody({ field, fields, tableId, index, frozen = 1, page, onOpenPage, onSave, onDelete, onInsert, onDuplicate, onSort, onFilter, onHide, onFreeze, onClean, onFilled, fill: running, onStopFill }: ColumnMenuBodyProps) {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const setPage = (p: ColumnPage) => onOpenPage(p)
   const Glyph = fieldKind(field.type).glyph
@@ -473,7 +478,7 @@ export function ColumnMenuBody({ field, fields, tableId, index, frozen = 1, page
           <G />
         </CommandTile>
       ),
-      trailing: <TypeHint>{t.id === field.type ? "Current" : t.hint}</TypeHint>,
+      trailing: <TypeHint>{t.id === field.type ? i18nT("current") : t.hint}</TypeHint>,
     }
   })
 
@@ -496,7 +501,7 @@ export function ColumnMenuBody({ field, fields, tableId, index, frozen = 1, page
                   onOpenPage(null)
                 }
               })}
-              aria-label="Column name"
+              aria-label={i18nT("columnName")}
               maxLength={120}
               className="h-8 w-full rounded-lg bg-raised px-2.5 text-ui text-ink shadow-e1 outline-none focus:focus-halo"
             />
@@ -505,90 +510,88 @@ export function ColumnMenuBody({ field, fields, tableId, index, frozen = 1, page
               than the screen keeps its header's Stop off screen. */}
           {running && onStopFill ? (
             <>
-              <MenuRow icon={<Square className="fill-current !text-agent" />} label={`Stop filling ${field.name}`} hint={fillDone(running)} onClick={() => (onStopFill(), onOpenPage(null))} />
+              <MenuRow icon={<Square className="fill-current !text-agent" />} label={i18nT("stopFilling", { value0: (field.name) })} hint={fillDone(running)} onClick={() => (onStopFill(), onOpenPage(null))} />
               {/* The running job, set apart from the field's own actions. */}
               <Divider />
             </>
           ) : null}
-          <MenuRow icon={<Glyph />} label="Type" hint={fieldKind(field.type).label} sub onClick={() => setPage("type")} />
-          {isSelect && <MenuRow icon={<SlidersHorizontal />} label="Options" hint={String((config.options || []).length)} sub onClick={() => setPage("options")} />}
+          <MenuRow icon={<Glyph />} label={i18nT("type3")} hint={fieldKind(field.type).label} sub onClick={() => setPage("type")} />
+          {isSelect && <MenuRow icon={<SlidersHorizontal />} label={i18nT("options")} hint={String((config.options || []).length)} sub onClick={() => setPage("options")} />}
           {(field.type === "number" || (isComputed(field) && ["number", "date"].includes(computedOf(field).result))) && (
-            <MenuRow icon={<SlidersHorizontal />} label="Format" sub onClick={() => setPage("format")} />
+            <MenuRow icon={<SlidersHorizontal />} label={i18nT("format")} sub onClick={() => setPage("format")} />
           )}
           <KindSettingRows field={field} onSave={(cfg) => void onSave({ config: cfg })} />
           {field.type === "date" && (
             <label className="flex h-8 items-center gap-2.5 rounded-lg px-2 text-ui text-ink hover:bg-hover">
-              <span className="flex-1">Due date (overdue in red)</span>
+              <span className="flex-1">{i18nT("dueDateOverdueInRed")}</span>
               <Switch
                 checked={config.due === true}
-                aria-label="Due date"
+                aria-label={i18nT("dueDate")}
                 onCheckedChange={(on) => void onSave({ config: { ...ownConfig(field), due: on || undefined } })}
               />
             </label>
           )}
-          {field.type === "formula" && <MenuRow icon={<FormulaGlyph />} label="Formula…" onClick={() => setPage("formula")} />}
-          {field.type === "relation" && <MenuRow icon={<RelationGlyph />} label="Linked table" sub onClick={() => setPage("relation")} />}
-          {field.type === "rollup" && <MenuRow icon={<RollupGlyph />} label="Rollup" sub onClick={() => setPage("rollup")} />}
-          <MenuRow icon={<Settings2 />} label="Field settings" hint={field.required ? "Required" : undefined} sub onClick={() => setPage("settings")} />
-          {mayBePrimary && <MenuRow icon={<Pin />} label="Set as primary field" onClick={() => (void onSave({ primary: true }), onOpenPage(null))} />}
+          {field.type === "formula" && <MenuRow icon={<FormulaGlyph />} label={i18nT("formula2")} onClick={() => setPage("formula")} />}
+          {field.type === "relation" && <MenuRow icon={<RelationGlyph />} label={i18nT("linkedTable")} sub onClick={() => setPage("relation")} />}
+          {field.type === "rollup" && <MenuRow icon={<RollupGlyph />} label={i18nT("rollup")} sub onClick={() => setPage("rollup")} />}
+          <MenuRow icon={<Settings2 />} label={i18nT("fieldSettings")} hint={field.required ? i18nT("required") : undefined} sub onClick={() => setPage("settings")} />
+          {mayBePrimary && <MenuRow icon={<Pin />} label={i18nT("setAsPrimaryField")} onClick={() => (void onSave({ primary: true }), onOpenPage(null))} />}
           {problem && <ProblemRow problem={problem} className="mx-1 my-1" />}
           <Divider />
-          {onSort && <MenuRow icon={<ArrowUp />} label="Sort ascending" onClick={() => (onSort("asc"), onOpenPage(null))} />}
-          {onSort && <MenuRow icon={<ArrowDown />} label="Sort descending" onClick={() => (onSort("desc"), onOpenPage(null))} />}
-          {onFilter && <MenuRow icon={<Filter />} label="Filter by this field" onClick={() => (onFilter(), onOpenPage(null))} />}
-          {onHide && <MenuRow icon={<EyeOff />} label="Hide field" onClick={() => (onHide(), onOpenPage(null))} />}
+          {onSort && <MenuRow icon={<ArrowUp />} label={i18nT("sortAscending")} onClick={() => (onSort("asc"), onOpenPage(null))} />}
+          {onSort && <MenuRow icon={<ArrowDown />} label={i18nT("sortDescending")} onClick={() => (onSort("desc"), onOpenPage(null))} />}
+          {onFilter && <MenuRow icon={<Filter />} label={i18nT("filterByThisField")} onClick={() => (onFilter(), onOpenPage(null))} />}
+          {onHide && <MenuRow icon={<EyeOff />} label={i18nT("hideField")} onClick={() => (onHide(), onOpenPage(null))} />}
           {/* Up to three leading columns stay put sideways (G2b); the first always does. */}
           {onFreeze && index > 0 && index < MAX_FROZEN && frozen !== index + 1 && (
-            <MenuRow icon={<PanelLeft />} label="Freeze up to here" onClick={() => (onFreeze(index + 1), onOpenPage(null))} />
+            <MenuRow icon={<PanelLeft />} label={i18nT("freezeUpToHere")} onClick={() => (onFreeze(index + 1), onOpenPage(null))} />
           )}
-          {onFreeze && frozen > 1 && index < frozen && <MenuRow icon={<PanelLeft />} label="Unfreeze columns" onClick={() => (onFreeze(1), onOpenPage(null))} />}
+          {onFreeze && frozen > 1 && index < frozen && <MenuRow icon={<PanelLeft />} label={i18nT("unfreezeColumns")} onClick={() => (onFreeze(1), onOpenPage(null))} />}
           {/* Clean-ups over the view's every row (G2b), each a dialog that counts first: a text column's trim and split, and duplicates by this column. */}
-          {onClean && TEXT_KINDS.has(field.type) && <MenuRow icon={<AlignLeft />} label="Trim spaces…" onClick={() => (onOpenPage(null), onClean("trim"))} />}
-          {onClean && TEXT_KINDS.has(field.type) && <MenuRow icon={<Scissors />} label="Split text column…" onClick={() => (onOpenPage(null), onClean("split"))} />}
-          {onClean && <MenuRow icon={<Eraser />} label="Remove duplicate rows…" onClick={() => (onOpenPage(null), onClean("dedupe"))} />}
+          {onClean && TEXT_KINDS.has(field.type) && <MenuRow icon={<AlignLeft />} label={i18nT("trimSpaces2")} onClick={() => (onOpenPage(null), onClean("trim"))} />}
+          {onClean && TEXT_KINDS.has(field.type) && <MenuRow icon={<Scissors />} label={i18nT("splitTextColumn")} onClick={() => (onOpenPage(null), onClean("split"))} />}
+          {onClean && <MenuRow icon={<Eraser />} label={i18nT("removeDuplicateRows")} onClick={() => (onOpenPage(null), onClean("dedupe"))} />}
           <Divider />
-          {onInsert && <MenuRow icon={<ArrowLeft />} label="Insert left" onClick={() => (onInsert("left"), onOpenPage(null))} />}
-          {onInsert && <MenuRow icon={<ArrowRight />} label="Insert right" onClick={() => (onInsert("right"), onOpenPage(null))} />}
-          {onDuplicate && <MenuRow icon={<Copy />} label="Duplicate" onClick={() => (onDuplicate(), onOpenPage(null))} />}
+          {onInsert && <MenuRow icon={<ArrowLeft />} label={i18nT("insertLeft")} onClick={() => (onInsert("left"), onOpenPage(null))} />}
+          {onInsert && <MenuRow icon={<ArrowRight />} label={i18nT("insertRight")} onClick={() => (onInsert("right"), onOpenPage(null))} />}
+          {onDuplicate && <MenuRow icon={<Copy />} label={i18nT("duplicate")} onClick={() => (onDuplicate(), onOpenPage(null))} />}
           {aiEligible && (
             <>
               <Divider />
-              <MenuRow icon={<Spark size={16} className="!text-agent" />} label="Fill with AI…" onClick={() => setPage("ai")} />
+              <MenuRow icon={<Spark size={16} className="!text-agent" />} label={i18nT("fillWithAI")} onClick={() => setPage("ai")} />
             </>
           )}
           <Divider />
           {/* The primary field names every row: another becomes it first. */}
-          <MenuRow icon={<Trash2 />} label="Delete field" hint={field.primary ? "Primary" : undefined} danger={!field.primary} disabled={field.primary} onClick={() => (onOpenPage(null), onDelete())} />
+          <MenuRow icon={<Trash2 />} label={i18nT("deleteField")} hint={field.primary ? i18nT("primary") : undefined} danger={!field.primary} disabled={field.primary} onClick={() => (onOpenPage(null), onDelete())} />
         </div>
       )}
 
       {page === "type" && (
         <div>
-          <SubHeader title="Type" onBack={() => setPage("main")} />
+          <SubHeader title={i18nT("type3")} onBack={() => setPage("main")} />
           {linkKind ? (
             // Said, rather than offered and refused.
             <p className="mx-1 mb-1 rounded-lg bg-sunken px-2.5 py-2 text-meta text-ink-3" role="note">
-              {linkKind} keeps its type. Add a new column for another type.
-            </p>
+              {linkKind} {i18nT("keepsItsTypeAddA")}</p>
           ) : counting || changing ? (
             <p className="mx-1 mb-1 flex items-center gap-1.5 rounded-lg bg-sunken px-2.5 py-2 text-meta text-ink-3" role="status">
-              <Loader2 className="size-3 animate-spin" aria-hidden="true" /> {changing ? "Changing the type…" : "Counting what this changes…"}
+              <Loader2 className="size-3 animate-spin" aria-hidden="true" /> {changing ? i18nT("changingTheType") : i18nT("countingWhatThisChanges")}
             </p>
           ) : pendingType ? (
             <div className="mx-1 mb-1 space-y-1.5 rounded-lg bg-camp-sun-tint px-2.5 py-2 text-meta text-camp-sun-ink" role="alert">
               <p>{clearedNote(field.type, pendingType.type, pendingType.cleared)}</p>
               <div className="flex gap-1.5">
                 <Button size="xs" variant="secondary" onClick={() => void saveType(pendingType.type)}>
-                  Change anyway
-                </Button>
+                  {i18nT("changeAnyway")}</Button>
                 <Button size="xs" variant="ghost" onClick={() => setPendingType(null)}>
-                  Keep {fieldKind(field.type).label.toLowerCase()}
+                  {i18nT("keep")}{" "}{fieldKind(field.type).label.toLowerCase()}
                 </Button>
               </div>
             </div>
           ) : null}
           {linkKind ? null : <CommandList
-            label="Column type"
+            label={i18nT("columnType")}
             className="w-full animate-none bg-transparent shadow-none"
             items={typeItems}
             maxHeight={340}
@@ -600,34 +603,33 @@ export function ColumnMenuBody({ field, fields, tableId, index, frozen = 1, page
 
       {page === "settings" && (
         <div>
-          <SubHeader title="Field settings" onBack={() => setPage("main")} />
+          <SubHeader title={i18nT("fieldSettings")} onBack={() => setPage("main")} />
           <FieldSettings field={field} onSave={(patch) => void onSave(patch)} />
         </div>
       )}
 
       {page === "options" && (
         <div>
-          <SubHeader title="Options" onBack={() => setPage("main")} />
+          <SubHeader title={i18nT("options")} onBack={() => setPage("main")} />
           <SelectOptions tableId={tableId} field={field} otherTinted={otherTinted} tintedNow={tintedIds.has(field.id)} onSave={(cfg) => void onSave({ config: cfg })} />
         </div>
       )}
 
       {page === "format" && (
         <div>
-          <SubHeader title="Format" onBack={() => setPage("main")} />
+          <SubHeader title={i18nT("format")} onBack={() => setPage("main")} />
           <NumberFormatEditor field={field} onSave={(cfg) => void onSave({ config: cfg })} />
         </div>
       )}
 
       {page === "formula" && (
         <SettingsPage
-          title="Formula"
+          title={i18nT("formula")}
           onBack={() => setPage("main")}
           footer={
             <>
             <Button size="sm" variant="ghost" onClick={() => onOpenPage(null)}>
-              Cancel
-            </Button>
+              {i18nT("cancel")}</Button>
             <Button
               size="sm"
               disabled={!formula.trim()}
@@ -636,8 +638,7 @@ export function ColumnMenuBody({ field, fields, tableId, index, frozen = 1, page
                 onOpenPage(null)
               }}
             >
-              Save formula
-            </Button>
+              {i18nT("saveFormula")}</Button>
             </>
           }
         >
@@ -647,13 +648,12 @@ export function ColumnMenuBody({ field, fields, tableId, index, frozen = 1, page
 
       {page === "relation" && (
         <SettingsPage
-          title="Linked table"
+          title={i18nT("linkedTable")}
           onBack={() => setPage("main")}
           footer={
             <>
             <Button size="sm" variant="ghost" onClick={() => onOpenPage(null)}>
-              Cancel
-            </Button>
+              {i18nT("cancel")}</Button>
             <Button
               size="sm"
               disabled={!relationReady(relation)}
@@ -662,8 +662,7 @@ export function ColumnMenuBody({ field, fields, tableId, index, frozen = 1, page
                 onOpenPage(null)
               }}
             >
-              Save link
-            </Button>
+              {i18nT("saveLink")}</Button>
             </>
           }
         >
@@ -673,13 +672,12 @@ export function ColumnMenuBody({ field, fields, tableId, index, frozen = 1, page
 
       {page === "rollup" && (
         <SettingsPage
-          title="Rollup"
+          title={i18nT("rollup")}
           onBack={() => setPage("main")}
           footer={
             <>
             <Button size="sm" variant="ghost" onClick={() => onOpenPage(null)}>
-              Cancel
-            </Button>
+              {i18nT("cancel")}</Button>
             <Button
               size="sm"
               disabled={!rollupReady(rollup)}
@@ -688,8 +686,7 @@ export function ColumnMenuBody({ field, fields, tableId, index, frozen = 1, page
                 onOpenPage(null)
               }}
             >
-              Save rollup
-            </Button>
+              {i18nT("saveRollup")}</Button>
             </>
           }
         >
@@ -701,34 +698,31 @@ export function ColumnMenuBody({ field, fields, tableId, index, frozen = 1, page
 
       {page === "ai" && ai && (
         <div className="space-y-2 p-1">
-          <SubHeader title="Fill with AI" onBack={() => setPage("main")} />
+          <SubHeader title={i18nT("fillWithAI2")} onBack={() => setPage("main")} />
           <div className="rounded-xl bg-agent-muted/60 p-2.5">
             <textarea
               value={aiPrompt}
               onChange={(e) => setAiPrompt(e.target.value)}
-              placeholder="What goes in each cell, e.g. Summarise the row in one line"
+              placeholder={i18nT("whatGoesInEachCell")}
               rows={3}
-              aria-label="What AI should put in each cell"
+              aria-label={i18nT("whatAIShouldPutIn")}
               className="w-full resize-none rounded-lg bg-raised px-2.5 py-2 text-ui text-ink shadow-e1 outline-none placeholder:text-ink-3 focus:ring-1 focus:ring-agent/60"
             />
-            <p className="pt-1.5 text-meta text-agent-ink">Each cell is written from this prompt and the row&apos;s other values.</p>
+            <p className="pt-1.5 text-meta text-agent-ink">{i18nT("eachCellIsWrittenFrom")}</p>
           </div>
           <label className="flex h-8 items-center justify-between rounded-lg px-1 text-ui text-ink">
-            Fill again when a row changes
-            <Switch checked={aiAuto} aria-label="Autofill on change" onCheckedChange={setAiAuto} />
+            {i18nT("fillAgainWhenARow")}<Switch checked={aiAuto} aria-label={i18nT("autofillOnChange")} onCheckedChange={setAiAuto} />
           </label>
           {confirming !== null ? (
-            <div role="group" aria-label="Confirm the fill" className="space-y-2 rounded-xl bg-agent-muted/60 p-2.5">
+            <div role="group" aria-label={i18nT("confirmTheFill")} className="space-y-2 rounded-xl bg-agent-muted/60 p-2.5">
               <p className="text-ui text-ink">
-                Fill {formatLocale(confirming, {})} cells with your workspace&apos;s model? That&apos;s {formatLocale(confirming, {})} AI calls, made in the background.
-              </p>
+                {i18nT("fill")}{" "}{formatLocale(confirming, {})} {i18nT("cellsWithYourWorkspaceS")}{" "}{formatLocale(confirming, {})} {i18nT("aICallsMadeInThe")}</p>
               <div className="flex justify-end gap-1.5">
                 <Button size="sm" variant="ghost" onClick={() => setConfirming(null)}>
-                  Cancel
-                </Button>
+                  {i18nT("cancel")}</Button>
                 <Button size="sm" disabled={filling} onClick={() => void fill(true)} className="gap-1.5">
                   {filling ? <Loader2 className="size-3.5 animate-spin" /> : <Spark size={14} />}
-                  Fill {formatLocale(confirming, {})} cells
+                  {i18nT("fill")}{" "}{formatLocale(confirming, {})} cells
                 </Button>
               </div>
             </div>
@@ -739,7 +733,7 @@ export function ColumnMenuBody({ field, fields, tableId, index, frozen = 1, page
               {savedAiPrompt ? (
                 <Button size="sm" variant="secondary" disabled={filling} onClick={() => void fill()} className="gap-1.5">
                   {filling ? <Loader2 className="size-3.5 animate-spin" /> : <Spark size={14} className="text-agent" />}
-                  {filling ? "Filling…" : "Fill column"}
+                  {filling ? i18nT("filling") : i18nT("fillColumn")}
                 </Button>
               ) : null}
               <Button
@@ -752,8 +746,7 @@ export function ColumnMenuBody({ field, fields, tableId, index, frozen = 1, page
                   void onSave({ config: cfg })
                 }}
               >
-                Save prompt
-              </Button>
+                {i18nT("savePrompt")}</Button>
             </div>
           ) : null}
         </div>

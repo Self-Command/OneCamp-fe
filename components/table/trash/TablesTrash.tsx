@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The tables' trash (tables A2): the tables the reader deleted (every one, for
 // an admin), newest first, each with Restore. A table comes back whole: its
@@ -64,6 +65,8 @@ export function TablesTrash({
    */
   renderFailed: (failure: TrashFailure) => React.ReactNode
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const router = useRouter()
   const { toast } = useToast()
   const [items, setItems] = React.useState<TrashTable[] | null>(null)
@@ -96,17 +99,16 @@ export function TablesTrash({
       drop(item)
       setPicking(null)
       toast({
-        title: `Restored “${item.table.name}”`,
+        title: i18nT("restored2", { value0: (item.table.name) }),
         action: (
           <ToastAction altText={`Open ${item.table.name}`} onClick={() => router.push(tablePath(item.table.id))}>
-            Open
-          </ToastAction>
+            {i18nT("open")}</ToastAction>
         ),
       })
       onRestored()
     } catch (e) {
       if (apiErrorCode(e) === "base_deleted") pickBase(item, refusalReason(e) || "Its base was deleted. Pick a base to restore it into.")
-      else toast({ variant: "destructive", title: `“${item.table.name}” didn't come back`, description: refusalReason(e) || "Try again in a moment." })
+      else toast({ variant: "destructive", title: i18nT("didnTComeBack", { value0: (item.table.name) }), description: refusalReason(e) || i18nT("tryAgainInAMoment") })
     } finally {
       setBusy(null)
     }
@@ -129,7 +131,7 @@ export function TablesTrash({
     try {
       await purgeTable(item.table.id)
       drop(item)
-      toast({ title: `Deleted “${item.table.name}” for good` })
+      toast({ title: i18nT("deletedForGood", { value0: (item.table.name) }) })
     } catch {
       // The app's error toast has said why; the table stays on the list.
     } finally {
@@ -139,13 +141,12 @@ export function TablesTrash({
 
   return (
     <ResponsiveDialog
-      title="Trash"
-      description="Tables you deleted, newest first. A table comes back with its rows and columns."
+      title={i18nT("trash")}
+      description={i18nT("tablesYouDeletedNewestFirst")}
       onClose={onClose}
       footer={
         <Button variant="secondary" onClick={onClose}>
-          Done
-        </Button>
+          {i18nT("done")}</Button>
       }
     >
       <div data-tables-trash="" className="max-h-[60vh] min-h-24 overflow-y-auto">
@@ -153,19 +154,19 @@ export function TablesTrash({
           renderFailed({ detail: failed.detail, retry: readAgain })
         ) : !items ? (
           <div className="flex justify-center py-8">
-            <Loader2 className="size-4 animate-spin text-ink-3" aria-label="Reading the trash" />
+            <Loader2 className="size-4 animate-spin text-ink-3" aria-label={i18nT("readingTheTrash")} />
           </div>
         ) : picking ? (
-          <section aria-label={`Restore “${picking.item.table.name}” into a base`} data-trash-pick-base="">
+          <section aria-label={i18nT("restoreIntoABase", { value0: (picking.item.table.name) })} data-trash-pick-base="">
             <p role="alert" className="rounded-lg bg-warning/10 px-3 py-2 text-ui-sm text-ink">
               “{picking.item.table.name}”: {picking.words}
             </p>
             {!picking.bases ? (
               <div className="flex justify-center py-6">
-                <Loader2 className="size-4 animate-spin text-ink-3" aria-label="Reading the bases" />
+                <Loader2 className="size-4 animate-spin text-ink-3" aria-label={i18nT("readingTheBases")} />
               </div>
             ) : picking.bases.length === 0 ? (
-              <p className="px-2 py-4 text-ui-sm text-ink-3">There is no base you may add a table to.</p>
+              <p className="px-2 py-4 text-ui-sm text-ink-3">{i18nT("thereIsNoBaseYou")}</p>
             ) : (
               <ul className="mt-2">
                 {picking.bases.map((b) => (
@@ -185,11 +186,10 @@ export function TablesTrash({
               </ul>
             )}
             <Button variant="ghost" size="sm" className="mt-2" onClick={() => setPicking(null)}>
-              Back to the trash
-            </Button>
+              {i18nT("backToTheTrash")}</Button>
           </section>
         ) : items.length === 0 ? (
-          <EmptyState icon={RotateCcw} title="The trash is empty" description="A table you delete waits here until you bring it back or delete it for good." />
+          <EmptyState icon={RotateCcw} title={i18nT("theTrashIsEmpty")} description={i18nT("aTableYouDeleteWaits")} />
         ) : (
           <ul>
             {items.map((item) => (
@@ -201,10 +201,9 @@ export function TablesTrash({
                   <TrashMeta verb="Deleted" at={item.table.deleted_at} who={item.deleted_by_name} purgeAt={item.purge_at} />
                 </div>
                 <DeleteForGood name={item.table.name} warning={tableGoes(item.table.name)} busy={busyWith(item, "purge")} disabled={busy !== null} onDelete={() => purge(item)} />
-                <Button size="sm" variant="secondary" onClick={() => void restore(item)} disabled={busy !== null} className="shrink-0 gap-1.5" aria-label={`Restore ${item.table.name}`}>
+                <Button size="sm" variant="secondary" onClick={() => void restore(item)} disabled={busy !== null} className="shrink-0 gap-1.5" aria-label={i18nT("restore2", { value0: (item.table.name) })}>
                   {busyWith(item, "restore") ? <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> : null}
-                  Restore
-                </Button>
+                  {i18nT("restore")}</Button>
               </li>
             ))}
           </ul>

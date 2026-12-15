@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A field's settings that are its kind's own, in its column menu (tables B1,
 // D-TB-3): a status option's group, whether a duration shows seconds, how
@@ -55,6 +56,8 @@ function SettingRow({ label, hint, children }: { label: string; hint?: string; c
 
 /** An id's prefix, saved when it's left or on Enter; what it may be is said, not refused after. */
 function PrefixInput({ field, onSave }: { field: TableField; onSave: (config: Record<string, unknown>) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const saved = idPrefix(field)
   const [text, setText] = React.useState(saved)
   React.useEffect(() => setText(saved), [saved])
@@ -68,8 +71,8 @@ function PrefixInput({ field, onSave }: { field: TableField; onSave: (config: Re
     <input
       value={text}
       maxLength={12}
-      placeholder="None"
-      aria-label="Prefix"
+      placeholder={i18nT("noneValue")}
+      aria-label={i18nT("prefix")}
       aria-invalid={!valid || undefined}
       // Esc puts a changed prefix back, and the menu stays.
       data-escape-own={text !== saved ? "" : undefined}
@@ -91,22 +94,24 @@ function PrefixInput({ field, onSave }: { field: TableField; onSave: (config: Re
 
 /** The rows a field's kind adds to its column menu's main page; none for a kind with nothing of its own. */
 export function KindSettingRows({ field, onSave }: { field: TableField; onSave: (config: Record<string, unknown>) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   switch (field.type) {
     case "duration":
       return (
-        <SettingRow label="Show seconds" hint={durationFormat(field) === "h:mm:ss" ? "1:30:15" : "1:30"}>
+        <SettingRow label={i18nT("showSeconds")} hint={durationFormat(field) === "h:mm:ss" ? "1:30:15" : "1:30"}>
           <Switch
             checked={durationFormat(field) === "h:mm:ss"}
-            aria-label="Show seconds"
+            aria-label={i18nT("showSeconds")}
             onCheckedChange={(on) => onSave({ ...ownConfig(field), format: on ? "h:mm:ss" : "h:mm" })}
           />
         </SettingRow>
       )
     case "rating":
       return (
-        <SettingRow label="Out of">
+        <SettingRow label={i18nT("outOf")}>
           <Select value={String(ratingMax(field))} onValueChange={(v) => onSave({ ...ownConfig(field), max: Number(v) })}>
-            <SelectTrigger dense aria-label="Most stars" className="h-7 w-auto gap-1 px-2 shadow-none">
+            <SelectTrigger dense aria-label={i18nT("mostStars")} className="h-7 w-auto gap-1 px-2 shadow-none">
               <span className="tabular-nums">{ratingMax(field)} stars</span>
             </SelectTrigger>
             <SelectContent>
@@ -121,14 +126,14 @@ export function KindSettingRows({ field, onSave }: { field: TableField; onSave: 
       )
     case "autonumber":
       return (
-        <SettingRow label="Prefix" hint={`Rows read ${idText({ ...field, config: JSON.stringify({ prefix: idPrefix(field) }) }, 12)}`}>
+        <SettingRow label={i18nT("prefix")} hint={i18nT("rowsRead", { value0: (idText({ ...field, config: JSON.stringify({ prefix: idPrefix(field) }) }, 12)) })}>
           <PrefixInput field={field} onSave={onSave} />
         </SettingRow>
       )
     case "people":
       return (
-        <SettingRow label="One person only">
-          <Switch checked={takesOnePerson(field)} aria-label="One person only" onCheckedChange={(on) => onSave({ ...ownConfig(field), one: on || undefined })} />
+        <SettingRow label={i18nT("onePersonOnly")}>
+          <Switch checked={takesOnePerson(field)} aria-label={i18nT("onePersonOnly")} onCheckedChange={(on) => onSave({ ...ownConfig(field), one: on || undefined })} />
         </SettingRow>
       )
     default:

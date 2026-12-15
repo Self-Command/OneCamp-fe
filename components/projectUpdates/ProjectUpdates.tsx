@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
@@ -31,6 +32,8 @@ import { useProjectHue } from "@/lib/projectHue"
  * health's colour; the older ones sit on a rail, a dot each.
  */
 export function ProjectUpdates({ projectId, projectName }: { projectId: string; projectName?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const { updates, canPost, isLoading, isError, retry, draft, aiDraft, post, edit, remove } = useProjectUpdates(projectId)
   const projectHue = useProjectHue(projectId)
   const hasAI = useFeature(FEATURE_AI)
@@ -72,12 +75,11 @@ export function ProjectUpdates({ projectId, projectName }: { projectId: string; 
           Updates moves nothing, with its one primary (PTC-6: no band, and the
           composer 28px lower and 24px further in than the other tabs). */}
       <div data-work-toolbar="" className={cn(workToolbar, "justify-between")}>
-        <span className="text-ui-sm text-ink-3">{updates.length > 0 ? `${updates.length} ${updates.length === 1 ? "update" : "updates"}` : "Updates"}</span>
+        <span className="text-ui-sm text-ink-3">{updates.length > 0 ? `${updates.length} ${updates.length === 1 ? "update" : "updates"}` : i18nT("updates")}</span>
         {canPost && (
           <Button size="sm" className="h-7 gap-1.5 px-2.5" onClick={() => setComposer({})} disabled={isLoading || isError || (!!composer && !composer.editing)}>
             <Plus className="size-3.5" />
-            New update
-          </Button>
+            {i18nT("newUpdate")}</Button>
         )}
       </div>
     <div data-updates="" className="flex w-full max-w-[720px] flex-col gap-4 px-4 pb-10 pt-4">
@@ -88,13 +90,13 @@ export function ProjectUpdates({ projectId, projectName }: { projectId: string; 
         ) : (
           <UpdatePrompt
             projectName={projectName}
-            hint={latest && due ? `The last update was ${daysSince(latest.created_at, now)} days ago.` : undefined}
+            hint={latest && due ? i18nT("theLastUpdateWasDays", { value0: (daysSince(latest.created_at, now)) }) : undefined}
             onOpen={(health) => setComposer({ health })}
           />
         )
       )}
       {isLoading ? (
-        <div role="status" aria-label="Loading updates" className="flex flex-col gap-3">
+        <div role="status" aria-label={i18nT("loadingUpdates")} className="flex flex-col gap-3">
           {[0, 1].map((i) => (
             <div key={i} aria-hidden="true" className="rounded-2xl bg-raised p-5 shadow-e1">
               <div className="mb-3 flex items-center gap-3">
@@ -112,17 +114,17 @@ export function ProjectUpdates({ projectId, projectName }: { projectId: string; 
         </WorkState>
       ) : updates.length === 0 ? (
         canPost ? (
-          <p className="text-sm text-ink-2">An update says where {projectName || "the project"} stands. OneCamp can draft it from the tasks.</p>
+          <p className="text-sm text-ink-2">{i18nT("anUpdateSaysWhere")}{" "}{projectName || i18nT("theProject")} {i18nT("standsOneCampCanDraftIt")}</p>
         ) : (
           <WorkState>
-            <EmptyState illustration={<SpotDocs hue={projectHue} />} title="No updates yet" description="The project's admins post updates here: where it stands, and what changed." />
+            <EmptyState illustration={<SpotDocs hue={projectHue} />} title={i18nT("noUpdatesYet")} description={i18nT("theProjectSAdminsPost")} />
           </WorkState>
         )
       ) : (
         <>
           {composer?.editing?.id === latest.id ? composerFor(latest) : card(latest, "feature")}
           {updates.length > 1 && (
-            <ol className="relative mt-2" aria-label="Earlier updates, newest first">
+            <ol className="relative mt-2" aria-label={i18nT("earlierUpdatesNewestFirst")}>
               <span aria-hidden="true" className="absolute bottom-2 left-[11px] top-2 w-px bg-line-2" />
               {updates.slice(1).map((u) => (
                 <li key={u.id}>{composer?.editing?.id === u.id ? composerFor(u) : card(u, "rail")}</li>
@@ -140,12 +142,13 @@ const PROMPT_HEALTHS: Health[] = ["on_track", "at_risk", "off_track"]
 
 /** The prompt card at the top of the updates: a question, three health chips, and "Draft from tasks". */
 export function UpdatePrompt({ projectName, hint, onOpen }: { projectName?: string; hint?: string; onOpen: (health?: Health) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [picked, setPicked] = useState<Health | null>(null)
   return (
-    <section aria-label="Write an update" data-update-prompt="" className="rounded-xl bg-raised p-4 shadow-e1">
+    <section aria-label={i18nT("writeAnUpdate")} data-update-prompt="" className="rounded-xl bg-raised p-4 shadow-e1">
       <button type="button" onClick={() => onOpen(picked ?? undefined)} className="block w-full text-left text-ui text-ink-3 hover:text-ink-2">
-        How is {projectName || "the project"} going?
-      </button>
+        {i18nT("howIs")}{" "}{projectName || i18nT("theProject")} {i18nT("going2")}</button>
       {hint && <p className="mt-1 flex items-center gap-1.5 text-xs text-warning-ink"><Megaphone className="size-3.5" aria-hidden="true" />{hint}</p>}
       <div className="mt-3 flex flex-wrap items-center gap-1.5">
         {PROMPT_HEALTHS.map((h) => {
@@ -173,8 +176,7 @@ export function UpdatePrompt({ projectName, hint, onOpen }: { projectName?: stri
         <span className="flex-1" />
         <Button type="button" size="sm" variant="ghost" onClick={() => onOpen(picked ?? undefined)}>
           <Sparkles className="size-3.5 text-agent-ink" />
-          Draft from tasks
-        </Button>
+          {i18nT("draftFromTasks")}</Button>
       </div>
     </section>
   )

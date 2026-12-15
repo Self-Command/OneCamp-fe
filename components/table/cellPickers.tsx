@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * The grid's cell pickers: a select's options, a status's in their groups, a
@@ -67,6 +68,8 @@ export function OptionPicker({
   onPick: (label: string) => void
   onClear: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [q, setQ] = React.useState("")
   const list = React.useRef<CommandListHandle>(null)
   const items: CommandListItem[] = React.useMemo(() => {
@@ -80,13 +83,13 @@ export function OptionPicker({
         tile: <OptionDot color={o.color} />,
         trailing: selected.includes(o.label) ? <Check className="size-4 text-camp-moss" aria-hidden="true" /> : undefined,
       }))
-    if (!multi && selected.length && !ql) out.push({ id: "__clear", label: "Clear", text: "Clear", tile: <span className="size-6" /> })
+    if (!multi && selected.length && !ql) out.push({ id: "__clear", label: i18nT("clear2"), text: i18nT("clear2"), tile: <span className="size-6" /> })
     return out
   }, [options, q, selected, multi])
   return (
     <CommandList
       ref={list}
-      label={`${name} options`}
+      label={i18nT("options2", { value0: (name) })}
       className="w-64"
       items={items}
       query={q}
@@ -96,7 +99,7 @@ export function OptionPicker({
         if (label !== undefined) onPick(label)
       }}
       maxHeight={280}
-      empty={options.length === 0 ? "No options yet. Add some in the column menu." : `No options match “${q}”`}
+      empty={options.length === 0 ? i18nT("noOptionsYetAddSome") : i18nT("noOptionsMatch", { value0: (q) })}
       header={
         <input
           autoFocus
@@ -105,8 +108,8 @@ export function OptionPicker({
           onKeyDown={(e) => {
             if (list.current?.onKeyDown(e)) e.preventDefault()
           }}
-          placeholder={multi ? "Find options" : "Find an option"}
-          aria-label="Find an option"
+          placeholder={multi ? i18nT("findOptions") : i18nT("findAnOption")}
+          aria-label={i18nT("findAnOption")}
           className="h-7 w-full bg-transparent text-ui text-ink outline-none placeholder:text-ink-3"
         />
       }
@@ -116,13 +119,14 @@ export function OptionPicker({
 
 /** A date's calendar, and Clear. */
 export function DayPicker({ day, onPick }: { day: Date | undefined; onPick: (d: Date | undefined) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <>
       <Calendar mode="single" selected={day} defaultMonth={day} onSelect={onPick} initialFocus />
       <div className="flex justify-end p-2 pt-0">
         <Button variant="ghost" size="xs" disabled={!day} onClick={() => onPick(undefined)}>
-          Clear
-        </Button>
+          {i18nT("clear2")}</Button>
       </div>
     </>
   )
@@ -170,6 +174,8 @@ export function RelationPicker({
   onToggle: (ref: RelationRef) => void
   onClose: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const { search } = useGlobalSearch()
   const [query, setQuery] = React.useState("")
   const [items, setItems] = React.useState<RelationRef[]>([])
@@ -248,7 +254,7 @@ export function RelationPicker({
       </span>
     ),
     trailing: refs.some((x) => x.id === ref.id) ? (
-      <Check className="size-4 text-camp-moss" aria-label="Linked" />
+      <Check className="size-4 text-camp-moss" aria-label={i18nT("linked")} />
     ) : ref.type !== "row" ? (
       <HitKindWord kind={ref.type} />
     ) : undefined,
@@ -259,10 +265,9 @@ export function RelationPicker({
     // Said in place (role alert, once), so the request's own toast stays quiet (lib/http/loadFailure).
     <span role="alert" className="flex flex-col items-center gap-2">
       <SaysLoadFailure />
-      {`Couldn't load ${rowsOf ? "rows" : calls ? "calls" : "search results"}`}
+      {i18nT("couldnTLoad2", { value0: ((rowsOf ? i18nT("couldnTLoad2Rows") : (calls ? i18nT("couldnTLoad2Calls") : i18nT("couldnTLoad2SearchResults")))) })}
       <Button type="button" size="sm" variant="outline" onClick={() => setTries((n) => n + 1)}>
-        Try again
-      </Button>
+        {i18nT("tryAgain")}</Button>
     </span>
   ) : offline ? (
     "You're offline. This list comes back when you're online."
@@ -281,7 +286,7 @@ export function RelationPicker({
   return (
     <CommandList
       ref={list}
-      label="Rows to link"
+      label={i18nT("rowsToLink")}
       roomy
       className="w-80"
       items={listItems}
@@ -297,8 +302,7 @@ export function RelationPicker({
       after={
         loading && !offline ? (
           <div className="flex h-9 items-center gap-2 px-2 text-ui-sm text-ink-3">
-            <Loader2 className="size-3.5 animate-spin" /> Searching…
-          </div>
+            <Loader2 className="size-3.5 animate-spin" /> {i18nT("searching")}</div>
         ) : null
       }
       header={
@@ -347,14 +351,16 @@ export function StatusCombobox({
   onPick: (label: string) => void
   onClear: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const chosen = options.find((o) => o.label === selected)
   return (
     <Combobox open={open} onOpenChange={onOpenChange}>
       <ComboboxTrigger asChild>{trigger}</ComboboxTrigger>
       <ComboboxContent label={name} selected={chosen?.id} sideOffset={2} data-status-picker="">
-        <ComboboxInput placeholder="Find a status…" />
+        <ComboboxInput placeholder={i18nT("findAStatus")} />
         <ComboboxList>
-          <ComboboxEmpty>{options.length ? "No status by that name." : "No options yet. Add some in the column menu."}</ComboboxEmpty>
+          <ComboboxEmpty>{options.length ? i18nT("noStatusByThatName") : i18nT("noOptionsYetAddSome")}</ComboboxEmpty>
           {STATUS_GROUPS.map((g) => {
             const inGroup = options.filter((o) => statusGroupOf(o) === g)
             if (!inGroup.length) return null
@@ -372,8 +378,7 @@ export function StatusCombobox({
             <>
               <ComboboxSeparator />
               <ComboboxItem value="__clear" keywords={["Clear status"]} onSelect={onClear}>
-                Clear status
-              </ComboboxItem>
+                {i18nT("clearStatus")}</ComboboxItem>
             </>
           ) : null}
         </ComboboxList>
@@ -406,6 +411,8 @@ export function PeopleCombobox({
   one: boolean
   onChange: (refs: RelationRef[]) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const users = useFetch<UserListInterfaceResp>(GetEndpointUrl.GetAllUser)
   const people = React.useMemo(() => (users.data?.users ?? []).filter((u) => !u.is_bot && u.user_uuid), [users.data])
   const chosen = new Set(refs.map((r) => r.id))
@@ -424,7 +431,7 @@ export function PeopleCombobox({
     <Combobox open={open} onOpenChange={onOpenChange} multiple={!one}>
       <ComboboxTrigger asChild>{trigger}</ComboboxTrigger>
       <ComboboxContent label={name} selected={one ? refs[0]?.id : undefined} sideOffset={2} data-people-picker="">
-        <ComboboxInput placeholder="Find someone…" />
+        <ComboboxInput placeholder={i18nT("findSomeone")} />
         <ComboboxList>
           <ComboboxEmpty>
             {users.isError && !users.data ? (
@@ -432,15 +439,13 @@ export function PeopleCombobox({
               // this file's other lists say theirs: these pickers are lazy chunks that never reach the shared error state.
               <span role="alert" className="flex flex-col items-center gap-2">
                 <SaysLoadFailure />
-                Couldn&apos;t load people
-                <Button type="button" size="sm" variant="outline" onClick={() => void users.mutate()}>
-                  Try again
-                </Button>
+                {i18nT("couldnTLoadPeople")}<Button type="button" size="sm" variant="outline" onClick={() => void users.mutate()}>
+                  {i18nT("tryAgain")}</Button>
               </span>
             ) : users.isLoading ? (
-              "Finding people…"
+              i18nT("findingPeople")
             ) : (
-              "Nobody by that name."
+              i18nT("nobodyByThatName")
             )}
           </ComboboxEmpty>
           {people.map((u) => (

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useState, useEffect, useCallback } from "react";
 import { VirtualInfiniteScroll } from "@/components/list/virtualInfiniteScroll";
@@ -25,6 +26,8 @@ import { Separator } from "@/components/ui/separator";
  * in the middle of the screen.
  */
 const PostsPage = () => {
+      const { t: i18nT } = useTranslation();
+    
     const [pageIndex, setPageIndex] = useState(0);
     const [allPosts, setAllPosts] = useState<PostsRes[]>([]);
     const [hasMore, setHasMore] = useState(true);
@@ -80,7 +83,7 @@ const PostsPage = () => {
             {/* On a phone the top bar names the page, as on Recordings. */}
             {isDesktop ? (
                 <PageContainer bounded={false} className="h-auto shrink-0 px-4 pb-3 pt-4 md:px-6 md:pb-4 md:pt-6">
-                    <PageHeader title="Your posts" />
+                    <PageHeader title={i18nT("yourPosts")} />
                 </PageContainer>
             ) : null}
 
@@ -98,7 +101,7 @@ const PostsPage = () => {
                 ) : isLoading && !isError ? (
                     /* role + aria-label is the whole announcement; the skeleton
                        itself stays aria-hidden, so the text is not read twice. */
-                    <div role="status" aria-label="Loading your posts">
+                    <div role="status" aria-label={i18nT("loadingYourPosts")}>
                         <SkeletonRows rows={5} />
                     </div>
                 ) : (
@@ -109,7 +112,7 @@ const PostsPage = () => {
                             // distressing thing to tell someone whose posts exist.
                             <HubError text="Your posts aren't loading. Nothing has been lost." onRetry={() => void mutate()} />
                         ) : (
-                            <HubEmpty spot="message" title="You haven't posted yet" description="Posts you write in channels gather here, newest first." />
+                            <HubEmpty spot="message" title={i18nT("youHavenTPostedYet")} description={i18nT("postsYouWriteInChannels")} />
                         )}
                     </div>
                 )}

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The docs home's view controls (docs programme B5): how a list is sorted,
 // whose docs and which space's it keeps, and cards or rows. Each shows only
@@ -94,6 +95,8 @@ function usePeopleSearch(text: string) {
 }
 
 function OwnerMenu({ owner, onOwner, selfId, off }: { owner: OwnerChoice | null; onOwner: (o: OwnerChoice | null) => void; selfId?: string; off?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const [text, setText] = React.useState("")
   const found = usePeopleSearch(text)
   const label = off || !owner ? "Owner: anyone" : owner.uuid === selfId ? "Owner: me" : `Owner: ${owner.name}`
@@ -105,23 +108,21 @@ function OwnerMenu({ owner, onOwner, selfId, off }: { owner: OwnerChoice | null;
               onOwner(null)
               close()
             }}>
-            Anyone
-          </Choice>
+            {i18nT("anyone")}</Choice>
           {selfId && (
             <Choice chosen={owner?.uuid === selfId} onClick={() => {
               onOwner({ uuid: selfId, name: "me" })
               close()
             }}>
-              Me
-            </Choice>
+              {i18nT("me")}</Choice>
           )}
           <label className="mt-1 flex h-8 items-center gap-2 rounded-md bg-sunken px-2 text-ink-3 focus-within:focus-halo">
             <Search className="size-3.5 shrink-0" aria-hidden="true" />
             <input
               value={text}
               onChange={(e) => setText(e.target.value)}
-              placeholder="Find a person"
-              aria-label="Find a person"
+              placeholder={i18nT("findAPerson")}
+              aria-label={i18nT("findAPerson")}
               className="min-w-0 flex-1 bg-transparent text-ui-sm text-ink outline-none placeholder:text-ink-3"
             />
           </label>
@@ -141,6 +142,8 @@ function OwnerMenu({ owner, onOwner, selfId, off }: { owner: OwnerChoice | null;
 }
 
 function SpaceMenu({ space, onSpace, off }: { space: DocSpace | null; onSpace: (s: DocSpace | null) => void; off?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const projects = useSelector((s: RootState) => s.users.userSidebar.userProjects) ?? []
   const teams = useSelector((s: RootState) => s.users.userSidebar.userTeams) ?? []
   const name = (s: DocSpace | null) =>
@@ -151,16 +154,15 @@ function SpaceMenu({ space, onSpace, off }: { space: DocSpace | null; onSpace: (
         : teams.find((t) => `team:${t.team_uuid}` === s)?.team_name ?? "A team"
   if (projects.length === 0 && teams.length === 0) return null
   return (
-    <Menu label={space && !off ? `In ${name(space)}` : "All spaces"} active={!!space} icon={LayoutGrid} off={off}>
+    <Menu label={space && !off ? i18nT("in5", { value0: (name(space)) }) : i18nT("allSpaces")} active={!!space} icon={LayoutGrid} off={off}>
       {(close) => (
         <div className="max-h-80 overflow-y-auto">
           <Choice chosen={!space} onClick={() => {
               onSpace(null)
               close()
             }}>
-            All spaces
-          </Choice>
-          {projects.length > 0 && <p className="px-2 pb-1 pt-2 text-micro font-medium text-ink-3">Projects</p>}
+            {i18nT("allSpaces")}</Choice>
+          {projects.length > 0 && <p className="px-2 pb-1 pt-2 text-micro font-medium text-ink-3">{i18nT("projects")}</p>}
           {projects.filter(Boolean).map((p) => (
             <Choice key={p.project_uuid} chosen={space === `project:${p.project_uuid}`} onClick={() => {
               onSpace(`project:${p.project_uuid}`)
@@ -169,7 +171,7 @@ function SpaceMenu({ space, onSpace, off }: { space: DocSpace | null; onSpace: (
               {p.project_name}
             </Choice>
           ))}
-          {teams.length > 0 && <p className="px-2 pb-1 pt-2 text-micro font-medium text-ink-3">Teams</p>}
+          {teams.length > 0 && <p className="px-2 pb-1 pt-2 text-micro font-medium text-ink-3">{i18nT("teams")}</p>}
           {teams.filter(Boolean).map((t) => (
             <Choice key={t.team_uuid} chosen={space === `team:${t.team_uuid}`} onClick={() => {
               onSpace(`team:${t.team_uuid}`)
@@ -216,6 +218,8 @@ export function DocsToolbar({
    */
   off?: { sort?: string; owner?: string; space?: string }
 }) {
+    const { t: i18nT } = useTranslation();
+  
   // A filter counts where its control shows: one set on another list never
   // offers "Clear filters" where it doesn't apply.
   const filtered = (tools.owner && !!owner) || (tools.space && !!space)
@@ -248,18 +252,17 @@ export function DocsToolbar({
             onSpace(null)
           }} className={cn(chip, "text-ink-3")}>
           <X className="size-3.5" aria-hidden="true" />
-          Clear filters
-        </button>
+          {i18nT("clearFilters")}</button>
       )}
       {tools.view && (
         <SegmentedControl<DocsView>
-          aria-label="Show docs as"
+          aria-label={i18nT("showDocsAs")}
           value={view}
           onValueChange={onView}
           className="ml-auto max-sm:hidden"
           options={[
-            { value: "grid", label: <span className="sr-only">Cards</span>, icon: LayoutGrid, title: "Cards" },
-            { value: "list", label: <span className="sr-only">List</span>, icon: List, title: "List" },
+            { value: "grid", label: <span className="sr-only">{i18nT("cards")}</span>, icon: LayoutGrid, title: i18nT("cards") },
+            { value: "list", label: <span className="sr-only">{i18nT("list")}</span>, icon: List, title: i18nT("list") },
           ]}
         />
       )}

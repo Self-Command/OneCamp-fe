@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { Button } from "@/components/ui/button"
@@ -60,6 +61,8 @@ type ViewState =
  * said "No data to chart yet." in plain text, and the grid alone had a spot.
  */
 export function TableViewState(props: ViewState) {
+    const { t: i18nT } = useTranslation();
+  
   const common = { className: "py-10", headingLevel: 3 as const }
   switch (props.kind) {
     case "no-rows":
@@ -67,8 +70,8 @@ export function TableViewState(props: ViewState) {
         <EmptyState
           {...common}
           illustration={<SpotImported hue={props.hue} />}
-          title="No rows yet"
-          description="Each row is one record: a lead, an order, a task. Add the first one below."
+          title={i18nT("noRowsYet2")}
+          description={i18nT("eachRowIsOneRecord")}
         />
       )
     case "no-match":
@@ -76,17 +79,16 @@ export function TableViewState(props: ViewState) {
         <EmptyState
           {...common}
           illustration={<SpotSearch />}
-          title="No rows match these filters"
+          title={i18nT("noRowsMatchTheseFilters")}
           action={
             <Button variant="outline" size="sm" onClick={props.onClear}>
-              Clear filters
-            </Button>
+              {i18nT("clearFilters")}</Button>
           }
         />
       )
     case "searching":
       // No hit yet among the rows read, while the rest are read: not an answer.
-      return <EmptyState {...common} illustration={<SpotSearch />} title="Searching the rest of the table…" description="Rows that match show here as they're read." />
+      return <EmptyState {...common} illustration={<SpotSearch />} title={i18nT("searchingTheRestOfThe")} description={i18nT("rowsThatMatchShowHere")} />
     case "refused":
       // The server wouldn't read the view (a 422, airtable-03): its own words, and the rules it can't answer to clear.
       return (
@@ -97,8 +99,7 @@ export function TableViewState(props: ViewState) {
           action={
             props.onClear ? (
               <Button variant="outline" size="sm" onClick={props.onClear}>
-                Clear formula and rollup rules
-              </Button>
+                {i18nT("clearFormulaAndRollupRules")}</Button>
             ) : undefined
           }
         />
@@ -111,11 +112,11 @@ export function TableViewState(props: ViewState) {
         <EmptyState
           {...common}
           title={props.words}
-          description="Your view shows here by itself soon after it's done."
+          description={i18nT("yourViewShowsHereBy")}
           action={
             <div
               role="progressbar"
-              aria-label="Worked out so far"
+              aria-label={i18nT("workedOutSoFar")}
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={pct}
@@ -134,17 +135,16 @@ export function TableViewState(props: ViewState) {
           {...common}
           // The view's own picture, not an import's tray (QA PTC-48).
           illustration={props.column === "select" ? <SpotTasks hue={props.hue} /> : <SpotCalendar hue={props.hue} />}
-          title={props.column === "select" ? "A board needs a select column" : "A calendar needs a date column"}
+          title={props.column === "select" ? i18nT("aBoardNeedsASelect") : i18nT("aCalendarNeedsADate")}
           description={
             props.column === "select"
-              ? "Each of its options becomes a column, and each row a card in it. Add one from the grid's column menu."
-              : "Each row then sits on its day. Add one from the grid's column menu."
+              ? i18nT("eachOfItsOptionsBecomes")
+              : i18nT("eachRowThenSitsOn")
           }
           action={
             props.onOpenGrid ? (
               <Button variant="outline" size="sm" onClick={props.onOpenGrid}>
-                Open the grid
-              </Button>
+                {i18nT("openTheGrid")}</Button>
             ) : undefined
           }
         />
@@ -154,8 +154,8 @@ export function TableViewState(props: ViewState) {
         <EmptyState
           {...common}
           illustration={<SpotImported hue={props.hue} />}
-          title="Nothing to chart yet"
-          description="Add rows to the table and they are counted here."
+          title={i18nT("nothingToChartYet2")}
+          description={i18nT("addRowsToTheTable")}
         />
       )
   }

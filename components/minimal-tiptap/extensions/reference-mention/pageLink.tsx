@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { forwardRef, useImperativeHandle, useMemo, useRef } from "react"
 import { Extension, type Editor, type Range } from "@tiptap/core"
@@ -53,6 +54,8 @@ interface PageListProps extends SuggestionProps, SuggestionListExtras {
 }
 
 const PageList = forwardRef<{ onKeyDown: (p: SuggestionKeyDownProps) => boolean }, PageListProps>(function PageList(props, ref) {
+    const { t: i18nT } = useTranslation();
+  
   const list = useRef<CommandListHandle>(null)
   const rows: CommandListItem[] = useMemo(
     () =>
@@ -69,13 +72,13 @@ const PageList = forwardRef<{ onKeyDown: (p: SuggestionKeyDownProps) => boolean 
       <CommandList
         ref={list}
         comboboxFor={props.comboboxFor}
-        label="Link a page"
+        label={i18nT("linkAPage")}
         className="w-80"
         maxHeight={8 * 44 + 8}
         items={rows}
         query={props.query}
         onSelect={(row) => props.command(props.items[rows.indexOf(row)])}
-        empty={<span className="text-ink-3">Type a page&apos;s name</span>}
+        empty={<span className="text-ink-3">{i18nT("typeAPageSName")}</span>}
       />
     </div>
   )

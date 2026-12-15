@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { format, addDays } from "date-fns";
 import { useFetch } from "@/hooks/useFetch";
@@ -8,18 +9,20 @@ import { cn } from "@/lib/utils/helpers/cn";
 
 /** Your week (calendar B3): where your own time went in the week on screen. Loads with its popover. */
 export function YourWeekPanel({ weekStart }: { weekStart: Date }) {
+      const { t: i18nT } = useTranslation();
+    
     const { data, isLoading, isError } = useFetch<{ data: WeekInsights }>(yourWeekPath(weekStart));
     const w = data?.data;
     const range = `${format(weekStart, "d MMM")} – ${format(addDays(weekStart, 6), "d MMM")}`;
     return (
-        <section aria-label="Your week" data-your-week="" className="flex flex-col gap-3 p-3">
+        <section aria-label={i18nT("yourWeek")} data-your-week="" className="flex flex-col gap-3 p-3">
             <header className="flex items-baseline gap-2">
-                <h2 className="text-ui font-semibold">Your week</h2>
+                <h2 className="text-ui font-semibold">{i18nT("yourWeek")}</h2>
                 <span className="ml-auto text-meta tabular-nums text-ink-3">{range}</span>
             </header>
             {!w ? (
                 <p className="h-[180px] text-ui-sm text-ink-3" data-your-week-state={isError ? "error" : "loading"}>
-                    {isError && !isLoading ? "Your week couldn't load. Try again in a moment." : "Adding up your week…"}
+                    {isError && !isLoading ? i18nT("yourWeekCouldnTLoad") : i18nT("addingUpYourWeek")}
                 </p>
             ) : (
                 <WeekBody w={w} />
@@ -29,6 +32,8 @@ export function YourWeekPanel({ weekStart }: { weekStart: Date }) {
 }
 
 function WeekBody({ w }: { w: WeekInsights }) {
+      const { t: i18nT } = useTranslation();
+    
     const parts = weekParts(w);
     const total = parts.reduce((s, p) => s + p.minutes, 0);
     const usual = usualWords(w);
@@ -40,7 +45,7 @@ function WeekBody({ w }: { w: WeekInsights }) {
                         {hm(w.meeting_minutes)}
                     </span>
                     <span className="text-ui-sm text-ink-2">
-                        in {w.meetings} {w.meetings === 1 ? "meeting" : "meetings"}
+                        {i18nT("in")}{" "}{w.meetings} {w.meetings === 1 ? "meeting" : "meetings"}
                     </span>
                 </div>
                 {usual ? <p className="text-meta text-ink-3">{usual}</p> : null}
@@ -52,7 +57,7 @@ function WeekBody({ w }: { w: WeekInsights }) {
                     ))}
                 </div>
             ) : (
-                <p className="text-ui-sm text-ink-3">Nothing on your calendar this week.</p>
+                <p className="text-ui-sm text-ink-3">{i18nT("nothingOnYourCalendarThis")}</p>
             )}
             <ul className="flex flex-col gap-1.5">
                 {parts.map((p) => (
@@ -65,31 +70,31 @@ function WeekBody({ w }: { w: WeekInsights }) {
             </ul>
             <dl className="grid grid-cols-2 gap-2 border-t border-line pt-3 text-ui-sm">
                 <div>
-                    <dt className="text-meta text-ink-3">Average meeting</dt>
+                    <dt className="text-meta text-ink-3">{i18nT("averageMeeting")}</dt>
                     <dd className="tabular-nums">{w.meetings ? hm(w.average_meeting_minutes) : "—"}</dd>
                 </div>
                 <div>
-                    <dt className="text-meta text-ink-3">To answer</dt>
+                    <dt className="text-meta text-ink-3">{i18nT("toAnswer")}</dt>
                     <dd className="tabular-nums" data-your-week-to-answer="">
-                        {w.to_answer ? `${w.to_answer} ${w.to_answer === 1 ? "invitation" : "invitations"}` : "None"}
+                        {w.to_answer ? `${w.to_answer} ${w.to_answer === 1 ? "invitation" : "invitations"}` : i18nT("noneValue")}
                     </dd>
                 </div>
                 {w.away_minutes ? (
                     <div>
-                        <dt className="text-meta text-ink-3">Away</dt>
+                        <dt className="text-meta text-ink-3">{i18nT("away")}</dt>
                         <dd className="tabular-nums">{hm(w.away_minutes)}</dd>
                     </div>
                 ) : null}
             </dl>
-            {!w.has_hours ? <p className="text-meta text-ink-3">Set your working hours to see your free working time.</p> : null}
+            {!w.has_hours ? <p className="text-meta text-ink-3">{i18nT("setYourWorkingHoursTo")}</p> : null}
             {w.people.length ? (
                 <div className="border-t border-line pt-3">
-                    <h3 className="mb-1.5 text-meta font-medium text-ink-3">You meet most with</h3>
+                    <h3 className="mb-1.5 text-meta font-medium text-ink-3">{i18nT("youMeetMostWith")}</h3>
                     <ul className="flex flex-col gap-1">
                         {w.people.map((p) => (
                             <li key={p.user_uuid} className="flex min-w-0 items-center gap-2 text-ui-sm" data-your-week-person="">
                                 <Dot hue={placeHue("person", p.user_uuid, { person: { user_uuid: p.user_uuid, user_full_name: p.name } }) ?? "sky"} />
-                                <span className="truncate">{p.name || "Someone"}</span>
+                                <span className="truncate">{p.name || i18nT("someone")}</span>
                                 <span className="ml-auto shrink-0 whitespace-nowrap tabular-nums text-ink-3">
                                     {hm(p.minutes)} · {p.meetings}
                                 </span>

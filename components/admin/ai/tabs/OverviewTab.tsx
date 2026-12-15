@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { useEffect, useMemo, useState } from "react"
@@ -110,6 +111,8 @@ function StatTile({
  * numbers, and the agents at work right now.
  */
 export default function OverviewTab({ onOpenTab }: { onOpenTab?: (t: AISubTab) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const { config, isLoading, error, refresh } = useAIConfig()
   const master = useConfigSwitch("enabled", setAIEnabled, "OneCamp AI")
   const test = useSelfTest()
@@ -135,7 +138,7 @@ export default function OverviewTab({ onOpenTab }: { onOpenTab?: (t: AISubTab) =
 
   if (isLoading && !config) {
     return (
-      <div role="status" aria-label="Loading the AI overview">
+      <div role="status" aria-label={i18nT("loadingTheAIOverview")}>
         <SettingsList>
           <SettingsRowsSkeleton rows={2} />
         </SettingsList>
@@ -168,11 +171,11 @@ export default function OverviewTab({ onOpenTab }: { onOpenTab?: (t: AISubTab) =
           </span>
           <div className="min-w-0 flex-1">
             <h2 id="ai-hero-title" className="flex items-center gap-2">
-              <span className="text-title-3 font-semibold text-foreground">{on ? "OneCamp AI is on" : "OneCamp AI is off"}</span>
+              <span className="text-title-3 font-semibold text-foreground">{on ? i18nT("oneCampAIIsOn") : i18nT("oneCampAIIsOff")}</span>
               <SavedTick status={master.status} />
             </h2>
             <p data-ai-status-line="" className="mt-0.5 text-xs text-muted-foreground text-pretty">
-              {on ? statusLine(config, activeAgents) : "Nobody in the workspace can use the assistant or agents until it is on."}
+              {on ? statusLine(config, activeAgents) : i18nT("nobodyInTheWorkspaceCan")}
             </p>
             {master.status.state === "error" && master.status.error && (
               <p role="alert" className="mt-1 text-xs font-medium text-danger-ink">
@@ -183,7 +186,7 @@ export default function OverviewTab({ onOpenTab }: { onOpenTab?: (t: AISubTab) =
           <div className="flex shrink-0 items-center gap-3 max-sm:w-full max-sm:justify-between">
             <Button variant="outline" size="sm" onClick={() => void test.run()} disabled={test.running || !on}>
               {test.running ? <Loader2 className="animate-spin" /> : null}
-              {test.running ? "Testing…" : "Run self-test"}
+              {test.running ? i18nT("testing") : i18nT("runSelfTest")}
             </Button>
             <Switch
               aria-label="OneCamp AI"
@@ -202,20 +205,20 @@ export default function OverviewTab({ onOpenTab }: { onOpenTab?: (t: AISubTab) =
       <div data-ai-stats="" className="grid gap-3 sm:grid-cols-3">
         <StatTile
           loading={!usageRead}
-          lead={ws.limit > 0 ? <ProgressRing value={pct} size={36} weight={4} label={`${pct}% of today's token budget`} /> : undefined}
+          lead={ws.limit > 0 ? <ProgressRing value={pct} size={36} weight={4} label={i18nT("ofTodaySTokenBudget2", { value0: (pct) })} /> : undefined}
           value={ws.limit > 0 ? `${pct}%` : ws.used.toLocaleString()}
-          label={ws.limit > 0 ? "of today's token budget" : "tokens today, no daily budget"}
+          label={ws.limit > 0 ? i18nT("ofTodaySTokenBudget") : i18nT("tokensTodayNoDailyBudget")}
         />
         {activity.isError && !activity.data ? (
           // A failed read of the runs is said as one, with Try again: two zeros said nothing had run and nothing was refused.
           <ErrorState compact className="sm:col-span-2" subject="today's runs and refusals" onRetry={() => void activity.mutate()} />
         ) : (
           <>
-            <StatTile loading={activity.isLoading} value={counts.runsToday.toLocaleString()} label="agent runs today" />
+            <StatTile loading={activity.isLoading} value={counts.runsToday.toLocaleString()} label={i18nT("agentRunsToday")} />
             <StatTile
               loading={activity.isLoading}
               value={counts.refusalsWeek.toLocaleString()}
-              label={counts.refusalsWeek === 1 ? "refusal this week" : "refusals this week"}
+              label={counts.refusalsWeek === 1 ? i18nT("refusalThisWeek") : i18nT("refusalsThisWeek")}
               tone={counts.refusalsWeek > 0 ? "danger" : undefined}
               href={REFUSALS_HREF}
             />
@@ -224,14 +227,13 @@ export default function OverviewTab({ onOpenTab }: { onOpenTab?: (t: AISubTab) =
       </div>
 
       {/* The agents at work now; the panel hides itself when none is. */}
-      <AgentActiveWorkPanel title="Working now" />
+      <AgentActiveWorkPanel title={i18nT("workingNow")} />
 
       {onOpenTab && (
         <p className="text-xs text-muted-foreground">
-          Models, agents, limits and the record each have a tab above.{" "}
+          {i18nT("modelsAgentsLimitsAndThe")}{" "}
           <button type="button" className="text-brand-text underline-offset-2 hover:underline" onClick={() => onOpenTab("models")}>
-            Choose the models
-          </button>
+            {i18nT("chooseTheModels")}</button>
         </p>
       )}
     </div>

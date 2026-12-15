@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * A table's saved views (migration 512): the menu that lists them, the shared
@@ -85,6 +86,8 @@ export function TableViews({
   /** Told the saved view shown, by name, as it changes: picked, made, renamed or deleted here (a print's title). */
   onChosen?: (name: string | undefined) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const confirm = useConfirm()
   const [list, setList] = React.useState(views ?? [])
   React.useEffect(() => setList(views ?? []), [views])
@@ -202,7 +205,7 @@ export function TableViews({
       }
       setNaming(null)
     })
-  const saveAsMine = () => current && setNaming({ kind: "mine", title: "Save as my view", name: `${current.name} (mine)` })
+  const saveAsMine = () => current && setNaming({ kind: "mine", title: i18nT("saveAsMyView"), name: `${current.name} (mine)` })
   // A pick that opens a dialog leaves the focus to it (New view's sheet kept its Name, a phone its keyboard).
   const [handOff] = React.useState(focusHandOff)
   const reset = () => {
@@ -214,9 +217,9 @@ export function TableViews({
   const remove = () =>
     current &&
     confirm({
-      title: `Delete the view “${current.name}”?`,
-      description: `${current.owner_id ? "It's yours alone, so no one else loses it." : "It's gone for everyone who opens this table. The table and its rows stay."} It waits in the table's trash, until you bring it back.`,
-      confirmText: "Delete view",
+      title: i18nT("deleteTheView", { value0: (current.name) }),
+      description: i18nT("itWaitsInTheTable", { value0: ((current.owner_id ? i18nT("itWaitsInTheTableItSYoursAlone") : i18nT("itWaitsInTheTableItSGoneFor"))) }),
+      confirmText: i18nT("deleteView"),
       destructive: true,
       onConfirm: () =>
         write(async () => {
@@ -249,7 +252,7 @@ export function TableViews({
       <DropdownMenuRadioItem key={v.id} value={v.id} className="gap-2">
         <ViewIcon aria-hidden="true" />
         <span className="min-w-0 flex-1 truncate">{v.name}</span>
-        {v.locked ? <Lock aria-label="Locked" className="text-ink-3" /> : null}
+        {v.locked ? <Lock aria-label={i18nT("locked")} className="text-ink-3" /> : null}
       </DropdownMenuRadioItem>
     )
   }
@@ -261,7 +264,7 @@ export function TableViews({
           <button
             type="button"
             data-touch-target=""
-            aria-label={`View: ${current?.name ?? "none saved"}${changed ? ", changed" : ""}`}
+            aria-label={i18nT("view2", { value0: (current?.name ?? i18nT("view2NoneSaved")), value1: ((changed ? i18nT("view2Changed") : "")) })}
             className={cn(VIEW_TRIGGER, "hover:bg-hover focus-visible:focus-halo")}
           >
             <ViewFace view={current} layout={layout}>
@@ -278,16 +281,13 @@ export function TableViews({
             <>
               {mayChange ? (
                 <DropdownMenuItem onSelect={() => void save()}>
-                  <Save /> Save
-                </DropdownMenuItem>
+                  <Save /> {i18nT("save")}</DropdownMenuItem>
               ) : (
                 <DropdownMenuItem onSelect={handOff.to(saveAsMine)}>
-                  <Save /> Save as mine
-                </DropdownMenuItem>
+                  <Save /> {i18nT("saveAsMine")}</DropdownMenuItem>
               )}
               <DropdownMenuItem onSelect={reset}>
-                <RotateCcw /> Reset
-              </DropdownMenuItem>
+                <RotateCcw /> {i18nT("reset")}</DropdownMenuItem>
               <DropdownMenuSeparator />
             </>
           ) : null}
@@ -298,39 +298,34 @@ export function TableViews({
               if (view) pick(view)
             }}
           >
-            {shared.length ? <DropdownMenuLabel>Everyone</DropdownMenuLabel> : null}
+            {shared.length ? <DropdownMenuLabel>{i18nT("everyone")}</DropdownMenuLabel> : null}
             {shared.map(item)}
-            {mine.length ? <DropdownMenuLabel>Only me</DropdownMenuLabel> : null}
+            {mine.length ? <DropdownMenuLabel>{i18nT("onlyMe")}</DropdownMenuLabel> : null}
             {mine.map(item)}
           </DropdownMenuRadioGroup>
           <DropdownMenuSeparator />
-          <DropdownMenuItem onSelect={handOff.to(() => setNaming({ kind: "new", title: "New view", name: "" }))}>
-            <Plus /> New view
-          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={handOff.to(() => setNaming({ kind: "new", title: i18nT("newView"), name: "" }))}>
+            <Plus /> {i18nT("newView")}</DropdownMenuItem>
           {current ? (
             <>
               {mayChange ? (
-                <DropdownMenuItem onSelect={handOff.to(() => setNaming({ kind: "rename", title: "Rename view", name: current.name }))}>
-                  <Pencil /> Rename
-                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={handOff.to(() => setNaming({ kind: "rename", title: i18nT("renameView"), name: current.name }))}>
+                  <Pencil /> {i18nT("rename")}</DropdownMenuItem>
               ) : null}
-              <DropdownMenuItem onSelect={handOff.to(() => setNaming({ kind: "copy", title: "Duplicate as mine", name: `${current.name} (mine)` }))}>
-                <Copy /> Duplicate as mine
-              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={handOff.to(() => setNaming({ kind: "copy", title: i18nT("duplicateAsMine"), name: `${current.name} (mine)` }))}>
+                <Copy /> {i18nT("duplicateAsMine")}</DropdownMenuItem>
               {canManage && !current.owner_id ? (
                 <DropdownMenuItem onSelect={() => void lock()}>
-                  {current.locked ? <KeyRound /> : <Lock />} {current.locked ? "Unlock view" : "Lock view"}
+                  {current.locked ? <KeyRound /> : <Lock />} {current.locked ? i18nT("unlockView") : i18nT("lockView")}
                 </DropdownMenuItem>
               ) : null}
               <DropdownMenuItem onSelect={copyLink}>
-                <Link2 /> Copy link
-              </DropdownMenuItem>
+                <Link2 /> {i18nT("copyLink")}</DropdownMenuItem>
               {mayChange ? (
                 <>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onSelect={handOff.to(remove)} className="text-danger-ink focus:text-danger-ink">
-                    <Trash2 /> Delete view
-                  </DropdownMenuItem>
+                    <Trash2 /> {i18nT("deleteView")}</DropdownMenuItem>
                 </>
               ) : null}
             </>
@@ -343,16 +338,13 @@ export function TableViews({
             <div className="ml-auto flex shrink-0 items-center gap-1.5">
               {mayChange ? (
                 <Button size="sm" variant="secondary" busy={writing} onClick={() => void save()}>
-                  Save
-                </Button>
+                  {i18nT("save")}</Button>
               ) : (
                 <Button size="sm" variant="secondary" onClick={saveAsMine}>
-                  Save as mine
-                </Button>
+                  {i18nT("saveAsMine")}</Button>
               )}
               <Button size="sm" variant="ghost" onClick={reset}>
-                Reset
-              </Button>
+                {i18nT("reset")}</Button>
             </div>,
             actionsAt,
           )
@@ -364,6 +356,8 @@ export function TableViews({
 
 /** A view's name to give, and for a new one a manager makes, who sees it. */
 function ViewName({ naming, canShare, busy, onSave, onClose }: { naming: Naming; canShare: boolean; busy: boolean; onSave: (name: string, everyone: boolean) => void; onClose: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [name, setName] = React.useState(naming.name)
   const [who, setWho] = React.useState<"me" | "everyone">("me")
   const ready = name.trim() !== ""
@@ -375,17 +369,15 @@ function ViewName({ naming, canShare, busy, onSave, onClose }: { naming: Naming;
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
-            Cancel
-          </Button>
+            {i18nT("cancel")}</Button>
           <Button disabled={!ready} busy={busy} onClick={save}>
-            Save
-          </Button>
+            {i18nT("save")}</Button>
         </>
       }
     >
       <div className="flex flex-col gap-3">
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="view-name">Name</Label>
+          <Label htmlFor="view-name">{i18nT("name")}</Label>
           <Input
             id="view-name"
             autoFocus
@@ -399,15 +391,15 @@ function ViewName({ naming, canShare, busy, onSave, onClose }: { naming: Naming;
         </div>
         {canShare ? (
           <div className="flex flex-col gap-1.5">
-            <Label id="view-who">Who sees it</Label>
+            <Label id="view-who">{i18nT("whoSeesIt")}</Label>
             <SegmentedControl
               aria-labelledby="view-who"
               className="self-start"
               value={who}
               onValueChange={setWho}
               options={[
-                { value: "me", label: "Only me" },
-                { value: "everyone", label: "Everyone" },
+                { value: "me", label: i18nT("onlyMe") },
+                { value: "everyone", label: i18nT("everyone") },
               ]}
             />
           </div>

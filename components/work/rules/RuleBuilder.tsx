@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useId, type ReactNode } from "react"
 import { Button } from "@/components/ui/button"
@@ -145,19 +146,21 @@ function Remove({ label, onClick }: { label: string; onClick: () => void }) {
 
 /** When a schedule runs: how often, on which days, and at what time, in the reader's zone. */
 function ScheduleFields({ config, onChange }: { config: RuleTriggerConfig; onChange: (c: RuleTriggerConfig) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const r = repeatOf(config.repeat)
   const repeat = (next: typeof r) => onChange({ ...config, repeat: ruleOf(next) })
   return (
     <div className="space-y-2" data-rule-schedule="">
       <div className="flex flex-wrap items-center gap-2">
-        <Pick label="How often" value={r.kind} onChange={(k) => repeat({ ...r, kind: k as RepeatKind, days: r.days.length ? r.days : ["MO"] })} options={REPEATS} className="w-full md:w-44" />
+        <Pick label={i18nT("howOften")} value={r.kind} onChange={(k) => repeat({ ...r, kind: k as RepeatKind, days: r.days.length ? r.days : ["MO"] })} options={REPEATS} className="w-full md:w-44" />
         {r.kind === "monthly" && (
-          <Pick label="Day of the month" value={String(r.monthDay)} onChange={(v) => repeat({ ...r, monthDay: Number(v) })} options={MONTH_DAYS} className="w-full md:w-40" />
+          <Pick label={i18nT("dayOfTheMonth")} value={String(r.monthDay)} onChange={(v) => repeat({ ...r, monthDay: Number(v) })} options={MONTH_DAYS} className="w-full md:w-40" />
         )}
-        <TimeField aria-label="At" value={config.at ?? "09:00"} onChange={(at) => onChange({ ...config, at })} className="h-11 w-full md:h-8 md:w-36" />
+        <TimeField aria-label={i18nT("atTime")} value={config.at ?? "09:00"} onChange={(at) => onChange({ ...config, at })} className="h-11 w-full md:h-8 md:w-36" />
       </div>
       {r.kind === "weekly" && (
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Days">
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label={i18nT("days")}>
           {WEEK.map((d, i) => (
             <ToggleChip tone="neutral" offMark="plus" key={d} pressed={r.days.includes(d)} onPressedChange={(on) => repeat({ ...r, days: on ? [...r.days, d] : r.days.filter((x) => x !== d) })}>
               {WEEKDAYS[i].long}
@@ -171,17 +174,19 @@ function ScheduleFields({ config, onChange }: { config: RuleTriggerConfig; onCha
 
 /** When a due date fires a rule: how many days before it (due soon), and at what time. */
 function DueFields({ trigger, config, onChange }: { trigger: RuleTrigger; config: RuleTriggerConfig; onChange: (c: RuleTriggerConfig) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <div className="flex flex-wrap items-center gap-2" data-rule-due="">
       {trigger === "task_due_soon" && (
         <span className="flex items-center gap-1.5">
-          <Input aria-label="Days before" inputMode="numeric" value={String(config.days ?? 1)}
+          <Input aria-label={i18nT("daysBefore")} inputMode="numeric" value={String(config.days ?? 1)}
             onChange={(e) => onChange({ ...config, days: Math.min(30, Number(e.target.value.replace(/\D/g, "") || 0)) })} className="h-11 w-16 text-center tabular-nums md:h-8" />
-          <span className="text-xs text-ink-3">{config.days === 1 ? "day before it's due" : "days before it's due"}</span>
+          <span className="text-xs text-ink-3">{config.days === 1 ? i18nT("dayBeforeItSDue") : i18nT("daysBeforeItSDue")}</span>
         </span>
       )}
-      {trigger === "task_overdue" && <span className="text-xs text-ink-3">The day after it was due</span>}
-      <TimeField aria-label="At" value={config.at ?? "09:00"} onChange={(at) => onChange({ ...config, at })} className="h-11 w-full md:h-8 md:w-36" />
+      {trigger === "task_overdue" && <span className="text-xs text-ink-3">{i18nT("theDayAfterItWas")}</span>}
+      <TimeField aria-label={i18nT("atTime")} value={config.at ?? "09:00"} onChange={(at) => onChange({ ...config, at })} className="h-11 w-full md:h-8 md:w-36" />
     </div>
   )
 }
@@ -197,41 +202,43 @@ function ConditionRow({
   statuses: StatusOption[]
   people: Person[]
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const ops = FIELD_OPS[c.field as ConditionField]
   const value = (() => {
     if (!needsValue(c.op)) return null
     switch (c.field) {
       case "source":
-        return <Pick label="Door" value={c.value || ARRIVAL_DOORS[0]} onChange={(v) => onChange({ ...c, value: v })} options={ARRIVAL_DOORS.map((d) => ({ value: d, label: sourceWord(d) }))} className="w-full md:w-32" />
+        return <Pick label={i18nT("door")} value={c.value || ARRIVAL_DOORS[0]} onChange={(v) => onChange({ ...c, value: v })} options={ARRIVAL_DOORS.map((d) => ({ value: d, label: sourceWord(d) }))} className="w-full md:w-32" />
       case "priority":
-        return <Pick label="Priority" value={c.value ?? "high"} onChange={(v) => onChange({ ...c, value: v })} options={PRIORITIES} className="w-full md:w-32" />
+        return <Pick label={i18nT("priority")} value={c.value ?? "high"} onChange={(v) => onChange({ ...c, value: v })} options={PRIORITIES} className="w-full md:w-32" />
       case "status":
-        return <Pick label="Status" value={c.value ?? "todo"} onChange={(v) => onChange({ ...c, value: v })} options={statuses.map((s) => ({ value: s.value, label: s.label }))} className="w-full md:w-40" />
+        return <Pick label={i18nT("status")} value={c.value ?? "todo"} onChange={(v) => onChange({ ...c, value: v })} options={statuses.map((s) => ({ value: s.value, label: s.label }))} className="w-full md:w-40" />
       case "assignee":
       case "creator":
         return (
-          <Pick label="Person" value={c.value || (people[0]?.id ?? "")} onChange={(v) => onChange({ ...c, value: v })}
+          <Pick label={i18nT("person")} value={c.value || (people[0]?.id ?? "")} onChange={(v) => onChange({ ...c, value: v })}
             options={people.map((p) => ({ value: p.id, label: p.name }))} className="w-full md:w-44" />
         )
       case "due":
         return (
           <span className="flex items-center gap-1.5">
-            <Input aria-label="Days" inputMode="numeric" value={c.value ?? ""} onChange={(e) => onChange({ ...c, value: e.target.value.replace(/\D/g, "").slice(0, 3) })} className="h-11 w-16 text-center tabular-nums md:h-8" />
+            <Input aria-label={i18nT("days")} inputMode="numeric" value={c.value ?? ""} onChange={(e) => onChange({ ...c, value: e.target.value.replace(/\D/g, "").slice(0, 3) })} className="h-11 w-16 text-center tabular-nums md:h-8" />
             <span className="text-xs text-ink-3">days</span>
           </span>
         )
       default:
-        return <Input aria-label={c.field === "tags" ? "Tag" : "Words"} value={c.value ?? ""} maxLength={c.field === "tags" ? 32 : 200} onChange={(e) => onChange({ ...c, value: e.target.value })} className="h-11 w-full min-w-0 md:h-8 md:w-44" />
+        return <Input aria-label={c.field === "tags" ? i18nT("tag") : i18nT("words")} value={c.value ?? ""} maxLength={c.field === "tags" ? 32 : 200} onChange={(e) => onChange({ ...c, value: e.target.value })} className="h-11 w-full min-w-0 md:h-8 md:w-44" />
     }
   })()
   return (
     <div data-rule-condition="" className="relative flex flex-wrap items-center gap-2 rounded-lg bg-sunken p-2 pr-14 md:pr-2">
-      <Pick label="Field" value={c.field} onChange={(f) => onChange(newCondition(f as ConditionField))}
+      <Pick label={i18nT("field")} value={c.field} onChange={(f) => onChange(newCondition(f as ConditionField))}
         options={fields.map((f) => ({ value: f, label: FIELD_LABEL[f] }))} className="w-[calc(50%-0.25rem)] md:w-32" />
-      <Pick label="Comparison" value={c.op} onChange={(op) => onChange({ ...c, op: op as RuleCondition["op"] })}
+      <Pick label={i18nT("comparison")} value={c.op} onChange={(op) => onChange({ ...c, op: op as RuleCondition["op"] })}
         options={ops.map((o) => ({ value: o.op, label: o.label }))} className="w-[calc(50%-0.25rem)] md:w-32" />
       {value}
-      <Remove label="Remove this condition" onClick={onRemove} />
+      <Remove label={i18nT("removeThisCondition")} onClick={onRemove} />
     </div>
   )
 }
@@ -240,27 +247,31 @@ const TICKS = [{ value: "true", label: "Ticked" }, { value: "false", label: "Not
 
 /** A cell condition's value: one of an option field's labels, ticked or not, or words. Every cell is read as text. */
 function CellTest({ f, value, onChange }: { f?: RowField; value: string; onChange: (v: string) => void }) {
-  if (f?.kind === "checkbox") return <Pick label="Value" value={value || "true"} onChange={onChange} options={TICKS} className="w-full md:w-36" />
+    const { t: i18nT } = useTranslation();
+  
+  if (f?.kind === "checkbox") return <Pick label={i18nT("value")} value={value || "true"} onChange={onChange} options={TICKS} className="w-full md:w-36" />
   if ((f?.kind === "option" || f?.kind === "options") && f.options?.length) {
     const options = f.options.includes(value) || !value ? f.options : [value, ...f.options]
-    return <Pick label="Value" value={value || f.options[0]} onChange={onChange} options={options.map((o) => ({ value: o, label: o }))} className="w-full md:w-40" />
+    return <Pick label={i18nT("value")} value={value || f.options[0]} onChange={onChange} options={options.map((o) => ({ value: o, label: o }))} className="w-full md:w-40" />
   }
-  return <Input aria-label="Value" value={value} maxLength={200} onChange={(e) => onChange(e.target.value)} className="h-11 w-full min-w-0 md:h-8 md:w-44" />
+  return <Input aria-label={i18nT("value")} value={value} maxLength={200} onChange={(e) => onChange(e.target.value)} className="h-11 w-full min-w-0 md:h-8 md:w-44" />
 }
 
 /** One condition on a row's cell: the field, how it compares, and what with. */
 function CellConditionRow({ c, cat, onChange, onRemove }: { c: RuleCondition; cat: RowCatalogue; onChange: (c: RuleCondition) => void; onRemove: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const id = cellIdOf(c.field)
   const f = cat.fields.find((x) => x.id === id)
   // A field since deleted stays named as such until another is picked.
-  const fields = [...cat.fields.map((x) => ({ value: x.id, label: x.name })), ...(f || !id ? [] : [{ value: id, label: "A deleted field" }])]
+  const fields = [...cat.fields.map((x) => ({ value: x.id, label: x.name })), ...(f || !id ? [] : [{ value: id, label: i18nT("aDeletedField") }])]
   return (
     <div data-rule-condition="" className="relative flex flex-wrap items-center gap-2 rounded-lg bg-sunken p-2 pr-14 md:pr-2">
-      <Pick label="Field" value={id} onChange={(next) => onChange(newCellCondition(cat, next))} options={fields} className="w-[calc(50%-0.25rem)] md:w-36" />
-      <Pick label="Comparison" value={c.op} onChange={(op) => onChange({ ...c, op: op as RuleCondition["op"], value: needsValue(op as RuleCondition["op"]) ? c.value : undefined })}
+      <Pick label={i18nT("field")} value={id} onChange={(next) => onChange(newCellCondition(cat, next))} options={fields} className="w-[calc(50%-0.25rem)] md:w-36" />
+      <Pick label={i18nT("comparison")} value={c.op} onChange={(op) => onChange({ ...c, op: op as RuleCondition["op"], value: needsValue(op as RuleCondition["op"]) ? c.value : undefined })}
         options={CELL_OPS.map((o) => ({ value: o.op, label: o.label }))} className="w-[calc(50%-0.25rem)] md:w-32" />
       {needsValue(c.op) && <CellTest f={f} value={c.value ?? ""} onChange={(value) => onChange({ ...c, value })} />}
-      <Remove label="Remove this condition" onClick={onRemove} />
+      <Remove label={i18nT("removeThisCondition")} onClick={onRemove} />
     </div>
   )
 }
@@ -296,28 +307,30 @@ function CellValue({ f, value, onChange }: { f: RowField; value: unknown; onChan
 
 /** A step's cells: each a field it may write and the value it writes, at most MAX_CELLS, each field once. */
 function SetCellsFields({ a, cat, onChange }: { a: RuleAction; cat: RowCatalogue; onChange: (a: RuleAction) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const cells = Object.entries(a.cells ?? {})
   const settable = cat.fields.filter((f) => f.settable)
   const unused = settable.filter((f) => !(f.id in (a.cells ?? {})))
   const write = (next: [string, unknown][]) => onChange({ ...a, cells: Object.fromEntries(next) })
-  if (!settable.length) return <p className="w-full text-meta text-ink-3">This table has no field a rule can write yet: add a text, number, option, tick or date field.</p>
+  if (!settable.length) return <p className="w-full text-meta text-ink-3">{i18nT("thisTableHasNoField")}</p>
   return (
     <div className="w-full space-y-2" data-rule-cells="">
       {cells.map(([id, v], i) => {
         const f = settable.find((x) => x.id === id)
         const choices = [...(f ? [f] : []), ...unused].map((x) => ({ value: x.id, label: x.name }))
-        if (!f) choices.unshift({ value: id, label: "A field it can't write" })
+        if (!f) choices.unshift({ value: id, label: i18nT("aFieldItCanT") })
         return (
           <div key={id} data-rule-cell="" className="flex flex-wrap items-center gap-2">
-            <Pick label="Field" value={id} options={choices} className="w-full md:w-40"
+            <Pick label={i18nT("field")} value={id} options={choices} className="w-full md:w-40"
               onChange={(next) => {
                 const to = settable.find((x) => x.id === next)
                 if (to) write(cells.map((c, j) => (j === i ? [to.id, cellStart(to)] : c)))
               }} />
-            <span className="text-xs text-ink-3" aria-hidden="true">to</span>
+            <span className="text-xs text-ink-3" aria-hidden="true">{i18nT("to")}</span>
             {f ? <CellValue f={f} value={v} onChange={(nv) => write(cells.map((c, j) => (j === i ? [id, nv] : c)))} /> : null}
             {cells.length > 1 && (
-              <Button type="button" variant="ghost" size="icon" aria-label={`Stop setting ${f?.name ?? "this cell"}`} className="size-11 shrink-0 text-ink-3 md:size-8" onClick={() => write(cells.filter((_, j) => j !== i))}>
+              <Button type="button" variant="ghost" size="icon" aria-label={i18nT("stopSetting", { value0: (f?.name ?? i18nT("stopSettingThisCell")) })} className="size-11 shrink-0 text-ink-3 md:size-8" onClick={() => write(cells.filter((_, j) => j !== i))}>
                 <X className="size-4" />
               </Button>
             )}
@@ -326,8 +339,7 @@ function SetCellsFields({ a, cat, onChange }: { a: RuleAction; cat: RowCatalogue
       })}
       {cells.length < MAX_CELLS && unused.length > 0 && (
         <Button type="button" variant="ghost" className="h-11 gap-1.5 text-brand-text md:h-8" onClick={() => write([...cells, [unused[0].id, cellStart(unused[0])]])}>
-          <Plus className="size-4" /> Set another cell
-        </Button>
+          <Plus className="size-4" /> {i18nT("setAnotherCell")}</Button>
       )}
     </div>
   )
@@ -355,6 +367,8 @@ function ActionRow({
   /** A rule on arriving work: it may give work to, or tell, whoever is on triage duty. */
   arrival?: boolean
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const humans = people.filter((p) => !p.agent)
   // Whoever is on duty is offered on arriving work, and kept wherever a rule already names it.
   const onDuty = (v: string | undefined) => (arrival || v === ON_DUTY.value ? [ON_DUTY] : [])
@@ -365,79 +379,79 @@ function ActionRow({
       case "triage":
         return (
           <>
-            <SegmentedControl aria-label="Accept or decline" value={a.decision === "decline" ? "decline" : "accept"} options={DECISIONS}
+            <SegmentedControl aria-label={i18nT("acceptOrDecline")} value={a.decision === "decline" ? "decline" : "accept"} options={DECISIONS}
               onValueChange={(v) => onChange(v === "decline" ? { type: "triage", decision: "decline", text: "" } : newAction("triage"))} />
             {a.decision === "decline" ? (
-              <Textarea aria-label="Why it's declined" rows={2} maxLength={MAX_REASON} placeholder="The requester is told: like, we don't take printer requests here; ask IT."
+              <Textarea aria-label={i18nT("whyItSDeclined")} rows={2} maxLength={MAX_REASON} placeholder={i18nT("theRequesterIsToldLike")}
                 value={a.text ?? ""} onChange={(e) => onChange({ ...a, text: e.target.value })} className="min-h-16 w-full text-sm" />
             ) : (
-              <Pick label="Into status" value={a.status || AS_IT_IS} onChange={(v) => onChange({ ...a, status: v === AS_IT_IS ? "" : v })}
-                options={[{ value: AS_IT_IS, label: "As it is" }, ...statuses.map((s) => ({ value: s.value, label: s.label }))]} className="w-full md:w-44" />
+              <Pick label={i18nT("intoStatus")} value={a.status || AS_IT_IS} onChange={(v) => onChange({ ...a, status: v === AS_IT_IS ? "" : v })}
+                options={[{ value: AS_IT_IS, label: i18nT("asItIs") }, ...statuses.map((s) => ({ value: s.value, label: s.label }))]} className="w-full md:w-44" />
             )}
           </>
         )
       case "set_status":
-        return <Pick label="Status" value={a.status ?? "inProgress"} onChange={(v) => onChange({ ...a, status: v })} options={statuses.map((s) => ({ value: s.value, label: s.label }))} className="w-full md:w-44" />
+        return <Pick label={i18nT("status")} value={a.status ?? "inProgress"} onChange={(v) => onChange({ ...a, status: v })} options={statuses.map((s) => ({ value: s.value, label: s.label }))} className="w-full md:w-44" />
       case "set_priority":
-        return <Pick label="Priority" value={a.priority || "high"} onChange={(v) => onChange({ ...a, priority: v as RuleAction["priority"] })} options={PRIORITIES} className="w-full md:w-32" />
+        return <Pick label={i18nT("priority")} value={a.priority || "high"} onChange={(v) => onChange({ ...a, priority: v as RuleAction["priority"] })} options={PRIORITIES} className="w-full md:w-32" />
       case "assign":
         return (
           <>
-            <Pick label="To whom" value={a.assign ?? "round_robin"} onChange={(v) => onChange({ ...a, assign: v as RuleAction["assign"], user_ids: v === "person" ? [people[0]?.id ?? ""] : v === "round_robin" || v === "least_loaded" ? a.user_ids : undefined })}
+            <Pick label={i18nT("toWhom")} value={a.assign ?? "round_robin"} onChange={(v) => onChange({ ...a, assign: v as RuleAction["assign"], user_ids: v === "person" ? [people[0]?.id ?? ""] : v === "round_robin" || v === "least_loaded" ? a.user_ids : undefined })}
               options={[
-                { value: "round_robin", label: "By turns" },
-                { value: "least_loaded", label: "Whoever has least" },
-                { value: "person", label: "A person" },
-                { value: "creator", label: "Its creator" },
-                { value: "actor", label: "Whoever changed it" },
-                { value: "nobody", label: "Nobody" },
+                { value: "round_robin", label: i18nT("byTurns") },
+                { value: "least_loaded", label: i18nT("whoeverHasLeast") },
+                { value: "person", label: i18nT("aPerson") },
+                { value: "creator", label: i18nT("itsCreator") },
+                { value: "actor", label: i18nT("whoeverChangedIt") },
+                { value: "nobody", label: i18nT("nobody") },
                 ...onDuty(a.assign),
               ]} className="w-full md:w-44" />
             {a.assign === "person" && (
-              <Pick label="Person" value={a.user_ids?.[0] || (people[0]?.id ?? "")} onChange={(v) => onChange({ ...a, user_ids: [v] })} options={people.map((p) => ({ value: p.id, label: p.agent ? `${p.name} (AI teammate)` : p.name }))} className="w-full md:w-44" />
+              <Pick label={i18nT("person")} value={a.user_ids?.[0] || (people[0]?.id ?? "")} onChange={(v) => onChange({ ...a, user_ids: [v] })} options={people.map((p) => ({ value: p.id, label: p.agent ? `${p.name} (AI teammate)` : p.name }))} className="w-full md:w-44" />
             )}
             {(a.assign === "round_robin" || a.assign === "least_loaded") && (
-              <PeopleChips label="Among" lead="Among" people={people} picked={a.user_ids ?? []} onChange={(user_ids) => onChange({ ...a, user_ids })} none="everyone in the project" />
+              <PeopleChips label={i18nT("among")} lead="Among" people={people} picked={a.user_ids ?? []} onChange={(user_ids) => onChange({ ...a, user_ids })} none="everyone in the project" />
             )}
           </>
         )
       case "set_due":
         return (
           <span className="flex items-center gap-1.5">
-            <Pick label="When" value={a.due_in_days == null ? "clear" : "days"} onChange={(v) => onChange({ ...a, due_in_days: v === "clear" ? null : 3 })}
-              options={[{ value: "days", label: "In" }, { value: "clear", label: "Clear it" }]} className="w-24" />
+            <Pick label={i18nT("when")} value={a.due_in_days == null ? "clear" : "days"} onChange={(v) => onChange({ ...a, due_in_days: v === "clear" ? null : 3 })}
+              options={[{ value: "days", label: i18nT("in4") }, { value: "clear", label: i18nT("clearIt") }]} className="w-24" />
             {a.due_in_days != null && (
               <>
-                <Input aria-label="Days" inputMode="numeric" value={String(a.due_in_days)} onChange={(e) => onChange({ ...a, due_in_days: Math.min(365, Number(e.target.value.replace(/\D/g, "") || 0)) })} className="h-11 w-16 text-center tabular-nums md:h-8" />
+                <Input aria-label={i18nT("days")} inputMode="numeric" value={String(a.due_in_days)} onChange={(e) => onChange({ ...a, due_in_days: Math.min(365, Number(e.target.value.replace(/\D/g, "") || 0)) })} className="h-11 w-16 text-center tabular-nums md:h-8" />
                 <span className="text-xs text-ink-3">days</span>
               </>
             )}
           </span>
         )
       case "add_subtask":
-        return <Input aria-label="Subtask" placeholder="What the subtask is called" maxLength={200} value={a.task_name ?? ""} onChange={(e) => onChange({ ...a, task_name: e.target.value })} className="h-11 min-w-0 flex-1 md:h-8" />
+        return <Input aria-label={i18nT("subtask")} placeholder={i18nT("whatTheSubtaskIsCalled")} maxLength={200} value={a.task_name ?? ""} onChange={(e) => onChange({ ...a, task_name: e.target.value })} className="h-11 min-w-0 flex-1 md:h-8" />
       case "add_comment":
-        return <Textarea aria-label="Comment" rows={2} maxLength={4000} value={a.text ?? ""} onChange={(e) => onChange({ ...a, text: e.target.value })} className="min-h-16 w-full text-sm" />
+        return <Textarea aria-label={i18nT("comment")} rows={2} maxLength={4000} value={a.text ?? ""} onChange={(e) => onChange({ ...a, text: e.target.value })} className="min-h-16 w-full text-sm" />
       case "notify":
         return (
           <>
-            <Pick label="Who" value={a.notify ?? "assignee"} onChange={(v) => onChange({ ...a, notify: v as RuleAction["notify"], user_ids: v === "people" ? [humans[0]?.id ?? ""] : undefined })}
+            <Pick label={i18nT("who")} value={a.notify ?? "assignee"} onChange={(v) => onChange({ ...a, notify: v as RuleAction["notify"], user_ids: v === "people" ? [humans[0]?.id ?? ""] : undefined })}
               options={[
-                { value: "assignee", label: "Whoever has it" },
-                { value: "creator", label: "Its creator" },
-                { value: "actor", label: "Whoever changed it" },
-                { value: "people", label: "People I pick" },
+                { value: "assignee", label: i18nT("whoeverHasIt") },
+                { value: "creator", label: i18nT("itsCreator") },
+                { value: "actor", label: i18nT("whoeverChangedIt") },
+                { value: "people", label: i18nT("peopleIPick") },
                 ...onDuty(a.notify),
               ]} className="w-full md:w-44" />
-            {a.notify === "people" && <PeopleChips label="People" people={humans} picked={a.user_ids ?? []} onChange={(user_ids) => onChange({ ...a, user_ids })} />}
-            <Input aria-label="Notice" maxLength={300} value={a.text ?? ""} onChange={(e) => onChange({ ...a, text: e.target.value })} className="h-11 w-full md:h-8" />
+            {a.notify === "people" && <PeopleChips label={i18nT("people")} people={humans} picked={a.user_ids ?? []} onChange={(user_ids) => onChange({ ...a, user_ids })} />}
+            <Input aria-label={i18nT("notice")} maxLength={300} value={a.text ?? ""} onChange={(e) => onChange({ ...a, text: e.target.value })} className="h-11 w-full md:h-8" />
           </>
         )
       case "create_task":
         return (
           <>
-            <Input aria-label="Task" placeholder="What the task is called" maxLength={200} value={a.task_name ?? ""} onChange={(e) => onChange({ ...a, task_name: e.target.value })} className="h-11 min-w-0 flex-1 md:h-8" />
-            <Pick label="Priority" value={a.priority || "medium"} onChange={(v) => onChange({ ...a, priority: v as RuleAction["priority"] })} options={PRIORITIES} className="w-full md:w-32" />
+            <Input aria-label={i18nT("task")} placeholder={i18nT("whatTheTaskIsCalled")} maxLength={200} value={a.task_name ?? ""} onChange={(e) => onChange({ ...a, task_name: e.target.value })} className="h-11 min-w-0 flex-1 md:h-8" />
+            <Pick label={i18nT("priority")} value={a.priority || "medium"} onChange={(v) => onChange({ ...a, priority: v as RuleAction["priority"] })} options={PRIORITIES} className="w-full md:w-32" />
           </>
         )
       case "ask_agent": {
@@ -449,20 +463,20 @@ function ActionRow({
           <div className="w-full space-y-2">
             {/* On a phone the label sits above its row: the mark, the pick and the tag on one line. */}
             <div className="flex flex-wrap items-center gap-2" data-rule-agent="">
-              <span className="w-full text-xs text-ink-3 md:w-auto">Answered by</span>
+              <span className="w-full text-xs text-ink-3 md:w-auto">{i18nT("answeredBy")}</span>
               <Tile hue="dusk" size="sm" className="bg-agent-muted text-agent-ink"><Bot /></Tile>
               {choices.length > 1 ? (
-                <Pick label="Answered by" value={a.agent_id || ASSISTANT_KEY} onChange={(v) => onChange({ ...a, agent_id: v === ASSISTANT_KEY ? undefined : v })}
+                <Pick label={i18nT("answeredBy")} value={a.agent_id || ASSISTANT_KEY} onChange={(v) => onChange({ ...a, agent_id: v === ASSISTANT_KEY ? undefined : v })}
                   options={choices} className="flex-1 md:w-48 md:flex-none" />
               ) : (
                 <span className="text-sm font-medium text-ink">{ASSISTANT}</span>
               )}
               <PrincipalTag kind="ai" />
             </div>
-            <Textarea aria-label="Question" rows={2} maxLength={2000} placeholder="What should it work out? Like: how bad is this bug, and what's missing to reproduce it?"
+            <Textarea aria-label={i18nT("question")} rows={2} maxLength={2000} placeholder={i18nT("whatShouldItWorkOut2")}
               value={a.text ?? ""} onChange={(e) => onChange({ ...a, text: e.target.value })} className="min-h-16 w-full text-sm" />
             <p className="text-meta text-ink-3">
-              {named ? `${named.name} takes it on as its own work and answers on the task.` : `${ASSISTANT} reads the task as you and answers on it, on your workspace's own model.`}
+              {named ? i18nT("takesItOnAsIts", { value0: (named.name) }) : i18nT("readsTheTaskAsYou", { value0: (ASSISTANT) })}
             </p>
           </div>
         )
@@ -473,12 +487,12 @@ function ActionRow({
   return (
     <div data-rule-action={a.type} className={cn("relative flex flex-wrap items-center gap-2 rounded-lg bg-sunken p-2 md:pr-2", onRemove && "pr-14")}>
       {fixed || kinds.length === 1 ? (
-        <span className="w-full text-xs font-medium text-ink-2 md:w-44">{fixed ? "Make a task" : kinds[0].label}</span>
+        <span className="w-full text-xs font-medium text-ink-2 md:w-44">{fixed ? i18nT("makeATask") : kinds[0].label}</span>
       ) : (
-        <Pick label="Action" value={a.type} onChange={(t) => onChange(newAction(t as RuleActionType))} options={kinds} className="w-full md:w-44" />
+        <Pick label={i18nT("action")} value={a.type} onChange={(t) => onChange(newAction(t as RuleActionType))} options={kinds} className="w-full md:w-44" />
       )}
       {fields}
-      {onRemove && <Remove label="Remove this action" onClick={onRemove} />}
+      {onRemove && <Remove label={i18nT("removeThisAction")} onClick={onRemove} />}
     </div>
   )
 }
@@ -543,6 +557,8 @@ export function RuleBuilder({
   /** The project's forms, which a rule can run on. */
   forms?: Pick<ProjectForm, "id" | "title" | "fields">[]
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const nameId = useId()
   const emit = (next: RuleDraft) => onChange(autoName ? { ...next, name: suggestedName(next, names) } : next)
   const set = (patch: Partial<RuleDraft>) => emit({ ...draft, ...patch })
@@ -571,12 +587,12 @@ export function RuleBuilder({
   return (
     <div className="space-y-3" data-rule-builder="">
       <div aria-live="polite" className="rounded-xl bg-sunken px-3 py-2.5">
-        <p className="mb-1 text-2xs font-semibold text-ink-3">Reads as</p>
+        <p className="mb-1 text-2xs font-semibold text-ink-3">{i18nT("readsAs")}</p>
         <WorkflowSentence parts={ruleSentence(draft, names, 4)} className="text-sm" />
       </div>
 
       <div>
-        <label htmlFor={nameId} className="mb-1 block text-xs font-medium text-ink-2">Name</label>
+        <label htmlFor={nameId} className="mb-1 block text-xs font-medium text-ink-2">{i18nT("name")}</label>
         <Input id={nameId} value={draft.name} maxLength={120} placeholder={suggestedName(draft, names)}
           onChange={(e) => {
             onNamed?.(!!e.target.value.trim())
@@ -584,31 +600,31 @@ export function RuleBuilder({
           }} className="h-11 md:h-9" />
       </div>
 
-      <Step n="1" title="When" hint={rows ? (draft.trigger_type === "row_changed" ? "When cells of a row change, by anyone or anything but a rule" : "When a row is added to the table") : schedule ? `On a schedule, in your time zone: ${zoneLabel(browserTZ())}` : draft.trigger_type === "form_submitted" ? "Each time it's sent, about the task it makes" : draft.trigger_type === "approval_decided" ? "When a task's request is answered for good" : arrival ? "Work from a form, the API, an agent, GitHub or a chat, as it comes to wait in triage" : "What starts the rule"}>
+      <Step n="1" title={i18nT("when")} hint={rows ? (draft.trigger_type === "row_changed" ? i18nT("whenCellsOfARow") : i18nT("whenARowIsAdded")) : schedule ? i18nT("onAScheduleInYour", { value0: (zoneLabel(browserTZ())) }) : draft.trigger_type === "form_submitted" ? i18nT("eachTimeItSSent") : draft.trigger_type === "approval_decided" ? i18nT("whenATaskSRequest") : arrival ? i18nT("workFromAFormThe") : i18nT("whatStartsTheRule")}>
         <div className="flex flex-wrap items-center gap-2">
-          <Pick label="Trigger" value={draft.trigger_type} onChange={(v) => pickTrigger(v as RuleTrigger)} options={rows ? ROW_TRIGGERS : TRIGGERS} className="w-full md:w-60" />
+          <Pick label={i18nT("trigger")} value={draft.trigger_type} onChange={(v) => pickTrigger(v as RuleTrigger)} options={rows ? ROW_TRIGGERS : TRIGGERS} className="w-full md:w-60" />
           {rows && draft.trigger_type === "row_created" && (
-            <Pick label="Added by" value={draft.trigger_config.source || ANY_STATUS}
+            <Pick label={i18nT("addedBy2")} value={draft.trigger_config.source || ANY_STATUS}
               onChange={(v) => set({ trigger_config: v === ANY_STATUS ? {} : { source: v as RuleTriggerConfig["source"] } })}
-              options={[{ value: ANY_STATUS, label: "Anyone or anything" }, ...ROW_SOURCES.map((x) => ({ value: x.value, label: x.label }))]} className="w-full md:w-48" />
+              options={[{ value: ANY_STATUS, label: i18nT("anyoneOrAnything") }, ...ROW_SOURCES.map((x) => ({ value: x.value, label: x.label }))]} className="w-full md:w-48" />
           )}
           {draft.trigger_type === "form_submitted" && forms.length > 0 && (
-            <Pick label="Form" value={draft.trigger_config.form_id ?? ""} onChange={(form_id) => set({ trigger_config: { ...draft.trigger_config, form_id } })}
+            <Pick label={i18nT("form")} value={draft.trigger_config.form_id ?? ""} onChange={(form_id) => set({ trigger_config: { ...draft.trigger_config, form_id } })}
               options={forms.filter((f) => f.id).map((f) => ({ value: f.id!, label: f.title }))} className="w-full md:w-56" />
           )}
           {draft.trigger_type === "approval_decided" && (
-            <Pick label="How it ends" value={draft.trigger_config.outcome || ANY_STATUS}
+            <Pick label={i18nT("howItEnds")} value={draft.trigger_config.outcome || ANY_STATUS}
               onChange={(v) => set({ trigger_config: v === ANY_STATUS ? {} : { outcome: v as ApprovalOutcome } })}
               options={OUTCOMES} className="w-full md:w-48" />
           )}
           {draft.trigger_type === "task_status_changed" && (
-            <Pick label="Status it moves to" value={draft.trigger_config.to_status || ANY_STATUS}
+            <Pick label={i18nT("statusItMovesTo")} value={draft.trigger_config.to_status || ANY_STATUS}
               onChange={(v) => set({ trigger_config: v === ANY_STATUS ? {} : { to_status: v } })}
-              options={[{ value: ANY_STATUS, label: "Any status" }, ...statuses.map((s) => ({ value: s.value, label: s.label }))]} className="w-full md:w-44" />
+              options={[{ value: ANY_STATUS, label: i18nT("anyStatus") }, ...statuses.map((s) => ({ value: s.value, label: s.label }))]} className="w-full md:w-44" />
           )}
         </div>
         {rows && draft.trigger_type === "row_changed" && (
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Which fields">
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label={i18nT("whichFields")}>
             {rows.fields.map((f) => {
               const watched = draft.trigger_config.fields ?? []
               return (
@@ -618,11 +634,11 @@ export function RuleBuilder({
                 </ToggleChip>
               )
             })}
-            {!(draft.trigger_config.fields ?? []).length && <span className="self-center text-meta text-ink-3">any of them</span>}
+            {!(draft.trigger_config.fields ?? []).length && <span className="self-center text-meta text-ink-3">{i18nT("anyOfThem")}</span>}
           </div>
         )}
         {draft.trigger_type === "task_field_changed" && (
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Which details">
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label={i18nT("whichDetails")}>
             {WATCHED.map((f) => {
               const on = (draft.trigger_config.fields ?? []).includes(f.value)
               return (
@@ -632,29 +648,29 @@ export function RuleBuilder({
                 </ToggleChip>
               )
             })}
-            {!(draft.trigger_config.fields ?? []).length && <span className="self-center text-meta text-ink-3">any of them</span>}
+            {!(draft.trigger_config.fields ?? []).length && <span className="self-center text-meta text-ink-3">{i18nT("anyOfThem")}</span>}
           </div>
         )}
         {schedule && (
           <>
             <ScheduleFields config={draft.trigger_config} onChange={setConfig} />
-            <SegmentedControl aria-label="What it does" value={each ? "each" : "make"} onValueChange={(v) => emit(withTrigger(draft, "schedule", v === "each"))}
-              options={[{ value: "make", label: "Makes a task" }, { value: "each", label: "Acts on each task" }]} />
+            <SegmentedControl aria-label={i18nT("whatItDoes")} value={each ? "each" : "make"} onValueChange={(v) => emit(withTrigger(draft, "schedule", v === "each"))}
+              options={[{ value: "make", label: i18nT("makesATask") }, { value: "each", label: i18nT("actsOnEachTask") }]} />
           </>
         )}
         {(draft.trigger_type === "task_due_soon" || draft.trigger_type === "task_overdue") && (
           <DueFields trigger={draft.trigger_type} config={draft.trigger_config} onChange={setConfig} />
         )}
         {draft.trigger_type === "form_submitted" && !forms.length && (
-          <p className="text-meta text-ink-3">This project has no forms yet. Make one under Forms, in the project&apos;s menu.</p>
+          <p className="text-meta text-ink-3">{i18nT("thisProjectHasNoForms")}</p>
         )}
       </Step>
 
       {!makesTask && (
-      <Step n="2" title={each ? "Which tasks" : "If"} hint={each ? "Open tasks in the project that match, read when it runs" : conds.length ? `Read from the ${rows ? "row" : "task"} when the rule runs` : `Optional: only for some ${rows ? "rows" : "tasks"}`}>
+      <Step n="2" title={each ? i18nT("whichTasks") : i18nT("if")} hint={each ? i18nT("openTasksInTheProject") : conds.length ? i18nT("readFromTheWhenThe", { value0: ((rows ? i18nT("readFromTheWhenTheRow") : i18nT("readFromTheWhenTheTask"))) }) : i18nT("optionalOnlyForSome", { value0: ((rows ? i18nT("optionalOnlyForSomeRows") : i18nT("optionalOnlyForSomeTasks"))) })}>
         {conds.length > 1 && (
-          <SegmentedControl aria-label="Match" value={draft.conditions.match ?? "all"} onValueChange={(m) => set({ conditions: { ...draft.conditions, match: m } })}
-            options={[{ value: "all", label: "All of these" }, { value: "any", label: "Any of these" }]} />
+          <SegmentedControl aria-label={i18nT("match")} value={draft.conditions.match ?? "all"} onValueChange={(m) => set({ conditions: { ...draft.conditions, match: m } })}
+            options={[{ value: "all", label: i18nT("allOfThese") }, { value: "any", label: i18nT("anyOfThese") }]} />
         )}
         {conds.map((c, i) => {
           const change = (next: RuleCondition) => setConds(conds.map((x, j) => (j === i ? next : x)))
@@ -667,17 +683,16 @@ export function RuleBuilder({
         })}
         {conds.length < MAX_CONDITIONS && (!rows || rows.fields.length > 0) && (
           <Button type="button" variant="ghost" className="h-11 gap-1.5 text-brand-text md:h-8" onClick={() => setConds([...conds, rows ? newCellCondition(rows) : newCondition("priority")])}>
-            <Plus className="size-4" /> Add a condition
-          </Button>
+            <Plus className="size-4" /> {i18nT("addACondition")}</Button>
         )}
       </Step>
       )}
 
-      <Step n={makesTask ? "2" : "3"} title="Then" hint={makesTask ? "It makes the task, then does the rest to it, as you" : each ? "What it does to each task, as you" : rows ? "What it does to the row, in order, as you" : "What it does, in order, as you"}>
+      <Step n={makesTask ? "2" : "3"} title={i18nT("then")} hint={makesTask ? i18nT("itMakesTheTaskThen") : each ? i18nT("whatItDoesToEach") : rows ? i18nT("whatItDoesToThe") : i18nT("whatItDoesInOrder")}>
         <Actions list={draft.actions} onChange={(actions) => set({ actions })} statuses={statuses} people={people} addLabel="Add an action" kinds={kinds} makesTask={makesTask} arrival={arrival} agents={agentChoices} cat={rows} fresh={fresh("add_comment")} />
         {!rows && (
         <div data-rule-variables="" className="text-meta text-ink-3">
-          Messages can say {variablesFor(draft.trigger_type).join(", ")}{answers.length ? ", and each answer:" : "."}
+          {i18nT("messagesCanSay")}{" "}{variablesFor(draft.trigger_type).join(", ")}{answers.length ? i18nT("andEachAnswer") : "."}
           {answers.length > 0 && (
             <span className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
               {answers.map((a) => (
@@ -694,19 +709,17 @@ export function RuleBuilder({
 
       {conds.length > 0 && !schedule && (
         draft.else_actions.length > 0 ? (
-          <Step n="4" title="Otherwise" hint="When the conditions don't hold">
+          <Step n="4" title={i18nT("otherwise")} hint={i18nT("whenTheConditionsDonT")}>
             <Actions list={draft.else_actions} onChange={(else_actions) => set({ else_actions })} statuses={statuses} people={people} addLabel="Add an action" kinds={kinds} arrival={arrival} agents={agentChoices} cat={rows} fresh={fresh("add_comment")} />
           </Step>
         ) : (
           <Button type="button" variant="ghost" className="h-11 w-full justify-start gap-2 rounded-xl text-ink-2 md:h-9" onClick={() => set({ else_actions: [fresh("notify")()] })}>
-            <GitBranch className="size-4" /> Add what happens otherwise
-          </Button>
+            <GitBranch className="size-4" /> {i18nT("addWhatHappensOtherwise")}</Button>
         )
       )}
       {draft.else_actions.length > 0 && conds.length === 0 && (
         <p className="flex items-center gap-1.5 text-meta text-ink-3">
-          <Trash2 className="size-3.5" aria-hidden="true" /> Without a condition, otherwise never runs; it is dropped when you save.
-        </p>
+          <Trash2 className="size-3.5" aria-hidden="true" /> {i18nT("withoutAConditionOtherwiseNever")}</p>
       )}
     </div>
   )

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
 import { usePathname, useSearchParams } from "next/navigation"
@@ -97,6 +98,8 @@ export function useSettingsPlaces(isAdmin: boolean, here?: string) {
  * - Non-admins see only "You".
  */
 export function SettingsNav({ isAdmin }: { isAdmin: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   const pathname = usePathname() || ""
   const params = useSearchParams()
   const router = useAppRouter()
@@ -176,17 +179,16 @@ export function SettingsNav({ isAdmin }: { isAdmin: boolean }) {
 
   return (
     <div className="snav" data-settings-nav="">
-      <IntentLink href={back} className="snav-back" aria-label="Back to app">
+      <IntentLink href={back} className="snav-back" aria-label={i18nT("backToApp")}>
         <ChevronLeft className="size-4" aria-hidden="true" />
-        Back to app
-      </IntentLink>
+        {i18nT("backToApp")}</IntentLink>
       <label className="snav-search">
         <Search className="size-4 shrink-0" aria-hidden="true" />
         <input
           ref={searchRef}
           type="search"
           value={query}
-          placeholder="Search settings"
+          placeholder={i18nT("searchSettings")}
           onChange={(e) => setQuery(e.target.value)}
           data-escape-own={!!query ? "" : undefined}
           onKeyDown={(e) => {
@@ -200,7 +202,7 @@ export function SettingsNav({ isAdmin }: { isAdmin: boolean }) {
             }
           }}
           className="text-sm [&::-webkit-search-cancel-button]:appearance-none"
-          aria-label="Search settings"
+          aria-label={i18nT("searchSettings")}
         />
         {!query && (
           <span className="flex shrink-0 gap-0.5" aria-hidden="true">
@@ -211,9 +213,9 @@ export function SettingsNav({ isAdmin }: { isAdmin: boolean }) {
       </label>
       <div className="shell-scroll -mx-2 px-2">
         {query ? (
-          <nav aria-label="Settings search results" className="snav-rows mt-1.5" data-results="">
+          <nav aria-label={i18nT("settingsSearchResults")} className="snav-rows mt-1.5" data-results="">
             {hits.length === 0 ? (
-              <p className="px-2 py-1.5 text-xs text-muted-foreground">Nothing in settings matches &ldquo;{query.trim()}&rdquo;.</p>
+              <p className="px-2 py-1.5 text-xs text-muted-foreground">{i18nT("nothingInSettingsMatches")}{query.trim()}&rdquo;.</p>
             ) : (
               hits.map((hit, i) => {
                 const Icon = hit.place.icon
@@ -243,7 +245,7 @@ export function SettingsNav({ isAdmin }: { isAdmin: boolean }) {
             )}
           </nav>
         ) : (
-          <nav aria-label="Settings" ref={rowsRef} className="snav-rows">
+          <nav aria-label={i18nT("settings")} ref={rowsRef} className="snav-rows">
             <div ref={chipRef} className="snav-chip" aria-hidden="true" style={{ opacity: 0 }} />
             {GROUP_ORDER.map((group) => {
               const rows = places.filter((p) => p.place.group === group)
@@ -279,7 +281,7 @@ export function SettingsNav({ isAdmin }: { isAdmin: boolean }) {
                         {locked ? (
                           <>
                             <Lock className="size-3.5 shrink-0 text-ink-3" aria-hidden="true" />
-                            <span className="sr-only">, locked</span>
+                            <span className="sr-only">{i18nT("locked2")}</span>
                           </>
                         ) : null}
                       </IntentLink>
@@ -304,6 +306,8 @@ export function SettingsNav({ isAdmin }: { isAdmin: boolean }) {
  * sidebar. The rail's peek still opens the whole settings nav, search and all.
  */
 export function SettingsRailItems({ isAdmin }: { isAdmin: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   const pathname = usePathname() || ""
   const params = useSearchParams()
   const current = placeForLocation(pathname, params?.get("tab") ?? null)
@@ -311,7 +315,7 @@ export function SettingsRailItems({ isAdmin }: { isAdmin: boolean }) {
   const back = useLastAppRoute()
   return (
     <>
-      <RailItem href={back} title="Back to app">
+      <RailItem href={back} title={i18nT("backToApp")}>
         <ChevronLeft className="h-4 w-4" aria-hidden="true" />
       </RailItem>
       {GROUP_ORDER.map((group) => {

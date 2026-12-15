@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * Home on a desktop (design v3, hub.md H1): where you see the day and finish
@@ -51,13 +52,21 @@ const NoChannelsYet = dynamic(() => import("@/components/home/NoChannelsYet").th
 
 // The agenda and the projects load on their own (app/firstLoad.test.ts), each
 // holding its section's height so nothing moves when it lands.
+function TodayAgendaLoading() {
+    const { t: i18nT } = useTranslation()
+    return <SectionSkeleton title={i18nT("today")} rows={1} card />
+}
+function ProjectsStripLoading() {
+    const { t: i18nT } = useTranslation()
+    return <SectionSkeleton title={i18nT("projects")} rows={1} />
+}
 const TodayAgenda = dynamic(() => import("@/components/home/TodayAgenda"), {
     ssr: false,
-    loading: () => <SectionSkeleton title="Today" rows={1} card />,
+    loading: TodayAgendaLoading,
 })
 const ProjectsStrip = dynamic(() => import("@/components/home/ProjectsStrip"), {
     ssr: false,
-    loading: () => <SectionSkeleton title="Projects" rows={1} />,
+    loading: ProjectsStripLoading,
 })
 
 function SectionSkeleton({ title, rows, card = false }: { title: string; rows: number; card?: boolean }) {
@@ -96,6 +105,8 @@ function useAfterFirstPaint(): boolean {
 }
 
 export function DesktopDashboard() {
+      const { t: i18nT } = useTranslation();
+    
     const dispatch = useDispatch()
     const selfProfile = useFetchOnlyOnce<UserProfileInterface>(GetEndpointUrl.SelfProfile)
     const userSidebar = useSelector((state: RootState) => state.users.userSidebar)
@@ -192,8 +203,8 @@ export function DesktopDashboard() {
                             </>
                         ) : (
                             <>
-                                <SectionSkeleton title="Jump back in" rows={2} />
-                                <SectionSkeleton title="Create" rows={2} />
+                                <SectionSkeleton title={i18nT("jumpBackIn")} rows={2} />
+                                <SectionSkeleton title={i18nT("create")} rows={2} />
                             </>
                         )}
                     </div>

@@ -1,4 +1,5 @@
 'use client'
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react";
 import { ScheduleSendButton } from "@/components/messages/scheduleSendButton";
@@ -158,6 +159,8 @@ const DEFAULT_ALLOWED_MIME_TYPES = ['*/*'];
 // page, for marks most messages never use; the shortcuts (Ctrl+B and the rest)
 // and Markdown typing work either way. Long-form fields keep the full row.
 const Toolbar = React.memo(function Toolbar({ editor, toggledTextEditor, setToggledTextEditor, collapsible }: { editor: Editor, toggledTextEditor: boolean,  setToggledTextEditor: (b: boolean)=>void, collapsible: boolean}) {
+    const { t: i18nT } = useTranslation();
+  
   const {isDesktop} = useMedia()
   const expanded = !collapsible || toggledTextEditor
 
@@ -171,8 +174,8 @@ const Toolbar = React.memo(function Toolbar({ editor, toggledTextEditor, setTogg
         <div className="flex w-max items-center gap-px">
           {collapsible && (
               <ToolbarButton
-                  tooltip={toggledTextEditor ? "Hide formatting" : "Formatting"}
-                  aria-label={toggledTextEditor ? "Hide formatting" : "Show formatting"}
+                  tooltip={toggledTextEditor ? i18nT("hideFormatting") : i18nT("formatting")}
+                  aria-label={toggledTextEditor ? i18nT("hideFormatting") : i18nT("showFormatting")}
                   aria-pressed={toggledTextEditor}
                   isActive={toggledTextEditor}
                   onClick={()=>{setToggledTextEditor(!toggledTextEditor)}}
@@ -260,6 +263,8 @@ const ComposerActions = React.memo(function ComposerActions({
   buttonLabel,
   nothingToSend,
 }: ComposerActionsProps) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <div className={cn("flex shrink-0 items-center gap-1.5 pr-1", COMPOSER_ROW_TOUCH)}>
         {aiSlot}
@@ -301,7 +306,7 @@ const ComposerActions = React.memo(function ComposerActions({
                       <ButtonIcon className="h-4 w-4" />
                   </Button>
               </TooltipTrigger>
-              <TooltipContent>{buttonLabel} <span className="text-muted-foreground">Enter</span></TooltipContent>
+              <TooltipContent>{buttonLabel} <span className="text-muted-foreground">{i18nT("enter")}</span></TooltipContent>
           </Tooltip>
       )}
     </div>
@@ -353,6 +358,8 @@ const LiveTextInput = React.forwardRef<HTMLDivElement, MinimalTiptapProps>(
         },
         ref
     ) => {
+          const { t: i18nT } = useTranslation();
+        
         const {isMobile} = useMedia()
 
       // Stable ref to the editor so the submit handlers below can flush
@@ -495,7 +502,7 @@ const LiveTextInput = React.forwardRef<HTMLDivElement, MinimalTiptapProps>(
         onActionFiles,
         allowedMimeTypes: DEFAULT_ALLOWED_MIME_TYPES,
         onSubmit: handleSubmit,
-        placeholder: "Write a message…",
+        placeholder: i18nT("writeAMessage"),
         slashCommands,
         output,
         throttleRef,
@@ -799,6 +806,8 @@ const StaticRichText = React.forwardRef<HTMLDivElement, { html: string; classNam
 StaticRichText.displayName = "StaticRichText";
 
 const MinimalTiptapTextInput = React.forwardRef<HTMLDivElement, MinimalTiptapProps>((props, ref) => {
+      const { t: i18nT } = useTranslation();
+    
     if (props.isOutputText && !props.editable && canRenderStatically(props.content)) {
         return <StaticRichText ref={ref} html={props.content} className={props.className} contentClassName={props.editorContentClassName} mentionContext={props.mentionContext} editedTitle={props.editedTitle} />;
     }
@@ -810,7 +819,7 @@ const MinimalTiptapTextInput = React.forwardRef<HTMLDivElement, MinimalTiptapPro
         return (
             <>
                 <LiveTextInput ref={ref} {...props} />
-                <p data-edited-after=""><span className="msg-edited" title={props.editedTitle}>(edited)</span></p>
+                <p data-edited-after=""><span className="msg-edited" title={props.editedTitle}>{i18nT("edited4")}</span></p>
             </>
         );
     }

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useMedia } from "@/context/MediaQueryContext"
 import { ChatUserList } from "@/components/chat/chatUserList"
@@ -6,6 +7,8 @@ import { EmptyState } from "@/components/ui/empty-state"
 import { SpotInbox } from "@/components/ui/graphics/spots"
 
 export default function ChatPage() {
+      const { t: i18nT } = useTranslation();
+    
     const { isDesktop, isMobile } = useMedia()
 
     if (isMobile) {
@@ -19,8 +22,8 @@ export default function ChatPage() {
             <div className="flex h-full items-center justify-center">
                 <EmptyState
                     illustration={<SpotInbox />}
-                    title="No conversation open"
-                    description="Pick one from the list, or start one with New message."
+                    title={i18nT("noConversationOpen")}
+                    description={i18nT("pickOneFromTheList")}
                     descriptionClassName="max-w-[60ch]"
                 />
             </div>

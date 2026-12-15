@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { HUE_CLASS } from "@/components/ui/graphics/hues"
@@ -34,6 +35,8 @@ const Picker = lazyView(() => import("@/components/ui/colourPicker"))
  * may change the event has the form; a reader sees the colour, never this.
  */
 export function HueRow({ value, onChange, sample }: { value: string; onChange: (hue: string) => void; sample?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const calendarHue = OWN_HUE
   const own = ownHueVars(value)
   const choices: { hue: string; name: string; drawn: CampHue; calendar?: boolean; own?: boolean }[] = [
@@ -65,8 +68,7 @@ export function HueRow({ value, onChange, sample }: { value: string; onChange: (
       fallback={
         <div className="flex h-24 w-[18.5rem] max-w-full items-center justify-center text-meta text-ink-3" role="status">
           <Loader2 className="mr-2 size-4 animate-spin" aria-hidden="true" />
-          Opening…
-        </div>
+          {i18nT("opening2")}</div>
       }
       render={(m) => <m.default value={own ? value : null} recent={recentColoursOf(prefs)} sample={sample?.trim() || undefined} sheet={sheet} onSave={save} onCancel={() => setPicking(false)} />}
     />
@@ -74,8 +76,8 @@ export function HueRow({ value, onChange, sample }: { value: string; onChange: (
   const more = (
     <button
       type="button"
-      aria-label="More colours"
-      title="More colours"
+      aria-label={i18nT("moreColours")}
+      title={i18nT("moreColours")}
       data-more-colours=""
       data-touch-target=""
       onPointerEnter={() => void Picker.warm()}
@@ -90,7 +92,7 @@ export function HueRow({ value, onChange, sample }: { value: string; onChange: (
   )
   return (
     <div className="flex flex-wrap items-center gap-1.5 py-1 pointer-coarse:gap-2" data-touch-group="20">
-      <div role="radiogroup" aria-label="Colour" className="flex flex-wrap items-center gap-1.5 pointer-coarse:gap-2" data-form-hue="">
+      <div role="radiogroup" aria-label={i18nT("colour")} className="flex flex-wrap items-center gap-1.5 pointer-coarse:gap-2" data-form-hue="">
         {choices.map((c, i) => (
           <button
             key={c.name}
@@ -139,7 +141,7 @@ export function HueRow({ value, onChange, sample }: { value: string; onChange: (
         <Popover open={picking} onOpenChange={setPicking}>
           <PopoverTrigger asChild>{more}</PopoverTrigger>
           {picking ? (
-            <PopoverContent align="start" aria-label="More colours" className="w-auto p-3" data-colour-popover="">
+            <PopoverContent align="start" aria-label={i18nT("moreColours")} className="w-auto p-3" data-colour-popover="">
               {picker}
             </PopoverContent>
           ) : null}

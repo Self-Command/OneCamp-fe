@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Settings > Permissions (basecamp-05): every calendar link a member has made,
 // for a workspace admin, newest first. A link shows a calendar, or everything
@@ -53,27 +54,29 @@ function whichCalendar(f: FeedListing): string {
 }
 
 function FeedRow({ feed, onGone }: { feed: FeedListing; onGone: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const confirm = useConfirm()
   const { toast } = useToast()
   const name = displayNameOf(feed.person) || "Someone"
   const now = new Date()
   const stop = () =>
     confirm({
-      title: `Stop ${name}'s link?`,
-      description: `Calendar apps reading it stop updating at once. ${name} is told you stopped it and can make a new one.`,
-      confirmText: "Stop link",
+      title: i18nT("stopSLink", { value0: (name) }),
+      description: i18nT("calendarAppsReadingItStop", { value0: (name) }),
+      confirmText: i18nT("stopLink"),
       destructive: true,
       onConfirm: async () => {
         try {
           await axiosInstance.delete(`${FEEDS_URL}/${encodeURIComponent(feed.id)}`, OWN_ERRORS)
           onGone()
-          toast({ title: `${name}'s link is stopped` })
+          toast({ title: i18nT("sLinkIsStopped", { value0: (name) }) })
         } catch (e) {
           if (apiErrorStatus(e) === 404) {
             onGone()
-            toast({ title: "That link was already stopped" })
+            toast({ title: i18nT("thatLinkWasAlreadyStopped") })
           } else {
-            toast({ title: "The link wasn't stopped", description: apiErrorMessage(e, "Try again in a moment."), variant: "destructive" })
+            toast({ title: i18nT("theLinkWasnTStopped"), description: apiErrorMessage(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
           }
         }
       },
@@ -87,21 +90,22 @@ function FeedRow({ feed, onGone }: { feed: FeedListing; onGone: () => void }) {
       <div className="min-w-0 flex-1">
         <p className="truncate text-ui font-medium text-ink">{name}</p>
         <p className="text-meta text-ink-3">
-          {whichCalendar(feed)} · {feed.scope === "busy" ? "When it's busy" : "Everything"} · Made {agoOrDate(new Date(feed.created_at), now)} ·{" "}
-          {feed.last_read_at ? `Last read ${agoOrDate(new Date(feed.last_read_at), now)}` : "Never read"}
+          {whichCalendar(feed)} · {feed.scope === "busy" ? i18nT("whenItSBusy") : i18nT("everything")} {i18nT("made")}{" "}{agoOrDate(new Date(feed.created_at), now)} ·{" "}
+          {feed.last_read_at ? i18nT("lastRead", { value0: (agoOrDate(new Date(feed.last_read_at), now)) }) : i18nT("neverRead")}
         </p>
       </div>
       {/* On a phone the action takes its own line under the name, so the name isn't squeezed. */}
       <div className="flex items-center max-sm:basis-full max-sm:pl-10">
-        <Button variant="ghost" size="sm" className="text-danger-ink hover:text-danger-ink" aria-label={`Stop ${name}'s link`} onClick={stop}>
-          Stop
-        </Button>
+        <Button variant="ghost" size="sm" className="text-danger-ink hover:text-danger-ink" aria-label={i18nT("stopSLink2", { value0: (name) })} onClick={stop}>
+          {i18nT("stop")}</Button>
       </div>
     </li>
   )
 }
 
 export default function CalendarFeedsCard() {
+    const { t: i18nT } = useTranslation();
+  
   const feeds = useFetch<{ data?: { feeds?: FeedListing[]; more?: boolean } }>(FEEDS_URL, undefined, undefined, OWN_ERRORS)
   // Stopped here: gone from the list at once, without reading all of it again.
   const [gone, setGone] = React.useState<ReadonlySet<string>>(() => new Set())
@@ -109,7 +113,7 @@ export default function CalendarFeedsCard() {
   let body: React.ReactNode
   if (!feeds.data && !feeds.isError) {
     body = (
-      <SettingsCard aria-label="Loading the calendar links">
+      <SettingsCard aria-label={i18nT("loadingTheCalendarLinks")}>
         <SettingsRowsSkeleton rows={2} control="button" />
       </SettingsCard>
     )
@@ -123,8 +127,7 @@ export default function CalendarFeedsCard() {
     body = (
       <SettingsCard>
         <p className="px-4 py-3 text-ui text-ink-2" data-calendar-feeds-empty="">
-          No one has a calendar link yet.
-        </p>
+          {i18nT("noOneHasACalendar")}</p>
       </SettingsCard>
     )
   } else {
@@ -135,15 +138,15 @@ export default function CalendarFeedsCard() {
             <FeedRow key={f.id} feed={f} onGone={() => setGone((g) => new Set(g).add(f.id))} />
           ))}
         </ul>
-        {feeds.data.data?.more ? <p className="border-t border-line px-4 py-2.5 text-meta text-ink-3">Showing the newest 500.</p> : null}
+        {feeds.data.data?.more ? <p className="border-t border-line px-4 py-2.5 text-meta text-ink-3">{i18nT("showingTheNewest500")}</p> : null}
       </SettingsCard>
     )
   }
   return (
     <SettingsSection
       id="permissions-calendar-links"
-      title="Calendar links"
-      description="Links members made to show a calendar, or everything they see, in another app. Stopping one tells its person who stopped it."
+      title={i18nT("calendarLinks")}
+      description={i18nT("linksMembersMadeToShow")}
     >
       {body}
     </SettingsSection>

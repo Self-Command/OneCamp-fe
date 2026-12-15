@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { Switch } from "@/components/ui/switch"
@@ -45,6 +46,8 @@ function keep<T>(save: ReturnType<typeof useSaveStatus>, set: (value: T | null) 
  * tick. The server says why it refuses one (a zone twice).
  */
 function OtherZones() {
+    const { t: i18nT } = useTranslation();
+  
   const [kept, setKept] = usePreference<OtherZone[]>("calendar.zones")
   const save = useSaveStatus()
   const zones = kept ?? []
@@ -53,14 +56,13 @@ function OtherZones() {
   return (
     <div className="grid gap-1.5" data-other-zones="">
       <div className="flex items-center gap-2 text-ui-sm font-medium text-ink">
-        Other time zones
-        <SavedTick status={save.status} />
+        {i18nT("otherTimeZones")}<SavedTick status={save.status} />
       </div>
       {zones.map((z, i) => (
         <div key={z.zone} className="flex min-w-0 flex-wrap items-center gap-2" data-other-zone={z.zone}>
           <ZonePicker
             tz={z.zone}
-            label={`Other time zone ${i + 1}`}
+            label={i18nT("otherTimeZone", { value0: (i + 1) })}
             onTz={(tz) => change(zones.map((o, j) => (j === i ? { ...o, zone: tz } : o)), `Other time zone: ${zoneCity(tz)}`)}
             className="-ml-2 w-fit max-w-full"
           />
@@ -69,7 +71,7 @@ function OtherZones() {
             zone={z}
             onName={(label) => change(zones.map((o, j) => (j === i ? named(o, label) : o)), `Name: ${label || zoneCity(z.zone)}`)}
           />
-          <Button variant="ghost" size="icon-sm" aria-label={`Remove ${z.label || zoneCity(z.zone)}`} onClick={() => change(zones.filter((_, j) => j !== i), `Removed ${z.label || zoneCity(z.zone)}`)}>
+          <Button variant="ghost" size="icon-sm" aria-label={i18nT("remove2", { value0: (z.label || zoneCity(z.zone)) })} onClick={() => change(zones.filter((_, j) => j !== i), `Removed ${z.label || zoneCity(z.zone)}`)}>
             <X />
           </Button>
         </div>
@@ -77,7 +79,7 @@ function OtherZones() {
       {zones.length < MAX_OTHER_ZONES ? (
         <ZonePicker tz="" adds="Add a time zone" onTz={(tz) => change([...zones, { zone: tz }], `Added ${zoneCity(tz)}`)} className="-ml-2 w-fit" />
       ) : null}
-      <p className="text-meta text-ink-3">Shown beside yours on your day and week, up to two.</p>
+      <p className="text-meta text-ink-3">{i18nT("shownBesideYoursOnYour")}</p>
       {save.status.error ? <p className="text-meta text-danger-ink">{save.status.error}</p> : null}
     </div>
   )
@@ -85,6 +87,8 @@ function OtherZones() {
 
 /** A zone's column name, kept when the field is left or Enter is pressed; its city when left empty. */
 function ZoneName({ zone, onName }: { zone: OtherZone; onName: (label: string) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [text, setText] = React.useState(zone.label ?? "")
   const commit = () => {
     const label = text.trim()
@@ -98,7 +102,7 @@ function ZoneName({ zone, onName }: { zone: OtherZone; onName: (label: string) =
       onKeyDown={(e) => e.key === "Enter" && commit()}
       maxLength={MAX_ZONE_NAME}
       placeholder={zoneCity(zone.zone)}
-      aria-label={`Name for ${zoneCity(zone.zone)}`}
+      aria-label={i18nT("nameFor", { value0: (zoneCity(zone.zone)) })}
       className="w-40"
     />
   )
@@ -118,6 +122,8 @@ function hoursWords(next: Week | null, before: Week | null): string {
  * keep one, it suggests your browser's in one line.
  */
 export function WorkingHoursSection() {
+    const { t: i18nT } = useTranslation();
+  
   const [zone, setZone] = usePreference<string | null>("zone")
   const [weekStart, setWeekStart] = usePreference<number>("week_start")
   const [clock, setClock] = usePreference<"auto" | "12" | "24">("clock")
@@ -143,22 +149,20 @@ export function WorkingHoursSection() {
 
   return (
     <div className="space-y-8" data-working-hours="">
-      <SettingsSection id="profile-time" title="Time and date" description="How times are written for you, everywhere. Saved as soon as you change them.">
+      <SettingsSection id="profile-time" title={i18nT("timeAndDate")} description={i18nT("howTimesAreWrittenFor")}>
         <div className="grid gap-5">
           <div className="grid gap-1.5" data-hours-zone="">
             <div className="flex items-center gap-2 text-ui-sm font-medium text-ink">
-              Time zone
-              <SavedTick status={zoneSave.status} />
+              {i18nT("timeZone")}<SavedTick status={zoneSave.status} />
             </div>
             {zone ? (
               <ZonePicker tz={zone} onTz={keepZone} className="-ml-2 w-fit max-w-full" />
             ) : (
               <div className="flex flex-wrap items-center gap-2 text-ui-sm text-ink-2" data-zone-suggested="">
-                <span>Your time zone looks like {zoneLabel(guess)}.</span>
+                <span>{i18nT("yourTimeZoneLooksLike")}{" "}{zoneLabel(guess)}.</span>
                 <Button size="sm" variant="secondary" onClick={() => keepZone(guess)}>
-                  Use it
-                </Button>
-                <ZonePicker tz={guess} onTz={keepZone} label="Pick another time zone" className="w-fit max-w-full" />
+                  {i18nT("useIt")}</Button>
+                <ZonePicker tz={guess} onTz={keepZone} label={i18nT("pickAnotherTimeZone")} className="w-fit max-w-full" />
               </div>
             )}
             {zoneSave.status.error ? <p className="text-meta text-danger-ink">{zoneSave.status.error}</p> : null}
@@ -168,8 +172,7 @@ export function WorkingHoursSection() {
 
           <div className="grid gap-1.5">
             <div id="week-start-label" className="flex items-center gap-2 text-ui-sm font-medium text-ink">
-              Week starts on
-              <SavedTick status={startSave.status} />
+              {i18nT("weekStartsOn")}<SavedTick status={startSave.status} />
             </div>
             <SegmentedControl
               aria-labelledby="week-start-label"
@@ -182,27 +185,25 @@ export function WorkingHoursSection() {
 
           <div className="grid gap-1.5">
             <div id="clock-label" className="flex items-center gap-2 text-ui-sm font-medium text-ink">
-              Clock
-              <SavedTick status={clockSave.status} />
+              {i18nT("clock")}<SavedTick status={clockSave.status} />
             </div>
             <SegmentedControl aria-labelledby="clock-label" value={clock ?? "auto"} onValueChange={(v) => void keep(clockSave, setClock, `Clock: ${CLOCKS.find((c) => c.value === v)?.label}`, v, clock ?? null)} options={CLOCKS} className="w-fit" />
-            <p className="text-meta text-ink-3">On every device. Automatic follows your browser.</p>
+            <p className="text-meta text-ink-3">{i18nT("onEveryDeviceAutomaticFollows")}</p>
           </div>
         </div>
       </SettingsSection>
 
-      <SettingsSection id="profile-hours" title="Working hours" description="When people can find a time with you. Saved as soon as you change it.">
+      <SettingsSection id="profile-hours" title={i18nT("workingHours")} description={i18nT("whenPeopleCanFindA")}>
         <div className="grid gap-5">
           <div className="grid gap-2">
             <div className="flex items-center justify-between gap-3">
               <label htmlFor="hours-on" className="flex items-center gap-2 text-ui-sm font-medium text-ink">
-                Set working hours
-                <SavedTick status={hoursSave.status} />
+                {i18nT("setWorkingHours")}<SavedTick status={hoursSave.status} />
               </label>
               <Switch id="hours-on" checked={!!shown} onCheckedChange={(on) => keepHours(on ? WORKING_WEEK : null)} />
             </div>
             {!shown ? (
-              <p className="text-meta text-ink-3">Without them, people can ask for any time.</p>
+              <p className="text-meta text-ink-3">{i18nT("withoutThemPeopleCanAsk")}</p>
             ) : (
               <div className="grid gap-1" data-hours-week="">
                 <WeekHoursEditor week={shown} order={order} onWeek={keepHours} />
@@ -213,9 +214,9 @@ export function WorkingHoursSection() {
                 ) : hoursSave.status.error ? (
                   <p className="text-meta text-danger-ink">{hoursSave.status.error}</p>
                 ) : zone ? (
-                  <p className="text-meta text-ink-3">In {zoneLabel(zone)}.</p>
+                  <p className="text-meta text-ink-3">{i18nT("in4")}{" "}{zoneLabel(zone)}.</p>
                 ) : (
-                  <p className="text-meta text-ink-3">Keep a time zone above, and these hours follow it.</p>
+                  <p className="text-meta text-ink-3">{i18nT("keepATimeZoneAbove")}</p>
                 )}
               </div>
             )}

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The call in a small window of its own (meet-14), as Meet's
 // picture-in-picture: over other tabs and apps while the call's tab is out of
@@ -72,6 +73,8 @@ function PipButton({ label, state = "on", hint, icon, className, onClick }: { la
 
 /** The call's window. Draws nothing in the call's own tab. */
 export function CallPip({ win, micOn, cameraOn, isRecording, recordingSince, held, onToggleMic, onToggleCamera, onBack, onLeave }: CallPipProps) {
+    const { t: i18nT } = useTranslation();
+  
   const room = useRoomContext()
   const tracks = useTracks(
     [
@@ -100,7 +103,7 @@ export function CallPip({ win, micOn, cameraOn, isRecording, recordingSince, hel
           </div>
         ) : null}
       </div>
-      <div role="toolbar" aria-label="Call controls" className="flex shrink-0 items-center justify-center gap-2">
+      <div role="toolbar" aria-label={i18nT("callControls")} className="flex shrink-0 items-center justify-center gap-2">
         {onToggleMic ? (
           <PipButton
             label={micOn ? CONTROL_LABELS.mute : CONTROL_LABELS.unmute}
@@ -119,8 +122,8 @@ export function CallPip({ win, micOn, cameraOn, isRecording, recordingSince, hel
             onClick={onToggleCamera}
           />
         ) : null}
-        <PipButton label="Back to the call" icon={<PipGlyph />} onClick={onBack} />
-        <PipButton label="Leave call" icon={<PhoneOff />} className={LEAVE_FILL} onClick={onLeave} />
+        <PipButton label={i18nT("backToTheCall")} icon={<PipGlyph />} onClick={onBack} />
+        <PipButton label={i18nT("leaveCall")} icon={<PhoneOff />} className={LEAVE_FILL} onClick={onLeave} />
       </div>
     </div>,
     win.document.body,

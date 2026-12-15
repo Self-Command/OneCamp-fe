@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * ThreadSummaryButton — an inline "TL;DR" for a long thread.
@@ -31,6 +32,8 @@ interface ThreadSummaryButtonProps {
 }
 
 const ThreadSummaryButtonUngated: React.FC<ThreadSummaryButtonProps> = ({ getText, className }) => {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const { complete } = useDocAI()
   const [busy, setBusy] = useState(false)
@@ -64,12 +67,11 @@ const ThreadSummaryButtonUngated: React.FC<ThreadSummaryButtonProps> = ({ getTex
         <div className="flex items-center gap-1.5 mb-1">
           <Sparkles className="h-3.5 w-3.5 text-primary" />
           <span className="text-2xs font-medium uppercase tracking-wide text-muted-foreground">
-            Thread summary
-          </span>
+            {i18nT("threadSummary")}</span>
           <button
             type="button"
             onClick={() => setSummary(null)}
-            aria-label="Dismiss summary"
+            aria-label={i18nT("dismissSummary")}
             className="ml-auto text-muted-foreground hover:text-foreground transition-colors"
           >
             <X className="h-3.5 w-3.5" />
@@ -94,7 +96,7 @@ const ThreadSummaryButtonUngated: React.FC<ThreadSummaryButtonProps> = ({ getTex
       className={"h-7 gap-1.5 px-2 text-xs text-muted-foreground hover:text-primary " + (className || "")}
     >
       {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
-      {busy ? "Summarising…" : "Summarise thread"}
+      {busy ? i18nT("summarising") : i18nT("summariseThread")}
     </Button>
   )
 }

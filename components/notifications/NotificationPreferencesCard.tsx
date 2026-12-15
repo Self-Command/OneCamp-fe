@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * Your notification preferences (design v3, admin S2): email, the digest and
@@ -209,6 +210,8 @@ function useFieldStatuses() {
 }
 
 export function NotificationPreferencesCard() {
+    const { t: i18nT } = useTranslation();
+  
   const { data, isLoading, isError, mutate } = useFetch<FetchResponse>(GetEndpointUrl.GetNotificationPreferences)
   // Changes on their way to the server, laid over its answer. Only these are
   // kept here: the Read receipts card updates the same answer, and a copy of
@@ -272,7 +275,7 @@ export function NotificationPreferencesCard() {
   if (!server) {
     if (isError && !isLoading) {
       return (
-        <SettingsSection id="notifications-email" title="Email" description="Which activity reaches your inbox.">
+        <SettingsSection id="notifications-email" title={i18nT("email")} description="Which activity reaches your inbox.">
           <SettingsList>
             <SettingsCardError what="your notification settings" onRetry={() => void mutate()} />
           </SettingsList>
@@ -280,8 +283,8 @@ export function NotificationPreferencesCard() {
       )
     }
     return (
-      <div role="status" aria-label="Loading your notification settings">
-        <SettingsSection id="notifications-email" title="Email" description="Which activity reaches your inbox.">
+      <div role="status" aria-label={i18nT("loadingYourNotificationSettings")}>
+        <SettingsSection id="notifications-email" title={i18nT("email")} description="Which activity reaches your inbox.">
           <SettingsList>
             <SettingsRowsSkeleton rows={4} />
           </SettingsList>
@@ -296,20 +299,19 @@ export function NotificationPreferencesCard() {
 
   return (
     <div className="space-y-8">
-      <SettingsSection id="notifications-email" title="Email" description="Which activity reaches your inbox. Saved as you change it.">
+      <SettingsSection id="notifications-email" title={i18nT("email")} description="Which activity reaches your inbox. Saved as you change it.">
         {!supported && (
           <div role="status" className="you-note">
             <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning-ink" aria-hidden="true" />
             <p className="text-xs text-muted-foreground text-pretty">
-              Your workspace admin hasn&apos;t turned email on yet. Push and in-app notifications still work.
-            </p>
+              {i18nT("yourWorkspaceAdminHasnT")}</p>
           </div>
         )}
         <SettingsList>
           <SwitchRow
             id="email_enabled"
-            label="Email me about activity"
-            description="When off, no notification email is sent at all."
+            label={i18nT("emailMeAboutActivity")}
+            description={i18nT("whenOffNoNotificationEmail")}
             checked={working.email_enabled && supported}
             disabled={!supported}
             status={statuses.email_enabled}
@@ -318,8 +320,7 @@ export function NotificationPreferencesCard() {
           <div data-email-events="" data-off={masterOff ? "true" : undefined} className="you-events set-row !p-0">
             {masterOff && supported && (
               <p data-events-off="" className="px-4 pt-3 text-xs text-muted-foreground">
-                Turned off for every email.
-              </p>
+                {i18nT("turnedOffForEveryEmail")}</p>
             )}
             <div className={cn("you-events-body", masterOff && "opacity-50")}>
               {/* It holds back every email, so it comes first, under the
@@ -328,8 +329,8 @@ export function NotificationPreferencesCard() {
               <div className="you-event-rows">
                 <SwitchRow
                   id="email_only_when_offline"
-                  label="Only when I'm away"
-                  description="Skip the email if you're active in OneCamp on any device."
+                  label={i18nT("onlyWhenIMAway")}
+                  description={i18nT("skipTheEmailIfYou")}
                   checked={working.email_only_when_offline}
                   disabled={masterOff}
                   status={statuses.email_only_when_offline}
@@ -369,12 +370,12 @@ export function NotificationPreferencesCard() {
         </SettingsList>
       </SettingsSection>
 
-      <SettingsSection id="notifications-digest" title="Digest" description="A summary of what's still open, from your meetings, channels and projects.">
+      <SettingsSection id="notifications-digest" title={i18nT("digest2")} description={i18nT("aSummaryOfWhatS")}>
         <SettingsList>
           <SettingRow
-            label="Activity digest"
+            label={i18nT("activityDigest")}
             controlId="digest"
-            description={masterOff ? "No digest while email is off." : (DIGEST_LINE[working.email_digest_frequency] ?? DIGEST_LINE.off)}
+            description={masterOff ? i18nT("noDigestWhileEmailIs") : (DIGEST_LINE[working.email_digest_frequency] ?? DIGEST_LINE.off)}
             status={statuses.email_digest_frequency}
             disabled={masterOff}
           >
@@ -383,7 +384,7 @@ export function NotificationPreferencesCard() {
               value={working.email_digest_frequency}
               onValueChange={(v) => change("email_digest_frequency", v)}
               disabled={masterOff}
-              aria-label="Activity digest"
+              aria-label={i18nT("activityDigest")}
               aria-describedby="digest-desc"
               options={DIGEST_OPTIONS}
             />
@@ -395,13 +396,13 @@ export function NotificationPreferencesCard() {
 
       <SettingsSection
         id="notifications-quiet"
-        title="Quiet hours"
-        description="Push notifications and emails wait until quiet hours end. To go quiet right now, use Pause notifications in your profile menu."
+        title={i18nT("quietHours")}
+        description={i18nT("pushNotificationsAndEmailsWait")}
       >
         <SettingsList>
           <SwitchRow
             id="quiet_hours_enabled"
-            label="Hold notifications during quiet hours"
+            label={i18nT("holdNotificationsDuringQuietHours")}
             checked={working.quiet_hours_enabled}
             status={statuses.quiet_hours_enabled}
             onChange={(v) => change("quiet_hours_enabled", v)}
@@ -410,15 +411,13 @@ export function NotificationPreferencesCard() {
             <div data-quiet-range="" className="set-row you-reveal space-y-2">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                 <label htmlFor="qh_start" className="sr-only">
-                  From
-                </label>
+                  {i18nT("from")}</label>
                 <TimeField id="qh_start" className="you-time h-8" value={working.quiet_hours_start || ""} onChange={(v) => type("quiet_hours_start", v)} />
                 <span aria-hidden="true" className="text-sm text-ink-3">
                   →
                 </span>
                 <label htmlFor="qh_end" className="sr-only">
-                  Until
-                </label>
+                  {i18nT("until")}</label>
                 {/* No `since`: quiet hours run on past midnight (22:00 to 07:00). */}
                 <TimeField id="qh_end" className="you-time h-8" value={working.quiet_hours_end || ""} onChange={(v) => type("quiet_hours_end", v)} />
                 <QuietHoursBar start={working.quiet_hours_start} end={working.quiet_hours_end} tz={working.quiet_hours_tz} />
@@ -426,8 +425,7 @@ export function NotificationPreferencesCard() {
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <label htmlFor="qh_tz" className="you-tz-label">
-                  Time zone
-                </label>
+                  {i18nT("timeZone")}</label>
                 <Input
                   id="qh_tz"
                   className="you-tz h-7"
@@ -443,7 +441,7 @@ export function NotificationPreferencesCard() {
                 statuses[k]?.state === "error" ? (
                   // Said once, by the tick beside the field; an alert said it again.
                   <p key={k} className="text-xs text-danger-ink">
-                    Not saved. <span>{statuses[k]?.error}</span>
+                    {i18nT("notSaved2")}{" "}<span>{statuses[k]?.error}</span>
                   </p>
                 ) : null,
               )}

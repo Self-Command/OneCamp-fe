@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react"
 import { Check } from "@/lib/icons"
@@ -50,6 +51,8 @@ export function GoingControl({
   fill?: boolean
   className?: string
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const labelId = useId()
   const sent = responseOf(answer)
   const [shown, setShown] = useState<GuestResponse>(sent)
@@ -71,12 +74,11 @@ export function GoingControl({
     setShown(before)
     if (ok === null) return
     toast({
-      title: "Couldn't send your answer. Try again.",
+      title: i18nT("couldnTSendYourAnswer"),
       variant: "destructive",
       action: (
         <ToastAction altText="Send your answer again" onClick={() => void pick(a)}>
-          Retry
-        </ToastAction>
+          {i18nT("retry")}</ToastAction>
       ),
     })
   }
@@ -95,8 +97,7 @@ export function GoingControl({
   return (
     <div className={cn("flex items-center justify-between gap-3", fill && "flex-col items-stretch gap-1", className)} data-going={shown}>
       <span id={labelId} className="text-ui-sm text-ink-2">
-        Going?
-      </span>
+        {i18nT("going")}</span>
       <div role="radiogroup" aria-labelledby={labelId} className={cn("flex gap-0.5 rounded-md bg-hover p-0.5", fill && "w-full")} data-touch-group="">
         {CHOICES.map((c, i) => {
           const on = shown === c.value

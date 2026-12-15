@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * DataInventoryButton — "where does this person's data live?", per user.
@@ -48,6 +49,8 @@ export function inventoryCsv(inv: PersonalDataInventory): string {
  * the CSV. The file is made in the browser from the counts on screen.
  */
 function InventoryDownload({ inventory, loading, name }: { inventory: PersonalDataInventory | null; loading: boolean; name: string }) {
+      const { t: i18nT } = useTranslation();
+    
     const [href, setHref] = useState<string | null>(null)
     useEffect(() => {
         if (!inventory || typeof URL.createObjectURL !== "function") {
@@ -62,8 +65,7 @@ function InventoryDownload({ inventory, loading, name }: { inventory: PersonalDa
         return (
             <span data-inventory-download="counting" className="inventory-pill" aria-live="polite">
                 <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
-                Counting rows…
-            </span>
+                {i18nT("countingRows")}</span>
         )
     }
     if (!href) return null
@@ -71,8 +73,7 @@ function InventoryDownload({ inventory, loading, name }: { inventory: PersonalDa
     return (
         <a data-inventory-download="ready" href={href} download={file} className="inventory-pill inventory-pill-ready">
             <Download className="size-3.5" aria-hidden="true" />
-            Download ready
-        </a>
+            {i18nT("downloadReady")}</a>
     )
 }
 
@@ -89,6 +90,8 @@ interface Props {
 }
 
 export const DataInventoryButton: React.FC<Props> = ({ userUUID, displayName, open: heldOpen, onOpenChange: onHeldChange }) => {
+      const { t: i18nT } = useTranslation();
+    
     const [ownOpen, setOwnOpen] = useState(false)
     const held = heldOpen !== undefined
     const open = held ? heldOpen : ownOpen
@@ -106,8 +109,8 @@ export const DataInventoryButton: React.FC<Props> = ({ userUUID, displayName, op
             setInventory((await getPersonalDataInventory(userUUID)) ?? null)
         } catch (e: unknown) {
             toast({
-                title: `Couldn't count ${displayName}'s data`,
-                description: apiErrorMessage(e, "Try again in a moment."),
+                title: i18nT("couldnTCountSData", { value0: (displayName) }),
+                description: apiErrorMessage(e, i18nT("tryAgainInAMoment")),
                 variant: "destructive",
             })
             setOpen(false)
@@ -140,23 +143,22 @@ export const DataInventoryButton: React.FC<Props> = ({ userUUID, displayName, op
                             type="button"
                             variant="ghost"
                             className="h-11 gap-1.5 px-3 text-xs text-muted-foreground sm:h-8 sm:w-8 sm:gap-0 sm:px-0"
-                            aria-label={`Show where data for ${displayName} is stored`}
+                            aria-label={i18nT("showWhereDataForIs", { value0: (displayName) })}
                         >
                             <Database className="size-4" aria-hidden="true" />
-                            <span className="sm:sr-only">Data</span>
+                            <span className="sm:sr-only">{i18nT("data")}</span>
                         </Button>
                     </DialogTrigger>
                 </TooltipTrigger>
-                <TooltipContent>Where this person&apos;s data is stored</TooltipContent>
+                <TooltipContent>{i18nT("whereThisPersonSData")}</TooltipContent>
             </Tooltip>
             )}
 
             <DialogContent className="max-w-2xl">
                 <DialogHeader>
-                    <DialogTitle className="text-start">Stored data for {displayName}</DialogTitle>
+                    <DialogTitle className="text-start">{i18nT("storedDataFor")}{" "}{displayName}</DialogTitle>
                     <DialogDescription className="text-start">
-                        Every table holding rows for this person, with a count each.
-                    </DialogDescription>
+                        {i18nT("everyTableHoldingRowsFor")}</DialogDescription>
                 </DialogHeader>
 
                 <div className="flex justify-end">
@@ -165,7 +167,7 @@ export const DataInventoryButton: React.FC<Props> = ({ userUUID, displayName, op
 
                 {loading ? (
                     // The table's own shape while the counts run, not a spinner.
-                    <div role="status" aria-label="Counting rows across every table" className="space-y-3">
+                    <div role="status" aria-label={i18nT("countingRowsAcrossEveryTable")} className="space-y-3">
                         <Skeleton className="h-4 w-56" />
                         <div data-settings-card="" className="set-card divide-y divide-border">
                             {[0, 1, 2, 3, 4].map((i) => (
@@ -179,8 +181,7 @@ export const DataInventoryButton: React.FC<Props> = ({ userUUID, displayName, op
                     </div>
                 ) : !inventory ? null : inventory.locations.length === 0 ? (
                     <p className="py-6 text-sm text-muted-foreground">
-                        No stored rows were found for this person.
-                    </p>
+                        {i18nT("noStoredRowsWereFound")}</p>
                 ) : (
                     <>
                         <p className="text-sm text-muted-foreground">
@@ -198,9 +199,9 @@ export const DataInventoryButton: React.FC<Props> = ({ userUUID, displayName, op
                             <table className="w-full border-collapse text-sm">
                                 <thead className="sticky top-0 bg-muted/80">
                                     <tr>
-                                        <th className="px-3 py-2 text-left font-medium">Table</th>
-                                        <th className="px-3 py-2 text-left font-medium">Column</th>
-                                        <th className="px-3 py-2 text-right font-medium">Rows</th>
+                                        <th className="px-3 py-2 text-left font-medium">{i18nT("table")}</th>
+                                        <th className="px-3 py-2 text-left font-medium">{i18nT("column")}</th>
+                                        <th className="px-3 py-2 text-right font-medium">{i18nT("rows")}</th>
                                     </tr>
                                 </thead>
                                 <tbody>

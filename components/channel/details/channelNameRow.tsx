@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useState } from "react"
 import { Pencil } from "@/lib/icons"
@@ -26,6 +27,8 @@ export function ChannelNameRow({ name, canRename, onRename }: {
     /** Saves the new name; answers whether it was saved. */
     onRename: (next: string) => Promise<boolean>
 }) {
+      const { t: i18nT } = useTranslation();
+    
     const [editing, setEditing] = useState(false)
     const [value, setValue] = useState(name)
     const [saving, setSaving] = useState(false)
@@ -55,9 +58,9 @@ export function ChannelNameRow({ name, canRename, onRename }: {
 
     if (!editing) {
         return (
-            <Row label="Name" description={`#${name}`}>
+            <Row label={i18nT("name")} description={`#${name}`}>
                 {canRename && (
-                    <Button variant="ghost" size="icon-sm" aria-label="Rename channel" onClick={start}>
+                    <Button variant="ghost" size="icon-sm" aria-label={i18nT("renameChannel")} onClick={start}>
                         <Pencil />
                     </Button>
                 )}
@@ -68,7 +71,7 @@ export function ChannelNameRow({ name, canRename, onRename }: {
     const hint = problem || (taken ? `#${next} is taken. Try another name.` : free ? `#${next} is free.` : changed ? "Checking the name…" : "")
     return (
         <div className="space-y-2 px-3 py-3">
-            <Label htmlFor="channel-name" className="text-meta font-medium text-ink-2">Name</Label>
+            <Label htmlFor="channel-name" className="text-meta font-medium text-ink-2">{i18nT("name")}</Label>
             <Input
                 id="channel-name"
                 data-escape-own=""
@@ -89,9 +92,9 @@ export function ChannelNameRow({ name, canRename, onRename }: {
                 {hint}
             </p>
             <div className="flex justify-end gap-2">
-                <Button variant="ghost" size="sm" onClick={cancel}>Cancel</Button>
+                <Button variant="ghost" size="sm" onClick={cancel}>{i18nT("cancel")}</Button>
                 <Button size="sm" onClick={() => void submit()} disabled={changed && (!!problem || !free)} busy={saving}>
-                    {saving ? "Saving…" : "Save"}
+                    {saving ? i18nT("saving") : i18nT("save")}
                 </Button>
             </div>
         </div>

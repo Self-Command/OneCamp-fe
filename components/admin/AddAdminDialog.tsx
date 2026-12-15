@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { displayNameOf, matchesPerson, secondaryNameOf } from "@/lib/personName"
 import React, { useCallback, useEffect, useMemo, useState } from "react"
@@ -115,6 +116,8 @@ export const AddAdminDialog: React.FC<AddAdminDialogProps> = ({
   onOpenChange,
   onSuccess,
 }) => {
+    const { t: i18nT } = useTranslation();
+  
   const [searchTerm, setSearchTerm] = useState("")
   const [selectedUser, setSelectedUser] = useState<UserProfileDataInterface | null>(null)
   const [loaded, setLoaded] = useState<Loaded>({ state: "loading" })
@@ -179,7 +182,7 @@ export const AddAdminDialog: React.FC<AddAdminDialogProps> = ({
     } finally {
       setSubmitting(false)
     }
-    toast({ title: `${displayNameOf(selectedUser)} is an admin now` })
+    toast({ title: i18nT("isAnAdminNow", { value0: (displayNameOf(selectedUser)) }) })
     onSuccess()
     close(false)
   }
@@ -187,7 +190,7 @@ export const AddAdminDialog: React.FC<AddAdminDialogProps> = ({
   let body: React.ReactNode
   if (loaded.state === "loading") {
     body = (
-      <ul aria-busy="true" aria-label="Loading members" className="space-y-0.5">
+      <ul aria-busy="true" aria-label={i18nT("loadingMembers")} className="space-y-0.5">
         {Array.from({ length: 4 }).map((_, i) => (
           <li key={i} className="flex items-center gap-3 px-2 py-1.5" aria-hidden="true">
             <Skeleton variant="circle" className="h-8 w-8 shrink-0" />
@@ -202,11 +205,11 @@ export const AddAdminDialog: React.FC<AddAdminDialogProps> = ({
   } else if (loaded.state === "failed") {
     body = <ErrorState subject="the members" onRetry={() => setAttempt((n) => n + 1)} />
   } else if (loaded.candidates.length === 0) {
-    body = <p className="py-8 text-center text-sm text-muted-foreground">Everyone here is an admin already.</p>
+    body = <p className="py-8 text-center text-sm text-muted-foreground">{i18nT("everyoneHereIsAnAdmin")}</p>
   } else if (matches.length === 0) {
     body = (
       <p className="py-8 text-center text-sm text-muted-foreground">
-        No member matches &ldquo;{searchTerm.trim()}&rdquo;.
+        {i18nT("noMemberMatches")}{searchTerm.trim()}&rdquo;.
       </p>
     )
   } else {
@@ -224,8 +227,7 @@ export const AddAdminDialog: React.FC<AddAdminDialogProps> = ({
         </ul>
         {matches.length > SHOWN && (
           <p className="px-2 pt-2 text-xs text-muted-foreground">
-            Showing {SHOWN} of {matches.length}. Type a name to narrow it down.
-          </p>
+            {i18nT("showing")}{" "}{SHOWN} {i18nT("of")}{" "}{matches.length}{i18nT("typeANameToNarrow")}</p>
         )}
       </>
     )
@@ -241,18 +243,16 @@ export const AddAdminDialog: React.FC<AddAdminDialogProps> = ({
             <Tile hue={ADMIN_GROUP_HUE.people} size="sm">
               <UserPlus />
             </Tile>
-            Add an admin
-          </DialogTitle>
+            {i18nT("addAnAdmin")}</DialogTitle>
           <DialogDescription>
-            Choose a member. Admins can open Admin and change any of its settings.
-          </DialogDescription>
+            {i18nT("chooseAMemberAdminsCan")}</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-3 py-2">
           <SearchInput
             name="admin-candidate-search"
-            aria-label="Search members"
-            placeholder="Search by name or email…"
+            aria-label={i18nT("searchMembers")}
+            placeholder={i18nT("searchByNameOrEmail")}
             value={searchTerm}
             onValueChange={setSearchTerm}
           />
@@ -267,7 +267,7 @@ export const AddAdminDialog: React.FC<AddAdminDialogProps> = ({
               <button
                 type="button"
                 onClick={() => setSelectedUser(null)}
-                aria-label={`Remove ${displayNameOf(selectedUser)}`}
+                aria-label={i18nT("remove2", { value0: (displayNameOf(selectedUser)) })}
                 className="inline-flex size-4 items-center justify-center rounded-xs text-ink-3 hover:bg-press hover:text-foreground"
               >
                 <X className="size-3" aria-hidden="true" />
@@ -289,10 +289,9 @@ export const AddAdminDialog: React.FC<AddAdminDialogProps> = ({
 
         <DialogFooter>
           <Button variant="ghost" onClick={() => close(false)} disabled={submitting}>
-            Cancel
-          </Button>
+            {i18nT("cancel")}</Button>
           <Button onClick={handleAddAdmin} disabled={!selectedUser} busy={submitting}>
-            {submitting ? "Making admin…" : "Make admin"}
+            {submitting ? i18nT("makingAdmin") : i18nT("makeAdmin")}
           </Button>
         </DialogFooter>
       </DialogContent>

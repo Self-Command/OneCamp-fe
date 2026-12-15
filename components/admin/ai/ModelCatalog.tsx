@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * ModelCatalog — a Notion-grade "browse & install" gallery for local Ollama
@@ -83,6 +84,8 @@ export const ModelCatalog: React.FC<{
    */
   ollamaLatestVersion?: string
 }> = ({ providerId, onInstalled, ollamaLatestVersion }) => {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const [models, setModels] = useState<CatalogModelView[] | null>(null)
   const [loading, setLoading] = useState(true)
@@ -159,8 +162,8 @@ export const ModelCatalog: React.FC<{
         <SearchInput
           value={query}
           onValueChange={setQuery}
-          placeholder="Search models (e.g. llama, embeddings, code)…"
-          aria-label="Search models"
+          placeholder={i18nT("searchModelsEGLlama")}
+          aria-label={i18nT("searchModels")}
           className="flex-1"
         />
         {/* The search's height beside it: it was a 32px button by a 36px field. */}
@@ -170,17 +173,17 @@ export const ModelCatalog: React.FC<{
           className="h-11 md:h-8"
           onClick={() => load(true)}
           disabled={refreshing || loading}
-          title="Re-fetch the latest catalogue"
+          title={i18nT("reFetchTheLatestCatalogue")}
         >
           <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${refreshing ? "animate-spin" : ""}`} />
-          {refreshing ? "Refreshing…" : "Refresh"}
+          {refreshing ? i18nT("refreshing") : i18nT("refresh")}
         </Button>
       </div>
 
       {/* One of a few, so the house segmented control: they were pills with
           the chosen one filled in the accent. */}
       <SegmentedControl
-        aria-label="Show models"
+        aria-label={i18nT("showModels")}
         value={filter}
         onValueChange={setFilter}
         options={FILTERS.filter((f) => f.key !== "installed" || installedCount > 0).map((f) => ({
@@ -203,17 +206,16 @@ export const ModelCatalog: React.FC<{
           <EmptyState
             icon={Search}
             hue={ADMIN_GROUP_HUE.ai}
-            title="No models match"
+            title={i18nT("noModelsMatch")}
             headingLevel={4}
             className="py-6"
             description={
               <>
-                Any tag from{" "}
+                {i18nT("anyTagFrom")}{" "}
                 <a href="https://ollama.com/library" target="_blank" rel="noreferrer" className="underline underline-offset-2">
                   ollama.com/library
                 </a>{" "}
-                can still be installed with the installer below.
-              </>
+                {i18nT("canStillBeInstalledWith")}</>
             }
             action={
               query || filter !== "all" ? (
@@ -225,8 +227,7 @@ export const ModelCatalog: React.FC<{
                     setFilter("all")
                   }}
                 >
-                  Show all models
-                </Button>
+                  {i18nT("showAllModels")}</Button>
               ) : undefined
             }
           />
@@ -257,6 +258,8 @@ const CatalogCard: React.FC<{
   /** Newest published engine version, threaded from the page that already loaded it. */
   ollamaLatestVersion?: string
 }> = ({ model, providerId, onInstalled, ollamaLatestVersion }) => {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const [pulling, setPulling] = useState(false)
   const [progress, setProgress] = useState<PullProgress | null>(null)
@@ -286,19 +289,19 @@ const CatalogCard: React.FC<{
           return
         }
         if (result.ok) {
-          toast({ title: "Model installed", description: model.tag })
+          toast({ title: i18nT("modelInstalled"), description: model.tag })
           onInstalled()
         } else {
           toast({
-            title: `Couldn't install ${model.tag}`,
-            description: result.error || "The download didn't finish. Try again.",
+            title: i18nT("couldnTInstall", { value0: (model.tag) }),
+            description: result.error || i18nT("theDownloadDidnTFinish"),
             variant: "destructive",
           })
         }
       })
       .catch((e) => {
         if ((e as { name?: string })?.name !== "AbortError") {
-          toast({ title: `Couldn't install ${model.tag}`, description: apiErrorMessage(e, "The download didn't finish. Try again."), variant: "destructive" })
+          toast({ title: i18nT("couldnTInstall", { value0: (model.tag) }), description: apiErrorMessage(e, i18nT("theDownloadDidnTFinish")), variant: "destructive" })
         }
       })
       .finally(() => {
@@ -324,16 +327,14 @@ const CatalogCard: React.FC<{
             <h5 className="min-w-0 text-sm font-medium [overflow-wrap:anywhere]">{model.display_name}</h5>
             {model.recommended && (
               <Badge variant="secondary" className="h-5 px-1.5 text-2xs">
-                Recommended
-              </Badge>
+                {i18nT("recommended")}</Badge>
             )}
           </div>
           <p className="text-2xs font-mono text-muted-foreground truncate">{model.tag}</p>
         </div>
         {model.installed ? (
           <Badge variant="outline" className="shrink-0 gap-1 border-success/40 text-success-ink">
-            <Check className="h-3 w-3" /> Installed
-          </Badge>
+            <Check className="h-3 w-3" /> {i18nT("installed2")}</Badge>
         ) : null}
       </div>
 
@@ -371,7 +372,7 @@ const CatalogCard: React.FC<{
           }`}
         >
           <AlertTriangle className="h-3 w-3 mt-px shrink-0" />
-          {model.fit_reason || (model.fit === "risky" ? "May not run on this server." : "Close to your server's limits.")}
+          {model.fit_reason || (model.fit === "risky" ? i18nT("mayNotRunOnThis") : i18nT("closeToYourServerS"))}
         </p>
       )}
 
@@ -379,22 +380,20 @@ const CatalogCard: React.FC<{
       {pulling ? (
         <div className="space-y-1">
           <div className="flex items-center justify-between text-2xs text-muted-foreground">
-            <span className="truncate">{progress?.status || "working…"}</span>
+            <span className="truncate">{progress?.status || i18nT("working")}</span>
             <button type="button" onClick={cancel} className="hover:text-danger-ink flex items-center gap-0.5">
               <X className="h-3 w-3" /> cancel
             </button>
           </div>
           {/* The shared bar, moving by transform rather than growing its width. */}
-          <Progress value={pct ?? 33} className="h-1.5" aria-label={`Installing ${model.display_name || model.tag}`} />
+          <Progress value={pct ?? 33} className="h-1.5" aria-label={i18nT("installing", { value0: (model.display_name || model.tag) })} />
         </div>
       ) : model.installed ? (
         <Button variant="ghost" size="sm" disabled className="h-7 justify-start px-0 text-success-ink">
-          <Check className="h-3.5 w-3.5 mr-1" /> Ready to use
-        </Button>
+          <Check className="h-3.5 w-3.5 mr-1" /> {i18nT("readyToUse")}</Button>
       ) : (
         <Button variant="outline" size="sm" className="h-7 w-full" onClick={start}>
-          <Download className="h-3.5 w-3.5 mr-1.5" /> Install
-        </Button>
+          <Download className="h-3.5 w-3.5 mr-1.5" /> {i18nT("install")}</Button>
       )}
 
       {updateRequired && <OllamaUpdateSteps variant="blocked" targetVersion={ollamaLatestVersion} />}

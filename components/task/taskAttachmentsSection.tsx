@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { Paperclip, X } from "@/lib/icons";
 import { Button } from "@/components/ui/button"
@@ -37,19 +38,20 @@ export function TaskAttachmentsSection({
   onAttachmentClick,
   onRemovePreview,
 }: TaskAttachmentsSectionProps) {
+    const { t: i18nT } = useTranslation();
+  
   // Nothing to show and nothing to add: no section at all.
   if (!isAdmin && attachments.length === 0 && previewFiles.length === 0) return null
   return (
     <div className="mb-4">
-      <h3 className={cn(sectionTitle, "mb-2")}>Attachments</h3>
+      <h3 className={cn(sectionTitle, "mb-2")}>{i18nT("attachments")}</h3>
       {isAdmin && (
         <>
           {/* A button the keyboard reaches: the dashed tile was a label over a
               hidden input, which only a pointer could open. */}
           <Button type="button" variant="ghost" size="sm" className={inlineAdd} onClick={() => fileInputRef.current?.click()}>
             <Paperclip className="h-3.5 w-3.5" aria-hidden />
-            Attach a file
-          </Button>
+            {i18nT("attachAFile")}</Button>
           <Input type="file" id="project-file-task-upload" multiple ref={fileInputRef} onChange={onFileSelect} className="hidden" tabIndex={-1} aria-hidden />
         </>
       )}
@@ -74,7 +76,7 @@ export function TaskAttachmentsSection({
               type="button"
               className="absolute top-0 right-0 p-1 -mt-2 -mr-2 bg-background rounded-full border-border border hover:bg-destructive hover:text-destructive-foreground transition-colors"
               onClick={() => onRemovePreview(file.key)}
-              aria-label="Remove file"
+              aria-label={i18nT("removeFile")}
             >
               <X className="h-4 w-4" />
             </button>
@@ -84,7 +86,7 @@ export function TaskAttachmentsSection({
             <div className="flex-col">
               <div className="text-ellipsis truncate max-w-40 text-xs">{file.fileName}</div>
               <div className="text-ellipsis truncate max-w-40 text-xs text-muted-foreground">
-                Uploading: {file.progress}%
+                {i18nT("uploading7")}{" "}{file.progress}%
               </div>
             </div>
           </div>

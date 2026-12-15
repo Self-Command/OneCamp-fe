@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * Every suggestion on a doc, beside it (docs C5): who suggested what, in a
@@ -33,6 +34,8 @@ const DECIDED: Record<string, string> = { accepted: "Accepted", declined: "Decli
 type Choice = "accept" | "decline" | "withdraw"
 
 export default function SuggestionsList({ docId }: { docId: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const { proposals, isError, isLoading, mutate } = useDocProposals(docId)
   const self = useFetchOnlyOnce<UserProfileInterface>(GetEndpointUrl.SelfProfile)
   const selfUUID = self.data?.data?.user_uuid ?? ""
@@ -80,12 +83,12 @@ export default function SuggestionsList({ docId }: { docId: string }) {
   }
 
   if (isError) return <ErrorState subject="this doc's suggestions" onRetry={() => void mutate()} />
-  if (isLoading && proposals.length === 0) return <p className="px-4 py-6 text-ui text-ink-3">Loading suggestions…</p>
+  if (isLoading && proposals.length === 0) return <p className="px-4 py-6 text-ui text-ink-3">{i18nT("loadingSuggestions")}</p>
   if (proposals.length === 0) {
     return (
       <div data-suggestions-empty="" className="px-4 py-6">
-        <p className="text-ui font-medium text-foreground">No suggestions yet</p>
-        <p className="mt-1 text-meta text-ink-3 text-pretty">Choose some words in the doc, then Suggest edit, to suggest a change for its people to accept or decline.</p>
+        <p className="text-ui font-medium text-foreground">{i18nT("noSuggestionsYet")}</p>
+        <p className="mt-1 text-meta text-ink-3 text-pretty">{i18nT("chooseSomeWordsInThe")}</p>
       </div>
     )
   }
@@ -109,8 +112,7 @@ export default function SuggestionsList({ docId }: { docId: string }) {
             ) : (
               <div className="mt-2 flex flex-wrap items-center gap-1.5">
                 <Button type="button" variant="secondary" size="xs" onClick={() => review(p)} disabled={!editorOf(docId)}>
-                  Review
-                </Button>
+                  {i18nT("review2")}</Button>
                 {canDecide ? (
                   <>
                     <Button
@@ -120,8 +122,7 @@ export default function SuggestionsList({ docId }: { docId: string }) {
                       disabled={!!now && now !== "accept"}
                       onClick={() => void act(p.id, "accept", () => decideProposal(p.id, { accept: true, apply: "server" }))}
                     >
-                      Accept
-                    </Button>
+                      {i18nT("accept")}</Button>
                     <Button
                       type="button"
                       variant="ghost"
@@ -130,14 +131,12 @@ export default function SuggestionsList({ docId }: { docId: string }) {
                       disabled={!!now && now !== "decline"}
                       onClick={() => void act(p.id, "decline", () => decideProposal(p.id, { accept: false }))}
                     >
-                      Decline
-                    </Button>
+                      {i18nT("decline")}</Button>
                   </>
                 ) : null}
                 {own && !canDecide ? (
                   <Button type="button" variant="ghost" size="xs" busy={now === "withdraw"} onClick={() => void act(p.id, "withdraw", () => withdrawProposal(p.id))}>
-                    Take back
-                  </Button>
+                    {i18nT("takeBack")}</Button>
                 ) : null}
               </div>
             )}

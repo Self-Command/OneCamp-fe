@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -32,6 +33,8 @@ const COPY: Record<TellAction, { title: string; description: string }> = {
  * is saved.
  */
 export function TellGuestsPrompt({ action, onDone }: { action: TellAction; onDone: (choice: TellChoice | null) => void }) {
+      const { t: i18nT } = useTranslation();
+    
     const copy = COPY[action];
     return (
         <Dialog open onOpenChange={(open) => !open && onDone(null)}>
@@ -42,11 +45,9 @@ export function TellGuestsPrompt({ action, onDone }: { action: TellAction; onDon
                 </DialogHeader>
                 <DialogFooter>
                     <Button type="button" variant="ghost" onClick={() => onDone("none")}>
-                        Don&apos;t send
-                    </Button>
+                        {i18nT("donTSend")}</Button>
                     <Button type="button" data-autofocus onClick={() => onDone("send")}>
-                        Send
-                    </Button>
+                        {i18nT("send")}</Button>
                 </DialogFooter>
             </DialogContent>
         </Dialog>

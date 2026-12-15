@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useMedia } from "@/context/MediaQueryContext";
 import { NoticeStack } from "@/components/banner/NoticeBar";
@@ -150,6 +151,8 @@ function ShellAt({ children }: { children: React.ReactNode }) {
 }
 
 const Shell = memo(function Shell({ meeting, children }: { meeting: string; children: React.ReactNode }) {
+    const { t: i18nT } = useTranslation();
+  
   // While the on-screen keyboard is up, the app fits what is left of the
   // screen (lib/ui/visualViewport.ts). Outside React: nothing re-renders.
   useEffect(() => followKeyboard(), []);
@@ -342,7 +345,7 @@ const Shell = memo(function Shell({ meeting, children }: { meeting: string; chil
   // open, and goes back where it was when it closes; Escape stays the
   // panel's own (escape="own"), an editor's popup or a field first.
   const panelOverlay = rightPanelState.isOpen ? (
-    <RightPanelSheet key="open" label="Side panel" shape="shell-panel-sheet shell-panel-over" over>
+    <RightPanelSheet key="open" label={i18nT("sidePanel")} shape="shell-panel-sheet shell-panel-over" over>
       {panelBody}
     </RightPanelSheet>
   ) : null;
@@ -419,13 +422,13 @@ const Shell = memo(function Shell({ meeting, children }: { meeting: string; chil
           )
         })}
         {onScreen.slice(1).map((_, k) => (
-          <Seam key={`seam-${k}`} order={k * 2 + 3} label={`Resize views ${k + 1} and ${k + 2}`} onDragging={setIsDragging} hidden={focused !== null} onReset={() => dispatch(evenOut())} />
+          <Seam key={`seam-${k}`} order={k * 2 + 3} label={i18nT("resizeViewsAnd", { value0: (k + 1), value1: (k + 2) })} onDragging={setIsDragging} hidden={focused !== null} onReset={() => dispatch(evenOut())} />
         ))}
         {/* Beside the page from 1100px up; under that it opens over it (below). */}
         {!panelOver && (<>
         <Seam
           order={9}
-          label="Resize the panel"
+          label={i18nT("resizeThePanel")}
           hidden={!rightPanelState.isOpen}
           onDragging={setIsDragging}
           onReset={() => rightPanelRef.current?.resize(rightPanelOpenSize(groupWidthRef.current, panelKindRef.current))}

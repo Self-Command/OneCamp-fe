@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The password row of Sign-in and security (design v3, admin D1): what you
 // have, and "Change…", which opens a dialog with the three fields and a
@@ -30,6 +31,8 @@ const SEGMENT = ["", "bg-destructive", "bg-warning", "bg-success", "bg-success"]
 
 /** The 4-segment meter and its word, under the new password. */
 export function StrengthMeter({ password }: { password: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const { score, word } = passwordStrength(password)
   if (!password) return null
   return (
@@ -40,7 +43,7 @@ export function StrengthMeter({ password }: { password: string }) {
         ))}
       </div>
       <span className="w-16 text-right text-2xs font-medium text-muted-foreground">
-        <span className="sr-only">Password strength: </span>
+        <span className="sr-only">{i18nT("passwordStrength")}{" "}</span>
         {word}
       </span>
     </div>
@@ -58,6 +61,8 @@ function PasswordDialog({
   hasPassword: boolean
   onChanged: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [currentPassword, setCurrentPassword] = useState("")
   const [newPassword, setNewPassword] = useState("")
   const [confirmPassword, setConfirmPassword] = useState("")
@@ -79,10 +84,10 @@ function PasswordDialog({
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError("")
-    if (hasPassword && !currentPassword) return setError("Enter your current password first.")
-    if (newPassword.length < 8) return setError("Use at least 8 characters for the new password.")
-    if (newPassword.length > 72) return setError("Use 72 characters or fewer for the new password.")
-    if (newPassword !== confirmPassword) return setError("The two new passwords are different. Type the same one in both.")
+    if (hasPassword && !currentPassword) return setError(i18nT("enterYourCurrentPasswordFirst"))
+    if (newPassword.length < 8) return setError(i18nT("useAtLeast8Characters2"))
+    if (newPassword.length > 72) return setError(i18nT("use72CharactersOrFewer2"))
+    if (newPassword !== confirmPassword) return setError(i18nT("theTwoNewPasswordsAre"))
     setSubmitting(true)
     try {
       const result = await AuthService.changePassword(currentPassword, newPassword)
@@ -90,10 +95,10 @@ function PasswordDialog({
         onChanged()
         onOpenChange(false)
       } else {
-        setError(result.msg || "Couldn't change your password. Try again.")
+        setError(result.msg || i18nT("couldnTChangeYourPassword"))
       }
     } catch {
-      setError("Couldn't change your password. Check your connection and try again.")
+      setError(i18nT("couldnTChangeYourPassword2"))
     } finally {
       setSubmitting(false)
     }
@@ -103,9 +108,9 @@ function PasswordDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{hasPassword ? "Change your password" : "Set a password"}</DialogTitle>
+          <DialogTitle>{hasPassword ? i18nT("changeYourPassword") : i18nT("setAPassword")}</DialogTitle>
           <DialogDescription>
-            {hasPassword ? "Your current password stops working once the new one is saved." : "Then you can sign in by email as well."}
+            {hasPassword ? i18nT("yourCurrentPasswordStopsWorking") : i18nT("thenYouCanSignIn")}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={submit} className="space-y-4">
@@ -113,7 +118,7 @@ function PasswordDialog({
             <PasswordField
               id="current-password"
               name="current-password"
-              label="Current password"
+              label={i18nT("currentPassword")}
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
               autoComplete="current-password"
@@ -126,11 +131,11 @@ function PasswordDialog({
             <PasswordField
               id="new-password"
               name="new-password"
-              label="New password"
+              label={i18nT("newPassword")}
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               autoComplete="new-password"
-              hint="At least 8 characters."
+              hint={i18nT("atLeast8Characters")}
               required
               minLength={8}
               visible={showNew}
@@ -141,7 +146,7 @@ function PasswordDialog({
           <AuthField
             id="confirm-new-password"
             name="confirm-new-password"
-            label="Type the new one again"
+            label={i18nT("typeTheNewOneAgain")}
             type={showNew ? "text" : "password"}
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
@@ -156,10 +161,9 @@ function PasswordDialog({
           )}
           <div className="flex justify-end gap-2">
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
-              Cancel
-            </Button>
+              {i18nT("cancel")}</Button>
             <Button type="submit" busy={submitting}>
-              {submitting ? "Saving…" : hasPassword ? "Change password" : "Set password"}
+              {submitting ? i18nT("saving") : hasPassword ? i18nT("changePassword") : i18nT("setPassword")}
             </Button>
           </div>
         </form>
@@ -169,6 +173,8 @@ function PasswordDialog({
 }
 
 export function ChangePasswordSection() {
+    const { t: i18nT } = useTranslation();
+  
   // null while it is checked, "failed" when it couldn't be.
   const [hasPassword, setHasPassword] = useState<boolean | null | "failed">(null)
   const [open, setOpen] = useState(false)
@@ -189,41 +195,40 @@ export function ChangePasswordSection() {
   // not jump when the answer comes.
   if (hasPassword === null) {
     return (
-      <div role="status" aria-label="Checking your password" className="contents">
+      <div role="status" aria-label={i18nT("checkingYourPassword")} className="contents">
         <SettingsRowsSkeleton rows={1} control="button" />
       </div>
     )
   }
 
-  if (hasPassword === "failed") return <SettingsCardError title="Couldn't check your password" onRetry={load} />
+  if (hasPassword === "failed") return <SettingsCardError title={i18nT("couldnTCheckYourPassword")} onRetry={load} />
 
   return (
     <div data-setting-row="" className="set-row flex items-center justify-between gap-6">
       <div className="min-w-0">
         <h3 className="flex items-center gap-2 text-sm font-medium leading-5">
-          {hasPassword ? "Password" : "No password yet"}
+          {hasPassword ? i18nT("password") : i18nT("noPasswordYet")}
           {changed && (
             <span data-saved-tick="" className="saved-tick inline-flex items-center gap-1 text-2xs font-medium">
               <Check className="size-3.5" aria-hidden="true" />
-              Changed
-            </span>
+              {i18nT("changed")}</span>
           )}
         </h3>
         <p className="text-xs text-muted-foreground text-pretty">
-          {hasPassword ? "The password you sign in with by email." : "You sign in another way. Add a password to sign in by email too."}
+          {hasPassword ? i18nT("thePasswordYouSignIn") : i18nT("youSignInAnotherWay")}
         </p>
       </div>
       <Button
         variant="secondary"
         size="sm"
         className="shrink-0"
-        aria-label={hasPassword ? "Change password" : "Set a password"}
+        aria-label={hasPassword ? i18nT("changePassword") : i18nT("setAPassword")}
         onClick={() => setOpen(true)}
       >
-        {hasPassword ? "Change…" : "Set a password…"}
+        {hasPassword ? i18nT("change3") : i18nT("setAPassword2")}
       </Button>
       <span className="sr-only" role="status" aria-live="polite">
-        {changed ? "Password changed" : ""}
+        {changed ? i18nT("passwordChanged") : ""}
       </span>
       <PasswordDialog
         open={open}

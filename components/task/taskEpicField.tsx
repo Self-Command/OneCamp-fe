@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The task panel's Epic row (jira-01 J-H): the epic of its project the task
 // is in, and for whoever may change the task, its project's epics to move it
@@ -31,6 +32,8 @@ const named = (e: Epic) => (
 )
 
 export function TaskEpicField({ taskUUID, projectUUID, epic, canEdit }: { taskUUID: string; projectUUID: string; epic: Epic | null; canEdit: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   const [wanted, setWanted] = React.useState(false)
   const [busy, setBusy] = React.useState(false)
   const { revalidateTaskKeys } = useTaskUpdate()
@@ -41,7 +44,7 @@ export function TaskEpicField({ taskUUID, projectUUID, epic, canEdit }: { taskUU
   const options: PickOption[] = epics.map((e) => ({ id: e.task_uuid, label: named(e) }))
   if (epic && !options.some((o) => o.id === epic.task_uuid)) options.unshift({ id: epic.task_uuid, label: named(epic) })
   if (wanted && !project.data) options.push({ id: "-", label: project.isError ? "Couldn't load the epics." : "Loading…", disabled: true })
-  else if (wanted && epics.length === 0) options.push({ id: "-", label: "No epic in this project yet: make one by giving a task the type Epic.", disabled: true })
+  else if (wanted && epics.length === 0) options.push({ id: "-", label: i18nT("noEpicInThisProject"), disabled: true })
 
   const pick = async (id: string) => {
     const was = epic?.task_uuid ?? ""
@@ -53,7 +56,7 @@ export function TaskEpicField({ taskUUID, projectUUID, epic, canEdit }: { taskUU
       revalidateTaskKeys(projectUUID)
       void project.mutate()
     } catch (e) {
-      toast({ title: "The epic didn't change", description: apiErrorMessage(e, "Nothing changed. Try again."), tone: "error" })
+      toast({ title: i18nT("theEpicDidnTChange"), description: apiErrorMessage(e, i18nT("nothingChangedTryAgain")), tone: "error" })
     } finally {
       setBusy(false)
     }
@@ -62,7 +65,7 @@ export function TaskEpicField({ taskUUID, projectUUID, epic, canEdit }: { taskUU
   return (
     <>
       <TaskPickRow
-        label="Epic"
+        label={i18nT("epic")}
         none="No epic"
         current={epic ? { id: epic.task_uuid, label: named(epic) } : null}
         options={options}

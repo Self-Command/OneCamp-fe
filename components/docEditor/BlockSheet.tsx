@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import type { Editor } from "@tiptap/core"
@@ -29,6 +30,8 @@ const GROUP_LABEL: Record<string, string> = { style: "Style", block: "Block", mo
 const KEEP_OPEN = new Set(["block.moveUp", "block.moveDown"])
 
 export default function BlockSheet({ editor, docId, request, onClose }: { editor: Editor; docId: string; request: BlockMenuRequest; onClose(refocus: boolean): void }) {
+    const { t: i18nT } = useTranslation();
+  
   const gate = useEditionGate()
   useRegistryVersion()
   const [req, setReq] = React.useState(request)
@@ -62,7 +65,7 @@ export default function BlockSheet({ editor, docId, request, onClose }: { editor
       label={row.label}
       destructive={row.danger}
       onClick={() => (row.list ? setList(row.list) : row.run())}
-      trailing={row.list ? <ChevronRight aria-hidden="true" className="size-4 text-ink-3" /> : row.checked ? <Check aria-label="Current" className="size-4 text-ink-2" /> : undefined}
+      trailing={row.list ? <ChevronRight aria-hidden="true" className="size-4 text-ink-3" /> : row.checked ? <Check aria-label={i18nT("current")} className="size-4 text-ink-2" /> : undefined}
     />
   )
 
@@ -70,18 +73,18 @@ export default function BlockSheet({ editor, docId, request, onClose }: { editor
     <Drawer detent="menu" open onOpenChange={(open) => !open && onClose(false)}>
       <DrawerContent data-block-sheet="">
         <div className="w-full pb-2">
-          <DrawerTitle className="px-4 pb-1 pt-2 text-meta font-medium text-ink-3">{list === "turn" ? "Turn into" : list === "dir" ? "Text direction" : chosenLabel(editor, blocks, gate)}</DrawerTitle>
-          <DrawerDescription className="sr-only">Actions for the block you held</DrawerDescription>
+          <DrawerTitle className="px-4 pb-1 pt-2 text-meta font-medium text-ink-3">{list === "turn" ? i18nT("turnInto") : list === "dir" ? i18nT("textDirection") : chosenLabel(editor, blocks, gate)}</DrawerTitle>
+          <DrawerDescription className="sr-only">{i18nT("actionsForTheBlockYou")}</DrawerDescription>
           {list ? (
             <>
-              <SheetGroup label="Back">
-                <DrawerItem icon={ChevronLeft as LucideIcon} label="Back" onClick={() => setList(null)} />
+              <SheetGroup label={i18nT("back")}>
+                <DrawerItem icon={ChevronLeft as LucideIcon} label={i18nT("back")} onClick={() => setList(null)} />
               </SheetGroup>
-              <SheetGroup label={list === "turn" ? "Turn into" : "Text direction"}>{rows[list].map(item)}</SheetGroup>
+              <SheetGroup label={list === "turn" ? i18nT("turnInto") : i18nT("textDirection")}>{rows[list].map(item)}</SheetGroup>
             </>
           ) : (
             groups.map((g) => (
-              <SheetGroup key={g[0].group} label={GROUP_LABEL[g[0].group] ?? "Actions"}>
+              <SheetGroup key={g[0].group} label={GROUP_LABEL[g[0].group] ?? i18nT("actions")}>
                 {g.map(item)}
               </SheetGroup>
             ))

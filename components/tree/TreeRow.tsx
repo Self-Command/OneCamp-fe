@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // One row of a tree (S6's 30px nav row, indented 16px a level): a chevron in
 // place of the icon when it has children (on hover, or while open), the title,
@@ -75,6 +76,8 @@ export interface TreeRowProps {
 }
 
 export const TreeRow = memo(function TreeRow(p: TreeRowProps) {
+    const { t: i18nT } = useTranslation();
+  
   const label = p.title || p.placeholder
   const inset = p.inset ?? 8
   // The row's own glyphs, made again only when what they show changes: a row
@@ -117,7 +120,7 @@ export const TreeRow = memo(function TreeRow(p: TreeRowProps) {
         <button
           type="button"
           tabIndex={-1}
-          aria-label={p.selected ? `Unselect ${label}` : `Select ${label}`}
+          aria-label={p.selected ? i18nT("unselect", { value0: (label) }) : i18nT("select3", { value0: (label) })}
           data-tree-check=""
           data-checked={p.selected ? "true" : "false"}
           data-touch-target=""
@@ -147,7 +150,7 @@ export const TreeRow = memo(function TreeRow(p: TreeRowProps) {
             <button
               type="button"
               tabIndex={-1}
-              aria-label={p.open ? `Close ${label}` : `Open ${label}`}
+              aria-label={p.open ? i18nT("close2", { value0: (label) }) : i18nT("open2", { value0: (label) })}
               data-tree-toggle=""
               data-touch-target=""
               onClick={(e) => {

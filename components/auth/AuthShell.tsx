@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The frame every signed-out screen shares: sign in, accept an invitation,
 // forgot and reset a password, unsubscribe, connect an agent, sign out and the
@@ -57,6 +58,8 @@ const CLAIM = { self: "self-hosted, your data stays on this server", cloud: "run
 
 /** "<host> · <where it runs>", or the demo's own line, with Privacy and Help when the install names its site. */
 export function TrustLine() {
+    const { t: i18nT } = useTranslation();
+  
   const host = useHost()
   const hosting = useHosting()
   const claim = hosting && hosting !== "demo" ? CLAIM[hosting] : ""
@@ -66,7 +69,7 @@ export function TrustLine() {
       <span className="inline-flex items-start gap-1.5">
       {claim && <ShieldCheck aria-hidden="true" className="mt-0.5" />}
       {hosting === "demo" ? (
-        <span>Shared demo</span>
+        <span>{i18nT("sharedDemo")}</span>
       ) : (
         <span>
           {host && <span translate="no">{host}</span>}
@@ -78,12 +81,10 @@ export function TrustLine() {
       {site && (
         <span className={`inline-flex items-center gap-1.5${claim ? " pl-5" : ""}`}>
           <a href={`${site}/privacy`} target="_blank" rel="noopener noreferrer">
-            Privacy
-          </a>
+            {i18nT("privacy")}</a>
           <span aria-hidden="true">·</span>
           <a href={`${site}/docs`} target="_blank" rel="noopener noreferrer">
-            Help
-          </a>
+            {i18nT("help")}</a>
         </span>
       )}
     </footer>
@@ -351,6 +352,8 @@ export const PasswordField = React.forwardRef<
   HTMLInputElement,
   FieldProps & { visible?: boolean; onVisibleChange?: (v: boolean) => void }
 >(function PasswordField({ visible: controlled, onVisibleChange, below, onKeyDown, onKeyUp, onBlur, ...props }, ref) {
+    const { t: i18nT } = useTranslation();
+  
   const [own, setOwn] = useState(false)
   const visible = controlled ?? own
   const toggle = () => (onVisibleChange ? onVisibleChange(!visible) : setOwn(!visible))
@@ -372,7 +375,7 @@ export const PasswordField = React.forwardRef<
         onBlur?.(e)
       }}
       end={
-        <button type="button" onClick={toggle} aria-label={visible ? "Hide password" : "Show password"} aria-pressed={visible} className="auth-eye">
+        <button type="button" onClick={toggle} aria-label={visible ? i18nT("hidePassword") : i18nT("showPassword")} aria-pressed={visible} className="auth-eye">
           <Eye className="auth-eye-show" aria-hidden="true" />
           <EyeOff className="auth-eye-hide" aria-hidden="true" />
         </button>
@@ -382,8 +385,7 @@ export const PasswordField = React.forwardRef<
           {caps.on && (
             <p className="auth-caps" role="status">
               <ArrowBigUp className="h-3.5 w-3.5" aria-hidden="true" />
-              Caps Lock is on
-            </p>
+              {i18nT("capsLockIsOn")}</p>
           )}
           {below}
         </>
@@ -445,6 +447,8 @@ export function FormProblem({ children, id }: { children: React.ReactNode; id?: 
  * and the fixed address on an invitation.
  */
 export function IdentityChip({ email, onChange }: { email: string; onChange?: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <div className="auth-chipid" data-identity-chip="">
       <AuthAvatar seed={email} size={24} />
@@ -455,11 +459,10 @@ export function IdentityChip({ email, onChange }: { email: string; onChange?: ()
         <button
           type="button"
           onClick={onChange}
-          aria-label={`Change the email, ${email}`}
+          aria-label={i18nT("changeTheEmail", { value0: (email) })}
           className="inline-flex h-11 items-center rounded-md px-2 text-xs font-medium text-brand-text hover:underline md:h-6"
         >
-          Change
-        </button>
+          {i18nT("change2")}</button>
       )}
     </div>
   )
@@ -467,6 +470,8 @@ export function IdentityChip({ email, onChange }: { email: string; onChange?: ()
 
 /** "Step 1 of 3 · Your account": three 4px dots, the current one brand. */
 export function StepPill({ step, of = 3, label }: { step: number; of?: number; label: string }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <span className="auth-steppill" data-step-pill="">
       <span className="inline-flex gap-1" aria-hidden="true">
@@ -474,7 +479,7 @@ export function StepPill({ step, of = 3, label }: { step: number; of?: number; l
           <i key={i} data-on={i + 1 === step ? "" : undefined} />
         ))}
       </span>
-      Step {step} of {of} · {label}
+      {i18nT("step")}{" "}{step} {i18nT("of")}{" "}{of} · {label}
     </span>
   )
 }
@@ -509,8 +514,10 @@ export function StrengthMeter({ password }: { password: string }) {
 
 /** The 14px moss check inside a repeated password's right edge, once the two match. */
 export function MatchCheck() {
+    const { t: i18nT } = useTranslation();
+  
   return (
-    <span className="auth-match" data-match-check="" role="img" aria-label="They match">
+    <span className="auth-match" data-match-check="" role="img" aria-label={i18nT("theyMatch")}>
       <Check className="h-3.5 w-3.5" aria-hidden="true" />
     </span>
   )

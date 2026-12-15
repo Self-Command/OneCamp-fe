@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { DrawerItem } from "@/components/drawers/drawerItem"
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer"
@@ -23,20 +24,22 @@ export function MoveSheet({
   onOpenTask: (t: BacklogTask) => void
   onMove: (t: BacklogTask, to: string) => void
 }) {
-  const places = [...cycles.map((c) => ({ id: c.id, label: cycleLabel(c) })), { id: BACKLOG, label: "Backlog" }]
+    const { t: i18nT } = useTranslation();
+  
+  const places = [...cycles.map((c) => ({ id: c.id, label: cycleLabel(c) })), { id: BACKLOG, label: i18nT("backlog") }]
   return (
     <Drawer detent="menu" open={task !== null} onOpenChange={onOpenChange}>
       <DrawerContent data-move-sheet="">
         <DrawerHeader className="px-5 pb-1 pt-2">
           <DrawerTitle className="line-clamp-2 text-sm font-[510] leading-5">{task?.task_name}</DrawerTitle>
-          <DrawerDescription className="sr-only">Open the task, or move it to a cycle or the backlog.</DrawerDescription>
+          <DrawerDescription className="sr-only">{i18nT("openTheTaskOrMove2")}</DrawerDescription>
         </DrawerHeader>
         {task && (
           <div className="pb-2">
-            <SheetGroup label="Task">
+            <SheetGroup label={i18nT("task")}>
               <DrawerItem
                 icon={ArrowUpRight}
-                label="Open task"
+                label={i18nT("openTask2")}
                 onClick={() => {
                   onOpenChange(false)
                   onOpenTask(task)
@@ -44,9 +47,8 @@ export function MoveSheet({
               />
             </SheetGroup>
             <p aria-hidden="true" className="px-5 pb-1 pt-3 text-xs font-[510] text-ink-3">
-              Move to
-            </p>
-            <SheetGroup label="Move to">
+              {i18nT("moveTo2")}</p>
+            <SheetGroup label={i18nT("moveTo2")}>
               {places.map((p) => (
                 <DrawerItem
                   key={p.id}

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A project's SLAs (linear-24 W2): its admins turn them on (the project's
 // policy "projects.sla", read and saved as who can change tasks is), keep the
@@ -93,6 +94,8 @@ function weekOf(h?: SlaHours): Week {
 }
 
 export function ProjectSlaDialog({ projectId, calls, open, onOpenChange }: { projectId: string; calls: ProjectCalls; open: boolean; onOpenChange: (o: boolean) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const key = `/project/${projectId}/sla`
   const { http, quiet, mutate } = calls
   const load = React.useCallback(() => http.get<{ data: SlaView }>(key, quiet).then((r) => ({ ...r.data, data: r.data.data && viewOf(r.data.data) })), [http, key, quiet])
@@ -191,9 +194,9 @@ export function ProjectSlaDialog({ projectId, calls, open, onOpenChange }: { pro
       void write(() => http.delete(`${key}/rules/${r.id}`, quiet), r.virtual ? undefined : { what: deletedTitle(r.name, "SLA rule"), send: () => restore(http, "sla_rule", r.id) })
     if (!r.virtual) return drop()
     calls.confirm({
-      title: `Remove the SLA rule "${r.name}"?`,
-      description: "These are the defaults: the defaults become this project's own rules, and this one goes. It can't be undone.",
-      confirmText: "Remove rule",
+      title: i18nT("removeTheSLARule", { value0: (r.name) }),
+      description: i18nT("theseAreTheDefaultsThe"),
+      confirmText: i18nT("removeRule"),
       destructive: true,
       onConfirm: drop,
     })
@@ -211,35 +214,34 @@ export function ProjectSlaDialog({ projectId, calls, open, onOpenChange }: { pro
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">SLAs <SavedTick status={status} /></DialogTitle>
-          <DialogDescription>How long this project&apos;s tasks may wait for an answer, and the hours its clock counts.</DialogDescription>
+          <DialogTitle className="flex items-center gap-2">{i18nT("sLAs")}{" "}<SavedTick status={status} /></DialogTitle>
+          <DialogDescription>{i18nT("howLongThisProjectS")}</DialogDescription>
         </DialogHeader>
         {!view ? (
           read.failed ? (
             <ReadFailed what="The SLAs" again={read.again} />
           ) : (
-            <p className="text-sm text-ink-3" aria-busy="true">Reading the SLAs…</p>
+            <p className="text-sm text-ink-3" aria-busy="true">{i18nT("readingTheSLAs")}</p>
           )
         ) : (
           <OverlayBody className="space-y-5">
-            {!manage && <p className="text-sm text-ink-2">Only the project&apos;s admins can change its SLAs.</p>}
-            {offline && <p className="text-sm text-ink-2" role="status">You&apos;re offline, so nothing was changed. Try again once you&apos;re back online.</p>}
-            {failed && <p className="text-sm text-danger-ink" role="alert">{failed.error || "That couldn't be saved."}</p>}
+            {!manage && <p className="text-sm text-ink-2">{i18nT("onlyTheProjectSAdmins")}</p>}
+            {offline && <p className="text-sm text-ink-2" role="status">{i18nT("youReOfflineSoNothing")}</p>}
+            {failed && <p className="text-sm text-danger-ink" role="alert">{failed.error || i18nT("thatCouldnTBeSaved2")}</p>}
             <label className="flex items-center justify-between gap-3 text-sm font-medium">
-              SLAs on
-              <Switch aria-label="SLAs on" checked={on} disabled={!manage || policy.status.state === "saving"} onCheckedChange={(v) => turn(v === true)} />
+              {i18nT("sLAsOn")}<Switch aria-label={i18nT("sLAsOn")} checked={on} disabled={!manage || policy.status.state === "saving"} onCheckedChange={(v) => turn(v === true)} />
             </label>
 
             <section aria-labelledby="sla-rules" className="space-y-2">
-              <h3 id="sla-rules" className="text-sm font-semibold">Rules, first match wins</h3>
-              {view.defaults && rules.length > 0 && <p className="text-xs text-ink-2">These are the defaults. They apply until an admin changes them.</p>}
-              {rules.length === 0 && editing !== "new" && <p className="text-sm text-ink-2">No SLA rules yet. Without one, no task has an SLA.</p>}
+              <h3 id="sla-rules" className="text-sm font-semibold">{i18nT("rulesFirstMatchWins")}</h3>
+              {view.defaults && rules.length > 0 && <p className="text-xs text-ink-2">{i18nT("theseAreTheDefaultsThey")}</p>}
+              {rules.length === 0 && editing !== "new" && <p className="text-sm text-ink-2">{i18nT("noSLARulesYetWithout")}</p>}
               <ol className="space-y-2">
                 {rules.map((r, i) =>
                   editing !== "new" && editing?.id === r.id ? (
                     <li key={r.id}><RuleForm rule={r} types={types} onCancel={() => setEditing(null)} onSave={(input) => save(r, input).then((held) => held && setEditing(null))} /></li>
                   ) : (
-                    <li key={r.id} role="group" aria-label={`Rule ${i + 1}: ${r.name}`} className="flex items-start gap-2 rounded-lg border border-line px-3 py-2">
+                    <li key={r.id} role="group" aria-label={i18nT("rule", { value0: (i + 1), value1: (r.name) })} className="flex items-start gap-2 rounded-lg border border-line px-3 py-2">
                       <div className="min-w-0 flex-1">
                         <div className="truncate text-sm font-medium">{r.name}</div>
                         <div className="text-xs text-ink-2">{slaSpan(r.target_minutes * 60_000).long}, {CLOCKS[r.clock] ?? r.clock} · {matchWords(r, types.types ?? [])}</div>
@@ -247,10 +249,10 @@ export function ProjectSlaDialog({ projectId, calls, open, onOpenChange }: { pro
                       {/* A member reads the rules: no actions drawn (CR-346 F5). */}
                       {manage && (
                         <div className="flex shrink-0 items-center gap-1" data-touch-group="">
-                          <Button size="icon-sm" variant="ghost" aria-label="Change" title="Change" onClick={() => setEditing(r)}><Pencil /></Button>
-                          <Button size="icon-sm" variant="ghost" aria-label="Move up" title="Move up" disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp /></Button>
-                          <Button size="icon-sm" variant="ghost" aria-label="Move down" title="Move down" disabled={i === rules.length - 1} onClick={() => move(i, 1)}><ArrowDown /></Button>
-                          <Button size="icon-sm" variant="ghost" aria-label="Remove" title="Remove" onClick={() => remove(r)}><Trash2 /></Button>
+                          <Button size="icon-sm" variant="ghost" aria-label={i18nT("change2")} title={i18nT("change2")} onClick={() => setEditing(r)}><Pencil /></Button>
+                          <Button size="icon-sm" variant="ghost" aria-label={i18nT("moveUp2")} title={i18nT("moveUp2")} disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp /></Button>
+                          <Button size="icon-sm" variant="ghost" aria-label={i18nT("moveDown2")} title={i18nT("moveDown2")} disabled={i === rules.length - 1} onClick={() => move(i, 1)}><ArrowDown /></Button>
+                          <Button size="icon-sm" variant="ghost" aria-label={i18nT("remove")} title={i18nT("remove")} onClick={() => remove(r)}><Trash2 /></Button>
                         </div>
                       )}
                     </li>
@@ -259,14 +261,14 @@ export function ProjectSlaDialog({ projectId, calls, open, onOpenChange }: { pro
               </ol>
               {editing === "new" && <RuleForm types={types} onCancel={() => setEditing(null)} onSave={(input) => save(null, input).then((held) => held && setEditing(null))} />}
               {manage && editing === null && (
-                <Button size="sm" variant="outline" onClick={() => setEditing("new")}><Plus /> Add a rule</Button>
+                <Button size="sm" variant="outline" onClick={() => setEditing("new")}><Plus /> {i18nT("addARule")}</Button>
               )}
             </section>
 
             <section aria-labelledby="sla-hours" className="space-y-2">
-              <h3 id="sla-hours" className="text-sm font-semibold">Business hours</h3>
+              <h3 id="sla-hours" className="text-sm font-semibold">{i18nT("businessHours")}</h3>
               <p className="text-xs text-ink-2">
-                The business clock counts these hours{view.hours?.tz ? `, in ${view.hours.tz}` : ""}.{view.hours_set ? "" : " Until an admin sets them, it counts Monday to Friday."}
+                {i18nT("theBusinessClockCountsThese")}{view.hours?.tz ? i18nT("in6", { value0: (view.hours.tz) }) : ""}.{view.hours_set ? "" : i18nT("untilAnAdminSetsThem")}
               </p>
               <WeekHoursEditor week={shownWeek} order={weekOrder(1)} onWeek={setWeek} readOnly={!manage} />
               {hoursProblem && <p className="text-xs text-danger-ink">{hoursProblem}</p>}
@@ -275,8 +277,8 @@ export function ProjectSlaDialog({ projectId, calls, open, onOpenChange }: { pro
         )}
         {view && manage && (
           <DialogFooter>
-            <Button variant="ghost" onClick={() => onOpenChange(false)}>Close</Button>
-            <Button disabled={!week || !!hoursProblem || status.state === "saving"} onClick={saveHours}>Save hours</Button>
+            <Button variant="ghost" onClick={() => onOpenChange(false)}>{i18nT("closeAction")}</Button>
+            <Button disabled={!week || !!hoursProblem || status.state === "saving"} onClick={saveHours}>{i18nT("saveHours")}</Button>
           </DialogFooter>
         )}
       </DialogContent>
@@ -303,6 +305,8 @@ const TIME_RANGE = "A rule's time is between a minute and a year."
  * the time is out of range, said or not. Cancel and Save rule are a finger's height on a phone, as its fields are.
  */
 function RuleForm({ rule, types, onSave, onCancel }: { rule?: SlaRule; types: SlaTypes; onSave: (input: RuleInput) => Promise<unknown>; onCancel: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [name, setName] = React.useState(rule?.name ?? "")
   const [hours, setHours] = React.useState(rule ? String(rule.target_minutes / 60) : "")
   const sending = React.useRef(false)
@@ -357,13 +361,13 @@ function RuleForm({ rule, types, onSave, onCancel }: { rule?: SlaRule; types: Sl
     >
       <div className="grid gap-3 sm:grid-cols-[1fr_8rem]">
         <label className="space-y-1 text-xs font-medium">
-          <span>Rule name</span>
+          <span>{i18nT("ruleName")}</span>
           <Input value={name} maxLength={80} onChange={(e) => setName(e.target.value)} />
         </label>
         {/* The field and its line, 4 px under it: a gap, which a hidden line takes no room from (space-y would). */}
         <div className="flex flex-col gap-1">
           <label className="block space-y-1 text-xs font-medium">
-            <span>Target, hours</span>
+            <span>{i18nT("targetHours")}</span>
             <Input
               type="number"
               inputMode="decimal"
@@ -389,12 +393,12 @@ function RuleForm({ rule, types, onSave, onCancel }: { rule?: SlaRule; types: Sl
       {choices(3, "Made in, none is any", Object.entries(SOURCES).map(([s, words]) => chip(sources.includes(s), `From ${words}`, () => setSources(flip(sources, s)))))}
       <TypeChoices types={types} picked={typeIds} chip={chip} choices={choices} onPick={(id) => setTypeIds(flip(typeIds, id))} onDrop={setTypeIds} />
       <label className="block space-y-1 text-xs font-medium">
-        <span>Labels, comma separated (none is any)</span>
-        <Input aria-label="Labels" value={labels} onChange={(e) => setLabels(e.target.value)} />
+        <span>{i18nT("labelsCommaSeparatedNoneIs")}</span>
+        <Input aria-label={i18nT("labels")} value={labels} onChange={(e) => setLabels(e.target.value)} />
       </label>
       <div className="flex justify-end gap-2">
-        <Button type="button" size="sm" variant="ghost" className="max-sm:h-11" onClick={onCancel}>Cancel</Button>
-        <Button type="button" size="sm" variant="secondary" className="max-sm:h-11" disabled={!ready} busy={busy} onClick={submit}>Save rule</Button>
+        <Button type="button" size="sm" variant="ghost" className="max-sm:h-11" onClick={onCancel}>{i18nT("cancel")}</Button>
+        <Button type="button" size="sm" variant="secondary" className="max-sm:h-11" disabled={!ready} busy={busy} onClick={submit}>{i18nT("saveRule")}</Button>
       </div>
     </form>
   )
@@ -402,10 +406,12 @@ function RuleForm({ rule, types, onSave, onCancel }: { rule?: SlaRule; types: Sl
 
 /** A read that failed, in the dialog's words, with Try again. */
 function ReadFailed({ what, again }: { what: string; again: () => Promise<void> }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <p className="text-sm text-ink-2" role="status">
-      {what} couldn&apos;t be read.{" "}
-      <Button type="button" size="sm" variant="ghost" onClick={() => void again()}>Try again</Button>
+      {what} {i18nT("couldnTBeRead2")}{" "}
+      <Button type="button" size="sm" variant="ghost" onClick={() => void again()}>{i18nT("tryAgain")}</Button>
     </p>
   )
 }
@@ -430,10 +436,12 @@ function TypeChoices({
   onPick: (id: string) => void
   onDrop: (ids: string[]) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const list = types.types
   if (!list) {
     if (types.failed) return <ReadFailed what="The work types" again={types.again} />
-    return <p className="text-xs text-ink-3" aria-busy="true">Reading the work types…</p>
+    return <p className="text-xs text-ink-3" aria-busy="true">{i18nT("readingTheWorkTypes")}</p>
   }
   if (!list.length) return null
   const gone = picked.filter((id) => !list.some((t) => t.id === id))

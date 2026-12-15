@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { displayNameOf } from "@/lib/personName"
 import * as React from "react";
@@ -132,6 +133,8 @@ const AI_BUTTON = (open: boolean) =>
 const AI_REFUSAL = { status: apiErrorStatus, reason: refusalReason };
 
 export default function BoardPage() {
+    const { t: i18nT } = useTranslation();
+  
   const params = useParams();
   const boardId = params?.["board-id"] as string;
   const dispatch = useDispatch();
@@ -300,7 +303,7 @@ export default function BoardPage() {
         data: {
           title: "Delete this board?",
           description: "It's removed for everyone, with everything drawn on it. This can't be undone.",
-          confirmText: "Delete board",
+          confirmText: i18nT("deleteBoard"),
           destructive: true,
           onConfirm: performDelete,
         },
@@ -317,7 +320,7 @@ export default function BoardPage() {
       <div className="dot-ground flex h-full w-full items-center justify-center" data-board-opening="">
         <div className="flex items-center gap-2 text-ui-sm text-ink-3" role="status">
           <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-          <span>Opening the board…</span>
+          <span>{i18nT("openingTheBoard")}</span>
         </div>
       </div>
     );
@@ -331,7 +334,7 @@ export default function BoardPage() {
         error={boardError}
         noun="board"
         onRetry={() => void reloadBoard()}
-        back={{ label: "Back to boards", href: app_board_path }}
+        back={{ label: i18nT("backToBoards"), href: app_board_path }}
         className="pt-20"
       />
     );
@@ -362,7 +365,7 @@ export default function BoardPage() {
         {/* Star and unstar go through the workbench (lib/places/starring), off the route's first load. */}
         <DropdownMenuItem onClick={() => run(starred ? "unstar" : "star")}>
           <Star className={cn("mr-2 size-4", starred && "fill-camp-sun text-camp-sun")} aria-hidden="true" />
-          {starred ? "Unstar board" : "Star board"}
+          {starred ? i18nT("unstarBoard") : i18nT("starBoard")}
         </DropdownMenuItem>
         {excalApi && (
           <>
@@ -378,52 +381,42 @@ export default function BoardPage() {
             {/* PDF of the frames, the notes as CSV, a board file or a picture (miro-36). */}
             <DropdownMenuItem onClick={handOff.to(() => run("export"))}>
               <Download className="mr-2 size-4" />
-              Export…
-            </DropdownMenuItem>
+              {i18nT("export")}</DropdownMenuItem>
             <DropdownMenuItem onClick={() => excalApi.toggleSidebar({ name: "default", tab: "library" })}>
               <Library className="mr-2 size-4" />
-              Library
-            </DropdownMenuItem>
+              {i18nT("library")}</DropdownMenuItem>
             {/* Ours (miro-05): Find and replace, lit on the canvas; Excalidraw's own can't replace or be told what to find. */}
             <DropdownMenuItem onClick={handOff.to(() => run("find"))}>
               <Search className="mr-2 size-4" />
-              {hasEditAccess ? "Find and replace" : "Find on board"}
+              {hasEditAccess ? i18nT("findAndReplace") : i18nT("findOnBoard")}
             </DropdownMenuItem>
             {/* Named layers that show, hide, lock and reorder, for everyone on the board (miro-03). */}
             <DropdownMenuItem onClick={handOff.to(() => run("layers"))}>
               <Layers className="mr-2 size-4" />
-              Layers
-            </DropdownMenuItem>
+              {i18nT("layers")}</DropdownMenuItem>
             {/* Notes without the tags picked fade back, on this screen only (miro-07 5). */}
             <DropdownMenuItem onClick={handOff.to(() => run("tagFilter"))}>
               <Filter className="mr-2 size-4" />
-              Filter by tag
-            </DropdownMenuItem>
+              {i18nT("filterByTag")}</DropdownMenuItem>
             <DropdownMenuCheckboxItem checked={gridOn === true} disabled={!hasEditAccess || gridOn === null} onCheckedChange={setGrid}>
-              Show grid
-            </DropdownMenuCheckboxItem>
+              {i18nT("showGrid")}</DropdownMenuCheckboxItem>
             {hasEditAccess ? (
               <DropdownMenuCheckboxItem checked={snapOn} onCheckedChange={setSnap}>
-                Snap to shapes
-              </DropdownMenuCheckboxItem>
+                {i18nT("snapToShapes")}</DropdownMenuCheckboxItem>
             ) : null}
             <DropdownMenuCheckboxItem checked={showResolved} onCheckedChange={setShowResolved}>
-              Show resolved comments
-            </DropdownMenuCheckboxItem>
+              {i18nT("showResolvedComments")}</DropdownMenuCheckboxItem>
             <DropdownMenuCheckboxItem checked={cursorsHidden} onCheckedChange={setCursorsHidden} aria-keyshortcuts={isMobile ? undefined : "Alt+P"}>
-              Hide cursors
-            </DropdownMenuCheckboxItem>
+              {i18nT("hideCursors")}</DropdownMenuCheckboxItem>
             {hasEditAccess && boardStyle ? (
               <DropdownMenuCheckboxItem checked={boardStyle === "sketch"} onCheckedChange={(on) => setBoardStyle(on ? "sketch" : "clean")}>
-                Hand-drawn style
-              </DropdownMenuCheckboxItem>
+                {i18nT("handDrawnStyle")}</DropdownMenuCheckboxItem>
             ) : null}
             {/* A phone has no keys to learn. */}
             {!isMobile ? (
               <DropdownMenuItem onClick={() => excalApi.updateScene({ appState: { openDialog: { name: "help" } } as never })}>
                 <HelpCircle className="mr-2 size-4" />
-                Keyboard shortcuts
-              </DropdownMenuItem>
+                {i18nT("keyboardShortcuts")}</DropdownMenuItem>
             ) : null}
           </>
         )}
@@ -432,26 +425,21 @@ export default function BoardPage() {
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={handOff.to(() => dispatch(openUI({ key: "boardViewers", data: { boardId } })))}>
               <Eye className="mr-2 size-4" />
-              Viewed by
-            </DropdownMenuItem>
+              {i18nT("viewedBy")}</DropdownMenuItem>
             <DropdownMenuItem onClick={handOff.to(() => dispatch(openUI({ key: "boardVersionHistory", data: { boardId } })))}>
               <History className="mr-2 size-4" />
-              Version history
-            </DropdownMenuItem>
+              {i18nT("versionHistory")}</DropdownMenuItem>
             <DropdownMenuItem onClick={handOff.to(() => setLabelOpen(true))}>
               <ShieldCheck className="mr-2 size-4" />
-              Label…
-            </DropdownMenuItem>
+              {i18nT("label2")}</DropdownMenuItem>
             {/* For anyone in the workspace to start a board from (miro-19 3). */}
             <DropdownMenuItem onClick={handOff.to(() => run("saveTemplate"))} disabled={!excalApi}>
               <LayoutTemplate className="mr-2 size-4" />
-              Save as template
-            </DropdownMenuItem>
+              {i18nT("saveAsTemplate")}</DropdownMenuItem>
             {/* An .excalidraw file's drawing, laid where you're looking. */}
             <DropdownMenuItem onClick={() => run("openFile")} disabled={!excalApi}>
               <Upload className="mr-2 size-4" />
-              Open a board file…
-            </DropdownMenuItem>
+              {i18nT("openABoardFile")}</DropdownMenuItem>
           </>
         )}
         {/* Tasks and projects that link this board; nothing when none. */}
@@ -461,8 +449,7 @@ export default function BoardPage() {
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={handOff.to(confirmDelete)} className="text-danger-ink focus:text-danger-ink">
               <Trash className="mr-2 size-4" />
-              Delete board
-            </DropdownMenuItem>
+              {i18nT("deleteBoard")}</DropdownMenuItem>
           </>
         )}
       </DropdownMenuContent>
@@ -497,7 +484,7 @@ export default function BoardPage() {
           <div className="dot-ground flex h-full w-full items-center justify-center">
             <div className="flex items-center gap-2 text-ui-sm text-ink-3">
               <Loader2 className="size-4 animate-spin" />
-              <span>Joining the board…</span>
+              <span>{i18nT("joiningTheBoard")}</span>
             </div>
           </div>
         )}
@@ -568,14 +555,14 @@ export default function BoardPage() {
                 ) : (
                   <>
                     <Loader2 className="size-3.5 animate-spin" />
-                    <span>Reconnecting…</span>
+                    <span>{i18nT("reconnecting")}</span>
                   </>
                 )}
               </div>
             )}
           </div>
           <div className="shrink-0">
-            <ChromeCluster label="Board tools">
+            <ChromeCluster label={i18nT("boardTools")}>
               {awarenessUsers.length > 0 && (
                 <>
                   {/* Here now's Jump to and Follow, for a board (miro-04 4): the workbench answers on this bus. */}
@@ -597,14 +584,14 @@ export default function BoardPage() {
                     </ClusterButton>
                   ))}
                   {aiOn && (
-                    <ClusterButton label="Ask AI" active={aiOpen} onClick={toggleAi} onPointerEnter={BoardAIPanel.warm} onFocus={BoardAIPanel.warm} className={AI_BUTTON(aiOpen)}>
+                    <ClusterButton label={i18nT("askAI")} active={aiOpen} onClick={toggleAi} onPointerEnter={BoardAIPanel.warm} onFocus={BoardAIPanel.warm} className={AI_BUTTON(aiOpen)}>
                       <Sparkles />
                     </ClusterButton>
                   )}
                 </>
               )}
               {canComment && (
-                <ClusterButton label={commentMode ? "Click the board to place a comment" : "Comment"} active={commentMode} onClick={() => setCommentMode((m) => !m)}>
+                <ClusterButton label={commentMode ? i18nT("clickTheBoardToPlace") : i18nT("comment")} active={commentMode} onClick={() => setCommentMode((m) => !m)}>
                   <MessageCircle />
                 </ClusterButton>
               )}
@@ -613,8 +600,7 @@ export default function BoardPage() {
                   <ClusterDivider />
                   <Button size="sm" className="h-8 gap-1.5 px-3" onClick={() => dispatch(openUI({ key: "boardShare", data: { boardId } }))}>
                     <Share2 className="size-3.5" />
-                    Share
-                  </Button>
+                    {i18nT("share")}</Button>
                 </>
               )}
             </ChromeCluster>
@@ -634,27 +620,27 @@ export default function BoardPage() {
       {isMobile && (
         <div className="pointer-events-none absolute inset-x-3 top-3 z-20 flex flex-wrap-reverse items-center justify-end gap-2" data-board-phone-actions="" data-board-top="">
           {labelChip(true)}
-          <ChromeCluster label="Board tools" className="h-12 gap-0 rounded-[14px] p-0.5 [&_button]:size-11">
+          <ChromeCluster label={i18nT("boardTools")} className="h-12 gap-0 rounded-[14px] p-0.5 [&_button]:size-11">
             {hasEditAccess && (
               <>
-                <ClusterButton label="Add a note" onClick={() => run("note")}>
+                <ClusterButton label={i18nT("addANote")} onClick={() => run("note")}>
                   <Plus />
                 </ClusterButton>
                 {aiOn && (
-                  <ClusterButton label="Ask AI" active={aiOpen} onClick={toggleAi} onPointerEnter={BoardAIPanel.warm} onFocus={BoardAIPanel.warm} className={AI_BUTTON(aiOpen)}>
+                  <ClusterButton label={i18nT("askAI")} active={aiOpen} onClick={toggleAi} onPointerEnter={BoardAIPanel.warm} onFocus={BoardAIPanel.warm} className={AI_BUTTON(aiOpen)}>
                     <Sparkles />
                   </ClusterButton>
                 )}
               </>
             )}
             {canComment && (
-              <ClusterButton label="Add a comment" active={commentMode} onClick={() => setCommentMode((m) => !m)}>
+              <ClusterButton label={i18nT("addAComment")} active={commentMode} onClick={() => setCommentMode((m) => !m)}>
                 <MessageCircle />
               </ClusterButton>
             )}
             {hasEditAccess && (
               <>
-                <ClusterButton label="Share board" onClick={() => dispatch(openUI({ key: "boardShare", data: { boardId } }))}>
+                <ClusterButton label={i18nT("shareBoard")} onClick={() => dispatch(openUI({ key: "boardShare", data: { boardId } }))}>
                   <Share2 />
                 </ClusterButton>
               </>
@@ -664,7 +650,7 @@ export default function BoardPage() {
             </React.Suspense>
             {callButton(true)}
             {menu(
-              <ClusterButton label="Board options">
+              <ClusterButton label={i18nT("boardOptions")}>
                 <Ellipsis />
               </ClusterButton>,
               "end",

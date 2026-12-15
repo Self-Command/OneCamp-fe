@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
@@ -47,6 +48,8 @@ import {
  * app's row. Everything it changes is in the audit log.
  */
 export default function AppAccessSheet({ appId, appName, onClose }: { appId: string; appName: string; onClose: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const { data, isLoading, isError, mutate } = useFetch<unknown>(appAccessRoutes.identity(appId), undefined, { revalidateOnFocus: false }, OWN_ERRORS)
   const access = readAppAccess(data)
   const writer = useAccessWriter(appId, () => void mutate())
@@ -56,7 +59,7 @@ export default function AppAccessSheet({ appId, appName, onClose }: { appId: str
       <SheetContent data-app-access="" className="flex w-full flex-col sm:max-w-lg">
         <SheetHeader>
           <SheetTitle>{appName}</SheetTitle>
-          <SheetDescription>What it may do, where it may reach, and its tokens. Every change here is in the audit log.</SheetDescription>
+          <SheetDescription>{i18nT("whatItMayDoWhere")}</SheetDescription>
         </SheetHeader>
         <OverlayBody className="flex-1">
         {access ? (
@@ -70,11 +73,9 @@ export default function AppAccessSheet({ appId, appName, onClose }: { appId: str
         {draft.changed && (
           <OverlayFooter className="flex justify-end gap-2 pt-3" data-scopes-save="">
             <Button type="button" variant="ghost" onClick={draft.undo}>
-              Undo changes
-            </Button>
+              {i18nT("undoChanges")}</Button>
             <Button type="button" {...busyWith(writer.busy, "scopes")} onClick={() => void draft.save()}>
-              Save scopes
-            </Button>
+              {i18nT("saveScopes")}</Button>
           </OverlayFooter>
         )}
       </SheetContent>
@@ -84,8 +85,10 @@ export default function AppAccessSheet({ appId, appName, onClose }: { appId: str
 
 /** The sheet while it loads, in its sections' shape. */
 function AccessSkeleton({ loading }: { loading: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
-    <div role="status" aria-label={loading ? "Loading the app's access" : undefined} className="space-y-8 py-4" aria-hidden={!loading || undefined}>
+    <div role="status" aria-label={loading ? i18nT("loadingTheAppSAccess") : undefined} className="space-y-8 py-4" aria-hidden={!loading || undefined}>
       <Skeleton className="h-14 w-full rounded-lg" />
       {[0, 1, 2].map((i) => (
         <div key={i} className="space-y-3">
@@ -112,14 +115,16 @@ function AccessBody({ appId, access, draft, writer, onChanged }: { appId: string
 
 /** Who the app acts as: its own user, made with its first token, never an admin. */
 function ItsUser({ identity }: { identity: AppIdentity }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <div data-app-user="" className="flex items-center gap-3 rounded-lg bg-muted/60 px-3 py-2.5">
       <AppIcon src={identity.icon_url} alt="" size="sm" />
       <div className="min-w-0">
-        <p className="text-sm font-medium text-foreground">{identity.name} acts as its own user</p>
+        <p className="text-sm font-medium text-foreground">{identity.name} {i18nT("actsAsItsOwnUser")}</p>
         <p className="text-xs text-muted-foreground text-pretty">
-          {identity.bot_user_id ? "Its tokens act as that user, never with an admin's powers." : "Made with its first token. Its tokens act as that user, never with an admin's powers."}
-          {!identity.enabled && " It's turned off, so its tokens don't work until it's on again."}
+          {identity.bot_user_id ? i18nT("itsTokensActAsThat") : i18nT("madeWithItsFirstToken")}
+          {!identity.enabled && i18nT("itSTurnedOffSo")}
         </p>
       </div>
     </div>
@@ -212,13 +217,15 @@ function useScopeDraft(identity: AppIdentity | undefined, writer: AccessWriter):
 }
 
 function ScopesSection({ appId, draft }: { appId: string; draft: ScopeDraft }) {
+    const { t: i18nT } = useTranslation();
+  
   const labelId = useId()
   const { data, isError, mutate } = useFetch<{ data: string[] }>(AdminGet.GetApiTokenScopes)
   const available = data?.data ?? []
   const { chosen, toggle, problem } = draft
 
   return (
-    <SettingsSection level={3} title={<span id={labelId}>What it may do</span>} description="Its tokens may carry these scopes and no others. Taking one away takes it from its tokens at once.">
+    <SettingsSection level={3} title={<span id={labelId}>{i18nT("whatItMayDo")}</span>} description={i18nT("itsTokensMayCarryThese")}>
       {isError ? (
         <ErrorState compact subject="the scopes" onRetry={() => void mutate()} />
       ) : available.length === 0 ? (
@@ -238,6 +245,8 @@ function ScopesSection({ appId, draft }: { appId: string; draft: ScopeDraft }) {
 const KIND_ICON: Record<string, typeof FileText> = { doc: FileText, table: Table }
 
 function PlacesSection({ identity, writer }: { identity: AppIdentity; writer: AccessWriter }) {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const places = identity.audience.places
   const [adding, setAdding] = useState(false)
@@ -255,21 +264,21 @@ function PlacesSection({ identity, writer }: { identity: AppIdentity; writer: Ac
       toast({ ...said, tone: "success" })
       return true
     } catch (e) {
-      toast({ title: "Couldn't change where it may reach", description: apiErrorMessage(e, "Try again in a moment."), variant: "destructive" })
+      toast({ title: i18nT("couldnTChangeWhereIt"), description: apiErrorMessage(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
       return false
     }
   }
 
   const remove = (p: AppPlace) =>
     void change(`${p.kind}:${p.id}`, (audience) => withoutPlace(audience, p), {
-      title: `Removed ${placeTitle(p, tableNames)}`,
-      description: `${identity.name} can't open it by its address now.`,
+      title: i18nT("removed", { value0: (placeTitle(p, tableNames)) }),
+      description: i18nT("canTOpenItBy", { value0: (identity.name) }),
     })
 
   const add = async (p: AppPlace) => {
     const ok = await change("add", (audience) => withPlace(audience, p), {
-      title: `Added ${p.title ?? placeNoun(p.kind)}`,
-      description: `${identity.name} can open it where its user may.`,
+      title: i18nT("added", { value0: (p.title ?? placeNoun(p.kind)) }),
+      description: i18nT("canOpenItWhereIts", { value0: (identity.name) }),
     })
     if (ok) setAdding(false)
   }
@@ -277,21 +286,19 @@ function PlacesSection({ identity, writer }: { identity: AppIdentity; writer: Ac
   return (
     <SettingsSection
       level={3}
-      title="Where it may reach"
-      description="Its tokens open a doc or a table by its address only when it's listed here and the app's user may open it too."
+      title={i18nT("whereItMayReach")}
+      description={i18nT("itsTokensOpenADoc")}
       action={
         <Button type="button" size="sm" variant="secondary" className={sectionActionClass} disabled={busy !== null} onClick={() => setAdding(true)}>
           <Plus aria-hidden="true" />
-          Add a doc or table
-        </Button>
+          {i18nT("addADocOrTable2")}</Button>
       }
     >
       {places.length === 0 ? (
         <p data-places-empty="" className="rounded-lg bg-muted/60 px-3 py-3 text-sm text-muted-foreground text-pretty">
-          Nowhere yet: its tokens can&apos;t open any doc or table by its address.
-        </p>
+          {i18nT("nowhereYetItsTokensCan")}</p>
       ) : (
-        <ul aria-label={`Where ${identity.name} may reach`} className="set-card">
+        <ul aria-label={i18nT("whereMayReach", { value0: (identity.name) })} className="set-card">
           {places.map((p) => {
             const Icon = KIND_ICON[p.kind] ?? FileText
             const title = placeTitle(p, tableNames)
@@ -315,7 +322,7 @@ function PlacesSection({ identity, writer }: { identity: AppIdentity; writer: Ac
                   size="icon"
                   className="size-11 shrink-0 md:size-8"
                   {...busyWith(busy, key)}
-                  aria-label={`Remove ${title} from where ${identity.name} may reach`}
+                  aria-label={i18nT("removeFromWhereMayReach", { value0: (title), value1: (identity.name) })}
                   onClick={() => remove(p)}
                 >
                   <X aria-hidden="true" />

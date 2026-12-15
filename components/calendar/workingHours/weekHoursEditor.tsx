@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import type { ReactNode } from "react"
 import { Switch } from "@/components/ui/switch"
@@ -35,6 +36,8 @@ export function WeekHoursEditor({
   /** A day's switch, by the day's name: a booking page says "Open on Mondays" (gcal-7). */
   switchLabel?: (dayName: string) => string
 }) {
+    const { t: i18nT } = useTranslation();
+  
   if (readOnly) {
     return (
       <dl className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-2 gap-y-1.5 text-ui-sm">
@@ -43,7 +46,7 @@ export function WeekHoursEditor({
           return (
             <div key={day} className="contents" data-hours-day={day}>
               <dt className={spans.length ? "text-ink" : "text-ink-3"}>{DAY_NAMES[day]}</dt>
-              <dd className={spans.length ? "text-ink-2" : "text-ink-3"}>{spans.length ? spans.map((s) => `${words(s.start)} → ${words(s.end)}`).join(", ") : "Off"}</dd>
+              <dd className={spans.length ? "text-ink-2" : "text-ink-3"}>{spans.length ? spans.map((s) => `${words(s.start)} → ${words(s.end)}`).join(", ") : i18nT("offStatus")}</dd>
             </div>
           )
         })}
@@ -66,8 +69,7 @@ export function WeekHoursEditor({
       ))}
       <div className="flex items-center gap-3 pt-1">
         <Button type="button" size="sm" variant="ghost" className="-ml-2 text-ink-2" onClick={() => onWeek(copiedToWorkdays(week, order.find((d) => (week[String(d)] ?? []).length) ?? 1))}>
-          Copy {DAY_NAMES[order.find((d) => (week[String(d)] ?? []).length) ?? 1]}&apos;s hours to every working day
-        </Button>
+          {i18nT("copy2")}{" "}{DAY_NAMES[order.find((d) => (week[String(d)] ?? []).length) ?? 1]}{i18nT("sHoursToEveryWorking")}</Button>
       </div>
     </>
   )
@@ -101,6 +103,8 @@ export function DayHours({
   onChange: (next: Week) => void
   after?: ReactNode
 } & Record<`data-${string}`, string>) {
+    const { t: i18nT } = useTranslation();
+  
   const spans = hours[k] ?? []
   const on = spans.length > 0
   return (
@@ -118,18 +122,18 @@ export function DayHours({
         <div className="col-span-full grid gap-1 sm:col-span-1">
           {spans.map((s, i) => (
             <div key={i} className="flex flex-wrap items-center gap-1.5" data-touch-group="">
-              <TimeField bare className="h-8 w-[88px]" aria-label={`${name}: from`} value={s.start} onChange={(v) => onChange(withSpan(hours, k, i, { ...s, start: v }))} />
+              <TimeField bare className="h-8 w-[88px]" aria-label={i18nT("from4", { value0: (name) })} value={s.start} onChange={(v) => onChange(withSpan(hours, k, i, { ...s, start: v }))} />
               <span aria-hidden="true" className="text-sm text-ink-3">
                 →
               </span>
-              <TimeField bare className="h-8 w-[88px]" aria-label={`${name}: until`} since={s.start} value={s.end} onChange={(v) => onChange(withSpan(hours, k, i, { ...s, end: v }))} />
+              <TimeField bare className="h-8 w-[88px]" aria-label={i18nT("until2", { value0: (name) })} since={s.start} value={s.end} onChange={(v) => onChange(withSpan(hours, k, i, { ...s, end: v }))} />
               {spans.length > 1 ? (
-                <Button type="button" size="icon-sm" variant="ghost" aria-label={`Remove ${name}'s range`} title="Remove range" onClick={() => onChange(withoutSpan(hours, k, i))}>
+                <Button type="button" size="icon-sm" variant="ghost" aria-label={i18nT("removeSRange", { value0: (name) })} title={i18nT("removeRange")} onClick={() => onChange(withoutSpan(hours, k, i))}>
                   <X />
                 </Button>
               ) : null}
               {i === spans.length - 1 && spans.length < MAX_SPANS ? (
-                <Button type="button" size="icon-sm" variant="ghost" aria-label={`Add a range on ${name}`} title="Add a range" onClick={() => onChange(withNewSpan(hours, k))}>
+                <Button type="button" size="icon-sm" variant="ghost" aria-label={i18nT("addARangeOn", { value0: (name) })} title={i18nT("addARange")} onClick={() => onChange(withNewSpan(hours, k))}>
                   <Plus />
                 </Button>
               ) : null}

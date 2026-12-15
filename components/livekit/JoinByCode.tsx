@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useState, type FormEvent } from "react"
 import { useRouter } from "next/navigation"
@@ -13,6 +14,8 @@ import { joinTarget } from "@/lib/calls/joinTarget"
  * member door, in as yourself; a call anywhere else in a tab of its own.
  */
 export function JoinByCode() {
+    const { t: i18nT } = useTranslation();
+  
   const router = useRouter()
   const [typed, setTyped] = useState("")
   const [problem, setProblem] = useState<string | null>(null)
@@ -21,7 +24,7 @@ export function JoinByCode() {
     e.preventDefault()
     const target = joinTarget(typed, window.location.origin)
     if (!target) {
-      setProblem("Type a room's name, or paste a call's link.")
+      setProblem(i18nT("typeARoomSName"))
       return
     }
     if ("url" in target) window.open(target.url, "_blank", "noopener,noreferrer")
@@ -30,7 +33,7 @@ export function JoinByCode() {
 
   return (
     <form onSubmit={join} noValidate className="mt-4 grid gap-2 border-t border-line pt-4">
-      <Field label="Or join with a room's name or a link" error={problem}>
+      <Field label={i18nT("orJoinWithARoom")} error={problem}>
         <Input
           value={typed}
           onChange={(e) => {
@@ -44,8 +47,7 @@ export function JoinByCode() {
         />
       </Field>
       <Button type="submit" variant="secondary" size="lg" className="w-full" disabled={!typed.trim()}>
-        Join
-      </Button>
+        {i18nT("join")}</Button>
     </form>
   )
 }

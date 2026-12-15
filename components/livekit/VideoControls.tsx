@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import dynamic from "next/dynamic"
@@ -143,6 +144,8 @@ export function DeviceMenu({
   /** A lasting choice about the device, as a checkbox under the devices (push to talk, meet-18). */
   option?: { label: string; checked: boolean; onChange: (on: boolean) => void }
 }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -162,12 +165,12 @@ export function DeviceMenu({
           <React.Fragment key={g.label}>
             {i > 0 ? <DropdownMenuSeparator /> : null}
             <DropdownMenuLabel className="text-meta text-ink-3">{g.label}</DropdownMenuLabel>
-            {g.devices.length === 0 ? <DropdownMenuItem disabled>No devices found</DropdownMenuItem> : null}
+            {g.devices.length === 0 ? <DropdownMenuItem disabled>{i18nT("noDevicesFound")}</DropdownMenuItem> : null}
             {/* A choice of one, the device in use checked: a screen reader hears which (meet-18). */}
             <DropdownMenuRadioGroup aria-label={g.label} value={inUse(g)} onValueChange={g.onPick}>
               {g.devices.map((d) => (
                 <DropdownMenuRadioItem key={d.deviceId} value={d.deviceId}>
-                  <span className="truncate">{d.label || "Default"}</span>
+                  <span className="truncate">{d.label || i18nT("default2")}</span>
                 </DropdownMenuRadioItem>
               ))}
             </DropdownMenuRadioGroup>
@@ -318,6 +321,8 @@ const dockFloor = (box: DOMRect) => (box.height ? window.innerHeight - box.top +
  * Camera, Ask AI, More and Leave, each with its word under it.
  */
 export function CallDock(p: CallDockProps) {
+    const { t: i18nT } = useTranslation();
+  
   const elapsed = useElapsed(p.isRecording ? (p.recordingSince ?? null) : null)
   // The floor is the top of the dock or of the notice on it, whichever is higher.
   const [dock, setDock] = React.useState<HTMLDivElement | null>(null)
@@ -333,7 +338,7 @@ export function CallDock(p: CallDockProps) {
       <div
         ref={setDock}
         role="toolbar"
-        aria-label="Call controls"
+        aria-label={i18nT("callControls")}
         data-call-dock=""
         className={cn(
           "absolute inset-x-0 bottom-0 z-[var(--z-fixed)] flex items-start justify-around gap-1 border-t border-white/[0.06] bg-[#131416] px-2 pt-2 pb-[max(8px,env(safe-area-inset-bottom))]",
@@ -377,16 +382,16 @@ export function CallDock(p: CallDockProps) {
               // Dimmed but still pressable: the tooltip, and a toast on a
               // touch screen that has no hover, say why.
               <DockButton
-                label="Share screen"
+                label={i18nT("shareScreen")}
                 short="Share"
                 aria-disabled
                 icon={<MonitorUp />}
-                onClick={() => showCallFailure({ title: p.shareUnavailable!, description: "Share from a computer instead." })}
+                onClick={() => showCallFailure({ title: p.shareUnavailable!, description: i18nT("shareFromAComputerInstead") })}
                 hint={p.shareUnavailable}
               />
             ) : (
               <DockButton
-                label={p.sharing ? "Stop sharing" : "Share screen"}
+                label={p.sharing ? i18nT("stopSharing") : i18nT("shareScreen")}
                 short="Share"
                 shortcut={CONTROL_KEYS.share}
                 state={p.sharing ? "active" : "on"}
@@ -414,7 +419,7 @@ export function CallDock(p: CallDockProps) {
         <Divider />
         {p.onToggleAI && aiAvailable ? (
             <DockButton
-              label={p.isAIOpen ? "Hide OneCamp AI" : "Ask AI"}
+              label={p.isAIOpen ? i18nT("hideOneCampAI") : i18nT("askAI")}
               short="Ask AI"
               shortcut={CONTROL_KEYS.ai}
               state={p.isAIOpen ? "active" : "on"}
@@ -433,7 +438,7 @@ export function CallDock(p: CallDockProps) {
           <span className={WIDE}>
             <DockButton
               // The name starts with the word it shows (WCAG 2.5.3): a voice user says "People".
-              label={`People, ${p.people.count}${p.people.waiting ? `, ${p.people.waiting} waiting to join` : ""}`}
+              label={i18nT("people3", { value0: (p.people.count), value1: ((p.people.waiting ? i18nT("people3WaitingToJoin", { value0: (p.people.waiting) }) : "")) })}
               short="People"
               state={p.people.open ? "active" : "on"}
               pressed={p.people.open}
@@ -447,7 +452,7 @@ export function CallDock(p: CallDockProps) {
           // Drawn at every width while its conversation is open beside the call: the conversation narrows the stage (at 1280
           // under 56rem), and the control just pressed stays where it was, pressed, so it closes where it opened.
           <span className={p.isChatOpen ? "flex" : WIDE}>
-            <DockButton label="Chat" short="Chat" state={p.isChatOpen ? "active" : "on"} pressed={!!p.isChatOpen} icon={<MessageSquare />} onClick={p.onChatToggle} />
+            <DockButton label={i18nT("chat")} short="Chat" state={p.isChatOpen ? "active" : "on"} pressed={!!p.isChatOpen} icon={<MessageSquare />} onClick={p.onChatToggle} />
           </span>
         ) : null}
         {p.activities ? (
@@ -455,7 +460,7 @@ export function CallDock(p: CallDockProps) {
             <DockButton
               // The name starts with the word it shows (WCAG 2.5.3). It names the panel, open or shut, so it says pressed;
               // the notice after it is news, not the action.
-              label={`Polls and Q&A${p.activities.lit && !p.activities.open ? ", something new" : ""}`}
+              label={i18nT("pollsAndQA2", { value0: ((p.activities.lit && !p.activities.open ? i18nT("pollsAndQA2SomethingNew") : "")) })}
               short="Polls"
               state={p.activities.open ? "active" : "on"}
               pressed={p.activities.open}
@@ -468,7 +473,7 @@ export function CallDock(p: CallDockProps) {
         {p.breakouts ? (
           <span className={WIDE}>
             <DockButton
-              label="Breakout rooms"
+              label={i18nT("breakoutRooms")}
               short="Rooms"
               state={p.breakouts.open ? "active" : "on"}
               pressed={p.breakouts.open}
@@ -480,7 +485,7 @@ export function CallDock(p: CallDockProps) {
         {p.hand ? (
           <span className={WIDE}>
             <DockButton
-              label={p.hand.raised ? "Lower your hand" : "Raise your hand"}
+              label={p.hand.raised ? i18nT("lowerYourHand") : i18nT("raiseYourHand")}
               short={p.hand.raised ? "Lower" : "Raise"}
               shortcut={CONTROL_KEYS.hand}
               state={p.hand.raised ? "active" : "on"}
@@ -493,7 +498,7 @@ export function CallDock(p: CallDockProps) {
         {p.onLayoutChange ? (
           <span className={WIDE}>
             <DockButton
-              label={p.layout === "grid" ? "Switch to speaker view" : "Switch to grid view"}
+              label={p.layout === "grid" ? i18nT("switchToSpeakerView") : i18nT("switchToGridView")}
               short="Layout"
               shortcut={CONTROL_KEYS.layout}
               icon={p.layout === "grid" ? <LayoutGrid /> : <SquareUser />}
@@ -505,10 +510,10 @@ export function CallDock(p: CallDockProps) {
           <span className={WIDE}>
             {p.pip.unavailable ? (
               // Dimmed but still pressable, as Share's: the tooltip and a toast say why.
-              <DockButton label="Picture-in-picture" short="Pop out" aria-disabled icon={<PipGlyph />} onClick={() => showCallFailure(PIP_FAILURES.unavailable)} hint={p.pip.unavailable} />
+              <DockButton label={i18nT("pictureInPicture")} short="Pop out" aria-disabled icon={<PipGlyph />} onClick={() => showCallFailure(PIP_FAILURES.unavailable)} hint={p.pip.unavailable} />
             ) : (
               <DockButton
-                label={p.pip.open ? "Close picture-in-picture" : "Picture-in-picture"}
+                label={p.pip.open ? i18nT("closePictureInPicture") : i18nT("pictureInPicture")}
                 short="Pop out"
                 state={p.pip.open ? "active" : "on"}
                 icon={<PipGlyph />}
@@ -520,7 +525,7 @@ export function CallDock(p: CallDockProps) {
         {p.onToggleRecording ? (
           <span className={cn(WIDE, "flex-col items-center gap-1")}>
             <RecordButton recording={!!p.isRecording} loading={!!p.isRecordingLoading} elapsed={elapsed} onClick={p.onToggleRecording} />
-            <DockWord>Record</DockWord>
+            <DockWord>{i18nT("record")}</DockWord>
           </span>
         ) : null}
         <MoreMenu {...p} />
@@ -533,38 +538,36 @@ export function CallDock(p: CallDockProps) {
               <Tooltip>
                 <TooltipTrigger asChild>
                   <DropdownMenuTrigger asChild>
-                    <button type="button" aria-label="Leave or end the call" data-dock-leave="" className={LEAVE_BUTTON}>
+                    <button type="button" aria-label={i18nT("leaveOrEndTheCall")} data-dock-leave="" className={LEAVE_BUTTON}>
                       <PhoneOff />
-                      <span className="hidden text-ui-sm font-medium @3xl:inline @4xl:hidden @5xl:inline">Leave</span>
+                      <span className="hidden text-ui-sm font-medium @3xl:inline @4xl:hidden @5xl:inline">{i18nT("leave")}</span>
                     </button>
                   </DropdownMenuTrigger>
                 </TooltipTrigger>
-                <TooltipContent>Leave or end the call</TooltipContent>
+                <TooltipContent>{i18nT("leaveOrEndTheCall")}</TooltipContent>
               </Tooltip>
               <DropdownMenuContent side="top" align="end" className={cn(CALL_SURFACE, "w-56")}>
                 <DropdownMenuItem onClick={p.onDisconnect}>
                   <PhoneOff />
-                  Leave call
-                </DropdownMenuItem>
+                  {i18nT("leaveCall")}</DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem className="text-danger-ink focus:text-danger-ink" onClick={p.onEndForAll} data-end-for-all="">
                   <PhoneOff />
-                  End call for everyone
-                </DropdownMenuItem>
+                  {i18nT("endCallForEveryone")}</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
             <Tooltip>
               <TooltipTrigger asChild>
-                <button type="button" aria-label="Leave call" data-dock-leave="" onClick={p.onDisconnect} className={LEAVE_BUTTON}>
+                <button type="button" aria-label={i18nT("leaveCall")} data-dock-leave="" onClick={p.onDisconnect} className={LEAVE_BUTTON}>
                   <PhoneOff />
-                  <span className="hidden text-ui-sm font-medium @3xl:inline @4xl:hidden @5xl:inline">Leave</span>
+                  <span className="hidden text-ui-sm font-medium @3xl:inline @4xl:hidden @5xl:inline">{i18nT("leave")}</span>
                 </button>
               </TooltipTrigger>
-              <TooltipContent>Leave call</TooltipContent>
+              <TooltipContent>{i18nT("leaveCall")}</TooltipContent>
             </Tooltip>
           )}
-          <span className="text-micro font-medium leading-none text-ink-2 @3xl:hidden">Leave</span>
+          <span className="text-micro font-medium leading-none text-ink-2 @3xl:hidden">{i18nT("leave")}</span>
         </span>
         {p.notice ? (
           <div className="absolute inset-x-2 bottom-full mb-2 @3xl:inset-x-auto @3xl:left-0 @3xl:w-max @3xl:max-w-[min(560px,calc(100vw-24px))]" data-dock-notice="" ref={setNotice}>
@@ -637,6 +640,8 @@ function heldControl(held: ReadonlySet<CallHold> | undefined, what: CallHold, on
  * name stay.
  */
 function ReactButton({ onReact, feedback, held }: { onReact: (emoji: Reaction) => void; feedback?: CallDockProps["feedback"]; held: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   const [open, setOpen] = React.useState(false)
   const anchor = React.useRef<HTMLSpanElement>(null)
   return (
@@ -644,7 +649,7 @@ function ReactButton({ onReact, feedback, held }: { onReact: (emoji: Reaction) =
       <PopoverAnchor asChild>
         <span ref={anchor} className="flex">
           <DockButton
-            label="React"
+            label={i18nT("react")}
             short="React"
             state={open ? "active" : "on"}
             aria-haspopup="dialog"
@@ -668,7 +673,7 @@ function ReactButton({ onReact, feedback, held }: { onReact: (emoji: Reaction) =
             {heldReason("react")}
           </p>
         ) : (
-        <div role="group" aria-label="Reactions" className="flex gap-1">
+        <div role="group" aria-label={i18nT("reactions")} className="flex gap-1">
           {REACTIONS.map((emoji) => (
             <button
               key={emoji}
@@ -702,12 +707,14 @@ export function captionsAction(p: Pick<CallDockProps, "captionsOff" | "captionsW
 
 /** Record: a disc, a spinner while it starts, then a steady dot and the elapsed time in mono. */
 function RecordButton({ recording, loading, elapsed, onClick }: { recording: boolean; loading: boolean; elapsed: string; onClick: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         <button
           type="button"
-          aria-label={recording ? "Stop recording" : "Record"}
+          aria-label={recording ? i18nT("stopRecording") : i18nT("record")}
           // Starting: it keeps its tooltip (a disabled button shows none).
           aria-disabled={loading || undefined}
           onClick={loading ? undefined : onClick}
@@ -725,7 +732,7 @@ function RecordButton({ recording, loading, elapsed, onClick }: { recording: boo
           )}
         </button>
       </TooltipTrigger>
-      <TooltipContent>{recording ? "Stop recording" : "Record"}</TooltipContent>
+      <TooltipContent>{recording ? i18nT("stopRecording") : i18nT("record")}</TooltipContent>
     </Tooltip>
   )
 }
@@ -749,17 +756,19 @@ function ReasonItem({ icon: Icon, label, reason, className, ...data }: { icon: L
 
 /** The board's rows, in Share's menu and the phone's More: present one (or why not), and stop yours. */
 function BoardItems({ board, className }: { board: NonNullable<CallDockProps["board"]>; className?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <>
       {board.present === "yes" ? (
         <DropdownMenuItem onClick={board.onPresent} className={className}>
           <Presentation />
-          {board.presenting ? "Present another board" : "Present a board"}
+          {board.presenting ? i18nT("presentAnotherBoard") : i18nT("presentABoard")}
         </DropdownMenuItem>
       ) : (
         <ReasonItem
           icon={Presentation}
-          label="Present a board"
+          label={i18nT("presentABoard")}
           reason={board.present === "held" ? heldReason("share") : `${board.busyBy ?? "Someone"} is presenting a board`}
           className={className}
         />
@@ -767,8 +776,7 @@ function BoardItems({ board, className }: { board: NonNullable<CallDockProps["bo
       {board.presenting ? (
         <DropdownMenuItem onClick={board.onStop} className={className}>
           <MonitorOff />
-          Stop presenting
-        </DropdownMenuItem>
+          {i18nT("stopPresenting")}</DropdownMenuItem>
       ) : null}
     </>
   )
@@ -781,11 +789,13 @@ function BoardItems({ board, className }: { board: NonNullable<CallDockProps["bo
  * screen at once.
  */
 function ShareMenu({ board, sharing, shareUnavailable, held, onToggleShare }: Pick<CallDockProps, "sharing" | "shareUnavailable" | "held" | "onToggleShare"> & { board: NonNullable<CallDockProps["board"]> }) {
+    const { t: i18nT } = useTranslation();
+  
   const live = !!sharing || board.presenting
   return (
     <DropdownMenu>
       <DockButton
-        label="Share"
+        label={i18nT("share")}
         short="Share"
         state={live ? "active" : "on"}
         icon={<MonitorUp />}
@@ -793,11 +803,11 @@ function ShareMenu({ board, sharing, shareUnavailable, held, onToggleShare }: Pi
       />
       <DropdownMenuContent side="top" align="center" className={cn(CALL_SURFACE, "mb-2 w-72 p-1")}>
         {shareUnavailable || (held?.has("share") && !sharing) ? (
-          <ReasonItem icon={MonitorUp} label="Share screen" reason={shareUnavailable ? "Not available in this browser" : heldReason("share")} />
+          <ReasonItem icon={MonitorUp} label={i18nT("shareScreen")} reason={shareUnavailable ? "Not available in this browser" : heldReason("share")} />
         ) : (
           <DropdownMenuItem onClick={onToggleShare}>
             {sharing ? <MonitorOff /> : <MonitorUp />}
-            {sharing ? "Stop sharing" : "Share screen"}
+            {sharing ? i18nT("stopSharing") : i18nT("shareScreen")}
             <kbd className="kbd ml-auto">{CONTROL_KEYS.share}</kbd>
           </DropdownMenuItem>
         )}
@@ -836,6 +846,8 @@ const MORE_ROWS = [
 
 /** The phone's "More", and the dock's under 56rem of stage: everything the bar has no room for, as 52px rows. */
 function MoreMenu(p: CallDockProps) {
+    const { t: i18nT } = useTranslation();
+  
   const any = MORE_ROWS.some((row) => Boolean(p[row]) && !(row === "onChatToggle" && p.isChatOpen))
   const lit = !!p.activities?.lit && !p.activities.open
   // A row that opens a panel beside the stage hands the focus to it; any other row gives it back to More only for keys.
@@ -845,7 +857,7 @@ function MoreMenu(p: CallDockProps) {
     <span className="flex flex-col items-center gap-1 @4xl:hidden">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <button type="button" aria-label={lit ? "More call options, something new in Polls and Q&A" : "More call options"} className={cn(DOCK_BUTTON, DOCK_STATE_CLASS.on)}>
+          <button type="button" aria-label={lit ? i18nT("moreCallOptionsSomethingNew") : i18nT("moreCallOptions")} className={cn(DOCK_BUTTON, DOCK_STATE_CLASS.on)}>
             <MoreVertical />
             {lit ? <NewDot /> : null}
           </button>
@@ -859,8 +871,8 @@ function MoreMenu(p: CallDockProps) {
           {p.people?.waiting ? (
             <DropdownMenuItem onClick={handOff.to(p.people.onToggle)} className="h-[52px]" data-more-waiting="">
               <Users className="text-[#F5B544]" />
-              <span className="flex-1">{p.people.waiting} waiting to join</span>
-              <span className="text-ui-sm font-medium text-ink-2">See who</span>
+              <span className="flex-1">{p.people.waiting} {i18nT("waitingToJoin2")}</span>
+              <span className="text-ui-sm font-medium text-ink-2">{i18nT("seeWho2")}</span>
             </DropdownMenuItem>
           ) : null}
           {/* A phone with no screen capture and a board to present offers the
@@ -871,7 +883,7 @@ function MoreMenu(p: CallDockProps) {
               // the row says why rather than doing nothing.
               <ReasonItem
                 icon={MonitorUp}
-                label="Share screen"
+                label={i18nT("shareScreen")}
                 reason={p.shareUnavailable ? "Not available in this browser" : heldReason("share")}
                 className="h-[52px]"
                 data-share-unavailable={p.shareUnavailable ? "" : undefined}
@@ -880,7 +892,7 @@ function MoreMenu(p: CallDockProps) {
             ) : (
               <DropdownMenuItem onClick={p.onToggleShare} className="h-[52px]">
                 {p.sharing ? <MonitorOff /> : <MonitorUp />}
-                {p.sharing ? "Stop sharing" : "Share screen"}
+                {p.sharing ? i18nT("stopSharing") : i18nT("shareScreen")}
               </DropdownMenuItem>
             )
           ) : null}
@@ -894,7 +906,7 @@ function MoreMenu(p: CallDockProps) {
           {p.people ? (
             <DropdownMenuItem onClick={handOff.to(p.people.onToggle)} className="h-[52px]">
               <Users />
-              <span className="flex-1">People</span>
+              <span className="flex-1">{i18nT("people")}</span>
               <span className="tabular-nums text-ink-3">{p.people.count}</span>
             </DropdownMenuItem>
           ) : null}
@@ -902,61 +914,58 @@ function MoreMenu(p: CallDockProps) {
           {p.onChatToggle && !p.isChatOpen ? (
             <DropdownMenuItem onClick={handOff.to(p.onChatToggle)} className="h-[52px]">
               <MessageSquare />
-              Chat
-            </DropdownMenuItem>
+              {i18nT("chat")}</DropdownMenuItem>
           ) : null}
           {p.activities ? (
             <DropdownMenuItem onClick={handOff.to(p.activities.onToggle)} className="h-[52px]" data-more-activities="">
               <BarChart3 />
-              <span className="flex-1">Polls and Q&amp;A</span>
-              {lit ? <span className="text-ui-sm font-medium text-brand-text">New</span> : null}
+              <span className="flex-1">{i18nT("pollsAndQA")}</span>
+              {lit ? <span className="text-ui-sm font-medium text-brand-text">{i18nT("new")}</span> : null}
             </DropdownMenuItem>
           ) : null}
           {p.breakouts ? (
             <DropdownMenuItem onClick={handOff.to(p.breakouts.onToggle)} className="h-[52px]" data-more-breakouts="">
               <DoorOpen />
-              Breakout rooms
-            </DropdownMenuItem>
+              {i18nT("breakoutRooms")}</DropdownMenuItem>
           ) : null}
           {p.hand ? (
             <DropdownMenuItem onClick={p.hand.onToggle} className="h-[52px]">
               <Hand />
-              {p.hand.raised ? "Lower your hand" : "Raise your hand"}
+              {p.hand.raised ? i18nT("lowerYourHand") : i18nT("raiseYourHand")}
             </DropdownMenuItem>
           ) : null}
           {p.effects ? (
             <DropdownMenuItem onClick={handOff.to(p.effects.onToggle)} className="h-[52px]">
               <WandSparkles />
-              Backgrounds and sound
-            </DropdownMenuItem>
+              {i18nT("backgroundsAndSound")}</DropdownMenuItem>
           ) : null}
           {p.onLayoutChange ? (
             <DropdownMenuItem onClick={() => p.onLayoutChange?.(p.layout === "grid" ? "speaker" : "grid")} className="h-[52px]">
               {p.layout === "grid" ? <LayoutGrid /> : <SquareUser />}
-              {p.layout === "grid" ? "Switch to speaker view" : "Switch to grid view"}
+              {p.layout === "grid" ? i18nT("switchToSpeakerView") : i18nT("switchToGridView")}
             </DropdownMenuItem>
           ) : null}
           {p.pip ? (
             p.pip.unavailable ? (
-              <ReasonItem icon={PipGlyph} label="Picture-in-picture" reason="Not available in this browser" className="h-[52px]" data-pip-unavailable="" />
+              <ReasonItem icon={PipGlyph} label={i18nT("pictureInPicture")} reason="Not available in this browser" className="h-[52px]" data-pip-unavailable="" />
             ) : (
               <DropdownMenuItem onClick={p.pip.onToggle} className="h-[52px]">
                 <PipGlyph />
-                {p.pip.open ? "Close picture-in-picture" : "Picture-in-picture"}
+                {p.pip.open ? i18nT("closePictureInPicture") : i18nT("pictureInPicture")}
               </DropdownMenuItem>
             )
           ) : null}
           {p.onToggleRecording ? (
             <DropdownMenuItem onClick={p.onToggleRecording} className="h-[52px]">
               <Disc />
-              {p.isRecording ? "Stop recording" : "Record call"}
+              {p.isRecording ? i18nT("stopRecording") : i18nT("recordCall")}
             </DropdownMenuItem>
           ) : null}
         </DropdownMenuContent>
       </DropdownMenu>
       {/* The dock's word, hidden with its neighbours' in the floating dock from @3xl (DESIGN-REVIEWER-1, 9 Dec:
           kept, it lifted More's tile 8px over the row); the button's name says it there. */}
-      <DockWord>More</DockWord>
+      <DockWord>{i18nT("more")}</DockWord>
     </span>
   )
 }
@@ -982,6 +991,8 @@ function RoomDeviceMenu({
   extra?: { label: string; onSelect: () => void }
   option?: { label: string; checked: boolean; onChange: (on: boolean) => void }
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const room = useRoomContext()
   const input = useMediaDeviceSelect({ kind, room })
   const output = useMediaDeviceSelect({ kind: "audiooutput", room })
@@ -989,13 +1000,13 @@ function RoomDeviceMenu({
   const pick = (k: keyof DevicePrefs, select: (id: string) => Promise<void>, what: string) => (id: string) => {
     select(id)
       .then(() => writeDevicePref(k, id))
-      .catch(() => showCallFailure({ title: `Couldn't switch to that ${what}`, description: "It may have been unplugged. Choose another." }))
+      .catch(() => showCallFailure({ title: i18nT("couldnTSwitchToThat", { value0: (what) }), description: i18nT("itMayHaveBeenUnplugged") }))
   }
   const groups: DeviceGroup[] = [
     { label, devices: input.devices, activeId: input.activeDeviceId, onPick: pick(kind, input.setActiveMediaDevice, label.toLowerCase()) },
   ]
   if (kind === "audioinput" && canPickSpeaker) {
-    groups.push({ label: "Speaker", devices: output.devices, activeId: output.activeDeviceId, onPick: pick("audiooutput", output.setActiveMediaDevice, "speaker") })
+    groups.push({ label: i18nT("speaker"), devices: output.devices, activeId: output.activeDeviceId, onPick: pick("audiooutput", output.setActiveMediaDevice, "speaker") })
   }
   const name = groups.length > 1 ? `Choose a ${label.toLowerCase()} or speaker` : `Choose a ${label.toLowerCase()}`
   return <DeviceMenu label={name} off={off} groups={groups} extra={extra} option={option} />
@@ -1039,6 +1050,8 @@ function switchFailure(device: CallDevice, on: boolean, e: unknown): CallFailure
 
 /** The dock, wired to the room: the local participant's tracks and devices, and the call's keys (callKeys). */
 export function VideoControls({ onDisconnect, ...rest }: VideoControlsProps) {
+    const { t: i18nT } = useTranslation();
+  
   const room = useRoomContext()
   const { localParticipant, isMicrophoneEnabled, isCameraEnabled, isScreenShareEnabled } = useLocalParticipant()
   const aiAvailable = useFeature(FEATURE_AI)
@@ -1149,13 +1162,13 @@ export function VideoControls({ onDisconnect, ...rest }: VideoControlsProps) {
         micMenu={
           <RoomDeviceMenu
             kind="audioinput"
-            label="Microphone"
+            label={i18nT("microphone")}
             off={!isMicrophoneEnabled}
-            extra={rest.effects ? { label: "Noise reduction…", onSelect: rest.effects.onToggle } : undefined}
+            extra={rest.effects ? { label: i18nT("noiseReduction2"), onSelect: rest.effects.onToggle } : undefined}
             option={
               keyboard
                 ? {
-                    label: "Hold Space to talk",
+                    label: i18nT("holdSpaceToTalk"),
                     checked: talk,
                     onChange: (on) => {
                       setTalk(on)
@@ -1166,7 +1179,7 @@ export function VideoControls({ onDisconnect, ...rest }: VideoControlsProps) {
             }
           />
         }
-        cameraMenu={<RoomDeviceMenu kind="videoinput" label="Camera" off={!isCameraEnabled} extra={rest.effects ? { label: "Background and touch-up…", onSelect: rest.effects.onToggle } : undefined} />}
+        cameraMenu={<RoomDeviceMenu kind="videoinput" label={i18nT("camera")} off={!isCameraEnabled} extra={rest.effects ? { label: i18nT("backgroundAndTouchUp"), onSelect: rest.effects.onToggle } : undefined} />}
       />
     </>
   )

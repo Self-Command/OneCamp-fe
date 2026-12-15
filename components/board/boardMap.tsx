@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A small map of the board (miro-04 3), on a computer: a Map button at the end
 // of the zoom and undo cluster opens a card above it with everything drawn,
@@ -68,6 +69,8 @@ function paint(ctx: CanvasRenderingContext2D, els: readonly Drawn[], f: MapFrame
 }
 
 export function BoardMap({ api, host }: { api: ExcalidrawImperativeAPI; host: HTMLElement | null }) {
+    const { t: i18nT } = useTranslation();
+  
   // Open or closed as this browser last left it; nothing is drawn until that's read, so a kept-open map doesn't open a moment late.
   const [open, setOpen, loaded] = useStoredState(KEPT, false, isBoolean)
   const toggle = () => setOpen((o) => !o)
@@ -134,8 +137,8 @@ export function BoardMap({ api, host }: { api: ExcalidrawImperativeAPI; host: HT
     <span className="relative inline-flex" data-board-map-anchor="">
       <button
         type="button"
-        aria-label="Board map"
-        title="Board map"
+        aria-label={i18nT("boardMap")}
+        title={i18nT("boardMap")}
         aria-pressed={open}
         onClick={toggle}
         className={cn(
@@ -148,7 +151,7 @@ export function BoardMap({ api, host }: { api: ExcalidrawImperativeAPI; host: HT
       {open && frame && (
         <div
           role="application"
-          aria-label="Board map: press or drag to go there, or use the arrow keys"
+          aria-label={i18nT("boardMapPressOrDrag")}
           tabIndex={0}
           data-board-map=""
           onKeyDown={onKey}

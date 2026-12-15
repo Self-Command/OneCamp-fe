@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Save a project as a template, for anyone in the workspace to start a
 // project from: its own statuses and its tasks, with dates kept as days from
@@ -21,6 +22,8 @@ import { TEMPLATE_LIMITS } from "@/lib/projectTemplates"
 
 
 export function SaveAsTemplateDialog({ projectId, projectName, open, onOpenChange }: { projectId: string; projectName?: string; open: boolean; onOpenChange: (open: boolean) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const dispatch = useDispatch()
   const nameId = React.useId()
@@ -47,16 +50,15 @@ export function SaveAsTemplateDialog({ projectId, projectName, open, onOpenChang
       const saved = await saveProjectAsTemplate(projectId, { name, description: about })
       onOpenChange(false)
       toast({
-        title: `Saved “${saved.name}” as a template`,
-        description: "It's under New project, for everyone who creates projects.",
+        title: i18nT("savedAsATemplate", { value0: (saved.name) }),
+        description: i18nT("itSUnderNewProject"),
         action: (
           <ToastAction altText="Start a project from it" onClick={() => dispatch(openUI({ key: "createProject", data: { templateId: saved.id } }))}>
-            Use it
-          </ToastAction>
+            {i18nT("useIt")}</ToastAction>
         ),
       })
     } catch (err) {
-      setError(apiErrorMessage(err, "It couldn't be saved just now. Try again in a moment."))
+      setError(apiErrorMessage(err, i18nT("itCouldnTBeSaved")))
     } finally {
       setBusy(false)
     }
@@ -66,22 +68,20 @@ export function SaveAsTemplateDialog({ projectId, projectName, open, onOpenChang
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[95vw] sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Save as a template</DialogTitle>
+          <DialogTitle>{i18nT("saveAsATemplate")}</DialogTitle>
           <DialogDescription>
-            Keeps this project&apos;s statuses and its tasks, with their descriptions, priorities, tags and subtasks. Dates become days from the start, so they
-            move with the next project. Who&apos;s on each task, comments, files and time stay here.
-          </DialogDescription>
+            {i18nT("keepsThisProjectSStatuses")}</DialogDescription>
         </DialogHeader>
         <form onSubmit={submit} className="grid gap-4">
           <div className="grid gap-2">
-            <Label htmlFor={nameId}>Name</Label>
+            <Label htmlFor={nameId}>{i18nT("name")}</Label>
             <Input id={nameId} value={name} maxLength={TEMPLATE_LIMITS.name} onChange={(e) => setName(e.target.value)} required autoFocus />
           </div>
           <div className="grid gap-2">
             <Label htmlFor={aboutId}>
-              When to use it <span className="font-normal text-muted-foreground">(optional)</span>
+              {i18nT("whenToUseIt")}{" "}<span className="font-normal text-muted-foreground">{i18nT("optional2")}</span>
             </Label>
-            <Textarea id={aboutId} value={about} maxLength={TEMPLATE_LIMITS.about} rows={2} placeholder="A new client on a monthly retainer." onChange={(e) => setAbout(e.target.value)} />
+            <Textarea id={aboutId} value={about} maxLength={TEMPLATE_LIMITS.about} rows={2} placeholder={i18nT("aNewClientOnA")} onChange={(e) => setAbout(e.target.value)} />
           </div>
           {error && (
             <p role="alert" className="text-sm text-danger-ink">
@@ -90,10 +90,9 @@ export function SaveAsTemplateDialog({ projectId, projectName, open, onOpenChang
           )}
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
-              Cancel
-            </Button>
+              {i18nT("cancel")}</Button>
             <Button type="submit" disabled={!name.trim()} busy={busy}>
-              {busy ? "Saving…" : "Save template"}
+              {busy ? i18nT("saving") : i18nT("saveTemplate")}
             </Button>
           </DialogFooter>
         </form>

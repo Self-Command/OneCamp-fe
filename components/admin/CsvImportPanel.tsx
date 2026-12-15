@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * "Start an import" for a CSV of tasks: in place of a tool's account and its
@@ -26,6 +27,8 @@ const FILE_MISSING = "Choose the CSV file to import."
 const NAME_MISSING = "Name the project the tasks go into."
 
 export function CsvImportPanel({ onUploaded }: { onUploaded: (jobId: string) => Promise<void> | void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [file, setFile] = useState<File | null>(null)
   const [name, setName] = useState("")
   const [fileError, setFileError] = useState("")
@@ -80,7 +83,7 @@ export function CsvImportPanel({ onUploaded }: { onUploaded: (jobId: string) => 
       setName("")
       await onUploaded(job_id)
     } catch (err) {
-      if (!controller.signal.aborted) setProblem(importProblemOf(err, "Couldn't upload the file. Try again.").message)
+      if (!controller.signal.aborted) setProblem(importProblemOf(err, i18nT("couldnTUploadTheFile")).message)
     } finally {
       upload.current = null
       setPercent(null)
@@ -92,19 +95,16 @@ export function CsvImportPanel({ onUploaded }: { onUploaded: (jobId: string) => 
     <>
       <div className="set-row">
         <p className="text-sm text-muted-foreground">
-          A list of tasks saved as CSV: OneCamp&apos;s own export, or one from Asana, Jira, Linear, ClickUp or Notion.
-          Before anything comes across, you see what each column becomes and who each person is.
-        </p>
+          {i18nT("aListOfTasksSaved")}</p>
       </div>
       <section aria-labelledby="import-csv" className="set-row space-y-3">
         <h4 id="import-csv" className="text-sm font-medium">
-          New import from a CSV file
-        </h4>
+          {i18nT("newImportFromACSV")}</h4>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          <Field label="CSV file" help="Its first row names the columns." error={fileError}>
-            <ImportDropZone ref={fileRef} accept={[".csv", "text/csv"]} multiple={false} onFiles={pick} label="Choose a CSV file" disabled={uploading} />
+          <Field label={i18nT("cSVFile")} help="Its first row names the columns." error={fileError}>
+            <ImportDropZone ref={fileRef} accept={[".csv", "text/csv"]} multiple={false} onFiles={pick} label={i18nT("chooseACSVFile")} disabled={uploading} />
           </Field>
-          <Field label="Project name" help="The project the tasks go into, and the import's name in the history." error={nameError}>
+          <Field label={i18nT("projectName2")} help="The project the tasks go into, and the import's name in the history." error={nameError}>
             <Input
               ref={nameRef}
               value={name}
@@ -112,7 +112,7 @@ export function CsvImportPanel({ onUploaded }: { onUploaded: (jobId: string) => 
                 setName(e.target.value)
                 if (nameError) setNameError("")
               }}
-              placeholder="Launch plan…"
+              placeholder={i18nT("launchPlan")}
               autoComplete="off"
               disabled={uploading}
             />
@@ -129,20 +129,19 @@ export function CsvImportPanel({ onUploaded }: { onUploaded: (jobId: string) => 
         {uploading && (
           <div>
             <div className="mb-1 text-xs text-muted-foreground" aria-live="polite">
-              Uploading {percent}%…
+              {i18nT("uploading2")}{" "}{percent}%…
             </div>
-            <Progress value={percent} className="h-2" aria-label="Upload progress" />
+            <Progress value={percent} className="h-2" aria-label={i18nT("uploadProgress")} />
           </div>
         )}
         <div className="space-y-2">
           {/* The panel's one primary, as ImportCard's own Start import is. */}
           <Button className="h-11 gap-1.5 md:h-9" onClick={start} busy={uploading}>
             {uploading ? (
-              "Uploading…"
+              i18nT("uploading")
             ) : (
               <>
-                <Plus /> Start import
-              </>
+                <Plus /> {i18nT("startImport")}</>
             )}
           </Button>
           {problem && (

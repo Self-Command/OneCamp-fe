@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * A poll on a presented slide (miro-28 to_win 4, Miro's Slides with polls), a piece of its own: boardSlides loads it
@@ -72,6 +73,8 @@ export interface SlidePollProps {
 const BAR_WIDTH = "w-[min(22rem,calc(100vw-1.5rem))]"
 
 export default function SlidePoll(props: SlidePollProps) {
+    const { t: i18nT } = useTranslation();
+  
   const { poll, read, http, composing } = props
   // The bar opens a drawer, so it's chosen where a phone's sheets are (the one sheet rule: a phone held sideways too).
   const sheet = useSheetMode()
@@ -96,7 +99,7 @@ export default function SlidePoll(props: SlidePollProps) {
         <section
           ref={landing}
           tabIndex={-1}
-          aria-label="Poll on this slide"
+          aria-label={i18nT("pollOnThisSlide")}
           data-slide-poll=""
           data-board-chrome=""
           // A side of the board: the presented frame's fit leaves this strip (presentFrame's BOARD_SIDES).
@@ -107,8 +110,7 @@ export default function SlidePoll(props: SlidePollProps) {
             <PollCard poll={poll} acts={acts} read={read} foot={false}>
               {acts.mayClose && (
                 <Button size="sm" variant="ghost" data-poll-close="" disabled={!!acts.busy} onClick={acts.close}>
-                  Close poll
-                </Button>
+                  {i18nT("closePoll")}</Button>
               )}
             </PollCard>
           ) : (
@@ -176,13 +178,14 @@ function usePollActs(poll: BoardPoll | undefined, http: PollClient | undefined, 
 }
 
 function ReadFailed({ read }: { read: SlidePollProps["read"] }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <div className="grid gap-1.5">
-      <p className="text-ui-sm font-medium text-ink">Couldn&apos;t load this slide&apos;s poll</p>
+      <p className="text-ui-sm font-medium text-ink">{i18nT("couldnTLoadThisSlide")}</p>
       {read.reason ? <p className="text-meta text-ink-3">{read.reason}</p> : null}
       <Button size="sm" variant="secondary" className="justify-self-start" onClick={read.retry}>
-        Try again
-      </Button>
+        {i18nT("tryAgain")}</Button>
     </div>
   )
 }
@@ -196,6 +199,8 @@ function standing(poll: BoardPoll, read: SlidePollProps["read"]): string {
 
 /** A phone's poll at rest: a 44 px bar in the slides' dock, the question and how it stands, opening the card in a drawer. */
 function PollBar({ poll, acts, read, landing }: { poll: BoardPoll; acts: PollActs; read: SlidePollProps["read"]; landing: React.RefObject<HTMLElement | null> }) {
+    const { t: i18nT } = useTranslation();
+  
   const [open, setOpen] = React.useState(false)
   const stands = standing(poll, read)
   return (
@@ -207,7 +212,7 @@ function PollBar({ poll, acts, read, landing }: { poll: BoardPoll; acts: PollAct
         data-touch-target
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label={`Poll on this slide: ${poll.question}, ${stands}`}
+        aria-label={i18nT("pollOnThisSlide2", { value0: (poll.question), value1: (stands) })}
         onClick={() => setOpen(true)}
         className={cn(BAR_SURFACE, BAR_WIDTH, "h-11 gap-2 px-3.5 text-ui-sm outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-brand")}
       >
@@ -217,16 +222,15 @@ function PollBar({ poll, acts, read, landing }: { poll: BoardPoll; acts: PollAct
       </button>
       <Drawer open={open} onOpenChange={setOpen} detent="medium">
         <DrawerContent
-          header={<p className="text-heading text-ink">Poll on this slide</p>}
+          header={<p className="text-heading text-ink">{i18nT("pollOnThisSlide")}</p>}
           footer={
             acts.mayClose ? (
               <Button type="button" variant="secondary" data-poll-close="" {...footButton(true)} disabled={!!acts.busy} onClick={acts.close}>
-                Close poll
-              </Button>
+                {i18nT("closePoll")}</Button>
             ) : undefined
           }
         >
-          <section aria-label="Poll on this slide" data-slide-poll="" className="px-4 pb-6">
+          <section aria-label={i18nT("pollOnThisSlide")} data-slide-poll="" className="px-4 pb-6">
             <PollCard poll={poll} acts={acts} read={read} foot />
           </section>
         </DrawerContent>
@@ -237,16 +241,16 @@ function PollBar({ poll, acts, read, landing }: { poll: BoardPoll; acts: PollAct
 
 /** A phone's failed read, before any list: a bar of its own in the slides' dock, saying so, with Try again. */
 function ReadFailedBar({ read }: { read: SlidePollProps["read"] }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
-    <section aria-label="Poll on this slide" data-slide-poll-bar="" className={cn(BAR_SURFACE, BAR_WIDTH, "h-11 gap-2 pl-3.5 pr-1 text-ui-sm")}>
+    <section aria-label={i18nT("pollOnThisSlide")} data-slide-poll-bar="" className={cn(BAR_SURFACE, BAR_WIDTH, "h-11 gap-2 pl-3.5 pr-1 text-ui-sm")}>
       <BarChart3 aria-hidden className="size-4 shrink-0 text-ink-3" />
       <p className="min-w-0 flex-1 truncate font-medium" title={read.reason}>
-        Couldn&apos;t load this slide&apos;s poll
-      </p>
+        {i18nT("couldnTLoadThisSlide")}</p>
       {read.reason ? <span className="sr-only">{read.reason}</span> : null}
       <Button size="sm" variant="ghost" className="h-11 shrink-0" onClick={read.retry}>
-        Try again
-      </Button>
+        {i18nT("tryAgain")}</Button>
     </section>
   )
 }
@@ -257,34 +261,34 @@ function ReadFailedBar({ read }: { read: SlidePollProps["read"] }) {
  * size (Close poll is then the drawer's own foot).
  */
 function PollCard({ poll, acts, read, foot, children }: { poll: BoardPoll; acts: PollActs; read: SlidePollProps["read"]; foot: boolean; children?: React.ReactNode }) {
+    const { t: i18nT } = useTranslation();
+  
   const n = poll.voters
   return (
     <div className="grid gap-2">
       <div className="flex items-center gap-1.5 text-meta font-medium text-ink-3">
         <BarChart3 aria-hidden className="size-4 text-brand-text" />
-        Poll
-        {poll.closed && <span className="ml-auto rounded-md bg-sunken px-1.5 py-0.5 text-micro font-semibold text-ink-2">Closed</span>}
+        {i18nT("poll")}{poll.closed && <span className="ml-auto rounded-md bg-sunken px-1.5 py-0.5 text-micro font-semibold text-ink-2">{i18nT("closedStatus")}</span>}
       </div>
       <p className="break-words text-ui font-medium text-ink">{poll.question}</p>
       <PollChoices poll={poll} busy={acts.busy} onChoose={acts.vote} />
       <div className="flex min-h-8 items-center justify-between gap-2 text-meta text-ink-3">
         <span>
-          {n === 0 ? "No votes yet" : `${n} ${n === 1 ? "person" : "people"} voted`}
-          {poll.multiple ? " · choose any" : ""}
+          {n === 0 ? i18nT("noVotesYet") : i18nT("voted", { value0: (n), value1: ((n === 1 ? i18nT("votedPerson") : i18nT("votedPeople"))) })}
+          {poll.multiple ? i18nT("chooseAny") : ""}
         </span>
         {children}
       </div>
-      {!acts.vote && <p className="text-meta text-ink-3">Members of the workspace vote; you see the tally.</p>}
-      {read.state === "offline" && <p className="text-meta text-ink-3">You&apos;re offline: the tally may be behind.</p>}
+      {!acts.vote && <p className="text-meta text-ink-3">{i18nT("membersOfTheWorkspaceVote")}</p>}
+      {read.state === "offline" && <p className="text-meta text-ink-3">{i18nT("youReOfflineTheTally")}</p>}
       {read.state === "failed" && (
         <div className="flex items-center justify-between gap-2 text-meta text-ink-3">
           <div className="grid gap-0.5">
-            <p>Couldn&apos;t refresh the poll: the tally may be behind.</p>
+            <p>{i18nT("couldnTRefreshThePoll")}</p>
             {read.reason ? <p>{read.reason}</p> : null}
           </div>
           <Button size="sm" variant="ghost" className={cn("shrink-0", foot && "h-11")} onClick={read.retry}>
-            Try again
-          </Button>
+            {i18nT("tryAgain")}</Button>
         </div>
       )}
       {acts.problem && (
@@ -299,6 +303,8 @@ function PollCard({ poll, acts, read, foot, children }: { poll: BoardPoll; acts:
 const NEW = { question: "", options: ["", ""], multiple: false }
 
 function PollComposer({ board, frame, frameName, http, put, composing, onComposing, anchor, onStarted }: SlidePollProps & { http: PollClient; onStarted: (id: string) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const sheet = useSheetMode()
   const id = React.useId()
   const [draft, setDraft] = React.useState(NEW)
@@ -311,7 +317,7 @@ function PollComposer({ board, frame, frameName, http, put, composing, onComposi
     if (sending) return
     const wrong = pollProblem(draft)
     if (wrong) return setProblem(wrong)
-    if (isAppOffline()) return setProblem("You're offline: the poll wasn't started.")
+    if (isAppOffline()) return setProblem(i18nT("youReOfflineThePoll"))
     setSending(true)
     setProblem("")
     try {
@@ -322,7 +328,7 @@ function PollComposer({ board, frame, frameName, http, put, composing, onComposi
       onComposing(false)
     } catch (err) {
       // 403 not an editor, 404 the board gone, 409 a frame drawn in the last half minute: the server's own words.
-      setProblem(apiErrorMessage(err, "Couldn't start the poll. Try again."))
+      setProblem(apiErrorMessage(err, i18nT("couldnTStartThePoll")))
     } finally {
       setSending(false)
     }
@@ -331,24 +337,22 @@ function PollComposer({ board, frame, frameName, http, put, composing, onComposi
   const actions = (
     <div className={cn("flex gap-2", !sheet && "justify-end")}>
       <Button type="button" variant="secondary" {...foot} onClick={() => onComposing(false)}>
-        Cancel
-      </Button>
+        {i18nT("cancel")}</Button>
       <Button type="submit" form={id} {...foot} busy={sending}>
-        Start poll
-      </Button>
+        {i18nT("startPoll")}</Button>
     </div>
   )
   return (
-    <BarPicker title={`New poll on ${frameName}`} open={composing} onOpenChange={onComposing} anchor={anchor} footer={actions}>
-      <form id={id} aria-label="New poll" onSubmit={submit} className="grid w-full gap-2.5 sm:w-[288px]" data-slide-poll-form="">
-        <Textarea aria-label="Question" value={draft.question} maxLength={MAX_POLL_QUESTION} rows={2} autoFocus={!sheet} placeholder="What should we ask?" onChange={(e) => set({ question: e.target.value })} />
+    <BarPicker title={i18nT("newPollOn", { value0: (frameName) })} open={composing} onOpenChange={onComposing} anchor={anchor} footer={actions}>
+      <form id={id} aria-label={i18nT("newPoll")} onSubmit={submit} className="grid w-full gap-2.5 sm:w-[288px]" data-slide-poll-form="">
+        <Textarea aria-label={i18nT("question")} value={draft.question} maxLength={MAX_POLL_QUESTION} rows={2} autoFocus={!sheet} placeholder={i18nT("whatShouldWeAsk")} onChange={(e) => set({ question: e.target.value })} />
         <fieldset className="grid gap-1.5">
-          <legend className="mb-1 text-meta font-medium text-ink-3">Options</legend>
+          <legend className="mb-1 text-meta font-medium text-ink-3">{i18nT("options")}</legend>
           {draft.options.map((o, i) => (
             <div key={i} className="flex items-center gap-1.5">
-              <Input aria-label={`Option ${i + 1}`} value={o} maxLength={MAX_OPTION} placeholder={`Option ${i + 1}`} onChange={(e) => setOption(i, e.target.value)} />
+              <Input aria-label={i18nT("option", { value0: (i + 1) })} value={o} maxLength={MAX_OPTION} placeholder={i18nT("option", { value0: (i + 1) })} onChange={(e) => setOption(i, e.target.value)} />
               {draft.options.length > 2 && (
-                <Button type="button" size="icon" variant="ghost" aria-label={`Remove option ${i + 1}`} onClick={() => set({ options: draft.options.filter((_, j) => j !== i) })}>
+                <Button type="button" size="icon" variant="ghost" aria-label={i18nT("removeOption", { value0: (i + 1) })} onClick={() => set({ options: draft.options.filter((_, j) => j !== i) })}>
                   <Trash2 aria-hidden />
                 </Button>
               )}
@@ -357,13 +361,11 @@ function PollComposer({ board, frame, frameName, http, put, composing, onComposi
           {draft.options.length < MAX_OPTIONS && (
             <Button type="button" size={sheet ? "default" : "sm"} variant="ghost" className={cn("justify-self-start", sheet && "h-11")} onClick={() => set({ options: [...draft.options, ""] })}>
               <Plus aria-hidden />
-              Add option
-            </Button>
+              {i18nT("addOption")}</Button>
           )}
         </fieldset>
         <label className="flex min-h-11 items-center justify-between gap-3 text-ui-sm text-ink sm:min-h-8">
-          People can choose more than one
-          <Switch aria-label="People can choose more than one" checked={draft.multiple} onCheckedChange={(on) => set({ multiple: on })} />
+          {i18nT("peopleCanChooseMoreThan")}<Switch aria-label={i18nT("peopleCanChooseMoreThan")} checked={draft.multiple} onCheckedChange={(on) => set({ multiple: on })} />
         </label>
         {problem && (
           <p role="alert" className="text-meta text-danger-ink">

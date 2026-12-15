@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // InboxNudges: OneCamp AI's proactive nudges, as the pinned "From OneCamp AI"
 // group at the top of Inbox's All and Priority tabs (design v3, shell N1). The
@@ -37,6 +38,8 @@ function readNudges(dispatch: Dispatch, keep: () => boolean = () => true) {
 }
 
 function InboxNudges() {
+      const { t: i18nT } = useTranslation();
+    
     const dispatch = useDispatch()
     const router = useRouter()
     const [busyId, setBusyId] = useState<string | null>(null)
@@ -90,7 +93,7 @@ function InboxNudges() {
             dismissAllNudges().catch(() => dispatch(setNudges(kept)))
         }, UNDO_MS)
         toast({
-            title: "Nudges cleared",
+            title: i18nT("nudgesCleared"),
             action: (
                 <ToastAction
                     altText="Bring the nudges back"
@@ -100,8 +103,7 @@ function InboxNudges() {
                         dispatch(setNudges(kept))
                     }}
                 >
-                    Undo
-                </ToastAction>
+                    {i18nT("undo")}</ToastAction>
             ),
         })
     }
@@ -112,17 +114,16 @@ function InboxNudges() {
     if (!hydrated || nudges.length === 0) return null
 
     return (
-        <section aria-label="From OneCamp AI" data-inbox-nudges="" className="border-b border-line">
+        <section aria-label={i18nT("fromOneCampAI")} data-inbox-nudges="" className="border-b border-line">
             <div className="flex h-9 items-center gap-2 bg-sunken px-5">
-                <span className="text-xs font-medium text-ink-2">From OneCamp AI</span>
+                <span className="text-xs font-medium text-ink-2">{i18nT("fromOneCampAI")}</span>
                 <span className="text-xs text-ink-3">{nudges.length}</span>
                 <button
                     type="button"
                     onClick={handleDismissAll}
                     className="ml-auto h-6 rounded-[6px] px-2 text-2xs font-medium text-ink-3 transition-colors duration-[140ms] hover:bg-hover hover:text-ink hover:duration-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                 >
-                    Clear all
-                </button>
+                    {i18nT("clearAll")}</button>
             </div>
             <ul>
                 {nudges.map((n) => (
@@ -159,17 +160,16 @@ function InboxNudges() {
                             <div className="flex items-start justify-between gap-2">
                                 <p id={`${ids}-${n.id}-title`} className="text-sm font-medium leading-snug text-ink">{n.title}</p>
                                 <button
-                                    aria-label="Dismiss"
+                                    aria-label={i18nT("dismiss")}
                                     onClick={(e) => handleDismiss(e, n)}
                                     className="pointer-events-none shrink-0 rounded-sm text-2xs text-ink-3 opacity-0 transition-opacity hover:text-ink focus-visible:pointer-events-auto focus-visible:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100"
                                 >
-                                    Dismiss
-                                </button>
+                                    {i18nT("dismiss")}</button>
                             </div>
                             {n.body && <p id={`${ids}-${n.id}-body`} className="mt-0.5 line-clamp-3 text-xs leading-snug text-ink-2">{n.body}</p>}
                             <div className="mt-1.5 flex items-center gap-2">
                                 <span className="text-2xs tabular-nums text-ink-3">{formatTimeForReplyCount(n.created_at)}</span>
-                                {n.priority > 0 && <span className="text-2xs font-medium text-warning-ink">Needs you</span>}
+                                {n.priority > 0 && <span className="text-2xs font-medium text-warning-ink">{i18nT("needsYou")}</span>}
                                 {n.cta_text && <span className="text-2xs font-medium text-brand-text">{n.cta_text} →</span>}
                             </div>
                         </div>

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { useLayoutEffect, useRef } from "react"
@@ -25,6 +26,8 @@ export function AISubTabs({
   onValueChange: (v: AISubTab) => void
   children: React.ReactNode
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const listRef = useRef<HTMLDivElement>(null)
   const inkRef = useRef<HTMLSpanElement>(null)
 
@@ -52,7 +55,7 @@ export function AISubTabs({
   return (
     <TabsPrimitive.Root value={value} onValueChange={(v) => onValueChange(v as AISubTab)} className="min-w-0" data-ai-subtabs="">
       <div className="ai-tabs-bar">
-        <TabsPrimitive.List ref={listRef} aria-label="AI & agents" data-edge-fade="" className="ai-tabs-list no-scrollbar">
+        <TabsPrimitive.List ref={listRef} aria-label={i18nT("aIAgents")} data-edge-fade="" className="ai-tabs-list no-scrollbar">
           {AI_SUBTABS.map((t) => (
             <TabsPrimitive.Trigger key={t.value} value={t.value} className="ai-tab" data-ai-subtab={t.value} data-touch-target="" {...ix("tab")}>
               {withLabel(t.label)}

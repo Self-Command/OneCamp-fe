@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 
 import { CheckCircle2, XCircle } from "@/lib/icons"
@@ -35,6 +36,8 @@ export interface RunnerProbe {
 }
 
 export function RunnerTestStatus({ probe }: { probe: RunnerProbe | null }) {
+    const { t: i18nT } = useTranslation();
+  
   if (!probe) return null
 
   const time = clockTime(probe.at)
@@ -54,9 +57,9 @@ export function RunnerTestStatus({ probe }: { probe: RunnerProbe | null }) {
         <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
       )}
       <div className="min-w-0">
-        <span className="font-medium">{probe.ok ? "Reachable" : "Not reachable"}</span>
+        <span className="font-medium">{probe.ok ? "Reachable" : i18nT("notReachable")}</span>
         {typeof probe.ms === "number" && probe.ms > 0 && <span> · {probe.ms} ms</span>}
-        <span className="text-muted-foreground"> · checked {time}</span>
+        <span className="text-muted-foreground"> {i18nT("checked")}{" "}{time}</span>
         {/*
           The message carries the actionable part on failure ("Could not reach the code-runner:
           dial tcp ..."), which is the whole reason the probe exists. On success it is a fixed

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog"
@@ -146,6 +147,8 @@ function prefersReducedMotion() {
 }
 
 export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDialogProps) {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const editing = !!agent
 
@@ -214,7 +217,7 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
   const toolsByRisk = React.useMemo(() => {
     const all = toolCatalog.flatMap((g) => g.tools)
     return [
-      { key: "read", label: "Reads", hint: "looks things up and changes nothing", tools: all.filter((t) => !t.write) },
+      { key: "read", label: i18nT("reads"), hint: "looks things up and changes nothing", tools: all.filter((t) => !t.write) },
       { key: "write", label: "Acts in the workspace", hint: "posts, creates or changes things as you", tools: all.filter((t) => t.write) },
     ].filter((g) => g.tools.length > 0)
   }, [toolCatalog])
@@ -566,7 +569,7 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
 
   const handleCreateSkill = async () => {
     if (!newSkillName.trim() || !newSkillBody.trim()) {
-      toast({ title: "Skill name and instructions are required" })
+      toast({ title: i18nT("skillNameAndInstructionsAre") })
       return
     }
     setAddingSkill(true)
@@ -590,7 +593,7 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
     <div className="mt-1 grid gap-1.5 border-t pt-2.5">
       <Label className="text-xs">{heading}</Label>
       {channels.length === 0 ? (
-        <p className="text-xs text-muted-foreground">No channels available.</p>
+        <p className="text-xs text-muted-foreground">{i18nT("noChannelsAvailable")}</p>
       ) : (
         <div className="flex max-h-40 flex-wrap gap-1.5 overflow-y-auto">
           {channels.map((c) => {
@@ -709,7 +712,7 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
     try {
       if (editing && agent) await updateAgent(agent.id, buildInput())
       else await createAgent(buildInput())
-      toast({ title: editing ? `${name.trim()} saved` : `${name.trim()} created` })
+      toast({ title: editing ? i18nT("saved", { value0: (name.trim()) }) : i18nT("created2", { value0: (name.trim()) }) })
       // The agent's birth: its square assembles, then the dialog closes. Rare,
       // and the product's thesis, so it earns a flourish; never under reduced
       // motion, where the dialog closes at once.
@@ -728,7 +731,7 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
 
   const handleTest = async () => {
     if (!editing || !agent) {
-      toast({ title: "Save the agent first", description: "Create the agent, then test it." })
+      toast({ title: i18nT("saveTheAgentFirst"), description: i18nT("createTheAgentThenTest") })
       return
     }
     setRunning(true)
@@ -737,7 +740,7 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
       const res = await runAgent(agent.id, testPrompt.trim(), dryRun)
       setOutcome(res)
     } catch (e) {
-      toast({ title: "Couldn't run the test", description: saidHere(e, "Try again in a moment."), variant: "destructive" })
+      toast({ title: i18nT("couldnTRunTheTest"), description: saidHere(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
     } finally {
       setRunning(false)
     }
@@ -767,15 +770,14 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
             <span className="size-7 shrink-0">
               <AgentAvatar />
             </span>
-            {editing ? "Edit agent" : "New agent"}
+            {editing ? i18nT("editAgent") : i18nT("newAgent")}
           </DialogTitle>
           <DialogDescription>
-            Give it instructions and the tools it may use. It acts as you, only within your permissions.
-          </DialogDescription>
+            {i18nT("giveItInstructionsAndThe")}</DialogDescription>
         </DialogHeader>
 
         {!editing && !born && (
-          <ol data-agent-stepper="" aria-label="Steps" className="grid grid-cols-4 gap-2">
+          <ol data-agent-stepper="" aria-label={i18nT("steps")} className="grid grid-cols-4 gap-2">
             {AGENT_STEPS.map((x, i) => {
               const at = AGENT_STEPS.findIndex((y) => y.value === step)
               return (
@@ -793,15 +795,15 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
             <span className="agent-birth avatar-agent grid size-16 place-items-center rounded-[32%] text-white" data-agent-birth="">
               <Spark className="size-8" />
             </span>
-            <p className="text-sm font-medium text-foreground">{born} is ready</p>
+            <p className="text-sm font-medium text-foreground">{born} {i18nT("isReady")}</p>
           </div>
         ) : (
         <div className="space-y-5">
           {show("job") && (<>
           {!editing && (
             <div className="space-y-2">
-              <Label className="text-xs font-medium text-muted-foreground">Start from a template</Label>
-              <div className="flex flex-wrap gap-1.5" role="group" aria-label="Agent templates">
+              <Label className="text-xs font-medium text-muted-foreground">{i18nT("startFromATemplate")}</Label>
+              <div className="flex flex-wrap gap-1.5" role="group" aria-label={i18nT("agentTemplates")}>
                 {AGENT_TEMPLATES.map((t) => (
                   <ToggleChip key={t.id} title={t.description} pressed={appliedTemplate?.id === t.id} onPressedChange={() => applyTemplate(t)}>
                     {t.name}
@@ -810,8 +812,7 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
               </div>
               {appliedTemplate && (
                 <p className="text-xs text-muted-foreground">
-                  {appliedTemplate.description} Every field below is filled in; change anything before you save.
-                  {appliedTemplate.next ? ` ${appliedTemplate.next}` : ""}
+                  {appliedTemplate.description} {i18nT("everyFieldBelowIsFilled")}{appliedTemplate.next ? ` ${appliedTemplate.next}` : ""}
                 </p>
               )}
             </div>
@@ -821,21 +822,19 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
             // identity). It was the AI group's tint, and orange before that.
             <div className="agent-governance flex-col !gap-2">
               <Label htmlFor="agent-describe" className="flex items-center gap-1.5 text-xs font-medium text-foreground">
-                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> Describe your agent
-              </Label>
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> {i18nT("describeYourAgent")}</Label>
               <Textarea
                 id="agent-describe"
                 value={describePrompt}
                 onChange={(e) => setDescribePrompt(e.target.value)}
-                placeholder="Every morning, sum up #standup, open a task for any blocker, then post the summary back…"
+                placeholder={i18nT("everyMorningSumUpStandup")}
                 rows={2}
                 className="resize-none text-sm"
                 disabled={drafting}
               />
               <div className="flex items-center justify-between gap-2">
                 <span className="text-2xs text-muted-foreground">
-                  AI drafts the name, instructions, tools, and trigger. You review before saving.
-                </span>
+                  {i18nT("aIDraftsTheNameInstructions")}</span>
                 <Button
                   size="sm"
                   variant="outline"
@@ -844,14 +843,14 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
                   className="shrink-0 gap-1.5"
                 >
                   {drafting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
-                  {drafting ? "Drafting…" : "Draft with AI"}
+                  {drafting ? i18nT("drafting") : i18nT("draftWithAI")}
                 </Button>
               </div>
             </div>
           )}
 
           <div className="grid gap-2">
-            <Label htmlFor="agent-name">Name</Label>
+            <Label htmlFor="agent-name">{i18nT("name")}</Label>
             <Input
               ref={nameRef}
               id="agent-name"
@@ -862,7 +861,7 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
                 setName(e.target.value)
                 if (fieldErrors.name) setFieldErrors((f) => ({ ...f, name: undefined }))
               }}
-              placeholder="Standup summariser…"
+              placeholder={i18nT("standupSummariser")}
               maxLength={120}
               autoComplete="off"
             />
@@ -870,12 +869,12 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
           </div>
 
           <div className="grid gap-2">
-            <Label htmlFor="agent-desc">Description</Label>
-            <Input id="agent-desc" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="What this agent is for (optional)" maxLength={500} />
+            <Label htmlFor="agent-desc">{i18nT("description")}</Label>
+            <Input id="agent-desc" value={description} onChange={(e) => setDescription(e.target.value)} placeholder={i18nT("whatThisAgentIsFor")} maxLength={500} />
           </div>
 
           <div className="grid gap-2">
-            <Label htmlFor="agent-instr">Instructions</Label>
+            <Label htmlFor="agent-instr">{i18nT("instructions")}</Label>
             <Textarea
               ref={instructionsRef}
               id="agent-instr"
@@ -886,7 +885,7 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
                 setInstructions(e.target.value)
                 if (fieldErrors.instructions) setFieldErrors((f) => ({ ...f, instructions: undefined }))
               }}
-              placeholder="Its job, its tone, and how it should use its tools: each morning, sum up #standup and open a task for any blocker…"
+              placeholder={i18nT("itsJobItsToneAnd")}
               className="min-h-[120px] resize-none"
               maxLength={8000}
             />
@@ -898,10 +897,9 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
           </>)}
           {show("tools") && (<>
           <div className="grid gap-2">
-            <Label>Tools the agent can use</Label>
+            <Label>{i18nT("toolsTheAgentCanUse")}</Label>
             <p className="text-xs text-muted-foreground -mt-1">
-              Pick only what it needs. Tools marked with a warning take actions in the workspace.
-            </p>
+              {i18nT("pickOnlyWhatItNeeds")}</p>
             {/* Grouped by what a tool can do (admin §S5): the ones that only
                 read, then the ones that act in the workspace as you. They were
                 grouped by feature, so a write sat among reads. */}
@@ -935,10 +933,9 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
 
           {mcpServers.length > 0 && (
             <div className="grid gap-2">
-              <Label>MCP tools</Label>
+              <Label>{i18nT("mCPTools")}</Label>
               <p className="text-xs text-muted-foreground -mt-1">
-                Tools from connected MCP servers. These call external systems.
-              </p>
+                {i18nT("toolsFromConnectedMCPServers")}</p>
               <McpToolRiskLegend className="-mt-0.5" />
               <div className="space-y-3 rounded-xl border p-3">
                 {mcpServers.map((s) => (
@@ -966,22 +963,20 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
             <div className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/5 px-3 py-2 text-xs text-muted-foreground">
               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-warning-ink" />
               <span>
-                This agent uses tools from multiple sources
-                {(() => {
+                {i18nT("thisAgentUsesToolsFrom")}{(() => {
                   const parts: string[] = []
                   if (enabledToolSources.hasNative) parts.push("built-in")
                   parts.push(...enabledToolSources.mcpNames)
                   return parts.length ? ` (${parts.join(", ")})` : ""
                 })()}
-                . When two tools do the same thing, the agent may pick either. Keep one source per capability for predictable behaviour.
-              </span>
+                {i18nT("whenTwoToolsDoThe")}</span>
             </div>
           )}
 
           </>)}
           {show("where") && (<>
           <div className="grid gap-2">
-            <Label id="agent-trigger-label">Trigger</Label>
+            <Label id="agent-trigger-label">{i18nT("trigger")}</Label>
             {/* Single choices are the house segmented control, here and below:
                 they were rows of bordered chips with the choice in the accent. */}
             <SegmentedControl
@@ -998,7 +993,7 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
               <div className="mt-1 grid gap-2 rounded-lg border bg-muted/30 p-3">
                 {/* Opens with its label, as Event ("Run when…") and Mention do:
                     it opened with an unlabelled row of buttons. */}
-                <Label id="agent-schedule-mode-label" className="text-xs">When it runs</Label>
+                <Label id="agent-schedule-mode-label" className="text-xs">{i18nT("whenItRuns")}</Label>
                 <SegmentedControl
                   aria-labelledby="agent-schedule-mode-label"
                   value={scheduleMode}
@@ -1009,7 +1004,7 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
 
                 {scheduleMode === "interval" ? (
                   <>
-                    <Label id="agent-often-label" className="text-xs">How often should it run?</Label>
+                    <Label id="agent-often-label" className="text-xs">{i18nT("howOftenShouldItRun")}</Label>
                     <SegmentedControl
                       aria-labelledby="agent-often-label"
                       value={String(scheduleMinutes)}
@@ -1018,7 +1013,7 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
                       className="w-fit"
                     />
                     <div className="flex items-center gap-2">
-                      <Label htmlFor="agent-interval" className="text-xs text-muted-foreground">Custom (minutes)</Label>
+                      <Label htmlFor="agent-interval" className="text-xs text-muted-foreground">{i18nT("customMinutes")}</Label>
                       <Input
                         id="agent-interval"
                         type="number"
@@ -1031,7 +1026,7 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
                   </>
                 ) : (
                   <>
-                    <Label id="agent-days-label" className="text-xs">On which days?</Label>
+                    <Label id="agent-days-label" className="text-xs">{i18nT("onWhichDays")}</Label>
                     <SegmentedControl
                       aria-labelledby="agent-days-label"
                       value={scheduleDays}
@@ -1067,7 +1062,7 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
                       </div>
                     )}
                     <div className="flex items-center gap-2">
-                      <Label htmlFor="agent-time" className="text-xs text-muted-foreground">At (your local time)</Label>
+                      <Label htmlFor="agent-time" className="text-xs text-muted-foreground">{i18nT("atYourLocalTime")}</Label>
                       <TimeField id="agent-time" value={scheduleTime} onChange={(v) => setScheduleTime(v || "09:00")} className="w-32" />
                     </div>
                   </>
@@ -1083,16 +1078,12 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
 
             {triggerType === "event" && (
               <div className="mt-1 grid gap-2 rounded-lg border bg-muted/30 p-3">
-                <Label className="text-xs">Run when…</Label>
+                <Label className="text-xs">{i18nT("runWhen")}</Label>
                 {WITHDRAWN_EVENT_LABELS[eventType] && (
                   <div className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/5 px-3 py-2 text-xs text-muted-foreground">
                     <AlertTriangle className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-warning-ink" />
                     <span className="text-pretty">
-                      This agent was set to run when “{WITHDRAWN_EVENT_LABELS[eventType]}”. GitHub events no longer
-                      set off agents: anyone who can write on the repository writes what they carry, so an agent can't
-                      safely act on them. It doesn't run on this event any more. Choose another event below, or have it
-                      run when mentioned or on a schedule.
-                    </span>
+                      {i18nT("thisAgentWasSetTo")}{WITHDRAWN_EVENT_LABELS[eventType]}{i18nT("gitHubEventsNoLongerSet")}</span>
                   </div>
                 )}
                 <div className="flex flex-wrap gap-1.5">
@@ -1116,8 +1107,7 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
                   <>
                     <TaskMoveFilterFields value={taskMove} onChange={setTaskMove} projects={moveProjects} />
                     <p className="text-xs text-muted-foreground text-pretty">
-                      Each run is a model call. Pick the project and status it is for, or it runs on every status change in the workspace.
-                    </p>
+                      {i18nT("eachRunIsAModel")}</p>
                   </>
                 )}
               </div>
@@ -1125,17 +1115,16 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
 
             {triggerType === "mention" && (
               <div className="mt-1 grid gap-2 rounded-lg border bg-muted/30 p-3">
-                <Label htmlFor="agent-handle" className="text-xs">Handle to listen for (optional)</Label>
+                <Label htmlFor="agent-handle" className="text-xs">{i18nT("handleToListenForOptional")}</Label>
                 <Input
                   id="agent-handle"
                   value={mentionHandle}
                   onChange={(e) => setMentionHandle(e.target.value)}
-                  placeholder={name.trim() ? `Defaults to @${name.trim()}` : "Defaults to the agent's name"}
+                  placeholder={name.trim() ? i18nT("defaultsTo", { value0: (name.trim()) }) : i18nT("defaultsToTheAgentS")}
                   maxLength={60}
                 />
                 <p className="text-xs text-muted-foreground">
-                  The agent runs when this handle is @typed in a channel message. Leave blank to use the agent's name.
-                </p>
+                  {i18nT("theAgentRunsWhenThis")}</p>
 
                 {/* This picker writes scope.channel_ids, which does TWO things: it gates
                     where the agent answers a mention, and it confines where the agent may
@@ -1153,14 +1142,13 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
 
           <div className="flex items-center gap-2">
             <Switch checked={isActive} onCheckedChange={setIsActive} id="agent-active" />
-            <Label htmlFor="agent-active">Active</Label>
+            <Label htmlFor="agent-active">{i18nT("activeStatus")}</Label>
           </div>
 
           <div className="flex items-start justify-between gap-4 rounded-xl border bg-muted/30 p-3">
             <div className="grid gap-1">
               <Label htmlFor="agent-dmable" className="flex items-center gap-2">
-                Direct messages
-              </Label>
+                {i18nT("directMessages")}</Label>
               <p className="text-xs text-muted-foreground">
                 Let members start a 1:1 DM with this agent. It replies as its own badged AI
                 teammate, separate from the shared OneCamp AI. Turn off to hide it from the DM
@@ -1171,17 +1159,15 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
           </div>
 
           <div className="grid gap-2 rounded-xl border bg-muted/30 p-3">
-            <Label>Skills</Label>
+            <Label>{i18nT("skills")}</Label>
             <p className="text-xs text-muted-foreground -mt-1">
-              Reusable instructions the agent follows. Define once, attach to many agents; edits apply everywhere.
-            </p>
+              {i18nT("reusableInstructionsTheAgentFollows")}</p>
             <button
               type="button"
               onClick={() => setLibraryOpen(true)}
               className="self-start text-2xs text-primary underline-offset-2 hover:underline"
             >
-              Edit the skill library
-            </button>
+              {i18nT("editTheSkillLibrary")}</button>
             {skillsFailed && skills.length === 0 ? <ErrorState compact subject="the skills" onRetry={loadSkills} /> : null}
             {skills.length > 0 && (
               <div className="flex max-h-40 flex-wrap gap-1.5 overflow-y-auto">
@@ -1194,7 +1180,7 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
                       onPressedChange={() => toggleSkill(s.id)}
                       title={
                         s.agent_count > 1
-                          ? `Used by ${s.agent_count} agents. Editing it changes all of them.\n\n${s.instructions}`
+                          ? i18nT("usedByAgentsEditingIt", { value0: (s.agent_count), value1: (s.instructions) })
                           : s.instructions
                       }
                     >
@@ -1209,31 +1195,29 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
               <Input
                 value={newSkillName}
                 onChange={(e) => setNewSkillName(e.target.value)}
-                placeholder="New skill name, e.g. 'How we write status updates'"
+                placeholder={i18nT("newSkillNameEG")}
                 maxLength={120}
                 className="text-sm"
               />
               <Textarea
                 value={newSkillBody}
                 onChange={(e) => setNewSkillBody(e.target.value)}
-                placeholder="The reusable instructions for this skill…"
+                placeholder={i18nT("theReusableInstructionsForThis")}
                 className="min-h-[60px] resize-none text-sm"
                 maxLength={8000}
               />
               <Button size="sm" variant="outline" onClick={handleCreateSkill} disabled={addingSkill} className="justify-self-start gap-1.5">
                 {addingSkill ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
-                Add skill
-              </Button>
+                {i18nT("addSkill")}</Button>
             </div>
           </div>
 
           <div className="grid gap-2 rounded-xl border bg-muted/30 p-3">
-            <Label>Knowledge sources</Label>
+            <Label>{i18nT("knowledgeSources")}</Label>
             <p className="text-xs text-muted-foreground -mt-1">
-              Channels the agent always reads for context, grounded in what its owner can see. Optional.
-            </p>
+              {i18nT("channelsTheAgentAlwaysReads")}</p>
             {channels.length === 0 ? (
-              <p className="text-xs text-muted-foreground">No channels available.</p>
+              <p className="text-xs text-muted-foreground">{i18nT("noChannelsAvailable")}</p>
             ) : (
               <div className="flex max-h-40 flex-wrap gap-1.5 overflow-y-auto">
                 {channels.map((c) => {
@@ -1250,16 +1234,13 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
 
           <div className="grid gap-2 rounded-lg bg-sunken p-3">
             <Label className="flex items-center gap-1.5">
-              <AlertTriangle className="h-3.5 w-3.5 text-warning-ink" /> Autonomy for write actions
-            </Label>
+              <AlertTriangle className="h-3.5 w-3.5 text-warning-ink" /> {i18nT("autonomyForWriteActions")}</Label>
             <p className="text-xs text-muted-foreground -mt-1">
-              How much this agent may do on its own. Reading and thinking always run automatically;
-              this only governs actions that change the workspace (create a task, post a message…).
-            </p>
+              {i18nT("howMuchThisAgentMay")}</p>
             <RadioGroupPrimitive.Root
               value={autonomy}
               onValueChange={(v) => setAutonomy(v as typeof autonomy)}
-              aria-label="Autonomy for write actions"
+              aria-label={i18nT("autonomyForWriteActions")}
               className="grid gap-2 sm:grid-cols-2"
             >
               {AUTONOMY.map((opt) => (
@@ -1271,7 +1252,7 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
                     <span data-autonomy-title="">{opt.title}</span>
                     {opt.recommended && (
                       // A word, not a colour: the accent marks the chosen card.
-                      <span className="ml-auto rounded-full bg-sunken px-1.5 py-px text-2xs font-medium text-ink-2">Recommended</span>
+                      <span className="ml-auto rounded-full bg-sunken px-1.5 py-px text-2xs font-medium text-ink-2">{i18nT("recommended")}</span>
                     )}
                   </span>
                   <span className="mt-0.5 block text-2xs text-muted-foreground">{opt.line}</span>
@@ -1288,20 +1269,19 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
           <details ref={advancedRef} className="group rounded-xl border bg-muted/20">
             <summary className="flex cursor-pointer select-none items-center gap-1.5 px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
               <ChevronRight className="h-3.5 w-3.5 transition-transform group-open:rotate-90" />
-              Advanced
-            </summary>
+              {i18nT("advanced")}</summary>
             <div className="grid gap-4 border-t border-border/60 p-3">
               <div className="grid gap-2">
-                <Label htmlFor="agent-model">Model</Label>
+                <Label htmlFor="agent-model">{i18nT("model")}</Label>
                 <Select
                   value={modelPref || "__default__"}
                   onValueChange={(v) => setModelPref(v === "__default__" ? "" : v)}
                 >
                   <SelectTrigger id="agent-model">
-                    <SelectValue placeholder="Workspace default" />
+                    <SelectValue placeholder={i18nT("workspaceDefault")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="__default__">Workspace default</SelectItem>
+                    <SelectItem value="__default__">{i18nT("workspaceDefault")}</SelectItem>
                     {usableModels.map((m) => (
                       <SelectItem key={m.id} value={m.id}>
                         {m.label || m.model} · {m.provider_label}
@@ -1310,9 +1290,7 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
                   </SelectContent>
                 </Select>
                 <p className="-mt-1 text-xs text-muted-foreground">
-                  Leave on the workspace default unless this agent needs a specific provider/model.
-                  Cloud models are blocked while local-only AI mode is on.
-                  {aguiEndpoint.trim() && " Ignored while a remote agent is set below."}
+                  {i18nT("leaveOnTheWorkspaceDefault")}{aguiEndpoint.trim() && i18nT("ignoredWhileARemoteAgent")}
                 </p>
               </div>
 
@@ -1325,7 +1303,7 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
                   rather than a separate kind of thing. */}
               <div className="grid gap-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <Label htmlFor="agent-agui-endpoint">Remote agent</Label>
+                  <Label htmlFor="agent-agui-endpoint">{i18nT("remoteAgent")}</Label>
                   {/* Two ways in. AG-UI: the remote reasons and this workspace runs
                       its tools. A2A: another organisation's agent takes the whole
                       task and answers; it is given no tools here. */}
@@ -1340,7 +1318,7 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
                         setAguiCheck(null)
                       }
                     }}
-                    aria-label="Protocol"
+                    aria-label={i18nT("protocol")}
                   >
                     <ToggleGroupItem value="agui" className="h-7 px-2.5 text-xs">AG-UI</ToggleGroupItem>
                     <ToggleGroupItem value="a2a" className="h-7 px-2.5 text-xs">A2A</ToggleGroupItem>
@@ -1361,10 +1339,10 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
                 {aguiEndpoint.trim() !== "" && (
                   <div className="grid gap-2 sm:grid-cols-2">
                     <div className="grid gap-1">
-                      <Label htmlFor="agent-agui-header" className="text-xs">Auth header</Label>
+                      <Label htmlFor="agent-agui-header" className="text-xs">{i18nT("authHeader")}</Label>
                       <Input
                         id="agent-agui-header"
-                        placeholder="Authorization (Bearer)"
+                        placeholder={i18nT("authorizationBearer")}
                         value={aguiAuthHeader}
                         onChange={(e) => setAguiAuthHeader(e.target.value)}
                         autoComplete="off"
@@ -1373,8 +1351,7 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
                     </div>
                     <div className="grid gap-1">
                       <Label htmlFor="agent-agui-secret" className="text-xs">
-                        Secret
-                        {remoteSecretMustBeEntered && <span className="ml-0.5 text-muted-foreground" aria-hidden="true">*</span>}
+                        {i18nT("secret")}{remoteSecretMustBeEntered && <span className="ml-0.5 text-muted-foreground" aria-hidden="true">*</span>}
                       </Label>
                       <Input
                         ref={aguiSecretRef}
@@ -1385,10 +1362,10 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
                         aria-describedby={remoteSecretMustBeEntered ? "agent-agui-secret-note" : undefined}
                         placeholder={
                           remoteSecretMustBeEntered
-                            ? "Enter it again for the new address"
+                            ? i18nT("enterItAgainForThe")
                             : agent?.agui_auth_set
-                              ? "Stored. Leave blank to keep it."
-                              : "Optional"
+                              ? i18nT("storedLeaveBlankToKeep")
+                              : i18nT("optional")
                         }
                         value={aguiAuthSecret}
                         onChange={(e) => {
@@ -1414,16 +1391,15 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
                      it, and one sentence because the Test connection error below carries
                      the detail (which address, which half of the rule) when it matters. */
                   <p className="-mt-1 text-xs text-muted-foreground">
-                    Only an agent an admin adds can be on this server&apos;s own network; anywhere else needs https and a secret.{" "}
+                    {i18nT("onlyAnAgentAnAdmin")}{" "}
                     {remoteProtocol === "a2a"
-                      ? "Runs send it the conversation it is asked about, not this agent's instructions or knowledge."
-                      : "Runs send it this agent's instructions, knowledge and tool results."}
+                      ? i18nT("runsSendItTheConversation")
+                      : i18nT("runsSendItThisAgent")}
                   </p>
                 )}
                 {agent?.agui_auth_unreadable && (
                   <p className="text-xs text-danger-ink">
-                    The stored secret cannot be read (usually the encryption key changed). Enter it again or the agent cannot run.
-                  </p>
+                    {i18nT("theStoredSecretCannotBe")}</p>
                 )}
                 {aguiEndpoint.trim() !== "" && (
                   <div className="flex flex-wrap items-center gap-2">
@@ -1436,8 +1412,7 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
                       className="gap-1.5"
                     >
                       {aguiChecking ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plug className="h-3.5 w-3.5" />}
-                      Test connection
-                    </Button>
+                      {i18nT("testConnection")}</Button>
                     {aguiCheck && (
                       <span
                         className={cn(
@@ -1458,21 +1433,18 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
                 )}
                 {aguiCheck?.ok && aguiCheck.tools_asked && aguiCheck.tools_asked.length > 0 && (
                   <p className="-mt-1 text-xs text-muted-foreground">
-                    It asked for {aguiCheck.tools_asked.join(", ")} although this check offered none. On a real
-                    run it is offered the tools you pick above, and each call is checked before it happens.
-                  </p>
+                    {i18nT("itAskedFor")}{" "}{aguiCheck.tools_asked.join(", ")} {i18nT("althoughThisCheckOfferedNone")}</p>
                 )}
                 <p className="-mt-1 text-xs text-muted-foreground">
-                  Leave empty to run on this workspace&apos;s model.
-                  {aguiEndpoint.trim() !== "" &&
+                  {i18nT("leaveEmptyToRunOn")}{aguiEndpoint.trim() !== "" &&
                     (remoteProtocol === "a2a"
-                      ? " It answers in this agent's name, only where this agent may speak, and every run is recorded. It is given no tools here, so it cannot change anything in this workspace."
-                      : " Its tool calls still pass this workspace's permission, approval and audit checks. What it does on its own machine does not.")}
+                      ? i18nT("itAnswersInThisAgent")
+                      : i18nT("itsToolCallsStillPass"))}
                 </p>
               </div>
 
               <div className="grid gap-1">
-                <Label htmlFor="agent-steps">Max steps per run</Label>
+                <Label htmlFor="agent-steps">{i18nT("maxStepsPerRun")}</Label>
                 <Input
                   id="agent-steps"
                   type="number"
@@ -1485,7 +1457,7 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
               </div>
 
               <div className="grid gap-1">
-                <Label htmlFor="agent-token-cap">Daily token limit</Label>
+                <Label htmlFor="agent-token-cap">{i18nT("dailyTokenLimit")}</Label>
                 <Input
                   id="agent-token-cap"
                   type="number"
@@ -1497,11 +1469,8 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
                   placeholder="0"
                 />
                 <p className="text-xs text-muted-foreground">
-                  Caps this teammate&apos;s own AI spend per day, billed to the agent (not its
-                  owner&apos;s quota). 0 means no agent cap; the workspace limit still applies.
-                  Resets at midnight UTC.
-                  {aguiEndpoint.trim() !== "" &&
-                    " A remote agent's model spend happens on its own account, so this workspace cannot meter it and this limit does not apply. Its step limit still does."}
+                  {i18nT("capsThisTeammateSOwn")}{aguiEndpoint.trim() !== "" &&
+                    i18nT("aRemoteAgentSModel")}
                 </p>
               </div>
 
@@ -1509,31 +1478,24 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
                 <div className="flex items-start justify-between gap-4">
                   <div className="grid gap-1">
                     <Label htmlFor="agent-ambient" className="flex items-center gap-2">
-                      Ambient replies
-                    </Label>
+                      {i18nT("ambientReplies")}</Label>
                     <p className="text-xs text-muted-foreground">
-                      Let this teammate reply in its scoped channels without an @mention, when it
-                      judges it can add value. Rate-limited per channel, budget-metered, and silent
-                      unless genuinely useful.
-                    </p>
+                      {i18nT("letThisTeammateReplyIn")}</p>
                   </div>
                   <Switch checked={ambient} onCheckedChange={setAmbient} id="agent-ambient" />
                 </div>
                 {ambient && (
                   <div className="mt-3 grid gap-1.5">
                     <Label htmlFor="agent-ambient-kw" className="text-xs">
-                      Topic keywords (optional)
-                    </Label>
+                      {i18nT("topicKeywordsOptional")}</Label>
                     <Input
                       id="agent-ambient-kw"
                       value={ambientKeywords}
                       onChange={(e) => setAmbientKeywords(e.target.value)}
-                      placeholder="billing, refund, invoice"
+                      placeholder={i18nT("billingRefundInvoice")}
                     />
                     <p className="text-xs text-muted-foreground">
-                      Comma or newline separated. It considers messages that mention these topics
-                      (plus any question). Leave blank to only consider questions.
-                    </p>
+                      {i18nT("commaOrNewlineSeparatedIt")}</p>
                   </div>
                 )}
               </div>
@@ -1550,11 +1512,11 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
                 <p className="text-sm text-foreground">{governanceSentence(name.trim() || "This agent", mentionChannelIds.size)}</p>
               </div>
               <dl className="grid grid-cols-[120px_minmax(0,1fr)] gap-x-3 gap-y-2 text-xs">
-                <dt className="text-muted-foreground">Job</dt>
+                <dt className="text-muted-foreground">{i18nT("job")}</dt>
                 <dd className="line-clamp-2 text-foreground">{description.trim() || instructions.trim().split("\n")[0]}</dd>
-                <dt className="text-muted-foreground">Tools</dt>
-                <dd className="text-foreground">{tools.size === 0 ? "None, it can only answer" : `${tools.size} ${tools.size === 1 ? "tool" : "tools"}`}</dd>
-                <dt className="text-muted-foreground">Runs</dt>
+                <dt className="text-muted-foreground">{i18nT("tools")}</dt>
+                <dd className="text-foreground">{tools.size === 0 ? i18nT("noneItCanOnlyAnswer") : `${tools.size} ${tools.size === 1 ? "tool" : "tools"}`}</dd>
+                <dt className="text-muted-foreground">{i18nT("runs")}</dt>
                 <dd className="text-foreground">{TRIGGERS.find((t) => t.value === triggerType)?.label ?? triggerType}</dd>
               </dl>
             </div>
@@ -1565,28 +1527,26 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
           {editing && (
             <div className="space-y-2 rounded-xl border bg-muted/30 p-3">
               <Label className="flex items-center gap-1.5">
-                <Play className="h-3.5 w-3.5" /> Test this agent
-              </Label>
+                <Play className="h-3.5 w-3.5" /> {i18nT("testThisAgent")}</Label>
               <Textarea
                 value={testPrompt}
                 onChange={(e) => setTestPrompt(e.target.value)}
-                placeholder="Optional prompt for this test run…"
+                placeholder={i18nT("optionalPromptForThisTest")}
                 className="min-h-[60px] resize-none bg-background text-sm"
               />
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <Switch checked={dryRun} onCheckedChange={setDryRun} id="agent-dryrun" />
-                  <Label htmlFor="agent-dryrun" className="text-xs">Dry run (no writes)</Label>
+                  <Label htmlFor="agent-dryrun" className="text-xs">{i18nT("dryRunNoWrites")}</Label>
                 </div>
                 <Button size="sm" variant="outline" onClick={handleTest} disabled={running} className="gap-1.5">
                   {running ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5" />}
-                  Run test
-                </Button>
+                  {i18nT("runTest")}</Button>
               </div>
               {outcome && (
                 <div className="rounded-lg border bg-background p-2.5 text-sm">
                   <div className="mb-1 flex items-center gap-1.5 text-xs font-medium">
-                    Status: <span className="capitalize">{outcome.status}</span> · {outcome.steps} step{outcome.steps === 1 ? "" : "s"}
+                    {i18nT("status2")}{" "}<span className="capitalize">{outcome.status}</span> · {outcome.steps} step{outcome.steps === 1 ? "" : "s"}
                   </div>
                   {outcome.result && <MarkdownMessage content={outcome.result} className="text-sm text-foreground" />}
                   {outcome.error && <p className="text-xs text-danger-ink">{outcome.error}</p>}
@@ -1603,21 +1563,19 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
         {!born && (
         <div className="mt-2 flex items-center justify-end gap-2">
           <Button variant="ghost" onClick={onClose} className="gap-1.5 mr-auto">
-            <X className="h-4 w-4" /> Cancel
-          </Button>
+            <X className="h-4 w-4" /> {i18nT("cancel")}</Button>
           {!editing && step !== "job" && (
             <Button variant="outline" onClick={goBack}>
-              Back
-            </Button>
+              {i18nT("back")}</Button>
           )}
           {!editing && step !== "review" ? (
             <Button onClick={goNext} className="gap-1.5">
-              Next <ChevronRight className="h-4 w-4" />
+              {i18nT("next")}{" "}<ChevronRight className="h-4 w-4" />
             </Button>
           ) : (
             <Button onClick={handleSave} busy={saving} className="gap-1.5">
               <Check className="h-4 w-4" />
-              {editing ? "Save changes" : "Create agent"}
+              {editing ? i18nT("saveChanges") : i18nT("createAgent")}
             </Button>
           )}
         </div>

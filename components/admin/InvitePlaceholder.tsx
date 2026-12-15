@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // An admin can invite someone from their profile when that someone is a
 // placeholder: a person an import (or an integration) brought across whose
@@ -33,6 +34,8 @@ export function placeholderInviteAnswer(run: Awaited<ReturnType<typeof inviteImp
 }
 
 export function InvitePlaceholder({ userUUID, email, name }: { userUUID: string; email?: string; name?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   // The same request the navigation bar makes, so this is a cache hit.
   const self = useFetch<UserProfileInterface>(GetEndpointUrl.SelfProfileSideNav, undefined, { revalidateOnFocus: false })
   const [busy, setBusy] = useState(false)
@@ -45,8 +48,7 @@ export function InvitePlaceholder({ userUUID, email, name }: { userUUID: string;
   if (isPlaceholderEmail(email)) {
     return (
       <p className="text-xs text-muted-foreground text-center max-w-[260px] leading-relaxed">
-        No email address came across with them, so they can&apos;t be invited from here.
-      </p>
+        {i18nT("noEmailAddressCameAcross")}</p>
     )
   }
 
@@ -62,8 +64,7 @@ export function InvitePlaceholder({ userUUID, email, name }: { userUUID: string;
       {!answer || answer.tone === "error" ? (
         <Button variant="secondary" className="w-full gap-2 font-medium" onClick={invite} disabled={busy}>
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <MailPlus className="h-4 w-4" />}
-          Invite to the workspace
-        </Button>
+          {i18nT("inviteToTheWorkspace")}</Button>
       ) : null}
       {answer?.tone === "seat" && plan.limit > 0 ? (
         // The refusal says the plan is full, whatever an older count said.

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * ImportPlanDialog — runs the Plan stage and lets the operator confirm
@@ -117,6 +118,8 @@ export const ImportPlanDialog: React.FC<Props> = ({
   onReconnect,
   onChanged,
 }) => {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const ids = useId()
   const [plan, setPlan] = useState<ImportPlan | null>(null)
@@ -195,17 +198,17 @@ export const ImportPlanDialog: React.FC<Props> = ({
     if (!plan) return []
     const out: { label: string; value: string }[] = []
     const n = (v: number) => v.toLocaleString("en")
-    if (plan.user_count) out.push({ label: "People", value: peopleLine(plan) })
-    if (plan.team_count) out.push({ label: "Teams", value: n(plan.team_count) })
-    if (plan.project_count) out.push({ label: "Projects", value: n(plan.project_count) })
-    if (plan.task_count) out.push({ label: "Tasks", value: n(plan.task_count) })
-    if (plan.page_count) out.push({ label: "Docs", value: n(plan.page_count) })
+    if (plan.user_count) out.push({ label: i18nT("people"), value: peopleLine(plan) })
+    if (plan.team_count) out.push({ label: i18nT("teams"), value: n(plan.team_count) })
+    if (plan.project_count) out.push({ label: i18nT("projects"), value: n(plan.project_count) })
+    if (plan.task_count) out.push({ label: i18nT("tasks"), value: n(plan.task_count) })
+    if (plan.page_count) out.push({ label: i18nT("docs"), value: n(plan.page_count) })
     if (plan.board_count) out.push({ label: "Boards", value: n(plan.board_count) })
     if (plan.item_count) out.push({ label: "Items on them", value: n(plan.item_count) })
-    if (plan.table_count) out.push({ label: "Tables", value: n(plan.table_count) })
-    if (plan.subtask_count) out.push({ label: "Subtasks", value: n(plan.subtask_count) })
-    if (plan.comment_count) out.push({ label: "Comments", value: n(plan.comment_count) })
-    if (plan.file_count) out.push({ label: "Files", value: `${n(plan.file_count)} (${readableBytes(plan.file_bytes)})` })
+    if (plan.table_count) out.push({ label: i18nT("tables"), value: n(plan.table_count) })
+    if (plan.subtask_count) out.push({ label: i18nT("subTasks"), value: n(plan.subtask_count) })
+    if (plan.comment_count) out.push({ label: i18nT("comments"), value: n(plan.comment_count) })
+    if (plan.file_count) out.push({ label: i18nT("files2"), value: `${n(plan.file_count)} (${readableBytes(plan.file_bytes)})` })
     return out
   }, [plan])
 
@@ -249,13 +252,13 @@ export const ImportPlanDialog: React.FC<Props> = ({
         status_mappings: statusMap,
         priority_mappings: priorityMap,
       })
-      toast({ title: "Import started" })
+      toast({ title: i18nT("importStarted") })
       onStarted()
       onOpenChange(false)
     } catch (err) {
       // The request shows no toast of its own: this is the one.
       toast({
-        title: "Couldn't start the import",
+        title: i18nT("couldnTStartTheImport"),
         description: importProblemOf(err).message,
         variant: "destructive",
       })
@@ -274,11 +277,9 @@ export const ImportPlanDialog: React.FC<Props> = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Plan the import of {job.source_workspace_name}</DialogTitle>
+          <DialogTitle>{i18nT("planTheImportOf")}{" "}{job.source_workspace_name}</DialogTitle>
           <DialogDescription>
-            What will come across, and how the source&apos;s statuses and priorities become OneCamp&apos;s. Nothing
-            is imported until you start it.
-          </DialogDescription>
+            {i18nT("whatWillComeAcrossAnd")}</DialogDescription>
         </DialogHeader>
 
         <ImportStepper steps={TOOL_STEPS} current={1} />
@@ -289,15 +290,15 @@ export const ImportPlanDialog: React.FC<Props> = ({
               <p className="break-words text-sm text-danger-ink">{problem.message}</p>
               <div className="flex flex-wrap gap-2">
                 {needsReconnect(problem) && onReconnect && (
-                  <Button size="sm" onClick={onReconnect}>Reconnect</Button>
+                  <Button size="sm" onClick={onReconnect}>{i18nT("reconnect")}</Button>
                 )}
                 {!jobChanged(problem) && (
-                  <Button size="sm" variant="outline" onClick={() => setAttempt((n) => n + 1)}>Try again</Button>
+                  <Button size="sm" variant="outline" onClick={() => setAttempt((n) => n + 1)}>{i18nT("tryAgain")}</Button>
                 )}
               </div>
             </div>
           ) : loading || !plan ? (
-            <div role="status" aria-label="Planning the import" className="py-2">
+            <div role="status" aria-label={i18nT("planningTheImport")} className="py-2">
               <SkeletonRows rows={5} avatar={false} lines={1} />
             </div>
           ) : (
@@ -325,7 +326,7 @@ export const ImportPlanDialog: React.FC<Props> = ({
                   </ul>
                   {warnings.length > FIRST_WARNINGS && (
                     <Button variant="link" className="mt-1 h-auto p-0 text-sm" onClick={() => setAllWarnings((v) => !v)}>
-                      {allWarnings ? "Show fewer" : `Show ${warnings.length - FIRST_WARNINGS} more`}
+                      {allWarnings ? i18nT("showFewer") : i18nT("showMore3", { value0: (warnings.length - FIRST_WARNINGS) })}
                     </Button>
                   )}
                 </div>
@@ -335,11 +336,9 @@ export const ImportPlanDialog: React.FC<Props> = ({
               {tableColumns.length > 0 && (
                 <section aria-labelledby={`${ids}-columns`} aria-busy={replanning} className="space-y-2 border-t border-line pt-4">
                   <div>
-                    <h3 id={`${ids}-columns`} className="text-sm font-medium">Columns</h3>
+                    <h3 id={`${ids}-columns`} className="text-sm font-medium">{i18nT("columns")}</h3>
                     <p className="text-xs text-muted-foreground">
-                      What each column of the file becomes. One that isn&apos;t a task&apos;s own becomes a field, of the kind its
-                      values suggest.
-                    </p>
+                      {i18nT("whatEachColumnOfThe")}</p>
                   </div>
                   <MappingList>
                     {tableColumns.map((c) => (
@@ -348,10 +347,10 @@ export const ImportPlanDialog: React.FC<Props> = ({
                           <span className="truncate text-sm text-muted-foreground">{PROPERTY_LABEL[c.property] ?? c.property}</span>
                         ) : (
                           <MappingPicker
-                            label={`What ${c.name} becomes`}
+                            label={i18nT("whatBecomes", { value0: (c.name) })}
                             value={columns[c.name] ?? c.kind ?? SKIP_COLUMN}
                             onChange={(kind) => void chooseKind(c.name, kind)}
-                            options={[...FIELD_TYPES.map((t) => kindChoice(t.value, t.label, c)), { value: SKIP_COLUMN, label: "Don't import" }]}
+                            options={[...FIELD_TYPES.map((t) => kindChoice(t.value, t.label, c)), { value: SKIP_COLUMN, label: i18nT("donTImport") }]}
                           />
                         )}
                       </MappingRow>
@@ -360,8 +359,7 @@ export const ImportPlanDialog: React.FC<Props> = ({
                   {replanning && (
                     <p role="status" className="flex items-center gap-1.5 text-xs text-muted-foreground">
                       <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
-                      Reading the file again…
-                    </p>
+                      {i18nT("readingTheFileAgain")}</p>
                   )}
                   {columnProblem && (
                     <p role="alert" className="text-sm text-danger-ink">
@@ -375,12 +373,11 @@ export const ImportPlanDialog: React.FC<Props> = ({
               {people.length > 0 && (
                 <section aria-labelledby={`${ids}-people`} className="space-y-2 border-t border-line pt-4">
                   <div>
-                    <h3 id={`${ids}-people`} className="text-sm font-medium">People</h3>
+                    <h3 id={`${ids}-people`} className="text-sm font-medium">{i18nT("people")}</h3>
                     <p className="text-xs text-muted-foreground">
-                      Who each person the file names is here. Someone no one here matches comes as a placeholder.
-                    </p>
+                      {i18nT("whoEachPersonTheFile")}</p>
                   </div>
-                  <ul aria-label="People in the file" className="grid gap-1.5">
+                  <ul aria-label={i18nT("peopleInTheFile")} className="grid gap-1.5">
                     {shownPeople.map((p) => (
                       <li key={p.source_id} className="flex min-w-0 flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
                         <span className="min-w-0 truncate text-sm" title={p.email ? `${p.name}, ${p.email}` : p.name}>
@@ -395,7 +392,7 @@ export const ImportPlanDialog: React.FC<Props> = ({
                   </ul>
                   {people.length > FIRST_PEOPLE && (
                     <Button variant="link" className="h-auto p-0 text-sm" onClick={() => setAllPeople((v) => !v)}>
-                      {allPeople ? "Show fewer" : `Show ${people.length - FIRST_PEOPLE} more`}
+                      {allPeople ? i18nT("showFewer") : i18nT("showMore3", { value0: (people.length - FIRST_PEOPLE) })}
                     </Button>
                   )}
                 </section>
@@ -405,8 +402,8 @@ export const ImportPlanDialog: React.FC<Props> = ({
               {Object.keys(statusMap).length > 0 && (
                 <section aria-labelledby={`${ids}-status`} className="space-y-2 border-t border-line pt-4">
                   <div>
-                    <h3 id={`${ids}-status`} className="text-sm font-medium">Statuses</h3>
-                    <p className="text-xs text-muted-foreground">Which OneCamp status each of the source&apos;s statuses becomes.</p>
+                    <h3 id={`${ids}-status`} className="text-sm font-medium">{i18nT("statuses")}</h3>
+                    <p className="text-xs text-muted-foreground">{i18nT("whichOneCampStatusEachOf")}</p>
                   </div>
                   <MappingList>
                     {Object.entries(statusMap).map(([src, tgt]) => {
@@ -414,7 +411,7 @@ export const ImportPlanDialog: React.FC<Props> = ({
                       return (
                         <MappingRow key={src} name={name}>
                           <MappingPicker
-                            label={`OneCamp status for ${name}`}
+                            label={i18nT("oneCampStatusFor", { value0: (name) })}
                             value={tgt}
                             onChange={(status) => setStatusMap((m) => ({ ...m, [src]: status }))}
                             options={ONECAMP_STATUSES.map((s) => ({ value: s, label: taskStatusLabel(s) }))}
@@ -430,8 +427,8 @@ export const ImportPlanDialog: React.FC<Props> = ({
               {Object.keys(priorityMap).length > 0 && (
                 <section aria-labelledby={`${ids}-priority`} className="space-y-2 border-t border-line pt-4">
                   <div>
-                    <h3 id={`${ids}-priority`} className="text-sm font-medium">Priorities</h3>
-                    <p className="text-xs text-muted-foreground">Which OneCamp priority each of the source&apos;s priorities becomes.</p>
+                    <h3 id={`${ids}-priority`} className="text-sm font-medium">{i18nT("priorities")}</h3>
+                    <p className="text-xs text-muted-foreground">{i18nT("whichOneCampPriorityEachOf")}</p>
                   </div>
                   <MappingList>
                     {Object.entries(priorityMap).map(([src, tgt]) => {
@@ -439,7 +436,7 @@ export const ImportPlanDialog: React.FC<Props> = ({
                       return (
                         <MappingRow key={src} name={name}>
                           <MappingPicker
-                            label={`OneCamp priority for ${name}`}
+                            label={i18nT("oneCampPriorityFor", { value0: (name) })}
                             value={tgt}
                             onChange={(priority) => setPriorityMap((m) => ({ ...m, [src]: priority }))}
                             options={ONECAMP_PRIORITIES.map((p) => ({ value: p, label: priorityLabel(p) }))}
@@ -456,10 +453,9 @@ export const ImportPlanDialog: React.FC<Props> = ({
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={submitting}>
-            Close
-          </Button>
+            {i18nT("closeAction")}</Button>
           <Button onClick={handleStart} disabled={loading || !plan || replanning} busy={submitting}>
-            {submitting ? "Starting…" : "Start import"}
+            {submitting ? i18nT("starting") : i18nT("startImport")}
           </Button>
         </DialogFooter>
       </DialogContent>

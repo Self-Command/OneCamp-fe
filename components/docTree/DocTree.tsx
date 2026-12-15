@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // One space's page tree (docs programme B5, structure.md P0.4): the
 // workspace's pages, the person's private ones, the ones shared with them, or
@@ -156,6 +157,8 @@ export const DocTree = React.memo(function DocTree({
   /** Files dropped on the tree, but not on a folder in it, upload here. */
   dropRoot?: { place: UploadPlace; label: string }
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const adapter = adapterFor(space)
   const tree = useTree<DocTreeRow>(adapter, { storageKey: `docTree.open.${root ? `folder:${root.id}` : space}`, pageSize: cap, onMoveError: notMoved })
   const router = useAppRouter()
@@ -188,7 +191,7 @@ export const DocTree = React.memo(function DocTree({
       confirm({
         title: plan.preview.summary,
         description: moveReason(plan.preview, name) ?? `Moving “${name}” changes who can open it.`,
-        confirmText: "Move",
+        confirmText: i18nT("move"),
         onConfirm: () => move(m, from, node, announce),
       })
     },
@@ -442,7 +445,7 @@ export const DocTree = React.memo(function DocTree({
       <TreeView
         tree={treeProp}
         label={label}
-        placeholder="Untitled"
+        placeholder={i18nT("untitled")}
         hiddenLabel={hiddenLabel}
         emptyLabel="Nothing inside"
         root={root}
@@ -467,7 +470,7 @@ export const DocTree = React.memo(function DocTree({
       ) : null}
       {fileOver === "root" && dropRoot ? (
         <p aria-live="polite" className="content-float pointer-events-none absolute inset-x-0 -bottom-8 text-center text-ui-sm font-medium text-brand">
-          Drop to upload to {dropRoot.label}
+          {i18nT("dropToUploadTo2")}{" "}{dropRoot.label}
         </p>
       ) : null}
       {picker.element}

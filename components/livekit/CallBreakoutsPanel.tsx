@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * Breakout rooms (calls package C, meet-10 and zoom-02), for whoever runs
@@ -68,6 +69,8 @@ export default function CallBreakoutsPanel({
   onAct: BreakoutAct
   onClose: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const titleId = React.useId()
   const [editing, setEditing] = React.useState(false)
   const setUp = !breakouts || editing
@@ -75,9 +78,8 @@ export default function CallBreakoutsPanel({
     <aside aria-labelledby={titleId} data-call-breakouts="" className={CALL_SIDE_PANEL}>
       <div className="flex shrink-0 items-center justify-between border-b border-white/[0.06] px-4 py-3">
         <h2 id={titleId} className="text-heading leading-tight">
-          Breakout rooms
-        </h2>
-        <Button data-tone="light" aria-label="Close Breakout rooms" variant="ghost" size="icon" onClick={onClose} className="h-8 w-8 rounded-lg text-ink-3 hover:text-foreground">
+          {i18nT("breakoutRooms")}</h2>
+        <Button data-tone="light" aria-label={i18nT("closeBreakoutRooms")} variant="ghost" size="icon" onClick={onClose} className="h-8 w-8 rounded-lg text-ink-3 hover:text-foreground">
           <X className="h-4 w-4" />
         </Button>
       </div>
@@ -97,6 +99,8 @@ export default function CallBreakoutsPanel({
 }
 
 function RoomsEditor({ initial, onSave, onCancel }: { initial: string[]; onSave: (rooms: string[]) => Promise<void>; onCancel?: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [names, setNames] = React.useState<string[]>(initial)
   const [busy, setBusy] = React.useState(false)
   const rooms = roomNamesToSend(names)
@@ -104,13 +108,13 @@ function RoomsEditor({ initial, onSave, onCancel }: { initial: string[]; onSave:
   return (
     <>
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
-        <p className="text-ui-sm text-ink-2">Name the rooms. You put people in them next, then open them.</p>
-        <ol className="mt-3 flex flex-col gap-2" aria-label="Rooms">
+        <p className="text-ui-sm text-ink-2">{i18nT("nameTheRoomsYouPut")}</p>
+        <ol className="mt-3 flex flex-col gap-2" aria-label={i18nT("rooms")}>
           {names.map((n, i) => (
             <li key={i} className="flex items-center gap-2">
               <input
                 className={FIELD}
-                aria-label={`Room ${i + 1}'s name`}
+                aria-label={i18nT("roomSName", { value0: (i + 1) })}
                 value={n}
                 maxLength={MAX_NAME}
                 onChange={(e) => set(i, e.target.value)}
@@ -120,7 +124,7 @@ function RoomsEditor({ initial, onSave, onCancel }: { initial: string[]; onSave:
                   data-tone="light"
                   variant="ghost"
                   size="icon"
-                  aria-label={`Remove ${n.trim() || `room ${i + 1}`}`}
+                  aria-label={i18nT("remove2", { value0: (n.trim() || i18nT("remove2Room", { value0: (i + 1) })) })}
                   onClick={() => setNames((ns) => ns.filter((_, j) => j !== i))}
                   className="h-9 w-9 shrink-0 rounded-lg text-ink-3 hover:text-foreground [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11"
                 >
@@ -133,15 +137,13 @@ function RoomsEditor({ initial, onSave, onCancel }: { initial: string[]; onSave:
         {names.length < MAX_ROOMS ? (
           <button type="button" className={cn(CALL_PANEL_TOOL, "mt-3")} onClick={() => setNames((ns) => [...ns, `Room ${ns.length + 1}`])}>
             <Plus className="h-3.5 w-3.5" aria-hidden />
-            Add a room
-          </button>
+            {i18nT("addARoom")}</button>
         ) : null}
       </div>
       <div className={cn(CALL_PANEL_FOOT, "flex gap-2")}>
         {onCancel ? (
           <Button variant="ghost" data-tone="light" className="flex-1" onClick={onCancel}>
-            Cancel
-          </Button>
+            {i18nT("cancel")}</Button>
         ) : null}
         <Button
           className="flex-1"
@@ -156,7 +158,7 @@ function RoomsEditor({ initial, onSave, onCancel }: { initial: string[]; onSave:
             }
           }}
         >
-          {onCancel ? "Save rooms" : rooms.length === 1 ? "Make 1 room" : `Make ${rooms.length} rooms`}
+          {onCancel ? i18nT("saveRooms") : rooms.length === 1 ? i18nT("make1Room") : i18nT("makeRooms", { value0: (rooms.length) })}
         </Button>
       </div>
     </>
@@ -164,6 +166,8 @@ function RoomsEditor({ initial, onSave, onCancel }: { initial: string[]; onSave:
 }
 
 function RoomsAtWork({ breakouts: b, people, onAct, onEdit }: { breakouts: CallBreakouts; people: readonly BreakoutPerson[]; onAct: BreakoutAct; onEdit: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const now = useNow(b.open && (b.endsAt !== undefined || b.closingAt !== undefined))
   const [choose, setChoose] = React.useState(false)
   const [minutes, setMinutes] = React.useState(0)
@@ -179,27 +183,25 @@ function RoomsAtWork({ breakouts: b, people, onAct, onEdit }: { breakouts: CallB
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
         <p role="status" className="text-ui-sm text-ink-2" data-breakouts-state="">
           {closing !== undefined
-            ? `Everyone comes back in ${clock(closing)}`
+            ? i18nT("everyoneComesBackIn", { value0: (clock(closing)) })
             : b.open
               ? left !== undefined
-                ? `The rooms are open: ${clock(left)} left`
-                : "The rooms are open"
-              : "The rooms aren't open yet"}
+                ? i18nT("theRoomsAreOpenLeft", { value0: (clock(left)) })
+                : i18nT("theRoomsAreOpen")
+              : i18nT("theRoomsArenTOpen")}
         </p>
         <div className="mt-2 flex flex-wrap gap-1.5">
           {closing === undefined ? (
             <button type="button" className={CALL_PANEL_TOOL} onClick={() => void onAct("breakouts_spread")}>
               <Users className="h-3.5 w-3.5" aria-hidden />
-              Spread everyone evenly
-            </button>
+              {i18nT("spreadEveryoneEvenly")}</button>
           ) : null}
           {!b.open ? (
             <button type="button" className={CALL_PANEL_TOOL} onClick={onEdit}>
-              Rename or add rooms
-            </button>
+              {i18nT("renameOrAddRooms")}</button>
           ) : null}
         </div>
-        <ul className="mt-3 flex flex-col gap-2" aria-label="Rooms">
+        <ul className="mt-3 flex flex-col gap-2" aria-label={i18nT("rooms")}>
           {b.rooms.map((r) => {
             const inIt = Object.entries(b.assigned).filter(([, n]) => n === r.n)
             const named = inIt.map(([id]) => nameOf.get(id)).filter((n): n is string => !!n)
@@ -208,7 +210,7 @@ function RoomsAtWork({ breakouts: b, people, onAct, onEdit }: { breakouts: CallB
               <li key={r.n} className="rounded-[10px] bg-white/[0.04] px-3 py-2.5" data-breakout-room={r.n}>
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="truncate text-ui font-medium">{r.name}</span>
-                  <span className="shrink-0 text-meta tabular-nums text-ink-3">{inIt.length === 1 ? "1 person" : `${inIt.length} people`}</span>
+                  <span className="shrink-0 text-meta tabular-nums text-ink-3">{inIt.length === 1 ? i18nT("t1Person") : i18nT("people2", { value0: (inIt.length) })}</span>
                 </div>
                 {inIt.length > 0 ? (
                   <p className="mt-0.5 text-ui-sm text-ink-2">
@@ -223,17 +225,17 @@ function RoomsAtWork({ breakouts: b, people, onAct, onEdit }: { breakouts: CallB
         {people.length > 0 ? (
           <section className="mt-4" aria-labelledby={peopleId}>
             <h3 id={peopleId} className="text-meta font-medium uppercase tracking-wide text-ink-3">
-              {unassigned.length > 0 ? `In the main room, no room yet: ${unassigned.length}` : "Who goes where"}
+              {unassigned.length > 0 ? i18nT("inTheMainRoomNo", { value0: (unassigned.length) }) : i18nT("whoGoesWhere")}
             </h3>
             <ul className="mt-1.5 flex flex-col">
               {people.map((p) => (
                 <li key={p.identity} className="flex min-h-10 items-center justify-between gap-2 [@media(pointer:coarse)]:min-h-12">
                   <span className="min-w-0 truncate text-ui-sm">{p.name}</span>
                   <PanelSelect
-                    label={`${p.name}'s room`}
+                    label={i18nT("sRoom", { value0: (p.name) })}
                     className="w-40 shrink-0"
                     value={b.assigned[p.identity] === undefined ? "" : String(b.assigned[p.identity])}
-                    placeholder="No room yet"
+                    placeholder={i18nT("noRoomYet")}
                     options={b.rooms.map((r) => [String(r.n), r.name])}
                     onChange={(v) => void onAct("breakouts_assign", { identity: p.identity, room: Number(v), name: p.name })}
                   />
@@ -243,10 +245,10 @@ function RoomsAtWork({ breakouts: b, people, onAct, onEdit }: { breakouts: CallB
           </section>
         ) : null}
         {!b.open ? (
-          <section className="mt-4" aria-label="Opening the rooms">
-            <ToolSwitch label="Let people choose their room" checked={choose} onChange={setChoose} />
+          <section className="mt-4" aria-label={i18nT("openingTheRooms")}>
+            <ToolSwitch label={i18nT("letPeopleChooseTheirRoom")} checked={choose} onChange={setChoose} />
             <div className="mt-2 flex min-h-8 items-center justify-between gap-3 text-ui-sm text-ink-2 [@media(pointer:coarse)]:min-h-11">
-              <span id={minutesId}>Close the rooms after</span>
+              <span id={minutesId}>{i18nT("closeTheRoomsAfter")}</span>
               <PanelSelect
                 labelledBy={minutesId}
                 className="w-32"
@@ -270,19 +272,18 @@ function RoomsAtWork({ breakouts: b, people, onAct, onEdit }: { breakouts: CallB
                 void onAct("breakouts_broadcast", { text }).then((sent) => sent && setMessage(""))
               }}
             >
-              <input className={FIELD} aria-label="Message to every room" placeholder="Message every room" maxLength={MAX_MESSAGE} value={message} onChange={(e) => setMessage(e.target.value)} />
-              <Button type="submit" variant="ghost" data-tone="light" size="icon" aria-label="Send to every room" disabled={!message.trim()} className="h-9 w-9 shrink-0 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11">
+              <input className={FIELD} aria-label={i18nT("messageToEveryRoom")} placeholder={i18nT("messageEveryRoom")} maxLength={MAX_MESSAGE} value={message} onChange={(e) => setMessage(e.target.value)} />
+              <Button type="submit" variant="ghost" data-tone="light" size="icon" aria-label={i18nT("sendToEveryRoom")} disabled={!message.trim()} className="h-9 w-9 shrink-0 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11">
                 <Megaphone className="h-4 w-4" />
               </Button>
             </form>
             <Button className="mt-2 w-full" variant="destructive" disabled={closing !== undefined} onClick={() => void onAct("breakouts_close")}>
-              {closing !== undefined ? "Calling everyone back" : "Close rooms"}
+              {closing !== undefined ? i18nT("callingEveryoneBack") : i18nT("closeRooms")}
             </Button>
           </>
         ) : (
           <Button className="w-full" onClick={() => void onAct("breakouts_open", { on: choose, minutes })}>
-            Open rooms
-          </Button>
+            {i18nT("openRooms")}</Button>
         )}
       </div>
     </>

@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
 import { MoreHorizontal, X } from "@/lib/icons";
@@ -46,6 +47,8 @@ const rowName = (t: TaskInfoInterface) => [t.task_name || "Untitled task", t.tas
  * the tasks and makes the blocks.
  */
 export function TasksPanel({ tasks, failed, onRetry, phone, onClose, onCarry, onBlock, onOpen }: TasksPanelProps) {
+      const { t: i18nT } = useTranslation();
+    
     const [picked, setPicked] = useState<TaskInfoInterface | null>(null);
     const [busy, setBusy] = useState(false);
     // The week took the last press: its own tap opens the task, so the row's click doesn't again.
@@ -61,22 +64,19 @@ export function TasksPanel({ tasks, failed, onRetry, phone, onClose, onCarry, on
 
     const list = failed ? (
         <div className="grid justify-items-start gap-2 px-2 py-3 text-ui-sm text-ink-2" role="alert">
-            Couldn&apos;t load your tasks.
-            <Button variant="secondary" size="sm" onClick={onRetry}>
-                Try again
-            </Button>
+            {i18nT("couldnTLoadYourTasks")}<Button variant="secondary" size="sm" onClick={onRetry}>
+                {i18nT("tryAgain")}</Button>
         </div>
     ) : !tasks ? (
         <p className="px-2 py-3 text-ui-sm text-ink-3" aria-busy="true">
-            Loading your tasks…
-        </p>
+            {i18nT("loadingYourTasks")}</p>
     ) : tasks.length === 0 ? (
         <div className="grid gap-1 px-2 py-6 text-center">
-            <p className="text-ui-sm font-medium text-ink">No open tasks</p>
-            <p className="text-meta text-ink-3">Tasks assigned to you show here until they&apos;re done.</p>
+            <p className="text-ui-sm font-medium text-ink">{i18nT("noOpenTasks")}</p>
+            <p className="text-meta text-ink-3">{i18nT("tasksAssignedToYouShow")}</p>
         </div>
     ) : (
-        <ul className="grid gap-0.5" aria-label="Your open tasks">
+        <ul className="grid gap-0.5" aria-label={i18nT("yourOpenTasks")}>
             {tasks.map((t) => (
                 <li key={t.task_uuid} className="group/row flex min-w-0 items-start rounded-lg hover:bg-hover">
                     <button
@@ -102,15 +102,14 @@ export function TasksPanel({ tasks, failed, onRetry, phone, onClose, onCarry, on
                     {!phone ? (
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" size="icon-xs" aria-label={`More for ${t.task_name || "this task"}`} className="mr-1 mt-1.5 opacity-0 focus-visible:opacity-100 group-hover/row:opacity-100 data-[state=open]:opacity-100 [@media(hover:none)]:opacity-100">
+                                <Button variant="ghost" size="icon-xs" aria-label={i18nT("moreFor", { value0: (t.task_name || i18nT("moreForThisTask")) })} className="mr-1 mt-1.5 opacity-0 focus-visible:opacity-100 group-hover/row:opacity-100 data-[state=open]:opacity-100 [@media(hover:none)]:opacity-100">
                                     <MoreHorizontal />
                                 </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
                                 <DropdownMenuItem disabled={busy} onSelect={() => void block(t)}>
-                                    Block time
-                                </DropdownMenuItem>
-                                <DropdownMenuItem onSelect={() => onOpen(t.task_uuid)}>Open task</DropdownMenuItem>
+                                    {i18nT("blockTime")}</DropdownMenuItem>
+                                <DropdownMenuItem onSelect={() => onOpen(t.task_uuid)}>{i18nT("openTask2")}</DropdownMenuItem>
                             </DropdownMenuContent>
                         </DropdownMenu>
                     ) : null}
@@ -125,15 +124,14 @@ export function TasksPanel({ tasks, failed, onRetry, phone, onClose, onCarry, on
                 <DrawerContent
                     aria-describedby={undefined}
                     data-calendar-tasks=""
-                    header={<DrawerTitle className="text-title-3 text-ink">Tasks</DrawerTitle>}
+                    header={<DrawerTitle className="text-title-3 text-ink">{i18nT("tasks")}</DrawerTitle>}
                     footer={
                         <Button className="h-11 w-full" busy={busy} disabled={!picked} onClick={() => picked && void block(picked)}>
-                            Block time
-                        </Button>
+                            {i18nT("blockTime")}</Button>
                     }
                 >
                     <OverlayBody className="mx-0 px-2 pb-2">
-                        <p className="px-2 pb-2 text-meta text-ink-3">Pick a task, then block your next free time for it.</p>
+                        <p className="px-2 pb-2 text-meta text-ink-3">{i18nT("pickATaskThenBlock")}</p>
                         {list}
                     </OverlayBody>
                 </DrawerContent>
@@ -145,14 +143,13 @@ export function TasksPanel({ tasks, failed, onRetry, phone, onClose, onCarry, on
         <section className="flex h-full min-h-0 flex-col" aria-labelledby="calendar-tasks-title" data-calendar-tasks="">
             <div className="flex h-[52px] shrink-0 items-center gap-2 border-b border-line px-3">
                 <h2 id="calendar-tasks-title" className="flex-1 text-ui font-semibold text-ink">
-                    Tasks
-                </h2>
-                <Button variant="ghost" size="icon-sm" aria-label="Close tasks" onClick={onClose}>
+                    {i18nT("tasks")}</h2>
+                <Button variant="ghost" size="icon-sm" aria-label={i18nT("closeTasks")} onClick={onClose}>
                     <X />
                 </Button>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto p-2">
-                {tasks?.length ? <p className="px-2 pb-2 text-meta text-ink-3">Drag a task onto the calendar to block time for it.</p> : null}
+                {tasks?.length ? <p className="px-2 pb-2 text-meta text-ink-3">{i18nT("dragATaskOntoThe")}</p> : null}
                 {list}
             </div>
         </section>
@@ -182,6 +179,8 @@ export interface TasksAsideProps {
  * Engine, lib/calendar/nextFree), makes it as a carry does, and opens it.
  */
 export function TasksAside({ phone, onClose, carry, onBlockTime, onOpenBlock, onOpen }: TasksAsideProps) {
+      const { t: i18nT } = useTranslation();
+    
     const { data, isError, mutate } = useAssignedTasks("open=1", OWN_ERRORS);
     const post = usePost();
     const { toast } = useToast();
@@ -204,7 +203,7 @@ export function TasksAside({ phone, onClose, carry, onBlockTime, onOpenBlock, on
         } catch {
             return;
         }
-        if (!free) return void toast({ title: "No free time in the next few days", description: phone ? undefined : "Drag the task onto the calendar to pick a time.", tone: "info" });
+        if (!free) return void toast({ title: i18nT("noFreeTimeInThe"), description: phone ? undefined : i18nT("dragTheTaskOntoThe"), tone: "info" });
         const made = await onBlockTime(t.task_uuid, free.start, free.end);
         if (!made?.id) return;
         if (phone) onClose();

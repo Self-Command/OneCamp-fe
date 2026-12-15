@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { withAI } from "@/components/common/withFeature"
 import { Spark } from "@/components/ui/graphics/motifs"
@@ -48,6 +49,8 @@ export function liveJobs(items: ActivityItem[]): ActivityItem[] {
  * Activity > Agents and the agent's record, so Home no longer lists history.
  */
 function AgentWorkCardInner({ className }: { className?: string }) {
+      const { t: i18nT } = useTranslation();
+    
     // A background read: the card is absent when it fails (a member without
     // agent.manage is answered 403), so a failure raises no toast (V-577).
     const { data: activity } = useFetch<{ data: ActivityItem[] }>(`${AiGet.GetAgentActivity}?limit=5`, undefined, {
@@ -56,7 +59,7 @@ function AgentWorkCardInner({ className }: { className?: string }) {
     const jobs = liveJobs(activity?.data ?? [])
     if (jobs.length === 0) return null
     return (
-        <section aria-label="Agents at work" className={cn("hub-pop rounded-lg bg-sunken p-1.5", className)} data-agent-strip="">
+        <section aria-label={i18nT("agentsAtWork")} className={cn("hub-pop rounded-lg bg-sunken p-1.5", className)} data-agent-strip="">
             {jobs.map((job) => {
                 const waiting = job.status.toLowerCase().startsWith("await") || job.status === "waiting"
                 return (
@@ -72,12 +75,11 @@ function AgentWorkCardInner({ className }: { className?: string }) {
                             {job.summary ? <span className="text-ink-2"> · {job.summary}</span> : null}
                         </span>
                         {waiting ? (
-                            <span className="rounded-[5px] bg-camp-sun-tint px-1.5 text-micro text-camp-sun-ink">Needs you</span>
+                            <span className="rounded-[5px] bg-camp-sun-tint px-1.5 text-micro text-camp-sun-ink">{i18nT("needsYou")}</span>
                         ) : (
                             <span className="flex items-center gap-1.5 text-micro text-ink-3">
                                 <span className="size-3 animate-spin rounded-full border-[1.5px] border-agent/25 border-r-agent border-t-agent" aria-hidden />
-                                Working
-                            </span>
+                                {i18nT("working3")}</span>
                         )}
                     </div>
                 )

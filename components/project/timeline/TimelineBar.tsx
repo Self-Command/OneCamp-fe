@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { memo, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react"
 import { Check, Clock, Lock } from "@/lib/icons"
@@ -108,6 +109,8 @@ export const TimelineBar = memo(function TimelineBar({
   onClick,
   onHover,
 }: BarProps) {
+    const { t: i18nT } = useTranslation();
+  
   const dragging = bubble !== undefined
   const who = displayNameOf(task.task_assignee)
   const face = !!who && !milestone && width >= FACE_FROM
@@ -242,7 +245,7 @@ export const TimelineBar = memo(function TimelineBar({
         {canEdit && onLinkStart && (
           <span
             aria-hidden
-            title="Drag to the task that waits on this one"
+            title={i18nT("dragToTheTaskThat")}
             data-link-handle=""
             className="absolute -right-5 top-1/2 h-2.5 w-2.5 -translate-y-1/2 cursor-crosshair rounded-full border-[1.5px] border-brand bg-sheet opacity-0 transition-opacity group-hover/bar:opacity-100"
             onPointerDown={(e) => onLinkStart(e, task)}

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Fit board, Fit selection and Back to where you were (miro-01 2, 3) as a menu's rows, where Excalidraw draws no zoom
 // cluster to hold them: a phone's Board options (a sheet, its rows 48 px) and a share link's guest's Board view. What
@@ -16,6 +17,8 @@ import { canSelect, fitBoard, fitSelection, type Fits } from "@/lib/board/camera
 export type CameraItemsApi = Fits & { updateScene(scene: never): void }
 
 export function BoardCameraItems({ api, host }: { api: CameraItemsApi; host: Element | null }) {
+    const { t: i18nT } = useTranslation();
+  
   const { canGoBack, back } = useCameraBack(api)
   const state = api.getAppState()
   const picked = state.selectedElementIds
@@ -24,18 +27,15 @@ export function BoardCameraItems({ api, host }: { api: CameraItemsApi; host: Ele
     <>
       <DropdownMenuItem disabled={live.length === 0} onClick={() => fitBoard(api, host)}>
         <Maximize className="mr-2 size-4" aria-hidden="true" />
-        Fit board
-      </DropdownMenuItem>
+        {i18nT("fitBoard")}</DropdownMenuItem>
       {canSelect(state) && (
         <DropdownMenuItem disabled={!live.some((e) => picked?.[e.id])} onClick={() => fitSelection(api, host)}>
           <SquareDashedMousePointer className="mr-2 size-4" aria-hidden="true" />
-          Fit selection
-        </DropdownMenuItem>
+          {i18nT("fitSelection")}</DropdownMenuItem>
       )}
       <DropdownMenuItem disabled={!canGoBack} onClick={back}>
         <ArrowLeft className="mr-2 size-4" aria-hidden="true" />
-        Back to where you were
-      </DropdownMenuItem>
+        {i18nT("backToWhereYouWere")}</DropdownMenuItem>
     </>
   )
 }

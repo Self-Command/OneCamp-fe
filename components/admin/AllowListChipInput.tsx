@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The sign-up allow-list as chips (design v3, admin A7): each domain or
 // address a 24px chip with a globe or an at glyph and an ×. A comma, a space
@@ -143,6 +144,8 @@ function wordsOf(text: string): Set<string> {
 
 /** One entry: 24px, a 12px glyph, the entry, an ×; danger-tinted with its reason when refused. */
 function EntryChip({ entry, problem, glyph, onRemove }: { entry: string; problem: string | null; glyph: EntryKind; onRemove: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const Glyph = glyph === "domain" ? Globe : AtSign
   const chip = (
     <span
@@ -160,7 +163,7 @@ function EntryChip({ entry, problem, glyph, onRemove }: { entry: string; problem
       <button
         type="button"
         onClick={onRemove}
-        aria-label={`Remove ${entry}`}
+        aria-label={i18nT("remove2", { value0: (entry) })}
         className="inline-flex size-4 shrink-0 items-center justify-center rounded-xs text-faint-foreground hover:bg-press hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
       >
         <X className="size-3" aria-hidden="true" />

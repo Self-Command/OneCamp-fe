@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
@@ -17,6 +18,8 @@ import { clockTime } from "@/lib/utils/date/clock"
 
 /** Setting up a check-in, or changing one: the question, the days and the time. */
 function CheckInForm({ editing, onSave, onCancel }: { editing?: CheckIn; onSave: (input: CheckInInput) => Promise<unknown>; onCancel: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [question, setQuestion] = useState(editing?.question ?? "")
   const [days, setDays] = useState<number[]>(editing?.days ?? [1, 2, 3, 4, 5])
   const [time, setTime] = useState(editing?.time ?? "17:00")
@@ -44,16 +47,16 @@ function CheckInForm({ editing, onSave, onCancel }: { editing?: CheckIn; onSave:
         e.preventDefault()
         void save()
       }}
-      aria-label={editing ? "Change the check-in" : "Set up a check-in"}
+      aria-label={editing ? i18nT("changeTheCheckIn") : i18nT("setUpACheckIn")}
     >
       <div className="grid gap-1.5">
-        <Label htmlFor="checkin-question">Question</Label>
+        <Label htmlFor="checkin-question">{i18nT("question")}</Label>
         <Input
           id="checkin-question"
           value={question}
           maxLength={300}
           autoFocus
-          placeholder="What did you work on today?"
+          placeholder={i18nT("whatDidYouWorkOn")}
           onChange={(e) => setQuestion(e.target.value)}
         />
         {!editing && !question && (
@@ -76,8 +79,8 @@ function CheckInForm({ editing, onSave, onCancel }: { editing?: CheckIn; onSave:
         )}
       </div>
       <fieldset className="grid gap-1.5">
-        <legend className="mb-1 text-sm font-medium">Asked on</legend>
-        <div className="flex flex-wrap gap-1" role="group" aria-label="Asked on">
+        <legend className="mb-1 text-sm font-medium">{i18nT("askedOn")}</legend>
+        <div className="flex flex-wrap gap-1" role="group" aria-label={i18nT("askedOn")}>
           {DAY_LABELS.map((label, i) => {
             const on = days.includes(i + 1)
             return (
@@ -99,20 +102,18 @@ function CheckInForm({ editing, onSave, onCancel }: { editing?: CheckIn; onSave:
       </fieldset>
       <div className="flex flex-wrap items-end gap-3">
         <div className="grid gap-1.5">
-          <Label htmlFor="checkin-time">At</Label>
+          <Label htmlFor="checkin-time">{i18nT("atTime")}</Label>
           <TimeField id="checkin-time" value={time} onChange={setTime} className="h-9 w-32" required />
         </div>
         <p className="pb-2 text-xs text-muted-foreground">{zoneLabel(tz)}</p>
       </div>
       <p className="text-xs text-muted-foreground">
-        Everyone in the channel is asked. The question is posted here and the answers go in its thread; people who are away get an email.
-      </p>
+        {i18nT("everyoneInTheChannelIs")}</p>
       <div className="flex justify-end gap-2">
         <Button type="button" variant="ghost" size="sm" onClick={onCancel} disabled={busy}>
-          Cancel
-        </Button>
+          {i18nT("cancel")}</Button>
         <Button type="submit" size="sm" disabled={!question.trim() || days.length === 0} busy={busy}>
-          {editing ? "Save" : "Set up check-in"}
+          {editing ? i18nT("save") : i18nT("setUpCheckIn")}
         </Button>
       </div>
     </form>
@@ -125,6 +126,8 @@ function CheckInForm({ editing, onSave, onCancel }: { editing?: CheckIn; onSave:
  * in its own dialog, from the channel's ⋯ menu.
  */
 export function ChannelCheckIns({ channelId }: { channelId: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const { checkIns, canEdit, isLoading, failed, retry, create, edit, setPaused, remove, askNow } = useCheckIns(channelId)
   const [form, setForm] = useState<{ editing?: CheckIn } | null>(null)
@@ -140,7 +143,7 @@ export function ChannelCheckIns({ channelId }: { channelId: string }) {
   if (isLoading) {
     return (
       <div className="flex justify-center py-6">
-        <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" aria-label="Loading check-ins" />
+        <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" aria-label={i18nT("loadingCheckIns")} />
       </div>
     )
   }
@@ -159,16 +162,15 @@ export function ChannelCheckIns({ channelId }: { channelId: string }) {
       {checkIns.length === 0 && !form && (
         <p className="text-sm text-muted-foreground">
           {canEdit
-            ? `Ask the channel a question on a schedule, like \u201cWhat did you work on today?\u201d every weekday at ${clockTime("17:00")}, instead of a status meeting.`
-            : "This channel has no check-ins yet. Its admins can set one up."}
+            ? i18nT("askTheChannelAQuestion", { value0: (clockTime("17:00")) })
+            : i18nT("thisChannelHasNoCheck")}
         </p>
       )}
       {canEdit && !form && (
         <div>
           <Button size="sm" variant={checkIns.length === 0 ? "default" : "outline"} onClick={() => setForm({})}>
             <Plus className="mr-1.5 h-3.5 w-3.5" aria-hidden />
-            New check-in
-          </Button>
+            {i18nT("newCheckIn")}</Button>
         </div>
       )}
       {form && !form.editing && <CheckInForm onSave={create} onCancel={() => setForm(null)} />}
@@ -182,16 +184,15 @@ export function ChannelCheckIns({ channelId }: { channelId: string }) {
             <li key={c.id} className="grid gap-1.5 rounded-lg border border-border/60 p-3">
               <p className="text-sm font-medium">{c.question}</p>
               <p className="text-xs text-muted-foreground">
-                {describeSchedule(c.days, c.time)} ({zoneLabel(c.tz)}){c.paused ? " · paused" : nextLabel(c.next_run_at) ? ` · next ${nextLabel(c.next_run_at)}` : ""}
+                {describeSchedule(c.days, c.time)} ({zoneLabel(c.tz)}){c.paused ? i18nT("paused2") : nextLabel(c.next_run_at) ? i18nT("next4", { value0: (nextLabel(c.next_run_at)) }) : ""}
               </p>
               {canEdit && (
                 <div className="flex flex-wrap items-center gap-1">
                   {confirming === c.id ? (
                     <>
-                      <span className="text-xs text-muted-foreground">Delete it? Past answers stay in the channel.</span>
+                      <span className="text-xs text-muted-foreground">{i18nT("deleteItPastAnswersStay")}</span>
                       <Button size="sm" variant="ghost" className="h-7" onClick={() => setConfirming(null)}>
-                        Keep
-                      </Button>
+                        {i18nT("keep")}</Button>
                       <Button
                         size="sm"
                         variant="destructive"
@@ -199,8 +200,7 @@ export function ChannelCheckIns({ channelId }: { channelId: string }) {
                         disabled={pending === c.id}
                         onClick={run(c.id, () => remove(c.id), "Check-in deleted")}
                       >
-                        Delete
-                      </Button>
+                        {i18nT("delete")}</Button>
                     </>
                   ) : (
                     <>
@@ -211,16 +211,14 @@ export function ChannelCheckIns({ channelId }: { channelId: string }) {
                         disabled={pending === c.id}
                         onClick={run(c.id, () => askNow(c.id), "Asked in the channel")}
                       >
-                        Ask now
-                      </Button>
+                        {i18nT("askNow")}</Button>
                       <Button size="sm" variant="ghost" className="h-7 text-xs" disabled={pending === c.id} onClick={() => setForm({ editing: c })}>
-                        Edit
-                      </Button>
+                        {i18nT("edit")}</Button>
                       <Button
                         size="icon"
                         variant="ghost"
                         className="h-7 w-7"
-                        aria-label={c.paused ? "Resume the check-in" : "Pause the check-in"}
+                        aria-label={c.paused ? i18nT("resumeTheCheckIn") : i18nT("pauseTheCheckIn")}
                         disabled={pending === c.id}
                         onClick={run(c.id, () => setPaused(c.id, !c.paused), c.paused ? "Check-in resumed" : "Check-in paused")}
                       >
@@ -230,7 +228,7 @@ export function ChannelCheckIns({ channelId }: { channelId: string }) {
                         size="icon"
                         variant="ghost"
                         className="h-7 w-7"
-                        aria-label="Delete the check-in"
+                        aria-label={i18nT("deleteTheCheckIn")}
                         disabled={pending === c.id}
                         onClick={() => setConfirming(c.id)}
                       >

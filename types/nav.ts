@@ -5,6 +5,7 @@ import {UserProfileDataInterface} from "@/types/user";
 export interface DesktopChildrenNavType {
 
     title: string
+    titleKey?: string
     path: string
     variant?: "default" | "ghost" | "sidebarActive"
     unread_count?:number
@@ -34,6 +35,7 @@ export interface DesktopChildrenNavType {
 
 export interface DesktopNavType {
         title: string;
+        titleKey?: string;
         label?: string;
         icon?: LucideIcon  ;
         variant?: "default" | "ghost" | "sidebarActive";

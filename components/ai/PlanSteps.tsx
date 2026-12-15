@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * The work behind an answer, as typed steps (hub.md AI7; Linear's agent
@@ -54,29 +55,31 @@ export function planSummary(steps: PlanStep[], running: boolean): string {
 const secs = (ms: number) => `${(ms / 1000).toFixed(1)} s`
 
 export function StepGlyph({ state }: { state: PlanStepState }) {
+    const { t: i18nT } = useTranslation();
+  
   if (state === "running")
     return (
       <span
         data-step-glyph="running"
-        aria-label="Running"
+        aria-label={i18nT("running2")}
         className="block size-3 animate-spin rounded-full border-[1.5px] border-[color-mix(in_oklab,var(--agent)_25%,transparent)] border-r-agent border-t-agent [animation-duration:900ms]"
       />
     )
   if (state === "done")
     return (
-      <span data-step-glyph="done" aria-label="Done" className="grid size-3.5 place-items-center rounded-full bg-camp-moss text-white motion-safe:animate-spring dark:text-frame">
+      <span data-step-glyph="done" aria-label={i18nT("done")} className="grid size-3.5 place-items-center rounded-full bg-camp-moss text-white motion-safe:animate-spring dark:text-frame">
         <Check className="size-[9px]" />
       </span>
     )
   if (state === "refused")
     return (
-      <span data-step-glyph="refused" aria-label="Refused" className="grid size-3.5 place-items-center rounded-full bg-agent-muted text-agent-ink">
+      <span data-step-glyph="refused" aria-label={i18nT("refused")} className="grid size-3.5 place-items-center rounded-full bg-agent-muted text-agent-ink">
         <Shield className="size-[9px]" />
       </span>
     )
   if (state === "failed")
     return (
-      <span data-step-glyph="failed" aria-label="Failed" className="grid size-3.5 place-items-center text-danger-ink">
+      <span data-step-glyph="failed" aria-label={i18nT("failed3")} className="grid size-3.5 place-items-center text-danger-ink">
         <X className="size-3" />
       </span>
     )
@@ -143,6 +146,8 @@ export function PlanSteps({ steps, running, answering, totalMs }: { steps: PlanS
 
 /** The agent asks you something mid-plan (an elicitation): options as buttons, or a short answer. */
 export function PlanElicitation({ question, options, onAnswer }: { question: string; options?: string[]; onAnswer: (answer: string) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [text, setText] = React.useState("")
   return (
     <div data-elicitation="" className="relative mt-2 overflow-hidden rounded-lg bg-raised p-3 pl-4 shadow-e1 before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-agent">
@@ -163,10 +168,9 @@ export function PlanElicitation({ question, options, onAnswer }: { question: str
             if (text.trim()) onAnswer(text.trim())
           }}
         >
-          <Input value={text} onChange={(e) => setText(e.target.value)} aria-label="Your answer" className="h-8" />
+          <Input value={text} onChange={(e) => setText(e.target.value)} aria-label={i18nT("yourAnswer")} className="h-8" />
           <Button size="sm" type="submit" disabled={!text.trim()}>
-            Send
-          </Button>
+            {i18nT("send")}</Button>
         </form>
       )}
     </div>

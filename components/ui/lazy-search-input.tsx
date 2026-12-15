@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 
@@ -17,6 +18,8 @@ const HEIGHT = { sm: "h-8", md: "h-11 md:h-8", lg: "h-11 rounded-[10px]" } as co
 const GLYPH = { sm: "size-3.5", md: "size-4", lg: "size-[18px]" } as const
 
 export const LazySearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>((props, ref) => {
+    const { t: i18nT } = useTranslation();
+  
   const { value, onValueChange, placeholder, size = "md", className, inputClassName, "aria-label": ariaLabel, clearable = true, ...rest } = props
   delete rest.onEscape
   delete rest.hint
@@ -52,7 +55,7 @@ export const LazySearchInput = React.forwardRef<HTMLInputElement, SearchInputPro
         <span className="flex h-full shrink-0 items-center pe-1">
           <button
             type="button"
-            aria-label="Clear search"
+            aria-label={i18nT("clearSearch")}
             data-touch-target=""
             onClick={() => {
               onValueChange("")

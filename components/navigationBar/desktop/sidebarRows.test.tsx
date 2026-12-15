@@ -192,7 +192,7 @@ describe("sidebar sections", () => {
   // pushed Channels and Direct messages off the first screen.
   it("caps Starred at five, as the docs groups are, so chat stays in sight", () => {
     const nav = readFileSync(join(__dirname, "desktopNavigationBar.tsx"), "utf8")
-    const starred = nav.match(/<SidebarSection title="Starred"[^>]*\/>/g) ?? []
+    const starred = nav.match(/<SidebarSection title=\{i18nT\("starred"\)\}[^>]*\/>/g) ?? []
     expect(starred.length).toBeGreaterThan(0)
     for (const tag of starred) expect(tag).toContain("cap={5}")
   })
@@ -200,7 +200,7 @@ describe("sidebar sections", () => {
   it("lists no Teams, Docs or Boards section, and Starred above Projects", () => {
     const nav = readFileSync(join(__dirname, "desktopNavigationBar.tsx"), "utf8")
     for (const gone of ['title="Teams"', 'title="Docs"', 'title="Boards"', "title: 'teams'", "title: 'Docs'"]) expect(nav).not.toContain(gone)
-    expect(nav.indexOf('title="Starred"')).toBeLessThan(nav.indexOf('title="Projects"'))
+    expect(nav.indexOf('title={i18nT("starred")}')).toBeLessThan(nav.indexOf('title={i18nT("projects")}'))
   })
 
   // The rivals review (16 Oct 2026): with the docs tree above them, Channels

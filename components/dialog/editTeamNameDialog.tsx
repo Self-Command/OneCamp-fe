@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import {Button} from "@/components/ui/button";
 import {Controller, useForm} from "react-hook-form";
@@ -44,6 +45,8 @@ const EditTeamNameDialog: React.FC<EditTeamDialogProps> = ({
                                                               setOpenState,
                                                               teamId
                                                           }) => {
+      const { t: i18nT } = useTranslation();
+    
     const teamInfo = useFetch<TeamInfoRawInterface>(`${teamId ? GetEndpointUrl.GetTeamInfo+'/'+teamId : ''}`);
     const [originalTeamName, setOriginalTeamName] = useState(''); // Track original name
 
@@ -101,12 +104,12 @@ const EditTeamNameDialog: React.FC<EditTeamDialogProps> = ({
         <Dialog onOpenChange={closeModal} open={dialogOpenState}>
             <DialogContent className="max-w-[95vw] md:max-w-[30vw]">
                 <DialogHeader>
-                    <DialogTitle className="text-start">Rename team</DialogTitle>
-                    <DialogDescription className="sr-only">Give the team a new name.</DialogDescription>
+                    <DialogTitle className="text-start">{i18nT("renameTeam")}</DialogTitle>
+                    <DialogDescription className="sr-only">{i18nT("giveTheTeamANew")}</DialogDescription>
                 </DialogHeader>
                 <form onSubmit={handleSubmit(onSubmit)}>
                     <div className="grid gap-2 py-4">
-                        <Label htmlFor="team-name">Team name</Label>
+                        <Label htmlFor="team-name">{i18nT("teamName2")}</Label>
                         <Controller
                             name="team_name"
                             control={control}
@@ -119,9 +122,9 @@ const EditTeamNameDialog: React.FC<EditTeamDialogProps> = ({
                         />
                     </div>
                     <DialogFooter>
-                        <Button type="button" variant="ghost" onClick={closeModal}>Cancel</Button>
+                        <Button type="button" variant="ghost" onClick={closeModal}>{i18nT("cancel")}</Button>
                         <Button type="submit" disabled={!isValid || name.unchanged || !name.available} busy={isSubmitting}>
-                            {isSubmitting ? "Saving…" : "Save name"}
+                            {isSubmitting ? i18nT("saving") : i18nT("saveName")}
                         </Button>
                     </DialogFooter>
                 </form>

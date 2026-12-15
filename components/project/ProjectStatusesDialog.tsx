@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * A project's own task statuses, for its admins: add, rename, recolour,
@@ -46,6 +47,8 @@ export function ProjectStatusesDialog({
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const { project, options, create, update, remove, reorder, refresh, refreshTasks, http } = useProjectStatuses(open ? projectId : undefined)
   const customs = useMemo(() => project?.custom ?? [], [project])
   const max = project?.max ?? 20
@@ -86,13 +89,12 @@ export function ProjectStatusesDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-xl max-h-[85vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Statuses</DialogTitle>
+          <DialogTitle>{i18nT("statuses")}</DialogTitle>
           <DialogDescription>
-            Add your own steps to this project&apos;s board. Each counts as a built-in status, so a task in &ldquo;QA&rdquo; is still In Review to reminders, overdue counts and reports.
-          </DialogDescription>
+            {i18nT("addYourOwnStepsTo")}</DialogDescription>
         </DialogHeader>
 
-        <div data-status-preview="" aria-label="The workflow" role="list" className="flex flex-wrap items-center gap-1.5 rounded-lg bg-sunken p-2">
+        <div data-status-preview="" aria-label={i18nT("theWorkflow")} role="list" className="flex flex-wrap items-center gap-1.5 rounded-lg bg-sunken p-2">
           {options.map((o) => (
             <span key={o.value} role="listitem" className="chip h-6 gap-1.5 bg-raised text-foreground shadow-e1">
               <StatusGlyph status={CATEGORY_KIND[o.category]} hue={o.hue} size={14} />
@@ -109,7 +111,7 @@ export function ProjectStatusesDialog({
                 <div className="flex h-8 items-center gap-2 text-ui-sm font-medium text-foreground">
                   <StatusGlyph status={CATEGORY_KIND[b.category]} />
                   {b.label}
-                  <span className="text-xs font-normal text-ink-3">built-in</span>
+                  <span className="text-xs font-normal text-ink-3">{i18nT("builtIn2")}</span>
                 </div>
                 {mine.map((c, i) => (
                   <StatusRow
@@ -139,15 +141,17 @@ export function ProjectStatusesDialog({
 }
 
 function CategorySelect({ value, onChange, disabled }: { value: StatusCategory; onChange: (c: StatusCategory) => void; disabled?: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <Select value={value} onValueChange={(v) => onChange(v as StatusCategory)} disabled={disabled}>
-      <SelectTrigger dense className="h-8 w-48 shrink-0 text-xs" aria-label="Counts as">
+      <SelectTrigger dense className="h-8 w-48 shrink-0 text-xs" aria-label={i18nT("countsAs")}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
         {BUILT_IN_STATUSES.map((b) => (
           <SelectItem key={b.value} value={b.value} className="text-xs">
-            Counts as {b.label}
+            {i18nT("countsAs")}{" "}{b.label}
           </SelectItem>
         ))}
       </SelectContent>
@@ -174,6 +178,8 @@ function StatusRow({
   onDelete: (moveTo: string) => void
   moveTargets: { value: string; label: string; custom: boolean }[]
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [name, setName] = useState(status.name)
   const [deleting, setDeleting] = useState(false)
   const [moveTo, setMoveTo] = useState<string>(status.category)
@@ -199,7 +205,7 @@ function StatusRow({
         <Input dense
           value={name}
           maxLength={40}
-          aria-label="Status name"
+          aria-label={i18nT("statusName")}
           // Esc puts a changed name back; with nothing to put back, it closes the dialog.
           data-escape-own={name !== status.name ? "" : undefined}
           disabled={busy}
@@ -212,10 +218,10 @@ function StatusRow({
           className="h-8 flex-1 border-transparent bg-transparent px-2 shadow-none focus-visible:border-input"
         />
         <CategorySelect value={status.category} disabled={busy} onChange={(category) => save({ category })} />
-        <Button type="button" variant="ghost" size="icon" className="h-8 w-7" aria-label="Move up" disabled={busy || first} onClick={() => onMove(-1)}>
+        <Button type="button" variant="ghost" size="icon" className="h-8 w-7" aria-label={i18nT("moveUp2")} disabled={busy || first} onClick={() => onMove(-1)}>
           <ChevronUp className="h-4 w-4" />
         </Button>
-        <Button type="button" variant="ghost" size="icon" className="h-8 w-7" aria-label="Move down" disabled={busy || last} onClick={() => onMove(1)}>
+        <Button type="button" variant="ghost" size="icon" className="h-8 w-7" aria-label={i18nT("moveDown2")} disabled={busy || last} onClick={() => onMove(1)}>
           <ChevronDown className="h-4 w-4" />
         </Button>
         <Button
@@ -223,7 +229,7 @@ function StatusRow({
           variant="ghost"
           size="icon"
           className="h-8 w-8 text-muted-foreground hover:text-danger-ink"
-          aria-label={`Delete ${status.name}`}
+          aria-label={i18nT("delete2", { value0: (status.name) })}
           disabled={busy}
           onClick={() => setDeleting((d) => !d)}
         >
@@ -232,9 +238,9 @@ function StatusRow({
       </div>
       {deleting && (
         <div className="flex flex-wrap items-center gap-2 border-t border-line bg-sunken px-3 py-2 text-sm">
-          <span className="text-muted-foreground">Its tasks move to</span>
+          <span className="text-muted-foreground">{i18nT("itsTasksMoveTo")}</span>
           <Select value={moveTo} onValueChange={setMoveTo}>
-            <SelectTrigger dense className="h-8 w-48 text-xs" aria-label="Move its tasks to">
+            <SelectTrigger dense className="h-8 w-48 text-xs" aria-label={i18nT("moveItsTasksTo")}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -247,10 +253,9 @@ function StatusRow({
           </Select>
           <div className="ml-auto flex gap-1">
             <Button type="button" variant="ghost" size="sm" onClick={() => setDeleting(false)}>
-              Cancel
-            </Button>
+              {i18nT("cancel")}</Button>
             <Button type="button" variant="destructive" size="sm" disabled={busy} onClick={() => onDelete(moveTo)}>
-              Delete {status.name}
+              {i18nT("delete")}{" "}{status.name}
             </Button>
           </div>
         </div>
@@ -260,6 +265,8 @@ function StatusRow({
 }
 
 function AddStatus({ busy, full, max, onAdd }: { busy: boolean; full: boolean; max: number; onAdd: (input: StatusInput) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [name, setName] = useState("")
   const [category, setCategory] = useState<StatusCategory>("inProgress")
   const [color, setColor] = useState(STORED_NAME.sun)
@@ -270,7 +277,7 @@ function AddStatus({ busy, full, max, onAdd }: { busy: boolean; full: boolean; m
     setName("")
   }
   if (full) {
-    return <p className="border-t border-line pt-3 text-sm text-ink-2">This project has {max} statuses of its own, the most it can have.</p>
+    return <p className="border-t border-line pt-3 text-sm text-ink-2">{i18nT("thisProjectHas")}{" "}{max} {i18nT("statusesOfItsOwnThe")}</p>
   }
   return (
     <form
@@ -287,8 +294,8 @@ function AddStatus({ busy, full, max, onAdd }: { busy: boolean; full: boolean; m
       <Input
         value={name}
         maxLength={40}
-        placeholder="New status, e.g. QA"
-        aria-label="New status name"
+        placeholder={i18nT("newStatusEGQA")}
+        aria-label={i18nT("newStatusName")}
         disabled={busy}
         onChange={(e) => setName(e.target.value)}
         className="h-8 flex-1"
@@ -296,8 +303,7 @@ function AddStatus({ busy, full, max, onAdd }: { busy: boolean; full: boolean; m
       <CategorySelect value={category} disabled={busy} onChange={setCategory} />
       <Button type="submit" size="sm" className="h-8 gap-1" disabled={!name.trim()} busy={busy}>
         <Plus className="h-4 w-4" />
-        Add
-      </Button>
+        {i18nT("add")}</Button>
     </form>
   )
 }

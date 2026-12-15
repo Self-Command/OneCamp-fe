@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * The import screens' parts (design v3, admin §A14, mock M5), shared by the
@@ -94,11 +95,13 @@ export function useFinishCelebration(jobId: string | undefined, status: string, 
 
 /** The 160×6 bar: the fill scales on X, with a sheen crossing it while it runs. */
 export function ImportProgressBar({ pct, running }: { pct: number; running?: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   const clamped = Math.max(0, Math.min(100, pct))
   return (
     <span
       role="progressbar"
-      aria-label={`${clamped}% done`}
+      aria-label={i18nT("done3", { value0: (clamped) })}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={clamped}
@@ -131,13 +134,14 @@ export function ErrorsChip({ label, onClick }: { label: string; onClick: () => v
 
 /** What came across, in lines that stream in when the import has just finished. */
 export function ImportDigest({ digest, fresh }: { digest: string; fresh?: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   const lines = digest.split(/\n+/).map((l) => l.trim()).filter(Boolean)
   return (
     <div data-import-digest="" data-fresh={fresh ? "true" : undefined} className="cx-imp-digest space-y-1">
       <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
         <Sparkles className="size-3.5" aria-hidden="true" />
-        What came across
-      </p>
+        {i18nT("whatCameAcross")}</p>
       <p className="max-w-[65ch] text-sm leading-relaxed text-foreground">
         {lines.map((l, i) => (
           <span key={i} className="cx-imp-line block" style={{ "--i": i } as React.CSSProperties}>
@@ -194,6 +198,8 @@ export function ImportJobFrame({
   highlighted,
   rowRef,
 }: ImportJobFrameProps) {
+    const { t: i18nT } = useTranslation();
+  
   const s = IMPORT_STATE[status] ?? IMPORT_STATE.pending
   const dot = useRef<HTMLSpanElement>(null)
   const fresh = useFinishCelebration(jobId, status, dot)
@@ -239,7 +245,7 @@ export function ImportJobFrame({
         {moving && pct !== undefined && <ImportProgressBar pct={pct} running={status === "running"} />}
         {errorsLabel && onShowErrors && <ErrorsChip label={errorsLabel} onClick={onShowErrors} />}
         {actions}
-        {menu && menu.length > 0 && <RowMenu label={`More for ${name}`} items={menu} />}
+        {menu && menu.length > 0 && <RowMenu label={i18nT("moreFor", { value0: (name) })} items={menu} />}
       </div>
       {extra && <div className={cn("cx-imp-job-below space-y-1")}>{extra}</div>}
     </div>
@@ -248,8 +254,10 @@ export function ImportJobFrame({
 
 /** Where a plan dialog sits in the flow: one 3px segment per step. */
 export function ImportStepper({ steps, current }: { steps: string[]; current: number }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
-    <ol aria-label="Steps" className="cx-imp-steps">
+    <ol aria-label={i18nT("steps")} className="cx-imp-steps">
       {steps.map((label, i) => {
         const state = i < current ? "done" : i === current ? "current" : "next"
         return (
@@ -257,7 +265,7 @@ export function ImportStepper({ steps, current }: { steps: string[]; current: nu
             <span aria-hidden="true" className="cx-imp-step-bar" />
             <span className="cx-imp-step-label">
               {label}
-              {state === "done" && <span className="sr-only"> (done)</span>}
+              {state === "done" && <span className="sr-only"> {i18nT("done4")}</span>}
             </span>
           </li>
         )

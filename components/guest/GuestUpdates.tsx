@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { avatarSeed } from "@/lib/utils/getAvatarColor"
 import { useState } from "react"
@@ -16,12 +17,14 @@ import { IdentityMark } from "@/components/ui/graphics/IdentityMark"
  * where the work stands without writing an email.
  */
 export function GuestUpdates({ updates }: { updates: GuestUpdate[] }) {
+    const { t: i18nT } = useTranslation();
+  
   const [all, setAll] = useState(false)
   if (updates.length === 0) return null
   const now = Date.now()
   const shown = all ? updates : updates.slice(0, 1)
   return (
-    <section aria-label="Updates from the team" className="flex flex-col gap-3">
+    <section aria-label={i18nT("updatesFromTheTeam")} className="flex flex-col gap-3">
       {shown.map((u, i) => (
         <article key={`${u.created_at}-${i}`} data-update-variant={i === 0 ? "feature" : "card"} className="relative overflow-hidden rounded-2xl bg-raised p-5 pt-6 shadow-e1">
           <span aria-hidden="true" data-health-band="" className="absolute inset-x-0 top-0 h-1" style={{ background: healthColor(u.health) }} />
@@ -37,7 +40,7 @@ export function GuestUpdates({ updates }: { updates: GuestUpdate[] }) {
       ))}
       {updates.length > 1 && (
         <button type="button" onClick={() => setAll((v) => !v)} className="self-start rounded-sm text-xs font-medium text-ink-3 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70">
-          {all ? "Show only the latest update" : `Show ${updates.length - 1} earlier ${updates.length === 2 ? "update" : "updates"}`}
+          {all ? i18nT("showOnlyTheLatestUpdate") : i18nT("showEarlier", { value0: (updates.length - 1), value1: ((updates.length === 2 ? i18nT("showEarlierUpdate") : i18nT("showEarlierUpdates"))) })}
         </button>
       )}
     </section>

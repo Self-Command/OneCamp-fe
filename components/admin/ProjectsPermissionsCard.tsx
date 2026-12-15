@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The workspace's defaults for projects (Work Access, A1): who changes a
 // project's tasks unless the project chooses its own (members, members on the
@@ -73,6 +74,8 @@ function PolicyRow({ row, info }: { row: (typeof ROWS)[number]; info: PolicyInfo
 }
 
 export default function ProjectsPermissionsCard() {
+    const { t: i18nT } = useTranslation();
+  
   const policies = useFetch<{ data: PolicyInfo[] }>(ADMIN_POLICIES_KEY, undefined, undefined, OWN_ERRORS)
   const workRoles = useFetch<{ data?: WorkRolesRead }>(WORK_ROLES_KEY, undefined, { revalidateOnFocus: false }, OWN_ERRORS)
   const byKey = new Map((policies.data?.data ?? []).map((p) => [p.key, p]))
@@ -81,7 +84,7 @@ export default function ProjectsPermissionsCard() {
   let body: React.ReactNode
   if (!policies.data && !policies.isError) {
     body = (
-      <SettingsCard aria-label="Loading the project permissions">
+      <SettingsCard aria-label={i18nT("loadingTheProjectPermissions")}>
         <SettingsRowsSkeleton rows={2} control="button" />
       </SettingsCard>
     )
@@ -103,7 +106,7 @@ export default function ProjectsPermissionsCard() {
 
   return (
     <>
-      <SettingsSection title="Projects" description="The workspace's defaults. A project's admins choose who changes its tasks for that project.">
+      <SettingsSection title={i18nT("projects")} description={i18nT("theWorkspaceSDefaultsA")}>
         {body}
       </SettingsSection>
       <WorkRolesCard roles={workRoles} http={axiosInstance} />

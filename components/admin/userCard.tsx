@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { displayNameOf, matchesPerson, normalizePersonQuery } from "@/lib/personName"
 import { type ReactNode, useDeferredValue, useEffect, useMemo, useRef, useState } from "react"
@@ -43,6 +44,8 @@ const SHOW: { value: Show; label: string }[] = [
 const PAGE_SIZE = 100
 
 const UserCard = () => {
+    const { t: i18nT } = useTranslation();
+  
   const [pageIndex, setPageIndex] = useState(0)
   const [allUsers, setAllUsers] = useState<MemberRow[]>([])
   const [show, setShow] = useState<Show>("all")
@@ -108,10 +111,10 @@ const UserCard = () => {
     if (!email || post.isSubmitting) return
     const user = allUsers.find((u) => u.user_email_id === email)
     confirm({
-      title: `Deactivate ${displayNameOf(user) || email}'s account?`,
+      title: i18nT("deactivateSAccount", { value0: (displayNameOf(user) || email) }),
       description:
-        "They lose access to this workspace immediately. Their messages and work stay, and you can reactivate them from this list.",
-      confirmText: "Deactivate account",
+        i18nT("theyLoseAccessToThis"),
+      confirmText: i18nT("deactivateAccount"),
       destructive: true,
       onConfirm: () => deactivateUser(email, userId),
     })
@@ -161,7 +164,7 @@ const UserCard = () => {
       .then(() => {
         // Restoring admin rights is never silent.
         if (adminIds.has(userId)) {
-          toast({ title: "Reactivated as admin", description: `${nameFor(email)} is back, with the admin role they held.` })
+          toast({ title: i18nT("reactivatedAsAdmin"), description: i18nT("isBackWithTheAdmin", { value0: (nameFor(email)) }) })
         }
       })
       .catch(() => setAllUsers(previous))
@@ -189,12 +192,12 @@ const UserCard = () => {
     const user = allUsers.find((u) => u.user_email_id === email)
     const label = displayNameOf(user) || email
     confirm({
-      title: `Reset two-factor authentication for ${label}?`,
+      title: i18nT("resetTwoFactorAuthenticationFor", { value0: (label) }),
       description:
         "They will sign in with just their password until they set up a new device, and their old " +
         "recovery codes stop working. Only do this once you are satisfied you are talking to them. " +
         "This is recorded in the audit log.",
-      confirmText: "Reset two-factor",
+      confirmText: i18nT("resetTwoFactor"),
       destructive: true,
       onConfirm: () => void resetTwoFactor(userId, label),
     })
@@ -211,12 +214,12 @@ const UserCard = () => {
     toast(
       result.data.wasEnrolled
         ? {
-            title: `Two-factor authentication reset for ${label}`,
-            description: "They can sign in with their password and enrol a new device.",
+            title: i18nT("twoFactorAuthenticationResetFor", { value0: (label) }),
+            description: i18nT("theyCanSignInWith"),
           }
         : {
-            title: `${label} did not have two-factor authentication enabled`,
-            description: "Nothing was changed. Their sign-in problem is something else.",
+            title: i18nT("didNotHaveTwoFactor", { value0: (label) }),
+            description: i18nT("nothingWasChangedTheirSign"),
           },
     )
   }
@@ -227,9 +230,9 @@ const UserCard = () => {
     const user = allUsers.find((u) => u.user_uuid === userId)
     const label = displayNameOf(user) || user?.user_email_id || "this member"
     confirm({
-      title: `Make ${label} an admin?`,
-      description: "Admins can change every setting here and read the audit log.",
-      confirmText: "Make admin",
+      title: i18nT("makeAnAdmin", { value0: (label) }),
+      description: i18nT("adminsCanChangeEverySetting"),
+      confirmText: i18nT("makeAdmin"),
       onConfirm: () => {
         setMadeAdmin((prev) => [...prev, userId])
         post
@@ -284,25 +287,24 @@ const UserCard = () => {
         <RestLine loadFailed totalLoaded={allUsers.length} onRetry={() => void userList.mutate()} />
       ) : (
         <p role="status" className="py-12 text-center text-sm text-muted-foreground">
-          Looking through everyone… {allUsers.length} so far.
-        </p>
+          {i18nT("lookingThroughEveryone")}{" "}{allUsers.length} {i18nT("soFar")}</p>
       )
     } else if (shownQuery) {
       state = (
         <PeopleNoMatch
-          title={`No one matches ${quoted(shownQuery)}.`}
-          hint="Check the spelling, or search by email."
+          title={i18nT("noOneMatches", { value0: (quoted(shownQuery)) })}
+          hint={i18nT("checkTheSpellingOrSearch")}
           onClear={clearSearch}
         />
       )
     } else if (show !== "all" && allUsers.length > 0) {
       state = (
         <p role="status" className="py-12 text-center text-sm text-muted-foreground">
-          {show === "deactivated" ? "No one is deactivated." : "Everyone here is deactivated."}
+          {show === "deactivated" ? i18nT("noOneIsDeactivated") : i18nT("everyoneHereIsDeactivated")}
         </p>
       )
     } else {
-      state = <PeopleFirstRun title="No members yet" description="People appear here once they accept an invitation." />
+      state = <PeopleFirstRun title={i18nT("noMembersYet")} description={i18nT("peopleAppearHereOnceThey")} />
     }
   }
 
@@ -314,7 +316,7 @@ const UserCard = () => {
 
   return (
     <PeopleFrame
-      label="Members"
+      label={i18nT("members")}
       count={peopleCount({
         shown: filteredUsers.length,
         total: allUsers.length,
@@ -325,21 +327,20 @@ const UserCard = () => {
       search={{
         value: search,
         onChange: setSearch,
-        placeholder: "Search people…",
-        label: "Search members",
+        placeholder: i18nT("searchPeople2"),
+        label: i18nT("searchMembers"),
         name: "member-search",
         inputRef: searchRef,
       }}
-      filter={<SegmentedControl aria-label="Show members" value={show} onValueChange={setShow} options={SHOW} />}
+      filter={<SegmentedControl aria-label={i18nT("showMembers2")} value={show} onValueChange={setShow} options={SHOW} />}
       meter={plan.limit > 0 && !limitNote ? <SeatMeter used={plan.used} limit={plan.limit} href={plan.upgradeUrl} /> : undefined}
       // The tab's one primary action, with its key. Members had none: adding
       // people meant knowing to go to Invitations.
       action={
         <PeopleAction icon={UserPlus} kbd="i" onClick={openInvite}>
-          Invite people
-        </PeopleAction>
+          {i18nT("invitePeople")}</PeopleAction>
       }
-      fab={<PeopleFab icon={UserPlus} label="Invite people" onClick={openInvite} />}
+      fab={<PeopleFab icon={UserPlus} label={i18nT("invitePeople")} onClick={openInvite} />}
       notice={limitNote ?? undefined}
       columns={["Role", ...(columns.twoFactor ? ["Two-factor"] : []), ...(columns.lastActive ? ["Last active"] : [])]}
       cols={["120px", ...(columns.twoFactor ? ["100px"] : []), ...(columns.lastActive ? ["88px"] : [])].join(" ")}

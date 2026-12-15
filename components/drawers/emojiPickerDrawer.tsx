@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from "@/lib/utils/i18n";
 
 import {useState, useRef, useLayoutEffect, useMemo, useEffect, useCallback} from "react";
 import {
@@ -70,6 +71,8 @@ const sheetBody = (el: HTMLElement | null) => el?.closest<HTMLElement>("[data-sh
  * keyboard closed (cccaad84).
  */
 export function EmojiPickerDrawer({ showCustomReactions, customFrom, onReactionSelect, reactionDrawerOpenState, setReactionDrawerOpenState }: MobileReactionPickerProps) {
+      const { t: i18nT } = useTranslation();
+    
     const custom = useCustomReactions(showCustomReactions ? customFrom : undefined)
     // The reader may add a custom emoji (chat B25b): the Custom group ends with a link to Settings › Custom emoji.
     const mayAddCustom = !!showCustomReactions && custom.mayAdd
@@ -166,12 +169,12 @@ export function EmojiPickerDrawer({ showCustomReactions, customFrom, onReactionS
         <Drawer detent="half" open={localOpen} onOpenChange={(open) => { if (!open) close() }} repositionInputs={false}>
             {/* Its search stays at the top as the grid scrolls under it: that edge never fades (app/interaction.css, V-619). */}
             <DrawerContent data-emoji-sheet="" data-pinned-top="">
-                <DrawerTitle className="sr-only">Pick an emoji</DrawerTitle>
-                <DrawerDescription className="sr-only">Search, or go to a group</DrawerDescription>
+                <DrawerTitle className="sr-only">{i18nT("pickAnEmoji")}</DrawerTitle>
+                <DrawerDescription className="sr-only">{i18nT("searchOrGoToA")}</DrawerDescription>
                 <div ref={headRef} data-pins-top="" className="sticky top-0 z-[1] bg-pop px-3 pb-1 pt-1">
-                    <SearchInput value={query} onValueChange={setQuery} placeholder="Search" aria-label="Search emoji" className="rounded-[10px]" />
+                    <SearchInput value={query} onValueChange={setQuery} placeholder={i18nT("search")} aria-label={i18nT("searchEmoji")} className="rounded-[10px]" />
                     {query ? null : (
-                        <div role="group" aria-label="Emoji groups" data-vaul-no-drag="" className="mt-1.5 flex">
+                        <div role="group" aria-label={i18nT("emojiGroups")} data-vaul-no-drag="" className="mt-1.5 flex">
                             {groups.map(({ id }) => {
                                 const Icon = GROUP_ICON[id] ?? Smile
                                 const on = current === id
@@ -197,7 +200,7 @@ export function EmojiPickerDrawer({ showCustomReactions, customFrom, onReactionS
                         reactionSearchResults.length ? (
                             <MobileReactionPickerCategory id="search" reactions={reactionSearchResults} onReactionSelect={handleReactionSelect} />
                         ) : (
-                            <p className="px-1.5 py-6 text-center text-ui text-ink-2">No emoji match “{query.trim()}”</p>
+                            <p className="px-1.5 py-6 text-center text-ui text-ink-2">{i18nT("noEmojiMatch")}{query.trim()}”</p>
                         )
                     ) : (
                         groups.map((g) => (
@@ -209,8 +212,7 @@ export function EmojiPickerDrawer({ showCustomReactions, customFrom, onReactionS
                                 foot={g.id === 'custom' && mayAddCustom ? (
                                     <Link href="/app/settings/emoji" onClick={close} {...ix("row")} className="flex h-11 items-center gap-2 rounded-[10px] px-2.5 text-ui text-ink-2">
                                         <Plus className="size-5 text-ink-3" aria-hidden="true" />
-                                        Add emoji
-                                    </Link>
+                                        {i18nT("addEmoji")}</Link>
                                 ) : undefined}
                             />
                         ))

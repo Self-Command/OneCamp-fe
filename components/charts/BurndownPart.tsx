@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A burndown, drawn: the cycle's (components/task/cycleBurndownDialog) and
 // the release's (components/work/releases/ReleaseBurndown) alike, each
@@ -38,6 +39,8 @@ export function BurndownPart({
   /** What follows the chart in the unit it's counted in (the cycle's velocity). */
   after?: (shown: BurndownUnit) => React.ReactNode
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [unit, setUnit] = React.useState<BurndownUnit | null>(null)
   const units = burndownUnits(b)
   // A project that estimates in points counts in them, until the reader picks another unit.
@@ -50,13 +53,13 @@ export function BurndownPart({
       <div data-kpi-band="" className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-sunken px-4 py-3">
         <dl className="flex flex-wrap gap-x-7 gap-y-2">
           <Stat label={scope} value={b.tasks} />
-          <Stat label="Done" value={b.done} />
-          <Stat label="Still to do" value={b.open} />
-          {units.includes("hours") && <Stat label="With an estimate" value={`${b.estimated} of ${b.tasks}`} />}
-          {units.includes("points") && <Stat label="With points" value={`${b.pointed ?? 0} of ${b.tasks}`} />}
+          <Stat label={i18nT("done")} value={b.done} />
+          <Stat label={i18nT("stillToDo")} value={b.open} />
+          {units.includes("hours") && <Stat label={i18nT("withAnEstimate")} value={`${b.estimated} of ${b.tasks}`} />}
+          {units.includes("points") && <Stat label={i18nT("withPoints")} value={`${b.pointed ?? 0} of ${b.tasks}`} />}
         </dl>
         {units.length > 1 && (
-          <div className="flex rounded-md bg-press p-0.5" role="group" aria-label="Count in">
+          <div className="flex rounded-md bg-press p-0.5" role="group" aria-label={i18nT("countIn")}>
             {units.map((u) => (
               <button
                 key={u}
@@ -78,7 +81,7 @@ export function BurndownPart({
       {b.tasks === 0 ? (
         <p className="py-8 text-center text-sm text-ink-2">{empty}</p>
       ) : (
-        <section aria-label="Burndown" className="grid gap-2">
+        <section aria-label={i18nT("burndown")} className="grid gap-2">
           {pace ? <p className="text-sm font-medium text-foreground">{pace}</p> : notStarted && <p className="text-sm text-ink-2">{notStarted}</p>}
           <SvgChartPart chart={burndownChart(b, shown, of)} variant="card" className="my-0" />
         </section>

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The task panel's description: written in place, saved half a second after
 // the typing stops, when the box loses focus, and when the panel moves to
@@ -44,6 +45,8 @@ export const TaskDescription = memo(function TaskDescription({
   html: string
   canEdit: boolean
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const post = usePost()
   const save = useCallback(
     (text: string) =>
@@ -80,7 +83,7 @@ export const TaskDescription = memo(function TaskDescription({
 
   return (
     <div className="relative mb-6" onBlur={flush} onFocus={() => setExpanded(true)} data-task-description="">
-      <h3 className="sr-only">Description</h3>
+      <h3 className="sr-only">{i18nT("description")}</h3>
       <div ref={box} className={cn("relative", clamped && "overflow-hidden")} style={clamped ? { maxHeight: CLAMP_PX } : undefined}>
         <MinimalTiptapTextInput
           key={taskUUID}
@@ -95,7 +98,7 @@ export const TaskDescription = memo(function TaskDescription({
           output="html"
           content={html}
           value={html}
-          placeholder={canEdit ? "Add a description…" : "No description."}
+          placeholder={canEdit ? i18nT("addADescription2") : i18nT("noDescription")}
           editable={canEdit}
           editorClassName="focus:outline-none"
           onChange={onChange}
@@ -104,8 +107,7 @@ export const TaskDescription = memo(function TaskDescription({
       </div>
       {clamped && (
         <button type="button" onClick={() => setExpanded(true)} className="-ml-2 mt-1 h-6 rounded-sm px-2 text-xs font-[510] text-ink-2 transition-colors hover:bg-hover hover:text-foreground">
-          Show more
-        </button>
+          {i18nT("showMore2")}</button>
       )}
       {/* In the margin under the box, so the text below never moves for it. */}
       <div className="absolute left-0 top-full mt-0.5 flex h-4 items-center">

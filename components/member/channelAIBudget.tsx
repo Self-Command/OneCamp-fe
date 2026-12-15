@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // In-channel AI budget control (Claude-Tag-style channel-level cost control).
 // Lets a channel admin/member cap the TOTAL AI token spend in THIS channel per
@@ -33,6 +34,8 @@ function fmtTokens(n: number): string {
 }
 
 export default function ChannelAIBudget({ channelId }: ChannelAIBudgetProps) {
+    const { t: i18nT } = useTranslation();
+  
   const [cap, setCap] = React.useState(0)
   const [usedToday, setUsedToday] = React.useState(0)
   const [modelId, setModelId] = React.useState(DEFAULT_MODEL_VALUE)
@@ -81,7 +84,7 @@ export default function ChannelAIBudget({ channelId }: ChannelAIBudgetProps) {
       window.clearTimeout(savedTimer.current)
       savedTimer.current = window.setTimeout(() => setSaved(false), 2000)
     } catch (e) {
-      toast({ title: "Couldn't save the AI settings", description: apiErrorMessage(e, "Try again in a moment."), variant: "destructive" })
+      toast({ title: i18nT("couldnTSaveTheAI"), description: apiErrorMessage(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
     } finally {
       setSaving(false)
     }
@@ -90,8 +93,7 @@ export default function ChannelAIBudget({ channelId }: ChannelAIBudgetProps) {
   if (loading) {
     return (
       <div className="flex items-center gap-2 px-1 py-2 text-meta text-ink-3">
-        <Loader2 className="size-3.5 animate-spin" /> Loading AI settings…
-      </div>
+        <Loader2 className="size-3.5 animate-spin" /> {i18nT("loadingAISettings")}</div>
     )
   }
 
@@ -99,12 +101,12 @@ export default function ChannelAIBudget({ channelId }: ChannelAIBudgetProps) {
 
   return (
     <DetailsSection
-      title="AI settings"
-      action={saved ? <span role="status" className="chip h-5 animate-pill-in bg-camp-moss-tint text-camp-moss-ink shadow-none">Saved</span> : saving ? <Loader2 className="size-3.5 animate-spin text-ink-3" aria-label="Saving" /> : null}
+      title={i18nT("aISettings")}
+      action={saved ? <span role="status" className="chip h-5 animate-pill-in bg-camp-moss-tint text-camp-moss-ink shadow-none">{i18nT("saved2")}</span> : saving ? <Loader2 className="size-3.5 animate-spin text-ink-3" aria-label={i18nT("saving2")} /> : null}
     >
       {/* Which model AI uses in this channel: summaries, @mention answers and
           agent runs (an agent that pins its own model overrides it). */}
-      <DetailsRow icon={<Cpu />} label="Default model" description="For summaries, @mention answers and agent runs here">
+      <DetailsRow icon={<Cpu />} label={i18nT("defaultModel")} description={i18nT("forSummariesMentionAnswersAnd")}>
         <Select
           value={modelId}
           onValueChange={(v) => {
@@ -113,11 +115,11 @@ export default function ChannelAIBudget({ channelId }: ChannelAIBudgetProps) {
           }}
           disabled={models.length === 0 || saving}
         >
-          <SelectTrigger className="h-8 w-44" aria-label="Default model">
-            <SelectValue placeholder="Workspace default" />
+          <SelectTrigger className="h-8 w-44" aria-label={i18nT("defaultModel")}>
+            <SelectValue placeholder={i18nT("workspaceDefault")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={DEFAULT_MODEL_VALUE}>Workspace default</SelectItem>
+            <SelectItem value={DEFAULT_MODEL_VALUE}>{i18nT("workspaceDefault")}</SelectItem>
             {models.map((m) => (
               <SelectItem key={m.id} value={m.id}>
                 {m.label || m.model}
@@ -129,7 +131,7 @@ export default function ChannelAIBudget({ channelId }: ChannelAIBudgetProps) {
       </DetailsRow>
       <DetailsRow
         icon={<Zap />}
-        label="Daily token cap"
+        label={i18nT("dailyTokenCap")}
         controlId={`ai-cap-${channelId}`}
         description={
           <span className="flex items-center gap-2">
@@ -138,7 +140,7 @@ export default function ChannelAIBudget({ channelId }: ChannelAIBudgetProps) {
                 <span className="absolute inset-0 origin-left rounded-full bg-progress" style={{ transform: `scaleX(${pct / 100})` }} />
               </span>
             )}
-            <span className="tabular-nums">{cap > 0 ? `${fmtTokens(usedToday)} of ${fmtTokens(cap)} today` : `${fmtTokens(usedToday)} today · no cap (the workspace limit applies)`}</span>
+            <span className="tabular-nums">{cap > 0 ? i18nT("ofToday", { value0: (fmtTokens(usedToday)), value1: (fmtTokens(cap)) }) : i18nT("todayNoCapTheWorkspace", { value0: (fmtTokens(usedToday)) })}</span>
           </span>
         }
       >

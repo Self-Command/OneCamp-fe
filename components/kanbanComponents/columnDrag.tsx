@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * Dragging a board's columns into order (design/projects-vs-asana-jira/
@@ -376,6 +377,8 @@ export function ColumnDropLine({ line }: { line: { x: number; top: number; heigh
  * move the column. Only where the board lets this person reorder its columns.
  */
 export function ColumnGrip({ status, className }: { status: StatusOption; className?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const actions = useColumnOrder()
   const { setNodeRef, listeners, isDragging } = useDraggable({
     id: `column:${status.value}`,
@@ -390,9 +393,9 @@ export function ColumnGrip({ status, className }: { status: StatusOption; classN
       {...listeners}
       onKeyDown={(e) => actions.onGripKey(status.value, e)}
       onBlur={() => actions.onGripBlur(status.value)}
-      aria-label={`Move the ${status.label} column`}
+      aria-label={i18nT("moveTheColumn", { value0: (status.label) })}
       aria-describedby={actions.describedBy}
-      title="Drag to move this column for everyone in the project"
+      title={i18nT("dragToMoveThisColumn")}
       data-column-grip=""
       data-touch-target=""
       className={cn(

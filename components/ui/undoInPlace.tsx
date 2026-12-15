@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A change offered back in place, beside its tick, where a toast would lie
 // over the next step (main, 3 Nov 02:0x: a toast must never block the next
@@ -108,6 +109,8 @@ export function useUndoInPlace(): UndoInPlaceBack {
  * went. Nothing shows at rest, so the row never moves for it.
  */
 export function UndoInPlace({ back, className }: { back: UndoInPlaceBack; className?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const { state, take } = back
   const wrap = React.useRef<HTMLSpanElement>(null)
   const go = () => {
@@ -121,16 +124,14 @@ export function UndoInPlace({ back, className }: { back: UndoInPlaceBack; classN
       {state.at !== "idle" && (
         <span ref={wrap} tabIndex={-1} data-undo-in-place="" className={cn("inline-flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 outline-none", className)}>
           {state.at === "offered" && (
-            <Button type="button" variant="link" size="xs" className="-my-1 px-1" aria-label={`Undo: ${state.offer.what}`} onClick={go}>
-              Undo
-            </Button>
+            <Button type="button" variant="link" size="xs" className="-my-1 px-1" aria-label={i18nT("undo2", { value0: (state.offer.what) })} onClick={go}>
+              {i18nT("undo")}</Button>
           )}
-          {state.at === "taking" && <span className="text-2xs text-muted-foreground">Undoing…</span>}
+          {state.at === "taking" && <span className="text-2xs text-muted-foreground">{i18nT("undoing")}</span>}
           {state.at === "undone" && (
             <span data-saved-tick="" aria-hidden="true" className="saved-tick text-2xs font-medium">
               <Check className="size-3.5" />
-              Undone
-            </span>
+              {i18nT("undone")}</span>
           )}
           {state.at === "failed" && (
             <>
@@ -138,16 +139,15 @@ export function UndoInPlace({ back, className }: { back: UndoInPlaceBack; classN
                 {head} <span>{state.reason}</span>
               </span>
               {state.again && (
-                <Button type="button" variant="link" size="xs" className="-my-1 px-1" aria-label={`Retry: ${state.offer.what}`} onClick={go}>
-                  Retry
-                </Button>
+                <Button type="button" variant="link" size="xs" className="-my-1 px-1" aria-label={i18nT("retry2", { value0: (state.offer.what) })} onClick={go}>
+                  {i18nT("retry")}</Button>
               )}
             </>
           )}
         </span>
       )}
       <span className="sr-only" role="status" aria-live="polite">
-        {state.at === "undone" ? "Undone" : state.at === "failed" ? `${head} ${state.reason}` : ""}
+        {state.at === "undone" ? i18nT("undone") : state.at === "failed" ? `${head} ${state.reason}` : ""}
       </span>
     </>
   )

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { drawnSelected } from "@/components/minimal-tiptap/utils"
@@ -41,6 +42,8 @@ function Kept({ src, className, guest }: { src: string | null; className: string
  * With no link yet (from "/"), it asks for one.
  */
 export function BookmarkView({ node, editor, getPos, selected, updateAttributes }: NodeViewProps) {
+    const { t: i18nT } = useTranslation();
+  
   const guest = useGuestReader()
   const href = typeof node.attrs.href === "string" ? node.attrs.href : ""
   const [loading, setLoading] = React.useState(false)
@@ -61,7 +64,7 @@ export function BookmarkView({ node, editor, getPos, selected, updateAttributes 
     return (
       <NodeViewWrapper data-bookmark="" contentEditable={false} className="select-none">
         {editor.isEditable ? (
-          <LinkField label="Paste a link to make a bookmark" action="Make bookmark" onSubmit={(l) => void make(l)} selected={selected} />
+          <LinkField label={i18nT("pasteALinkToMake")} action="Make bookmark" onSubmit={(l) => void make(l)} selected={selected} />
         ) : null}
       </NodeViewWrapper>
     )

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useEffect, useMemo, useState } from "react"
 import { useFetch } from "@/hooks/useFetch"
@@ -58,6 +59,8 @@ function sameChannels(a: readonly ChannelInfoInterface[] | undefined, b: readonl
  * nothing.
  */
 export const ChannelListTabAllActive = ({ searchQuery }: { searchQuery: string }) => {
+      const { t: i18nT } = useTranslation();
+    
     const q = searchQuery.trim()
     // The page asked for, for the query it was asked for: a new query starts
     // from its first page, and so does going back to an earlier one, whose
@@ -110,10 +113,10 @@ export const ChannelListTabAllActive = ({ searchQuery }: { searchQuery: string }
                         <ChannelListState>
                             <EmptyState
                                 illustration={searching ? <SpotSearch /> : <SpotWelcome />}
-                                title={searching ? "No channels match" : "All caught up!"}
+                                title={searching ? i18nT("noChannelsMatch") : i18nT("allCaughtUp")}
                                 description={searching
-                                    ? `No channel you could join has “${q}” in its name.`
-                                    : "You're in every public channel. New ones will show here once they're made."}
+                                    ? i18nT("noChannelYouCouldJoin", { value0: (q) })
+                                    : i18nT("youReInEveryPublic")}
                             />
                         </ChannelListState>
                     )}

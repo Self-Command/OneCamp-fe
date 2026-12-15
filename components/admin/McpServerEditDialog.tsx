@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog"
@@ -46,6 +47,8 @@ const AUTH_TYPES: { value: McpAuthType; label: string }[] = [
 ]
 
 export function McpServerEditDialog({ server, open, onClose, onSaved, prefill }: McpServerEditDialogProps) {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const editing = !!server
 
@@ -149,7 +152,7 @@ export function McpServerEditDialog({ server, open, onClose, onSaved, prefill }:
     try {
       if (editing && server) await updateMcpServer(server.id, buildInput(), secretTouched)
       else await createMcpServer(buildInput())
-      toast({ title: editing ? `${name.trim()} saved` : `${name.trim()} added`, description: "Its tools appear in a moment." })
+      toast({ title: editing ? i18nT("saved", { value0: (name.trim()) }) : i18nT("added3", { value0: (name.trim()) }), description: i18nT("itsToolsAppearInA") })
       onSaved()
     } catch (e) {
       // Said where it belongs: a token that must be entered again under the
@@ -160,8 +163,8 @@ export function McpServerEditDialog({ server, open, onClose, onSaved, prefill }:
         secretRef.current?.focus()
       } else {
         toast({
-          title: editing ? "Couldn't save the server" : "Couldn't add the server",
-          description: apiErrorMessage(e, "Try again in a moment."),
+          title: editing ? i18nT("couldnTSaveTheServer") : i18nT("couldnTAddTheServer"),
+          description: apiErrorMessage(e, i18nT("tryAgainInAMoment")),
           variant: "destructive",
         })
       }
@@ -172,7 +175,7 @@ export function McpServerEditDialog({ server, open, onClose, onSaved, prefill }:
 
   const handleTest = async () => {
     if (!editing || !server) {
-      toast({ title: "Save first", description: "Add the server, then test the connection." })
+      toast({ title: i18nT("saveFirst"), description: i18nT("addTheServerThenTest") })
       return
     }
     setTesting(true)
@@ -202,15 +205,14 @@ export function McpServerEditDialog({ server, open, onClose, onSaved, prefill }:
             <Tile hue={ADMIN_GROUP_HUE.ai} size="sm">
               <Plug />
             </Tile>
-            {editing ? "Edit the MCP server" : "Add an MCP server"}
+            {editing ? i18nT("editTheMCPServer") : i18nT("addAnMCPServer")}
           </DialogTitle>
           <DialogDescription>
-            Its tools are offered to your agents once it connects.
-          </DialogDescription>
+            {i18nT("itsToolsAreOfferedTo")}</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
-          <Field label="Name" error={errors.name}>
+          <Field label={i18nT("name")} error={errors.name}>
             <Input
               ref={nameRef}
               id="mcp-name"
@@ -219,27 +221,26 @@ export function McpServerEditDialog({ server, open, onClose, onSaved, prefill }:
                 setName(e.target.value)
                 if (errors.name) setErrors((er) => ({ ...er, name: undefined }))
               }}
-              placeholder="GitHub…"
+              placeholder={i18nT("gitHub")}
               maxLength={120}
               autoComplete="off"
             />
           </Field>
 
-          <Field label="What it gives agents" help="Optional.">
+          <Field label={i18nT("whatItGivesAgents")} help="Optional.">
             <Input id="mcp-desc" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={500} autoComplete="off" />
           </Field>
 
           {!editing && prefill && (
             <p className="rounded-lg border border-border/60 bg-muted/30 p-2.5 text-xs text-muted-foreground">
-              Run the {prefill.name} MCP server, then paste its address below.{" "}
+              {i18nT("runThe")}{" "}{prefill.name} {i18nT("mCPServerThenPasteIts")}{" "}
               <a href={prefill.docs_url} target="_blank" rel="noreferrer" className="text-primary underline">
-                Setup guide
-              </a>
+                {i18nT("setupGuide")}</a>
               .
             </p>
           )}
 
-          <Field label="Server address" error={errors.url}>
+          <Field label={i18nT("serverAddress")} error={errors.url}>
             <Input
               ref={urlRef}
               id="mcp-url"
@@ -259,7 +260,7 @@ export function McpServerEditDialog({ server, open, onClose, onSaved, prefill }:
           {/* A choice of one: the house segmented control, not three buttons
               with the chosen one drawn in the accent. */}
           <div className="grid gap-2">
-            <p id="mcp-auth-label" className="text-sm font-medium">How it signs in</p>
+            <p id="mcp-auth-label" className="text-sm font-medium">{i18nT("howItSignsIn")}</p>
             <SegmentedControl
               aria-labelledby="mcp-auth-label"
               value={authType}
@@ -270,7 +271,7 @@ export function McpServerEditDialog({ server, open, onClose, onSaved, prefill }:
           </div>
 
           {authType === "header" && (
-            <Field label="Header name" error={errors.header}>
+            <Field label={i18nT("headerName")} error={errors.header}>
               <Input
                 ref={headerRef}
                 id="mcp-header"
@@ -279,7 +280,7 @@ export function McpServerEditDialog({ server, open, onClose, onSaved, prefill }:
                   setAuthHeaderName(e.target.value)
                   if (errors.header) setErrors((er) => ({ ...er, header: undefined }))
                 }}
-                placeholder="X-API-Key…"
+                placeholder={i18nT("xAPIKey")}
                 spellCheck={false}
                 autoComplete="off"
               />
@@ -289,7 +290,7 @@ export function McpServerEditDialog({ server, open, onClose, onSaved, prefill }:
           {authType !== "none" && (
             <div className="grid gap-2">
               <Field
-                label={authType === "bearer" ? "Token" : "Header value"}
+                label={authType === "bearer" ? i18nT("token") : i18nT("headerValue")}
                 required={secretMustBeEntered}
                 help={secretMustBeEntered && !errors.secret ? secretReentryHint() : undefined}
                 error={errors.secret}
@@ -307,11 +308,11 @@ export function McpServerEditDialog({ server, open, onClose, onSaved, prefill }:
                   }}
                   placeholder={
                     secretMustBeEntered
-                      ? "Enter it again for the new address"
+                      ? i18nT("enterItAgainForThe")
                       : editing && server?.auth_secret_unreadable
-                        ? "Enter the secret again"
+                        ? i18nT("enterTheSecretAgain")
                         : editing && server?.has_auth_secret
-                          ? "Saved: leave blank to keep it"
+                          ? i18nT("savedLeaveBlankToKeep")
                           : ""
                   }
                   autoComplete="new-password"
@@ -322,8 +323,7 @@ export function McpServerEditDialog({ server, open, onClose, onSaved, prefill }:
                   change nothing. */}
               {editing && server?.auth_secret_unreadable && (
                 <p className="text-xs text-danger-ink">
-                  The saved secret cannot be decrypted and cannot be kept. Enter it again to make this server usable.
-                </p>
+                  {i18nT("theSavedSecretCannotBe")}</p>
               )}
               {!editing && prefill?.secret_hint && (
                 <p className="text-xs text-muted-foreground">{prefill.secret_hint}</p>
@@ -333,7 +333,7 @@ export function McpServerEditDialog({ server, open, onClose, onSaved, prefill }:
 
           <div className="flex items-center gap-2">
             <Switch checked={enabled} onCheckedChange={setEnabled} id="mcp-enabled" />
-            <Label htmlFor="mcp-enabled">Use this server</Label>
+            <Label htmlFor="mcp-enabled">{i18nT("useThisServer")}</Label>
           </div>
 
           {/* Test connection (saved servers only) */}
@@ -341,12 +341,10 @@ export function McpServerEditDialog({ server, open, onClose, onSaved, prefill }:
             <div className="space-y-2 rounded-xl border bg-muted/30 p-3">
               <div className="flex items-center justify-between gap-2">
                 <Label className="flex items-center gap-1.5">
-                  <Plug className="h-3.5 w-3.5" /> Connection
-                </Label>
+                  <Plug className="h-3.5 w-3.5" /> {i18nT("connection")}</Label>
                 <Button size="sm" variant="outline" onClick={handleTest} disabled={testing} className="gap-1.5">
                   {testing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plug className="h-3.5 w-3.5" />}
-                  Test connection
-                </Button>
+                  {i18nT("testConnection")}</Button>
               </div>
               {testError && (
                 <p className="flex items-center gap-1.5 text-xs text-danger-ink">
@@ -356,7 +354,7 @@ export function McpServerEditDialog({ server, open, onClose, onSaved, prefill }:
               {tools && (
                 <div className="space-y-1.5 text-sm">
                   <p className="text-xs font-medium text-foreground">
-                    Connected · {tools.length} tool{tools.length === 1 ? "" : "s"}
+                    {i18nT("connected3")}{" "}{tools.length} tool{tools.length === 1 ? "" : "s"}
                   </p>
                   <div className="flex flex-wrap gap-1.5">
                     {tools.map((t) => (
@@ -378,11 +376,10 @@ export function McpServerEditDialog({ server, open, onClose, onSaved, prefill }:
 
         <div className="mt-2 flex items-center justify-end gap-2">
           <Button variant="ghost" onClick={onClose} className="gap-1.5">
-            <X className="h-4 w-4" /> Cancel
-          </Button>
+            <X className="h-4 w-4" /> {i18nT("cancel")}</Button>
           <Button onClick={handleSave} busy={saving} className="gap-1.5">
             <Check className="h-4 w-4" />
-            {editing ? "Save changes" : "Add server"}
+            {editing ? i18nT("saveChanges") : i18nT("addServer")}
           </Button>
         </div>
       </DialogContent>

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * A board's frames as slides, outside a call (miro-28, as Miro's presentation
@@ -176,28 +177,31 @@ function useSlideCamera(api: SlidesApi, slide: string, on: boolean) {
 
 /** A board with no frames: how to add one, in the list and the grid alike (the F key only where there are keys). */
 function NoFrames({ editable }: { editable: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   const how = isTouchScreen() ? "Add a frame from the Frames panel: each" : "Add a frame from the Frames panel, or draw one with F: each"
   return (
     <div className="flex flex-col items-center gap-1.5 px-4 py-8 text-center">
       <ListOrdered className="mb-1 size-6 text-ink-3" aria-hidden />
-      <p className="text-ui font-medium text-ink">No frames yet</p>
+      <p className="text-ui font-medium text-ink">{i18nT("noFramesYet")}</p>
       <p className="text-ui-sm text-ink-3">
-        {editable ? how : "Each"} frame presents as a slide, in the Frames panel&apos;s order.
-      </p>
+        {editable ? how : i18nT("each")} {i18nT("framePresentsAsASlide")}</p>
     </div>
   )
 }
 
 /** The deck as a list: its number and its frame's name, the slide that's up marked; a presenter's rows jump. */
 function Outline({ deck, slide, jump }: { deck: readonly Slide[]; slide: string; jump?: (id: string) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
-    <ol className="grid gap-px" aria-label="Slides, in order">
+    <ol className="grid gap-px" aria-label={i18nT("slidesInOrder")}>
       {deck.map((s, i) => {
         const up = s.id === slide
         const inner = (
           <>
             <span className="w-5 shrink-0 text-right text-meta tabular-nums text-ink-3">{i + 1}</span>
-            <span className={cn("min-w-0 flex-1 truncate", up ? "font-medium text-brand-text" : "text-ink")}>{s.name || "Untitled frame"}</span>
+            <span className={cn("min-w-0 flex-1 truncate", up ? "font-medium text-brand-text" : "text-ink")}>{s.name || i18nT("untitledFrame")}</span>
           </>
         )
         return (
@@ -235,6 +239,8 @@ const TILE = "flex w-full flex-col gap-1.5 rounded-lg p-1 text-left outline-none
  * slides' own arrows leave them to it, data-arrows-own); a follower's grid only shows where the deck is.
  */
 function Grid({ api, deck, slide, jump }: { api: SlidesApi; deck: readonly Slide[]; slide: string; jump?: (id: string) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const elements = useSceneElements<SceneElement>(api)
   const drawn = React.useMemo(() => {
     const inside = insideFrames(elements)
@@ -249,7 +255,7 @@ function Grid({ api, deck, slide, jump }: { api: SlidesApi; deck: readonly Slide
     tiles[at + by]?.focus()
   }
   return (
-    <ol data-arrows-own="" data-slides-grid="" className="grid grid-cols-2 gap-1.5" aria-label="Slides, in order" onKeyDown={jump ? move : undefined}>
+    <ol data-arrows-own="" data-slides-grid="" className="grid grid-cols-2 gap-1.5" aria-label={i18nT("slidesInOrder")} onKeyDown={jump ? move : undefined}>
       {deck.map((s, i) => {
         const up = s.id === slide
         const d = drawn.get(s.id)
@@ -260,7 +266,7 @@ function Grid({ api, deck, slide, jump }: { api: SlidesApi; deck: readonly Slide
             </span>
             <span className="flex w-full min-w-0 items-center gap-1.5 px-0.5">
               <span className={cn("shrink-0 text-meta tabular-nums", up ? "text-brand-text" : "text-ink-3")}>{i + 1}</span>
-              <span className={cn("min-w-0 flex-1 truncate text-ui-sm", up ? "font-medium text-brand-text" : "text-ink")}>{s.name || "Untitled frame"}</span>
+              <span className={cn("min-w-0 flex-1 truncate text-ui-sm", up ? "font-medium text-brand-text" : "text-ink")}>{s.name || i18nT("untitledFrame")}</span>
             </span>
           </>
         )
@@ -328,6 +334,8 @@ export default function BoardSlides({
   /** Where the board's polls are read: a member's board and the page's client and topic, or a guest's link; none, no polls. */
   polls?: SlidePollsSource
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const { isMobile } = useMedia()
   const sheet = useSheetMode()
   const deck = useBoardDeck(api, doc)
@@ -430,7 +438,7 @@ export default function BoardSlides({
         data-touch-target
         aria-expanded={outline}
         onClick={() => onOutline(!outline)}
-        title={outline ? "Close the outline" : "Open the outline"}
+        title={outline ? i18nT("closeTheOutline") : i18nT("openTheOutline")}
         className={cn(
           "flex min-w-0 max-w-[24ch] items-center gap-1.5 rounded-[14px] text-ui-sm font-medium tabular-nums text-ink outline-none transition-colors hover:bg-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-ink-3",
           isMobile ? "h-11 px-1" : "h-8 px-2.5",
@@ -446,8 +454,8 @@ export default function BoardSlides({
   const button = "flex shrink-0 items-center gap-1.5 rounded-[14px] text-ui-sm font-medium outline-none transition-colors hover:bg-hover hover:text-ink focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand [&_svg]:size-4"
   const iconOnPhone = cn(button, "text-ink-2", isMobile ? "size-11 justify-center" : "h-8 px-2.5")
   const endButton = (
-    <button type="button" data-touch-target onClick={end} aria-label={isMobile ? "End slides" : undefined} className={iconOnPhone}>
-      {isMobile ? <X aria-hidden /> : "End slides"}
+    <button type="button" data-touch-target onClick={end} aria-label={isMobile ? i18nT("endSlides") : undefined} className={iconOnPhone}>
+      {isMobile ? <X aria-hidden /> : i18nT("endSlides")}
     </button>
   )
   const divider = <span aria-hidden="true" className="mx-1 h-5 w-px shrink-0 bg-line-2" />
@@ -466,17 +474,17 @@ export default function BoardSlides({
           data-touch-target
           aria-expanded={composing}
           onClick={() => setComposing(true)}
-          aria-label={isMobile ? "Add a poll" : undefined}
-          title="Put a poll on this slide: everyone following votes"
+          aria-label={isMobile ? i18nT("addAPoll") : undefined}
+          title={i18nT("putAPollOnThis")}
           className={iconOnPhone}
         >
           <BarChart3 aria-hidden />
-          {!isMobile && "Add a poll"}
+          {!isMobile && i18nT("addAPoll")}
         </button>
       )}
-      <button type="button" data-touch-target onClick={toCanvas} aria-label={isMobile ? "Go to canvas" : undefined} title="Leave the slide for the canvas: everyone follows you there" className={iconOnPhone}>
+      <button type="button" data-touch-target onClick={toCanvas} aria-label={isMobile ? i18nT("goToCanvas") : undefined} title={i18nT("leaveTheSlideForThe")} className={iconOnPhone}>
         <Hand aria-hidden />
-        {!isMobile && "Go to canvas"}
+        {!isMobile && i18nT("goToCanvas")}
       </button>
       {endButton}
     </>
@@ -486,7 +494,7 @@ export default function BoardSlides({
     <>
       <button type="button" data-touch-target onClick={() => onSlide?.(waits)} className={cn(button, "text-brand-text", isMobile ? "h-11 px-3" : "h-8 px-2.5")}>
         <Presentation aria-hidden />
-        Back to slide {waiting.at}
+        {i18nT("backToSlide")}{" "}{waiting.at}
       </button>
       {divider}
       {endButton}
@@ -512,12 +520,11 @@ export default function BoardSlides({
             {exportDeck ? (
               <button type="button" data-touch-target="" onClick={exportDeck.open} className="inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-meta font-medium text-ink-2 outline-none transition-colors hover:bg-hover hover:text-ink focus-visible:ring-2 focus-visible:ring-brand">
                 <exportDeck.icon className="size-3.5" aria-hidden="true" />
-                Export deck (PDF)
-              </button>
+                {i18nT("exportDeckPDF")}</button>
             ) : (
               <span />
             )}
-            <SegmentedControl aria-label="Show the slides as" value={view} onValueChange={setView} options={VIEWS} />
+            <SegmentedControl aria-label={i18nT("showTheSlidesAs")} value={view} onValueChange={setView} options={VIEWS} />
           </div>
           {view === "grid" ? (
             <Grid api={api} deck={deck} slide={waiting ? waits : slide} jump={presenting ? jump : undefined} />
@@ -532,19 +539,19 @@ export default function BoardSlides({
   // Over the board: the presenter's bar on a slide or on the canvas, a follower's "Slide 2 of 3"; none while a phone's
   // sheet is up.
   const floating = ownBar && deck.length > 0 ? (
-    <div role="toolbar" aria-label="Slide controls" className={cn(BAR_SURFACE, "h-11 text-ui-sm")}>
+    <div role="toolbar" aria-label={i18nT("slideControls")} className={cn(BAR_SURFACE, "h-11 text-ui-sm")}>
       {ownBar}
     </div>
   ) : !presenting && place ? (
     <button
       type="button"
       aria-expanded={outline}
-      aria-label={`${said}: open the outline`}
+      aria-label={i18nT("openTheOutline2", { value0: (said) })}
       onClick={() => onOutline(!outline)}
       className={cn(BAR_SURFACE, "h-11 gap-1.5 px-3.5 text-ui-sm font-medium tabular-nums outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-brand [&_svg]:size-4 [&_svg]:text-ink-3")}
     >
       <ListOrdered aria-hidden />
-      Slide {place.at} of {place.of}
+      {i18nT("slide")}{" "}{place.at} {i18nT("of")}{" "}{place.of}
     </button>
   ) : null
 

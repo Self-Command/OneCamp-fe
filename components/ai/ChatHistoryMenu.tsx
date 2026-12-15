@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * ChatHistoryMenu: the list of past conversations with the assistant
@@ -64,6 +65,8 @@ function when(updatedAt: string, group: HistoryGroup): string {
 }
 
 const ChatHistoryMenuUngated: React.FC<Props> = ({ onResume, currentId }) => {
+      const { t: i18nT } = useTranslation();
+    
     const [open, setOpen] = useState(false)
     const [sessions, setSessions] = useState<ChatSessionSummary[] | null>(null)
     const [loading, setLoading] = useState(false)
@@ -94,7 +97,7 @@ const ChatHistoryMenuUngated: React.FC<Props> = ({ onResume, currentId }) => {
             onResume({ sessionId: id, messages: messages.map((m) => ({ role: m.role, content: m.content })) })
             setOpen(false)
         } catch {
-            toast({ title: "Could not open that conversation", variant: "destructive" })
+            toast({ title: i18nT("couldNotOpenThatConversation"), variant: "destructive" })
         } finally {
             setBusyId(null)
         }
@@ -107,7 +110,7 @@ const ChatHistoryMenuUngated: React.FC<Props> = ({ onResume, currentId }) => {
             setSessions((prev) => (prev || []).filter((s) => s.id !== id))
         } catch (error) {
             saysWriteFailure(error)
-            toast({ title: "Could not delete that conversation", variant: "destructive" })
+            toast({ title: i18nT("couldNotDeleteThatConversation"), variant: "destructive" })
         } finally {
             setBusyId(null)
             setConfirming(null)
@@ -137,8 +140,8 @@ const ChatHistoryMenuUngated: React.FC<Props> = ({ onResume, currentId }) => {
             <PopoverTrigger asChild>
                 <button
                     type="button"
-                    aria-label="Past conversations"
-                    title="History"
+                    aria-label={i18nT("pastConversations")}
+                    title={i18nT("history")}
                     data-touch-target=""
                     className="grid size-7 place-items-center rounded-md text-ink-3 transition-colors hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand [&_svg]:size-4"
                 >
@@ -151,21 +154,21 @@ const ChatHistoryMenuUngated: React.FC<Props> = ({ onResume, currentId }) => {
                     <input
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
-                        placeholder="Search conversations"
-                        aria-label="Search conversations"
+                        placeholder={i18nT("searchConversations")}
+                        aria-label={i18nT("searchConversations")}
                         className="min-w-0 flex-1 bg-transparent text-ui-sm outline-none placeholder:text-ink-3"
                     />
                 </label>
                 <div className="mt-1 max-h-[min(60vh,420px)] overflow-y-auto">
                     {loading ? (
-                        <div aria-label="Loading your conversations" role="status">
+                        <div aria-label={i18nT("loadingYourConversations")} role="status">
                             {[0, 1, 2].map((i) => (
                                 <HubRowSkeleton key={i} density="compact" />
                             ))}
                         </div>
                     ) : null}
                     {!loading && loadFailed ? <ErrorState compact subject="your earlier chats" detail={loadFailed} onRetry={() => void load()} className="px-2" /> : null}
-                    {none ? <p className="px-2 py-3 text-ui-sm text-ink-2">{query ? "No conversation matches" : "No earlier chats"}</p> : null}
+                    {none ? <p className="px-2 py-3 text-ui-sm text-ink-2">{query ? i18nT("noConversationMatches") : i18nT("noEarlierChats")}</p> : null}
                     {!loading &&
                         (Object.keys(groups) as HistoryGroup[]).map((g) =>
                             groups[g].length === 0 ? null : (
@@ -174,13 +177,11 @@ const ChatHistoryMenuUngated: React.FC<Props> = ({ onResume, currentId }) => {
                                     {groups[g].map((s) =>
                                         confirming === s.id ? (
                                             <div key={s.id} data-history-confirm="" className="flex h-8 items-center gap-1.5 rounded-md bg-hover px-2 text-ui-sm">
-                                                <span className="min-w-0 flex-1 truncate">Delete this chat?</span>
+                                                <span className="min-w-0 flex-1 truncate">{i18nT("deleteThisChat")}</span>
                                                 <Button size="xs" variant="ghost" className="text-danger-ink" onClick={() => void remove(s.id)} disabled={busyId === s.id}>
-                                                    Delete
-                                                </Button>
+                                                    {i18nT("delete")}</Button>
                                                 <Button size="xs" variant="ghost" onClick={() => setConfirming(null)}>
-                                                    Cancel
-                                                </Button>
+                                                    {i18nT("cancel")}</Button>
                                             </div>
                                         ) : (
                                             <div
@@ -198,13 +199,13 @@ const ChatHistoryMenuUngated: React.FC<Props> = ({ onResume, currentId }) => {
                                                     disabled={busyId === s.id}
                                                     className="flex min-w-0 flex-1 items-center gap-2 rounded-sm text-left"
                                                 >
-                                                    <span className="min-w-0 flex-1 truncate text-ui-sm font-book">{s.title || "Untitled conversation"}</span>
+                                                    <span className="min-w-0 flex-1 truncate text-ui-sm font-book">{s.title || i18nT("untitledConversation")}</span>
                                                     <span className="shrink-0 text-meta tabular-nums text-ink-3 group-hover/hist:hidden">{when(s.updated_at || s.created_at, g)}</span>
                                                 </button>
                                                 <button
                                                     type="button"
                                                     onClick={() => setConfirming(s.id)}
-                                                    aria-label={`Delete ${s.title || "conversation"}`}
+                                                    aria-label={i18nT("delete2", { value0: (s.title || i18nT("delete2Conversation")) })}
                                                     className="hidden size-6 shrink-0 place-items-center rounded-sm text-ink-3 hover:text-danger-ink focus-visible:grid group-hover/hist:grid [@media(hover:none)]:grid [&_svg]:size-3.5"
                                                 >
                                                     <Trash2 />

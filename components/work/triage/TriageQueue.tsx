@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 // A project's triage queue (linear-21 H3 b, on H1's GET /project/{id}/triage and POST
 // /task/triage/{task}/decide): what waits, where it came from, who asked and how long ago. J and K
 // move, X selects, P sets a priority (the house list keys, hooks/useListKeyboard); 1 accepts, 2
@@ -64,6 +65,8 @@ export interface TriageQueueProps {
  * on duty; an admin with nobody on duty is offered the rota (the settings sheet).
  */
 function OnDuty({ projectId, calls, canManage, onSettings }: Pick<TriageQueueProps, "projectId" | "calls" | "canManage" | "onSettings">) {
+    const { t: i18nT } = useTranslation();
+  
   const { http, quiet } = calls
   const path = rotaPath(projectId)
   const loadRota = React.useCallback(() => http.get<{ data: RotaRead }>(path, quiet).then((r) => r.data.data), [http, path, quiet])
@@ -81,20 +84,22 @@ function OnDuty({ projectId, calls, canManage, onSettings }: Pick<TriageQueuePro
     <p data-testid="triage-on-duty" className="flex min-w-0 flex-wrap items-center gap-x-1.5 px-4 pb-2 text-meta text-ink-2 md:px-6">
       {rota.on_duty ? (
         <span className="min-w-0">
-          On duty: <span className="font-medium text-ink">{members ? nameOf(rota.on_duty, names) : "…"}</span>
-          {until && `, until ${until}`}
+          {i18nT("onDuty")}{" "}<span className="font-medium text-ink">{members ? nameOf(rota.on_duty, names) : "…"}</span>
+          {until && i18nT("until6", { value0: (until) })}
         </span>
       ) : (
-        <span>Nobody is on triage duty</span>
+        <span>{i18nT("nobodyIsOnTriageDuty")}</span>
       )}
       {canManage && !rota.on_duty && (
-        <Button type="button" size="sm" variant="ghost" className="h-auto px-1 py-0 text-brand-text" onClick={onSettings}>Set the rota</Button>
+        <Button type="button" size="sm" variant="ghost" className="h-auto px-1 py-0 text-brand-text" onClick={onSettings}>{i18nT("setTheRota")}</Button>
       )}
     </p>
   )
 }
 
 export default function TriageQueue({ projectId, calls, canManage, onSettings, statuses, failed, empty, loading }: TriageQueueProps) {
+    const { t: i18nT } = useTranslation();
+  
   const { http, quiet, mutate } = calls
   const key = triageKey(projectId)
   const [error, setError] = React.useState<unknown>(null)
@@ -224,14 +229,14 @@ export default function TriageQueue({ projectId, calls, canManage, onSettings, s
   let body: React.ReactNode
   if (!read.data) {
     body = read.failed ? (
-      offline ? <PartLater className="px-6 py-8">Triage shows when you&apos;re back online</PartLater> : failed(() => void read.again(), apiErrorMessage(error) || undefined)
+      offline ? <PartLater className="px-6 py-8">{i18nT("triageShowsWhenYouRe")}</PartLater> : failed(() => void read.again(), apiErrorMessage(error) || undefined)
     ) : (
       loading
     )
   } else if (requests.length === 0) {
     body = empty({
-      title: "Nothing waits in triage",
-      description: "Work from outside the board arrives here: a form's answers, the API, agents, GitHub issues and chats. Someone who can change its tasks accepts, declines, marks a duplicate or snoozes each.",
+      title: i18nT("nothingWaitsInTriage"),
+      description: i18nT("workFromOutsideTheBoard"),
     })
   } else {
     body = (
@@ -247,17 +252,16 @@ export default function TriageQueue({ projectId, calls, canManage, onSettings, s
     <div className="flex min-h-0 flex-col">
       <div className="flex items-center gap-2 px-4 py-2 md:px-6">
         <p className="min-w-0 flex-1 text-meta text-ink-2">
-          {read.data && requests.length > 0 && (canDecide ? queueLine(requests, new Date()) : "You can read what waits here; deciding needs someone who can change its tasks.")}
+          {read.data && requests.length > 0 && (canDecide ? queueLine(requests, new Date()) : i18nT("youCanReadWhatWaits"))}
         </p>
         {canManage && (
           <Button type="button" size="sm" variant="ghost" onClick={onSettings}>
             <Settings2 aria-hidden className="size-4" />
-            Triage settings
-          </Button>
+            {i18nT("triageSettings")}</Button>
         )}
       </div>
       <OnDuty projectId={projectId} calls={calls} canManage={canManage} onSettings={onSettings} />
-      <div ref={box} role="listbox" aria-label="Triage queue" aria-multiselectable="true" className="flex min-h-0 flex-1 flex-col overflow-y-auto pb-2">
+      <div ref={box} role="listbox" aria-label={i18nT("triageQueue")} aria-multiselectable="true" className="flex min-h-0 flex-1 flex-col overflow-y-auto pb-2">
         {body}
       </div>
       {read.data && requests.length > 0 && canDecide && current && (
@@ -267,35 +271,35 @@ export default function TriageQueue({ projectId, calls, canManage, onSettings, s
         <div data-triage-actions="" className="sticky bottom-0 flex flex-wrap items-center gap-1.5 border-t max-md:gap-1 max-md:[&_button]:relative max-md:[&_button]:px-1 max-md:[&_button]:after:absolute max-md:[&_button]:after:[inset:-8px_0] border-line bg-surface px-3 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:px-6">
           <div className="flex items-center">
             <Button type="button" size="sm" busy={busy} onClick={() => void decide({ decision: "accept" })} className="rounded-r-none">
-              Accept <kbd aria-hidden className="kbd max-md:hidden">1</kbd>
+              {i18nT("accept")}{" "}<kbd aria-hidden className="kbd max-md:hidden">1</kbd>
             </Button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button type="button" size="sm" disabled={busy} aria-label="Status to accept into" className="rounded-l-none border-l border-white/20 px-1.5">
+                <Button type="button" size="sm" disabled={busy} aria-label={i18nT("statusToAcceptInto")} className="rounded-l-none border-l border-white/20 px-1.5">
                   <ChevronDown aria-hidden className="size-4" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start">
                 {statuses.map((s) => (
                   <DropdownMenuItem key={s.value} onSelect={() => void decide({ decision: "accept", status: s.value })}>
-                    Accept into {s.label}
+                    {i18nT("acceptInto")}{" "}{s.label}
                   </DropdownMenuItem>
                 ))}
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
           <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => setOverlay("decline")}>
-            Decline <kbd aria-hidden className="kbd max-md:hidden">2</kbd>
+            {i18nT("decline")}{" "}<kbd aria-hidden className="kbd max-md:hidden">2</kbd>
           </Button>
           <ProjectTaskPick open={overlay === "duplicate"} onOpenChange={(o) => (o ? setOverlay("duplicate") : close())} {...pick} keepOpen onPick={(t) => void decide({ decision: "duplicate", duplicate_of: t.task_uuid }).then((ok) => ok && setOverlay(null))}>
             <Button type="button" size="sm" variant="outline" disabled={busy}>
-              Duplicate <kbd aria-hidden className="kbd max-md:hidden">3</kbd>
+              {i18nT("duplicate")}{" "}<kbd aria-hidden className="kbd max-md:hidden">3</kbd>
             </Button>
           </ProjectTaskPick>
           <DropdownMenu open={overlay === "snooze"} onOpenChange={(o) => (o ? setOverlay("snooze") : close())}>
             <DropdownMenuTrigger asChild>
               <Button type="button" size="sm" variant="ghost" disabled={busy}>
-                Snooze <kbd aria-hidden className="kbd max-md:hidden">H</kbd>
+                {i18nT("snooze")}{" "}<kbd aria-hidden className="kbd max-md:hidden">H</kbd>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" data-triage-overlay="">
@@ -310,7 +314,7 @@ export default function TriageQueue({ projectId, calls, canManage, onSettings, s
           <Popover open={overlay === "priority"} onOpenChange={(o) => (o ? setOverlay("priority") : close())}>
             <PopoverTrigger asChild>
               <Button type="button" size="sm" variant="ghost" disabled={busy}>
-                Priority <kbd aria-hidden className="kbd max-md:hidden">P</kbd>
+                {i18nT("priority")}{" "}<kbd aria-hidden className="kbd max-md:hidden">P</kbd>
               </Button>
             </PopoverTrigger>
             <PopoverContent side="top" align="start" className="w-64 p-0" data-triage-overlay="" onCloseAutoFocus={(e) => e.preventDefault()}>
@@ -346,6 +350,8 @@ const messageHref = (m: TriageMessage) => (m.kind === "post" ? messageLink({ cha
 /** A request's row: its name with the Triage mark and its SLA timer beside its status (DECISION-L21 1), where it came from (the message, for
  *  one who may read it), who asked, how long ago. */
 function TriageRow({ r, status, refused }: { r: QueueRequest; status: string; refused?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const selected = useRowSelected(r.task_uuid)
   const who = requesterOf(r)
   const now = new Date()
@@ -365,7 +371,7 @@ function TriageRow({ r, status, refused }: { r: QueueRequest; status: string; re
     >
       <div className="flex min-w-0 items-center gap-2">
         <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">{r.name}</span>
-        <span className="shrink-0 rounded-full bg-warning/10 px-2 py-0.5 text-xs font-medium text-warning-ink">Triage</span>
+        <span className="shrink-0 rounded-full bg-warning/10 px-2 py-0.5 text-xs font-medium text-warning-ink">{i18nT("triage")}</span>
         {r.sla && <SlaChip sla={r.sla} />}
         {status && <span className="shrink-0 text-xs text-ink-2 max-md:hidden">{status}</span>}
       </div>
@@ -374,12 +380,11 @@ function TriageRow({ r, status, refused }: { r: QueueRequest; status: string; re
         {sentFrom && (
           // The task's own description links there too, for keyboards (the row is an option, its link a pointer's).
           <a href={sentFrom} tabIndex={-1} onClick={(e) => e.stopPropagation()} className="text-ink underline-offset-2 hover:underline">
-            · the message
-          </a>
+            {i18nT("theMessage")}</a>
         )}
         {who && <span className="min-w-0 truncate">· {who}</span>}
         <span className="tabular-nums">· {shortAgo(r.arrived_at)}</span>
-        {snoozed && <span className="text-ink-3">· Snoozed until {snoozed.text}</span>}
+        {snoozed && <span className="text-ink-3">{i18nT("snoozedUntil2")}{" "}{snoozed.text}</span>}
       </div>
       {refused && (
         <p role="alert" className="text-meta text-danger-ink">
@@ -392,6 +397,8 @@ function TriageRow({ r, status, refused }: { r: QueueRequest; status: string; re
 
 /** "Why": a decline says its reason on the task. A dialog on a computer, a sheet on a phone with its actions pinned at the foot. */
 function DeclineDialog({ open, name, busy, onClose, onDecline }: { open: boolean; name: string; busy: boolean; onClose: () => void; onDecline: (reason: string) => Promise<unknown> }) {
+    const { t: i18nT } = useTranslation();
+  
   const [reason, setReason] = React.useState("")
   React.useEffect(() => {
     if (open) setReason("")
@@ -401,17 +408,15 @@ function DeclineDialog({ open, name, busy, onClose, onDecline }: { open: boolean
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-md" data-triage-overlay="">
         <DialogHeader>
-          <DialogTitle>Decline</DialogTitle>
-          <DialogDescription>{name ? `“${name}” is cancelled, never deleted, with your reason on it. Whoever asked is told.` : "It is cancelled, never deleted, with your reason on it."}</DialogDescription>
+          <DialogTitle>{i18nT("decline")}</DialogTitle>
+          <DialogDescription>{name ? i18nT("isCancelledNeverDeletedWith", { value0: (name) }) : i18nT("itIsCancelledNeverDeleted")}</DialogDescription>
         </DialogHeader>
-        <Textarea aria-label="Why it's declined" placeholder="Why it's declined" value={reason} onChange={(e) => setReason(e.target.value)} rows={3} autoFocus />
+        <Textarea aria-label={i18nT("whyItSDeclined")} placeholder={i18nT("whyItSDeclined")} value={reason} onChange={(e) => setReason(e.target.value)} rows={3} autoFocus />
         <DialogFooter>
           <Button type="button" variant="ghost" onClick={onClose}>
-            Cancel
-          </Button>
+            {i18nT("cancel")}</Button>
           <Button type="button" variant="destructive" disabled={!why || busy} onClick={() => void onDecline(why)}>
-            Decline
-          </Button>
+            {i18nT("decline")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

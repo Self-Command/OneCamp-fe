@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * Your keywords and VIPs (chat P3 stage 3, TN-53/54/58).
@@ -81,6 +82,8 @@ function listWords<T>(noun: string, was: T[], next: T[], name: (t: T) => string,
 }
 
 export function KeywordsAndVipsCard() {
+    const { t: i18nT } = useTranslation();
+  
   const kw = useFetch<List<string>>(PERSONAL_ALERT_PATHS.keywords)
   const vip = useFetch<List<PickedPerson>>(PERSONAL_ALERT_PATHS.vips)
   const self = useFetchOnlyOnce<UserProfileInterface>(GetEndpointUrl.SelfProfile)
@@ -164,8 +167,8 @@ export function KeywordsAndVipsCard() {
   return (
     <SettingsSection
       id="notifications-keywords"
-      title="Keywords and VIPs"
-      description="Hear about the words you care about, and from the people who matter most."
+      title={i18nT("keywordsAndVIPs")}
+      description={i18nT("hearAboutTheWordsYou")}
     >
       {failed ? (
         <SettingsCardError
@@ -183,8 +186,8 @@ export function KeywordsAndVipsCard() {
             layout="stacked"
             control="field"
             controlId="notify-keywords"
-            label="Keywords"
-            description="A channel message with one of these words tells you as a mention would. Whole words, any case."
+            label={i18nT("keywords")}
+            description={i18nT("aChannelMessageWithOne")}
             status={kwSave.status}
           >
             <KeywordsInput
@@ -193,7 +196,7 @@ export function KeywordsAndVipsCard() {
               max={MAX_KEYWORDS}
               minLength={2}
               maxLength={64}
-              placeholder="Add a word or short phrase…"
+              placeholder={i18nT("addAWordOrShort")}
               saving={kwSaving}
               unsaved={unsavedWords}
               onRetry={kwUnsaved.some((u) => !u.refusal) ? retryKeywords : undefined}
@@ -205,15 +208,15 @@ export function KeywordsAndVipsCard() {
             layout="stacked"
             control="field"
             controlId="notify-vips"
-            label="VIPs"
-            description="Their messages and mentions reach you through a pause, focus time and quiet hours."
+            label={i18nT("vIPs")}
+            description={i18nT("theirMessagesAndMentionsReach")}
             status={vipSave.status}
           >
             <PeoplePicker
               id="notify-vips"
               value={vips}
               exclude={selfId ? [selfId] : []}
-              placeholder={vips.length >= MAX_VIPS ? `You can keep up to ${MAX_VIPS}.` : "Add a person by name"}
+              placeholder={vips.length >= MAX_VIPS ? i18nT("youCanKeepUpTo", { value0: (MAX_VIPS) }) : i18nT("addAPersonByName")}
               onChange={(next) => {
                 const capped = next.slice(0, MAX_VIPS)
                 const words = listWords("VIP", vips, capped, (p) => p.name, (p) => p.uuid)

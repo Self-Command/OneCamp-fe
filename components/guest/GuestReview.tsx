@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { avatarSeed } from "@/lib/utils/getAvatarColor"
 import { useEffect, useState } from "react"
@@ -37,6 +38,8 @@ export function awaitsReview(t: Pick<GuestTaskCard, "status" | "review" | "waiti
  * two lines of words at most; in the task's panel, whole.
  */
 export function GuestAskNote({ ask, compact = false }: { ask: GuestAsk; compact?: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   const words = ask.ask || (ask.to_label ? `Approving moves it to ${ask.to_label}.` : "")
   const due = dueDateOf(ask.due_at)
   return (
@@ -44,8 +47,7 @@ export function GuestAskNote({ ask, compact = false }: { ask: GuestAsk; compact?
       <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-micro">
         <span className={cn("inline-flex h-5 items-center gap-1 rounded-sm px-1.5 font-medium", CHIP_TONE.sun)}>
           <BadgeCheck className="size-3" aria-hidden="true" />
-          Waiting for your approval
-        </span>
+          {i18nT("waitingForYourApproval")}</span>
         {due ? (
           <span data-ask-due="" className={cn("whitespace-nowrap text-2xs tabular-nums", due.getTime() < Date.now() ? "text-danger-ink" : "text-ink-2")}>
             {dueByWords(due)}
@@ -53,7 +55,7 @@ export function GuestAskNote({ ask, compact = false }: { ask: GuestAsk; compact?
         ) : null}
       </p>
       {words ? <p className={cn("break-words text-ui-sm text-foreground", compact && "line-clamp-2")}>{words}</p> : null}
-      <p className="text-micro text-ink-3">Asked by {ask.asked_by}</p>
+      <p className="text-micro text-ink-3">{i18nT("askedBy")}{" "}{ask.asked_by}</p>
     </div>
   )
 }
@@ -66,6 +68,8 @@ export function GuestAskNote({ ask, compact = false }: { ask: GuestAsk; compact?
  * card's edge ("Changes requested · Priya (Acme)" in a 264px column).
  */
 export function VerdictChip({ review, animate = false }: { review: Review; animate?: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   const approved = review.decision === "approved"
   return (
     <span
@@ -74,14 +78,14 @@ export function VerdictChip({ review, animate = false }: { review: Review; anima
         "inline-flex h-5 min-w-0 max-w-full items-center gap-1 rounded-sm px-1.5 text-micro font-medium",
         approved ? "bg-camp-moss-tint text-camp-moss-ink" : "bg-camp-sun-tint text-camp-sun-ink",
       )}
-      title={`${approved ? "Approved" : "Changes requested"} by ${review.name}`}
+      title={i18nT("by4", { value0: ((approved ? i18nT("by4Approved") : i18nT("by4ChangesRequested"))), value1: (review.name) })}
     >
       {approved ? (
         <Check className="size-3 shrink-0" aria-hidden="true" style={animate ? { animation: "work-check-fill 220ms var(--ease-spring) both" } : undefined} />
       ) : (
         <AlertCircle className="size-3 shrink-0" aria-hidden="true" />
       )}
-      <span className="shrink-0">{approved ? "Approved" : "Changes requested"}</span>
+      <span className="shrink-0">{approved ? i18nT("approved") : i18nT("changesRequested")}</span>
       <span data-verdict-by="" className="min-w-0 truncate">· {review.name}</span>
     </span>
   )
@@ -125,6 +129,8 @@ export function GuestCard({
   /** Approves, or asks to open the task for a note; resolves with an error to show, or null. */
   onReview: (decision: "approved", el: HTMLElement) => Promise<string | null>
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const done = task.status === "done"
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
@@ -188,11 +194,9 @@ export function GuestCard({
             }}
           >
             <Check className="size-3.5 text-camp-moss" />
-            Approve
-          </Button>
+            {i18nT("approve")}</Button>
           <Button size="sm" variant="secondary" disabled={busy} onClick={onOpen}>
-            Ask for changes
-          </Button>
+            {i18nT("askForChanges")}</Button>
           {error && (
             <p role="alert" className="w-full text-xs text-danger-ink">
               {error}

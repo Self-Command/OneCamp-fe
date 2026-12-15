@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { usePost } from "@/hooks/usePost";
@@ -63,6 +64,8 @@ function valuesFor(initial: EventDraftValues | undefined, at: Date | undefined):
  * saveEvent).
  */
 export function CreateCalendarEventDialog({ open, onOpenChange, onSuccess, defaultStartDate, initial, isGCalConnected }: Props) {
+      const { t: i18nT } = useTranslation();
+    
     const post = usePost();
     // The calendar's one store: repeats, guests by email, colour, place, zones.
     const full = useFeature(FEATURE_CALENDAR_REPEATS);
@@ -112,10 +115,9 @@ export function CreateCalendarEventDialog({ open, onOpenChange, onSuccess, defau
     const buttons = (
         <>
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
-                Cancel
-            </Button>
+                {i18nT("cancel")}</Button>
             <Button type="submit" form={formId} busy={submitting}>
-                {submitting ? "Creating…" : "Create event"}
+                {submitting ? i18nT("creating") : i18nT("createEvent")}
             </Button>
         </>
     );
@@ -149,7 +151,7 @@ export function CreateCalendarEventDialog({ open, onOpenChange, onSuccess, defau
                     data-event-dialog=""
                     header={
                         <>
-                            <DrawerTitle className="text-title-3 text-ink">New event</DrawerTitle>
+                            <DrawerTitle className="text-title-3 text-ink">{i18nT("newEvent2")}</DrawerTitle>
                             <DrawerDescription className="sr-only">{description}</DrawerDescription>
                         </>
                     }
@@ -174,7 +176,7 @@ export function CreateCalendarEventDialog({ open, onOpenChange, onSuccess, defau
                 out past the dialog's edge. --sheet-gutter says the 24 px they pad their
                 sides with, which a phone's sheet keeps under the footer too (app/overlay.css 8b). */}
             <DialogContent className="gap-0 p-0 [--dlg-pad:0px] [--sheet-gutter:24px] sm:max-w-[560px]" data-event-dialog="">
-                <DialogTitle className="sr-only">New event</DialogTitle>
+                <DialogTitle className="sr-only">{i18nT("newEvent2")}</DialogTitle>
                 <DialogDescription className="sr-only">{description}</DialogDescription>
                 <form id={formId} onSubmit={onSubmit} onKeyDown={submitOnModEnter} className="flex max-h-[85dvh] flex-col">
                     <div className="overflow-y-auto px-6 pb-2 pt-6">{body}</div>

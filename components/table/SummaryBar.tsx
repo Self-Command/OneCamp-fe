@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The summary bar under a grid (content.md T14; tables T6b): one footer a
 // column, each worked out again only when that column's values change
@@ -104,6 +105,8 @@ const SummaryCell = React.memo(function SummaryCell({
   refused?: string
   onPick?: (fieldId: string, fn: SummaryFn) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const served = React.useMemo(() => summarizeServed(field, fn, whole), [field, fn, whole])
   // Not the server's: why, in its words (or the formula's error, which nothing works out).
   const why = served === undefined && serverOnly ? (refused ?? computedOf(field).error) : undefined
@@ -153,7 +156,7 @@ const SummaryCell = React.memo(function SummaryCell({
       )}
     </>
   ) : (
-    <span className="text-ink-3 opacity-0 transition-opacity group-hover/sum:opacity-100 group-focus-within/sum:opacity-100 [@media(hover:none)]:opacity-100 [@media(hover:none)]:pointer-events-auto">Summarise</span>
+    <span className="text-ink-3 opacity-0 transition-opacity group-hover/sum:opacity-100 group-focus-within/sum:opacity-100 [@media(hover:none)]:opacity-100 [@media(hover:none)]:pointer-events-auto">{i18nT("summarise")}</span>
   )
   return (
     <td ref={cell} {...marks} className="group/sum h-[var(--grid-sum-row)] border-t border-line bg-sheet p-0">
@@ -162,7 +165,7 @@ const SummaryCell = React.memo(function SummaryCell({
           <DropdownMenuTrigger asChild>
             <button
               type="button"
-              aria-label={`${field.name} summary: ${result ? `${label} ${result.value}` : "none"}${why ? `. ${why}` : ""}`}
+              aria-label={i18nT("summary2", { value0: (field.name), value1: ((result ? `${label} ${result.value}` : i18nT("summary2None"))), value2: (why ? `. ${why}` : "") })}
               data-tip={tip}
               className={cn("flex h-[var(--grid-sum-row)] w-full items-center gap-1 truncate px-3 text-meta hover:bg-hover", numeric && "justify-end", tip && "tip-above", tip && numeric && "tip-end")}
             >

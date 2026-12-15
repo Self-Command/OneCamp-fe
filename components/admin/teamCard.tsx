@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react"
 import { useDispatch, useSelector } from "react-redux"
@@ -17,6 +18,8 @@ import { Plus } from "@/lib/icons"
 import { PeopleAction, PeopleFirstRun, PeopleFrame, PeopleNoMatch, peopleCount, quoted } from "./PeopleFrame"
 
 const TeamsCard = () => {
+      const { t: i18nT } = useTranslation();
+    
     const [pageIndex, setPageIndex] = useState(0)
     const [allTeams, setAllTeams] = useState<TeamInfoInterface[]>([])
     const [hasMore, setHasMore] = useState(true)
@@ -76,8 +79,8 @@ const TeamsCard = () => {
         confirm({
             title: team?.team_name ? `Delete the team ${team.team_name}?` : "Delete this team?",
             description:
-                "Its channels and projects stay, but the team is removed from the workspace. You can restore it from this list afterwards.",
-            confirmText: "Delete team",
+                i18nT("itsChannelsAndProjectsStay"),
+            confirmText: i18nT("deleteTeam"),
             destructive: true,
             onConfirm: () => deleteTeam(uuid),
         })
@@ -126,8 +129,8 @@ const TeamsCard = () => {
     } else if (loaded && filteredTeams.length === 0) {
         state = normalisedSearch ? (
             <PeopleNoMatch
-                title={`No team matches ${quoted(search)}.`}
-                hint="Check the spelling, or try part of the name."
+                title={i18nT("noTeamMatches", { value0: (quoted(search)) })}
+                hint={i18nT("checkTheSpellingOrTry")}
                 onClear={() => setSearch("")}
                 showAll="Show all teams"
             />
@@ -135,12 +138,11 @@ const TeamsCard = () => {
             // No teams at all is a first run, so it is welcomed, with the one
             // thing to do about it.
             <PeopleFirstRun
-                title="No teams yet"
-                description="Teams group people so you can share projects with all of them at once."
+                title={i18nT("noTeamsYet")}
+                description={i18nT("teamsGroupPeopleSoYou")}
                 action={
                     <Button size="sm" onClick={newTeam}>
-                        New team
-                    </Button>
+                        {i18nT("newTeam")}</Button>
                 }
             />
         )
@@ -148,17 +150,16 @@ const TeamsCard = () => {
 
     return (
         <PeopleFrame
-            label="Teams"
+            label={i18nT("teams")}
             count={peopleCount({ shown: filteredTeams.length, total: allTeams.length, more: hasMore, filtering: !!normalisedSearch, loaded })}
             columns={["Members"]}
             cols="120px"
-            search={{ value: search, onChange: setSearch, placeholder: "Search teams…", label: "Search teams", name: "team-search" }}
+            search={{ value: search, onChange: setSearch, placeholder: i18nT("searchTeams"), label: i18nT("searchTeams2"), name: "team-search" }}
             // The tab's one action. There was no way to make a team from here,
             // though the app has the dialog for it.
             action={
                 <PeopleAction icon={Plus} kbd="n" onClick={newTeam}>
-                    New team
-                </PeopleAction>
+                    {i18nT("newTeam")}</PeopleAction>
             }
             loading={allTeams.length === 0 && teamList.isLoading && !teamList.isError}
             loadingLabel="Loading teams"

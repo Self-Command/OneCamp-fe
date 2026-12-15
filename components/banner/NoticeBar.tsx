@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import {
   createContext,
@@ -55,6 +56,8 @@ const StackContext = createContext<StackApi | null>(null)
  * (design v3, mobile C10), the most urgent by rank.
  */
 export function NoticeStack({ children, shown = NOTICES_SHOWN }: { children: ReactNode; shown?: number }) {
+    const { t: i18nT } = useTranslation();
+  
   const [entries, setEntries] = useState<{ id: string; rank: number; seq: number }[]>([])
   const [open, setOpen] = useState(false)
   const seq = useRef(0)
@@ -91,7 +94,7 @@ export function NoticeStack({ children, shown = NOTICES_SHOWN }: { children: Rea
             style={{ order: 999 }}
             className="notice-more flex h-7 items-center gap-1 border-b border-line pl-4 text-left text-2xs font-medium text-ink-3 transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand"
           >
-            {open ? "Fewer notices" : `+${hidden} more ${hidden === 1 ? "notice" : "notices"}`}
+            {open ? i18nT("fewerNotices") : i18nT("more3", { value0: (hidden), value1: ((hidden === 1 ? i18nT("more3Notice") : i18nT("more3Notices"))) })}
             <ChevronDown className={cn("size-3.5 transition-transform duration-150", open && "rotate-180")} aria-hidden="true" />
           </button>
         )}

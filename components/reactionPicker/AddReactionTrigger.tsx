@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import {Tooltip, TooltipContent, TooltipTrigger} from "@/components/ui/tooltip";
 import {ReactionPicker} from "@/components/reactionPicker/reactionPicker";
@@ -18,6 +19,8 @@ interface AddReactionTriggerProps {
 }
 
 export const AddReactionTrigger = ({ onReactionSelect, showCustomReactions = false, setPopupState, size = "md", variant = "ghost", className }: AddReactionTriggerProps) => {
+      const { t: i18nT } = useTranslation();
+    
     const { tooltipOpen, onTooltipChange, onPickerOpenChange, onSelect, onTriggerMouseLeave } = useTooltipWithPicker({ onExternalPopupStateChange: setPopupState })
 
     return (
@@ -31,7 +34,7 @@ export const AddReactionTrigger = ({ onReactionSelect, showCustomReactions = fal
                     <Button
                         variant={variant}
                         size="icon"
-                        aria-label="Add a reaction"
+                        aria-label={i18nT("addAReaction")}
                         className={cn(size === "sm" ? "h-6 w-7 rounded-md" : "h-8 w-8", className)}
                         onMouseLeave={onTriggerMouseLeave}
                     >
@@ -40,7 +43,7 @@ export const AddReactionTrigger = ({ onReactionSelect, showCustomReactions = fal
                 </TooltipTrigger>
             </ReactionPicker>
             <TooltipContent className="flex items-center gap-4">
-                <span className="ml-auto">{"Add reaction"}</span>
+                <span className="ml-auto">{i18nT("addReaction")}</span>
             </TooltipContent>
         </Tooltip>
     )

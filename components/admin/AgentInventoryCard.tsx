@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * AgentInventoryCard: everything that can act in this workspace without being a
@@ -82,9 +83,11 @@ function Count({ n, label, refused }: { n: number; label: string; refused?: bool
 
 /** Active in moss, Paused in sun. */
 function StatePill({ active }: { active: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <span data-agent-state={active ? "active" : "paused"} className={cn("inline-flex h-[18px] items-center rounded-[5px] px-1.5 text-3xs font-medium", active ? "bg-camp-moss-tint text-camp-moss-ink" : "bg-camp-sun-tint text-camp-sun-ink")}>
-      {active ? "Active" : "Paused"}
+      {active ? i18nT("activeStatus") : i18nT("paused")}
     </span>
   )
 }
@@ -107,6 +110,8 @@ function InventoryAgentRow({
   busy: boolean
   onToggle: (a: InventoryAgent, next: boolean) => Promise<unknown>
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [confirming, setConfirming] = React.useState(false)
   // Saved with the row's tick and offered back on the toast. Undo goes
   // straight back: a pause the admin just confirmed needs no second ask.
@@ -129,18 +134,18 @@ function InventoryAgentRow({
         <div data-inventory-words="" className="min-w-0 flex-1 basis-56">
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-ui">
             <span className="font-medium text-foreground">{a.name}</span>
-            <span className="inline-flex h-[18px] items-center rounded-[5px] bg-agent-muted px-1.5 text-3xs font-medium text-agent-ink">Agent</span>
+            <span className="inline-flex h-[18px] items-center rounded-[5px] bg-agent-muted px-1.5 text-3xs font-medium text-agent-ink">{i18nT("agent2")}</span>
           </p>
           <p className="mt-0.5 text-meta text-ink-3">
-            {a.sponsor ? <>Sponsor: {a.sponsor}</> : <span className="italic">sponsor not found</span>} · Thinks with: {brainText(a.brain)} · Reaches {reachText(a)}
+            {a.sponsor ? <>{i18nT("sponsor")}{" "}{a.sponsor}</> : <span className="italic">{i18nT("sponsorNotFound")}</span>} {i18nT("thinksWith")}{" "}{brainText(a.brain)} {i18nT("reaches")}{" "}{reachText(a)}
             {a.credentials > 0 && <> · {plural(a.credentials, "credential")}</>}
-            {a.last_refusal_at && a.refusals_7d > 0 && <> · last refused {relativeTime(a.last_refusal_at)}</>}
+            {a.last_refusal_at && a.refusals_7d > 0 && <> {i18nT("lastRefused")}{" "}{relativeTime(a.last_refusal_at)}</>}
           </p>
         </div>
         <div data-inventory-counts="" className="flex shrink-0 items-center gap-4 max-sm:ml-12">
-          <Count n={a.runs_7d} label="asked" />
-          <Count n={a.actions_7d} label="did" />
-          <Count n={a.refusals_7d} label={a.refusals_7d === 1 ? "refusal" : "refusals"} refused />
+          <Count n={a.runs_7d} label={i18nT("asked2")} />
+          <Count n={a.actions_7d} label={i18nT("did")} />
+          <Count n={a.refusals_7d} label={a.refusals_7d === 1 ? i18nT("refusal") : i18nT("refusals")} refused />
           <StatePill active={a.is_active} />
           <SwitchTick status={status}>
             <Switch
@@ -154,12 +159,12 @@ function InventoryAgentRow({
         </div>
       </div>
       {confirming ? (
-        <div role="alertdialog" aria-label={`Pause ${a.name}?`} className="hub-pop-down mt-2 flex flex-wrap items-center gap-2 rounded-[10px] bg-sunken px-3 py-2 ring-1 ring-inset ring-line">
+        <div role="alertdialog" aria-label={i18nT("pause", { value0: (a.name) })} className="hub-pop-down mt-2 flex flex-wrap items-center gap-2 rounded-[10px] bg-sunken px-3 py-2 ring-1 ring-inset ring-line">
           <p className="min-w-0 flex-1 text-xs text-foreground">
-            Pause {a.name}?{" "}
+            {i18nT("pause2")}{" "}{a.name}?{" "}
             {a.credentials > 0
-              ? `Its ${plural(a.credentials, "credential")} ${a.credentials === 1 ? "stops" : "stop"} too.`
-              : "Nothing it started is undone."}
+              ? i18nT("itsToo", { value0: (plural(a.credentials, i18nT("itsTooCredential"), i18nT("itsTooCredentials"))), value1: ((a.credentials === 1 ? i18nT("itsTooStops") : i18nT("itsTooStop"))) })
+              : i18nT("nothingItStartedIsUndone")}
           </p>
           <Button
             size="xs"
@@ -169,17 +174,14 @@ function InventoryAgentRow({
               void change(false)
             }}
           >
-            Pause
-          </Button>
+            {i18nT("pause2")}</Button>
           <Button size="xs" variant="ghost" onClick={() => setConfirming(false)}>
-            Cancel
-          </Button>
+            {i18nT("cancel")}</Button>
         </div>
       ) : null}
       {!a.sponsor ? (
         <p data-no-sponsor="" className="mt-2 rounded-md bg-camp-sun-tint px-3 py-1.5 text-meta text-camp-sun-ink">
-          No sponsor. Assign one so someone answers for it.
-        </p>
+          {i18nT("noSponsorAssignOneSo")}</p>
       ) : null}
     </li>
   )
@@ -195,6 +197,8 @@ function InventoryCredentialRow({
   busy: boolean
   onRevoke: (c: InventoryCredential) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <li className="set-row flex flex-wrap items-center gap-x-4 gap-y-2">
       <span className="grid size-8 shrink-0 place-items-center rounded-[9px] bg-hover text-ink-2 [&_svg]:size-4">
@@ -205,30 +209,30 @@ function InventoryCredentialRow({
           <span className="font-medium text-foreground">{c.name}</span>
           <code className="rounded-xs bg-hover px-1 text-3xs text-ink-3">{c.token_prefix}…</code>
           {c.agent_id ? (
-            <span className="text-meta text-ink-3">Bound to {c.agent_name || "an agent"}</span>
+            <span className="text-meta text-ink-3">{i18nT("boundTo")}{" "}{c.agent_name || i18nT("anAgent2")}</span>
           ) : (
             <span data-unbound="" className="inline-flex h-[18px] items-center rounded-[5px] bg-camp-sun-tint px-1.5 text-3xs font-medium text-camp-sun-ink">
-              Not bound to an agent
-            </span>
+              {i18nT("notBoundToAnAgent")}</span>
           )}
         </p>
         <p className="mt-0.5 flex flex-wrap gap-x-3 text-meta tabular-nums text-ink-3">
-          <span>{c.sponsor ? <>Sponsor: {c.sponsor}</> : <span className="italic">sponsor not found</span>}</span>
-          <span>{c.agent_id ? "Acts as its agent" : "Acts as its maker"}</span>
-          <span>{c.scopes.length === 0 ? "no scopes" : c.scopes.join(", ")}</span>
-          <span>{c.last_used_at ? `used ${relativeTime(c.last_used_at)}` : "never used"}</span>
+          <span>{c.sponsor ? <>{i18nT("sponsor")}{" "}{c.sponsor}</> : <span className="italic">{i18nT("sponsorNotFound")}</span>}</span>
+          <span>{c.agent_id ? i18nT("actsAsItsAgent") : i18nT("actsAsItsMaker")}</span>
+          <span>{c.scopes.length === 0 ? i18nT("noScopes") : c.scopes.join(", ")}</span>
+          <span>{c.last_used_at ? i18nT("used", { value0: (relativeTime(c.last_used_at)) }) : i18nT("neverUsed")}</span>
           {c.refusals_7d > 0 && <span className="font-semibold text-agent-ink">{plural(c.refusals_7d, "refusal")}</span>}
           {c.expires_at && <span>expires {new Date(c.expires_at).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</span>}
         </p>
       </div>
       <Button size="xs" variant="ghost" className="text-danger-ink hover:text-danger-ink" disabled={busy} onClick={() => onRevoke(c)}>
-        Revoke
-      </Button>
+        {i18nT("revoke")}</Button>
     </li>
   )
 }
 
 export function AgentInventoryCard() {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const [inv, setInv] = React.useState<AgentInventory | null>(null)
   const [failed, setFailed] = React.useState(false)
@@ -264,7 +268,7 @@ export function AgentInventoryCard() {
       } catch (e) {
         toast({
           title: `Couldn't ${next ? "resume" : "pause"} ${a.name}`,
-          description: saidHere(e, "Try again in a moment."),
+          description: saidHere(e, i18nT("tryAgainInAMoment")),
           variant: "destructive",
         })
         throw e
@@ -285,7 +289,7 @@ export function AgentInventoryCard() {
       await revokeInventoryCredential(c.id)
       toast({ title: `${c.name} revoked`, description: "Its next request is refused." })
     } catch (e) {
-      toast({ title: `Couldn't revoke ${c.name}`, description: saidHere(e, "Try again in a moment."), variant: "destructive" })
+      toast({ title: `Couldn't revoke ${c.name}`, description: saidHere(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
     } finally {
       setBusy(null)
       void load()
@@ -298,8 +302,8 @@ export function AgentInventoryCard() {
   // lists, where it was a bordered card of its own.
   return (
     <SettingsSection
-      title="Agent inventory"
-      description={`Every agent and credential that can act here, the person each one answers to, and what it did or was refused in the last ${days} days.`}
+      title={i18nT("agentInventory")}
+      description={i18nT("everyAgentAndCredentialThat", { value0: (days) })}
     >
       {failed && !inv ? (
         <ErrorState compact subject="the agent inventory" detail={failure} onRetry={() => void load()} />
@@ -311,19 +315,19 @@ export function AgentInventoryCard() {
             level={3}
             title={
               <>
-                Agents {inv && <span className="font-normal text-muted-foreground">{inv.agents.length}</span>}
+                {i18nT("agents")}{" "}{inv && <span className="font-normal text-muted-foreground">{inv.agents.length}</span>}
               </>
             }
           >
             {!inv ? (
-              <SectionListSkeleton label="Loading the agents" rows={2} lines={3} trailing="switch" />
+              <SectionListSkeleton label={i18nT("loadingTheAgents")} rows={2} lines={3} trailing="switch" />
             ) : inv.agents.length === 0 ? (
               <div className="set-card">
                 <EmptyState
                   icon={Bot}
                   hue={ADMIN_GROUP_HUE.ai}
-                  title="No agents yet"
-                  description="An agent a member builds shows up here, with the person it answers to."
+                  title={i18nT("noAgentsYet")}
+                  description={i18nT("anAgentAMemberBuilds")}
                   headingLevel={4}
                   className="py-6"
                 />
@@ -340,19 +344,19 @@ export function AgentInventoryCard() {
             level={3}
             title={
               <>
-                Credentials {inv && <span className="font-normal text-muted-foreground">{inv.credentials.length}</span>}
+                {i18nT("credentials")}{" "}{inv && <span className="font-normal text-muted-foreground">{inv.credentials.length}</span>}
               </>
             }
           >
             {!inv ? (
-              <SectionListSkeleton label="Loading the credentials" rows={1} lines={3} trailing="button" />
+              <SectionListSkeleton label={i18nT("loadingTheCredentials")} rows={1} lines={3} trailing="button" />
             ) : inv.credentials.length === 0 ? (
               <div className="set-card">
                 <EmptyState
                   icon={Key}
                   hue={ADMIN_GROUP_HUE.ai}
-                  title="No live credentials"
-                  description="Nothing outside can act here."
+                  title={i18nT("noLiveCredentials")}
+                  description={i18nT("nothingOutsideCanActHere")}
                   headingLevel={4}
                   className="py-6"
                 />
@@ -371,20 +375,16 @@ export function AgentInventoryCard() {
       <AlertDialog open={!!revoking} onOpenChange={(o) => !o && setRevoking(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Revoke {revoking?.name}?</AlertDialogTitle>
+            <AlertDialogTitle>{i18nT("revoke")}{" "}{revoking?.name}?</AlertDialogTitle>
             <AlertDialogDescription>
-              Whatever uses it stops working on its next request
-              {revoking?.sponsor ? `, and ${revoking.sponsor} will need to make a new one` : ""}. This cannot be
-              undone.
-            </AlertDialogDescription>
+              {i18nT("whateverUsesItStopsWorking")}{revoking?.sponsor ? i18nT("andWillNeedToMake", { value0: (revoking.sponsor) }) : ""}{i18nT("thisCannotBeUndone")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Keep it</AlertDialogCancel>
+            <AlertDialogCancel>{i18nT("keepIt")}</AlertDialogCancel>
             {/* It can't be undone: the confirm's danger-solid (it was the
                 orange primary, the colour of "go ahead"). */}
             <AlertDialogAction variant="dangerSolid" onClick={() => void revoke()}>
-              Revoke
-            </AlertDialogAction>
+              {i18nT("revoke")}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useState, type ReactNode } from "react"
 import Link from "next/link"
@@ -36,6 +37,8 @@ export function TabMenu({
   onRemoved?: () => void
   children: ReactNode
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [renaming, setRenaming] = useState(false)
   const at = tabs.tabs.findIndex((t) => t.id === tab.id)
   const href = tabHref(tab)
@@ -53,36 +56,30 @@ export function TabMenu({
             <DropdownMenuItem asChild>
               {tab.kind === "link" ? (
                 <a href={href} target="_blank" rel="noopener noreferrer">
-                  <ExternalLink className="text-ink-3" aria-hidden="true" /> Open link
-                </a>
+                  <ExternalLink className="text-ink-3" aria-hidden="true" /> {i18nT("openLink")}</a>
               ) : (
                 <Link href={href}>
-                  <ArrowUpRight className="text-ink-3" aria-hidden="true" /> Open in full
-                </Link>
+                  <ArrowUpRight className="text-ink-3" aria-hidden="true" /> {i18nT("openInFull")}</Link>
               )}
             </DropdownMenuItem>
           ) : null}
           {tab.can_change && !tab.locked && !tab.gone ? (
             <DropdownMenuItem onSelect={() => setRenaming(true)}>
-              <Pencil className="text-ink-3" aria-hidden="true" /> Rename
-            </DropdownMenuItem>
+              <Pencil className="text-ink-3" aria-hidden="true" /> {i18nT("rename")}</DropdownMenuItem>
           ) : null}
           {tabs.can_add && tabs.tabs.length > 1 ? (
             <>
               <DropdownMenuItem disabled={at <= 0} onSelect={() => move(-1)}>
-                <ArrowLeft className="text-ink-3" aria-hidden="true" /> Move left
-              </DropdownMenuItem>
+                <ArrowLeft className="text-ink-3" aria-hidden="true" /> {i18nT("moveLeft")}</DropdownMenuItem>
               <DropdownMenuItem disabled={at < 0 || at >= tabs.tabs.length - 1} onSelect={() => move(1)}>
-                <ArrowRight className="text-ink-3" aria-hidden="true" /> Move right
-              </DropdownMenuItem>
+                <ArrowRight className="text-ink-3" aria-hidden="true" /> {i18nT("moveRight")}</DropdownMenuItem>
             </>
           ) : null}
           {tab.can_change ? (
             <>
               <DropdownMenuSeparator />
               <DropdownMenuItem className="text-danger-ink" onSelect={() => void remove()}>
-                <Trash2 aria-hidden="true" /> Remove tab
-              </DropdownMenuItem>
+                <Trash2 aria-hidden="true" /> {i18nT("removeTab")}</DropdownMenuItem>
             </>
           ) : null}
         </DropdownMenuContent>
@@ -102,6 +99,8 @@ const cleanName = (name: string) => name.trim().replace(/\s+/g, " ")
  * the tab's own name, so it would no longer follow the item's.
  */
 function RenameTab({ tab, onClose, onSave }: { tab: ConversationTab; onClose: () => void; onSave: (label: string) => Promise<unknown> }) {
+    const { t: i18nT } = useTranslation();
+  
   const [start] = useState(() => tab.label ?? tabName(tab))
   const [label, setLabel] = useState(start)
   const [saving, setSaving] = useState(false)
@@ -117,9 +116,9 @@ function RenameTab({ tab, onClose, onSave }: { tab: ConversationTab; onClose: ()
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent size="sm">
         <DialogHeader>
-          <DialogTitle>Rename tab</DialogTitle>
+          <DialogTitle>{i18nT("renameTab")}</DialogTitle>
           <DialogDescription>
-            Everyone in the conversation sees this name. Leave it empty to use {tab.kind === "link" ? "the link's site" : "the item's own title"}.
+            {i18nT("everyoneInTheConversationSees")}{" "}{tab.kind === "link" ? i18nT("theLinkSSite") : i18nT("theItemSOwnTitle")}.
           </DialogDescription>
         </DialogHeader>
         <form
@@ -129,15 +128,13 @@ function RenameTab({ tab, onClose, onSave }: { tab: ConversationTab; onClose: ()
             void save()
           }}
         >
-          <Input aria-label="Tab name" value={label} maxLength={MAX_LABEL} onChange={(e) => setLabel(e.target.value)} />
+          <Input aria-label={i18nT("tabName")} value={label} maxLength={MAX_LABEL} onChange={(e) => setLabel(e.target.value)} />
         </form>
         <DialogFooter>
           <Button type="button" variant="secondary" onClick={onClose}>
-            Cancel
-          </Button>
+            {i18nT("cancel")}</Button>
           <Button type="submit" form="rename-tab" busy={saving} disabled={!changed}>
-            Save
-          </Button>
+            {i18nT("save")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // One change from a resource's record, as a "Viewed by" dialog's Recent changes
 // (components/dialog/viewInsights) and a board's Link history in its share
@@ -11,13 +12,15 @@ import { useRelativeTime } from "@/hooks/useRelativeTime"
 export type InsightEvent = { action: string; summary: string; actor_kind?: string; actor?: string; at: string }
 
 export function ChangeRow({ event }: { event: InsightEvent }) {
+    const { t: i18nT } = useTranslation();
+  
   const when = useRelativeTime(event.at)
   const who = event.actor_kind === "system" ? "OneCamp" : event.actor_kind === "agent" ? `An agent for ${event.actor || "someone"}` : event.actor || "Someone"
   return (
     <li className="flex flex-col gap-0.5 rounded-md px-2 py-1.5">
       <span className="text-sm text-foreground">{event.summary}</span>
       <span className="text-xs text-ink-3">
-        {who} · {when || "just now"}
+        {who} · {when || i18nT("justNow")}
       </span>
     </li>
   )

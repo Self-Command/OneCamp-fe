@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { Link2, MapPin } from "@/lib/icons"
 import { placeLink } from "@/lib/place/mapLink"
@@ -13,6 +14,8 @@ import { cn } from "@/lib/utils/helpers/cn"
  * agenda's small line. A click never opens the row it sits in.
  */
 export function PlaceLine({ place, size = "row", className }: { place?: string | null; size?: "row" | "meta"; className?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const link = placeLink(place)
   if (!link || !place) return null
   const text = place.trim()
@@ -23,7 +26,7 @@ export function PlaceLine({ place, size = "row", className }: { place?: string |
       target="_blank"
       rel="noopener noreferrer"
       data-place-line={link.map ? "map" : "link"}
-      aria-label={`${text}${link.map ? ", on a map" : ""} (opens in a new tab)`}
+      aria-label={i18nT("opensInANewTab2", { value0: (text), value1: ((link.map ? i18nT("opensInANewTab2OnAMap") : "")) })}
       title={text}
       onClick={(e) => e.stopPropagation()}
       className={cn(

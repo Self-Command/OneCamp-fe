@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * The call's chat (calls CALLS-3b), in the stage's side column where People
@@ -68,6 +69,8 @@ export default function CallChatPanel({
   /** The people running the call hold its chat for you now, as the room's metadata says at once. */
   held?: boolean
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const { thread, status, trouble, send } = useCallThread(target)
   const titleId = React.useId()
   const fieldId = React.useId()
@@ -139,15 +142,13 @@ export default function CallChatPanel({
     >
       <div className="flex shrink-0 items-center justify-between gap-2 border-b border-white/[0.06] px-4 py-3">
         <h2 ref={headingRef} tabIndex={-1} id={titleId} className="text-heading leading-tight outline-none">
-          Chat
-        </h2>
+          {i18nT("chat")}</h2>
         <div className="flex shrink-0 items-center gap-1.5">
           {conversation && !conversation.open ? (
             <button type="button" className={CALL_PANEL_TOOL} onClick={conversation.onOpen} data-call-chat-conversation="">
-              Open conversation
-            </button>
+              {i18nT("openConversation")}</button>
           ) : null}
-          <Button data-tone="light" aria-label="Close chat" variant="ghost" size="icon" onClick={onClose} className="h-8 w-8 rounded-lg text-ink-3 hover:text-foreground [@media(pointer:coarse)]:size-11">
+          <Button data-tone="light" aria-label={i18nT("closeChat")} variant="ghost" size="icon" onClick={onClose} className="h-8 w-8 rounded-lg text-ink-3 hover:text-foreground [@media(pointer:coarse)]:size-11">
             <X className="h-4 w-4" />
           </Button>
         </div>
@@ -162,16 +163,13 @@ export default function CallChatPanel({
       >
         {status === "loading" ? (
           <p role="status" className="px-1 py-2 text-ui-sm text-ink-3">
-            Loading the chat…
-          </p>
+            {i18nT("loadingTheChat")}</p>
         ) : status === "waiting" ? (
           <p role="status" className="px-1 py-2 text-ui-sm text-ink-2" data-call-chat-waiting="">
-            The call&apos;s chat opens in a moment.
-          </p>
+            {i18nT("theCallSChatOpens")}</p>
         ) : status === "refused" ? (
           <p role="status" className="px-1 py-2 text-ui-sm text-ink-2" data-call-chat-refused="">
-            This call&apos;s chat isn&apos;t open to you.
-          </p>
+            {i18nT("thisCallSChatIsn")}</p>
         ) : thread ? (
           <>
             <p className="px-1 pb-2 text-meta text-ink-3" data-call-chat-start="">
@@ -183,8 +181,8 @@ export default function CallChatPanel({
                 <Tile hue="sky" size="md" className="rounded-[12px] [&_svg]:size-5">
                   <MessageSquare aria-hidden />
                 </Tile>
-                <p className="text-ui-sm font-medium text-[#EEEEF0]">No messages yet</p>
-                <p className="text-meta text-pretty text-ink-3">Everyone in the call reads this chat. It stays with the call, for the team to read later.</p>
+                <p className="text-ui-sm font-medium text-[#EEEEF0]">{i18nT("noMessagesYet2")}</p>
+                <p className="text-meta text-pretty text-ink-3">{i18nT("everyoneInTheCallReads")}</p>
               </div>
             ) : (
               <ol role="log" aria-labelledby={titleId} aria-live="polite" className="flex flex-col">
@@ -224,7 +222,7 @@ export default function CallChatPanel({
           </p>
         ) : null}
         {status === "gone" ? (
-          <p className="text-meta text-ink-3">This call&apos;s chat has ended.</p>
+          <p className="text-meta text-ink-3">{i18nT("thisCallSChatHas")}</p>
         ) : canWrite ? (
           <form
             onSubmit={(e) => {
@@ -233,15 +231,14 @@ export default function CallChatPanel({
             }}
           >
             <label htmlFor={fieldId} className="sr-only">
-              Message everyone in the call
-            </label>
+              {i18nT("messageEveryoneInTheCall")}</label>
             <div className="flex items-end gap-2 rounded-[12px] bg-white/[0.06] py-1.5 pr-1.5 pl-3 focus-within:outline-2 focus-within:outline-brand">
               <textarea
                 ref={fieldRef}
                 id={fieldId}
                 rows={1}
                 value={text}
-                placeholder="Message everyone in the call"
+                placeholder={i18nT("messageEveryoneInTheCall")}
                 aria-describedby={error || over ? noteId : undefined}
                 aria-invalid={error ? true : undefined}
                 onChange={(e) => {
@@ -260,7 +257,7 @@ export default function CallChatPanel({
               />
               <button
                 type="submit"
-                aria-label="Send"
+                aria-label={i18nT("send")}
                 disabled={!text.trim() || sending}
                 className="grid size-8 shrink-0 place-items-center rounded-[8px] bg-brand text-brand-foreground transition-opacity disabled:bg-white/[0.08] disabled:text-ink-3 [@media(pointer:coarse)]:size-11 [&_svg]:size-4"
               >
@@ -269,7 +266,7 @@ export default function CallChatPanel({
             </div>
             {error || over ? (
               <p id={noteId} role={error ? "alert" : undefined} className={cn("mt-1.5 text-meta", error ? "text-[#FF8086]" : "text-ink-3")}>
-                {error ?? `${(MAX_MESSAGE - length).toLocaleString()} characters left`}
+                {error ?? i18nT("charactersLeft", { value0: ((MAX_MESSAGE - length).toLocaleString()) })}
               </p>
             ) : null}
           </form>
@@ -279,8 +276,7 @@ export default function CallChatPanel({
           </p>
         ) : status === "ready" ? (
           <p className="text-meta text-ink-3" data-call-chat-read-only="">
-            You can read this chat, not write in it.
-          </p>
+            {i18nT("youCanReadThisChat")}</p>
         ) : null}
       </div>
     </aside>

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * One participant on the stage (hub.md C5, C6): the tile's body (TileBody: the
@@ -50,6 +51,8 @@ export function StageTile({
   layer?: ReactNode
   className?: string
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const trackRef = useEnsureTrackRef(given)
   const handPlace = useHandPlace(trackRef.participant.identity)
 
@@ -98,7 +101,7 @@ export function StageTile({
             {onPin ? (
               <button
                 type="button"
-                aria-label={pinned ? "Unpin" : "Pin to the stage"}
+                aria-label={pinned ? i18nT("unpin") : i18nT("pinToTheStage")}
                 onClick={(e) => {
                   e.stopPropagation()
                   onPin()

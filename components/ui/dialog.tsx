@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import * as DialogPrimitive from "@radix-ui/react-dialog"
@@ -150,6 +151,8 @@ DialogContent.displayName = DialogPrimitive.Content.displayName
  * grabber (app/touchBeforeGuard.test.ts).
  */
 function CornerClose() {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <DialogPrimitive.Close
       className="absolute right-3.5 top-3.5 inline-flex h-7 w-7 items-center justify-center rounded-md text-faint-foreground hover:text-foreground disabled:pointer-events-none"
@@ -157,7 +160,7 @@ function CornerClose() {
       {...ix("icon")}
     >
       <X className="h-4 w-4" />
-      <span className="sr-only">Close</span>
+      <span className="sr-only">{i18nT("closeAction")}</span>
     </DialogPrimitive.Close>
   )
 }

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import { QRCodeSVG } from "qrcode.react"
@@ -43,6 +44,8 @@ type View =
 const LOW_RECOVERY_CODE_THRESHOLD = 3
 
 export function TwoFactorSection() {
+      const { t: i18nT } = useTranslation();
+    
     // null while it is checked, "failed" when it couldn't be.
     const [status, setStatus] = useState<TwoFactorStatus | null | "failed">(null)
     const [view, setView] = useState<View>({ name: "summary" })
@@ -146,7 +149,7 @@ export function TwoFactorSection() {
         try {
             const result = await TwoFactorService.disable(entered)
             if (result.ok) {
-                setNotice("Two-step verification is off.")
+                setNotice(i18nT("twoStepVerificationIsOff"))
                 await refreshStatus()
                 backToSummary()
                 return
@@ -174,7 +177,7 @@ export function TwoFactorSection() {
         } catch {
             // Clipboard is permission-gated and absent over plain HTTP. The codes are already on screen
             // and selectable, so this is a convenience failing, not a loss — say so and move on.
-            setError("Couldn't copy. Select the codes and copy them yourself.")
+            setError(i18nT("couldnTCopySelectThe2"))
         }
     }
 
@@ -184,20 +187,20 @@ export function TwoFactorSection() {
         // races the download. Either fault means the button appears to work and no file arrives —
         // for the one artefact in this product that cannot be re-issued.
         if (!downloadTextFile("onecamp-recovery-codes.txt", recoveryCodesText(codes))) {
-            setError("Couldn't download. Copy the codes instead.")
+            setError(i18nT("couldnTDownloadCopyThe"))
         }
     }
 
     // The row keeps its place while it is checked, so the rows under it do not jump.
     if (status === null) {
         return (
-            <div role="status" aria-label="Checking two-step verification" className="contents">
+            <div role="status" aria-label={i18nT("checkingTwoStepVerification")} className="contents">
                 <SettingsRowsSkeleton rows={1} control="button" />
             </div>
         )
     }
 
-    if (status === "failed") return <SettingsCardError title="Couldn't check two-step verification" onRetry={() => void load()} />
+    if (status === "failed") return <SettingsCardError title={i18nT("couldnTCheckTwoStep")} onRetry={() => void load()} />
 
     const enrolled = status.enrolled
     const lowOnCodes = enrolled && status.unusedRecoveryCodes <= LOW_RECOVERY_CODE_THRESHOLD
@@ -216,18 +219,17 @@ export function TwoFactorSection() {
         <div data-setting-row="" className="set-row space-y-3">
             <div className="flex items-center justify-between gap-6">
                 <div className="min-w-0">
-                    <h3 className="text-sm font-medium leading-5">Two-step verification</h3>
+                    <h3 className="text-sm font-medium leading-5">{i18nT("twoStepVerification")}</h3>
                     {enrolled ? (
                         <p data-two-factor="on" className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
                             <ShieldCheck className="size-3.5 text-success-ink" aria-hidden="true" />
-                            <span className="font-medium text-foreground">On · authenticator app</span>
+                            <span className="font-medium text-foreground">{i18nT("onAuthenticatorApp")}</span>
                             <span aria-hidden="true">·</span>
                             <span>{left}</span>
                         </p>
                     ) : (
                         <p data-two-factor="off" className="text-xs text-muted-foreground text-pretty">
-                            Off. Turn it on to need a code from your phone as well as your password.
-                        </p>
+                            {i18nT("offTurnItOnTo")}</p>
                     )}
                 </div>
                 <Button
@@ -246,7 +248,7 @@ export function TwoFactorSection() {
                     }}
                 >
                     {busy && view.name === "summary" && <LoaderCircle className="animate-spin" aria-hidden="true" />}
-                    {enrolled ? "Turn off" : "Turn on"}
+                    {enrolled ? i18nT("turnOff2") : i18nT("turnOn")}
                 </Button>
             </div>
 
@@ -264,8 +266,8 @@ export function TwoFactorSection() {
                     <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning-ink" aria-hidden="true" />
                     <p className="text-xs text-muted-foreground text-pretty">
                         {status.unusedRecoveryCodes === 0
-                            ? "You have no recovery codes left. If you lose your authenticator app you will need an administrator to reset this. Turn two-step verification off and on again to get a new set."
-                            : "You are running low on recovery codes. Turn two-step verification off and on again to get a new set."}
+                            ? i18nT("youHaveNoRecoveryCodes")
+                            : i18nT("youAreRunningLowOn")}
                     </p>
                 </div>
             )}
@@ -274,7 +276,7 @@ export function TwoFactorSection() {
                 <div role="alert" className="you-note">
                     <AlertTriangle className="mt-0.5 size-4 shrink-0 text-danger-ink" aria-hidden="true" />
                     <div className="space-y-0.5">
-                        <p className="text-xs font-medium">Two-step verification is not configured on this server</p>
+                        <p className="text-xs font-medium">{i18nT("twoStepVerificationIsNot")}</p>
                         <p className="text-xs text-muted-foreground">{operatorError}</p>
                     </div>
                 </div>
@@ -287,11 +289,9 @@ export function TwoFactorSection() {
                     {view.name === "disabling" ? (
                         <>
                             <DialogHeader>
-                                <DialogTitle>Turn off two-step verification?</DialogTitle>
+                                <DialogTitle>{i18nT("turnOffTwoStepVerification")}</DialogTitle>
                                 <DialogDescription>
-                                    Enter a current code to turn this off. Removing your second factor is the first thing
-                                    someone with a stolen session would try, so it has to be proved.
-                                </DialogDescription>
+                                    {i18nT("enterACurrentCodeTo")}</DialogDescription>
                             </DialogHeader>
                             <form
                                 onSubmit={(e) => {
@@ -324,32 +324,30 @@ export function TwoFactorSection() {
                                         setError("")
                                     }}
                                 >
-                                    {usingRecoveryCode ? "Use your authenticator app" : "Use a recovery code"}
+                                    {usingRecoveryCode ? i18nT("useYourAuthenticatorApp") : i18nT("useARecoveryCode")}
                                 </button>
                                 <div className="flex justify-end gap-2 pt-1">
                                     <Button type="button" variant="ghost" onClick={backToSummary}>
-                                        Cancel
-                                    </Button>
+                                        {i18nT("cancel")}</Button>
                                     <Button type="submit" variant="destructive" disabled={busy || code.trim() === ""}>
                                         {busy && <LoaderCircle className="animate-spin" aria-hidden="true" />}
-                                        Turn off two-step verification
-                                    </Button>
+                                        {i18nT("turnOffTwoStepVerification2")}</Button>
                                 </div>
                             </form>
                         </>
                     ) : view.name !== "summary" ? (
                         <>
                             <DialogHeader>
-                                <p data-step={step} className="text-2xs font-medium text-ink-3">Step {step} of 3</p>
+                                <p data-step={step} className="text-2xs font-medium text-ink-3">{i18nT("step")}{" "}{step} {i18nT("of32")}</p>
                                 <DialogTitle>
-                                    {step === 1 ? "Scan this code" : step === 2 ? "Enter the code it shows" : "Save your recovery codes"}
+                                    {step === 1 ? i18nT("scanThisCode") : step === 2 ? i18nT("enterTheCodeItShows") : i18nT("saveYourRecoveryCodes")}
                                 </DialogTitle>
                                 <DialogDescription>
                                     {step === 1
-                                        ? "Open an authenticator app on your phone and scan the code."
+                                        ? i18nT("openAnAuthenticatorAppOn")
                                         : step === 2
-                                          ? "Type the 6-digit code from your authenticator app to finish."
-                                          : "These are shown once and can't be shown again. Each one works a single time, in place of your authenticator app."}
+                                          ? i18nT("typeThe6DigitCode")
+                                          : i18nT("theseAreShownOnceAnd")}
                                 </DialogDescription>
                             </DialogHeader>
                             <ol aria-hidden="true" className="grid grid-cols-3 gap-1">
@@ -369,17 +367,15 @@ export function TwoFactorSection() {
                                         <QRCodeSVG value={view.uri} size={144} bgColor="#ffffff" fgColor="#000000" level="M" />
                                     </div>
                                     <div className="space-y-1">
-                                        <p className="text-xs text-muted-foreground">Can&apos;t scan? Enter this key instead:</p>
+                                        <p className="text-xs text-muted-foreground">{i18nT("canTScanEnterThis")}</p>
                                         {/* break-all so a 32-character key does not push the dialog wide on a phone. */}
                                         <code className="block break-all rounded-md bg-sunken px-2.5 py-1.5 font-mono text-2xs">{view.secret}</code>
                                     </div>
                                     <div className="flex justify-end gap-2">
                                         <Button type="button" variant="ghost" onClick={backToSummary}>
-                                            Cancel
-                                        </Button>
+                                            {i18nT("cancel")}</Button>
                                         <Button type="button" onClick={() => setView({ ...view, step: 2 })}>
-                                            Next
-                                        </Button>
+                                            {i18nT("next")}</Button>
                                     </div>
                                 </div>
                             )}
@@ -408,16 +404,14 @@ export function TwoFactorSection() {
                                         busy={busy}
                                         inputRef={codeRef}
                                         error={error}
-                                        label="Enter the 6-digit code to finish"
+                                        label={i18nT("enterThe6DigitCode")}
                                         autoFocus
                                     />
                                     <div className="flex justify-end gap-2">
                                         <Button type="button" variant="ghost" onClick={() => setView({ ...view, step: 1 })}>
-                                            Back
-                                        </Button>
+                                            {i18nT("back")}</Button>
                                         <Button type="submit" disabled={code.trim() === ""} busy={busy}>
-                                            Turn on two-step verification
-                                        </Button>
+                                            {i18nT("turnOnTwoStepVerification")}</Button>
                                     </div>
                                 </form>
                             )}
@@ -435,12 +429,11 @@ export function TwoFactorSection() {
                                     <div className="flex flex-wrap gap-2">
                                         <Button type="button" variant="secondary" size="sm" onClick={() => void copyCodes(view.codes)}>
                                             {copied ? <Check className="size-3.5 text-success-ink" aria-hidden="true" /> : <Copy className="size-3.5" aria-hidden="true" />}
-                                            {copied ? "Copied" : "Copy"}
+                                            {copied ? i18nT("copied") : i18nT("copy2")}
                                         </Button>
                                         <Button type="button" variant="secondary" size="sm" onClick={() => downloadCodes(view.codes)}>
                                             <Download className="size-3.5" aria-hidden="true" />
-                                            Download
-                                        </Button>
+                                            {i18nT("download")}</Button>
                                     </div>
                                     {/*
                                         An explicit acknowledgement, and the only way out of this step. A plain "Done"
@@ -454,12 +447,11 @@ export function TwoFactorSection() {
                                             onChange={(e) => setSavedAcknowledged(e.target.checked)}
                                             className="mt-0.5 size-4 shrink-0 rounded accent-primary"
                                         />
-                                        <span className="text-muted-foreground">I have saved these codes somewhere I can get to without my phone</span>
+                                        <span className="text-muted-foreground">{i18nT("iHaveSavedTheseCodes")}</span>
                                     </label>
                                     <div className="flex justify-end">
                                         <Button type="button" disabled={!savedAcknowledged} onClick={backToSummary}>
-                                            Done
-                                        </Button>
+                                            {i18nT("done")}</Button>
                                     </div>
                                 </div>
                             )}

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * One thread on a phone (docs programme B7, N33): its own page, live. Its
@@ -30,6 +31,8 @@ import { useDocThreads } from "./useDocThreads"
 const docPath = (docId: string) => `/app/doc/${docId}`
 
 export function DocMobileThread({ docId, threadId }: { docId: string; threadId: string }) {
+      const { t: i18nT } = useTranslation();
+    
     const t = useDocThreads(docId)
     const { toast } = useToast()
     const thread = t.threads.find((x) => x.id === threadId)
@@ -51,14 +54,14 @@ export function DocMobileThread({ docId, threadId }: { docId: string; threadId: 
         try {
             await t.reopen(threadId)
         } catch (e) {
-            toast({ title: "Couldn't reopen the thread", description: e instanceof Error ? e.message : undefined, variant: "destructive" })
+            toast({ title: i18nT("couldnTReopenTheThread"), description: e instanceof Error ? e.message : undefined, variant: "destructive" })
         }
     }
 
     let body: React.ReactNode
     if (t.isError) {
         body = t.isDeleted ? (
-            <EmptyState icon={MessageSquare} title="This doc was deleted" description="Its comments come back if the doc is restored." className="py-8" />
+            <EmptyState icon={MessageSquare} title={i18nT("thisDocWasDeleted")} description={i18nT("itsCommentsComeBackIf")} className="py-8" />
         ) : (
             <ErrorState subject="this thread" detail={t.errorDetail} onRetry={() => void t.mutate()} className="py-8" />
         )
@@ -68,12 +71,12 @@ export function DocMobileThread({ docId, threadId }: { docId: string; threadId: 
         body = (
             <EmptyState
                 icon={MessageSquare}
-                title="This thread isn't here any more"
-                description="Its comments may have been deleted. The doc's other comments are still there."
+                title={i18nT("thisThreadIsnTHere")}
+                description={i18nT("itsCommentsMayHaveBeen")}
                 className="py-8"
                 action={
                     <Button variant="outline" size="sm" asChild>
-                        <Link href={`${docPath(docId)}/comment`}>All comments</Link>
+                        <Link href={`${docPath(docId)}/comment`}>{i18nT("allComments")}</Link>
                     </Button>
                 }
             />
@@ -87,18 +90,17 @@ export function DocMobileThread({ docId, threadId }: { docId: string; threadId: 
             <div className="flex-1 overflow-y-auto px-1 pb-3 pt-2">{body}</div>
             {thread && thread.status === "open" && thread.can_reply && (
                 <CommentFoot>
-                    <CommentComposer docId={docId} placeholder="Reply…" label="Reply in this thread" sendLabel="Reply" onSend={(b) => t.reply(threadId, b)} />
+                    <CommentComposer docId={docId} placeholder={i18nT("reply2")} label={i18nT("replyInThisThread")} sendLabel="Reply" onSend={(b) => t.reply(threadId, b)} />
                 </CommentFoot>
             )}
             {thread && thread.status === "resolved" && (
                 <CommentFoot>
                     <div className="flex items-center justify-between gap-3">
-                        <span className="text-ui-sm text-ink-2">This thread is resolved.</span>
+                        <span className="text-ui-sm text-ink-2">{i18nT("thisThreadIsResolved")}</span>
                         {thread.can_resolve && (
                             <Button variant="outline" size="sm" className="gap-1.5" onClick={() => void reopen()}>
                                 <RotateCcw className="size-3.5" aria-hidden="true" />
-                                Reopen
-                            </Button>
+                                {i18nT("reopen")}</Button>
                         )}
                     </div>
                 </CommentFoot>
@@ -108,6 +110,8 @@ export function DocMobileThread({ docId, threadId }: { docId: string; threadId: 
 }
 
 export function DocMobileNewThread({ docId }: { docId: string }) {
+      const { t: i18nT } = useTranslation();
+    
     const t = useDocThreads(docId)
     const router = useRouter()
     const pathname = usePathname() || ""
@@ -117,12 +121,12 @@ export function DocMobileNewThread({ docId }: { docId: string }) {
         return (
             <EmptyState
                 icon={MessageSquare}
-                title="Choose what to comment on"
-                description="Select text in the doc and tap Comment, or comment on the whole page from Comments."
+                title={i18nT("chooseWhatToCommentOn")}
+                description={i18nT("selectTextInTheDoc")}
                 className="py-12"
                 action={
                     <Button variant="outline" size="sm" asChild>
-                        <Link href={docPath(docId)}>Back to the doc</Link>
+                        <Link href={docPath(docId)}>{i18nT("backToTheDoc")}</Link>
                     </Button>
                 }
             />
@@ -132,15 +136,15 @@ export function DocMobileNewThread({ docId }: { docId: string }) {
     return (
         <div data-doc-new-thread="" className="flex h-full flex-col">
             <div className="flex-1 overflow-y-auto px-4 pt-4">
-                <p className="mb-1 text-meta text-ink-3">Commenting on</p>
-                <p className="line-clamp-4 border-l-2 border-camp-sun pl-2.5 text-body text-ink-2">{quoteLine(pending.quote, 400) || "This block"}</p>
+                <p className="mb-1 text-meta text-ink-3">{i18nT("commentingOn")}</p>
+                <p className="line-clamp-4 border-l-2 border-camp-sun pl-2.5 text-body text-ink-2">{quoteLine(pending.quote, 400) || i18nT("thisBlock")}</p>
             </div>
             <CommentFoot>
                 <CommentComposer
                     docId={docId}
                     autoFocus
-                    placeholder="Add a comment…"
-                    label="Comment on the selected text"
+                    placeholder={i18nT("addAComment2")}
+                    label={i18nT("commentOnTheSelectedText")}
                     sendLabel="Comment"
                     onSend={async (b) => {
                         const thread = await t.start(pending, b)

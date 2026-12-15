@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { NodeViewWrapper, type NodeViewProps } from "@tiptap/react"
@@ -50,6 +51,8 @@ const BUTTON =
  *   image is one that never finished.)
  */
 export function ImagePlaceholder({ editor, node, selected, deleteNode }: NodeViewProps) {
+    const { t: i18nT } = useTranslation();
+  
   const id = typeof node.attrs.id === "string" ? node.attrs.id : ""
   const uploads = imageUploadsOf(editor)
   const upload = useImageUpload(uploads, id)
@@ -87,10 +90,10 @@ export function ImagePlaceholder({ editor, node, selected, deleteNode }: NodeVie
           {/* The file itself, from this tab only: the document has no address for it yet. */}
           <img src={upload.preview} alt="" className={cn("mx-auto block max-h-[600px] max-w-full object-contain", failed ? "opacity-30" : "opacity-60")} />
           {failed ? (
-            <div role="group" aria-label={`${name} didn't upload`} className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-4 text-center">
+            <div role="group" aria-label={i18nT("didnTUpload", { value0: (name) })} className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-4 text-center">
               <p role="alert" className="flex items-center gap-1.5 text-ui-sm font-medium text-ink">
                 <AlertCircle className="size-4 text-danger-ink" aria-hidden="true" />
-                Couldn&apos;t upload {name}. {upload.message ?? "Check your connection and try again."}
+                {i18nT("couldnTUpload")}{" "}{name}. {upload.message ?? i18nT("checkYourConnectionAndTry")}
               </p>
               <div className="flex gap-2">
                 <button
@@ -100,19 +103,17 @@ export function ImagePlaceholder({ editor, node, selected, deleteNode }: NodeVie
                   className={cn(BUTTON, "bg-raised text-ink shadow-e1 hover:bg-hover")}
                 >
                   <RotateCcw aria-hidden="true" />
-                  Try again
-                </button>
+                  {i18nT("tryAgain")}</button>
                 <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={remove} className={cn(BUTTON, "text-ink-2 hover:bg-hover hover:text-ink")}>
                   <Trash2 aria-hidden="true" />
-                  Remove
-                </button>
+                  {i18nT("remove")}</button>
               </div>
             </div>
           ) : (
             <div className="absolute inset-x-4 bottom-4 h-1 overflow-hidden rounded-xs bg-press">
               <div
                 role="progressbar"
-                aria-label={`Uploading ${name}`}
+                aria-label={i18nT("uploading4", { value0: (name) })}
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={pct}
@@ -134,22 +135,19 @@ export function ImagePlaceholder({ editor, node, selected, deleteNode }: NodeVie
         <div className={cn(frame, "flex min-h-24 flex-col items-center justify-center gap-2 p-4 text-center text-ui-sm")}>
           <p role={failed ? "alert" : "status"} className={cn("flex items-center gap-1.5", failed ? "font-medium text-ink" : "text-ink-3")}>
             {failed ? <AlertCircle className="size-4 shrink-0 text-danger-ink" aria-hidden="true" /> : <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />}
-            {failed ? remote.message || "That picture couldn't be added." : `Keeping the picture from ${hostOf(remote.url)} with the doc…`}
+            {failed ? remote.message || i18nT("thatPictureCouldnTBe") : i18nT("keepingThePictureFromWith", { value0: (hostOf(remote.url)) })}
           </p>
           {failed ? (
             <div className="flex flex-wrap justify-center gap-2">
               <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => void keepRemoteImage(editor, id, remote.url, remote.docId)} className={cn(BUTTON, "bg-raised text-ink shadow-e1 hover:bg-hover")}>
                 <RotateCcw aria-hidden="true" />
-                Try again
-              </button>
+                {i18nT("tryAgain")}</button>
               <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => keepAsLink(editor, id)} className={cn(BUTTON, "text-ink-2 hover:bg-hover hover:text-ink")}>
                 <Link2 aria-hidden="true" />
-                Keep as a link
-              </button>
+                {i18nT("keepAsALink")}</button>
               <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={remove} className={cn(BUTTON, "text-ink-2 hover:bg-hover hover:text-ink")}>
                 <Trash2 aria-hidden="true" />
-                Remove
-              </button>
+                {i18nT("remove")}</button>
             </div>
           ) : null}
         </div>
@@ -163,19 +161,17 @@ export function ImagePlaceholder({ editor, node, selected, deleteNode }: NodeVie
         {stillComing ? (
           <p role="status" className="flex items-center gap-1.5">
             <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-            Uploading {name}…
+            {i18nT("uploading2")}{" "}{name}…
           </p>
         ) : (
           <>
             <p className="flex items-center gap-1.5">
               <ImageOff className="size-4" aria-hidden="true" />
-              This image didn&apos;t finish uploading.
-            </p>
+              {i18nT("thisImageDidnTFinish")}</p>
             {canEdit ? (
               <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={remove} className={cn(BUTTON, "text-ink-2 hover:bg-hover hover:text-ink")}>
                 <Trash2 aria-hidden="true" />
-                Remove
-              </button>
+                {i18nT("remove")}</button>
             ) : null}
           </>
         )}

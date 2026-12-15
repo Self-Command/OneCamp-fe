@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The invitation email: who it comes from and what it says, beside a live
 // preview of it.
@@ -109,6 +110,8 @@ const sameForm = (a: EmailForm, b: EmailForm) =>
   a.sender_email === b.sender_email && a.subject === b.subject && a.template === b.template
 
 const EmailSettingsCard = () => {
+    const { t: i18nT } = useTranslation();
+  
   const { data: configData, isLoading, isError, mutate } = useFetch<{ data: EmailConfigResponse }>(AdminGet.GetEmailConfig)
   // The preview names whoever is looking as the one inviting.
   const selfProfile = useFetchOnlyOnce<UserProfileInterface>(GetEndpointUrl.SelfProfile)
@@ -189,8 +192,8 @@ const EmailSettingsCard = () => {
     // Quick frontend validation: 2MB max
     if (file.size > 2 * 1024 * 1024) {
       toast({
-        title: "Couldn't upload the logo",
-        description: "It must be 2 MB or smaller.",
+        title: i18nT("couldnTUploadTheLogo"),
+        description: i18nT("itMustBe2MB"),
         variant: "destructive"
       })
       if (fileInputRef.current) fileInputRef.current.value = ''
@@ -208,14 +211,14 @@ const EmailSettingsCard = () => {
       if (res.data.status !== "failed") {
         setHasLogo(true)
         setLogoTs(Date.now())
-        toast({ title: "Logo uploaded" })
+        toast({ title: i18nT("logoUploaded") })
       } else {
-        toast({ title: "Couldn't upload the logo", description: res.data.msg || "Try another image.", variant: "destructive" })
+        toast({ title: i18nT("couldnTUploadTheLogo"), description: res.data.msg || i18nT("tryAnotherImage"), variant: "destructive" })
       }
     } catch (error) {
       toast({
-        title: "Couldn't upload the logo",
-        description: saidHere(error, "Try again in a moment."),
+        title: i18nT("couldnTUploadTheLogo"),
+        description: saidHere(error, i18nT("tryAgainInAMoment")),
         variant: "destructive"
       })
     } finally {
@@ -261,7 +264,7 @@ const EmailSettingsCard = () => {
   let body: React.ReactNode
   if (isLoading && !configData) {
     body = (
-      <div aria-busy="true" aria-label="Loading the invitation email" className="@container">
+      <div aria-busy="true" aria-label={i18nT("loadingTheInvitationEmail")} className="@container">
         <div className="grid gap-6 @min-[51.25rem]:grid-cols-[minmax(0,1fr)_340px]">
           <div className="min-w-0 space-y-3" aria-hidden="true">
             <Skeleton className="h-4 w-24" />
@@ -282,7 +285,7 @@ const EmailSettingsCard = () => {
       <div className="@container">
         <div className="grid gap-6 @min-[51.25rem]:grid-cols-[minmax(0,1fr)_340px] @min-[51.25rem]:items-start">
           <div className="min-w-0 space-y-6">
-            <SettingsSection level={3} title="Logo">
+            <SettingsSection level={3} title={i18nT("logo")}>
               <SettingsCard>
                 <div className="set-row">
                   {hasLogo ? (
@@ -291,7 +294,7 @@ const EmailSettingsCard = () => {
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={getPublicLogoUrl()}
-                          alt="The logo invitation emails carry"
+                          alt={i18nT("theLogoInvitationEmailsCarry")}
                           className="max-h-14 max-w-[200px] object-contain"
                         />
                       </div>
@@ -301,23 +304,22 @@ const EmailSettingsCard = () => {
                         disabled={post.isSubmitting}
                         onClick={() =>
                           confirm({
-                            title: "Remove the email logo?",
-                            description: "Invitation emails go out without a logo until you upload one again.",
-                            confirmText: "Remove logo",
+                            title: i18nT("removeTheEmailLogo"),
+                            description: i18nT("invitationEmailsGoOutWithout"),
+                            confirmText: i18nT("removeLogo"),
                             destructive: true,
                             onConfirm: () => void handleRemoveLogo(),
                           })
                         }
                       >
                         <Trash2 aria-hidden="true" />
-                        Remove logo
-                      </Button>
+                        {i18nT("removeLogo")}</Button>
                     </div>
                   ) : (
                     <button type="button" data-logo-drop="" className="cfg-drop w-full" onClick={() => fileInputRef.current?.click()}>
                       <Upload className="cfg-drop-glyph size-5 text-ink-3" aria-hidden="true" />
-                      <span className="text-sm text-muted-foreground">No logo yet. Choose an image</span>
-                      <span className="text-xs text-ink-3">PNG, JPEG, WebP or SVG, up to 2 MB</span>
+                      <span className="text-sm text-muted-foreground">{i18nT("noLogoYetChooseAn")}</span>
+                      <span className="text-xs text-ink-3">{i18nT("pNGJPEGWebPOrSVG")}</span>
                     </button>
                   )}
                   <input
@@ -325,18 +327,18 @@ const EmailSettingsCard = () => {
                     ref={fileInputRef}
                     className="hidden"
                     accept="image/png, image/jpeg, image/webp, image/svg+xml"
-                    aria-label="Choose a logo image"
+                    aria-label={i18nT("chooseALogoImage")}
                     onChange={handleLogoUpload}
                   />
                 </div>
               </SettingsCard>
             </SettingsSection>
 
-            <SettingsSection level={3} title="Message">
+            <SettingsSection level={3} title={i18nT("message2")}>
               <SettingsCard>
                 <SettingRow
-                  label="Sender address"
-                  description="Empty sends from your workspace's domain. Any address you set must be on a domain you control."
+                  label={i18nT("senderAddress")}
+                  description={i18nT("emptySendsFromYourWorkspace")}
                   controlId="senderEmail"
                   control="field"
                 >
@@ -354,7 +356,7 @@ const EmailSettingsCard = () => {
                   />
                 </SettingRow>
 
-                <SettingRow layout="stacked" label="Subject" controlId="subject">
+                <SettingRow layout="stacked" label={i18nT("subject")} controlId="subject">
                   <Input
                     id="subject"
                     name="invitation-subject"
@@ -366,10 +368,9 @@ const EmailSettingsCard = () => {
 
                 <div className="set-row space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <Label htmlFor="template" className="text-sm font-medium leading-5">Template (HTML)</Label>
+                    <Label htmlFor="template" className="text-sm font-medium leading-5">{i18nT("templateHTML")}</Label>
                     <Button variant="ghost" size="sm" onClick={handleResetToDefault}>
-                      <RefreshCw aria-hidden="true" /> Reset to default
-                    </Button>
+                      <RefreshCw aria-hidden="true" /> {i18nT("resetToDefault")}</Button>
                   </div>
                   <Textarea
                     id="template"
@@ -377,15 +378,13 @@ const EmailSettingsCard = () => {
                     className="min-h-[220px] font-mono text-2xs"
                     value={formData.template}
                     onChange={(e) => setFormData({ ...formData, template: e.target.value })}
-                    placeholder="HTML goes here…"
+                    placeholder={i18nT("hTMLGoesHere")}
                     aria-describedby="template-help"
                   />
                   <p id="template-help" className="text-xs text-muted-foreground text-pretty">
-                    Variables: <code className="font-mono text-2xs">{"{{inviter_name}}"}</code> (a subject says
-                    &ldquo;A teammate&rdquo;), <code className="font-mono text-2xs">{"{{workspace_url}}"}</code>,{" "}
+                    {i18nT("variables")}{" "}<code className="font-mono text-2xs">{"{{inviter_name}}"}</code> {i18nT("aSubjectSaysATeammate")}{" "}<code className="font-mono text-2xs">{"{{workspace_url}}"}</code>,{" "}
                     <code className="font-mono text-2xs">{"{{signup_link}}"}</code>,{" "}
-                    <code className="font-mono text-2xs">{"{{logo_image}}"}</code>. Replies go to whoever invited them.
-                  </p>
+                    <code className="font-mono text-2xs">{"{{logo_image}}"}</code>{i18nT("repliesGoToWhoeverInvited")}</p>
                 </div>
               </SettingsCard>
             </SettingsSection>
@@ -409,25 +408,23 @@ const EmailSettingsCard = () => {
               onClick={() => setPreviewOpen((o) => !o)}
               className="inline-flex items-center gap-1 rounded-sm text-sm font-medium text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring @min-[51.25rem]:hidden"
             >
-              Preview
-              <ChevronDown className={cn("size-4 text-ink-3 transition-transform duration-150", previewOpen && "rotate-180")} aria-hidden="true" />
+              {i18nT("preview")}<ChevronDown className={cn("size-4 text-ink-3 transition-transform duration-150", previewOpen && "rotate-180")} aria-hidden="true" />
             </button>
             <h3 id="email-preview-title" className="hidden text-sm font-medium text-foreground @min-[51.25rem]:block">
-              Preview
-            </h3>
+              {i18nT("preview")}</h3>
             <div id="email-preview" data-email-frame="" className={cn("cfg-mail", previewOpen ? "block" : "hidden @min-[51.25rem]:block")}>
               <dl className="cfg-mail-head text-2xs">
-                <dt className="text-ink-3">From</dt>
+                <dt className="text-ink-3">{i18nT("from")}</dt>
                 <dd className="truncate font-medium text-foreground">
-                  {formData.sender_email || configData?.data?.default_sender || <span className="text-muted-foreground">your workspace default</span>}
+                  {formData.sender_email || configData?.data?.default_sender || <span className="text-muted-foreground">{i18nT("yourWorkspaceDefault")}</span>}
                 </dd>
-                <dt className="text-ink-3">Subject</dt>
-                <dd className="truncate font-medium text-foreground">{previewSubject || "No subject"}</dd>
+                <dt className="text-ink-3">{i18nT("subject")}</dt>
+                <dd className="truncate font-medium text-foreground">{previewSubject || i18nT("noSubject")}</dd>
               </dl>
               {/* Sandboxed: nothing in a template can run here. */}
               <div key={versions.current.n} className="cfg-mail-body" data-fresh={versions.current.n > 1 ? "true" : undefined}>
                 <iframe
-                  title="The invitation email, as it is sent"
+                  title={i18nT("theInvitationEmailAsIt")}
                   sandbox=""
                   srcDoc={previewDocument(sanitizeImportedDocument(previewHtml) || "<p class='empty'>The template is empty.</p>")}
                   className="block h-[380px] w-full border-0 bg-white"
@@ -443,8 +440,8 @@ const EmailSettingsCard = () => {
   return (
     <SettingsSection
       id="email-templates"
-      title="Invitation email"
-      description="Who invitations come from and what they say. The preview shows the email as it is sent."
+      title={i18nT("invitationEmail")}
+      description={i18nT("whoInvitationsComeFromAnd")}
     >
       {body}
     </SettingsSection>

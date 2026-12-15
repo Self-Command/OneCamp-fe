@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { createPortal } from "react-dom"
@@ -126,10 +127,12 @@ const GLYPH = <GripVertical className="split-handle-glyph" aria-hidden="true" />
 
 /** A view's handle, in its slot: a pane's whole bar, under its buttons, or the grip on the page's top edge. */
 function Handle({ id, slot, label }: { id: string; slot: HTMLElement; label: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const { attributes, listeners, setNodeRef } = useDraggable({ id })
   const main = id === MAIN_KEY
   return createPortal(
-    <div ref={setNodeRef} {...attributes} {...listeners} aria-label={`Move ${label}`} data-drag-handle="" className={main ? "split-grip" : "split-handle"}>
+    <div ref={setNodeRef} {...attributes} {...listeners} aria-label={i18nT("move2", { value0: (label) })} data-drag-handle="" className={main ? "split-grip" : "split-handle"}>
       {main ? PILL : GLYPH}
     </div>,
     slot,
@@ -173,6 +176,8 @@ const sameEls = (a: { key: string; sheet: HTMLElement; slot: HTMLElement | null 
  * was lifted and set down.
  */
 export function SplitArrange({ shown }: { shown: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const dispatch = useDispatch()
   const store = useStore<RootState>()
   const [els, setEls] = useState<{ key: string; sheet: HTMLElement; slot: HTMLElement | null }[]>([])
@@ -277,7 +282,7 @@ export function SplitArrange({ shown }: { shown: string }) {
       announce("Put back as it was.")
     }
     lastToast.current?.dismiss()
-    lastToast.current = toast({ title, description, tone: change.what === "room" ? "info" : undefined, action: <ToastAction altText="Undo" onClick={undo}>Undo</ToastAction> })
+    lastToast.current = toast({ title, description, tone: change.what === "room" ? "info" : undefined, action: <ToastAction altText="Undo" onClick={undo}>{i18nT("undo")}</ToastAction> })
   }, [change, dispatch, store])
 
   const nameOf = useCallback((key: string) => viewLook(store.getState(), selectSplit(store.getState()), key).name, [store])

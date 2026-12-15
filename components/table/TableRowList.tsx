@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import "./table.css"
@@ -147,6 +148,8 @@ export function TableRowList({
    */
   found?: FindMarks | null
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const counts = grouping?.counts
   const body = React.useMemo(() => (grouping ? (counts ? groupedBody(rows, grouping, counts, tail) : { rows: [], layout: null }) : null), [grouping, counts, rows, tail])
   const length = body ? (body.layout?.length ?? Math.min(count ?? rows.length, FIRST_SCREEN_ROWS)) : (count ?? rows.length)
@@ -161,8 +164,7 @@ export function TableRowList({
       <ListBody fields={fields} rows={body?.rows ?? rows} count={length} tail={tail} from={from} onOpen={onOpen} onNearEnd={onNearEnd} scrollTo={scrollTo} edits={edits} onRetry={onRetry} groups={groups || null} hues={hues} found={found} />
       {onAdd ? (
         <button type="button" onClick={onAdd} className="flex h-11 w-full items-center gap-2 text-ui text-ink-3 active:bg-press">
-          <Plus className="size-4" aria-hidden="true" /> New row
-        </button>
+          <Plus className="size-4" aria-hidden="true" /> {i18nT("newRow")}</button>
       ) : null}
     </div>
   )
@@ -346,6 +348,8 @@ function rowMeta(look: ListLook, values: ReturnType<typeof shownValues>, found: 
 }
 
 function ListRow({ row, place, count, look, onOpen, edits, onRetry, hue, found, foundAt }: ListRowProps) {
+    const { t: i18nT } = useTranslation();
+  
   const values = shownValues(row, edits)
   const saving = !!edits && Object.keys(edits.saving).length > 0
   // Its edits the server asked to have again (V-583): shown, and marked by a Retry of their own (V-640).
@@ -359,8 +363,8 @@ function ListRow({ row, place, count, look, onOpen, edits, onRetry, hue, found, 
       {hue ? <span aria-hidden="true" data-row-hue={hue} className={cn("absolute inset-y-2 left-0 w-[3px] rounded-sm bg-hue", HUE_CLASS[hue])} /> : null}
       <button type="button" onClick={() => onOpen(row.id)} className={cn("flex h-[60px] w-full items-center gap-3 py-2 text-left active:bg-press", striped && "pl-3")}>
         <span className="min-w-0 flex-1">
-          <span data-found-value={titleFound} className="block truncate text-ui font-medium text-ink">{primary ? String(values[primary.id] ?? "") || "Untitled" : "Untitled"}</span>
-          {unsaved ? <span className="sr-only">Not saved</span> : null}
+          <span data-found-value={titleFound} className="block truncate text-ui font-medium text-ink">{primary ? String(values[primary.id] ?? "") || i18nT("untitled") : i18nT("untitled")}</span>
+          {unsaved ? <span className="sr-only">{i18nT("notSaved")}</span> : null}
           {meta.length ? (
             <span className="mt-0.5 flex min-w-0 items-center gap-2 overflow-hidden text-meta text-ink-3">
               {meta.map((m, i) => (

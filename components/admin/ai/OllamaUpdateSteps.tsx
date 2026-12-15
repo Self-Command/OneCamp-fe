@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 
 import { CopyableCode } from "@/components/ui/copyable-code"
@@ -69,6 +70,8 @@ export function OllamaUpdateSteps({
   variant = "plain",
   showSharedHostNote = true,
 }: OllamaUpdateStepsProps) {
+    const { t: i18nT } = useTranslation();
+  
   const steps = (
     // list-decimal rather than hand-written "1." / "2.": Tailwind's preflight removes list markers, so
     // the numbers had to be typed out, and an <ol> whose items each begin with their own number is read
@@ -78,31 +81,28 @@ export function OllamaUpdateSteps({
         <span className="block">
           {targetVersion ? (
             <>
-              In the deployment&apos;s <code className="font-mono">.env</code>, set the engine version:
-            </>
+              {i18nT("inTheDeploymentS")}{" "}<code className="font-mono">.env</code>{i18nT("setTheEngineVersion")}</>
           ) : (
             <>
-              In the deployment&apos;s <code className="font-mono">.env</code>, set{" "}
-              <code className="font-mono">OLLAMA_IMAGE_TAG</code> to the release you want.{" "}
+              {i18nT("inTheDeploymentS")}{" "}<code className="font-mono">.env</code>{i18nT("set")}{" "}
+              <code className="font-mono">OLLAMA_IMAGE_TAG</code> {i18nT("toTheReleaseYouWant")}{" "}
               <a
                 href={RELEASES_URL}
                 target="_blank"
                 rel="noreferrer"
                 className="underline underline-offset-2 hover:text-foreground"
               >
-                Published versions
-              </a>{" "}
-              are tagged without a leading &quot;v&quot;.
-            </>
+                {i18nT("publishedVersions")}</a>{" "}
+              {i18nT("areTaggedWithoutALeading")}</>
           )}
         </span>
         {targetVersion && (
-          <CopyableCode value={`OLLAMA_IMAGE_TAG=${targetVersion}`} label="engine version line" />
+          <CopyableCode value={`OLLAMA_IMAGE_TAG=${targetVersion}`} label={i18nT("engineVersionLine")} />
         )}
       </li>
       <li className="space-y-1">
-        <span className="block">Then, from that same directory:</span>
-        <CopyableCode value="make ollama_update" label="engine update command" />
+        <span className="block">{i18nT("thenFromThatSameDirectory")}</span>
+        <CopyableCode value="make ollama_update" label={i18nT("engineUpdateCommand")} />
       </li>
     </ol>
   )
@@ -110,21 +110,14 @@ export function OllamaUpdateSteps({
   const notes = (
     <div className="space-y-1 text-2xs text-muted-foreground">
       <p>
-        Only the engine restarts. Downloaded models live on the host disk, not inside the container, so
-        they are untouched, and nothing else in the stack is recreated. Requests already in flight fail
-        for the few seconds it is down.
-      </p>
+        {i18nT("onlyTheEngineRestartsDownloaded")}</p>
       <p>
-        To roll back, put {currentVersion ? <span className="font-mono">{currentVersion}</span> : "the previous value"}{" "}
-        back and run the same command again.
-      </p>
+        {i18nT("toRollBackPut")}{" "}{currentVersion ? <span className="font-mono">{currentVersion}</span> : i18nT("thePreviousValue")}{" "}
+        {i18nT("backAndRunTheSame")}</p>
       {showSharedHostNote && (
         <p>
-          If one engine serves several workspaces on this host, it belongs to the shared stack instead:
-          set the version in <span className="font-mono">shared.env</span> and run{" "}
-          <span className="font-mono">make shared_ollama_update</span>. That restarts inference for every
-          workspace on the host at once.
-        </p>
+          {i18nT("ifOneEngineServesSeveral")}{" "}<span className="font-mono">shared.env</span> {i18nT("andRun")}{" "}
+          <span className="font-mono">{i18nT("makeSharedOllamaUpdate")}</span>{i18nT("thatRestartsInferenceForEvery")}</p>
       )}
     </div>
   )
@@ -133,11 +126,9 @@ export function OllamaUpdateSteps({
     return (
       <div className="space-y-2 rounded-lg border border-warning/30 bg-warning/5 p-3">
         <p className="flex items-center gap-1.5 text-xs font-medium text-warning-ink">
-          <AlertTriangle className="h-3.5 w-3.5 shrink-0" /> Ollama update required
-        </p>
+          <AlertTriangle className="h-3.5 w-3.5 shrink-0" /> {i18nT("ollamaUpdateRequired")}</p>
         <p className="text-2xs text-muted-foreground">
-          This model needs a newer engine than the one running. Update it, then install again.
-        </p>
+          {i18nT("thisModelNeedsANewer")}</p>
         {steps}
         {notes}
       </div>

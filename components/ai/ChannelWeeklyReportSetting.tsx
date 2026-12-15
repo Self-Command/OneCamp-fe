@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * ChannelWeeklyReportSetting — a channel's opt-in to the weekly channel report.
@@ -37,6 +38,8 @@ interface Response {
 }
 
 const ChannelWeeklyReportSettingUngated: React.FC<{ channelUUID: string }> = ({ channelUUID }) => {
+      const { t: i18nT } = useTranslation();
+    
     const { data, mutate } = useFetch<Response>(
         channelUUID ? channelWeeklyReportUrl(channelUUID) : "",
         undefined,
@@ -67,8 +70,8 @@ const ChannelWeeklyReportSettingUngated: React.FC<{ channelUUID: string }> = ({ 
             },
         ).catch((e) => {
             toast({
-                title: next ? "Couldn't turn on the weekly report" : "Couldn't turn off the weekly report",
-                description: apiErrorMessage(e, "Try again in a moment."),
+                title: next ? i18nT("couldnTTurnOnThe") : i18nT("couldnTTurnOffThe"),
+                description: apiErrorMessage(e, i18nT("tryAgainInAMoment")),
                 variant: "destructive",
             })
         })
@@ -78,14 +81,14 @@ const ChannelWeeklyReportSettingUngated: React.FC<{ channelUUID: string }> = ({ 
     return (
         <DetailsRow
             icon={<CalendarClock className="h-4 w-4" />}
-            label="Weekly channel report"
-            description="Every Monday, post this channel's open decisions, commitments and questions."
+            label={i18nT("weeklyChannelReport")}
+            description={i18nT("everyMondayPostThisChannel")}
         >
             <Switch
                 checked={state.enabled}
                 disabled={!state.can_manage || saving}
                 onCheckedChange={onToggle}
-                aria-label="Weekly channel report"
+                aria-label={i18nT("weeklyChannelReport")}
             />
         </DetailsRow>
     )

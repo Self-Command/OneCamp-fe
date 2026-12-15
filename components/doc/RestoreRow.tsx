@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A doc that's out of the way, as a row with a way back (docs programme B5):
 // the trash's entries and the archive's. Its title, who put it there and
@@ -41,6 +42,8 @@ export interface RestoreRowProps {
 }
 
 export function RestoreRow({ id, title, icon, at, verb, by, subpages = 0, purgeAt, canPurge }: RestoreRowProps) {
+    const { t: i18nT } = useTranslation();
+  
   const router = useAppRouter()
   const [busy, setBusy] = React.useState<"restore" | "purge" | null>(null)
   const name = titleOf(title)
@@ -52,11 +55,10 @@ export function RestoreRow({ id, title, icon, at, verb, by, subpages = 0, purgeA
       await restoreDoc(id)
       docRestored(id)
       toast({
-        title: `Restored “${name}”${subpages > 0 ? ` and ${subpages} ${subpages === 1 ? "page" : "pages"} inside` : ""}`,
+        title: i18nT("restored3", { value0: (name), value1: (subpages > 0 ? i18nT("andInside", { value0: (subpages), value1: ((subpages === 1 ? i18nT("andInsidePage") : i18nT("andInsidePages"))) }) : "") }),
         action: (
           <ToastAction altText={`Open ${name}`} onClick={() => router.push(`${app_doc_path}/${id}`)}>
-            Open
-          </ToastAction>
+            {i18nT("open")}</ToastAction>
         ),
       })
     } catch {
@@ -70,7 +72,7 @@ export function RestoreRow({ id, title, icon, at, verb, by, subpages = 0, purgeA
     setBusy("purge")
     try {
       const res = await purgeDoc(id)
-      toast({ title: `Deleted “${name}” for good`, description: pagesLeftInTrash(res.kept) })
+      toast({ title: i18nT("deletedForGood", { value0: (name) }), description: pagesLeftInTrash(res.kept) })
     } catch {
       // The app's error toast has said why.
     } finally {
@@ -94,8 +96,7 @@ export function RestoreRow({ id, title, icon, at, verb, by, subpages = 0, purgeA
       {canPurge && <DeleteForGood name={name} warning={purgeWarning(`“${name}”`, subpages)} busy={busy === "purge"} disabled={!!busy} onDelete={purge} />}
       <Button size="sm" variant="secondary" onClick={() => void restore()} disabled={!!busy} className="shrink-0 gap-1.5">
         {busy === "restore" && <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />}
-        Restore
-      </Button>
+        {i18nT("restore")}</Button>
     </TrashRow>
   )
 }

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import { useDispatch, useSelector } from "react-redux"
@@ -90,6 +91,8 @@ function SpotRecording() {
  * the middle of the screen.
  */
 export function RecordingsView({ listUrl, pick = fromData, call, subtitle, onDelete, onRestore, currentUserId }: RecordingsViewProps) {
+      const { t: i18nT } = useTranslation();
+    
     const [range, setRange] = useState<DateRange | undefined>({ from: subDays(new Date(), 30), to: new Date() })
     const [pageIndex, setPageIndex] = useState(0)
     const [all, setAll] = useState<RecordingInfoInterface[]>([])
@@ -265,12 +268,11 @@ export function RecordingsView({ listUrl, pick = fromData, call, subtitle, onDel
                             // empty is (A9); it was centred in its own box.
                             <HubEmpty
                                 illustration={<SpotRecording />}
-                                title="No recordings in this range"
-                                description={`${subtitle} Pick earlier dates to look further back.`}
+                                title={i18nT("noRecordingsInThisRange")}
+                                description={i18nT("pickEarlierDatesToLook", { value0: (subtitle) })}
                                 action={
                                     <Button variant="ghost" size="sm" onClick={() => setRange({ from: subDays(new Date(), 90), to: new Date() })}>
-                                        Show the last 90 days
-                                    </Button>
+                                        {i18nT("showTheLast90Days")}</Button>
                                 }
                             />
                         )}
@@ -283,8 +285,10 @@ export function RecordingsView({ listUrl, pick = fromData, call, subtitle, onDel
 
 /** Loading, in the rows' own frame: a 40 x 28 thumbnail, a title line and a line of details. */
 export function RecordingRowsSkeleton() {
+      const { t: i18nT } = useTranslation();
+    
     return (
-        <div role="status" aria-label="Loading the recordings">
+        <div role="status" aria-label={i18nT("loadingTheRecordings")}>
             {[0, 1, 2, 3, 4].map((i) => (
                 <div key={i} data-recording-skeleton-row="" aria-hidden="true" className="hub-row" data-density="two-line" data-lead="40">
                     <span />

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * Find and replace in a doc (docs programme B3, editor.md P1-12): ⌘F opens
@@ -70,6 +71,8 @@ function useFind(editor: Editor): FindState {
 }
 
 function FindBar({ editor, ctx, asked, onClose }: { editor: Editor; ctx: ActionContext; asked: { n: number; replace: boolean }; onClose(query: string): void }) {
+    const { t: i18nT } = useTranslation();
+  
   const state = useFind(editor)
   const [replacing, setReplacing] = React.useState(false)
   const [replacement, setReplacement] = React.useState("")
@@ -152,20 +155,20 @@ function FindBar({ editor, ctx, asked, onClose }: { editor: Editor; ctx: ActionC
 
   const toggles = (
     <>
-      <IconButton aria-label="Match case" pressed={state.caseSensitive} onClick={() => setFind(editor, { caseSensitive: !state.caseSensitive })}>
+      <IconButton aria-label={i18nT("matchCase")} pressed={state.caseSensitive} onClick={() => setFind(editor, { caseSensitive: !state.caseSensitive })}>
         <CaseSensitive aria-hidden="true" />
       </IconButton>
-      <IconButton aria-label="Whole word" pressed={state.wholeWord} onClick={() => setFind(editor, { wholeWord: !state.wholeWord })}>
+      <IconButton aria-label={i18nT("wholeWord")} pressed={state.wholeWord} onClick={() => setFind(editor, { wholeWord: !state.wholeWord })}>
         <WholeWord aria-hidden="true" />
       </IconButton>
     </>
   )
 
   return (
-    <div role="search" aria-label="Find in doc" data-doc-find="" className="flex w-[min(100%,440px)] flex-col gap-1 p-1.5">
+    <div role="search" aria-label={i18nT("findInDoc")} data-doc-find="" className="flex w-[min(100%,440px)] flex-col gap-1 p-1.5">
       <div className="flex items-center gap-1">
         {canEdit && (
-          <IconButton aria-label="Show replace" expanded={replacing} onClick={() => setReplacing((r) => !r)}>
+          <IconButton aria-label={i18nT("showReplace")} expanded={replacing} onClick={() => setReplacing((r) => !r)}>
             {replacing ? <ChevronDown aria-hidden="true" /> : <ChevronRight aria-hidden="true" />}
           </IconButton>
         )}
@@ -177,8 +180,8 @@ function FindBar({ editor, ctx, asked, onClose }: { editor: Editor; ctx: ActionC
             onChange={(e) => setFind(editor, { query: e.target.value })}
             data-escape-own=""
             onKeyDown={(e) => keys(e, "find")}
-            placeholder="Find in doc"
-            aria-label="Find"
+            placeholder={i18nT("findInDoc")}
+            aria-label={i18nT("find")}
             spellCheck={false}
             className="h-full min-w-0 flex-1 bg-transparent text-ui-sm text-ink outline-none placeholder:text-ink-3 max-sm:text-base pointer-coarse:text-base"
           />
@@ -187,13 +190,13 @@ function FindBar({ editor, ctx, asked, onClose }: { editor: Editor; ctx: ActionC
           </span>
         </label>
         {!tucked && toggles}
-        <IconButton aria-label="Previous match" onClick={() => go(-1)} disabled={!n}>
+        <IconButton aria-label={i18nT("previousMatch")} onClick={() => go(-1)} disabled={!n}>
           <ChevronUp aria-hidden="true" />
         </IconButton>
-        <IconButton aria-label="Next match" onClick={() => go(1)} disabled={!n}>
+        <IconButton aria-label={i18nT("nextMatch")} onClick={() => go(1)} disabled={!n}>
           <ChevronDown aria-hidden="true" />
         </IconButton>
-        <IconButton aria-label="Close" onClick={close}>
+        <IconButton aria-label={i18nT("closeAction")} onClick={close}>
           <X aria-hidden="true" />
         </IconButton>
       </div>
@@ -207,16 +210,16 @@ function FindBar({ editor, ctx, asked, onClose }: { editor: Editor; ctx: ActionC
               onChange={(e) => setReplacement(e.target.value)}
               data-escape-own=""
               onKeyDown={(e) => keys(e, "replace")}
-              placeholder="Replace with"
-              aria-label="Replace with"
+              placeholder={i18nT("replaceWith")}
+              aria-label={i18nT("replaceWith")}
               spellCheck={false}
               className="h-full min-w-0 flex-1 bg-transparent text-ui-sm text-ink outline-none placeholder:text-ink-3 max-sm:text-base pointer-coarse:text-base"
             />
           </label>
-          <IconButton aria-label="Replace" onClick={replaceOne} disabled={!n}>
+          <IconButton aria-label={i18nT("replace")} onClick={replaceOne} disabled={!n}>
             <Replace aria-hidden="true" />
           </IconButton>
-          <IconButton aria-label="Replace all" onClick={replaceEvery} disabled={!n}>
+          <IconButton aria-label={i18nT("replaceAll")} onClick={replaceEvery} disabled={!n}>
             <ReplaceAll aria-hidden="true" />
           </IconButton>
         </div>

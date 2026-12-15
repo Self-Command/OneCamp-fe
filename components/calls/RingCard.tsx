@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A call ringing you (slack-06 H2): one card body, in a corner card at sm and
 // up (top right, on the toast layer, so it shows and is reachable over an open
@@ -52,13 +53,15 @@ function Drain({ until, className }: { until: number; className?: string }) {
 }
 
 function Line({ ring, groups, inCall, className }: { ring: Ring; groups: RingCardProps["groups"]; inCall: boolean; className?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <span className={cn("flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-meta text-ink-3", className)}>
       <span className="min-w-0 truncate">{ringLine(ring, groups[ring.resource.uuid], inCall)}</span>
       {ring.quiet && (
         <span aria-label={SILENT} role="img" className="inline-flex items-center gap-1 rounded-sm bg-raised px-1.5 py-px text-ink-2 [&_svg]:size-3">
           <BellOff aria-hidden="true" />
-          <span aria-hidden="true">Silent</span>
+          <span aria-hidden="true">{i18nT("silent")}</span>
         </span>
       )}
     </span>
@@ -67,26 +70,31 @@ function Line({ ring, groups, inCall, className }: { ring: Ring; groups: RingCar
 
 /** Decline (danger) and Accept (brand): shared Buttons, no new variant. */
 function Actions({ ring, props, accept, className, size }: { ring: Ring; props: RingCardProps; accept?: Ref<HTMLButtonElement>; className?: string; size?: "default" | "xl" }) {
+    const { t: i18nT } = useTranslation();
+  
   const pending = props.joining[ring.session] === "pending"
   return (
     <div className={cn("grid w-full grid-cols-2 gap-2", className)}>
       <Button variant="destructive" size={size} disabled={pending} onClick={() => props.onDecline(ring)}>
         <PhoneOff aria-hidden="true" />
-        Decline
-      </Button>
+        {i18nT("decline")}</Button>
       <Button ref={accept} size={size} busy={pending} onClick={() => !pending && props.onAccept(ring)}>
         <Phone aria-hidden="true" />
-        {pending ? "Joining…" : props.inCall ? "Leave and join" : "Accept"}
+        {pending ? i18nT("joining") : props.inCall ? i18nT("leaveAndJoin") : i18nT("accept")}
       </Button>
     </div>
   )
 }
 
 function Failed({ ring, joining }: { ring: Ring; joining: RingCardProps["joining"] }) {
-  return joining[ring.session] === "failed" ? <p className="text-meta text-danger-ink">Couldn&apos;t join. Try again.</p> : null
+    const { t: i18nT } = useTranslation();
+  
+  return joining[ring.session] === "failed" ? <p className="text-meta text-danger-ink">{i18nT("couldnTJoinTryAgain")}</p> : null
 }
 
 export default function RingCard(props: RingCardProps) {
+    const { t: i18nT } = useTranslation();
+  
   const { rings, inCall, phone, groups, focus, face, onHide } = props
   const accept = useRef<HTMLButtonElement>(null)
   const newest = rings[0]
@@ -101,7 +109,7 @@ export default function RingCard(props: RingCardProps) {
 
   if (!newest) return null
   const more = rings.length - (phone ? 1 : SHOWN)
-  const moreLine = more > 0 ? <p className="text-meta text-ink-3">+{more} more calling</p> : null
+  const moreLine = more > 0 ? <p className="text-meta text-ink-3">+{more} {i18nT("moreCalling")}</p> : null
   // Said once per ring, not on every chime.
   const live = (
     <p aria-live="assertive" className="sr-only">
@@ -120,12 +128,12 @@ export default function RingCard(props: RingCardProps) {
             e.preventDefault()
             accept.current?.focus({ preventScroll: true })
           }}
-          header={<DrawerTitle className="sr-only">{`Incoming call from ${newest.caller.name}`}</DrawerTitle>}
+          header={<DrawerTitle className="sr-only">{i18nT("incomingCallFrom", { value0: (newest.caller.name) })}</DrawerTitle>}
           footer={<Actions ring={newest} props={props} accept={accept} size="xl" className="pb-[env(safe-area-inset-bottom)] [&_button]:h-12" />}
         >
           <section
             role="region"
-            aria-label={`Incoming call from ${newest.caller.name}`}
+            aria-label={i18nT("incomingCallFrom", { value0: (newest.caller.name) })}
             data-ring-card={newest.session}
             className="flex flex-col items-center gap-2 px-4 pb-3 pt-2 text-center"
           >
@@ -155,7 +163,7 @@ export default function RingCard(props: RingCardProps) {
         <section
           key={ring.session}
           role="region"
-          aria-label={`Incoming call from ${ring.caller.name}`}
+          aria-label={i18nT("incomingCallFrom", { value0: (ring.caller.name) })}
           data-ring-card={ring.session}
           // Escape hides this ring, and the press is its own (lib/keys/escapeGuard).
           data-escape-own=""

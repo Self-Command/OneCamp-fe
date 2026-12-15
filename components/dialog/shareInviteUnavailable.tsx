@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * The Invite row (components/dialog/shareInviteRow, a part of its own) whose
@@ -10,12 +11,13 @@
  * chunks carry only these lines.
  */
 export function ShareInviteUnavailable({ retry }: { retry: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <p className="px-2 pb-1.5 text-meta text-ink-3" data-share-invite-unavailable="">
-      Couldn&apos;t load the invite. Check your connection, then{" "}
+      {i18nT("couldnTLoadTheInvite")}{" "}
       <button type="button" data-touch-target="" onClick={retry} className="rounded-xs text-ink underline decoration-ink-3 underline-offset-2 hover:decoration-ink">
-        try again
-      </button>
+        {i18nT("tryAgain3")}</button>
     </p>
   )
 }

@@ -224,7 +224,7 @@ describe("the shell under a finger", () => {
     // always "over" (lib/ui/shellBand), and the column only comes beside.
     // A narrow window (chat critic: 1024 and 768): the column only when beside.
     expect(layout).toMatch(/const panelOver = usePanelPlacement\(\) === "over"/)
-    expect(layout).toMatch(/\{!panelOver && \(<>\s*<Seam\s+(?:order=\{\d+\}\s+)?label="Resize the panel"/)
+    expect(layout).toMatch(/\{!panelOver && \(<>\s*<Seam\s+(?:order=\{\d+\}\s+)?label=\{i18nT\("resizeThePanel"\)\}/)
     expect(layout).toMatch(/\{panelOver && panelOverlay\}/)
     expect(CSS).toMatch(/\.shell-panel-over \{[^}]*position: fixed;[^}]*width: min\(452px, calc\(100vw - 72px - 24px\)\);/)
   })

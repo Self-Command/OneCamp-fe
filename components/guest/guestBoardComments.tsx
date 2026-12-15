@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * A comment or edit link's guest's comments on a shared board (miro-33): the
@@ -24,13 +25,15 @@ export default function GuestBoardComments({ provider, api, user, editable, ask 
   editable: boolean
   ask: (c: CommentAsk) => Promise<{ id?: string } | undefined>
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [placing, setPlacing] = React.useState(false)
   // The link's ask, and nothing of a member's: no mirror, no people to mention (miro-33).
   const writes = React.useMemo(() => ({ ask }), [ask])
   return (
     <>
-      <ChromeCluster label="Comments" className="absolute bottom-3 left-3 z-30">
-        <ClusterButton label={placing ? "Stop placing a comment" : "Comment"} active={placing} onClick={() => setPlacing((on) => !on)}>
+      <ChromeCluster label={i18nT("comments")} className="absolute bottom-3 left-3 z-30">
+        <ClusterButton label={placing ? i18nT("stopPlacingAComment") : i18nT("comment")} active={placing} onClick={() => setPlacing((on) => !on)}>
           <MessageSquare className="size-4" aria-hidden="true" />
         </ClusterButton>
       </ChromeCluster>

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * The search page's order (best match, newest, oldest), beside its count: a
@@ -14,19 +15,21 @@ const SORT_LABELS: Record<QuerySort, string> = { best: "best match", newest: "ne
 
 /** The order the results are in: a key or an answer leaves it as it is. */
 export function SortMenu({ sort, onSort }: { sort: QuerySort; onSort: (sort: QuerySort) => void }) {
+      const { t: i18nT } = useTranslation();
+    
     return (
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="xs" className="-ml-1 shrink-0 gap-0.5 text-ink-3">
-                    sorted by {SORT_LABELS[sort]}
+                    {i18nT("sortedBy")}{" "}{SORT_LABELS[sort]}
                     <ChevronDown className="size-3" />
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start">
                 <DropdownMenuRadioGroup value={sort} onValueChange={(v) => onSort(v as QuerySort)}>
-                    <DropdownMenuRadioItem value="best">Best match</DropdownMenuRadioItem>
-                    <DropdownMenuRadioItem value="newest">Newest</DropdownMenuRadioItem>
-                    <DropdownMenuRadioItem value="oldest">Oldest</DropdownMenuRadioItem>
+                    <DropdownMenuRadioItem value="best">{i18nT("bestMatch")}</DropdownMenuRadioItem>
+                    <DropdownMenuRadioItem value="newest">{i18nT("newest")}</DropdownMenuRadioItem>
+                    <DropdownMenuRadioItem value="oldest">{i18nT("oldest")}</DropdownMenuRadioItem>
                 </DropdownMenuRadioGroup>
             </DropdownMenuContent>
         </DropdownMenu>

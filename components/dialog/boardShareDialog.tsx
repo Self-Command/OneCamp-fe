@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { displayNameOf } from "@/lib/personName"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -81,6 +82,8 @@ interface BoardShareDialogProps {
  * sees who has it. The server checks every change.
  */
 export function BoardShareDialog({ dialogOpenState, setOpenState, boardId }: BoardShareDialogProps) {
+    const { t: i18nT } = useTranslation();
+  
   const { data: permData } = useFetch<{ data?: BoardSharing }>(
     dialogOpenState && boardId ? `${BoardsGet.GetBoardPermissions}?board_uuid=${boardId}` : ''
   );
@@ -127,7 +130,7 @@ export function BoardShareDialog({ dialogOpenState, setOpenState, boardId }: Boa
     const r = role as Role
     await send({ [`add_${KEY[r]}`]: users.map(u => u.user_uuid) })
     users.forEach(u => placeIn(u, r))
-    toast({ title: users.length === 1 ? `${displayNameOf(users[0])} can open it now` : `${users.length} people can open it now` });
+    toast({ title: users.length === 1 ? i18nT("canOpenItNow", { value0: (displayNameOf(users[0])) }) : i18nT("peopleCanOpenItNow", { value0: (users.length) }) });
   };
 
   // One role each: the server takes them out of their other role (a co-owner given another stops being one).
@@ -196,19 +199,19 @@ export function BoardShareDialog({ dialogOpenState, setOpenState, boardId }: Boa
     <Dialog open={dialogOpenState} onOpenChange={(open) => !open && setOpenState()}>
       <DialogContent className="grid-cols-[minmax(0,1fr)] gap-0 overflow-hidden p-0 sm:max-w-[480px]" data-share-dialog="board">
         <DialogHeader className="px-5 pb-0 pt-5 pr-12 text-start">
-          <DialogTitle className="truncate text-title-3 text-ink">{title ? `Share “${title}”` : "Share board"}</DialogTitle>
-          <DialogDescription className="text-ui-sm text-ink-2">{canManage ? "People you add get an email and a link." : canShare ? "You can invite people, up to Can edit." : "Only its owner and co-owners change who has it."}</DialogDescription>
+          <DialogTitle className="truncate text-title-3 text-ink">{title ? i18nT("share2", { value0: (title) }) : i18nT("shareBoard")}</DialogTitle>
+          <DialogDescription className="text-ui-sm text-ink-2">{canManage ? i18nT("peopleYouAddGetAn") : canShare ? i18nT("youCanInvitePeopleUp") : i18nT("onlyItsOwnerAndCo")}</DialogDescription>
         </DialogHeader>
 
         <div className="flex max-h-[min(70dvh,560px)] flex-col gap-5 overflow-y-auto px-5 pb-5 pt-4">
           {canShare && boardId ? (
             <ShareTokenInvite search={search} roles={isOwner ? ROLES : BELOW} defaultRole="editor" existing={existing} onInvite={(picked, role) => handleInvite(usersOf(picked), role)} />
           ) : permissions && !editorsShare ? (
-            <p className="text-ui-sm text-ink-2" data-share-off="">The board&apos;s owner has turned off sharing by editors.</p>
+            <p className="text-ui-sm text-ink-2" data-share-off="">{i18nT("theBoardSOwnerHas")}</p>
           ) : null}
 
           <section className="flex flex-col gap-1.5">
-            <ShareHeading>People with access</ShareHeading>
+            <ShareHeading>{i18nT("peopleWithAccess")}</ShareHeading>
             <div className="flex flex-col">
               {permissions?.board_created_by && (
                 <ShareUserRow user={permissions.board_created_by} role="owner" roles={ROLES} canEdit={false} />
@@ -229,7 +232,7 @@ export function BoardShareDialog({ dialogOpenState, setOpenState, boardId }: Boa
           </section>
 
           <section className="flex flex-col gap-2">
-            <ShareHeading>General access</ShareHeading>
+            <ShareHeading>{i18nT("generalAccess")}</ShareHeading>
             <AccessCard
               tile={<GeneralAccessMark value={generalAccess} />}
               label={GENERAL_ACCESS_LABEL[generalAccess]}
@@ -242,10 +245,10 @@ export function BoardShareDialog({ dialogOpenState, setOpenState, boardId }: Boa
             {canManage ? (
               <label className="flex items-center gap-3 rounded-xl px-1 py-1.5" data-editors-share="">
                 <span className="min-w-0 flex-1">
-                  <span className="block text-ui-sm text-ink">Editors can share</span>
-                  <span className="block text-meta text-ink-3">They can invite people, up to Can edit.</span>
+                  <span className="block text-ui-sm text-ink">{i18nT("editorsCanShare")}</span>
+                  <span className="block text-meta text-ink-3">{i18nT("theyCanInvitePeopleUp")}</span>
                 </span>
-                <Switch checked={editorsShare} onCheckedChange={(on) => void setBoard({ board_editors_share: on }, "Couldn't change who can share it")} aria-label="Editors can share" />
+                <Switch checked={editorsShare} onCheckedChange={(on) => void setBoard({ board_editors_share: on }, "Couldn't change who can share it")} aria-label={i18nT("editorsCanShare")} />
               </label>
             ) : null}
             {/* A board's links are its owner's and co-owners' alone (miro-33 M-4): the server refuses an editor's. */}

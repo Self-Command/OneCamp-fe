@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The call's Effects panel: the picker beside the stage (a right column on a
 // computer, over the stage on a phone), where the person sees their own tile
@@ -17,6 +18,8 @@ import { CALL_PANEL_FOOT } from "@/components/livekit/callPanelClasses"
 import { useEffectsFoot } from "./effectsFoot"
 
 export default function CallEffectsPanel({ control, onClose, made }: { control: CallEffectsControl; onClose: () => void; made?: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   const titleId = React.useId()
   const { foot, footer } = useEffectsFoot()
   return (
@@ -27,9 +30,8 @@ export default function CallEffectsPanel({ control, onClose, made }: { control: 
     >
       <div className="flex shrink-0 items-center justify-between border-b border-white/[0.06] px-4 py-3">
         <h2 id={titleId} className="text-heading leading-tight">
-          Backgrounds and sound
-        </h2>
-        <Button data-tone="light" aria-label="Close backgrounds and sound" variant="ghost" size="icon" onClick={onClose} className="h-8 w-8 rounded-lg text-ink-3 hover:text-foreground">
+          {i18nT("backgroundsAndSound")}</h2>
+        <Button data-tone="light" aria-label={i18nT("closeBackgroundsAndSound")} variant="ghost" size="icon" onClick={onClose} className="h-8 w-8 rounded-lg text-ink-3 hover:text-foreground">
           <X className="h-4 w-4" />
         </Button>
       </div>

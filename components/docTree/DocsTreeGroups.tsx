@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The sidebar's Docs section, once it is open (docs programme B5): the
 // workspace's pages, the pages others shared with the person, and their own
@@ -102,6 +103,8 @@ function useOpenDocGroup(on: boolean): { docId: string | null; group: DocSpace |
 }
 
 export default function DocsTreeGroups({ onOpened, sidebar = false, groups = GROUPS.length }: { onOpened?: () => void; sidebar?: boolean; groups?: number }) {
+    const { t: i18nT } = useTranslation();
+  
   const cap = sidebar ? SIDEBAR_TREE_CAP : TREE_CAP
   const states = [useGroupState("workspace", cap), useGroupState("shared", cap), useGroupState("private", cap)]
   const opens = [useGroupOpen("workspace", sidebar), useGroupOpen("shared", sidebar), useGroupOpen("private", sidebar)]
@@ -137,7 +140,7 @@ export default function DocsTreeGroups({ onOpened, sidebar = false, groups = GRO
         <span className="shell-invite-tile" aria-hidden="true">
           {busy === "tree:first" ? <Loader2 className="animate-spin" /> : <Plus />}
         </span>
-        <span className="truncate">Write the first doc</span>
+        <span className="truncate">{i18nT("writeTheFirstDoc")}</span>
       </button>
     )
   }

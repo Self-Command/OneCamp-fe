@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A booked time's calendar links (gcal-7), on the booked page and on the
 // booking's own page once it moves. Each page carries it, as a chunk of its
@@ -18,6 +19,8 @@ import { randomUUID } from "@/lib/utils/randomUUID"
  * server's invite leaves it out too).
  */
 export function CalendarLinks({ id, title, start, end }: { id?: string; title: string; start: string; end: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const uid = React.useMemo(() => id || randomUUID(), [id])
   const ics = React.useMemo(
     () => URL.createObjectURL(new Blob([icsFor({ uid, title, start, end })], { type: "text/calendar" })),
@@ -27,12 +30,11 @@ export function CalendarLinks({ id, title, start, end }: { id?: string; title: s
   return (
     <div className="mt-3 flex flex-wrap gap-2">
       <Button asChild variant="secondary" size="sm">
-        <a href={ics} download="booking.ics">Add to calendar (.ics)</a>
+        <a href={ics} download="booking.ics">{i18nT("addToCalendarIcs")}</a>
       </Button>
       <Button asChild variant="secondary" size="sm">
         <a href={googleCalendarUrl({ title, start, end })} target="_blank" rel="noreferrer">
-          Google Calendar
-        </a>
+          {i18nT("googleCalendar")}</a>
       </Button>
     </div>
   )

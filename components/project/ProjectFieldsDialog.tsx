@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * A project's custom task fields, for its admins: add one, rename it, change
@@ -99,6 +100,8 @@ export function FieldKind({ type }: { type: FieldType }) {
 }
 
 export function ProjectFieldsDialog({ projectId, open, onOpenChange }: { projectId: string; open: boolean; onOpenChange: (open: boolean) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const { fields, builtins, isLoading, isError, create, update, reorder, remove, preview, refresh, refreshTasks, http } = useProjectFields(open ? projectId : undefined)
   // Until the fields are read, the list says so: "No fields yet. Add the first below" on a slow or failed read invited duplicates.
   const unread = fields.length === 0 && (isLoading || !!isError)
@@ -153,11 +156,9 @@ export function ProjectFieldsDialog({ projectId, open, onOpenChange }: { project
       {/* Top-anchored: its height changes as rows open, and a centred dialog would move what was clicked. */}
       <DialogContent className="sm:max-w-xl mt-24">
         <DialogHeader>
-          <DialogTitle>Fields</DialogTitle>
+          <DialogTitle>{i18nT("fields")}</DialogTitle>
           <DialogDescription>
-            Give this project&apos;s tasks fields of their own, like a budget, a channel or a reviewer. They show in each task&apos;s panel and as columns in the
-            list, the list can be filtered by them, and cards show the ones you choose.
-          </DialogDescription>
+            {i18nT("giveThisProjectSTasks")}</DialogDescription>
         </DialogHeader>
 
         <OverlayBody className="space-y-3">
@@ -165,11 +166,11 @@ export function ProjectFieldsDialog({ projectId, open, onOpenChange }: { project
             {isError && fields.length === 0 ? (
               <ErrorState compact subject="the project's fields" onRetry={() => void refresh()} />
             ) : isLoading && fields.length === 0 ? (
-              <div role="status" aria-label="Loading the fields">
+              <div role="status" aria-label={i18nT("loadingTheFields")}>
                 <SkeletonRows rows={2} />
               </div>
             ) : null}
-            {fields.length === 0 && !unread && <p className="py-4 text-center text-sm text-ink-2">No fields yet. Add the first below: a select for stages, a number for points, a date for a deadline.</p>}
+            {fields.length === 0 && !unread && <p className="py-4 text-center text-sm text-ink-2">{i18nT("noFieldsYetAddThe")}</p>}
             {fields.map((f, i) => (
               <FieldRow
                 key={f.id}
@@ -187,7 +188,7 @@ export function ProjectFieldsDialog({ projectId, open, onOpenChange }: { project
           </div>
 
           {fields.length >= MAX_FIELDS ? (
-            <p className="border-t border-line pt-3 text-sm text-muted-foreground">This project has {MAX_FIELDS} fields, the most it can have.</p>
+            <p className="border-t border-line pt-3 text-sm text-muted-foreground">{i18nT("thisProjectHas")}{" "}{MAX_FIELDS} {i18nT("fieldsTheMostItCan")}</p>
           ) : (
             // One editor at a time: while a row is open its footer acts, so the add form waits (its draft kept).
             !row && !unread && <AddField add={add} formId={addForm} busy={busy} formula={formula} />
@@ -197,22 +198,19 @@ export function ProjectFieldsDialog({ projectId, open, onOpenChange }: { project
         {row && editing?.mode === "formula" ? (
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={close}>
-              Cancel
-            </Button>
+              {i18nT("cancel")}</Button>
             <Button
               type="button"
               busy={busy}
               disabled={!editing.text.trim() || editing.text === row.formula || editing.text === unworkable}
               onClick={() => void run(() => update(row.id, { ...inputOf(row), formula: editing.text.trim() })).then((ok) => ok && close())}
             >
-              Save formula
-            </Button>
+              {i18nT("saveFormula")}</Button>
           </DialogFooter>
         ) : row && editing?.mode === "delete" ? (
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={close}>
-              Cancel
-            </Button>
+              {i18nT("cancel")}</Button>
             <Button
               type="button"
               variant="destructive"
@@ -224,7 +222,7 @@ export function ProjectFieldsDialog({ projectId, open, onOpenChange }: { project
                 }).then((ok) => ok && close())
               }
             >
-              Delete {row.name}
+              {i18nT("delete")}{" "}{row.name}
             </Button>
           </DialogFooter>
         ) : (
@@ -232,8 +230,7 @@ export function ProjectFieldsDialog({ projectId, open, onOpenChange }: { project
             <DialogFooter>
               <Button type="submit" form={addForm} className="gap-1" disabled={!add.ready} busy={busy}>
                 <Plus className="h-4 w-4" />
-                Add field
-              </Button>
+                {i18nT("addField")}</Button>
             </DialogFooter>
           )
         )}
@@ -270,6 +267,8 @@ function FieldRow({
   onMove: (dir: -1 | 1) => void
   onSave: (input: FieldInput) => Promise<boolean>
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [name, setName] = useState(field.name)
   const [currency, setCurrency] = useState(field.currency ?? "")
 
@@ -293,7 +292,7 @@ function FieldRow({
         <Input dense
           value={name}
           maxLength={40}
-          aria-label="Field name"
+          aria-label={i18nT("fieldName")}
           // Esc puts a changed name back; with nothing to put back, it closes the dialog.
           data-escape-own={name !== field.name ? "" : undefined}
           disabled={busy}
@@ -312,7 +311,7 @@ function FieldRow({
           <Input dense
             value={currency}
             maxLength={3}
-            aria-label={`${field.name} currency`}
+            aria-label={i18nT("currency2", { value0: (field.name) })}
             disabled={busy}
             onChange={(e) => setCurrency(e.target.value.toUpperCase())}
             onBlur={saveCurrency}
@@ -321,23 +320,21 @@ function FieldRow({
           />
         )}
         {field.type === "formula" && (
-          <Button type="button" variant="ghost" size="sm" className="h-8 px-2 text-xs" aria-label={`Edit ${field.name}'s formula`} aria-expanded={edit?.mode === "formula"} disabled={busy} onClick={() => onEdit(edit?.mode === "formula" ? null : { id: field.id, mode: "formula", text: field.formula ?? "" })}>
-            Edit
-          </Button>
+          <Button type="button" variant="ghost" size="sm" className="h-8 px-2 text-xs" aria-label={i18nT("editSFormula", { value0: (field.name) })} aria-expanded={edit?.mode === "formula"} disabled={busy} onClick={() => onEdit(edit?.mode === "formula" ? null : { id: field.id, mode: "formula", text: field.formula ?? "" })}>
+            {i18nT("edit")}</Button>
         )}
         <label className="flex shrink-0 items-center gap-1.5 px-1 text-xs text-muted-foreground">
           <Switch
             checked={field.on_card}
             disabled={busy}
-            aria-label={`Show ${field.name} on cards`}
+            aria-label={i18nT("showOnCards", { value0: (field.name) })}
             onCheckedChange={(on) => void onSave(inputOf(field, { on_card: on }))}
           />
-          On cards
-        </label>
-        <Button type="button" variant="ghost" size="icon" className="h-8 w-7" aria-label={`Move ${field.name} up`} disabled={busy || first} onClick={() => onMove(-1)}>
+          {i18nT("onCards")}</label>
+        <Button type="button" variant="ghost" size="icon" className="h-8 w-7" aria-label={i18nT("moveUp", { value0: (field.name) })} disabled={busy || first} onClick={() => onMove(-1)}>
           <ChevronUp className="h-4 w-4" />
         </Button>
-        <Button type="button" variant="ghost" size="icon" className="h-8 w-7" aria-label={`Move ${field.name} down`} disabled={busy || last} onClick={() => onMove(1)}>
+        <Button type="button" variant="ghost" size="icon" className="h-8 w-7" aria-label={i18nT("moveDown", { value0: (field.name) })} disabled={busy || last} onClick={() => onMove(1)}>
           <ChevronDown className="h-4 w-4" />
         </Button>
         <Button
@@ -345,7 +342,7 @@ function FieldRow({
           variant="ghost"
           size="icon"
           className="h-8 w-8 text-muted-foreground hover:text-danger-ink"
-          aria-label={`Delete ${field.name}`}
+          aria-label={i18nT("delete2", { value0: (field.name) })}
           disabled={busy}
           aria-expanded={edit?.mode === "delete"}
           onClick={() => onEdit(edit?.mode === "delete" ? null : { id: field.id, mode: "delete" })}
@@ -379,7 +376,7 @@ function FieldRow({
       )}
 
       {edit?.mode === "delete" && (
-        <p className="border-t border-line bg-sunken px-3 py-2 text-sm text-muted-foreground">Every task&apos;s {field.name} goes with it.</p>
+        <p className="border-t border-line bg-sunken px-3 py-2 text-sm text-muted-foreground">{i18nT("everyTaskS")}{" "}{field.name} {i18nT("goesWithIt")}</p>
       )}
     </div>
   )
@@ -416,6 +413,8 @@ function useNewField(onAdd: (input: FieldInput) => Promise<boolean>) {
 
 /** The new field's form; its submit is the footer's. */
 function AddField({ add, formId, busy, formula }: { add: ReturnType<typeof useNewField>; formId: string; busy: boolean; formula: Formula }) {
+    const { t: i18nT } = useTranslation();
+  
   const { name, setName, type, setType, options, setOptions, currency, setCurrency, text, setText, needsOptions } = add
   return (
     <form
@@ -430,14 +429,14 @@ function AddField({ add, formId, busy, formula }: { add: ReturnType<typeof useNe
         <Input
           value={name}
           maxLength={40}
-          placeholder="New field, e.g. Budget"
-          aria-label="New field name"
+          placeholder={i18nT("newFieldEGBudget")}
+          aria-label={i18nT("newFieldName")}
           disabled={busy}
           onChange={(e) => setName(e.target.value)}
           className="h-8 min-w-0 flex-1"
         />
         <Select value={type} onValueChange={(v) => setType(v as FieldType)} disabled={busy}>
-          <SelectTrigger className="h-8 w-[150px] shrink-0 text-xs" aria-label="Kind of field">
+          <SelectTrigger className="h-8 w-[150px] shrink-0 text-xs" aria-label={i18nT("kindOfField")}>
             {/* The kind's name only: with its hint the trigger read "Select · One of a". */}
             <SelectValue>{FIELD_TYPES.find((t) => t.value === type)?.label}</SelectValue>
           </SelectTrigger>
@@ -455,7 +454,7 @@ function AddField({ add, formId, busy, formula }: { add: ReturnType<typeof useNe
             value={currency}
             maxLength={3}
             placeholder="INR"
-            aria-label="Currency"
+            aria-label={i18nT("currency")}
             disabled={busy}
             onChange={(e) => setCurrency(e.target.value.toUpperCase())}
             className="h-8 w-16 text-xs uppercase"
@@ -465,11 +464,11 @@ function AddField({ add, formId, busy, formula }: { add: ReturnType<typeof useNe
       {isChoice(type) && (
         <div className="pl-1">
           <OptionsEditor<DraftOption> {...OPTIONS} options={options} busy={busy} onChange={(next) => setOptions(next)} />
-          {needsOptions && <p className="mt-1 text-xs text-muted-foreground">Add its options first: what can be chosen.</p>}
+          {needsOptions && <p className="mt-1 text-xs text-muted-foreground">{i18nT("addItsOptionsFirstWhat")}</p>}
         </div>
       )}
       {type === "formula" && <TaskFormula formula={formula} value={text} onChange={setText} />}
-      {type === "money" && <p className="text-xs text-muted-foreground">Without a currency it takes the project&apos;s billing currency, or USD.</p>}
+      {type === "money" && <p className="text-xs text-muted-foreground">{i18nT("withoutACurrencyItTakes")}</p>}
     </form>
   )
 }

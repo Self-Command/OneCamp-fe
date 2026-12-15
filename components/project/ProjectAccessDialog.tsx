@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Who can change a project's tasks (Work Access, A1): its members (the
 // workspace's default unless an admin chose otherwise), its members on the
@@ -28,6 +29,8 @@ export function chosenOf(info?: PolicyInfo): string {
 }
 
 export function ProjectAccessDialog({ projectId, calls, open, onOpenChange }: { projectId: string; calls: ProjectCalls; open: boolean; onOpenChange: (o: boolean) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const policy = useProjectPolicy(projectId, EDIT_WHO, open, calls)
   const { info, status } = policy
   // While a choice saves it shows; null is the workspace's.
@@ -41,25 +44,22 @@ export function ProjectAccessDialog({ projectId, calls, open, onOpenChange }: { 
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            Who can change tasks
-            <SavedTick status={status} />
+            {i18nT("whoCanChangeTasks")}<SavedTick status={status} />
           </DialogTitle>
           <DialogDescription>
-            Admins always can. Viewers and commenters never do. Choose for the members of this project.
-          </DialogDescription>
+            {i18nT("adminsAlwaysCanViewersAnd")}</DialogDescription>
         </DialogHeader>
         {policy.isError && !info ? (
           <p role="alert" className="text-ui-sm text-danger-ink">
-            This project&apos;s settings couldn&apos;t be read.{" "}
+            {i18nT("thisProjectSSettingsCouldn")}{" "}
             <button type="button" className="underline underline-offset-2" onClick={policy.retry}>
-              Try again
-            </button>
+              {i18nT("tryAgain")}</button>
           </p>
         ) : (
           <RadioGroup
             value={shown}
             onValueChange={(v) => void choose(v)}
-            aria-label="Who can change tasks"
+            aria-label={i18nT("whoCanChangeTasks")}
             aria-busy={!info || status.state === "saving"}
             disabled={!info || status.state === "saving"}
             className="gap-0 divide-y divide-line overflow-hidden rounded-lg border border-line"
@@ -74,11 +74,11 @@ export function ProjectAccessDialog({ projectId, calls, open, onOpenChange }: { 
               </label>
             ))}
             <label data-edit-who={WORKSPACE} className="flex min-h-14 cursor-pointer items-center gap-3 px-3 py-2.5 transition-colors hover:bg-hover has-[[data-state=checked]]:bg-brand-muted/40">
-              <RadioGroupItem value={WORKSPACE} aria-label="As the workspace has it" />
+              <RadioGroupItem value={WORKSPACE} aria-label={i18nT("asTheWorkspaceHasIt")} />
               <span className="min-w-0">
-                <span className="block text-ui font-medium text-ink">As the workspace has it</span>
+                <span className="block text-ui font-medium text-ink">{i18nT("asTheWorkspaceHasIt")}</span>
                 <span className="block text-meta text-ink-3">
-                  {info ? `${editWhoLabel(info.default)}, and it follows if a workspace admin changes it.` : " "}
+                  {info ? i18nT("andItFollowsIfA", { value0: (editWhoLabel(info.default)) }) : " "}
                 </span>
               </span>
             </label>
@@ -86,7 +86,7 @@ export function ProjectAccessDialog({ projectId, calls, open, onOpenChange }: { 
         )}
         {status.state === "error" && (
           <p role="alert" className="text-ui-sm text-danger-ink">
-            {status.error || "That couldn't be saved."}
+            {status.error || i18nT("thatCouldnTBeSaved2")}
           </p>
         )}
       </DialogContent>

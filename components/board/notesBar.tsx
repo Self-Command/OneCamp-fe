@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The bar beside a selection (design-22 1; miro-07 6), in the app's
 // FloatingBar: what people change on notes, where they're looking.
@@ -161,6 +162,8 @@ const SIZES: { id: NoteSize; label: string; name: string }[] = [
 ]
 
 export default function NotesBar({ api, ids, tagHues, votes, extra }: { api: ExcalidrawImperativeAPI; ids: string[]; tagHues: TagHues; votes?: BoardVotes; extra?: React.ReactNode }) {
+    const { t: i18nT } = useTranslation();
+  
   const [panel, setPanel] = React.useState(false)
   useHideExcalidrawPanel(panel)
   // A phone has no panel beside the board: More opens Excalidraw's style panel, a sheet there (excalidrawTheme.css).
@@ -261,20 +264,20 @@ export default function NotesBar({ api, ids, tagHues, votes, extra }: { api: Exc
     clusterIntoFrames(api, frames, places)
     setPicker(null)
     toast({
-      title: `${plural(stickies.length, "note")} in ${frames.length === 1 ? "a frame" : `${frames.length} frames`}`,
-      description: by === "tag" ? "A frame for each tag, named for it." : "A frame for each colour, named for it.",
+      title: i18nT("in3", { value0: (plural(stickies.length, i18nT("in3Note"), i18nT("in3Notes"))), value1: (frames.length === 1 ? i18nT("aFrame") : i18nT("frames", { value0: (frames.length) })) }),
+      description: by === "tag" ? i18nT("aFrameForEachTag") : i18nT("aFrameForEachColour"),
     })
   }
 
   return (
     <>
-      <Floating api={api} ids={ids} label={ids.length === 1 ? "Note" : `${ids.length} notes`} attr="data-notes-bar">
+      <Floating api={api} ids={ids} label={ids.length === 1 ? i18nT("note") : i18nT("notes2", { value0: (ids.length) })} attr="data-notes-bar">
           <BarPicker
-            title="Colour"
+            title={i18nT("colour")}
             open={picker === "colour"}
             onOpenChange={(o) => setPicker(o ? "colour" : null)}
             trigger={
-              <FloatingBarButton label="Colour" title={withKey("Colour", NOTE_KEYS.colour)} aria-keyshortcuts={ariaKeys(NOTE_KEYS.colour)} data-note-colour={colour ?? "mixed"}>
+              <FloatingBarButton label={i18nT("colour")} title={withKey("Colour", NOTE_KEYS.colour)} aria-keyshortcuts={ariaKeys(NOTE_KEYS.colour)} data-note-colour={colour ?? "mixed"}>
                 <span
                   aria-hidden="true"
                   className="size-4 rounded-[5px]"
@@ -289,20 +292,20 @@ export default function NotesBar({ api, ids, tagHues, votes, extra }: { api: Exc
           >
             <NoteSwatches value={colour} onPick={setColour} keyed />
           </BarPicker>
-          <span role="group" aria-label="Size" title={withKey("Size", NOTE_KEYS.size)} aria-keyshortcuts={ariaKeys(NOTE_KEYS.size)} className="flex items-center">
+          <span role="group" aria-label={i18nT("size")} title={withKey("Size", NOTE_KEYS.size)} aria-keyshortcuts={ariaKeys(NOTE_KEYS.size)} className="flex items-center">
             {SIZES.map((s) => (
-              <FloatingBarButton key={s.id} label={`${s.name} note`} title={`${s.name} note · ${withKey("Size", NOTE_KEYS.size)}`} active={size === s.id} onClick={() => void resizeNotes(api, idSet, s.id)} className="w-7 px-0 tabular-nums">
+              <FloatingBarButton key={s.id} label={i18nT("note2", { value0: (s.name) })} title={i18nT("note3", { value0: (s.name), value1: (withKey("Size", NOTE_KEYS.size)) })} active={size === s.id} onClick={() => void resizeNotes(api, idSet, s.id)} className="w-7 px-0 tabular-nums">
                 {s.label}
               </FloatingBarButton>
             ))}
           </span>
           <FloatingBarDivider />
           <BarPicker
-            title="Tags"
+            title={i18nT("tags")}
             open={picker === "tags"}
             onOpenChange={(o) => setPicker(o ? "tags" : null)}
             trigger={
-              <FloatingBarButton label="Tags" title={withKey("Tags", NOTE_KEYS.tags)} aria-keyshortcuts={ariaKeys(NOTE_KEYS.tags)}>
+              <FloatingBarButton label={i18nT("tags")} title={withKey("Tags", NOTE_KEYS.tags)} aria-keyshortcuts={ariaKeys(NOTE_KEYS.tags)}>
                 <Tag />
                 {onAll.size > 0 && <span className="tabular-nums">{onAll.size}</span>}
               </FloatingBarButton>
@@ -319,14 +322,14 @@ export default function NotesBar({ api, ids, tagHues, votes, extra }: { api: Exc
               <input
                 value={tagText}
                 onChange={(e) => setTagText(e.target.value)}
-                placeholder="Add a tag"
-                aria-label="Add a tag"
+                placeholder={i18nT("addATag")}
+                aria-label={i18nT("addATag")}
                 maxLength={32}
                 className="min-w-0 flex-1 bg-transparent text-ui text-ink outline-none placeholder:text-ink-3 max-sm:text-base pointer-coarse:self-stretch"
               />
             </form>
             {known.length > 0 && (
-              <ul className="mt-[var(--touch-gap,0.5rem)] flex max-w-[296px] flex-wrap gap-1" aria-label="Tags on this board" data-touch-group="24">
+              <ul className="mt-[var(--touch-gap,0.5rem)] flex max-w-[296px] flex-wrap gap-1" aria-label={i18nT("tagsOnThisBoard")} data-touch-group="24">
                 {known.slice(0, 24).map(({ tag }) => (
                   <li key={tag}>
                     <ToggleChip
@@ -345,8 +348,8 @@ export default function NotesBar({ api, ids, tagHues, votes, extra }: { api: Exc
               <div data-tag-colours="" className="mt-3 flex flex-col gap-2.5 border-t border-line pt-3">
                 {tagsHere.slice(0, 3).map((tag) => (
                   <div key={tag} className="flex flex-col gap-1.5">
-                    <p className="text-meta text-ink-3">Colour of ‘{tag}’, for everyone</p>
-                    <HueSwatches value={tagHues.hueOf(tag)} onPick={(h) => h && tagHues.setHue(tag, h)} label={`Colour of ${tag}`} clearable={false} size={sheet ? "lg" : "md"} />
+                    <p className="text-meta text-ink-3">{i18nT("colourOf")}{tag}{i18nT("forEveryone")}</p>
+                    <HueSwatches value={tagHues.hueOf(tag)} onPick={(h) => h && tagHues.setHue(tag, h)} label={i18nT("colourOf2", { value0: (tag) })} clearable={false} size={sheet ? "lg" : "md"} />
                   </div>
                 ))}
               </div>
@@ -357,8 +360,8 @@ export default function NotesBar({ api, ids, tagHues, votes, extra }: { api: Exc
             // each has the person's vote; no number on it (a count fell as you voted and read as votes cast): the
             // votes left are in its title and the facilitation bar.
             <FloatingBarButton
-              label="Vote"
-              title={`${withKey("Vote", NOTE_KEYS.vote)}: ${votes.votesLeft} left`}
+              label={i18nT("vote")}
+              title={i18nT("left3", { value0: (withKey("Vote", NOTE_KEYS.vote)), value1: (votes.votesLeft) })}
               aria-keyshortcuts={ariaKeys(NOTE_KEYS.vote)}
               active={voted}
               onClick={() => votes.vote(votable)}
@@ -368,35 +371,35 @@ export default function NotesBar({ api, ids, tagHues, votes, extra }: { api: Exc
             </FloatingBarButton>
           )}
           {ids.length > 1 && (
-            <FloatingBarButton label="Tidy up into a grid" title={withKey("Tidy up into a grid", NOTE_KEYS.tidy)} aria-keyshortcuts={ariaKeys(NOTE_KEYS.tidy)} onClick={tidy}>
+            <FloatingBarButton label={i18nT("tidyUpIntoAGrid")} title={withKey("Tidy up into a grid", NOTE_KEYS.tidy)} aria-keyshortcuts={ariaKeys(NOTE_KEYS.tidy)} onClick={tidy}>
               <LayoutGrid />
             </FloatingBarButton>
           )}
           {ids.length > 1 && (
             <BarPicker
-              title="Cluster into frames"
+              title={i18nT("clusterIntoFrames")}
               open={picker === "cluster"}
               onOpenChange={(o) => setPicker(o ? "cluster" : null)}
               trigger={
-                <FloatingBarButton label="Cluster into frames">
+                <FloatingBarButton label={i18nT("clusterIntoFrames")}>
                   <Columns3 />
                 </FloatingBarButton>
               }
             >
-              <div role="group" aria-label="Cluster by" className="flex w-[264px] max-w-full flex-col gap-0.5 max-sm:w-full">
+              <div role="group" aria-label={i18nT("clusterBy")} className="flex w-[264px] max-w-full flex-col gap-0.5 max-sm:w-full">
                 <ClusterChoice
-                  title="By tag"
+                  title={i18nT("byTag")}
                   // Untagged notes would all land in one frame: send them to Tags instead.
-                  hint={tagFrames > 0 ? `A frame for each tag: ${tagFrames === 1 ? "1 frame" : `${tagFrames} frames`}` : "None of these has a tag yet: tag them first"}
+                  hint={tagFrames > 0 ? i18nT("aFrameForEachTag2", { value0: ((tagFrames === 1 ? i18nT("aFrameForEachTag21Frame") : i18nT("aFrameForEachTag2Frames", { value0: (tagFrames) }))) }) : i18nT("noneOfTheseHasA")}
                   onPick={() => (tagFrames > 0 ? cluster("tag") : setPicker("tags"))}
                 />
-                <ClusterChoice title="By colour" hint="A frame for each colour" onPick={() => cluster("colour")} />
+                <ClusterChoice title={i18nT("byColour")} hint={i18nT("aFrameForEachColour2")} onPick={() => cluster("colour")} />
               </div>
             </BarPicker>
           )}
           <MakeTasks notes={notes} onOpen={() => setTasksOpen(true)} />
           <FloatingBarDivider />
-          <FloatingBarButton label={panel ? "Hide the style panel" : "More: stroke, fill and layers"} active={panel} onClick={more}>
+          <FloatingBarButton label={panel ? i18nT("hideTheStylePanel") : i18nT("moreStrokeFillAndLayers")} active={panel} onClick={more}>
             <Ellipsis />
           </FloatingBarButton>
           {extra}
@@ -450,6 +453,8 @@ const LAYOUTS: { id: FrameLayout; label: string; glyph: React.ReactNode }[] = [
 
 /** One frame selected: lay out its notes, make them tasks (a retro's actions), or copy a link to it. */
 export function FrameBar({ api, frameId, boardId, extra }: { api: ExcalidrawImperativeAPI; frameId: string; boardId: string; extra?: React.ReactNode }) {
+    const { t: i18nT } = useTranslation();
+  
   const ids = React.useMemo(() => [frameId], [frameId])
   const { toast } = useToast()
   const [tasksOpen, setTasksOpen] = React.useState(false)
@@ -467,7 +472,7 @@ export function FrameBar({ api, frameId, boardId, extra }: { api: ExcalidrawImpe
     // What's in the frame, less words bound inside its shapes (they move with them).
     const items = all.filter((e) => e.frameId === frameId && !(e.type === "text" && e.containerId))
     if (items.length === 0) {
-      toast({ title: "This frame is empty", description: "Put some notes in it, then lay them out." })
+      toast({ title: i18nT("thisFrameIsEmpty"), description: i18nT("putSomeNotesInIt") })
       return
     }
     const { positions, width, height } = layoutFrame(frame, items, mode)
@@ -478,18 +483,18 @@ export function FrameBar({ api, frameId, boardId, extra }: { api: ExcalidrawImpe
     const link = frameLink(window.location.origin, boardId, frameId)
     try {
       await navigator.clipboard.writeText(link)
-      toast({ title: "Link copied", description: "It opens the board at this frame." })
+      toast({ title: i18nT("linkCopied"), description: i18nT("itOpensTheBoardAt") })
     } catch {
-      toast({ title: "The link couldn't be copied", description: link })
+      toast({ title: i18nT("theLinkCouldnTBe"), description: link })
     }
   }
 
   return (
     <>
-      <Floating api={api} ids={ids} label="Frame" attr="data-frame-bar">
-          <span className="px-1.5 text-meta font-medium text-ink-3">Lay out</span>
+      <Floating api={api} ids={ids} label={i18nT("frame")} attr="data-frame-bar">
+          <span className="px-1.5 text-meta font-medium text-ink-3">{i18nT("layOut")}</span>
           {LAYOUTS.map((l) => (
-            <FloatingBarButton key={l.id} label={`Lay out in ${l.label.toLowerCase()}`} onClick={() => layout(l.id)}>
+            <FloatingBarButton key={l.id} label={i18nT("layOutIn", { value0: (l.label.toLowerCase()) })} onClick={() => layout(l.id)}>
               <svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor" opacity=".85">
                 {l.glyph}
               </svg>
@@ -497,7 +502,7 @@ export function FrameBar({ api, frameId, boardId, extra }: { api: ExcalidrawImpe
           ))}
           <MakeTasks notes={notes} onOpen={() => setTasksOpen(true)} />
           <FloatingBarDivider />
-          <FloatingBarButton label="Copy a link to this frame" onClick={() => void copyLink()}>
+          <FloatingBarButton label={i18nT("copyALinkToThis")} onClick={() => void copyLink()}>
             <Link2 />
           </FloatingBarButton>
           {extra}

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * A spreadsheet into tables (tables S1, step 7): a .csv, .tsv, .xlsx, .xlsm
@@ -64,6 +65,8 @@ export interface ImportTarget {
 type Phase = "pick" | "reading" | "choosing" | "importing" | "done" | "failed"
 
 export function ImportSheetDialog({ into, onClose, onDone }: { into?: ImportTarget; onClose(): void; /** Once its rows are in: the page reads them. */ onDone?: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const router = useRouter()
   const [caps, setCaps] = React.useState<ContentIOCapabilities | null>(null)
   const [phase, setPhase] = React.useState<Phase>("pick")
@@ -123,7 +126,7 @@ export function ImportSheetDialog({ into, onClose, onDone }: { into?: ImportTarg
     },
     () => {
       setJob(null)
-      setError("This import can't be followed any more.")
+      setError(i18nT("thisImportCanTBe"))
       setPhase("failed")
     },
   )
@@ -131,8 +134,8 @@ export function ImportSheetDialog({ into, onClose, onDone }: { into?: ImportTarg
   const pick = async (files: FileList | null) => {
     const file = files?.[0]
     if (!file || writing.current) return
-    if (!SHEET_EXTENSIONS.includes(extensionOf(file.name))) return setError(`This kind of file can't be imported. Use a ${SHEET_FILES} file.`)
-    if (caps && file.size > caps.max_import_bytes) return setError(`Larger than the ${megabytes(caps.max_import_bytes)} an import takes.`)
+    if (!SHEET_EXTENSIONS.includes(extensionOf(file.name))) return setError(i18nT("thisKindOfFileCan", { value0: (SHEET_FILES) }))
+    if (caps && file.size > caps.max_import_bytes) return setError(i18nT("largerThanTheAnImport", { value0: (megabytes(caps.max_import_bytes)) }))
     writing.current = true
     setError(null)
     setPhase("reading")
@@ -141,7 +144,7 @@ export function ImportSheetDialog({ into, onClose, onDone }: { into?: ImportTarg
       const first = into ? { zone: browserTZ(), sheets: [{ index: 0, into: into.id }] } : { zone: browserTZ() }
       await land(await startImport(file, "", caps, "table", first))
     } catch (err) {
-      setError(apiErrorMessage(err, "The file couldn't be read. Try again."))
+      setError(apiErrorMessage(err, i18nT("theFileCouldnTBe")))
       setPhase("pick")
     } finally {
       writing.current = false
@@ -157,7 +160,7 @@ export function ImportSheetDialog({ into, onClose, onDone }: { into?: ImportTarg
     try {
       await land(await chooseImport(job.id, next, confirm))
     } catch (err) {
-      setError(apiErrorMessage(err, "The import couldn't go on. Try again."))
+      setError(apiErrorMessage(err, i18nT("theImportCouldnTGo")))
       setPhase("choosing")
     } finally {
       writing.current = false
@@ -177,37 +180,35 @@ export function ImportSheetDialog({ into, onClose, onDone }: { into?: ImportTarg
   const footer =
     phase === "done" ? (
       into ? (
-        <Button onClick={onClose}>Done</Button>
+        <Button onClick={onClose}>{i18nT("done")}</Button>
       ) : (
         <>
           <Button variant="ghost" onClick={onClose}>
-            Close
-          </Button>
-          {opened ? <Button onClick={open}>Open {opened.title || "table"}</Button> : null}
+            {i18nT("closeAction")}</Button>
+          {opened ? <Button onClick={open}>{i18nT("open")}{" "}{opened.title || "table"}</Button> : null}
         </>
       )
     ) : (
       <>
         <Button variant="ghost" onClick={onClose}>
-          Cancel
-        </Button>
+          {i18nT("cancel")}</Button>
         <Button disabled={phase !== "choosing" || rows === 0} busy={phase === "reading" || phase === "importing"} onClick={() => choices && void choose(choices, true)}>
-          {phase === "importing" ? "Importing…" : rows ? `Import ${n(rows)} ${rows === 1 ? "row" : "rows"}` : "Import"}
+          {phase === "importing" ? i18nT("importing") : rows ? i18nT("import2", { value0: (n(rows)), value1: ((rows === 1 ? i18nT("import2Row") : i18nT("import2Rows"))) }) : i18nT("import")}
         </Button>
       </>
     )
 
   return (
     <ResponsiveDialog
-      title={into ? `Import rows into ${into.name || "this table"}` : "Import a spreadsheet"}
-      description={into ? `Rows of a ${SHEET_FILES} file, added to this table or matched to its rows.` : `A ${SHEET_FILES} file becomes tables of your own, one for each sheet.`}
+      title={into ? i18nT("importRowsInto", { value0: (into.name || i18nT("importRowsIntoThisTable")) }) : i18nT("importASpreadsheet")}
+      description={into ? i18nT("rowsOfAFileAdded", { value0: (SHEET_FILES) }) : i18nT("aFileBecomesTablesOf", { value0: (SHEET_FILES) })}
       footer={footer}
       onClose={onClose}
       wide
     >
       <div className="flex min-w-0 flex-col gap-4" data-import-sheet="">
-        {phase === "pick" || (phase === "reading" && !preview) ? <ImportDropZone accept={SHEET_EXTENSIONS} multiple={false} label="Choose a file" disabled={phase === "reading"} onFiles={(f) => void pick(f)} /> : null}
-        {phase === "reading" && !preview ? <p className="text-ui-sm text-ink-2" role="status">Reading the file…</p> : null}
+        {phase === "pick" || (phase === "reading" && !preview) ? <ImportDropZone accept={SHEET_EXTENSIONS} multiple={false} label={i18nT("chooseAFile")} disabled={phase === "reading"} onFiles={(f) => void pick(f)} /> : null}
+        {phase === "reading" && !preview ? <p className="text-ui-sm text-ink-2" role="status">{i18nT("readingTheFile")}</p> : null}
         {error ? (
           <p className="text-ui-sm text-danger-ink" role="alert">
             {error}
@@ -215,8 +216,7 @@ export function ImportSheetDialog({ into, onClose, onDone }: { into?: ImportTarg
         ) : null}
         {phase === "failed" ? (
           <Button variant="secondary" size="sm" className="self-start" onClick={() => (setError(null), setJob(null), setPreview(null), setChoices(null), setPhase("pick"))}>
-            Choose another file
-          </Button>
+            {i18nT("chooseAnotherFile")}</Button>
         ) : null}
 
         {preview && choices && (phase === "choosing" || phase === "reading") ? (
@@ -224,9 +224,8 @@ export function ImportSheetDialog({ into, onClose, onDone }: { into?: ImportTarg
           <div className="flex min-w-0 flex-col gap-4" inert={phase === "reading"} aria-busy={phase === "reading"}>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-ui-sm text-ink-2">
               <span className="flex items-center gap-2">
-                Dates
-                <SegmentedControl
-                  aria-label="Dates are written"
+                {i18nT("dates")}<SegmentedControl
+                  aria-label={i18nT("datesAreWritten")}
                   value={choices.day_first === false ? "month" : "day"}
                   onValueChange={(v) => void choose({ ...choices, day_first: v === "day" }, false)}
                   options={[
@@ -236,9 +235,8 @@ export function ImportSheetDialog({ into, onClose, onDone }: { into?: ImportTarg
                 />
               </span>
               <span className="flex items-center gap-2">
-                Numbers
-                <SegmentedControl
-                  aria-label="Numbers are written"
+                {i18nT("numbers")}<SegmentedControl
+                  aria-label={i18nT("numbersAreWritten")}
                   value={choices.signs?.decimal === "," ? "comma" : "point"}
                   onValueChange={(v) => void choose({ ...choices, signs: v === "comma" ? { decimal: ",", group: "." } : { decimal: ".", group: "," } }, false)}
                   options={[
@@ -250,7 +248,7 @@ export function ImportSheetDialog({ into, onClose, onDone }: { into?: ImportTarg
             </div>
 
             {preview.sheets.length > 1 ? (
-              <div role="tablist" aria-label="Sheets" data-edge-fade="" className="relative flex min-w-0 gap-1 overflow-x-auto">
+              <div role="tablist" aria-label={i18nT("sheets")} data-edge-fade="" className="relative flex min-w-0 gap-1 overflow-x-auto">
                 {preview.sheets.map((s) => (
                   <button
                     key={s.index}
@@ -283,7 +281,7 @@ export function ImportSheetDialog({ into, onClose, onDone }: { into?: ImportTarg
           </div>
         ) : null}
 
-        {phase === "importing" ? <Progress value={job?.progress ?? 0} className="h-1.5" aria-label="Importing" /> : null}
+        {phase === "importing" ? <Progress value={job?.progress ?? 0} className="h-1.5" aria-label={i18nT("importing3")} /> : null}
         {phase === "done" && job ? <Imported job={job} /> : null}
       </div>
     </ResponsiveDialog>
@@ -303,6 +301,8 @@ function SheetColumns({
   into?: TableField[]
   onChange: (next: SheetChoice) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const targets = into ? fillableFields(into) : []
   const keys = into ? matchColumns(choice, into) : []
   const guessed = new Map(sheet.fields.map((f) => [f.key, f.type]))
@@ -316,13 +316,12 @@ function SheetColumns({
     <div className="flex min-w-0 flex-col gap-3">
       {into ? (
         <label className="flex flex-wrap items-center gap-2 text-ui-sm text-ink-2">
-          Match rows by
-          <Select value={choice.match_by || NO_MATCH} onValueChange={(v) => onChange({ ...choice, match_by: v === NO_MATCH ? "" : v })}>
-            <SelectTrigger className="h-8 w-56" aria-label="Match rows by">
+          {i18nT("matchRowsBy")}<Select value={choice.match_by || NO_MATCH} onValueChange={(v) => onChange({ ...choice, match_by: v === NO_MATCH ? "" : v })}>
+            <SelectTrigger className="h-8 w-56" aria-label={i18nT("matchRowsBy")}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={NO_MATCH}>Nothing: add every row</SelectItem>
+              <SelectItem value={NO_MATCH}>{i18nT("nothingAddEveryRow")}</SelectItem>
               {keys.map((k) => (
                 <SelectItem key={k.key} value={k.key}>
                   {sheet.fields.find((f) => f.key === k.key)?.name ?? k.key}
@@ -333,11 +332,11 @@ function SheetColumns({
         </label>
       ) : sheet.hidden || choice.bring === false ? (
         <label className="flex items-center gap-2 text-ui-sm text-ink-2">
-          <Checkbox checked={choice.bring} onCheckedChange={(v) => onChange({ ...choice, bring: v === true })} aria-label={`Bring ${sheet.name}`} />
-          Bring this sheet{sheet.hidden ? " (hidden in the file)" : ""}
+          <Checkbox checked={choice.bring} onCheckedChange={(v) => onChange({ ...choice, bring: v === true })} aria-label={i18nT("bring", { value0: (sheet.name) })} />
+          {i18nT("bringThisSheet")}{sheet.hidden ? i18nT("hiddenInTheFile") : ""}
         </label>
       ) : null}
-      <ul className="flex min-w-0 flex-col divide-y divide-line rounded-lg border border-line" aria-label={`Columns of ${sheet.name}`}>
+      <ul className="flex min-w-0 flex-col divide-y divide-line rounded-lg border border-line" aria-label={i18nT("columnsOf", { value0: (sheet.name) })}>
         {sheet.fields.map((f, i) => {
           const c = choice.fields.find((x) => x.key === f.key) ?? { key: f.key }
           const kind = (c.type ?? f.type) as FieldType
@@ -350,11 +349,11 @@ function SheetColumns({
                   <>
                     <span className="min-w-0 flex-1 truncate text-ui font-medium text-ink">{f.name}</span>
                     <Select value={c.leave || !c.field ? LEAVE : c.field} onValueChange={(v) => onChange(withColumn(choice, f.key, v === LEAVE ? { leave: true, field: "" } : { leave: false, field: v }))}>
-                      <SelectTrigger className="h-8 w-48" aria-label={`Field for ${f.name}`}>
+                      <SelectTrigger className="h-8 w-48" aria-label={i18nT("fieldFor", { value0: (f.name) })}>
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value={LEAVE}>Leave out</SelectItem>
+                        <SelectItem value={LEAVE}>{i18nT("leaveOut")}</SelectItem>
                         {targets.map((t) => (
                           <SelectItem key={t.id} value={t.id}>
                             {t.name}
@@ -365,17 +364,17 @@ function SheetColumns({
                   </>
                 ) : (
                   <>
-                    <Checkbox checked={!c.leave} onCheckedChange={(v) => onChange(withColumn(choice, f.key, { leave: v !== true }))} aria-label={`Bring ${f.name}`} />
+                    <Checkbox checked={!c.leave} onCheckedChange={(v) => onChange(withColumn(choice, f.key, { leave: v !== true }))} aria-label={i18nT("bring", { value0: (f.name) })} />
                     <Input
                       value={c.name ?? f.name}
                       maxLength={120}
                       disabled={c.leave}
                       onChange={(e) => onChange(withColumn(choice, f.key, { name: e.target.value }))}
-                      aria-label={`Name of column ${i + 1}`}
+                      aria-label={i18nT("nameOfColumn", { value0: (i + 1) })}
                       className="h-8 min-w-0 flex-1 basis-40"
                     />
                     <Select value={kind} disabled={c.leave} onValueChange={(v) => onChange(withColumn(choice, f.key, { type: v as FieldType }))}>
-                      <SelectTrigger className="h-8 w-40" aria-label={`Kind of ${c.name ?? f.name}`}>
+                      <SelectTrigger className="h-8 w-40" aria-label={i18nT("kindOf", { value0: (c.name ?? f.name) })}>
                         <Glyph className="size-3.5 shrink-0 text-ink-3" aria-hidden />
                         <SelectValue />
                       </SelectTrigger>
@@ -406,12 +405,14 @@ function SheetColumns({
 
 /** What a finished import made: its tables, the rows, and what it left out. */
 function Imported({ job }: { job: ContentIOJob }) {
+    const { t: i18nT } = useTranslation();
+  
   const made = job.made ?? 0
   return (
     <div className="flex flex-col gap-2 text-ui text-ink" role="status">
       <p>
         {formatLocale(made, {})} {made === 1 ? "row" : "rows"} imported
-        {job.created?.length ? ` into ${job.created.length === 1 ? "a new table" : `${job.created.length} new tables`}` : job.show ? ` into ${job.show.title}` : ""}.
+        {job.created?.length ? i18nT("into2", { value0: ((job.created.length === 1 ? i18nT("into2ANewTable") : i18nT("into2NewTables", { value0: (job.created.length) }))) }) : job.show ? i18nT("into2", { value0: (job.show.title) }) : ""}.
       </p>
       {!!job.skipped?.length && (
         <ul className="list-disc pl-5 text-ui-sm text-ink-2">

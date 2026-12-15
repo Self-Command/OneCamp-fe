@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Save a doc as a template (docs programme B5, structure.md P1.8): its body as
 // the live copy holds it now, for anyone in the workspace to start a doc
@@ -27,6 +28,8 @@ export const TEMPLATE_NAME_MAX = 120
 export const TEMPLATE_ABOUT_MAX = 2000
 
 export default function SaveAsTemplateDialog({ docId, onClose }: { docId: string; onClose(): void }) {
+    const { t: i18nT } = useTranslation();
+  
   const router = useRouter()
   const nameId = React.useId()
   const aboutId = React.useId()
@@ -46,16 +49,15 @@ export default function SaveAsTemplateDialog({ docId, onClose }: { docId: string
       const saved = await saveAsTemplate(docId, shownName.trim(), about.trim())
       onClose()
       toast({
-        title: `Saved “${saved?.name ?? shownName.trim()}” as a template`,
-        description: "Anyone in the workspace can start a doc from it.",
+        title: i18nT("savedAsATemplate", { value0: (saved?.name ?? shownName.trim()) }),
+        description: i18nT("anyoneInTheWorkspaceCan2"),
         action: (
           <ToastAction altText="See the doc templates" onClick={() => router.push("/app/templates?kind=doc")}>
-            See it
-          </ToastAction>
+            {i18nT("seeIt")}</ToastAction>
         ),
       })
     } catch (err) {
-      setError(apiErrorMessage(err, "It couldn't be saved just now. Try again in a moment."))
+      setError(apiErrorMessage(err, i18nT("itCouldnTBeSaved")))
     } finally {
       setBusy(false)
     }
@@ -65,21 +67,20 @@ export default function SaveAsTemplateDialog({ docId, onClose }: { docId: string
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent size="md" data-save-as-template="">
         <DialogHeader>
-          <DialogTitle>Save as a template</DialogTitle>
+          <DialogTitle>{i18nT("saveAsATemplate")}</DialogTitle>
           <DialogDescription>
-            Everything in this doc as it is now, for anyone in the workspace to start a doc from. Comments, history and who it&apos;s shared with stay with this doc.
-          </DialogDescription>
+            {i18nT("everythingInThisDocAs")}</DialogDescription>
         </DialogHeader>
         <form onSubmit={submit} className="grid gap-4">
           <div className="grid gap-2">
-            <Label htmlFor={nameId}>Name</Label>
-            <Input id={nameId} value={shownName} maxLength={TEMPLATE_NAME_MAX} onChange={(e) => setName(e.target.value)} required placeholder="Customer call notes" />
+            <Label htmlFor={nameId}>{i18nT("name")}</Label>
+            <Input id={nameId} value={shownName} maxLength={TEMPLATE_NAME_MAX} onChange={(e) => setName(e.target.value)} required placeholder={i18nT("customerCallNotes")} />
           </div>
           <div className="grid gap-2">
             <Label htmlFor={aboutId}>
-              When to use it <span className="font-normal text-ink-3">(optional)</span>
+              {i18nT("whenToUseIt")}{" "}<span className="font-normal text-ink-3">{i18nT("optional2")}</span>
             </Label>
-            <Textarea id={aboutId} value={about} maxLength={TEMPLATE_ABOUT_MAX} rows={2} placeholder="Before every call with a pilot customer." onChange={(e) => setAbout(e.target.value)} />
+            <Textarea id={aboutId} value={about} maxLength={TEMPLATE_ABOUT_MAX} rows={2} placeholder={i18nT("beforeEveryCallWithA")} onChange={(e) => setAbout(e.target.value)} />
           </div>
           {error && (
             <p role="alert" className="text-ui-sm text-danger-ink">
@@ -88,10 +89,9 @@ export default function SaveAsTemplateDialog({ docId, onClose }: { docId: string
           )}
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={onClose}>
-              Cancel
-            </Button>
+              {i18nT("cancel")}</Button>
             <Button type="submit" disabled={!shownName.trim()} busy={busy}>
-              {busy ? "Saving…" : "Save template"}
+              {busy ? i18nT("saving") : i18nT("saveTemplate")}
             </Button>
           </DialogFooter>
         </form>

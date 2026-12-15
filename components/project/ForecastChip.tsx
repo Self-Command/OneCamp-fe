@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import type { ReactNode } from "react"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
@@ -54,6 +55,8 @@ const warmCard = () => void card.warm()
  * chip's place, with Try again. A sheet on a phone.
  */
 export function ForecastChip({ projectId, className }: { projectId: string; className?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const { forecast, answered, error, retry } = useProjectForecast(projectId)
   if (!forecast) {
     if (error) return loadFailure(error) === "failed" ? <PartRetry what="the forecast" retry={retry} className={cn("max-w-full md:min-h-6", className)} /> : null
@@ -72,7 +75,7 @@ export function ForecastChip({ projectId, className }: { projectId: string; clas
           type="button"
           data-forecast={held ? "held" : "pace"}
           data-touch-target=""
-          aria-label={`${lands}${held ? ", held up" : ""}. How it's forecast`}
+          aria-label={i18nT("howItSForecast", { value0: (lands), value1: ((held ? i18nT("howItSForecastHeldUp") : "")) })}
           onPointerEnter={warmCard}
           onFocus={warmCard}
           {...ix("chip")}

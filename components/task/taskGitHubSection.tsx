@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { cn } from "@/lib/utils/helpers/cn"
 import { useState } from "react"
@@ -124,15 +125,17 @@ export function TaskGitHubSection({
   onCreatePR,
   onLinkGitHub,
 }: TaskGitHubSectionProps) {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const confirm = useConfirm()
   // One tap unlinked the task for everyone (UX review A20): it asks, saying
   // what stays on GitHub. The server checks the editor (NeedEditTask).
   const askUnlink = () =>
     confirm({
-      title: "Unlink this task from GitHub?",
-      description: "Its issue, pull request and branch stay on GitHub. The task stops syncing with them, and nobody sees them on it here.",
-      confirmText: "Unlink from GitHub",
+      title: i18nT("unlinkThisTaskFromGitHub"),
+      description: i18nT("itsIssuePullRequestAnd"),
+      confirmText: i18nT("unlinkFromGitHub2"),
       destructive: true,
       onConfirm: onUnlink,
     })
@@ -153,43 +156,35 @@ export function TaskGitHubSection({
           <div className="mb-1.5 flex flex-col gap-2 px-1 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex min-w-0 flex-wrap items-center gap-2">
               <h3 id={`dev-${task.task_uuid}`} className="text-ui-sm font-[590] text-foreground">
-                Development
-              </h3>
+                {i18nT("development")}</h3>
               {syncStatus?.status === "failed" && (
-                <span className="flex items-center gap-1 text-2xs font-medium text-danger-ink" title={syncStatus.error || "Sync failed"}>
+                <span className="flex items-center gap-1 text-2xs font-medium text-danger-ink" title={syncStatus.error || i18nT("syncFailed")}>
                   <AlertCircle className="size-3.5" />
-                  Sync failed
-                </span>
+                  {i18nT("syncFailed")}</span>
               )}
               {syncStatus?.status === "pending" && (
                 <span className="flex items-center gap-1 text-2xs font-medium text-warning-ink">
                   <span aria-hidden className="size-2 rounded-full bg-warning motion-safe:animate-pulse" />
-                  Syncing…
-                </span>
+                  {i18nT("syncing")}</span>
               )}
               {syncStatus?.status === "synced" && (
-                <span className="flex items-center gap-1 text-2xs font-medium text-success-ink" title="Synced with GitHub">
+                <span className="flex items-center gap-1 text-2xs font-medium text-success-ink" title={i18nT("syncedWithGitHub")}>
                   <CheckCircle2 className="size-3.5" />
-                  Synced
-                </span>
+                  {i18nT("synced")}</span>
               )}
             </div>
             {isAdmin ? (
               <div className="-mx-1 flex flex-wrap items-center gap-1 sm:mx-0">
                 {syncStatus?.status === "failed" && (
                   <Button variant="ghost" size="sm" className="h-7 gap-1 text-xs" onClick={onRetrySync}>
-                    <RefreshCw className="size-3" /> Retry
-                  </Button>
+                    <RefreshCw className="size-3" /> {i18nT("retry")}</Button>
                 )}
-                <Button variant="ghost" size="sm" className="h-7 gap-1 text-xs" title="Pull latest state from GitHub" onClick={onRefresh}>
-                  <RefreshCw className="size-3" /> Refresh
-                </Button>
-                <Button variant="ghost" size="sm" className="h-7 gap-1 text-xs" title="Pull any GitHub comments that haven't been synced into OneCamp yet" onClick={onBackfill}>
-                  <Download className="size-3" /> Backfill
-                </Button>
+                <Button variant="ghost" size="sm" className="h-7 gap-1 text-xs" title={i18nT("pullLatestStateFromGitHub")} onClick={onRefresh}>
+                  <RefreshCw className="size-3" /> {i18nT("refresh")}</Button>
+                <Button variant="ghost" size="sm" className="h-7 gap-1 text-xs" title={i18nT("pullAnyGitHubCommentsThat")} onClick={onBackfill}>
+                  <Download className="size-3" /> {i18nT("backfill")}</Button>
                 <Button variant="ghost" size="sm" className="h-7 text-xs text-danger-ink hover:text-danger-ink" onClick={askUnlink}>
-                  Unlink
-                </Button>
+                  {i18nT("unlink")}</Button>
               </div>
             ) : null}
           </div>
@@ -198,8 +193,7 @@ export function TaskGitHubSection({
               <div data-dev-row="branch" className="group flex min-h-9 min-w-0 items-center gap-3 rounded-md px-1">
                 <dt className="flex w-28 shrink-0 items-center gap-2 text-ui-sm text-ink-3">
                   <GitBranch className="size-3.5 shrink-0" />
-                  Branch
-                </dt>
+                  {i18nT("branch")}</dt>
                 <dd className="flex min-w-0 flex-1 items-center justify-between gap-2">
                   <span className="truncate font-mono text-xs text-foreground">{task.task_github_branch}</span>
                   <Button
@@ -209,10 +203,10 @@ export function TaskGitHubSection({
                     onClick={(e) => {
                       e.preventDefault()
                       navigator.clipboard.writeText(task.task_github_branch || "")
-                      toast({ title: "Copied branch name" })
+                      toast({ title: i18nT("copiedBranchName") })
                     }}
                   >
-                    <Copy className="size-3" /> <span className="hidden sm:inline">Copy</span>
+                    <Copy className="size-3" /> <span className="hidden sm:inline">{i18nT("copy2")}</span>
                   </Button>
                 </dd>
               </div>
@@ -221,8 +215,7 @@ export function TaskGitHubSection({
               <div data-dev-row="pr" className="flex min-h-9 min-w-0 items-center gap-3 rounded-md px-1">
                 <dt className="flex w-28 shrink-0 items-center gap-2 text-ui-sm text-ink-3">
                   <GitPullRequest className="size-3.5 shrink-0" />
-                  Pull request
-                </dt>
+                  {i18nT("pullRequest")}</dt>
                 <dd className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
                   <a href={task.task_github_pr_url} target="_blank" rel="noreferrer" className="inline-flex min-w-0 items-center gap-1 font-mono text-xs text-foreground underline-offset-2 hover:underline">
                     <span className="truncate">{refOf(task.task_github_pr_url, task.task_github_pr_number, "pull")}</span>
@@ -238,8 +231,7 @@ export function TaskGitHubSection({
               <div data-dev-row="issue" className="flex min-h-9 min-w-0 items-center gap-3 rounded-md px-1">
                 <dt className="flex w-28 shrink-0 items-center gap-2 text-ui-sm text-ink-3">
                   <CircleDot className="size-3.5 shrink-0" />
-                  Issue
-                </dt>
+                  {i18nT("issue")}</dt>
                 <dd className="min-w-0 flex-1">
                   <a href={task.task_github_issue_url} target="_blank" rel="noreferrer" className="inline-flex min-w-0 items-center gap-1 font-mono text-xs text-foreground underline-offset-2 hover:underline">
                     <span className="truncate">{refOf(task.task_github_issue_url, task.task_github_issue_number, "issues")}</span>
@@ -262,7 +254,7 @@ export function TaskGitHubSection({
         >
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <GitBranch className="h-4 w-4" />
-            <span>Create draft PR from branch</span>
+            <span>{i18nT("createDraftPRFromBranch")}</span>
           </div>
         </div>
       )}
@@ -274,7 +266,7 @@ export function TaskGitHubSection({
         >
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Github className="h-4 w-4" />
-            <span>Link to GitHub issue or PR</span>
+            <span>{i18nT("linkToGitHubIssueOr")}</span>
           </div>
         </div>
       )}
@@ -297,6 +289,8 @@ const CodeAnalysisPanel: React.FC<{ issueUrl: string; title: string; body: strin
   title,
   body,
 }) => {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const [loading, setLoading] = useState(false)
   const [result, setResult] = useState<CodeAnalysisResult | null>(null)
@@ -304,7 +298,7 @@ const CodeAnalysisPanel: React.FC<{ issueUrl: string; title: string; body: strin
   const run = async (deep: boolean) => {
     const or = parseOwnerRepo(issueUrl)
     if (!or) {
-      toast({ title: "Could not read the repo from this issue link", variant: "destructive" })
+      toast({ title: i18nT("couldNotReadTheRepo"), variant: "destructive" })
       return
     }
     setLoading(true)
@@ -314,7 +308,7 @@ const CodeAnalysisPanel: React.FC<{ issueUrl: string; title: string; body: strin
     } catch (e) {
       const msg = e instanceof Error ? e.message : "Analysis failed"
       saysWriteFailure(e)
-      toast({ title: "Couldn't analyse", description: msg, variant: "destructive" })
+      toast({ title: i18nT("couldnTAnalyse"), description: msg, variant: "destructive" })
     } finally {
       setLoading(false)
     }
@@ -325,21 +319,19 @@ const CodeAnalysisPanel: React.FC<{ issueUrl: string; title: string; body: strin
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <Sparkles className="h-4 w-4 text-muted-foreground shrink-0" />
-          <span className="text-sm font-medium truncate">AI bug analysis</span>
+          <span className="text-sm font-medium truncate">{i18nT("aIBugAnalysis")}</span>
         </div>
         {!result && (
           <Button size="sm" variant="ghost" className="h-7 text-xs gap-1 shrink-0" disabled={loading} onClick={() => run(false)}>
             {loading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Sparkles className="h-3 w-3" />}
-            {loading ? "Analysing…" : "Analyse with AI"}
+            {loading ? i18nT("analysing") : i18nT("analyseWithAI")}
           </Button>
         )}
       </div>
 
       {!result && !loading && (
         <p className="text-xs text-muted-foreground">
-          Review the linked issue against the repo code and propose a root cause and a fix to review. Read-only:
-          nothing is pushed to GitHub.
-        </p>
+          {i18nT("reviewTheLinkedIssueAgainst")}</p>
       )}
 
       {result && (
@@ -350,7 +342,7 @@ const CodeAnalysisPanel: React.FC<{ issueUrl: string; title: string; body: strin
 
           {result.files_considered?.length > 0 && (
             <p className="text-2xs text-muted-foreground [overflow-wrap:anywhere]">
-              Looked at: {result.files_considered.join(", ")}
+              {i18nT("lookedAt")}{" "}{result.files_considered.join(", ")}
             </p>
           )}
 
@@ -358,8 +350,7 @@ const CodeAnalysisPanel: React.FC<{ issueUrl: string; title: string; body: strin
             <div className="flex flex-col gap-1.5 rounded-md border border-warning/30 bg-warning/10 p-2">
               <div className="flex items-center gap-1.5 text-2xs text-warning-ink">
                 <AlertCircle className="h-3.5 w-3.5 shrink-0" />
-                This is a large repo, so the agent could only see part of it. The fix may be incomplete.
-              </div>
+                {i18nT("thisIsALargeRepo")}</div>
               <Button
                 size="sm"
                 variant="outline"
@@ -368,16 +359,14 @@ const CodeAnalysisPanel: React.FC<{ issueUrl: string; title: string; body: strin
                 onClick={() => run(true)}
               >
                 {loading ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : null}
-                Analyse deeper
-              </Button>
+                {i18nT("analyseDeeper")}</Button>
             </div>
           )}
 
           <div className="flex gap-2">
             <Button size="sm" variant="ghost" className="h-7 text-xs" disabled={loading} onClick={() => run(false)}>
               {loading ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : <RefreshCw className="h-3 w-3 mr-1" />}
-              Re-run
-            </Button>
+              {i18nT("reRun")}</Button>
           </div>
         </div>
       )}

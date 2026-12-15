@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import "@/components/minimal-tiptap/styles/partials/codeTokens.css"
@@ -17,6 +18,8 @@ import { UseHint, type CardPointer } from "./boardEmbeds"
  * draws only what codeBlockOf made safe, as text: code is never markup.
  */
 export function BoardCodeBlock({ block, pointer = null, onEdit }: { block: CodeBlock; pointer?: CardPointer; onEdit?: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const code = React.useMemo(() => block.code.replace(/\r\n?/g, "\n"), [block.code])
   // A grammar beyond the common set arrives after the first draw; each arrival draws the lines again.
   const [grammars, setGrammars] = React.useState(0)
@@ -46,14 +49,14 @@ export function BoardCodeBlock({ block, pointer = null, onEdit }: { block: CodeB
       data-board-code=""
       data-card-pointer={pointer ?? undefined}
       role="group"
-      aria-label={block.title ? `Code: ${block.title}` : "Code block"}
+      aria-label={block.title ? i18nT("code2", { value0: (block.title) }) : i18nT("codeBlock")}
       className={cn(
         "flex size-full flex-col overflow-hidden rounded-[inherit] border border-line bg-raised text-left shadow-e1 transition-shadow",
         pointer && "ring-2 ring-inset ring-brand",
       )}
     >
       <div className="flex h-10 shrink-0 items-center gap-2 border-b border-line px-3">
-        <span className="min-w-0 flex-1 truncate text-body font-[590] text-ink">{block.title || "Code"}</span>
+        <span className="min-w-0 flex-1 truncate text-body font-[590] text-ink">{block.title || i18nT("code3")}</span>
         <UseHint pointer={pointer} />
         <span data-code-language="" className="shrink-0 rounded-sm bg-sunken px-1.5 text-meta font-[510] text-ink-2">
           {languageLabel(block.language)}
@@ -62,7 +65,7 @@ export function BoardCodeBlock({ block, pointer = null, onEdit }: { block: CodeB
           <button
             type="button"
             onClick={onEdit}
-            aria-label="Edit code"
+            aria-label={i18nT("editCode")}
             className="grid size-7 shrink-0 place-items-center rounded-md text-ink-2 transition-colors hover:bg-sunken hover:text-ink focus-visible:outline-2 focus-visible:outline-brand"
           >
             <Pencil className="size-4" aria-hidden />
@@ -71,7 +74,7 @@ export function BoardCodeBlock({ block, pointer = null, onEdit }: { block: CodeB
         <button
           type="button"
           onClick={copy}
-          aria-label={copied ? "Copied" : "Copy code"}
+          aria-label={copied ? i18nT("copied") : i18nT("copyCode")}
           className="grid size-7 shrink-0 place-items-center rounded-md text-ink-2 transition-colors hover:bg-sunken hover:text-ink focus-visible:outline-2 focus-visible:outline-brand"
         >
           {copied ? <Check className="size-4 text-brand-text" aria-hidden /> : <Copy className="size-4" aria-hidden />}

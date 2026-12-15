@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useRef, type ReactNode } from "react"
 import { Button } from "@/components/ui/button"
@@ -38,6 +39,8 @@ export default function AskedNotice({
   onLeave,
   data,
 }: AskedNoticeProps) {
+    const { t: i18nT } = useTranslation();
+  
   const ok = useRef<HTMLButtonElement>(null)
   return (
     <AlertDialog open>
@@ -58,16 +61,13 @@ export default function AskedNotice({
         </AlertDialogHeader>
         {failed && (
           <p data-notice-retry="" role="status" className="text-ui-sm text-ink-2">
-            Your OK didn&apos;t reach the server. Try again.
-          </p>
+            {i18nT("yourOKDidnTReach")}</p>
         )}
         <AlertDialogFooter>
           <Button variant="ghost" onClick={onLeave} className="text-danger-ink hover:text-danger-ink">
-            Leave call
-          </Button>
+            {i18nT("leaveCall")}</Button>
           <Button ref={ok} busy={busy} onClick={onOk}>
-            OK
-          </Button>
+            {i18nT("oK")}</Button>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

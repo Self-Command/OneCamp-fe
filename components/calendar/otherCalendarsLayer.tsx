@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * Other calendars' reads (calendar A6), as a chunk of their own: the
@@ -59,5 +60,7 @@ export default function OtherCalendarsLayer({
  * the grid, which stays yours and live. Their times are missing, not free.
  */
 export function OthersFailedRow(props: { shown: boolean; retrying?: boolean; onRetry: () => void }) {
-  return <LoadFailedRow {...props}>Couldn&apos;t load the calendars beside yours, so their busy times aren&apos;t shown.</LoadFailedRow>
+    const { t: i18nT } = useTranslation();
+  
+  return <LoadFailedRow {...props}>{i18nT("couldnTLoadTheCalendars")}</LoadFailedRow>
 }

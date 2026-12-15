@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useState, useEffect, memo, useCallback } from "react"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -184,18 +185,20 @@ const Sidebar = memo(
         /** What an add-on found about it (lib/addOns). */
         note: { title: string; text: string } | null
     }) => {
+          const { t: i18nT } = useTranslation();
+        
         return (
             <aside className="flex w-80 shrink-0 flex-col bg-[#16171A] pt-14 text-white" data-lightbox-rail="">
                 <div className="border-b border-white/10 px-4 pb-4">
-                    <h3 className="text-meta font-medium text-white/60">Details</h3>
+                    <h3 className="text-meta font-medium text-white/60">{i18nT("details")}</h3>
                     <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-ui-sm">
-                        <dt className="text-white/50">Size</dt>
+                        <dt className="text-white/50">{i18nT("size")}</dt>
                         <dd className="tabular-nums">{formatFileSizeForAttachment(current.attachment_size || 0)}</dd>
-                        <dt className="text-white/50">Added</dt>
+                        <dt className="text-white/50">{i18nT("added2")}</dt>
                         <dd>{formatDateForAttachment(current.attachment_created_at || "")}</dd>
                         {current.attachment_width && current.attachment_height ? (
                             <>
-                                <dt className="text-white/50">Size in px</dt>
+                                <dt className="text-white/50">{i18nT("sizeInPx")}</dt>
                                 <dd className="tabular-nums">{current.attachment_width} × {current.attachment_height}</dd>
                             </>
                         ) : null}
@@ -207,7 +210,7 @@ const Sidebar = memo(
                         <p className="mt-1 whitespace-pre-line text-ui-sm text-white/90">{note.text}</p>
                     </div>
                 ) : null}
-                <h3 className="px-4 pb-1 pt-3 text-meta font-medium text-white/60">In this set · {allMedia.length}</h3>
+                <h3 className="px-4 pb-1 pt-3 text-meta font-medium text-white/60">{i18nT("inThisSet")}{" "}{allMedia.length}</h3>
                 <div className="flex-1 space-y-0.5 overflow-y-auto px-2 pb-2">
                     {allMedia.map((item) => (
                         <SidebarItem
@@ -233,6 +236,8 @@ export function MediaLightboxDialog({
     setOpenState,
     source,
 }: MediaLightboxProps) {
+      const { t: i18nT } = useTranslation();
+    
     const [currentMedia, setCurrentMedia] = useState<AttachmentMediaReq>(media)
     const mediaReq = useMediaFetch<GetMediaURLRes>(
         currentMedia?.attachment_uuid && mediaGetUrl
@@ -381,10 +386,10 @@ export function MediaLightboxDialog({
                                 </p>
                             </div>
                             <div className="flex shrink-0 items-center gap-0.5">
-                                <Button variant="ghost" size="icon" onClick={handleDownload} className={barButtonClass} aria-label="Download">
+                                <Button variant="ghost" size="icon" onClick={handleDownload} className={barButtonClass} aria-label={i18nT("download")}>
                                     <Download className="size-4" />
                                 </Button>
-                                <Button variant="ghost" size="icon" onClick={copyLink} className={barButtonClass} aria-label={copied ? "Link copied" : "Copy link"}>
+                                <Button variant="ghost" size="icon" onClick={copyLink} className={barButtonClass} aria-label={copied ? i18nT("linkCopied") : i18nT("copyLink")}>
                                     <Link className="size-4" />
                                 </Button>
                                 {addOn.actions.map(({ key, label, icon: Icon, busy, run }) => (
@@ -410,13 +415,13 @@ export function MediaLightboxDialog({
                                         size="icon"
                                         onClick={() => setInfoOpen((v) => !v)}
                                         className={cn(barButtonClass, infoOpen && "bg-white/10 text-white")}
-                                        aria-label="Info"
+                                        aria-label={i18nT("info")}
                                         aria-pressed={infoOpen}
                                     >
                                         <Info className="size-4" />
                                     </Button>
                                 ) : null}
-                                <Button variant="ghost" size="icon" onClick={closeModal} className={barButtonClass} aria-label="Close">
+                                <Button variant="ghost" size="icon" onClick={closeModal} className={barButtonClass} aria-label={i18nT("closeAction")}>
                                     <X className="size-4" />
                                 </Button>
                             </div>
@@ -429,10 +434,10 @@ export function MediaLightboxDialog({
 
                             {allMedia.length > 1 && (
                                 <>
-                                    <Button variant="ghost" size="icon" onClick={handlePrevious} className={cn("absolute left-4 top-1/2 z-10 -translate-y-1/2", canvasButtonClass)} aria-label="Previous">
+                                    <Button variant="ghost" size="icon" onClick={handlePrevious} className={cn("absolute left-4 top-1/2 z-10 -translate-y-1/2", canvasButtonClass)} aria-label={i18nT("previous3")}>
                                         <ChevronLeft className="size-5" />
                                     </Button>
-                                    <Button variant="ghost" size="icon" onClick={handleNext} className={cn("absolute right-4 top-1/2 z-10 -translate-y-1/2", canvasButtonClass)} aria-label="Next">
+                                    <Button variant="ghost" size="icon" onClick={handleNext} className={cn("absolute right-4 top-1/2 z-10 -translate-y-1/2", canvasButtonClass)} aria-label={i18nT("next")}>
                                         <ChevronRight className="size-5" />
                                     </Button>
                                 </>

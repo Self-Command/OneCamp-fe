@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { useLatch } from "@/hooks/useLatch"
@@ -381,17 +382,19 @@ function Field({
 
 /** A date, picked from the date picker. `min` and `max` ("yyyy-MM-dd") bound what can be picked. */
 export function DateField({ min, max, ...props }: FieldProps & { min?: string; max?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const day = dayDate(props.value)
   return (
     <Field
       icon={CalendarIcon}
       shown={day ? format(day, "EEE d MMM yyyy") : ""}
       empty={!day}
-      props={{ placeholder: "Pick a date", ...props }}
+      props={{ placeholder: i18nT("pickADate"), ...props }}
       picker={(trigger, open, setOpen) => (
         <DatePicker
           trigger={trigger}
-          label={props.pickerTitle ?? props["aria-label"] ?? "Date"}
+          label={props.pickerTitle ?? props["aria-label"] ?? i18nT("date")}
           open={open}
           onOpenChange={setOpen}
           value={day}
@@ -412,17 +415,19 @@ export function DateField({ min, max, ...props }: FieldProps & { min?: string; m
  * `after` ("HH:mm"): the list offers only later times, and says nothing more.
  */
 export function TimeField({ since, after, bare, ...props }: FieldProps & { since?: string; after?: string; bare?: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   const minutes = minutesOf(props.value)
   return (
     <Field
       icon={bare ? null : Clock}
       shown={minutes === null ? "" : clockTime(new Date(2000, 0, 1, Math.floor(minutes / 60), minutes % 60))}
       empty={minutes === null}
-      props={{ placeholder: "Pick a time", ...props }}
+      props={{ placeholder: i18nT("pickATime"), ...props }}
       picker={(trigger, open, setOpen) => (
         <TimePicker
           trigger={trigger}
-          label={props.pickerTitle ?? props["aria-label"] ?? "Time"}
+          label={props.pickerTitle ?? props["aria-label"] ?? i18nT("time")}
           open={open}
           onOpenChange={setOpen}
           minutes={minutes}

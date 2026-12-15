@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * A choice field's options, edited in place: the one editor for a table's
@@ -63,6 +64,8 @@ export function OptionsEditor<O extends ChoiceOption>({
   /** A control after an option's name: a status's group. */
   aside?: (option: O, change: (next: O) => void) => React.ReactNode
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [draft, setDraft] = React.useState("")
   const [renaming, setRenaming] = React.useState<{ key: string; text: string } | null>(null)
   const [removing, setRemoving] = React.useState<string | null>(null)
@@ -104,7 +107,7 @@ export function OptionsEditor<O extends ChoiceOption>({
 
   return (
     <div className="space-y-1">
-      <ul className="max-h-56 space-y-px overflow-y-auto" aria-label="Options">
+      <ul className="max-h-56 space-y-px overflow-y-auto" aria-label={i18nT("options")}>
         {options.map((o, i) => {
           const key = keyOf(o)
           const typed = renaming?.key === key && renaming.text.trim() !== o.label ? renames?.(o) : null
@@ -134,7 +137,7 @@ export function OptionsEditor<O extends ChoiceOption>({
                   key={o.label}
                   defaultValue={o.label}
                   maxLength={maxLength}
-                  aria-label="Option name"
+                  aria-label={i18nT("optionName")}
                   aria-describedby={typed ? `${key}-renames` : undefined}
                   // Esc puts a changed name back, and the menu or dialog round it
                   // stays (lib/keys/escapeOwn); with nothing to put back, it closes that.
@@ -160,11 +163,11 @@ export function OptionsEditor<O extends ChoiceOption>({
                       e.stopPropagation()
                       const to = i + (e.key === "ArrowUp" ? -1 : 1)
                       if (to < 0 || to >= options.length) {
-                        announce(`${o.label} is ${to < 0 ? "first" : "last"} already.`)
+                        announce(i18nT("isAlready", { value0: (o.label), value1: ((to < 0 ? i18nT("isAlreadyFirst") : i18nT("isAlreadyLast"))) }))
                         return
                       }
                       shift(i, to)
-                      announce(`Moved ${o.label} to position ${to + 1} of ${options.length}.`)
+                      announce(i18nT("movedToPositionOf", { value0: (o.label), value1: (to + 1), value2: (options.length) }))
                     }
                   }}
                   className="h-7 min-w-0 flex-1 rounded-md bg-transparent px-1 text-ui text-ink outline-none focus:bg-raised focus:shadow-e1"
@@ -172,7 +175,7 @@ export function OptionsEditor<O extends ChoiceOption>({
                 {aside?.(o, (next) => onChange(options.map((x) => (x === o ? next : x)), []))}
                 <button
                   type="button"
-                  aria-label={`Remove ${o.label}`}
+                  aria-label={i18nT("remove2", { value0: (o.label) })}
                   disabled={busy}
                   onClick={() => remove(o)}
                   className="inline-flex size-6 shrink-0 items-center justify-center rounded-md text-ink-3 opacity-0 hover:bg-press hover:text-ink focus-visible:opacity-100 group-hover/opt:opacity-100 disabled:pointer-events-none [@media(hover:none)]:opacity-100"
@@ -199,11 +202,9 @@ export function OptionsEditor<O extends ChoiceOption>({
                         take(o)
                       }}
                     >
-                      Remove option
-                    </Button>
+                      {i18nT("removeOption2")}</Button>
                     <Button type="button" size="xs" variant="ghost" onClick={() => setRemoving(null)}>
-                      Keep it
-                    </Button>
+                      {i18nT("keepIt")}</Button>
                   </div>
                 </div>
               ) : null}
@@ -217,8 +218,8 @@ export function OptionsEditor<O extends ChoiceOption>({
           <input
             value={draft}
             maxLength={maxLength}
-            placeholder="Add an option"
-            aria-label="New option"
+            placeholder={i18nT("addAnOption")}
+            aria-label={i18nT("newOption")}
             disabled={busy}
             {...ix("field")}
             onChange={(e) => setDraft(e.target.value)}
@@ -230,9 +231,8 @@ export function OptionsEditor<O extends ChoiceOption>({
             }}
             className="h-7 min-w-0 flex-1 rounded-md bg-transparent px-1 text-ui text-ink placeholder:text-ink-3"
           />
-          <Button type="button" size="xs" variant="ghost" aria-label="Add option" disabled={busy || !draft.trim()} onClick={add}>
-            Add
-          </Button>
+          <Button type="button" size="xs" variant="ghost" aria-label={i18nT("addOption")} disabled={busy || !draft.trim()} onClick={add}>
+            {i18nT("add")}</Button>
         </div>
       ) : null}
     </div>

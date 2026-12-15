@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Dashboards (B9-b3: jira-08, asana-08, linear-32): yours, the workspace's
 // and each project's, beside the Projects views. A dashboard is a page of
@@ -55,6 +56,8 @@ function DashboardDialog({
   onSave: (input: { name: string; scope: DashboardScope; shared: boolean }) => Promise<unknown>
   onClose: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [name, setName] = useState(editing?.name ?? "")
   const [scope, setScope] = useState<DashboardScope>(editing?.scope ?? places[0]?.scope ?? "mine")
   const [shared, setShared] = useState(editing?.shared ?? true)
@@ -73,8 +76,8 @@ function DashboardDialog({
     <Dialog open onOpenChange={(open) => !open && !busy && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{editing ? "Rename and share" : "New dashboard"}</DialogTitle>
-          <DialogDescription>Widgets on it show each reader the work they may see.</DialogDescription>
+          <DialogTitle>{editing ? i18nT("renameAndShare") : i18nT("newDashboard")}</DialogTitle>
+          <DialogDescription>{i18nT("widgetsOnItShowEach")}</DialogDescription>
         </DialogHeader>
         <form
           id="dashboard-form"
@@ -85,14 +88,14 @@ function DashboardDialog({
           }}
         >
           <div className="grid gap-1.5">
-            <Label htmlFor="dashboard-name">Name</Label>
-            <Input id="dashboard-name" value={name} maxLength={MAX_NAME} autoFocus placeholder="Weekly review" onChange={(e) => setName(e.target.value)} />
+            <Label htmlFor="dashboard-name">{i18nT("name")}</Label>
+            <Input id="dashboard-name" value={name} maxLength={MAX_NAME} autoFocus placeholder={i18nT("weeklyReview")} onChange={(e) => setName(e.target.value)} />
           </div>
           {!editing && places.length > 1 && (
             <div className="grid gap-1.5">
-              <Label htmlFor="dashboard-scope">For</Label>
+              <Label htmlFor="dashboard-scope">{i18nT("for4")}</Label>
               <Select value={scope} onValueChange={(v) => setScope(v as DashboardScope)}>
-                <SelectTrigger id="dashboard-scope" aria-label="For">
+                <SelectTrigger id="dashboard-scope" aria-label={i18nT("for4")}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -108,21 +111,20 @@ function DashboardDialog({
           {scope !== "mine" && (
             <label className="flex items-start justify-between gap-4 text-sm">
               <span>
-                <span className="font-[510]">Shared</span>
+                <span className="font-[510]">{i18nT("shared")}</span>
                 <span className="mt-0.5 block text-xs text-ink-2">
-                  {scope === "project" ? "Everyone in the project reads it; otherwise only its admins." : "Everyone in the workspace reads it; otherwise only its admins."}
+                  {scope === "project" ? i18nT("everyoneInTheProjectReads") : i18nT("everyoneInTheWorkspaceReads")}
                 </span>
               </span>
-              <Switch checked={shared} onCheckedChange={setShared} aria-label="Shared" />
+              <Switch checked={shared} onCheckedChange={setShared} aria-label={i18nT("shared")} />
             </label>
           )}
         </form>
         <DialogFooter>
           <Button variant="ghost" onClick={onClose} disabled={busy}>
-            Cancel
-          </Button>
+            {i18nT("cancel")}</Button>
           <Button type="submit" form="dashboard-form" disabled={!name.trim()} busy={busy}>
-            {editing ? "Save" : "Make it"}
+            {editing ? i18nT("save") : i18nT("makeIt")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -137,6 +139,8 @@ const ScopeIcon = ({ d }: { d: Pick<Dashboard, "scope" | "shared"> }) => {
 
 /** One dashboard: its name, who sees it, and its widgets, laid out. */
 function DashboardView({ id, compact, onGone }: { id: string; compact: boolean; /** After a delete, and after its Undo (which opens it again). */ onGone: (open?: string) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const one = useDashboard(id)
   const { dashboard, widgets, canKeep } = one
   const offer = useUndoToast()
@@ -220,27 +224,26 @@ function DashboardView({ id, compact, onGone }: { id: string; compact: boolean; 
         {canKeep && (
           // A touch group (app/phone.css F3b): on a phone Rename and Delete are icon-sm, and their 44px reaches never overlap.
           <div className="flex items-center gap-1.5" data-touch-group="">
-            <Button variant="ghost" size={compact ? "icon-sm" : "sm"} onClick={() => setDialog("rename")} aria-label="Rename and share">
+            <Button variant="ghost" size={compact ? "icon-sm" : "sm"} onClick={() => setDialog("rename")} aria-label={i18nT("renameAndShare")}>
               <Pencil />
-              {!compact && "Rename"}
+              {!compact && i18nT("rename")}
             </Button>
-            <Button variant="ghost" size={compact ? "icon-sm" : "sm"} onClick={() => void deleteDashboard()} aria-label="Delete dashboard">
+            <Button variant="ghost" size={compact ? "icon-sm" : "sm"} onClick={() => void deleteDashboard()} aria-label={i18nT("deleteDashboard")}>
               <Trash2 />
-              {!compact && "Delete"}
+              {!compact && i18nT("delete")}
             </Button>
-            <Button size="sm" onClick={() => setDialog("add")} disabled={full} title={full ? `A dashboard holds ${MAX_WIDGETS} widgets` : undefined}>
+            <Button size="sm" onClick={() => setDialog("add")} disabled={full} title={full ? i18nT("aDashboardHoldsWidgets", { value0: (MAX_WIDGETS) }) : undefined}>
               <Plus className="!size-3.5" />
-              Add widget
-            </Button>
+              {i18nT("addWidget")}</Button>
           </div>
         )}
       </div>
       {widgets.length === 0 ? (
         <EmptyState
           illustration={<SpotWelcome hue={areaHue("projects")} />}
-          title="Nothing on this dashboard yet"
-          description={canKeep ? "Add a widget: a number, a chart, a breakdown or a goal." : "Its keepers haven't added a widget yet."}
-          action={canKeep ? <Button onClick={() => setDialog("add")}>Add widget</Button> : undefined}
+          title={i18nT("nothingOnThisDashboardYet")}
+          description={canKeep ? i18nT("addAWidgetANumber") : i18nT("itsKeepersHavenTAdded")}
+          action={canKeep ? <Button onClick={() => setDialog("add")}>{i18nT("addWidget")}</Button> : undefined}
         />
       ) : (
         <div
@@ -290,6 +293,8 @@ function DashboardView({ id, compact, onGone }: { id: string; compact: boolean; 
 }
 
 export function DashboardsPage() {
+    const { t: i18nT } = useTranslation();
+  
   // The widgets' charts come as a chunk of their own (V-1320): asked for as the page is first drawn, beside its lists and
   // figures, so a chart is drawn the moment its figures land (the dashboard's grid waits on it: useSvgChartSettled).
   void warmSvgChart()
@@ -315,12 +320,12 @@ export function DashboardsPage() {
     ? lists?.canMake
       ? [{ scope: "project", label: projectName }]
       : []
-    : [{ scope: "mine", label: "Just me" }, ...(lists?.canMake ? [{ scope: "workspace" as const, label: "The workspace" }] : [])]
+    : [{ scope: "mine", label: i18nT("justMe") }, ...(lists?.canMake ? [{ scope: "workspace" as const, label: i18nT("theWorkspace") }] : [])]
 
   const picker = (
     <Select value={open} onValueChange={(id) => go(id)} disabled={all.length === 0}>
-      <SelectTrigger dense className="h-8 w-auto min-w-40 max-w-64 gap-1.5 text-sm" aria-label="Dashboard">
-        <SelectValue placeholder="No dashboards" />
+      <SelectTrigger dense className="h-8 w-auto min-w-40 max-w-64 gap-1.5 text-sm" aria-label={i18nT("dashboard")}>
+        <SelectValue placeholder={i18nT("noDashboards")} />
       </SelectTrigger>
       <SelectContent>
         {project ? (
@@ -357,11 +362,11 @@ export function DashboardsPage() {
 
   const where = (
     <Select value={project || MINE} onValueChange={(v) => router.replace(dashboardHref("", v === MINE ? "" : v), { scroll: false })}>
-      <SelectTrigger dense className="h-8 w-auto max-w-56 gap-1.5 text-sm" aria-label="Whose dashboards">
+      <SelectTrigger dense className="h-8 w-auto max-w-56 gap-1.5 text-sm" aria-label={i18nT("whoseDashboards")}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
-        <SelectItem value={MINE}>Yours and the workspace&apos;s</SelectItem>
+        <SelectItem value={MINE}>{i18nT("yoursAndTheWorkspaceS")}</SelectItem>
         {(projects ?? []).map((p) => (
           <SelectItem key={p.project_uuid} value={p.project_uuid}>
             {p.project_name}
@@ -391,9 +396,9 @@ export function DashboardsPage() {
       <WorkState>
         <EmptyState
           illustration={<SpotWelcome hue={areaHue("projects")} />}
-          title={project ? `No dashboards in ${projectName} yet` : "No dashboards yet"}
-          description="A dashboard keeps the numbers and charts you check, worked out fresh for each reader."
-          action={places.length ? <Button onClick={() => setMaking(true)}>New dashboard</Button> : undefined}
+          title={project ? i18nT("noDashboardsInYet", { value0: (projectName) }) : i18nT("noDashboardsYet")}
+          description={i18nT("aDashboardKeepsTheNumbers")}
+          action={places.length ? <Button onClick={() => setMaking(true)}>{i18nT("newDashboard")}</Button> : undefined}
         />
       </WorkState>
     )
@@ -401,19 +406,19 @@ export function DashboardsPage() {
     body = <DashboardView key={open} id={open} compact={!isDesktop} onGone={(again) => void refresh().then(() => go(again ?? ""))} />
   }
 
-  const tabs = <WorkTabs tabs={VIEWS} value="dashboards" onChange={(v) => v !== "dashboards" && router.push(`/app/project?view=${v}`)} label="Projects views" className={isDesktop ? "mt-4 px-3.5" : "min-w-0 flex-1 border-b-0"} />
+  const tabs = <WorkTabs tabs={VIEWS} value="dashboards" onChange={(v) => v !== "dashboards" && router.push(`/app/project?view=${v}`)} label={i18nT("projectsViews")} className={isDesktop ? "mt-4 px-3.5" : "min-w-0 flex-1 border-b-0"} />
   return (
     <div className="flex h-full flex-col overflow-hidden">
       {isDesktop ? (
         <>
           <header className="flex shrink-0 items-start justify-between gap-4 px-6 pt-7">
-            <h1 className="text-title-1 font-[590] text-foreground">Projects</h1>
+            <h1 className="text-title-1 font-[590] text-foreground">{i18nT("projects")}</h1>
           </header>
           {tabs}
         </>
       ) : (
         <>
-          <h1 className="sr-only">Dashboards</h1>
+          <h1 className="sr-only">{i18nT("dashboards")}</h1>
           <div className="flex shrink-0 items-center gap-1 border-b border-line px-4">{tabs}</div>
         </>
       )}
@@ -425,8 +430,7 @@ export function DashboardsPage() {
         {places.length > 0 && (
           <Button variant="secondary" size="sm" onClick={() => setMaking(true)}>
             <Plus className="!size-3.5" />
-            New dashboard
-          </Button>
+            {i18nT("newDashboard")}</Button>
         )}
       </div>
       {body}

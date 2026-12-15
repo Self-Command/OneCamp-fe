@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * AiUsageIndicator — shows the CURRENT user their own AI token spend for today,
@@ -30,6 +31,8 @@ function fmtTokens(n: number): string {
  * accent (the logo gradient in the house theme).
  */
 const AiUsageIndicator: React.FC<{ refreshSignal?: number; variant?: "inline" | "menu" }> = ({ refreshSignal, variant = "inline" }) => {
+    const { t: i18nT } = useTranslation();
+  
   const [usage, setUsage] = useState<AIUsage | null>(null)
 
   useEffect(() => {
@@ -67,7 +70,7 @@ const AiUsageIndicator: React.FC<{ refreshSignal?: number; variant?: "inline" | 
       <div className="px-2 pb-2 pt-1.5" title={title} data-ai-usage="">
         <p className={`text-meta tabular-nums ${near ? "text-warning-ink" : "text-ink-2"}`}>
           {fmtTokens(used)}
-          {hasCap ? ` of ${fmtTokens(limit)}` : ""} today
+          {hasCap ? i18nT("of2", { value0: (fmtTokens(limit)) }) : ""} today
         </p>
         {hasCap ? (
           <span className="mt-1.5 block h-1 w-16 overflow-hidden rounded-full bg-press" aria-hidden>

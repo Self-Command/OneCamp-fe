@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The first run's steps 2 and 3 (design v3, admin.md E2 and E3), after the
 // first admin's account (step 1, app/admin-setup). Step 2 picks the camp's
@@ -63,28 +64,29 @@ function useThemeChoice(): { activeTheme: string; setActiveTheme: (t: string) =>
  * Light, Dark or Device above. Skip leaves the default as it was.
  */
 export function ThemeStep({ onPreview, onDone }: { onPreview: (theme: string | null) => void; onDone: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const { activeTheme, setActiveTheme } = useThemeChoice()
   const { theme, setTheme } = useTheme()
   const [picked, setPicked] = useState<string | null>(null)
   const mode = theme === "light" || theme === "dark" ? theme : "system"
   return (
     <div className="auth-fade-in">
-      <AuthHeading display kicker={<StepPill step={2} label="Make it yours" />} title="Pick your camp's colour">
-        It colours your buttons, your focus and the light behind the app. Everyone picks their own later.
-      </AuthHeading>
+      <AuthHeading display kicker={<StepPill step={2} label={i18nT("makeItYours")} />} title={i18nT("pickYourCampSColour")}>
+        {i18nT("itColoursYourButtonsYour")}</AuthHeading>
       <div className="mb-6 flex justify-center">
         <SegmentedControl
-          aria-label="Light or dark"
+          aria-label={i18nT("lightOrDark")}
           value={mode}
           onValueChange={(v) => setTheme(v)}
           options={[
-            { value: "light", label: "Light" },
-            { value: "dark", label: "Dark" },
-            { value: "system", label: "Device" },
+            { value: "light", label: i18nT("light") },
+            { value: "dark", label: i18nT("dark") },
+            { value: "system", label: i18nT("device") },
           ]}
         />
       </div>
-      <div role="radiogroup" aria-label="Colour" className="auth-swatches" onMouseLeave={() => onPreview(null)}>
+      <div role="radiogroup" aria-label={i18nT("colour")} className="auth-swatches" onMouseLeave={() => onPreview(null)}>
         {FIRST_RUN_THEMES.map((t) => {
           const selected = (picked ?? activeTheme) === t.value
           return (
@@ -129,11 +131,9 @@ export function ThemeStep({ onPreview, onDone }: { onPreview: (theme: string | n
       </svg>
       <div className="mt-8 space-y-2">
         <Button size="lg" className={authControlXl} onClick={onDone}>
-          Continue
-        </Button>
+          {i18nT("continue")}</Button>
         <Button variant="ghost" size="lg" className="h-11 w-full md:h-10" onClick={onDone}>
-          Skip
-        </Button>
+          {i18nT("skip")}</Button>
       </div>
     </div>
   )
@@ -148,6 +148,8 @@ export function ThemeStep({ onPreview, onDone }: { onPreview: (theme: string | n
  * promises links, not emails, and stays with each person's link (SHELL-02).
  */
 export function TeamStep({ onPeople, onFinish }: { onPeople: (emails: string[]) => void; onFinish: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [chips, setChips] = useState<InviteChip[]>([])
   const [draft, setDraft] = useState("")
   const [armed, setArmed] = useState(false)
@@ -189,15 +191,14 @@ export function TeamStep({ onPeople, onFinish }: { onPeople: (emails: string[]) 
   if (results) {
     return (
       <div className="auth-fade-in">
-        <AuthHeading display kicker={<StepPill step={3} label="Your team" />} title="Who's coming?">
+        <AuthHeading display kicker={<StepPill step={3} label={i18nT("yourTeam")} />} title={i18nT("whoSComing")}>
           <span data-first-run-lead="">{sending ? invitePromise(emailOn) : unsent ? unsentLine(emailOn) : resultSummary(results)}</span>
         </AuthHeading>
         <InviteResults results={results} emailOn={emailOn} />
         <div className="mt-8">
           {/* The form, and the button pressed, are gone: the cursor goes on here, not to the page. */}
           <Button size="lg" className={authControlXl} onClick={onFinish} busy={sending} autoFocus>
-            Open OneCamp
-          </Button>
+            {i18nT("openOneCamp")}</Button>
         </div>
       </div>
     )
@@ -205,12 +206,11 @@ export function TeamStep({ onPeople, onFinish }: { onPeople: (emails: string[]) 
 
   return (
     <div className="auth-fade-in">
-      <AuthHeading display kicker={<StepPill step={3} label="Your team" />} title="Who's coming?">
-        <span data-first-run-lead="">Add the people you work with. {invitePromise(emailOn)}</span>
+      <AuthHeading display kicker={<StepPill step={3} label={i18nT("yourTeam")} />} title={i18nT("whoSComing")}>
+        <span data-first-run-lead="">{i18nT("addThePeopleYouWork")}{" "}{invitePromise(emailOn)}</span>
       </AuthHeading>
       <label htmlFor="first-run-emails" className="auth-label mb-2 block">
-        Email addresses
-      </label>
+        {i18nT("emailAddresses")}</label>
       <div className="auth-chipfield" onClick={() => inputRef.current?.focus()} data-chip-field="">
         {chips.map((c, i) => (
           <span
@@ -218,11 +218,11 @@ export function TeamStep({ onPeople, onFinish }: { onPeople: (emails: string[]) 
             className="auth-emailchip"
             data-invalid={c.valid ? undefined : ""}
             data-selected={armed && i === chips.length - 1 ? "" : undefined}
-            title={c.valid ? undefined : "This isn't an email address"}
+            title={c.valid ? undefined : i18nT("thisIsnTAnEmail")}
           >
             {c.valid ? <AuthAvatar seed={c.email} size={18} /> : <span aria-hidden="true">!</span>}
             <span translate="no">{c.email}</span>
-            <button type="button" aria-label={`Remove ${c.email}`} onClick={() => update(chips.filter((x) => x.email !== c.email))}>
+            <button type="button" aria-label={i18nT("remove2", { value0: (c.email) })} onClick={() => update(chips.filter((x) => x.email !== c.email))}>
               <X aria-hidden="true" />
             </button>
           </span>
@@ -262,14 +262,13 @@ export function TeamStep({ onPeople, onFinish }: { onPeople: (emails: string[]) 
           }}
         />
       </div>
-      <p className="auth-hint mt-2">Paste a whole list: commas, spaces and new lines all split it.</p>
+      <p className="auth-hint mt-2">{i18nT("pasteAWholeListCommas")}</p>
       <div className="mt-8 space-y-2">
         <Button size="lg" className={authControlXl} onClick={() => void send()}>
           {label}
         </Button>
         <Button variant="ghost" size="lg" className="h-11 w-full md:h-10" onClick={onFinish}>
-          I&apos;ll do this later
-        </Button>
+          {i18nT("iLlDoThisLater")}</Button>
       </div>
     </div>
   )

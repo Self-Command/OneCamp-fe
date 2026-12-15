@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 import { avatarSeed } from "@/lib/utils/getAvatarColor"
 import { displayNameOf } from "@/lib/personName"
 
@@ -119,6 +120,8 @@ function NowLine({ now }: { now: Date }) {
 }
 
 function Row({ ev, time, now, asking }: { ev: CalendarEventInterface; time: EventTime; now: Date; asking?: Asking }) {
+    const { t: i18nT } = useTranslation();
+  
   const call = eventCallOf(ev, window.location.origin)
   const link = call?.join
   const join = joinState({ ...ev, hasCall: Boolean(link) }, now)
@@ -151,11 +154,10 @@ function Row({ ev, time, now, asking }: { ev: CalendarEventInterface; time: Even
         <Button asChild size="sm" variant={join === "secondary" ? "secondary" : "default"} className="hub-pop transition-colors pointer-coarse:h-11" data-join={join}>
           <a href={link} {...(call?.own ? {} : { target: "_blank", rel: "noopener noreferrer" })}>
             {join === "live" ? <span className="hub-live-dot" aria-hidden /> : <Video />}
-            Join
-          </a>
+            {i18nT("join")}</a>
         </Button>
       ) : people.length > 0 && time !== "past" ? (
-        <span className="flex" aria-label={`${people.length} people`}>
+        <span className="flex" aria-label={i18nT("people2", { value0: (people.length) })}>
           {people.slice(0, 3).map((p, i) => (
             <span key={p.user_uuid} className={cn("rounded-full ring-2 ring-sheet", i > 0 && "-ml-1.5")}>
               <IdentityMark variant="avatar" size={18} id={avatarSeed(p)} label={displayNameOf(p)} />
@@ -172,6 +174,8 @@ function Row({ ev, time, now, asking }: { ev: CalendarEventInterface; time: Even
 }
 
 export function TodayAgenda({ className }: { className?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const dispatch = useDispatch()
   const { events, now, loading, error, unavailable, retry, mutate } = useTodayEvents()
   const [showEarlier, setShowEarlier] = useState(false)
@@ -183,7 +187,7 @@ export function TodayAgenda({ className }: { className?: string }) {
 
   return (
     <section aria-labelledby="today-title" className={className} data-today-agenda="">
-      <HubSectionHeader id="today-title" title="Today" action={<Link href="/app/calendar">Calendar</Link>} />
+      <HubSectionHeader id="today-title" title={i18nT("today")} action={<Link href="/app/calendar">{i18nT("calendar")}</Link>} />
       {plan.allDay.length > 0 ? (
         <div className="mb-2 flex h-7 flex-wrap items-center gap-1.5">
           {plan.allDay.map((ev) => {
@@ -208,20 +212,18 @@ export function TodayAgenda({ className }: { className?: string }) {
           ))
         ) : error ? (
           <div className="flex min-h-16 items-center justify-between gap-3 px-3.5 text-ui-sm text-ink-2">
-            Couldn&apos;t load today&apos;s events<SaysLoadFailure />
+            {i18nT("couldnTLoadTodayS")}<SaysLoadFailure />
             <Button variant="ghost" size="xs" onClick={retry}>
-              Try again
-            </Button>
+              {i18nT("tryAgain")}</Button>
           </div>
         ) : rows.length === 0 && plan.earlier.length === 0 ? (
           <div className="flex min-h-16 items-center gap-3 px-3.5 py-3" data-agenda-empty="">
             <Tile hue="sky" size="sm">
               <Calendar />
             </Tile>
-            <span className="flex-1 text-ui font-medium">Nothing on your calendar today</span>
+            <span className="flex-1 text-ui font-medium">{i18nT("nothingOnYourCalendarToday")}</span>
             <Button variant="ghost" size="xs" onClick={() => dispatch(openUI({ key: "createCalendarEvent" }))}>
-              New event
-            </Button>
+              {i18nT("newEvent2")}</Button>
           </div>
         ) : (
           <>
@@ -244,8 +246,7 @@ export function TodayAgenda({ className }: { className?: string }) {
             ))}
             {plan.more > 0 ? (
               <Link href="/app/calendar" className="flex h-8 items-center px-3.5 text-meta text-ink-3 hover:bg-hover hover:text-foreground">
-                {plan.more} more today
-              </Link>
+                {plan.more} {i18nT("moreToday")}</Link>
             ) : null}
           </>
         )}
@@ -260,6 +261,8 @@ export function TodayAgenda({ className }: { className?: string }) {
  * current one first, with Join as a full-width button inside it.
  */
 export function TodayStrip({ className }: { className?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const { events, now, loading, unavailable, mutate } = useTodayEvents()
   const { asking, prompt } = useTodayAnswers(mutate)
   if (unavailable || loading) return null
@@ -267,7 +270,7 @@ export function TodayStrip({ className }: { className?: string }) {
   if (upcoming.length === 0) return null
   return (
     <section aria-labelledby="today-strip-title" className={className} data-today-strip="">
-      <HubSectionHeader id="today-strip-title" title="Today" action={<Link href="/app/calendar">Calendar</Link>} />
+      <HubSectionHeader id="today-strip-title" title={i18nT("today")} action={<Link href="/app/calendar">{i18nT("calendar")}</Link>} />
       {/* The cards snap to the 16px gutter, not the screen's edge (QA SH-15):
           without scroll-padding the first card snapped to x = 0. */}
       <div data-today-scroller="" className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
@@ -300,8 +303,7 @@ export function TodayStrip({ className }: { className?: string }) {
                 <Button asChild size="sm" variant={join === "secondary" ? "secondary" : "default"} className="mt-1 w-full pointer-coarse:h-11">
                   <a href={link} {...(call?.own ? {} : { target: "_blank", rel: "noopener noreferrer" })}>
                     <Video />
-                    Join
-                  </a>
+                    {i18nT("join")}</a>
                 </Button>
               ) : asks ? (
                 <GoingControl answer={asks.mine} onAnswer={asks.onAnswer} touch fill className="mt-1" />

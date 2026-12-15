@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { LazyConnected } from "@/components/workGraph/LazyConnected"
 import { addressOrHandleOf, displayNameOf, handleOf, secondaryNameOf } from "@/lib/personName";
@@ -40,6 +41,8 @@ import { useStatusIsExpired } from "@/hooks/useStatusIsExpired";
  * status, as your own card does, never Message (QA SH-05).
  */
 export function MobileOtherUserProfile({ userUUID }: { userUUID: string }) {
+      const { t: i18nT } = useTranslation();
+    
     const router = useRouter();
     const pathname = usePathname() || "";
     const dispatch = useDispatch();
@@ -90,10 +93,10 @@ export function MobileOtherUserProfile({ userUUID }: { userUUID: string }) {
             {/* A wide screen's header: the way back and whose profile it is. A
                 phone's top bar says both already. */}
             <div data-profile-title-row="" className="hidden h-[52px] shrink-0 items-center gap-2 border-b border-line px-4 sm:flex md:pl-5">
-                <Button variant="ghost" size="icon-sm" onClick={() => goBack(router, pathname)} aria-label="Go back" className="-ml-1">
+                <Button variant="ghost" size="icon-sm" onClick={() => goBack(router, pathname)} aria-label={i18nT("goBack")} className="-ml-1">
                     <ArrowLeft className="size-4" />
                 </Button>
-                <h1 className="truncate text-title-3 font-semibold text-foreground">{loading ? "Profile" : shownName || "Profile"}</h1>
+                <h1 className="truncate text-title-3 font-semibold text-foreground">{loading ? i18nT("profile") : shownName || i18nT("profile")}</h1>
             </div>
 
             {/* Scrollable Content */}
@@ -105,7 +108,7 @@ export function MobileOtherUserProfile({ userUUID }: { userUUID: string }) {
                         <button
                             type="button"
                             disabled={!profileInfo.data?.data?.user_profile_object_key}
-                            aria-label={`See ${userSeed}'s photo`}
+                            aria-label={i18nT("seeSPhoto", { value0: (userSeed) })}
                             className="relative rounded-full transition-opacity enabled:active:opacity-80 disabled:cursor-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70 focus-visible:ring-offset-2"
                             onClick={() => {
                                 if (profileInfo.data?.data?.user_profile_object_key) {
@@ -128,7 +131,7 @@ export function MobileOtherUserProfile({ userUUID }: { userUUID: string }) {
                             }}
                         >
                             <Avatar className="h-32 w-32 ring-2 ring-border/50  mb-3">
-                                <AvatarImage src={imageSrc} alt={`${userSeed}'s profile`} />
+                                <AvatarImage src={imageSrc} alt={i18nT("sProfile", { value0: (userSeed) })} />
                                 <AvatarFallback className={cn("text-3xl font-semibold", getAvatarFallbackClass(userSeed))}>
                                     {nameIntial}
                                 </AvatarFallback>
@@ -144,7 +147,7 @@ export function MobileOtherUserProfile({ userUUID }: { userUUID: string }) {
                             )}
                         </button>
                         {loading ? (
-                            <div className="flex flex-col items-center gap-2" role="status" aria-label="Loading their profile">
+                            <div className="flex flex-col items-center gap-2" role="status" aria-label={i18nT("loadingTheirProfile")}>
                                 <Skeleton className="h-7 w-44" />
                                 <Skeleton className="h-4 w-32" />
                             </div>
@@ -156,14 +159,14 @@ export function MobileOtherUserProfile({ userUUID }: { userUUID: string }) {
                             {isBot ? (
                                 <Badge variant="secondary" className="text-2xs h-5 shrink-0">{botCopy.badge}</Badge>
                             ) : isExternal ? (
-                                <Badge variant="secondary" className="text-2xs h-5 shrink-0">External</Badge>
+                                <Badge variant="secondary" className="text-2xs h-5 shrink-0">{i18nT("external")}</Badge>
                             ) : null}
                         </div>
                         )}
                         {/* Their time off, as the profile card says it (the calendar's "Open profile" lands here). */}
                         {awayUntil && <p className="mt-1.5"><AwayChip words={awayUntil} /></p>}
                         {/* The green dot says it in colour; this says it in words. */}
-                        {isOnline && <p className="mt-1 text-xs font-medium text-success-ink">Online</p>}
+                        {isOnline && <p className="mt-1 text-xs font-medium text-success-ink">{i18nT("onlineLabel")}</p>}
                         {(fullName || handle) && (
                             <p className="text-sm text-muted-foreground mt-1 text-center truncate max-w-[80vw]">
                                 {[fullName, handle && `@${handle}`].filter(Boolean).join(" · ")}
@@ -186,12 +189,10 @@ export function MobileOtherUserProfile({ userUUID }: { userUUID: string }) {
                             <div className="mt-6 flex w-full max-w-[320px] gap-2" data-own-profile-actions="">
                                 <Button variant="secondary" className="flex-1 gap-2 font-medium" onClick={() => dispatch(openUI({ key: "selfUserProfile" }))}>
                                     <Pencil className="h-4 w-4" />
-                                    Edit profile
-                                </Button>
+                                    {i18nT("editProfile")}</Button>
                                 <Button variant="secondary" className="flex-1 gap-2 font-medium" onClick={() => dispatch(openUI({ key: "userStatusUpdate", data: { userUUID } }))}>
                                     <Smile className="h-4 w-4" />
-                                    Set a status
-                                </Button>
+                                    {i18nT("setAStatus")}</Button>
                             </div>
                         )}
                         {profileInfo.data?.data && !isSelf && (isBot || !isExternal) && (
@@ -201,7 +202,7 @@ export function MobileOtherUserProfile({ userUUID }: { userUUID: string }) {
                                 onClick={() => router.push(`/app/chat/${userUUID}`)}
                             >
                                 <MessageSquare className="h-4 w-4" />
-                                {isBot ? botCopy.action : "Message"}
+                                {isBot ? botCopy.action : i18nT("message2")}
                             </Button>
                         )}
                         {profileInfo.data?.data && !isSelf && (
@@ -210,8 +211,7 @@ export function MobileOtherUserProfile({ userUUID }: { userUUID: string }) {
                         {profileInfo.data?.data && isExternal && !isBot && (
                             <div className="mt-6 flex w-full max-w-[260px] flex-col items-center gap-3">
                                 <p className="text-xs text-muted-foreground text-center leading-relaxed">
-                                    External contacts can&apos;t be messaged directly. Mention them in a task or comment to collaborate.
-                                </p>
+                                    {i18nT("externalContactsCanTBe2")}</p>
                                 {/* An admin can bring an imported placeholder in. */}
                                 <InvitePlaceholder
                                     userUUID={userUUID}
@@ -228,7 +228,7 @@ export function MobileOtherUserProfile({ userUUID }: { userUUID: string }) {
                             {(() => {
                                 const about = (
                                     <div className="space-y-1">
-                                        <p className="text-xs font-medium text-muted-foreground">About</p>
+                                        <p className="text-xs font-medium text-muted-foreground">{i18nT("about2")}</p>
                                         <p className="text-base text-foreground leading-relaxed">
                                             {profileInfo.data?.data?.user_name || botCopy.defaultName} {botCopy.bio}
                                         </p>
@@ -254,7 +254,7 @@ export function MobileOtherUserProfile({ userUUID }: { userUUID: string }) {
                         <dl className="divide-y divide-border/60">
                             {statusText && (
                                 <div className="flex min-h-11 items-center justify-between gap-4 py-2">
-                                    <dt className={fieldLabel}>Status</dt>
+                                    <dt className={fieldLabel}>{i18nT("status")}</dt>
                                     <dd className="flex min-w-0 items-center gap-1.5 text-sm text-foreground">
                                         {statusEmoji && <span aria-hidden="true">{statusEmoji}</span>}
                                         <span className="truncate">{statusText}</span>
@@ -263,18 +263,18 @@ export function MobileOtherUserProfile({ userUUID }: { userUUID: string }) {
                             )}
                             {profileInfo.data?.data?.user_job_title && (
                                 <div className="flex min-h-11 items-center justify-between gap-4 py-2">
-                                    <dt className={fieldLabel}>Job title</dt>
+                                    <dt className={fieldLabel}>{i18nT("jobTitle")}</dt>
                                     <dd className="truncate text-sm text-foreground">{profileInfo.data.data.user_job_title}</dd>
                                 </div>
                             )}
                             {profileInfo.data?.data?.user_hobbies && (
                                 <div className="flex min-h-11 items-start justify-between gap-4 py-2">
-                                    <dt className={fieldLabel}>Hobbies</dt>
+                                    <dt className={fieldLabel}>{i18nT("hobbies")}</dt>
                                     <dd className="text-right text-sm text-foreground">{profileInfo.data.data.user_hobbies}</dd>
                                 </div>
                             )}
                             {!statusText && !profileInfo.data?.data?.user_job_title && !profileInfo.data?.data?.user_hobbies && (
-                                <p className="py-1 text-sm text-muted-foreground">{isSelf ? "Nothing else on your profile yet." : "Nothing else on their profile yet."}</p>
+                                <p className="py-1 text-sm text-muted-foreground">{isSelf ? i18nT("nothingElseOnYourProfile") : i18nT("nothingElseOnTheirProfile")}</p>
                             )}
                         </dl>
                         )}

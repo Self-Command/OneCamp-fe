@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Tells the admin who started an import how it ended, wherever they are.
 //
@@ -46,6 +47,8 @@ export function outcomeText(o: ImportOutcome): string {
 }
 
 export function ImportOutcomeBanner({ isAdmin }: { isAdmin?: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   const { data, mutate } = useFetch<{ outcomes: ImportOutcome[] }>(
     isAdmin ? IMPORT_OUTCOMES_KEY : "",
     undefined,
@@ -100,17 +103,16 @@ export function ImportOutcomeBanner({ isAdmin }: { isAdmin?: boolean }) {
           action={
             outcome.status === "completed" && outcome.people_to_invite > 0 ? (
               <button type="button" className={noticeActionClass} onClick={() => setInviting(outcome)}>
-                Invite the {outcome.people_to_invite} {outcome.people_to_invite === 1 ? "person" : "people"} who came across
-              </button>
+                {i18nT("inviteThe")}{" "}{outcome.people_to_invite} {outcome.people_to_invite === 1 ? "person" : "people"} {i18nT("whoCameAcross")}</button>
             ) : (
               <Link href="/app/admin?tab=import" className={noticeActionClass}>
-                {outcome.status === "failed" ? "Open imports" : "See imports"}
+                {outcome.status === "failed" ? i18nT("openImports") : i18nT("seeImports")}
               </Link>
             )
           }
         >
           {outcomeText(outcome)}
-          {outcomes.length > 1 && <span className="text-ink-3"> And {outcomes.length - 1} more.</span>}
+          {outcomes.length > 1 && <span className="text-ink-3"> {i18nT("and3")}{" "}{outcomes.length - 1} {i18nT("more2")}</span>}
         </NoticeBar>
       )}
       {inviting && (

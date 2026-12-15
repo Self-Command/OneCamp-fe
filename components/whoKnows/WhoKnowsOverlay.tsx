@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 
@@ -32,6 +33,8 @@ export default function WhoKnowsOverlay({
   anchor: React.RefObject<HTMLButtonElement | null>
   onClose(): void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const sheet = useSheetMode()
   const titleId = React.useId()
   const { data, isError, isLoading, mutate } = useFetch<{ data?: WhoKnowsAnswer }>(whoKnowsKey(words, PANEL_LIMIT), undefined, { revalidateOnFocus: false, keepPreviousData: true }, OWN_ERRORS)
@@ -59,8 +62,7 @@ export default function WhoKnowsOverlay({
     <Button asChild variant="secondary" className="w-full gap-2">
       <IntentLink href={WHO_KNOWS_SETTING_HREF} onClick={onClose} data-who-knows-setting="">
         <Settings2 className="size-4" aria-hidden="true" />
-        Your Who knows setting
-      </IntentLink>
+        {i18nT("yourWhoKnowsSetting")}</IntentLink>
     </Button>
   )
 

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A project's time: how much was logged over a range, by person and by task,
 // billable and not, and every entry as a CSV file for an invoice. Any member
@@ -37,6 +38,8 @@ export function ProjectTimeDialog({
   open: boolean
   onOpenChange: (o: boolean) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const [ratesOpen, setRatesOpen] = React.useState(false)
   const [preset, setPreset] = React.useState<ReportPreset>("this-month")
@@ -59,7 +62,7 @@ export function ProjectTimeDialog({
       // read back from it, so the toast below says them.
       await downloadFrom(`${base}?${query}&format=csv&tz=${encodeURIComponent(browserTZ())}`, "time.csv").catch(withItsWords)
     } catch (e) {
-      toast({ title: "Couldn't download the report", description: apiErrorMessage(e, "Try again in a moment."), variant: "destructive" })
+      toast({ title: i18nT("couldnTDownloadTheReport"), description: apiErrorMessage(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
     } finally {
       setDownloading(false)
     }
@@ -69,13 +72,13 @@ export function ProjectTimeDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto outline-none sm:max-w-xl" onOpenAutoFocus={focusDialogItself}>
         <DialogHeader>
-          <DialogTitle>Time{projectName ? ` on ${projectName}` : ""}</DialogTitle>
-          <DialogDescription>Time logged on this project&apos;s tasks. Make an invoice from it, or download it.</DialogDescription>
+          <DialogTitle>{i18nT("time")}{projectName ? i18nT("on3", { value0: (projectName) }) : ""}</DialogTitle>
+          <DialogDescription>{i18nT("timeLoggedOnThisProject")}</DialogDescription>
         </DialogHeader>
 
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Select value={preset} onValueChange={(v) => setPreset(v as ReportPreset)}>
-            <SelectTrigger className="h-9 w-44" aria-label="Range">
+            <SelectTrigger className="h-9 w-44" aria-label={i18nT("range")}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -85,19 +88,16 @@ export function ProjectTimeDialog({
           <div className="flex flex-wrap gap-2">
             {isAdmin && (
               <Button variant="secondary" size="sm" onClick={() => setRatesOpen(true)}>
-                Rates
-              </Button>
+                {i18nT("rates")}</Button>
             )}
             <Button asChild variant="secondary" size="sm" className={`gap-1.5 ${!report || report.billable_seconds === 0 ? "pointer-events-none opacity-50" : ""}`}>
               <a href={`/invoice/${projectId}?${query}`} target="_blank" rel="noopener" aria-disabled={!report || report.billable_seconds === 0}>
                 <FileText className="h-4 w-4" />
-                Make an invoice
-              </a>
+                {i18nT("makeAnInvoice")}</a>
             </Button>
             <Button variant="ghost" size="sm" className="gap-1.5" onClick={download} disabled={downloading || !report || report.entries === 0}>
               {downloading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
-              Download CSV
-            </Button>
+              {i18nT("downloadCSV")}</Button>
           </div>
         </div>
 
@@ -107,36 +107,33 @@ export function ProjectTimeDialog({
           <p className="py-6 text-center text-sm text-danger-ink">{apiErrorMessage(error, "Couldn't load the report. Try again.")}</p>
         ) : !report || report.entries === 0 ? (
           <p className="py-10 text-center text-sm text-ink-2">
-            No time logged in this range. Start a timer or add time from any task in the project.
-          </p>
+            {i18nT("noTimeLoggedInThis")}</p>
         ) : (
           <div className="grid gap-5">
             <dl data-kpi-band="" className="grid grid-cols-3 rounded-xl bg-sunken px-4 py-3">
-              <Stat label="Total" value={formatDuration(report.seconds)} />
-              <Stat label="Billable" value={formatDuration(report.billable_seconds)} />
+              <Stat label={i18nT("total")} value={formatDuration(report.seconds)} />
+              <Stat label={i18nT("billable")} value={formatDuration(report.billable_seconds)} />
               {priced ? (
-                <Stat label="Comes to" value={priced(report.amount_cents ?? 0)} />
+                <Stat label={i18nT("comesTo")} value={priced(report.amount_cents ?? 0)} />
               ) : (
-                <Stat label="Billable hours" value={formatHours(report.billable_seconds)} />
+                <Stat label={i18nT("billableHours")} value={formatHours(report.billable_seconds)} />
               )}
             </dl>
             {report.running > 0 && (
               <p className="text-xs text-ink-2">
-                {report.running === 1 ? "One timer is" : `${report.running} timers are`} still running and counted up to now.
-              </p>
+                {report.running === 1 ? i18nT("oneTimerIs") : i18nT("timersAre", { value0: (report.running) })} {i18nT("stillRunningAndCountedUp")}</p>
             )}
-            {report.truncated && <p className="text-xs text-danger-ink">This range has too many entries to add up at once. Pick a shorter one.</p>}
+            {report.truncated && <p className="text-xs text-danger-ink">{i18nT("thisRangeHasTooMany")}</p>}
             {isAdmin && !priced && (
               <p className="text-xs text-ink-2">
-                Set the project&apos;s{" "}
+                {i18nT("setTheProjectS")}{" "}
                 <button type="button" className="font-medium text-foreground underline underline-offset-2" onClick={() => setRatesOpen(true)}>
                   rates
                 </button>{" "}
-                to see what its billable time comes to, per person and per task.
-              </p>
+                {i18nT("toSeeWhatItsBillable")}</p>
             )}
-            <Breakdown title="By person" lines={report.by_person} total={report.seconds} priced={priced} />
-            <Breakdown title="By task" lines={report.by_task} total={report.seconds} priced={priced} />
+            <Breakdown title={i18nT("byPerson")} lines={report.by_person} total={report.seconds} priced={priced} />
+            <Breakdown title={i18nT("byTask")} lines={report.by_task} total={report.seconds} priced={priced} />
           </div>
         )}
         {/* Saved invoices are the project's, whatever range is shown above. */}
@@ -159,6 +156,8 @@ function Stat({ label, value }: { label: string; value: string }) {
 }
 
 function Breakdown({ title, lines, total, priced }: { title: string; lines: TimeLine[]; total: number; priced?: (cents: number) => string }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <section className="grid gap-2">
       <h3 className="text-ui-sm font-semibold text-foreground">{title}</h3>
@@ -175,7 +174,7 @@ function Breakdown({ title, lines, total, priced }: { title: string; lines: Time
                   <span className="text-xs text-ink-2">
                     {" · "}
                     <span className="font-medium text-foreground">{priced(l.amount_cents)}</span>
-                    {l.rate_cents !== undefined && ` at ${priced(l.rate_cents)}/h`}
+                    {l.rate_cents !== undefined && i18nT("atH", { value0: (priced(l.rate_cents)) })}
                   </span>
                 )}
               </span>

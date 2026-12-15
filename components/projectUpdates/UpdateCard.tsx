@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useState, type ReactNode } from "react"
 import { Button } from "@/components/ui/button"
@@ -56,6 +57,8 @@ export function UpdateCard({
   /** Under the note: "Since the last update: 4 done · 2 added · 1 late". */
   foot?: ReactNode
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [confirming, setConfirming] = useState(false)
   const edited = Date.parse(update.updated_at) - Date.parse(update.created_at) > 60_000
   const [more, setMore] = useState(false)
@@ -83,15 +86,14 @@ export function UpdateCard({
           <time dateTime={update.created_at} title={fullDateTime(new Date(update.created_at))}>
             {daysAgo(update.created_at, now)}
           </time>
-          {edited && " · edited"}
+          {edited && i18nT("edited3")}
         </p>
         {update.shared_with_client && (
           <span
             className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-2xs text-muted-foreground"
-            title="Shown on the project's client link"
+            title={i18nT("shownOnTheProjectS")}
           >
-            <Eye className="h-3 w-3" /> Client can see this
-          </span>
+            <Eye className="h-3 w-3" /> {i18nT("clientCanSeeThis")}</span>
         )}
         {(canEdit || canDelete) && (
           <div
@@ -104,23 +106,21 @@ export function UpdateCard({
           >
             {confirming ? (
               <>
-                <span className="text-xs text-muted-foreground">Delete this {noun}?</span>
+                <span className="text-xs text-muted-foreground">{i18nT("deleteThis")}{" "}{noun}?</span>
                 <Button size="sm" variant="ghost" className="h-7" onClick={() => setConfirming(false)}>
-                  Keep
-                </Button>
+                  {i18nT("keep")}</Button>
                 <Button size="sm" variant="destructive" className="h-7" onClick={onDelete}>
-                  Delete
-                </Button>
+                  {i18nT("delete")}</Button>
               </>
             ) : (
               <>
                 {canEdit && (
-                  <Button size="icon" variant="ghost" className="h-7 w-7" aria-label={`Edit the ${noun}`} onClick={onEdit}>
+                  <Button size="icon" variant="ghost" className="h-7 w-7" aria-label={i18nT("editThe", { value0: (noun) })} onClick={onEdit}>
                     <Pencil className="h-3.5 w-3.5" />
                   </Button>
                 )}
                 {canDelete && (
-                  <Button size="icon" variant="ghost" className="h-7 w-7" aria-label={`Delete the ${noun}`} onClick={() => setConfirming(true)}>
+                  <Button size="icon" variant="ghost" className="h-7 w-7" aria-label={i18nT("deleteThe", { value0: (noun) })} onClick={() => setConfirming(true)}>
                     <Trash2 className="h-3.5 w-3.5" />
                   </Button>
                 )}
@@ -136,8 +136,7 @@ export function UpdateCard({
             <UpdateText body={update.body} className={cn("text-ink-2", !more && "line-clamp-3")} />
             {!more && update.body.length > 240 && (
               <button type="button" onClick={() => setMore(true)} className="mt-1 text-xs font-medium text-ink-3 hover:text-foreground">
-                More
-              </button>
+                {i18nT("more")}</button>
             )}
           </>
         ) : (

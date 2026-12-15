@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { NodeSelection } from "@tiptap/pm/state"
@@ -142,6 +143,8 @@ export function colourAnchorOf({ editor, anchor, range }: Pick<ColourAsk, "edito
 }
 
 function ColourPopover({ ask, onClose }: { ask: ColourAsk; onClose(): void }) {
+    const { t: i18nT } = useTranslation();
+  
   const ref = React.useRef<HTMLDivElement>(null)
   const rows = React.useMemo(() => colourRows(recentColours()), [])
   const now = React.useMemo(() => chosenNow(ask), [ask])
@@ -201,7 +204,7 @@ function ColourPopover({ ask, onClose }: { ask: ColourAsk; onClose(): void }) {
       <PopoverAnchor virtualRef={anchor} />
       <PopoverContent
         ref={ref}
-        aria-label="Colour"
+        aria-label={i18nT("colour")}
         data-colour-grid=""
         side="bottom"
         align="start"
@@ -265,6 +268,8 @@ function ColourPopover({ ask, onClose }: { ask: ColourAsk; onClose(): void }) {
 
 /** The phone's: a menu sheet of cards, each colour named under its swatch. */
 function ColourSheet({ ask, onClose }: { ask: ColourAsk; onClose(): void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [open, setOpen] = React.useState(true)
   const rows = React.useMemo(() => colourRows(recentColours()), [])
   const now = React.useMemo(() => chosenNow(ask), [ask])
@@ -280,7 +285,7 @@ function ColourSheet({ ask, onClose }: { ask: ColourAsk; onClose(): void }) {
           if (!ask.editor.isDestroyed) ask.editor.commands.focus()
         }}
       >
-        <DrawerTitle className="sr-only">Colour</DrawerTitle>
+        <DrawerTitle className="sr-only">{i18nT("colour")}</DrawerTitle>
         {rows.map((row) => (
           <SheetGroup key={row.id} label={row.label}>
             <div aria-hidden="true" className="px-4 pt-3 pb-1 text-meta font-[510] text-ink-3">

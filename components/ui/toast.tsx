@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import * as ToastPrimitives from "@radix-ui/react-toast"
@@ -41,6 +42,8 @@ const ToastViewport = React.forwardRef<
   React.ElementRef<typeof ToastPrimitives.Viewport>,
   React.ComponentPropsWithoutRef<typeof ToastPrimitives.Viewport>
 >(({ className, ...props }, ref) => {
+    const { t: i18nT } = useTranslation();
+  
   const own = React.useRef<React.ElementRef<typeof ToastPrimitives.Viewport>>(null)
   React.useImperativeHandle(ref, () => own.current as React.ElementRef<typeof ToastPrimitives.Viewport>)
   // ⌥T's turn in a modal (toastTurn.tsx, in the foot slot's chunk), while it's held.
@@ -95,7 +98,7 @@ const ToastViewport = React.forwardRef<
   <ToastPrimitives.Viewport
     ref={own}
     hotkey={[]}
-    label="Notifications (Alt+T)"
+    label={i18nT("notificationsAltT")}
     // Kept by hideOthers ([aria-live]) so toasts stay reachable inside a modal (V-98); Radix's announcer speaks them.
     aria-live="off"
     className={cn(
@@ -207,7 +210,7 @@ ToastAction.displayName = ToastPrimitives.Action.displayName
 const ToastClose = React.forwardRef<
   React.ElementRef<typeof ToastPrimitives.Close>,
   React.ComponentPropsWithoutRef<typeof ToastPrimitives.Close>
->(({ className, ...props }, ref) => (
+>(({ className, ...props }, ref) => { const { t: i18nT } = useTranslation(); return ((
   <ToastPrimitives.Close
     ref={ref}
     className={cn(
@@ -218,12 +221,12 @@ const ToastClose = React.forwardRef<
       className,
     )}
     toast-close=""
-    aria-label="Close notification"
+    aria-label={i18nT("closeNotification")}
     {...props}
   >
     <X className="size-3" />
   </ToastPrimitives.Close>
-))
+)); })
 ToastClose.displayName = ToastPrimitives.Close.displayName
 
 const ToastTitle = React.forwardRef<

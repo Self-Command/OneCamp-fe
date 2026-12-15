@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * The edit rules' room in a table's Share dialog while their read can't show
@@ -13,18 +14,19 @@ import { Button } from "@/components/ui/button"
 import { SaysLoadFailure } from "@/lib/http/loadFailure"
 
 export function EditRulesWait({ failed = false, offline = false, retry }: { failed?: boolean; offline?: boolean; retry?: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <section className="mb-4 space-y-2" data-edit-rules={failed ? "error" : offline ? "offline" : "loading"} aria-busy={!failed && !offline ? true : undefined}>
-      <ShareHeading>Rows and columns</ShareHeading>
+      <ShareHeading>{i18nT("rowsAndColumns")}</ShareHeading>
       {failed ? (
         <div className="flex items-center gap-3 rounded-xl bg-sunken p-3">
-          <span className="min-w-0 flex-1 text-ui-sm text-ink-2">Couldn&apos;t load the edit rules.<SaysLoadFailure /></span>
+          <span className="min-w-0 flex-1 text-ui-sm text-ink-2">{i18nT("couldnTLoadTheEdit")}<SaysLoadFailure /></span>
           <Button variant="secondary" size="sm" onClick={retry}>
-            Try again
-          </Button>
+            {i18nT("tryAgain")}</Button>
         </div>
       ) : offline ? (
-        <p className="rounded-xl bg-sunken p-3 text-ui-sm text-ink-2">You&apos;re offline. The edit rules show once you&apos;re back.</p>
+        <p className="rounded-xl bg-sunken p-3 text-ui-sm text-ink-2">{i18nT("youReOfflineTheEdit")}</p>
       ) : (
         <div className="h-[68px] animate-pulse rounded-xl bg-sunken" />
       )}

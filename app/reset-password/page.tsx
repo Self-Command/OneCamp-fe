@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { Button } from "@/components/ui/button"
 import { useEffect, useRef, useState, Suspense } from "react"
@@ -10,6 +11,8 @@ import { SpotKey } from "@/components/auth/authSpots"
 import { toast } from "@/hooks/use-toast"
 
 function ResetPasswordForm() {
+    const { t: i18nT } = useTranslation();
+  
   const searchParams = useSearchParams()
   const token = searchParams.get("token") || ""
   const router = useRouter()
@@ -52,10 +55,9 @@ function ResetPasswordForm() {
   if (!token) {
     return (
       <>
-        <AuthHeading title="This link is missing or used" art={<SpotKey />}>
-          It&apos;s missing the part that says whose password to reset. Ask for a new link and open it from the email.
-        </AuthHeading>
-        <Button size="lg" className={authControl} asChild><Link href="/forgot-password">Request a new one</Link></Button>
+        <AuthHeading title={i18nT("thisLinkIsMissingOr")} art={<SpotKey />}>
+          {i18nT("itSMissingThePart")}</AuthHeading>
+        <Button size="lg" className={authControl} asChild><Link href="/forgot-password">{i18nT("requestANewOne")}</Link></Button>
       </>
     )
   }
@@ -66,21 +68,21 @@ function ResetPasswordForm() {
     setErrorField(null)
 
     if (password !== confirmPassword) {
-      setError("The two passwords are different. Type the same one in both.")
+      setError(i18nT("theTwoPasswordsAreDifferent"))
       setErrorField("confirm")
       confirmRef.current?.focus()
       return
     }
 
     if (password.length < 8) {
-      setError("Use at least 8 characters.")
+      setError(i18nT("useAtLeast8Characters"))
       setErrorField("password")
       passwordRef.current?.focus()
       return
     }
 
     if (password.length > 72) {
-      setError("Use 72 characters or fewer.")
+      setError(i18nT("use72CharactersOrFewer"))
       setErrorField("password")
       passwordRef.current?.focus()
       return
@@ -92,7 +94,7 @@ function ResetPasswordForm() {
       if (result.status === "failed") setError(result.msg)
       else setOutcome(result.status)
     } catch {
-      setError("Your password wasn't changed. Try again.")
+      setError(i18nT("yourPasswordWasnTChanged"))
     } finally {
       setIsLoading(false)
     }
@@ -101,10 +103,9 @@ function ResetPasswordForm() {
   if (outcome === "reset") {
     return (
       <div role="status">
-        <AuthHeading title="Your password is changed">
-          Sign in with the new one.
-        </AuthHeading>
-        <Button size="lg" className={authControl} asChild><Link href="/">Go to sign in</Link></Button>
+        <AuthHeading title={i18nT("yourPasswordIsChanged")}>
+          {i18nT("signInWithTheNew")}</AuthHeading>
+        <Button size="lg" className={authControl} asChild><Link href="/">{i18nT("goToSignIn")}</Link></Button>
       </div>
     )
   }
@@ -114,10 +115,9 @@ function ResetPasswordForm() {
   if (outcome === "link_refused") {
     return (
       <div role="status">
-        <AuthHeading title="This link has expired" art={<SpotKey />}>
-          A reset link works once, for an hour. Ask for a new one and open it from the email.
-        </AuthHeading>
-        <Button size="lg" className={authControl} asChild><Link href="/forgot-password">Request a new one</Link></Button>
+        <AuthHeading title={i18nT("thisLinkHasExpired")} art={<SpotKey />}>
+          {i18nT("aResetLinkWorksOnce")}</AuthHeading>
+        <Button size="lg" className={authControl} asChild><Link href="/forgot-password">{i18nT("requestANewOne")}</Link></Button>
       </div>
     )
   }
@@ -125,10 +125,9 @@ function ResetPasswordForm() {
   if (outcome === "sso_managed") {
     return (
       <div role="status">
-        <AuthHeading title="Your account signs in with single sign-on">
-          It has no OneCamp password to reset. Sign in with single sign-on instead.
-        </AuthHeading>
-        <Button size="lg" className={authControl} asChild><Link href="/">Go to sign in</Link></Button>
+        <AuthHeading title={i18nT("yourAccountSignsInWith")}>
+          {i18nT("itHasNoOneCampPassword")}</AuthHeading>
+        <Button size="lg" className={authControl} asChild><Link href="/">{i18nT("goToSignIn")}</Link></Button>
       </div>
     )
   }
@@ -139,20 +138,20 @@ function ResetPasswordForm() {
 
   return (
     <>
-      <AuthHeading title="Choose a new password" />
+      <AuthHeading title={i18nT("chooseANewPassword")} />
 
       <form onSubmit={handleReset} className="space-y-4">
         <PasswordField
           ref={passwordRef}
           id="password"
           name="new-password"
-          label="New password"
+          label={i18nT("newPassword")}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
           minLength={8}
           autoComplete="new-password"
-          hint="At least 8 characters."
+          hint={i18nT("atLeast8Characters")}
           error={errorField === "password" ? error : undefined}
           visible={showPassword}
           onVisibleChange={setShowPassword}
@@ -163,7 +162,7 @@ function ResetPasswordForm() {
           ref={confirmRef}
           id="confirm-password"
           name="confirm-password"
-          label="Type it again"
+          label={i18nT("typeItAgain")}
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.target.value)}
           required
@@ -179,7 +178,7 @@ function ResetPasswordForm() {
         {errorField === null && <FormProblem>{error}</FormProblem>}
 
         <Button type="submit" size="lg" className={authControl} busy={isLoading}>
-          {isLoading ? "Saving…" : "Save new password"}
+          {isLoading ? i18nT("saving") : i18nT("saveNewPassword")}
         </Button>
       </form>
     </>

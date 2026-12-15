@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import React from "react"
 
@@ -25,13 +26,14 @@ export function ChartRoom({ className }: { className?: string }) {
  * five more chunks and moved the chunks around them. A code fetch is no read, so there's no read's toast to keep quiet either.
  */
 export function ChartFailed({ className, retry }: { className?: string; retry: () => void }) {
+      const { t: i18nT } = useTranslation();
+    
     return (
         // A column, so the words wrap in the room's width and Try again stays in view.
         <div data-chart-failed="" role="status" className={cn("flex flex-col items-start justify-center gap-3", ROOM, className)}>
-            <p className="text-sm text-ink-2">Couldn&apos;t load this chart. Check your connection, then try again.</p>
+            <p className="text-sm text-ink-2">{i18nT("couldnTLoadThisChart")}</p>
             <Button type="button" variant="secondary" size="sm" onClick={retry}>
-                Try again
-            </Button>
+                {i18nT("tryAgain")}</Button>
         </div>
     )
 }

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import dynamic from "next/dynamic"
 import { DocAccessNote } from "@/components/docEditor/DocAccessNote"
@@ -25,6 +26,8 @@ const GuestConversation = dynamic(() => import("@/components/docComments/GuestCo
  * again, never "No comments yet" (I19, N46).
  */
 export const DocMobileCommentList = ({ docId }: { docId: string }) => {
+      const { t: i18nT } = useTranslation();
+    
     const t = useDocThreads(docId)
     const view = useThreadList(docId, t)
     // "No comments yet" only when the whole page is: not over guests' comments.
@@ -55,7 +58,7 @@ export const DocMobileCommentList = ({ docId }: { docId: string }) => {
                 {t.isError ? (
                     // In the trash (410): nothing to try again, and nothing to add.
                     t.isDeleted ? (
-                        <EmptyState icon={MessageSquare} title="This doc was deleted" description="Its comments come back if the doc is restored." className="py-8" />
+                        <EmptyState icon={MessageSquare} title={i18nT("thisDocWasDeleted")} description={i18nT("itsCommentsComeBackIf")} className="py-8" />
                     ) : (
                         <ErrorState subject="the comments" detail={t.errorDetail} onRetry={() => void t.mutate()} className="py-8" />
                     )
@@ -64,29 +67,28 @@ export const DocMobileCommentList = ({ docId }: { docId: string }) => {
                 ) : view.list.length === 0 && view.person ? (
                     <EmptyState
                         icon={MessageSquare}
-                        title={view.tab === "open" ? `No open threads from ${view.personName}` : `Nothing resolved from ${view.personName}`}
+                        title={view.tab === "open" ? i18nT("noOpenThreadsFrom", { value0: (view.personName) }) : i18nT("nothingResolvedFrom", { value0: (view.personName) })}
                         className="py-8"
                         action={
                             <Button variant="outline" size="sm" onClick={() => view.setPerson("")}>
-                                Show everyone&apos;s
-                            </Button>
+                                {i18nT("showEveryoneS")}</Button>
                         }
                     />
                 ) : view.list.length === 0 && view.tab === "resolved" ? (
                     <EmptyState
                         icon={MessageSquare}
-                        title="Nothing resolved yet"
-                        description="Resolve a thread when it's settled. It's kept here, and can be reopened."
+                        title={i18nT("nothingResolvedYet")}
+                        description={i18nT("resolveAThreadWhenIt")}
                         className="py-8"
                     />
                 ) : view.list.length === 0 && guests === false ? (
                     <EmptyState
                         icon={MessageSquare}
-                        title="No comments yet"
+                        title={i18nT("noCommentsYet2")}
                         description={
                             t.canComment
-                                ? "Select text in the doc and tap Comment, or comment on the page below."
-                                : "No one has commented on this doc yet."
+                                ? i18nT("selectTextInTheDoc2")
+                                : i18nT("noOneHasCommentedOn")
                         }
                         className="py-8"
                     />
@@ -105,8 +107,8 @@ export const DocMobileCommentList = ({ docId }: { docId: string }) => {
                 <CommentFoot>
                     <CommentComposer
                         docId={docId}
-                        placeholder="Comment on this page…"
-                        label="Comment on the page"
+                        placeholder={i18nT("commentOnThisPage")}
+                        label={i18nT("commentOnThePage")}
                         sendLabel="Comment"
                         onSend={(b) => t.start({ kind: "none" }, b)}
                     />

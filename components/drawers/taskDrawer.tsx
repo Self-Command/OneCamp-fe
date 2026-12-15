@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { BadgeCheck, Link, Trash2 } from "@/lib/icons"
 import {
@@ -31,6 +32,8 @@ interface TaskDrawerProps {
 }
 
 export function TaskDrawer({ drawerOpenState, setOpenState, taskId }: TaskDrawerProps) {
+      const { t: i18nT } = useTranslation();
+    
     const copyToClipboard = useCopyToClipboard()
     const taskInfo = useFetchOnlyOnce<TaskInfoRawInterface>(
         taskId ? `${GetEndpointUrl.GetTaskInfo}/${taskId}` : "",
@@ -76,20 +79,20 @@ export function TaskDrawer({ drawerOpenState, setOpenState, taskId }: TaskDrawer
         <Drawer detent="menu" onOpenChange={closeDrawer} open={drawerOpenState}>
             <DrawerContent>
                 <DrawerHeader className="sr-only">
-                    <DrawerTitle>Task actions</DrawerTitle>
-                    <DrawerDescription>Quick actions for this task.</DrawerDescription>
+                    <DrawerTitle>{i18nT("taskActions")}</DrawerTitle>
+                    <DrawerDescription>{i18nT("quickActionsForThisTask")}</DrawerDescription>
                 </DrawerHeader>
                 <div className="pb-2">
-                    <SheetGroup label="Task">
-                    <DrawerItem icon={Link} label="Copy task link" onClick={copyTaskLink} />
-                    {canEdit && isActive && <DrawerItem icon={BadgeCheck} label="Ask for approval…" onClick={askForApproval} />}
+                    <SheetGroup label={i18nT("task")}>
+                    <DrawerItem icon={Link} label={i18nT("copyTaskLink")} onClick={copyTaskLink} />
+                    {canEdit && isActive && <DrawerItem icon={BadgeCheck} label={i18nT("askForApproval")} onClick={askForApproval} />}
                 </SheetGroup>
                     {/* What destroys is alone, and last (design v3, mobile C7). */}
                     {isActive && canDelete && (
-                        <SheetGroup label="Delete">
+                        <SheetGroup label={i18nT("delete")}>
                             <DrawerItem
                                 icon={Trash2}
-                                label="Delete task"
+                                label={i18nT("deleteTask2")}
                                 onClick={handleDeleteTask}
                                 destructive
                             />

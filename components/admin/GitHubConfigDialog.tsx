@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // GitHubConfigDialog — admin UI to manage GitHub App credentials (OAuth client
 // id/secret + webhook secret) without touching env files or redeploying.
@@ -50,6 +51,8 @@ export default function GitHubConfigDialog({
     /** Why the dialog opened, when something other than the admin opened it. */
     reason?: string
 }) {
+      const { t: i18nT } = useTranslation();
+    
     const { toast } = useToast()
     const [status, setStatus] = useState<GitHubConfigStatus | null>(null)
     const [loading, setLoading] = useState(false)
@@ -94,12 +97,12 @@ export default function GitHubConfigDialog({
             setStatus(s)
             setClientSecret("")
             setWebhookSecret("")
-            toast({ title: "GitHub credentials saved" })
+            toast({ title: i18nT("gitHubCredentialsSaved") })
             onSaved?.()
         } catch (e) {
             toast({
-                title: "Couldn't save the GitHub credentials",
-                description: saidHere(e, "Try again in a moment."),
+                title: i18nT("couldnTSaveTheGitHub"),
+                description: saidHere(e, i18nT("tryAgainInAMoment")),
                 variant: "destructive",
             })
         } finally {
@@ -113,18 +116,17 @@ export default function GitHubConfigDialog({
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="sm:max-w-md">
                 <DialogHeader>
-                    <DialogTitle>GitHub app credentials</DialogTitle>
+                    <DialogTitle>{i18nT("gitHubAppCredentials")}</DialogTitle>
                     <DialogDescription>
-                        The client ID and secret of your GitHub OAuth app. Secrets are encrypted when saved and never shown again.
-                    </DialogDescription>
+                        {i18nT("theClientIDAndSecret")}</DialogDescription>
                 </DialogHeader>
 
                 {reason && <p className="rounded-lg bg-sunken px-3 py-2 text-sm text-foreground">{reason}</p>}
 
                 {loadFailed ? (
                     <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-raised px-3 py-2.5 shadow-e1">
-                        <p className="text-sm text-muted-foreground">Couldn&apos;t load the GitHub credentials.<SaysLoadFailure /></p>
-                        <Button variant="outline" size="sm" className="h-8" onClick={load}>Try again</Button>
+                        <p className="text-sm text-muted-foreground">{i18nT("couldnTLoadTheGitHub")}<SaysLoadFailure /></p>
+                        <Button variant="outline" size="sm" className="h-8" onClick={load}>{i18nT("tryAgain")}</Button>
                     </div>
                 ) : (
                     <>
@@ -132,7 +134,7 @@ export default function GitHubConfigDialog({
                             // Words, not a pill with an icon: set up or not, and from where.
                             <p className="text-xs">
                                 <span className={cn("font-medium", status.configured ? "text-success-ink" : "text-muted-foreground")}>
-                                    {status.configured ? "Set up" : "Not set up"}
+                                    {status.configured ? i18nT("setUp") : i18nT("notSetUp")}
                                 </span>
                                 {source && <span className="text-muted-foreground">, {source}</span>}
                             </p>
@@ -140,7 +142,7 @@ export default function GitHubConfigDialog({
 
                         <div className="space-y-4 py-2">
                             <div className="space-y-1.5">
-                                <Label htmlFor="github-client-id" className="text-xs text-muted-foreground">Client ID</Label>
+                                <Label htmlFor="github-client-id" className="text-xs text-muted-foreground">{i18nT("clientID")}</Label>
                                 <Input
                                     id="github-client-id"
                                     value={clientId}
@@ -153,7 +155,7 @@ export default function GitHubConfigDialog({
                                 />
                             </div>
                             <div className="space-y-1.5">
-                                <Label htmlFor="github-client-secret" className="text-xs text-muted-foreground">Client secret</Label>
+                                <Label htmlFor="github-client-secret" className="text-xs text-muted-foreground">{i18nT("clientSecret")}</Label>
                                 {/* new-password: a browser never fills the admin's own
                                     saved password into a secret field. */}
                                 <Input
@@ -161,7 +163,7 @@ export default function GitHubConfigDialog({
                                     type="password"
                                     value={clientSecret}
                                     onChange={(e) => setClientSecret(e.target.value)}
-                                    placeholder={status?.has_client_secret ? "••••••••" : "From your OAuth app"}
+                                    placeholder={status?.has_client_secret ? "••••••••" : i18nT("fromYourOAuthApp")}
                                     disabled={loading}
                                     autoComplete="new-password"
                                     aria-describedby={status?.has_client_secret ? "github-client-secret-help" : undefined}
@@ -169,26 +171,24 @@ export default function GitHubConfigDialog({
                                 />
                                 {status?.has_client_secret && (
                                     <p id="github-client-secret-help" className="text-xs text-muted-foreground">
-                                        Saved. Leave it blank to keep it.
-                                    </p>
+                                        {i18nT("savedLeaveItBlankTo")}</p>
                                 )}
                             </div>
                             <div className="space-y-1.5">
-                                <Label htmlFor="github-webhook-secret" className="text-xs text-muted-foreground">Webhook secret</Label>
+                                <Label htmlFor="github-webhook-secret" className="text-xs text-muted-foreground">{i18nT("webhookSecret")}</Label>
                                 <Input
                                     id="github-webhook-secret"
                                     type="password"
                                     value={webhookSecret}
                                     onChange={(e) => setWebhookSecret(e.target.value)}
-                                    placeholder={status?.has_webhook_secret ? "••••••••" : "Optional"}
+                                    placeholder={status?.has_webhook_secret ? "••••••••" : i18nT("optional")}
                                     disabled={loading}
                                     autoComplete="new-password"
                                     aria-describedby="github-webhook-secret-help"
                                     className="h-8"
                                 />
                                 <p id="github-webhook-secret-help" className="text-xs text-muted-foreground">
-                                    Checks that webhook deliveries really come from GitHub.
-                                    {status?.has_webhook_secret ? " Saved. Leave it blank to keep it." : ""}
+                                    {i18nT("checksThatWebhookDeliveriesReally")}{status?.has_webhook_secret ? i18nT("savedLeaveItBlankTo") : ""}
                                 </p>
                             </div>
                         </div>
@@ -196,9 +196,9 @@ export default function GitHubConfigDialog({
                 )}
 
                 <DialogFooter>
-                    <Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
+                    <Button variant="ghost" onClick={() => onOpenChange(false)}>{i18nT("cancel")}</Button>
                     <Button onClick={() => void handleSave()} disabled={loading || loadFailed || !clientId.trim()} busy={saving}>
-                        {saving ? "Saving…" : "Save credentials"}
+                        {saving ? i18nT("saving") : i18nT("saveCredentials")}
                     </Button>
                 </DialogFooter>
             </DialogContent>

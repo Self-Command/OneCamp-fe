@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * A board's link, for its guest (miro-33): view, comment or edit, perhaps
@@ -142,6 +143,8 @@ function NameFoot({ children }: { children: React.ReactNode }) {
 }
 
 export function GuestBoardLink({ token }: { token: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const [name, saveName] = useGuestName(token)
   const unlock = React.useRef<string | null>(null)
   if (unlock.current === null && typeof window !== "undefined") unlock.current = keptUnlock(token)
@@ -208,7 +211,7 @@ export function GuestBoardLink({ token }: { token: string }) {
     return (
       <PublicCard surface="guest-board" high band={false} tile={<LockTile />} title={answer.msg} line="Whoever shared the board with you has its password.">
         <SecretForm
-          label="Password"
+          label={i18nT("password")}
           action="Open the board"
           autoComplete="current-password"
           onSubmit={async (password) => {
@@ -225,7 +228,7 @@ export function GuestBoardLink({ token }: { token: string }) {
     )
   }
   if (answer && !answer.ok && answer.status !== 429 && answer.status >= 400 && answer.status < 500) return gone
-  if (!answer?.ok) return <GuestNotYet trouble={first.trouble} gone={gone} shape="board" label="Opening the shared board…" />
+  if (!answer?.ok) return <GuestNotYet trouble={first.trouble} gone={gone} shape="board" label={i18nT("openingTheSharedBoard")} />
   const session = answer.data
   if (session.resource_type !== "board" || !session.document_name) return gone
   // Writes by name only; any other role reads.
@@ -240,7 +243,7 @@ export function GuestBoardLink({ token }: { token: string }) {
       surface="guest-board"
       workspaceName={session.workspace_name}
       fill
-      title={session.title || "Shared board"}
+      title={session.title || i18nT("sharedBoard")}
       actions={
         <span className="inline-flex items-center rounded-sm bg-muted px-1.5 py-0.5 text-2xs font-medium text-muted-foreground" data-link-role={role}>
           {ROLE_TAG[role]}

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 
@@ -22,6 +23,8 @@ interface AddMemberComboboxProps {
 
 /** Add someone to a project, a team or a channel: choose them, then Add member. */
 export function AddMemberCombobox({ url, onAdd, searchPlaceholder = "Find someone…", empty = "Nobody by that name.", portalled = true }: AddMemberComboboxProps) {
+      const { t: i18nT } = useTranslation();
+    
     const [chosen, setChosen] = React.useState("")
     const people = useFetch<UserListInterfaceResp>(url)
     const users = people.data?.users ?? []
@@ -37,13 +40,13 @@ export function AddMemberCombobox({ url, onAdd, searchPlaceholder = "Find someon
     return (
         <div className="flex items-center gap-2">
             <Combobox>
-                <ComboboxField aria-label="Person to add" placeholder="Add a person…" className="min-w-0 flex-1 sm:max-w-[16rem]">
+                <ComboboxField aria-label={i18nT("personToAdd")} placeholder={i18nT("addAPerson")} className="min-w-0 flex-1 sm:max-w-[16rem]">
                     {person ? displayNameOf(person) : undefined}
                 </ComboboxField>
-                <ComboboxContent label="People to add" portalled={portalled} selected={chosen || undefined}>
+                <ComboboxContent label={i18nT("peopleToAdd")} portalled={portalled} selected={chosen || undefined}>
                     <ComboboxInput placeholder={searchPlaceholder} />
                     <ComboboxList>
-                        <ComboboxEmpty>{people.isLoading ? "Loading people…" : empty}</ComboboxEmpty>
+                        <ComboboxEmpty>{people.isLoading ? i18nT("loadingPeople") : empty}</ComboboxEmpty>
                         {users.map((user) => (
                             <UserComboboxItem
                                 key={user.user_uuid}
@@ -62,8 +65,7 @@ export function AddMemberCombobox({ url, onAdd, searchPlaceholder = "Find someon
                 </ComboboxContent>
             </Combobox>
             <Button className="h-11 shrink-0 md:h-8" onClick={() => void add()} disabled={!chosen}>
-                Add member
-            </Button>
+                {i18nT("addMember2")}</Button>
         </div>
     )
 }

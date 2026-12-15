@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { type RefObject } from "react";
 import type { Day } from "date-fns";
@@ -45,24 +46,26 @@ function Row({ label, children, phone }: { label: string; children: React.ReactN
 
 /** The layout's choices: the hour's height, the weekend, week numbers and the week's first day. */
 export function ViewOptionRows({ phone }: { phone?: boolean }) {
+      const { t: i18nT } = useTranslation();
+    
     const { view } = useCalendarChoices();
     return (
         <div className="flex flex-col py-1" data-view-option-rows="">
-            <Row label="Density" phone={phone}>
-                <SegmentedControl value={view.density} onValueChange={(density) => setView({ density })} options={DENSITIES} aria-label="Density" />
+            <Row label={i18nT("density")} phone={phone}>
+                <SegmentedControl value={view.density} onValueChange={(density) => setView({ density })} options={DENSITIES} aria-label={i18nT("density")} />
             </Row>
-            <Row label="Show weekends" phone={phone}>
-                <Switch checked={view.weekends} onCheckedChange={(on) => setView({ weekends: on })} aria-label="Show weekends" />
+            <Row label={i18nT("showWeekends")} phone={phone}>
+                <Switch checked={view.weekends} onCheckedChange={(on) => setView({ weekends: on })} aria-label={i18nT("showWeekends")} />
             </Row>
-            <Row label="Week numbers" phone={phone}>
-                <Switch checked={view.weekNumbers} onCheckedChange={(on) => setView({ weekNumbers: on })} aria-label="Week numbers" />
+            <Row label={i18nT("weekNumbers")} phone={phone}>
+                <Switch checked={view.weekNumbers} onCheckedChange={(on) => setView({ weekNumbers: on })} aria-label={i18nT("weekNumbers")} />
             </Row>
-            <Row label="Week starts on" phone={phone}>
+            <Row label={i18nT("weekStartsOn")} phone={phone}>
                 <SegmentedControl
                     value={String(view.weekStartsOn)}
                     onValueChange={(v) => setView({ weekStartsOn: Number(v) as Day })}
                     options={STARTS.map((s) => ({ ...s, label: s.label.slice(0, 3), title: s.label }))}
-                    aria-label="Week starts on"
+                    aria-label={i18nT("weekStartsOn")}
                 />
             </Row>
         </div>
@@ -79,13 +82,15 @@ export function ViewOptionRows({ phone }: { phone?: boolean }) {
  * under it (components/ui/overlay, V-43b's design review).
  */
 export function ViewOptions({ span, onSpan, link, onPrint, week, withWeek = false }: { span: CalendarSpan; onSpan: () => void; link: () => string; onPrint: () => void; week?: RefObject<Date>; withWeek?: boolean }) {
+      const { t: i18nT } = useTranslation();
+    
     const pick = (s: CalendarSpan) => {
         setView({ span: s });
         onSpan();
     };
     const lengths = (label: string, spans: readonly CalendarSpan[]) => (
         <Row label={label}>
-            <SegmentedControl value={span} onValueChange={pick} options={spans.map((s) => ({ value: s, label: s[0], title: `${s[0]} ${label.toLowerCase()}` }))} aria-label={`Custom view in ${label.toLowerCase()}`} />
+            <SegmentedControl value={span} onValueChange={pick} options={spans.map((s) => ({ value: s, label: s[0], title: `${s[0]} ${label.toLowerCase()}` }))} aria-label={i18nT("customViewIn", { value0: (label.toLowerCase()) })} />
         </Row>
     );
     return (
@@ -96,21 +101,19 @@ export function ViewOptions({ span, onSpan, link, onPrint, week, withWeek = fals
                         <YourWeekPanel weekStart={week.current} />
                     </div>
                 ) : null}
-                <p className="px-3 pb-0.5 pt-2.5 text-meta font-medium text-ink-3">Custom view</p>
+                <p className="px-3 pb-0.5 pt-2.5 text-meta font-medium text-ink-3">{i18nT("customView")}</p>
                 {lengths("Days", DAYS)}
                 {lengths("Weeks", WEEKS)}
-                <p className="mt-1 border-t border-line px-3 pb-0.5 pt-2.5 text-meta font-medium text-ink-3">Layout</p>
+                <p className="mt-1 border-t border-line px-3 pb-0.5 pt-2.5 text-meta font-medium text-ink-3">{i18nT("layout")}</p>
                 <ViewOptionRows />
             </OverlayBody>
             <OverlayFooter className="flex gap-2 border-t border-line p-2">
                 <Button variant="secondary" size="sm" className="flex-1" onClick={() => void copyToClipboard(link(), "A link to this view")}>
                     <Copy />
-                    Copy link to this view
-                </Button>
+                    {i18nT("copyLinkToThisView")}</Button>
                 <Button variant="secondary" size="sm" onClick={onPrint}>
                     <Printer />
-                    Print
-                </Button>
+                    {i18nT("print")}</Button>
             </OverlayFooter>
         </div>
     );

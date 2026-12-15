@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import type * as TooltipKit from "@/components/ui/tooltip"
@@ -42,6 +43,8 @@ export function UnsavedMark({
   onRetry: () => void
   tip: typeof TooltipKit
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const editing = !!useTableEdit()
   const mark = React.useRef<HTMLButtonElement>(null)
   React.useLayoutEffect(() => {
@@ -60,7 +63,7 @@ export function UnsavedMark({
             ref={mark}
             type="button"
             data-unsaved-mark=""
-            aria-label={`Retry saving ${what}`}
+            aria-label={i18nT("retrySaving", { value0: (what) })}
             onClick={(e) => {
               handOn(e.currentTarget)
               onRetry()
@@ -69,7 +72,7 @@ export function UnsavedMark({
             <span aria-hidden="true" />
           </button>
         </TooltipTrigger>
-        <TooltipContent>{`Not saved · Retry saving ${what}`}</TooltipContent>
+        <TooltipContent>{i18nT("notSavedRetrySaving", { value0: (what) })}</TooltipContent>
       </Tooltip>
     </TooltipProvider>
   )

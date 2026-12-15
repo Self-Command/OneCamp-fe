@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The cards of a message's links to other sites (chat P4, C26, Slack's
 // unfurls), beside WorkLinkCards' cards for this workspace's own tasks, docs
@@ -115,8 +116,10 @@ const domainOf = (url: string) => {
 
 /** A card's room while it comes: the card's own size, so nothing moves when it lands. */
 export function PreviewSkeleton() {
+    const { t: i18nT } = useTranslation();
+  
   return (
-    <div data-card-skeleton="" role="status" aria-label="Loading the link's preview" className="flex w-full max-w-[520px] min-w-0 gap-3 rounded-xl bg-raised p-3 shadow-e1">
+    <div data-card-skeleton="" role="status" aria-label={i18nT("loadingTheLinkSPreview")} className="flex w-full max-w-[520px] min-w-0 gap-3 rounded-xl bg-raised p-3 shadow-e1">
       <span className="flex min-w-0 flex-1 flex-col gap-2 py-1">
         <span className="h-2.5 w-1/4 rounded-[5px] bg-press motion-safe:animate-shimmer" />
         <span className="h-2.5 w-3/5 rounded-[5px] bg-press motion-safe:animate-shimmer" />
@@ -128,6 +131,8 @@ export function PreviewSkeleton() {
 }
 
 export function PreviewCard({ card, mayRemove, onRemove }: { card: LinkCard; mayRemove?: boolean; onRemove: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [thumb, setThumb] = useState(!!card.image_url)
   const [icon, setIcon] = useState(!!card.icon_url)
   const site = card.site_name || domainOf(card.url)
@@ -166,8 +171,8 @@ export function PreviewCard({ card, mayRemove, onRemove }: { card: LinkCard; may
         // card. A phone takes cards off from the message's sheet instead.
         <button
           type="button"
-          aria-label={`Remove the preview of ${site}`}
-          title="Remove preview"
+          aria-label={i18nT("removeThePreviewOf", { value0: (site) })}
+          title={i18nT("removePreview")}
           onClick={onRemove}
           className="absolute -right-2 -top-2 flex size-6 items-center justify-center rounded-sm bg-raised text-ink-2 opacity-0 shadow-e1 transition-opacity hover:text-ink focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-ring group-hover/preview:opacity-100 [@media(hover:none)]:hidden"
         >

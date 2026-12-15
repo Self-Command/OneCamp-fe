@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A channel shared with a guest from another company: read it, open threads,
 // and (when the link allows) post and reply. No account; the link is the key,
@@ -39,6 +40,8 @@ function byDay<T extends { id: string; created_at: string }>(list: T[], render: 
 }
 
 export default function GuestChannelPage({ params }: { params: Promise<{ token: string }> }) {
+    const { t: i18nT } = useTranslation();
+  
   const { token } = use(params)
   const [state, setState] = useState<"loading" | "ready" | "missing">("loading")
   // Why the page can't refresh just now; it keeps trying.
@@ -123,7 +126,7 @@ export default function GuestChannelPage({ params }: { params: Promise<{ token: 
   }
 
   const gone = <PublicGone surface="guest-channel" noun="shared channel" detail="The link may have expired or been turned off. Ask the person who shared it for a new one." />
-  if (state === "loading") return <GuestNotYet trouble={trouble} gone={gone} shape="chat" label="Opening the channel…" />
+  if (state === "loading") return <GuestNotYet trouble={trouble} gone={gone} shape="chat" label={i18nT("openingTheChannel")} />
   if (state === "missing") return gone
 
   return (
@@ -148,21 +151,21 @@ export default function GuestChannelPage({ params }: { params: Promise<{ token: 
                 <div className="mb-4 text-center">
                   {/* A 28px ghost pill, centred; a Button, so a finger's 44px target (app/phone.css F3). */}
                   <Button variant="ghost" size="sm" className="rounded-[14px] px-3" onClick={loadOlder} disabled={loadingMore}>
-                    {loadingMore ? "Loading…" : "Load earlier"}
+                    {loadingMore ? i18nT("loading") : i18nT("loadEarlier")}
                   </Button>
                   {olderFailed && (
-                    <p role="alert" className="mt-1 text-xs text-danger-ink">Couldn&apos;t load earlier messages. Try again.<SaysLoadFailure /></p>
+                    <p role="alert" className="mt-1 text-xs text-danger-ink">{i18nT("couldnTLoadEarlierMessages")}<SaysLoadFailure /></p>
                   )}
                 </div>
               )}
-              {messages.length === 0 && outbox.length === 0 && <p className="text-center text-sm text-muted-foreground">No messages yet.</p>}
+              {messages.length === 0 && outbox.length === 0 && <p className="text-center text-sm text-muted-foreground">{i18nT("noMessagesYet")}</p>}
               <ol className="mx-auto grid w-full max-w-[808px] gap-4">
                 {byDay(messages, (m) => (
                   <li key={m.id}>
                     <GuestChannelRow author={m.author} text={m.text} createdAt={m.created_at} own={!!name && m.author === name}>
                       <button type="button" data-touch-target="" onClick={() => setThread(m.id)} className="mt-1 flex items-center gap-1 rounded-sm text-xs text-muted-foreground hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70">
                         <MessageSquare className="h-3 w-3" aria-hidden />
-                        {m.reply_count > 0 ? `${m.reply_count} ${m.reply_count === 1 ? "reply" : "replies"}` : canPost ? "Reply" : "Open"}
+                        {m.reply_count > 0 ? `${m.reply_count} ${m.reply_count === 1 ? "reply" : "replies"}` : canPost ? i18nT("reply") : i18nT("open")}
                       </button>
                     </GuestChannelRow>
                   </li>
@@ -179,7 +182,7 @@ export default function GuestChannelPage({ params }: { params: Promise<{ token: 
               <GuestGateComposer
                 name={name}
                 onName={setName}
-                placeholder={`Message #${channel}`}
+                placeholder={i18nT("message", { value0: (channel) })}
                 optimistic
                 onSend={(text) => send({ id: `out-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, text, created_at: new Date().toISOString(), failed: false })}
               />
@@ -195,6 +198,8 @@ export default function GuestChannelPage({ params }: { params: Promise<{ token: 
 }
 
 function Thread({ token, postId, canPost, name, onName, onClose, onReplied }: { token: string; postId: string; canPost: boolean; name: string; onName: (name: string) => void; onClose: () => void; onReplied: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [data, setData] = useState<{ message: GuestChannelMessage; replies: GuestChannelMessage[] } | null>(null)
   const [missing, setMissing] = useState(false)
   // Why the thread can't load or refresh just now; it keeps trying.
@@ -217,16 +222,16 @@ function Thread({ token, postId, canPost, name, onName, onClose, onReplied }: { 
     <aside className="flex w-full min-w-0 flex-col border-line sm:w-96 sm:border-l">
       <div className="flex h-12 items-center gap-2 border-b border-line px-3">
         {/* Back to the channel where the thread covers it, a cross where it sits beside it. */}
-        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={onClose} aria-label="Close the thread">
+        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={onClose} aria-label={i18nT("closeTheThread")}>
           <ArrowLeft className="h-4 w-4 sm:hidden" aria-hidden="true" />
           <X className="hidden h-4 w-4 sm:block" aria-hidden="true" />
         </Button>
-        <span className="text-sm font-medium">Thread</span>
+        <span className="text-sm font-medium">{i18nT("thread")}</span>
       </div>
       {data && !missing && <GuestTroubleNote trouble={trouble} />}
       <div className="min-h-0 flex-1 overflow-y-auto p-4">
         {missing ? (
-          <p className="text-sm text-muted-foreground">That message isn&apos;t here any more.</p>
+          <p className="text-sm text-muted-foreground">{i18nT("thatMessageIsnTHere")}</p>
         ) : !data ? (
           <GuestPanelPending trouble={trouble} />
         ) : (
@@ -248,7 +253,7 @@ function Thread({ token, postId, canPost, name, onName, onClose, onReplied }: { 
         <GuestGateComposer
           name={name}
           onName={onName}
-          placeholder="Reply"
+          placeholder={i18nT("reply")}
           onSend={async (text) => {
             const res = await postGuestMessage(token, { display_name: name, text, reply_to: postId })
             if (res.ok) {

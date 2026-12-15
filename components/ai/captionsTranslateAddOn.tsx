@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useEffect, useRef, useState } from "react"
 import { useAIAvailable } from "@/hooks/useClientConfig"
@@ -44,6 +45,8 @@ function keepLanguage(lang: string | null) {
 type Done = { language: string; model: string; lines: Record<string, string> }
 
 function useCaptionsTranslate(lines: CaptionLine[], guest: boolean) {
+      const { t: i18nT } = useTranslation();
+    
     const available = useAIAvailable() && !guest
     const [language, setLanguage] = useState<string | null>(null)
     const [done, setDone] = useState<Done | null>(null)
@@ -92,18 +95,18 @@ function useCaptionsTranslate(lines: CaptionLine[], guest: boolean) {
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                         <Button type="button" variant="outline" size="sm" className="h-9 w-full justify-between gap-2 font-normal max-md:h-11">
-                            <span className="text-ink-3">Captions in</span>
+                            <span className="text-ink-3">{i18nT("captionsIn")}</span>
                             <span className="flex min-w-0 items-center gap-1 truncate text-foreground">
                                 {language ?? ORIGINAL}
                                 <ChevronDown className="size-4 shrink-0" aria-hidden />
                             </span>
                         </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" aria-label="Captions in">
+                    <DropdownMenuContent align="end" aria-label={i18nT("captionsIn")}>
                         <LanguageRadios value={language} languages={AI_LANGUAGES} onPick={choose} />
                     </DropdownMenuContent>
                 </DropdownMenu>
-                {translated?.model ? <p className="mt-1.5 text-meta text-ink-3">Translated by {translated.model}</p> : null}
+                {translated?.model ? <p className="mt-1.5 text-meta text-ink-3">{i18nT("translatedBy")}{" "}{translated.model}</p> : null}
                 {on && note ? (
                     <p role="status" className="mt-1 text-meta text-ink-2">
                         {CAPTIONS_NOTE_WORDS[note]}

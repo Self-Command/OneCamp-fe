@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * A row's comments, in its record (tables A8; business/TableComments): the
@@ -45,6 +46,8 @@ export interface RowCommentsProps {
 }
 
 export default function RowComments({ rowId, tableId, fields, target, onTargetDone, focusThread, onCellCounts, compose = 0 }: RowCommentsProps) {
+    const { t: i18nT } = useTranslation();
+  
   const self = useFetchOnlyOnce<UserProfileInterface>(GetEndpointUrl.SelfProfile)
   const me = self.data?.data
   const t = useRowThreads(rowId, me)
@@ -100,24 +103,22 @@ export default function RowComments({ rowId, tableId, fields, target, onTargetDo
   )
 
   return (
-    <section data-row-comments="" aria-label="Comments" className="mt-6">
+    <section data-row-comments="" aria-label={i18nT("comments")} className="mt-6">
       <h3 className="flex h-8 items-center gap-1.5 text-ui-sm font-medium text-ink-2">
         <MessageSquare className="size-3.5 text-ink-3" aria-hidden="true" />
-        Comments
-        {total > 0 ? <span className="font-normal text-ink-3">· {total}</span> : null}
+        {i18nT("comments")}{total > 0 ? <span className="font-normal text-ink-3">· {total}</span> : null}
       </h3>
 
       {t.status === "error" ? (
         <div role="alert" className="flex flex-wrap items-center gap-2 text-meta text-danger-ink">
-          {t.error || "Couldn't read this row's comments."}
+          {t.error || i18nT("couldnTReadThisRow")}
           <Button size="sm" variant="ghost" onClick={() => void t.refresh()}>
-            Try again
-          </Button>
+            {i18nT("tryAgain")}</Button>
         </div>
       ) : t.status === "loading" && t.threads.length === 0 ? (
-        <Loader2 className="size-3.5 animate-spin text-ink-3" aria-label="Reading the comments" />
+        <Loader2 className="size-3.5 animate-spin text-ink-3" aria-label={i18nT("readingTheComments")} />
       ) : open.length === 0 && resolved.length === 0 ? (
-        <p className="text-meta text-ink-3">No comments yet. Ask a question, or leave a note for whoever picks this row up.</p>
+        <p className="text-meta text-ink-3">{i18nT("noCommentsYetAskA2")}</p>
       ) : null}
 
       {open.length > 0 ? <div className="mt-1 space-y-2">{open.map(card)}</div> : null}
@@ -125,7 +126,7 @@ export default function RowComments({ rowId, tableId, fields, target, onTargetDo
       {resolved.length > 0 ? (
         <>
           <Button size="sm" variant="ghost" className="-mx-2 mt-1 text-ink-3" aria-expanded={showResolved} onClick={() => setShowResolved((s) => !s)}>
-            {showResolved ? "Hide resolved" : resolved.length === 1 ? "Show 1 resolved thread" : `Show ${resolved.length} resolved threads`}
+            {showResolved ? i18nT("hideResolved") : resolved.length === 1 ? i18nT("show1ResolvedThread") : i18nT("showResolvedThreads", { value0: (resolved.length) })}
           </Button>
           {showResolved ? <div className="mt-1 space-y-2">{resolved.map(card)}</div> : null}
         </>
@@ -134,10 +135,10 @@ export default function RowComments({ rowId, tableId, fields, target, onTargetDo
       <div ref={box} className="mt-3" data-row-comment-box="">
         {targetField ? (
           <div className="mb-1.5 flex items-center gap-1 text-meta text-ink-2" data-comment-target={targetField.id}>
-            <span className="truncate">On {targetField.name}</span>
+            <span className="truncate">{i18nT("onEnabled")}{" "}{targetField.name}</span>
             <button
               type="button"
-              aria-label="Comment on the whole row instead"
+              aria-label={i18nT("commentOnTheWholeRow")}
               onClick={onTargetDone}
               data-touch-target=""
               className="flex size-6 items-center justify-center rounded-md text-ink-3 transition-colors duration-[140ms] ease-out hover:bg-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
@@ -150,8 +151,8 @@ export default function RowComments({ rowId, tableId, fields, target, onTargetDo
           // A new box for a new target: what was typed for the row stays with the row.
           key={targetField?.id ?? "row"}
           docId={uiKey}
-          placeholder={targetField ? `Comment on ${targetField.name}…` : "Add a comment…"}
-          label={targetField ? `Comment on ${targetField.name}` : "Comment on this row"}
+          placeholder={targetField ? i18nT("commentOn", { value0: (targetField.name) }) : i18nT("addAComment2")}
+          label={targetField ? i18nT("commentOn2", { value0: (targetField.name) }) : i18nT("commentOnThisRow")}
           sendLabel="Comment"
           uploads={false}
           autoFocus={!!targetField || pressedAtMount}

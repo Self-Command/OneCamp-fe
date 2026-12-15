@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * Find and replace over a table's view (tables G2b; gsheets-grid-01 item 3,
@@ -73,6 +74,8 @@ interface Found {
 const key = (m: TransformMatch) => `${m.row}:${m.field ?? ""}`
 
 export function FindBar({ mode, opened, tableId, shown, view, write: inOrder, undo, onReveal, onChanged, onClose, onFound }: FindBarProps) {
+    const { t: i18nT } = useTranslation();
+  
   const [text, setText] = React.useState("")
   const [replacing, setReplacing] = React.useState(mode === "replace")
   // A reader who may only view the table (V-170) finds, and replaces nothing.
@@ -266,7 +269,7 @@ export function FindBar({ mode, opened, tableId, shown, view, write: inOrder, un
   // step that scrolls the page to bring its row in carried the bar's field and count up under the app's bar and
   // the demo's banner. Pinned, it's opaque, over the rows, with a hairline over what slides under it.
   return (
-    <div ref={bar} role="search" aria-label="Find in this view" data-find-bar="" data-touch-group="" className="flex flex-wrap items-center gap-1 px-4 pb-1.5 max-sm:sticky max-sm:top-0 max-sm:z-[5] max-sm:bg-sheet max-sm:border-b max-sm:border-line max-sm:pt-1.5 sm:px-6">
+    <div ref={bar} role="search" aria-label={i18nT("findInThisView")} data-find-bar="" data-touch-group="" className="flex flex-wrap items-center gap-1 px-4 pb-1.5 max-sm:sticky max-sm:top-0 max-sm:z-[5] max-sm:bg-sheet max-sm:border-b max-sm:border-line max-sm:pt-1.5 sm:px-6">
       <label className={cn(box, "focus-within:focus-halo max-sm:basis-full")}>
         <Search className="size-3.5 shrink-0 text-ink-3" aria-hidden="true" />
         <input
@@ -278,50 +281,48 @@ export function FindBar({ mode, opened, tableId, shown, view, write: inOrder, un
           }}
           onKeyDown={keys((e) => step(e.shiftKey ? -1 : 1))}
           data-escape-own=""
-          aria-label="Find"
-          placeholder="Find in view"
+          aria-label={i18nT("find")}
+          placeholder={i18nT("findInView")}
           className={field}
         />
         <span role="status" className="shrink-0 tabular-nums text-meta text-ink-3">
           {said}
         </span>
       </label>
-      <Toggle label="Match case" on={flags.match_case} onToggle={() => toggle("match_case")}>
+      <Toggle label={i18nT("matchCase")} on={flags.match_case} onToggle={() => toggle("match_case")}>
         <CaseSensitive className="size-4" />
       </Toggle>
-      <Toggle label="Whole cell" on={flags.whole_cell} onToggle={() => toggle("whole_cell")}>
+      <Toggle label={i18nT("wholeCell")} on={flags.whole_cell} onToggle={() => toggle("whole_cell")}>
         <WholeWord className="size-4" />
       </Toggle>
-      <Toggle label="Regular expression" on={flags.regex} onToggle={() => toggle("regex")}>
+      <Toggle label={i18nT("regularExpression")} on={flags.regex} onToggle={() => toggle("regex")}>
         <span aria-hidden="true" className="font-mono text-meta">
           .*
         </span>
       </Toggle>
-      <Button type="button" variant="ghost" size="icon-sm" aria-label="Previous match" disabled={!found?.total} onClick={() => step(-1)}>
+      <Button type="button" variant="ghost" size="icon-sm" aria-label={i18nT("previousMatch")} disabled={!found?.total} onClick={() => step(-1)}>
         <ChevronUp className="size-4" />
       </Button>
-      <Button type="button" variant="ghost" size="icon-sm" aria-label="Next match" disabled={!found?.total} onClick={() => step(1)}>
+      <Button type="button" variant="ghost" size="icon-sm" aria-label={i18nT("nextMatch")} disabled={!found?.total} onClick={() => step(1)}>
         <ChevronDown className="size-4" />
       </Button>
       {canEdit ? (
-        <Button type="button" variant="ghost" size="icon-sm" aria-label={replacing ? "Hide replace" : "Show replace"} aria-expanded={replacing} onClick={() => setReplacing(!replacing)} className={cn("text-ink-3", replacing && "text-ink")}>
+        <Button type="button" variant="ghost" size="icon-sm" aria-label={replacing ? i18nT("hideReplace") : i18nT("showReplace")} aria-expanded={replacing} onClick={() => setReplacing(!replacing)} className={cn("text-ink-3", replacing && "text-ink")}>
           <Replace className="size-4" />
         </Button>
       ) : null}
-      <Button type="button" variant="ghost" size="icon-sm" aria-label="Close find" onClick={close}>
+      <Button type="button" variant="ghost" size="icon-sm" aria-label={i18nT("closeFind")} onClick={close}>
         <X className="size-4" />
       </Button>
       {replaceShown ? (
         <div className="flex w-full items-center gap-1.5">
           <label className={cn(box, "focus-within:focus-halo")}>
-            <input value={replace} onChange={(e) => setReplace(e.target.value)} onKeyDown={keys((e) => (e.metaKey || e.ctrlKey ? replaceAll() : replaceOne()))} data-escape-own="" aria-label="Replace with" placeholder="Replace with" className={field} />
+            <input value={replace} onChange={(e) => setReplace(e.target.value)} onKeyDown={keys((e) => (e.metaKey || e.ctrlKey ? replaceAll() : replaceOne()))} data-escape-own="" aria-label={i18nT("replaceWith")} placeholder={i18nT("replaceWith")} className={field} />
           </label>
           <Button type="button" variant="secondary" size="sm" busy={writing === "one"} disabled={writing === "all" || finding || !textField(current?.field)} aria-describedby={why ? whyId : undefined} onClick={replaceOne}>
-            Replace
-          </Button>
+            {i18nT("replace")}</Button>
           <Button type="button" size="sm" busy={writing === "all"} disabled={writing === "one" || finding || !found?.replaceable} aria-describedby={why ? whyId : undefined} onClick={replaceAll}>
-            Replace all
-          </Button>
+            {i18nT("replaceAll")}</Button>
         </div>
       ) : null}
       {replaceShown && why ? (

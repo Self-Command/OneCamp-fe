@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useId, useState } from "react"
 
@@ -33,6 +34,8 @@ function ReminderPicker({
   description = REMIND_WORDS.description,
   submit = REMIND_WORDS.submit,
 }: { initial?: Date; onPick: (at: Date) => void; onClose: () => void; title?: string; description?: string; submit?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const now = new Date()
   const formId = useId()
   const problemId = useId()
@@ -48,8 +51,7 @@ function ReminderPicker({
       footer={
         <>
           <Button type="button" variant="ghost" onClick={onClose}>
-            Cancel
-          </Button>
+            {i18nT("cancel")}</Button>
           <Button type="submit" form={formId} disabled={Boolean(problem)} aria-describedby={problem ? problemId : undefined}>
             {submit}
           </Button>

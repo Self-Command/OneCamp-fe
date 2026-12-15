@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { NotificationPreferencesCard } from "@/components/notifications/NotificationPreferencesCard"
 import { AgentNotePreferenceCard } from "@/components/notifications/AgentNotePreferenceCard"
@@ -17,21 +18,29 @@ import { SectionHeader } from "../SectionHeader"
 // Keywords and VIPs load after the page (their chips and people picker are
 // 50 KB of source): the section, its id for Search settings, and a skeleton
 // hold the place.
-const KeywordsAndVipsCard = dynamic(() => import("@/components/notifications/KeywordsAndVipsCard").then((m) => m.KeywordsAndVipsCard), {
-  loading: () => (
-    <SettingsSection id="notifications-keywords" title="Keywords and VIPs">
+function KeywordsAndVipsLoading() {
+  const { t: i18nT } = useTranslation();
+  return (
+    <SettingsSection id="notifications-keywords" title={i18nT("keywordsAndVIPs")}>
       <SettingsRowsSkeleton rows={2} control="field" />
     </SettingsSection>
-  ),
+  );
+}
+const KeywordsAndVipsCard = dynamic(() => import("@/components/notifications/KeywordsAndVipsCard").then((m) => m.KeywordsAndVipsCard), {
+  loading: KeywordsAndVipsLoading,
 })
 
 // Send me a test (A4 H3) rides the same chunk, with the panel it opens: its section's place, id and title hold it.
-const NotifyTestSection = dynamic(() => import("@/components/notifications/KeywordsAndVipsCard").then((m) => m.NotifyTestSection), {
-  loading: () => (
-    <SettingsSection id="notifications-test" title="Test" description="Check that notifications reach you, and see why or why not.">
+function NotifyTestLoading() {
+  const { t: i18nT } = useTranslation();
+  return (
+    <SettingsSection id="notifications-test" title={i18nT("test")} description={i18nT("checkThatNotificationsReachYou")}>
       <SettingsRowsSkeleton rows={1} control="button" />
     </SettingsSection>
-  ),
+  );
+}
+const NotifyTestSection = dynamic(() => import("@/components/notifications/KeywordsAndVipsCard").then((m) => m.NotifyTestSection), {
+  loading: NotifyTestLoading,
 })
 
 export default function NotificationSettingsPage() {

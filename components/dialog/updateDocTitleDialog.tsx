@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import {Button} from "@/components/ui/button";
 import {Controller, useForm} from "react-hook-form";
@@ -40,6 +41,8 @@ const UpdateDocTitleDialog: React.FC<UpdateDocDialogProps> = ({
                                                                 currentDocTitle,
                                                                 docId,
                                                               }) => {
+      const { t: i18nT } = useTranslation();
+    
     const {
         control,
         handleSubmit,
@@ -83,14 +86,13 @@ const UpdateDocTitleDialog: React.FC<UpdateDocDialogProps> = ({
             <DialogContent className="sm:max-w-md">
                 <DialogHeader>
                     {/* It said "Create Document" over a rename. */}
-                    <DialogTitle className="text-start">Rename doc</DialogTitle>
+                    <DialogTitle className="text-start">{i18nT("renameDoc")}</DialogTitle>
                     <DialogDescription className="sr-only">
-                        Give this doc a new title.
-                    </DialogDescription>
+                        {i18nT("giveThisDocANew")}</DialogDescription>
                 </DialogHeader>
                 <form onSubmit={handleSubmit(onSubmit)} className="grid gap-5">
                     <div className="grid gap-2">
-                        <Label htmlFor="docTitle">Title</Label>
+                        <Label htmlFor="docTitle">{i18nT("title")}</Label>
                         <Controller
                             name="doc_title"
                             control={control}
@@ -99,7 +101,7 @@ const UpdateDocTitleDialog: React.FC<UpdateDocDialogProps> = ({
                                     <Input
                                         {...field}
                                         id="docTitle"
-                                        placeholder="Untitled"
+                                        placeholder={i18nT("untitled")}
                                         autoFocus
                                         aria-invalid={!!error}
                                     />
@@ -112,13 +114,12 @@ const UpdateDocTitleDialog: React.FC<UpdateDocDialogProps> = ({
                     </div>
                     <DialogFooter>
                         <Button type="button" variant="outline" onClick={closeModal}>
-                            Cancel
-                        </Button>
+                            {i18nT("cancel")}</Button>
                         <Button
                             type="submit"
                             disabled={!isValid} busy={isSubmitting}
                         >
-                            {isSubmitting ? "Saving…" : "Save"}
+                            {isSubmitting ? i18nT("saving") : i18nT("save")}
                         </Button>
                     </DialogFooter>
                 </form>

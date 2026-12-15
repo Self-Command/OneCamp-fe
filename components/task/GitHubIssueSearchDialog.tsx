@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useState, useEffect, useCallback } from "react"
 import { Button } from "@/components/ui/button"
@@ -38,6 +39,8 @@ interface Props {
 }
 
 export default function GitHubIssueSearchDialog({ open, onOpenChange, onSuccess, taskId, taskIds }: Props) {
+    const { t: i18nT } = useTranslation();
+  
   const isBulk = !!taskIds && taskIds.length > 0
   const searchTaskId = taskId || taskIds?.[0] || ""
   const { toast } = useToast()
@@ -144,8 +147,8 @@ export default function GitHubIssueSearchDialog({ open, onOpenChange, onSuccess,
           showErrorToast: true,
         })
         toast({
-          title: "Linked Successfully",
-          description: `Connected ${res?.success_count || taskIds.length} tasks to #${selectedIssue.number}.`,
+          title: i18nT("linkedSuccessfully"),
+          description: i18nT("connectedTasksTo", { value0: (res?.success_count || taskIds.length), value1: (selectedIssue.number) }),
         })
       } else if (taskId) {
         await post.makeRequest({
@@ -154,7 +157,7 @@ export default function GitHubIssueSearchDialog({ open, onOpenChange, onSuccess,
           payload: { url: selectedIssue.html_url },
           showErrorToast: true,
         })
-        toast({ title: "Linked Successfully", description: `Connected to #${selectedIssue.number}: ${selectedIssue.title}` })
+        toast({ title: i18nT("linkedSuccessfully"), description: i18nT("connectedTo", { value0: (selectedIssue.number), value1: (selectedIssue.title) }) })
       }
       onSuccess()
       onOpenChange(false)
@@ -194,8 +197,8 @@ export default function GitHubIssueSearchDialog({ open, onOpenChange, onSuccess,
           showErrorToast: true,
         })
         toast({
-          title: "Linked Successfully",
-          description: `Connected ${res?.success_count || taskIds.length} tasks.`,
+          title: i18nT("linkedSuccessfully"),
+          description: i18nT("connectedTasks", { value0: (res?.success_count || taskIds.length) }),
         })
       } else if (taskId) {
         await post.makeRequest({
@@ -204,7 +207,7 @@ export default function GitHubIssueSearchDialog({ open, onOpenChange, onSuccess,
           payload: { url: trimmed },
           showErrorToast: true,
         })
-        toast({ title: "Linked Successfully", description: "The task is now connected to GitHub." })
+        toast({ title: i18nT("linkedSuccessfully"), description: i18nT("theTaskIsNowConnected") })
       }
       onSuccess()
       onOpenChange(false)
@@ -232,29 +235,27 @@ export default function GitHubIssueSearchDialog({ open, onOpenChange, onSuccess,
         <DialogHeader className="flex-shrink-0">
           <DialogTitle className="flex items-center gap-2">
             <Github className="h-5 w-5" />
-            {isBulk ? `Link ${taskIds?.length} tasks to GitHub` : "Link a GitHub issue or pull request"}
+            {isBulk ? i18nT("linkTasksToGitHub", { value0: (taskIds?.length) }) : i18nT("linkAGitHubIssueOr")}
           </DialogTitle>
           <DialogDescription>
             {isBulk
-              ? `All selected tasks will be linked to the same GitHub issue or pull request.`
-              : "Connect this task to an existing GitHub issue or pull request."}
+              ? i18nT("allSelectedTasksWillBe")
+              : i18nT("connectThisTaskToAn")}
           </DialogDescription>
         </DialogHeader>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 min-h-0 flex flex-col">
           <TabsList className="grid w-full grid-cols-2 flex-shrink-0">
             <TabsTrigger value="search" className="gap-1.5">
-              <Search className="h-3.5 w-3.5" /> Search
-            </TabsTrigger>
+              <Search className="h-3.5 w-3.5" /> {i18nT("search")}</TabsTrigger>
             <TabsTrigger value="manual" className="gap-1.5">
-              <Link2 className="h-3.5 w-3.5" /> Paste URL
-            </TabsTrigger>
+              <Link2 className="h-3.5 w-3.5" /> {i18nT("pasteURL")}</TabsTrigger>
           </TabsList>
 
           <TabsContent value="search" className="flex-1 min-h-0 flex flex-col mt-3 space-y-3 data-[state=active]:flex data-[state=active]:flex-col">
             <div className="flex gap-2 flex-shrink-0">
               <SearchInput
-                placeholder={`Search by ${searchType === "prs" ? "PR" : "issue"} title…`}
+                placeholder={i18nT("searchByTitle", { value0: ((searchType === "prs" ? i18nT("searchByTitlePR") : i18nT("searchByTitleIssue"))) })}
                 value={query}
                 onValueChange={(v) => {
                   setQuery(v)
@@ -267,24 +268,22 @@ export default function GitHubIssueSearchDialog({ open, onOpenChange, onSuccess,
                 <button
                   onClick={() => { setSearchType("issues"); setSelectedIssue(null); }}
                   className={`px-2.5 py-1 text-xs rounded-sm transition-colors ${searchType === "issues" ? "bg-background shadow-e1 font-medium" : "text-muted-foreground hover:text-foreground"}`}
-                  title="Search issues only"
+                  title={i18nT("searchIssuesOnly")}
                 >
-                  Issues
-                </button>
+                  {i18nT("issues")}</button>
                 <button
                   onClick={() => { setSearchType("prs"); setSelectedIssue(null); }}
                   className={`px-2.5 py-1 text-xs rounded-sm transition-colors ${searchType === "prs" ? "bg-background shadow-e1 font-medium" : "text-muted-foreground hover:text-foreground"}`}
-                  title="Search PRs only"
+                  title={i18nT("searchPRsOnly")}
                 >
                   PRs
                 </button>
                 <button
                   onClick={() => { setSearchType("all"); setSelectedIssue(null); }}
                   className={`px-2.5 py-1 text-xs rounded-sm transition-colors ${searchType === "all" ? "bg-background shadow-e1 font-medium" : "text-muted-foreground hover:text-foreground"}`}
-                  title="Search both issues and PRs"
+                  title={i18nT("searchBothIssuesAndPRs")}
                 >
-                  All
-                </button>
+                  {i18nT("all")}</button>
               </div>
             </div>
 
@@ -313,12 +312,12 @@ export default function GitHubIssueSearchDialog({ open, onOpenChange, onSuccess,
                   {query.trim().length < 2 ? (
                     <>
                       <Search className="h-8 w-8 text-muted-foreground/30 mb-2" />
-                      <p className="text-xs text-muted-foreground">Type at least 2 characters to search</p>
+                      <p className="text-xs text-muted-foreground">{i18nT("typeAtLeast2Characters")}</p>
                     </>
                   ) : (
                     <>
                       <AlertCircle className="h-8 w-8 text-muted-foreground/30 mb-2" />
-                      <p className="text-xs text-muted-foreground">No {searchType === "prs" ? "PRs" : searchType === "issues" ? "issues" : "results"} found matching "{query.trim()}"</p>
+                      <p className="text-xs text-muted-foreground">{i18nT("no")}{" "}{searchType === "prs" ? "PRs" : searchType === "issues" ? "issues" : "results"} {i18nT("foundMatching")}{query.trim()}"</p>
                     </>
                   )}
                 </div>
@@ -372,16 +371,16 @@ export default function GitHubIssueSearchDialog({ open, onOpenChange, onSuccess,
             </div>
 
             <DialogFooter className="flex-shrink-0">
-              <Button variant="outline" onClick={() => onOpenChange(false)} disabled={linking}>Cancel</Button>
+              <Button variant="outline" onClick={() => onOpenChange(false)} disabled={linking}>{i18nT("cancel")}</Button>
               <Button onClick={handleLinkSelected} disabled={!selectedIssue} busy={linking}>
-                {isBulk ? `Link to ${taskIds?.length} Tasks` : "Link to Task"}
+                {isBulk ? i18nT("linkToTasks", { value0: (taskIds?.length) }) : i18nT("linkToTask")}
               </Button>
             </DialogFooter>
           </TabsContent>
 
           <TabsContent value="manual" className="flex-1 min-h-0 flex flex-col mt-3 space-y-4 data-[state=active]:flex data-[state=active]:flex-col">
             <div className="space-y-2 flex-shrink-0">
-              <Label htmlFor="gh-url" className={manualError ? "text-danger-ink" : ""}>GitHub URL</Label>
+              <Label htmlFor="gh-url" className={manualError ? "text-danger-ink" : ""}>{i18nT("gitHubURL")}</Label>
               <InputGroup>
                 <InputGroupAddon>
                   <Link2 aria-hidden="true" />
@@ -404,15 +403,14 @@ export default function GitHubIssueSearchDialog({ open, onOpenChange, onSuccess,
                 <p id="gh-url-error" className="text-xs font-medium text-danger-ink">{manualError}</p>
               ) : (
                 <p className="text-xs text-muted-foreground">
-                  Paste the full URL of the issue or PR
-                </p>
+                  {i18nT("pasteTheFullURLOf")}</p>
               )}
             </div>
 
             <DialogFooter className="flex-shrink-0 mt-auto">
-              <Button variant="outline" onClick={() => onOpenChange(false)} disabled={linking}>Cancel</Button>
+              <Button variant="outline" onClick={() => onOpenChange(false)} disabled={linking}>{i18nT("cancel")}</Button>
               <Button onClick={handleManualLink} disabled={!manualUrl.trim()} busy={linking}>
-                {isBulk ? `Link to ${taskIds?.length} Tasks` : "Link to Task"}
+                {isBulk ? i18nT("linkToTasks", { value0: (taskIds?.length) }) : i18nT("linkToTask")}
               </Button>
             </DialogFooter>
           </TabsContent>

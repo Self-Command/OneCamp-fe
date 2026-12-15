@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * UpdatesCard: which OneCamp this server runs, and whether a newer one exists.
@@ -50,6 +51,8 @@ export function checkedAgo(at: Date, now: Date = new Date()): string {
 const bare = (tag: string) => tag.replace(/^v(?=\d)/, "")
 
 const UpdatesCard: React.FC = () => {
+      const { t: i18nT } = useTranslation();
+    
     const [status, setStatus] = useState<Release | null>(null)
     const [checkedAt, setCheckedAt] = useState<Date | null>(null)
     const [checking, setChecking] = useState(false)
@@ -84,7 +87,7 @@ const UpdatesCard: React.FC = () => {
     const checkButton = (
         <Button variant="secondary" size="sm" onClick={() => void check()} disabled={checking} className="shrink-0">
             <RefreshCw key={turns} className={turns ? "cfg-spin-once" : undefined} aria-hidden="true" />
-            {checking ? "Checking…" : status ? "Check again" : "Check for updates"}
+            {checking ? i18nT("checking") : status ? i18nT("checkAgain") : i18nT("checkForUpdates")}
         </Button>
     )
 
@@ -96,10 +99,9 @@ const UpdatesCard: React.FC = () => {
                 <div className="flex flex-wrap items-start gap-x-4 gap-y-2">
                     <div className="min-w-0 flex-1 space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
-                            <h3 className="text-heading text-foreground">OneCamp {bare(status.latest)} is out</h3>
+                            <h3 className="text-heading text-foreground">OneCamp {bare(status.latest)} {i18nT("isOut")}</h3>
                             <span data-new-tag="" className="chip h-5 bg-[color-mix(in_oklab,var(--success)_14%,transparent)] text-success-ink shadow-none">
-                                New
-                            </span>
+                                {i18nT("new")}</span>
                         </div>
                         <p className="text-xs text-muted-foreground text-pretty" data-update-tone={summary.tone}>
                             {summary.body}
@@ -108,7 +110,7 @@ const UpdatesCard: React.FC = () => {
                     {status.notes_url ? (
                         <Button asChild variant="secondary" size="sm" className="shrink-0">
                             <a href={status.notes_url} target="_blank" rel="noopener noreferrer">
-                                Read the notes <ArrowRight aria-hidden="true" />
+                                {i18nT("readTheNotes")}{" "}<ArrowRight aria-hidden="true" />
                             </a>
                         </Button>
                     ) : (
@@ -122,8 +124,8 @@ const UpdatesCard: React.FC = () => {
                         ))}
                     </ul>
                 )}
-                {summary.command && <CodeRow value={summary.command} label="update command" />}
-                {checkedAt && <p className="text-2xs text-ink-3">Checked {checkedAgo(checkedAt)}</p>}
+                {summary.command && <CodeRow value={summary.command} label={i18nT("updateCommand")} />}
+                {checkedAt && <p className="text-2xs text-ink-3">{i18nT("checked2")}{" "}{checkedAgo(checkedAt)}</p>}
             </div>
         )
     } else {
@@ -151,7 +153,7 @@ const UpdatesCard: React.FC = () => {
     }
 
     return (
-        <SettingsSection id="health-updates" title="Updates">
+        <SettingsSection id="health-updates" title={i18nT("updates")}>
             <SettingsCard>{row}</SettingsCard>
         </SettingsSection>
     )

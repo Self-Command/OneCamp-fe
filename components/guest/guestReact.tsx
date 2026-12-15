@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * A share link's guest's React button (miro-24 W3-B2): the board's own (components/board/boardReact), so a guest reacts
@@ -14,13 +15,15 @@ import BoardReact from "@/components/board/boardReact"
 import { CONTAINER, PHONE_UI, ZOOM_CLUSTER, useExcalidrawPart } from "@/components/board/excalidrawPart"
 
 export default function GuestReact({ hereKey, host }: { hereKey: string; host: HTMLElement | null }) {
+    const { t: i18nT } = useTranslation();
+  
   const zoom = useExcalidrawPart(host, ZOOM_CLUSTER)
   const board = useExcalidrawPart(host, CONTAINER)
   if (zoom) return createPortal(<BoardReact hereKey={hereKey} />, zoom)
   // Until Excalidraw has drawn its UI there is nothing to join, and a computer's would be drawn twice.
   if (!board?.classList.contains(PHONE_UI)) return null
   return (
-    <ChromeCluster label="React" className="absolute bottom-3 right-3 z-30 h-12 rounded-[14px] p-0.5 [&_button]:size-11">
+    <ChromeCluster label={i18nT("react")} className="absolute bottom-3 right-3 z-30 h-12 rounded-[14px] p-0.5 [&_button]:size-11">
       <BoardReact hereKey={hereKey} />
     </ChromeCluster>
   )

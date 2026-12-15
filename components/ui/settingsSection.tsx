@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The parts a settings page is made of (design v3, admin §1.3), so every one
 // reads the same way: a section is a heading, at most one line under it, and
@@ -167,17 +168,18 @@ export function SettingsCardFooter({
   /** Anything beside the buttons (a status word). */
   children?: React.ReactNode
 }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <div data-card-footer="" className="set-foot">
       <p className="min-w-0 flex-1 text-xs text-muted-foreground text-pretty">{hint}</p>
       {children}
       {dirty && onReset && (
         <Button type="button" variant="ghost" size="sm" onClick={onReset} disabled={saving}>
-          Reset
-        </Button>
+          {i18nT("reset")}</Button>
       )}
       <Button type="button" size="sm" onClick={onSave} disabled={!dirty || saveDisabled} busy={saving}>
-        {saving ? "Saving…" : saveLabel}
+        {saving ? i18nT("saving") : saveLabel}
       </Button>
     </div>
   )
@@ -215,6 +217,8 @@ function RowWords({
   disabled?: boolean
   descId: string
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const failed = status?.state === "error"
   return (
     <div className="min-w-0">
@@ -230,7 +234,7 @@ function RowWords({
         // One sentence that says it wasn't saved and why: it was the server's
         // bare words, "boom", with nothing saying the change didn't hold (QA F-25).
         <p id={descId} className="mt-0.5 text-xs text-danger-ink text-pretty">
-          Not saved. <span>{status.error}</span>
+          {i18nT("notSaved2")}{" "}<span>{status.error}</span>
         </p>
       ) : (
         description && (
@@ -427,6 +431,8 @@ export function SettingsCardError({
   onRetry?: () => void
   retrying?: boolean
 }) {
+    const { t: i18nT } = useTranslation();
+  
   // Said here, so the request's toast stays quiet (lib/http/loadFailure).
   useSaysLoadFailure()
   return (
@@ -435,15 +441,15 @@ export function SettingsCardError({
     <div role="alert" data-card-error="" className="set-row flex flex-wrap items-center gap-x-3 gap-y-2">
       <AlertCircle className="size-4 shrink-0 text-danger-ink" aria-hidden="true" />
       <div className="min-w-0 flex-1 basis-56">
-        <p className="text-sm font-medium text-foreground">{title ?? <>Couldn&apos;t load {what}.</>}</p>
+        <p className="text-sm font-medium text-foreground">{title ?? <>{i18nT("couldnTLoad")}{" "}{what}.</>}</p>
         <p className="text-xs text-muted-foreground text-pretty">
-          {reason ?? "Nothing has been lost. This is usually a connection problem."}
+          {reason ?? i18nT("nothingHasBeenLostThis2")}
         </p>
       </div>
       {onRetry && (
         <Button type="button" variant="secondary" size="sm" className="max-sm:ml-7" onClick={onRetry} disabled={retrying}>
           <RefreshCw className={cn("size-3.5", retrying && "animate-spin")} aria-hidden="true" />
-          {retrying ? "Trying…" : "Try again"}
+          {retrying ? i18nT("trying") : i18nT("tryAgain")}
         </Button>
       )}
     </div>
@@ -456,8 +462,10 @@ export function SettingsCardError({
  * when the data arrives.
  */
 export function SettingsRowsSkeleton({ rows = 3, control = "switch" }: { rows?: number; control?: "switch" | "field" | "button" }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
-    <div role="status" aria-label="Loading" className="contents">
+    <div role="status" aria-label={i18nT("loading4")} className="contents">
       {Array.from({ length: rows }).map((_, i) => (
         <div key={i} aria-hidden="true" className="set-row grid grid-cols-[minmax(0,1fr)_auto] items-center gap-6">
           <div className="space-y-2">
@@ -477,8 +485,10 @@ export function SettingsRowsSkeleton({ rows = 3, control = "switch" }: { rows?: 
  * danger variant.
  */
 export function DangerZone({ children, description, id }: { children: React.ReactNode; description?: React.ReactNode; id?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
-    <SettingsSection title="Danger zone" tone="danger" description={description} id={id}>
+    <SettingsSection title={i18nT("dangerZone")} tone="danger" description={description} id={id}>
       <SettingsList danger>{children}</SettingsList>
     </SettingsSection>
   )
@@ -516,6 +526,8 @@ export function SaveBar({
   /** What is unsaved, as a noun: "email changes". */
   what?: string
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const id = useId()
   // Nudged in this stretch of changes: the dock shakes once as it says so (app/styles/admin/core.css [data-told]).
   const [told, setTold] = useState(false)
@@ -551,23 +563,21 @@ export function SaveBar({
   return (
     <div
       role="region"
-      aria-label="Unsaved changes"
+      aria-label={i18nT("unsavedChanges")}
       data-save-dock={dirty ? "" : undefined}
       data-told={told ? "" : undefined}
       className="set-dock sticky bottom-2 md:bottom-4"
     >
       <span className="set-dock-dot" aria-hidden="true" />
       <p className="min-w-0 flex-1 text-xs font-medium text-foreground" aria-live="polite">
-        {saving ? "Saving…" : told ? "Save or discard to leave" : "Unsaved changes"}
+        {saving ? i18nT("saving") : told ? i18nT("saveOrDiscardToLeave") : i18nT("unsavedChanges")}
         <span className="sr-only">: {what}</span>
       </p>
       <div className="flex shrink-0 items-center gap-1.5">
         <Button type="button" variant="ghost" size="sm" onClick={onDiscard} disabled={saving}>
-          Discard
-        </Button>
+          {i18nT("discard")}</Button>
         <Button type="button" size="sm" onClick={onSave} busy={saving}>
-          Save
-        </Button>
+          {i18nT("save")}</Button>
       </div>
     </div>
   )

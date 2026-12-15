@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * The green room (design v3, hub.md C1–C3): what you will look and sound like
@@ -155,6 +156,8 @@ export function PreJoin({
   instead,
   more,
 }: PreJoinProps) {
+    const { t: i18nT } = useTranslation();
+  
   const [videoEnabled, setVideoEnabled] = useState(true);
   const [audioEnabled, setAudioEnabled] = useState(true);
   const [name, setName] = useState(username);
@@ -340,15 +343,15 @@ export function PreJoin({
                 <p className="max-w-[22rem] text-ui text-ink-2 text-pretty" role="status">{message}</p>
                 <Popover>
                   <PopoverTrigger asChild>
-                    <button type="button" className="text-ui-sm font-medium text-brand-text underline-offset-[3px] hover:underline">How to allow the camera</button>
+                    <button type="button" className="text-ui-sm font-medium text-brand-text underline-offset-[3px] hover:underline">{i18nT("howToAllowTheCamera")}</button>
                   </PopoverTrigger>
                   <PopoverContent className="w-72 text-ui-sm">
                     <ol className="list-decimal space-y-1 pl-4 text-ink-2">
-                      <li>Click the camera or lock icon at the left of the address bar.</li>
-                      <li>Set Camera to Allow for this site.</li>
-                      <li>Come back here and press Try again.</li>
+                      <li>{i18nT("clickTheCameraOrLock")}</li>
+                      <li>{i18nT("setCameraToAllowFor")}</li>
+                      <li>{i18nT("comeBackHereAndPress")}</li>
                     </ol>
-                    <Button size="xs" variant="ghost" className="mt-2" onClick={retryCamera}>Try again</Button>
+                    <Button size="xs" variant="ghost" className="mt-2" onClick={retryCamera}>{i18nT("tryAgain")}</Button>
                   </PopoverContent>
                 </Popover>
               </div>
@@ -356,7 +359,7 @@ export function PreJoin({
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-6 text-center" data-camera-state="busy">
                 <VideoOff className="size-6 text-ink-3" aria-hidden />
                 <p className="max-w-[22rem] text-ui text-ink-2 text-pretty" role="status">{message}</p>
-                <Button size="sm" variant="ghost" onClick={retryCamera}>Try again</Button>
+                <Button size="sm" variant="ghost" onClick={retryCamera}>{i18nT("tryAgain")}</Button>
               </div>
             ) : videoEnabled ? (
               // Starting: your avatar on your hue's dark ground, a shimmer across the frame.
@@ -399,14 +402,14 @@ export function PreJoin({
           <div className="hub-rise flex flex-col">
             {mutedWhileSpeaking ? (
               <p role="status" className="mb-3 flex h-7 w-fit items-center gap-2 rounded-[8px] bg-camp-sun-tint px-2.5 text-ui-sm text-camp-sun-ink">
-                You&apos;re muted. Unmute to be heard. <kbd className="kbd">{CONTROL_KEYS.mic}</kbd>
+                {i18nT("youReMutedUnmuteTo")}{" "}<kbd className="kbd">{CONTROL_KEYS.mic}</kbd>
               </p>
             ) : null}
             {/* Held open before the call's name arrives, so the column doesn't move.
                 Words, so ink-2: ink-3 holds only 3:1, and over the phone's glow
                 it read as pale grey. */}
             <p className="min-h-4 text-ui-sm font-medium leading-4 text-ink-2" data-call-place="">
-              {place ? (placeInSentence(place) !== place ? `Call ${place}` : place) : "\u00a0"}
+              {place ? (placeInSentence(place) !== place ? i18nT("call", { value0: (place) }) : place) : "\u00a0"}
             </p>
             <h1 className="mt-1.5 text-title-1 font-semibold text-balance">Ready to join?</h1>
 
@@ -429,7 +432,7 @@ export function PreJoin({
             {nameEditable && !lead && (
               // A label above the field, not a placeholder standing in for one.
               <div className="mt-4 flex flex-col gap-1.5">
-                <label htmlFor="prejoin-name" className="text-ui-sm font-medium">Your name</label>
+                <label htmlFor="prejoin-name" className="text-ui-sm font-medium">{i18nT("yourName")}</label>
                 <Input
                   id="prejoin-name"
                   name="name"
@@ -437,7 +440,7 @@ export function PreJoin({
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   maxLength={40}
-                  placeholder="Priya Sharma"
+                  placeholder={i18nT("priyaSharma")}
                 />
               </div>
             )}
@@ -455,14 +458,14 @@ export function PreJoin({
                 {recordingBy || recording ? (
                   <p role="note" className="flex items-start gap-2 rounded-[10px] bg-sunken px-3 py-2 text-ui-sm text-foreground ring-1 ring-inset ring-line" data-recording-notice="">
                     <span aria-hidden className="mt-[5px] size-2 shrink-0 rounded-[4px] bg-destructive" />
-                    <span>{recordingBy ? `This call is being recorded by ${recordingBy}.` : "This call is being recorded."} Joining puts you in the recording.</span>
+                    <span>{recordingBy ? i18nT("thisCallIsBeingRecorded", { value0: (recordingBy) }) : i18nT("thisCallIsBeingRecorded2")} {i18nT("joiningPutsYouInThe")}</span>
                   </p>
                 ) : null}
                 {transcription?.on ? (
                   <p role="note" className="flex items-start gap-2 rounded-[10px] bg-sunken px-3 py-2 text-ui-sm text-foreground ring-1 ring-inset ring-line" data-captions-notice="">
                     <Captions aria-hidden className="mt-0.5 size-4 shrink-0 text-ink-3" />
                     <span>
-                      {transcription.by ? `Captions are on, turned on by ${transcription.by}. ` : "Captions are on. "}
+                      {transcription.by ? i18nT("captionsAreOnTurnedOn", { value0: (transcription.by) }) : i18nT("captionsAreOn2")}
                       <span className="text-ink-2">{captionsWhereText(transcription)}</span>
                     </span>
                   </p>
@@ -475,8 +478,7 @@ export function PreJoin({
                 <p role="note" className="text-ui-sm text-ink-2 text-pretty">{unavailable}</p>
                 {/* The desktop app hands a new window's address to the system browser. */}
                 <Button size="lg" className="mt-3 w-full" onClick={() => window.open(openUrl || window.location.href, "_blank", "noopener")}>
-                  Open the call in your browser
-                </Button>
+                  {i18nT("openTheCallInYour")}</Button>
               </div>
             ) : lead ? (
               lead
@@ -487,17 +489,16 @@ export function PreJoin({
                 disabled={nameMissing || !!refusal} busy={joining}
                 onClick={() => onJoin({ audioEnabled, videoEnabled, displayName: name.trim(), tracks: give() })}
               >
-                {joining ? "Joining…" : joinLabel}
+                {joining ? i18nT("joining") : joinLabel}
               </Button>
             )}
             {unavailable || lead || refusal ? null : more}
             {joinError ? (
-              <p role="alert" className="mt-2 text-meta text-danger-ink">Couldn&apos;t join: {joinError}</p>
+              <p role="alert" className="mt-2 text-meta text-danger-ink">{i18nT("couldnTJoin2")}{" "}{joinError}</p>
             ) : null}
             {onCancel && (
               <Button variant="ghost" className="mt-1.5 w-full" onClick={onCancel}>
-                Cancel
-              </Button>
+                {i18nT("cancel")}</Button>
             )}
             {extra}
           </div>
@@ -513,6 +514,8 @@ export function PreJoin({
  * call (callDevices).
  */
 function Devices({ prefs, onPick, mic }: { prefs: DevicePrefs; onPick: (kind: keyof DevicePrefs, id: string) => void; mic: LevelSource }) {
+    const { t: i18nT } = useTranslation();
+  
   const devices = useDevices()
   const [testing, setTesting] = useState(false)
   const test = useCallback(() => {
@@ -527,25 +530,24 @@ function Devices({ prefs, onPick, mic }: { prefs: DevicePrefs; onPick: (kind: ke
     <div className="mt-4 rounded-[12px] bg-sunken p-1.5 ring-1 ring-inset ring-line dark:bg-white/[0.025]" data-devices="">
       <div className={row} data-device-row="">
         <Mic className="size-4 text-ink-3" aria-hidden />
-        <span className="truncate">Microphone</span>
-        <DeviceSelect label="Microphone" devices={devices.audioinput} value={prefs.audioinput} onChange={(id) => onPick("audioinput", id)} />
+        <span className="truncate">{i18nT("microphone")}</span>
+        <DeviceSelect label={i18nT("microphone")} devices={devices.audioinput} value={prefs.audioinput} onChange={(id) => onPick("audioinput", id)} />
         <MicMeter source={mic} />
       </div>
       <div className={row} data-device-row="">
         <Video className="size-4 text-ink-3" aria-hidden />
-        <span className="truncate">Camera</span>
-        <DeviceSelect label="Camera" devices={devices.videoinput} value={prefs.videoinput} onChange={(id) => onPick("videoinput", id)} />
+        <span className="truncate">{i18nT("camera")}</span>
+        <DeviceSelect label={i18nT("camera")} devices={devices.videoinput} value={prefs.videoinput} onChange={(id) => onPick("videoinput", id)} />
         <span aria-hidden />
       </div>
       <div className={row} data-device-row="">
         <Headphones className="size-4 text-ink-3" aria-hidden />
-        <span className="truncate">Speaker</span>
-        <DeviceSelect label="Speaker" devices={devices.audiooutput} value={prefs.audiooutput} onChange={(id) => onPick("audiooutput", id)} />
+        <span className="truncate">{i18nT("speaker")}</span>
+        <DeviceSelect label={i18nT("speaker")} devices={devices.audiooutput} value={prefs.audiooutput} onChange={(id) => onPick("audiooutput", id)} />
         {/* "Test" keeps its width while the chime plays: the icon says it. */}
-        <Button size="xs" variant="ghost" onClick={test} disabled={testing} aria-label={testing ? "Playing the test sound" : "Test the speaker"}>
+        <Button size="xs" variant="ghost" onClick={test} disabled={testing} aria-label={testing ? i18nT("playingTheTestSound") : i18nT("testTheSpeaker")}>
           <Volume2 className={cn(testing && "motion-safe:animate-pulse")} aria-hidden />
-          Test
-        </Button>
+          {i18nT("test")}</Button>
       </div>
     </div>
   )
@@ -553,6 +555,8 @@ function Devices({ prefs, onPick, mic }: { prefs: DevicePrefs; onPick: (kind: ke
 
 /** A device as a ghost select: the name, truncated, with its chevron. */
 function DeviceSelect({ label, devices, value, onChange }: { label: string; devices: MediaDeviceInfo[]; value?: string; onChange: (id: string) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const current = devices.find((d) => d.deviceId === value) ?? devices[0]
   return (
     <span className="relative flex min-w-0 items-center">
@@ -562,10 +566,10 @@ function DeviceSelect({ label, devices, value, onChange }: { label: string; devi
         onChange={(e) => onChange(e.target.value)}
         className="w-full min-w-0 cursor-pointer appearance-none truncate rounded-[6px] bg-transparent py-1 pr-6 pl-1.5 text-left text-ui-sm text-foreground hover:bg-hover focus-visible:outline-2 focus-visible:outline-brand"
       >
-        {devices.length === 0 ? <option value="">Default</option> : null}
+        {devices.length === 0 ? <option value="">{i18nT("default2")}</option> : null}
         {devices.map((d) => (
           <option key={d.deviceId} value={d.deviceId}>
-            {d.label || "Default"}
+            {d.label || i18nT("default2")}
           </option>
         ))}
       </select>

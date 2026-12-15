@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import {Button} from "@/components/ui/button";
 import {Controller, useForm} from "react-hook-form";
@@ -42,6 +43,8 @@ const EditTeamNameDialog: React.FC<EditTeamDialogProps> = ({
                                                               setOpenState,
                                                               projectId
                                                           }) => {
+      const { t: i18nT } = useTranslation();
+    
     const dispatch = useDispatch();
     const projectInfo = useFetch<ProjectInfoRawInterface>(`${projectId ? GetEndpointUrl.GetProjectInfo+'/'+ projectId : ''}`);
     const [originalTeamName, setOriginalTeamName] = useState(''); // Track original name
@@ -103,15 +106,14 @@ const EditTeamNameDialog: React.FC<EditTeamDialogProps> = ({
         <Dialog onOpenChange={closeModal} open={dialogOpenState}>
             <DialogContent className="max-w-[95vw] md:max-w-[30vw]">
                 <DialogHeader>
-                    <DialogTitle className="text-start">Rename the project</DialogTitle>
+                    <DialogTitle className="text-start">{i18nT("renameTheProject")}</DialogTitle>
                     <DialogDescription className="hidden">
-                        Edit project name
-                    </DialogDescription>
+                        {i18nT("editProjectName")}</DialogDescription>
                 </DialogHeader>
                 <form onSubmit={handleSubmit(onSubmit)}>
                     <div className="grid gap-4 py-4 space-y-3">
                         <div className="grid gap-2">
-                            <Label htmlFor="projectName">Project name</Label>
+                            <Label htmlFor="projectName">{i18nT("projectName2")}</Label>
                             <Controller
                                 name="project_name"
                                 control={control}
@@ -121,7 +123,7 @@ const EditTeamNameDialog: React.FC<EditTeamDialogProps> = ({
                                             <Input
                                                 {...field}
                                                 id="projectName"
-                                                placeholder="e.g. Q4 launch"
+                                                placeholder={i18nT("eGQ4Launch")}
                                                 autoFocus
                                             />
                                         </div>
@@ -143,7 +145,7 @@ const EditTeamNameDialog: React.FC<EditTeamDialogProps> = ({
                             type="submit"
                             disabled={!isValid || p_name == originalTeamName} busy={isSubmitting}
                         >
-                            {isSubmitting ? "Updating…" : "Rename"}
+                            {isSubmitting ? i18nT("updating") : i18nT("rename")}
                         </Button>
                     </DialogFooter>
                 </form>

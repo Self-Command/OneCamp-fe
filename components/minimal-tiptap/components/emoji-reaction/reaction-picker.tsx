@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import type { Editor } from '@tiptap/react'
 import type { VariantProps } from 'class-variance-authority'
@@ -16,6 +17,8 @@ interface EmojiReactionPickerProps extends VariantProps<typeof toggleVariants> {
 }
 
 const EmojiReactionPicker = ({ editor, size, variant, className }: EmojiReactionPickerProps) => {
+      const { t: i18nT } = useTranslation();
+    
 
     const onReactionSelect = async (reaction: StandardReaction | SyncCustomReaction) => {
 
@@ -28,8 +31,8 @@ const EmojiReactionPicker = ({ editor, size, variant, className }: EmojiReaction
 
             <ToolbarButton
                 isActive={editor.isActive('emoji')}
-                tooltip="Emoji"
-                aria-label="Insert emoji"
+                tooltip={i18nT("emoji")}
+                aria-label={i18nT("insertEmoji")}
                 disabled={editor.isActive('emojiPicker')}
                 size={size}
                 variant={variant}

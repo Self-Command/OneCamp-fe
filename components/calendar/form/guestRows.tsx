@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -44,6 +45,8 @@ export function GuestRows({
   permissions?: GuestPermissions
   onPermissions?: (p: GuestPermissions) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const picked: PickedPerson[] = guests.map((g) => (g.uuid ? { uuid: g.uuid, name: g.name } : { uuid: "", name: g.name || g.email, email: g.email }))
   const add = (people: PickedPerson[]) => {
     const fresh = people.slice(guests.length)
@@ -54,7 +57,7 @@ export function GuestRows({
     <div className="grid gap-2" data-form-guests="">
       <PeoplePicker id={id} value={picked} onChange={add} exclude={exclude} allowEmail={allowEmail} showChosen={false} />
       {guests.length > 0 ? (
-        <ul className="grid gap-0.5" aria-label="Guests">
+        <ul className="grid gap-0.5" aria-label={i18nT("guests")}>
           {guests.map((g) => (
             <li key={keyOf(g)} className="group/guest flex min-h-8 min-w-0 items-center gap-2 text-ui-sm" data-form-guest="">
               {g.uuid ? (
@@ -68,23 +71,22 @@ export function GuestRows({
                 <span className="min-w-0 truncate text-ink">{g.name || g.email}</span>
                 {g.optional ? (
                   <span className="shrink-0 rounded-[5px] bg-sunken px-1 text-micro text-ink-2" data-optional-chip="">
-                    Optional
-                  </span>
+                    {i18nT("optional")}</span>
                 ) : null}
                 {g.response && g.response !== "needs_action" ? <span className="shrink-0 text-ink-3">· {answerWordOf(g)}</span> : null}
               </span>
               <button
                 type="button"
-                aria-label={g.optional ? `Make ${g.name || g.email} required` : `Mark ${g.name || g.email} optional`}
+                aria-label={g.optional ? i18nT("makeRequired", { value0: (g.name || g.email) }) : i18nT("markOptional", { value0: (g.name || g.email) })}
                 onClick={() => onChange(guests.map((x) => (keyOf(x) === keyOf(g) ? { ...x, optional: !x.optional } : x)))}
                 className="shrink-0 rounded-sm px-1.5 text-meta text-ink-3 outline-none hover:text-ink-2 focus-visible:ring-2 focus-visible:ring-brand"
                 data-touch-target=""
               >
-                {g.optional ? "Make required" : "Mark optional"}
+                {g.optional ? i18nT("makeRequired2") : i18nT("markOptional2")}
               </button>
               <button
                 type="button"
-                aria-label={`Remove ${g.name || g.email}`}
+                aria-label={i18nT("remove2", { value0: (g.name || g.email) })}
                 onClick={() => onChange(guests.filter((x) => keyOf(x) !== keyOf(g)))}
                 className="shrink-0 rounded-sm p-0.5 text-ink-3 outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-brand"
                 data-touch-target=""
@@ -97,20 +99,20 @@ export function GuestRows({
       ) : null}
       {permissions && onPermissions && guests.length > 0 ? (
         <fieldset className="grid gap-1 pt-1" data-guest-permissions="">
-          <legend className="pb-1 text-meta text-ink-3">Guests can</legend>
+          <legend className="pb-1 text-meta text-ink-3">{i18nT("guestsCan")}</legend>
           <Permission
-            label="Change the event"
+            label={i18nT("changeTheEvent")}
             checked={permissions.modify}
             onChange={(modify) => onPermissions({ ...permissions, modify, invite: modify || permissions.invite })}
           />
           {/* Changing the event lets them invite others too. */}
           <Permission
-            label="Invite others"
+            label={i18nT("inviteOthers")}
             checked={permissions.modify || permissions.invite}
             disabled={permissions.modify}
             onChange={(invite) => onPermissions({ ...permissions, invite })}
           />
-          <Permission label="See the guest list" checked={permissions.seeGuests} onChange={(seeGuests) => onPermissions({ ...permissions, seeGuests })} />
+          <Permission label={i18nT("seeTheGuestList")} checked={permissions.seeGuests} onChange={(seeGuests) => onPermissions({ ...permissions, seeGuests })} />
         </fieldset>
       ) : null}
     </div>

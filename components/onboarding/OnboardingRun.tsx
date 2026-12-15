@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * OnboardingRun: the guided first run of a new workspace (design-15,
@@ -68,6 +69,8 @@ interface Props {
 }
 
 export default function OnboardingRun({ state, refresh, onClose }: Props) {
+      const { t: i18nT } = useTranslation();
+    
     const [at, setAt] = useState(0)
     const [busy, setBusy] = useState(false)
     const [error, setError] = useState("")
@@ -111,7 +114,7 @@ export default function OnboardingRun({ state, refresh, onClose }: Props) {
             else await removeSampleProject()
             refresh()
         } catch (e) {
-            setError(saidHere(e, make ? "Couldn't make the sample project. Try again." : "Couldn't remove the sample project. Try again."))
+            setError(saidHere(e, make ? i18nT("couldnTMakeTheSample") : i18nT("couldnTRemoveTheSample")))
         } finally {
             setBusy(false)
         }
@@ -121,14 +124,13 @@ export default function OnboardingRun({ state, refresh, onClose }: Props) {
         <>
             {at > 0 && !last && (
                 <Button variant="ghost" onClick={back}>
-                    Back
-                </Button>
+                    {i18nT("back")}</Button>
             )}
             {step.key === "people" ? (
                 <>
                     {!invited && (
                         <Button variant="ghost" onClick={next}>
-                            {runStepDone("people", state) ? "Next" : "Skip for now"}
+                            {runStepDone("people", state) ? i18nT("next") : i18nT("skipForNow")}
                         </Button>
                     )}
                     {/* The invite form's Send, and after it Invite more and Next. */}
@@ -137,29 +139,27 @@ export default function OnboardingRun({ state, refresh, onClose }: Props) {
             ) : step.key === "sample" && !sample ? (
                 <>
                     <Button variant="ghost" onClick={next} disabled={busy}>
-                        Skip for now
-                    </Button>
+                        {i18nT("skipForNow")}</Button>
                     <Button onClick={() => void runSample(true)} busy={busy}>
-                        {busy ? "Making it…" : "Make the sample project"}
+                        {busy ? i18nT("makingIt") : i18nT("makeTheSampleProject")}
                     </Button>
                 </>
             ) : step.key === "import" && !importStarted && !runStepDone("import", state) ? (
                 // The tiles are the step's job: a quiet skip until an import has started.
                 <Button variant="ghost" onClick={next}>
-                    Skip for now
-                </Button>
+                    {i18nT("skipForNow")}</Button>
             ) : (
                 <Button onClick={next} busy={busy}>
-                    {last ? "Done" : "Next"}
+                    {last ? i18nT("done") : i18nT("next")}
                 </Button>
             )}
         </>
     )
 
     return (
-        <ResponsiveDialog title={step.title} description={`Step ${at + 1} of ${RUN_STEPS.length}`} footer={footer} onClose={onClose} wide>
+        <ResponsiveDialog title={step.title} description={i18nT("stepOf", { value0: (at + 1), value1: (RUN_STEPS.length) })} footer={footer} onClose={onClose} wide>
             <div className="mb-4">
-                <SegmentedProgress done={at + 1} total={RUN_STEPS.length} label={`Step ${at + 1} of ${RUN_STEPS.length}: ${step.title}`} />
+                <SegmentedProgress done={at + 1} total={RUN_STEPS.length} label={i18nT("stepOf2", { value0: (at + 1), value1: (RUN_STEPS.length), value2: (step.title) })} />
             </div>
 
             {step.key === "people" && (
@@ -178,7 +178,7 @@ export default function OnboardingRun({ state, refresh, onClose }: Props) {
                         onClose={next}
                         header={({ summary }) => (
                             <p className="mb-3 text-balance text-ui text-ink-2">
-                                {summary || `Add their addresses. ${invitePromise(email_enabled)} Up to 25 people is free.`}
+                                {summary || i18nT("addTheirAddressesUpTo", { value0: (invitePromise(email_enabled)) })}
                             </p>
                         )}
                     />
@@ -187,7 +187,7 @@ export default function OnboardingRun({ state, refresh, onClose }: Props) {
 
             {step.key === "import" && (
                 <div data-run-step="import" className="text-ui">
-                    <p className="mb-3 text-balance text-ink-2">Bring projects, tasks and people from the tool you use now. It&apos;s also in Admin › Import.</p>
+                    <p className="mb-3 text-balance text-ink-2">{i18nT("bringProjectsTasksAndPeople")}</p>
                     <ImportCard
                         firstRun
                         onStarted={() => {
@@ -201,29 +201,24 @@ export default function OnboardingRun({ state, refresh, onClose }: Props) {
             {step.key === "sample" && (
                 <div data-run-step="sample" className="flex flex-col gap-3 text-ui">
                     <p className="text-balance text-ink-2">
-                        A worked client project shows how the pieces fit: a brief to start from, dated tasks from kickoff to invoice, a client review step and a box for
-                        the client&apos;s sign-off. Remove it in one step when you&apos;re done looking.
-                    </p>
+                        {i18nT("aWorkedClientProjectShows")}</p>
                     {sample ? (
                         <div className="flex flex-wrap items-center gap-2 rounded-lg bg-sunken p-3" data-sample-made="">
                             <CheckCircle2 aria-hidden="true" className="size-4 text-success-ink" />
                             {/* A row of its own on a phone, so the buttons sit under it rather than squeeze it. */}
-                            <span className="min-w-0 flex-1 basis-[calc(100%-1.5rem)] sm:basis-auto">Your sample project is ready.</span>
+                            <span className="min-w-0 flex-1 basis-[calc(100%-1.5rem)] sm:basis-auto">{i18nT("yourSampleProjectIsReady")}</span>
                             <Button asChild size="sm" variant="outline" className="h-11 md:h-8">
                                 <Link href={sampleHref(sample)} onClick={onClose}>
-                                    Open it
-                                </Link>
+                                    {i18nT("openIt")}</Link>
                             </Button>
                             {sample.doc_uuid ? (
                                 <Button asChild size="sm" variant="ghost" className="h-11 md:h-8">
                                     <Link href={briefHref(sample.doc_uuid)} onClick={onClose}>
-                                        Open the brief
-                                    </Link>
+                                        {i18nT("openTheBrief")}</Link>
                                 </Button>
                             ) : null}
                             <Button variant="ghost" size="sm" className="h-11 md:h-8" disabled={busy} onClick={() => void runSample(false)}>
-                                Remove the sample
-                            </Button>
+                                {i18nT("removeTheSample")}</Button>
                         </div>
                     ) : null}
                     {error && (
@@ -246,12 +241,12 @@ export default function OnboardingRun({ state, refresh, onClose }: Props) {
                             {s.title}
                         </p>
                     ))}
-                    <p className="mt-2 text-balance text-ink-2">Anything left stays on Home, under Finish setting up your workspace.</p>
+                    <p className="mt-2 text-balance text-ink-2">{i18nT("anythingLeftStaysOnHome")}</p>
                     {/* The keys, taught by doing, as Linear's command-menu lesson does
                         (design-15). A key hint: hidden where there's no keyboard. */}
-                    <section aria-label="Three keys worth knowing" data-kbd-hint="" className="mt-3 rounded-lg bg-sunken p-3">
-                        <p className="text-ui-sm font-medium">Three keys worth knowing</p>
-                        <p className="text-meta text-ink-3">Try one now: each ticks when you do.</p>
+                    <section aria-label={i18nT("threeKeysWorthKnowing")} data-kbd-hint="" className="mt-3 rounded-lg bg-sunken p-3">
+                        <p className="text-ui-sm font-medium">{i18nT("threeKeysWorthKnowing")}</p>
+                        <p className="text-meta text-ink-3">{i18nT("tryOneNowEachTicks")}</p>
                         <KeyRows pressed={keys.pressed} done={keys.done} />
                     </section>
                 </div>

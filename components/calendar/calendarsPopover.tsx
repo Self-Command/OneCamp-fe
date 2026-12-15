@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { Fragment, useMemo, useState, type ReactNode } from "react";
 import { addDays, addMonths, format, isSameDay, isSameMonth, startOfMonth, startOfWeek, subMonths } from "date-fns";
@@ -79,6 +80,8 @@ export function MiniMonth({
   hasItems: (day: Date) => boolean;
   onPick: (day: Date) => void;
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [month, setMonth] = useState(() => startOfMonth(anchor));
   const [dir, setDir] = useState<1 | -1>(1);
   const today = new Date();
@@ -96,10 +99,10 @@ export function MiniMonth({
       <div className="mb-1.5 flex items-center justify-between pl-1">
         <span className="text-ui-sm font-semibold text-ink">{format(month, "MMMM yyyy")}</span>
         <div className="flex gap-0.5" data-touch-group="24">
-          <Button variant="ghost" size="icon-xs" aria-label="Previous month" onClick={() => go(-1)}>
+          <Button variant="ghost" size="icon-xs" aria-label={i18nT("previousMonth")} onClick={() => go(-1)}>
             <ChevronLeft />
           </Button>
-          <Button variant="ghost" size="icon-xs" aria-label="Next month" onClick={() => go(1)}>
+          <Button variant="ghost" size="icon-xs" aria-label={i18nT("nextMonth")} onClick={() => go(1)}>
             <ChevronRight />
           </Button>
         </div>
@@ -194,6 +197,8 @@ export function ownRows(o: {
 
 /** A calendar's row (C04): a colour checkbox, the name, how many this week. */
 export function CalendarListRow({ row }: { row: CalendarRow }) {
+    const { t: i18nT } = useTranslation();
+  
   // Nothing dated on a container's calendar this week: what fills it, under its name. A read that failed is
   // its error, never an empty calendar (W5).
   const hint = emptyLine(row.container, row.count, row.failed || !!row.warning);
@@ -236,20 +241,18 @@ export function CalendarListRow({ row }: { row: CalendarRow }) {
       ) : null}
       {row.warning ? (
         <span className="shrink-0 text-meta text-danger-ink group-hover/row:hidden group-focus-within/row:hidden" title={row.warning} data-calendar-warning="">
-          Couldn&apos;t be read
-        </span>
+          {i18nT("couldnTBeRead")}</span>
       ) : row.failed ? (
         <span className="shrink-0 text-meta text-ink-3 group-hover/row:hidden group-focus-within/row:hidden" data-calendar-unloaded="">
-          Couldn&apos;t load
-          <SaysLoadFailure />
+          {i18nT("couldnTLoad")}<SaysLoadFailure />
         </span>
       ) : row.count !== undefined && !hint ? (
-        <span className="text-meta tabular-nums text-ink-3 group-hover/row:hidden group-focus-within/row:hidden">{row.count} this week</span>
+        <span className="text-meta tabular-nums text-ink-3 group-hover/row:hidden group-focus-within/row:hidden">{row.count} {i18nT("thisWeek")}</span>
       ) : null}
       {row.onOnly || row.menu ? (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon-xs" aria-label={`${row.name} options`} className="hidden group-hover/row:inline-flex group-focus-within/row:inline-flex data-[state=open]:inline-flex [@media(hover:none)]:inline-flex">
+            <Button variant="ghost" size="icon-xs" aria-label={i18nT("options2", { value0: (row.name) })} className="hidden group-hover/row:inline-flex group-focus-within/row:inline-flex data-[state=open]:inline-flex [@media(hover:none)]:inline-flex">
               <Ellipsis />
             </Button>
           </DropdownMenuTrigger>
@@ -273,7 +276,7 @@ export function CalendarListRow({ row }: { row: CalendarRow }) {
                 <DropdownMenuSeparator />
               </>
             ) : null}
-            {row.onOnly ? <DropdownMenuItem onSelect={row.onOnly}>Show only this</DropdownMenuItem> : null}
+            {row.onOnly ? <DropdownMenuItem onSelect={row.onOnly}>{i18nT("showOnlyThis")}</DropdownMenuItem> : null}
             {row.menu}
           </DropdownMenuContent>
         </DropdownMenu>
@@ -332,6 +335,8 @@ export function CalendarsPanel({
   /** How many of a calendar's events are in the week shown; else the calendar's own count (useShownCount). */
   countOf?: (calendarId: string) => number;
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const shown = useShownCount();
   const post = usePost();
   const busy = post.isSubmitting;
@@ -343,9 +348,9 @@ export function CalendarsPanel({
   // Disconnecting takes every Google event off this calendar, so it asks first.
   const disconnectGoogle = () =>
     confirm?.({
-      title: "Disconnect Google Calendar?",
-      description: "Its events leave this calendar, and new OneCamp events stop going to Google. You can connect it again at any time.",
-      confirmText: "Disconnect Google Calendar",
+      title: i18nT("disconnectGoogleCalendar"),
+      description: i18nT("itsEventsLeaveThisCalendar"),
+      confirmText: i18nT("disconnectGoogleCalendar2"),
       destructive: true,
       onConfirm: async () => {
         await post.makeRequest({ apiEndpoint: PostEndpointUrl.GoogleCalendarUnlink });
@@ -400,16 +405,16 @@ export function CalendarsPanel({
   const subscribedMenu = (c: CalendarView) => (
     <>
       <DropdownMenuItem disabled className="whitespace-normal text-meta text-ink-3" data-subscription-words="">
-        {subscriptionWords(subs.byCalendar.get(c.id)) || "Read from its address"}
+        {subscriptionWords(subs.byCalendar.get(c.id)) || i18nT("readFromItsAddress")}
       </DropdownMenuItem>
-      <DropdownMenuItem onSelect={() => void refreshSubscription(c.id).finally(reread)}>Read it now</DropdownMenuItem>
+      <DropdownMenuItem onSelect={() => void refreshSubscription(c.id).finally(reread)}>{i18nT("readItNow")}</DropdownMenuItem>
     </>
   );
   const removeSubscribed = (c: CalendarView) =>
     confirm?.({
-      title: `Remove “${c.name}”?`,
-      description: "Its events go from your calendar. You can subscribe to it again.",
-      confirmText: "Remove calendar",
+      title: i18nT("remove3", { value0: (c.name) }),
+      description: i18nT("itsEventsGoFromYour"),
+      confirmText: i18nT("removeCalendar"),
       destructive: true,
       onConfirm: async () => {
         await unsubscribe(c.id);
@@ -438,14 +443,13 @@ export function CalendarsPanel({
           {subscribedMenu(c)}
           {others ? <ColourMenu value={others.hues[c.id] ?? ""} onChange={(h) => others.recolour(c.id, h)} /> : null}
           <DropdownMenuItem className="text-danger-ink" onSelect={() => removeSubscribed(c)}>
-            Remove calendar
-          </DropdownMenuItem>
+            {i18nT("removeCalendar")}</DropdownMenuItem>
         </>
       ) : (
         <>
-          {c.access === "manage" && !c.container_kind && onDialog ? <DropdownMenuItem onSelect={() => share(c.mine && c.kind === "personal" ? undefined : c)}>Share</DropdownMenuItem> : null}
-          {onDialog ? <DropdownMenuItem onSelect={() => elsewhere(c)}>Show in another app</DropdownMenuItem> : null}
-          {onDialog && c.kind !== "external" ? <DropdownMenuItem onSelect={() => defaultsOf(c)}>Default reminders</DropdownMenuItem> : null}
+          {c.access === "manage" && !c.container_kind && onDialog ? <DropdownMenuItem onSelect={() => share(c.mine && c.kind === "personal" ? undefined : c)}>{i18nT("share")}</DropdownMenuItem> : null}
+          {onDialog ? <DropdownMenuItem onSelect={() => elsewhere(c)}>{i18nT("showInAnotherApp")}</DropdownMenuItem> : null}
+          {onDialog && c.kind !== "external" ? <DropdownMenuItem onSelect={() => defaultsOf(c)}>{i18nT("defaultReminders")}</DropdownMenuItem> : null}
           {others ? <ColourMenu value={others.hues[c.id] ?? ""} onChange={(h) => others.recolour(c.id, h)} /> : null}
           {extra}
         </>
@@ -459,7 +463,7 @@ export function CalendarsPanel({
           <Button
             variant="ghost"
             size="icon-xs"
-            aria-label={pinned ? "Unpin the calendars" : "Pin the calendars as a rail"}
+            aria-label={pinned ? i18nT("unpinTheCalendars") : i18nT("pinTheCalendarsAsA")}
             onClick={onTogglePin}
             className="absolute -top-0.5 right-14"
           >
@@ -467,7 +471,7 @@ export function CalendarsPanel({
           </Button>
         ) : null}
       </div>
-      <h2 className="mt-3 px-1.5 pb-1 text-meta font-medium text-ink-2">My calendars</h2>
+      <h2 className="mt-3 px-1.5 pb-1 text-meta font-medium text-ink-2">{i18nT("myCalendars")}</h2>
       <div className="grid">
         {rows.map((r, i) => (
           <Fragment key={r.id}>
@@ -477,12 +481,11 @@ export function CalendarsPanel({
                 menu:
                   r.id === "onecamp" && onDialog ? (
                     <>
-                      <DropdownMenuItem onSelect={() => share()}>Share</DropdownMenuItem>
-                      <DropdownMenuItem onSelect={() => elsewhere()}>Show in another app</DropdownMenuItem>
-                      <DropdownMenuItem onSelect={() => defaultsOf(MINE)}>Default reminders</DropdownMenuItem>
+                      <DropdownMenuItem onSelect={() => share()}>{i18nT("share")}</DropdownMenuItem>
+                      <DropdownMenuItem onSelect={() => elsewhere()}>{i18nT("showInAnotherApp")}</DropdownMenuItem>
+                      <DropdownMenuItem onSelect={() => defaultsOf(MINE)}>{i18nT("defaultReminders")}</DropdownMenuItem>
                       <DropdownMenuItem onSelect={() => trash()} onPointerEnter={() => void warmCalendarTrash()}>
-                        Trash
-                      </DropdownMenuItem>
+                        {i18nT("trash")}</DropdownMenuItem>
                     </>
                   ) : (
                     r.menu
@@ -501,7 +504,7 @@ export function CalendarsPanel({
         className="flex h-8 items-center gap-2.5 rounded-lg px-1.5 text-left text-ui text-ink outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-brand pointer-coarse:h-11"
       >
         <Link2 className="size-4 text-ink-3" aria-hidden="true" />
-        <span className="flex-1">Booking pages</span>
+        <span className="flex-1">{i18nT("bookingPages")}</span>
         {bookingCount ? <span className="text-meta tabular-nums text-ink-3">{bookingCount}</span> : null}
         <ChevronRight className="size-3.5 text-ink-4" aria-hidden="true" />
       </button>
@@ -520,7 +523,7 @@ export function CalendarsPanel({
         className="flex h-8 items-center gap-2.5 rounded-lg px-1.5 text-left text-ui text-ink outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-brand pointer-coarse:h-11"
       >
         <ArrowUpDown className="size-4 text-ink-3" aria-hidden="true" />
-        <span className="flex-1">Import and export</span>
+        <span className="flex-1">{i18nT("importAndExport")}</span>
       </button>
       {googleConnected ? (
         <SyncSection provider="google" mark={<GoogleMark className="size-4 shrink-0" />} account={googleAccount} busy={busy} onConnect={connectGoogle} onDisconnect={disconnectGoogle} onMoved={moved} onConflicts={openConflicts} />
@@ -534,6 +537,8 @@ export function CalendarsPanel({
 
 /** Connecting a calendar provider: its mark, "Connect Google Calendar", and a plus. */
 function ConnectRow({ provider, mark, onConnect, busy }: { provider: SyncProvider; mark: ReactNode; onConnect: () => void; busy?: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <button
       type="button"
@@ -543,7 +548,7 @@ function ConnectRow({ provider, mark, onConnect, busy }: { provider: SyncProvide
       className="flex h-8 items-center gap-2.5 rounded-lg px-1.5 text-left text-ui text-ink outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-brand pointer-coarse:h-11"
     >
       {mark}
-      <span className="flex-1">Connect {SYNC[provider].calendar}</span>
+      <span className="flex-1">{i18nT("connect")}{" "}{SYNC[provider].calendar}</span>
       <Plus className="size-3.5 text-ink-3" aria-hidden="true" />
     </button>
   );
@@ -558,6 +563,8 @@ function ConnectRow({ provider, mark, onConnect, busy }: { provider: SyncProvide
  * ink; and Disconnect, last and quiet.
  */
 function SyncSection({ provider, mark, account, busy, onConnect, onDisconnect, onMoved, onConflicts }: { provider: SyncProvider; mark: ReactNode; account?: string; busy?: boolean; onConnect: () => void; onDisconnect: () => void; onConflicts?: (provider: SyncProvider) => void; onMoved?: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const { sync, ready, starting, error, start, words } = useCalendarSync(provider, onMoved);
   const { name, calendar } = SYNC[provider];
   const moving = sync?.state === "moving";
@@ -574,7 +581,7 @@ function SyncSection({ provider, mark, account, busy, onConnect, onDisconnect, o
           <p className={cn("line-clamp-2 break-words text-meta", sync?.state === "broken" ? "text-danger-ink" : "text-ink-3")} role="status" {...{ [`data-${provider}-account`]: "" }}>
             {status}
           </p>
-          {moving ? <Progress value={sync.progress} className="mt-1 h-1" aria-label={`Moving from ${name}`} /> : null}
+          {moving ? <Progress value={sync.progress} className="mt-1 h-1" aria-label={i18nT("movingFrom", { value0: (name) })} /> : null}
         </div>
       </div>
       {next ? (
@@ -611,7 +618,7 @@ function SyncSection({ provider, mark, account, busy, onConnect, onDisconnect, o
         disabled={busy}
         className="flex h-7 items-center rounded-lg pl-8 pr-1.5 text-left text-meta text-ink-3 outline-none hover:bg-hover hover:text-danger-ink focus-visible:ring-2 focus-visible:ring-brand pointer-coarse:h-11"
       >
-        Disconnect {calendar}
+        {i18nT("disconnect")}{" "}{calendar}
       </button>
     </div>
   );
@@ -625,6 +632,8 @@ function SyncSection({ provider, mark, account, busy, onConnect, onDisconnect, o
  * failed says so in one quiet line (CR-B22 G1); while loading, nothing.
  */
 function OutlookTile({ confirm, onMoved, onConflicts }: { confirm?: (o: { title: string; description: string; confirmText?: string; destructive?: boolean; onConfirm: () => void | Promise<void> }) => void; onMoved?: () => void; onConflicts?: (provider: SyncProvider) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const { sync, failed } = useCalendarSync("microsoft");
   const off = sync?.available === false;
   const link = useConnectorLink("microsoft", !!sync?.available);
@@ -647,7 +656,7 @@ function OutlookTile({ confirm, onMoved, onConflicts }: { confirm?: (o: { title:
         <div className="flex items-start gap-2.5 px-1.5 py-1.5">
           <span className="flex h-5 items-center">{mark}</span>
           <div className="grid min-w-0 flex-1 gap-0.5">
-            <p className="text-ui leading-5 text-ink">Outlook Calendar</p>
+            <p className="text-ui leading-5 text-ink">{i18nT("outlookCalendar")}</p>
             <p className="text-meta text-ink-3 text-pretty">
               <OutlookOff admin={admin} />
             </p>
@@ -668,9 +677,9 @@ function OutlookTile({ confirm, onMoved, onConflicts }: { confirm?: (o: { title:
       onConflicts={onConflicts}
       onDisconnect={() =>
         confirm?.({
-          title: "Disconnect Outlook Calendar?",
-          description: "OneCamp and Outlook stop keeping in step. What you moved from Outlook stays here. You can connect it again at any time.",
-          confirmText: "Disconnect Outlook Calendar",
+          title: i18nT("disconnectOutlookCalendar"),
+          description: i18nT("oneCampAndOutlookStopKeeping2"),
+          confirmText: i18nT("disconnectOutlookCalendar2"),
           destructive: true,
           onConfirm: link.disconnect,
         })
@@ -702,12 +711,14 @@ export interface OtherCalendars {
 
 /** A calendar's colour on this device: one of the six, or its own again. */
 function ColourMenu({ value, onChange }: { value: string; onChange: (hue: CampHue | "") => void }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <DropdownMenuSub>
-      <DropdownMenuSubTrigger>Colour</DropdownMenuSubTrigger>
+      <DropdownMenuSubTrigger>{i18nT("colour")}</DropdownMenuSubTrigger>
       <DropdownMenuSubContent className="w-40">
         <DropdownMenuRadioGroup value={value} onValueChange={(v) => onChange(v as CampHue | "")}>
-          <DropdownMenuRadioItem value="">Its own colour</DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="">{i18nT("itsOwnColour")}</DropdownMenuRadioItem>
           {CAMP_SWATCHES.map((s) => (
             <DropdownMenuRadioItem key={s.hue} value={s.hue} className="gap-2">
               <span aria-hidden="true" className={cn(HUE_CLASS[s.hue], "size-3 rounded-[4px] bg-hue")} />
@@ -726,6 +737,8 @@ function ColourMenu({ value, onChange }: { value: string; onChange: (hue: CampHu
  * share more), with a way to add one.
  */
 function OtherCalendarsList({ others, rowOf, onSubscribe }: { others: OtherCalendars; rowOf: (c: CalendarView, extra?: ReactNode) => CalendarRow; onSubscribe?: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [adding, setAdding] = useState(false);
   const [error, setError] = useState("");
   const add = async (picked: PickedPerson[]) => {
@@ -736,7 +749,7 @@ function OtherCalendarsList({ others, rowOf, onSubscribe }: { others: OtherCalen
       others.addPerson({ id: await teammateCalendar(p.uuid), name: p.name });
       setAdding(false);
     } catch (err) {
-      setError(apiErrorMessage(err, "Their calendar couldn't be added."));
+      setError(apiErrorMessage(err, i18nT("theirCalendarCouldnTBe")));
     }
   };
   const rows: CalendarRow[] = [
@@ -747,13 +760,13 @@ function OtherCalendarsList({ others, rowOf, onSubscribe }: { others: OtherCalen
       rowOf(
         // In the colour its events are drawn in: one from its id, never your own's (calendarHue).
         { id: p.id, name: p.name, kind: "person", access: "view" },
-        <DropdownMenuItem onSelect={() => others.removePerson(p.id)}>Remove from my calendar</DropdownMenuItem>,
+        <DropdownMenuItem onSelect={() => others.removePerson(p.id)}>{i18nT("removeFromMyCalendar")}</DropdownMenuItem>,
       ),
     ),
   ];
   return (
     <div data-other-calendars="">
-      <h2 className="mt-2 px-1.5 pb-1 text-meta font-medium text-ink-2">Other calendars</h2>
+      <h2 className="mt-2 px-1.5 pb-1 text-meta font-medium text-ink-2">{i18nT("otherCalendars")}</h2>
       <div className="grid">
         {rows.map((r) => (
           <CalendarListRow key={r.id} row={r} />
@@ -761,8 +774,8 @@ function OtherCalendarsList({ others, rowOf, onSubscribe }: { others: OtherCalen
       </div>
       {adding ? (
         <div className="grid gap-1 px-1.5 pt-1">
-          <PeoplePicker value={[]} onChange={(v) => void add(v)} placeholder="Add a teammate's calendar" showChosen={false} />
-          {error ? <p role="alert" className="text-meta text-danger-ink">{error}</p> : <p className="text-meta text-ink-3">You see when they&apos;re busy, and more if they share it.</p>}
+          <PeoplePicker value={[]} onChange={(v) => void add(v)} placeholder={i18nT("addATeammateSCalendar")} showChosen={false} />
+          {error ? <p role="alert" className="text-meta text-danger-ink">{error}</p> : <p className="text-meta text-ink-3">{i18nT("youSeeWhenTheyRe")}</p>}
         </div>
       ) : (
         <button
@@ -771,8 +784,7 @@ function OtherCalendarsList({ others, rowOf, onSubscribe }: { others: OtherCalen
           className="flex h-8 w-full items-center gap-2.5 rounded-lg px-1.5 text-left text-ui text-ink-2 outline-none hover:bg-hover hover:text-ink focus-visible:ring-2 focus-visible:ring-brand pointer-coarse:h-11"
         >
           <Plus className="size-4 text-ink-3" aria-hidden="true" />
-          Add a teammate&apos;s calendar
-        </button>
+          {i18nT("addATeammateSCalendar")}</button>
       )}
       {onSubscribe ? (
         <button
@@ -782,8 +794,7 @@ function OtherCalendarsList({ others, rowOf, onSubscribe }: { others: OtherCalen
           data-subscribe=""
         >
           <Globe className="size-4 text-ink-3" aria-hidden="true" />
-          Subscribe to a calendar
-        </button>
+          {i18nT("subscribeToACalendar")}</button>
       ) : null}
     </div>
   );

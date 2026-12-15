@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { memo, useCallback, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from "react"
 import {
@@ -332,6 +333,8 @@ function Overlay({ title, description, footer, onClose, children }: { title: str
 
 /** Names a new section, or renames one: the dialog on a computer, a sheet on a phone. */
 export function NamePrompt({ title, initial = "", action, onDone, onClose }: { title: string; initial?: string; action: string; onDone(name: string): void; onClose(): void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [name, setName] = useState(initial)
   const ok = name.trim().length > 0 && name.trim().length <= 80
   const submit = () => {
@@ -345,7 +348,7 @@ export function NamePrompt({ title, initial = "", action, onDone, onClose }: { t
       onClose={onClose}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose}>Cancel</Button>
+          <Button variant="ghost" onClick={onClose}>{i18nT("cancel")}</Button>
           <Button onClick={submit} disabled={!ok}>{action}</Button>
         </>
       }
@@ -354,8 +357,8 @@ export function NamePrompt({ title, initial = "", action, onDone, onClose }: { t
         {/* components/ui/input's field (its look, a 44px floor under a finger), written out: that module is copied per lazy chunk too. */}
         <input
           autoFocus
-          aria-label="Section name"
-          placeholder="Clients, launches, people"
+          aria-label={i18nT("sectionName")}
+          placeholder={i18nT("clientsLaunchesPeople")}
           maxLength={80}
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -368,6 +371,8 @@ export function NamePrompt({ title, initial = "", action, onDone, onClose }: { t
 
 /** A conversation row's menu (its "..." button): move it to a section, or to a new one. */
 export function RowSectionMenu({ conv: key, title, trigger }: { conv: string; title: string; trigger: ReactElement<{ onClick?: () => void }> }) {
+    const { t: i18nT } = useTranslation();
+  
   const kit = useSectionKit()
   const [naming, setNaming] = useState(false)
   const conv = convOf(key)
@@ -378,20 +383,20 @@ export function RowSectionMenu({ conv: key, title, trigger }: { conv: string; ti
     <>
       <DropdownMenu defaultOpen modal={false}>
         <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
-        <DropdownMenuContent side="right" align="start" aria-label={`Move ${title}`} className="shell-menu shell-pop w-56">
-          <DropdownMenuLabel className="text-2xs font-medium text-ink-3">Move to section</DropdownMenuLabel>
+        <DropdownMenuContent side="right" align="start" aria-label={i18nT("move2", { value0: (title) })} className="shell-menu shell-pop w-56">
+          <DropdownMenuLabel className="text-2xs font-medium text-ink-3">{i18nT("moveToSection")}</DropdownMenuLabel>
           {places(kit, conv).map((p) => (
             <DropdownMenuCheckboxItem key={p.to || "home"} checked={p.to === here} disabled={p.to === here} onSelect={() => move(p.to)} className="shell-menu-item">
               {p.label}
             </DropdownMenuCheckboxItem>
           ))}
           <DropdownMenuSeparator />
-          <DropdownMenuItem onSelect={() => setNaming(true)} className="shell-menu-item">New section…</DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => setNaming(true)} className="shell-menu-item">{i18nT("newSection")}</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       {naming && (
         <NamePrompt
-          title="New section"
+          title={i18nT("newSection2")}
           action="Create and move"
           onClose={() => setNaming(false)}
           onDone={async (name) => {
@@ -415,6 +420,8 @@ export function SectionHeaderMenu({ section, title, trigger }: {
   title: string
   trigger: ReactElement<{ onClick?: () => void }>
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const kit = useSectionKit()
   const [naming, setNaming] = useState<"new" | "rename" | null>(null)
   const list = kit.sections
@@ -423,9 +430,9 @@ export function SectionHeaderMenu({ section, title, trigger }: {
   // conversations go (business/ChatSection Delete). Sections are the person's own.
   const askDelete = (s: ChatSection) =>
     confirm({
-      title: `Delete the section “${s.chat_section_name}”?`,
-      description: "Its conversations go back to Channels and Direct messages. Only your sidebar changes.",
-      confirmText: "Delete section",
+      title: i18nT("deleteTheSection", { value0: (s.chat_section_name) }),
+      description: i18nT("itsConversationsGoBackTo"),
+      confirmText: i18nT("deleteSection"),
       destructive: true,
       onConfirm: () => void deleteSection(kit, list, s.chat_section_uuid),
     })
@@ -435,23 +442,21 @@ export function SectionHeaderMenu({ section, title, trigger }: {
     <>
       <DropdownMenu defaultOpen modal={false}>
         <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
-        <DropdownMenuContent side="right" align="start" aria-label={section ? `${title} options` : "Section options"} className="shell-menu shell-pop w-56">
-          {section && !rule && <DropdownMenuItem onSelect={() => setNaming("rename")} className="shell-menu-item">Rename…</DropdownMenuItem>}
-          {at > 0 && <DropdownMenuItem onSelect={() => void stepSection(kit, list, section!.chat_section_uuid, -1)} className="shell-menu-item">Move up</DropdownMenuItem>}
-          {at >= 0 && at < list.length - 1 && <DropdownMenuItem onSelect={() => void stepSection(kit, list, section!.chat_section_uuid, 1)} className="shell-menu-item">Move down</DropdownMenuItem>}
+        <DropdownMenuContent side="right" align="start" aria-label={section ? i18nT("options2", { value0: (title) }) : i18nT("sectionOptions")} className="shell-menu shell-pop w-56">
+          {section && !rule && <DropdownMenuItem onSelect={() => setNaming("rename")} className="shell-menu-item">{i18nT("rename3")}</DropdownMenuItem>}
+          {at > 0 && <DropdownMenuItem onSelect={() => void stepSection(kit, list, section!.chat_section_uuid, -1)} className="shell-menu-item">{i18nT("moveUp2")}</DropdownMenuItem>}
+          {at >= 0 && at < list.length - 1 && <DropdownMenuItem onSelect={() => void stepSection(kit, list, section!.chat_section_uuid, 1)} className="shell-menu-item">{i18nT("moveDown2")}</DropdownMenuItem>}
           {section && rule && rule !== "starred" && (
             <DropdownMenuCheckboxItem checked={section.chat_section_only_here} onSelect={() => void onlyShowHere(kit, list, section.chat_section_uuid, !section.chat_section_only_here)} className="shell-menu-item">
-              Only show here
-            </DropdownMenuCheckboxItem>
+              {i18nT("onlyShowHere")}</DropdownMenuCheckboxItem>
           )}
           {section && !rule && (
             <DropdownMenuItem onSelect={() => askDelete(section)} className="shell-menu-item text-danger-ink">
-              Delete section
-            </DropdownMenuItem>
+              {i18nT("deleteSection")}</DropdownMenuItem>
           )}
           {section && rule !== "starred" && <DropdownMenuSeparator />}
-          <DropdownMenuItem onSelect={() => setNaming("new")} className="shell-menu-item">New section…</DropdownMenuItem>
-          <DropdownMenuLabel className="text-2xs font-medium text-ink-3">Show sections</DropdownMenuLabel>
+          <DropdownMenuItem onSelect={() => setNaming("new")} className="shell-menu-item">{i18nT("newSection")}</DropdownMenuItem>
+          <DropdownMenuLabel className="text-2xs font-medium text-ink-3">{i18nT("showSections")}</DropdownMenuLabel>
           {OPTIONAL_RULES.map((r) => {
             const on = list.some((s) => s.chat_section_rule === r)
             return (
@@ -464,7 +469,7 @@ export function SectionHeaderMenu({ section, title, trigger }: {
       </DropdownMenu>
       {naming && (
         <NamePrompt
-          title={naming === "new" ? "New section" : "Rename section"}
+          title={naming === "new" ? i18nT("newSection2") : i18nT("renameSection")}
           initial={naming === "rename" ? section?.chat_section_name : ""}
           action={naming === "new" ? "Create" : "Rename"}
           onClose={() => setNaming(null)}
@@ -530,6 +535,8 @@ export function HeldRows() {
 
 /** The phone's sheet from a long press on a conversation (its row's key): where it goes, a tap each. */
 function MoveToSectionSheet({ conv: key, title, onClose }: { conv: string; title: string; onClose(): void }) {
+    const { t: i18nT } = useTranslation();
+  
   const kit = useSectionKit()
   const [naming, setNaming] = useState(false)
   const conv = convOf(key)
@@ -542,7 +549,7 @@ function MoveToSectionSheet({ conv: key, title, onClose }: { conv: string; title
   if (naming) {
     return (
       <NamePrompt
-        title="New section"
+        title={i18nT("newSection2")}
         action="Create and move"
         onClose={onClose}
         onDone={async (name) => {
@@ -554,17 +561,17 @@ function MoveToSectionSheet({ conv: key, title, onClose }: { conv: string; title
   }
   return (
     <Overlay
-      title="Move to section"
+      title={i18nT("moveToSection")}
       description={title}
       onClose={onClose}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose}>Cancel</Button>
-          <Button variant="outline" onClick={() => setNaming(true)}>New section</Button>
+          <Button variant="ghost" onClick={onClose}>{i18nT("cancel")}</Button>
+          <Button variant="outline" onClick={() => setNaming(true)}>{i18nT("newSection2")}</Button>
         </>
       }
     >
-      <div role="radiogroup" aria-label="Sections" className="flex flex-col gap-1">
+      <div role="radiogroup" aria-label={i18nT("sections")} className="flex flex-col gap-1">
         {places(kit, conv).map((p) => (
           <button
             key={p.to || "home"}

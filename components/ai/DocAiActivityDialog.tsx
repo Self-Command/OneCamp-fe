@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * "AI activity on this doc" (docs programme B9, ai-search-io P1-2; a dialog
@@ -65,6 +66,8 @@ function Tile({ kind }: { kind: Kind }) {
 }
 
 export default function DocAiActivityDialog({ docId, onClose }: { docId: string; onClose(): void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [open, setOpen] = React.useState(true)
   const [items, setItems] = React.useState<DocAIActivityItem[] | null>(null)
   const [failed, setFailed] = React.useState(false)
@@ -96,26 +99,24 @@ export default function DocAiActivityDialog({ docId, onClose }: { docId: string;
     <Dialog open={open} onOpenChange={(o) => !o && close()}>
       <DialogContent className="sm:max-w-lg" data-doc-ai-activity="">
         <DialogHeader>
-          <DialogTitle>AI activity on this doc</DialogTitle>
+          <DialogTitle>{i18nT("aIActivityOnThisDoc")}</DialogTitle>
           <DialogDescription>
-            AI edits accepted here, what agents wrote or suggested, and tasks made from the doc. Each is an entry in the workspace&apos;s
-            record, which can&apos;t be edited.
-          </DialogDescription>
+            {i18nT("aIEditsAcceptedHereWhat")}</DialogDescription>
         </DialogHeader>
         {failed ? (
           <ErrorState compact subject="this doc's AI activity" onRetry={load} retrying={loading} />
         ) : items === null ? (
-          <div role="status" aria-label="Loading this doc's AI activity">
+          <div role="status" aria-label={i18nT("loadingThisDocSAI")}>
             <SkeletonRows rows={3} />
           </div>
         ) : items.length === 0 ? (
           <EmptyState
-            title="No AI activity yet"
-            description="When someone accepts an AI edit here, or an agent writes in this doc, it's listed here."
+            title={i18nT("noAIActivityYet")}
+            description={i18nT("whenSomeoneAcceptsAnAI")}
           />
         ) : (
           <OverlayBody>
-            <ul className="flex flex-col" aria-label="AI activity, newest first">
+            <ul className="flex flex-col" aria-label={i18nT("aIActivityNewestFirst")}>
               {items.map((item) => {
                 const kind = kindOf(item)
                 const meta = metaOf(item)
@@ -135,9 +136,9 @@ export default function DocAiActivityDialog({ docId, onClose }: { docId: string;
                             <span aria-hidden="true">·</span>
                             <span
                               className="tabular-nums"
-                              title="Its place in the workspace's record. Each entry carries the hash of the one before it, so an entry changed or removed later shows."
+                              title={i18nT("itsPlaceInTheWorkspace")}
                             >
-                              Entry {item.seq.toLocaleString("en-GB")}
+                              {i18nT("entry")}{" "}{item.seq.toLocaleString("en-GB")}
                             </span>
                           </>
                         )}
@@ -153,16 +154,14 @@ export default function DocAiActivityDialog({ docId, onClose }: { docId: string;
           tertiary={
             <Link
               href="/app/settings/agents"
-              title="Settings, Agents: what the AI did for you, and Prove it"
+              title={i18nT("settingsAgentsWhatTheAI")}
               className="rounded-sm text-ui-sm text-ink-2 underline-offset-2 outline-none hover:text-ink hover:underline focus-visible:ring-2 focus-visible:ring-brand"
             >
-              Check your AI record
-            </Link>
+              {i18nT("checkYourAIRecord")}</Link>
           }
         >
           <Button type="button" variant="secondary" onClick={close}>
-            Done
-          </Button>
+            {i18nT("done")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

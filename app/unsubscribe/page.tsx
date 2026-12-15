@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * Public unsubscribe / resubscribe confirmation page.
@@ -51,6 +52,8 @@ function readStatus(params: URLSearchParams): Status {
 }
 
 function UnsubscribeContent() {
+    const { t: i18nT } = useTranslation();
+  
   const params = useSearchParams()
   const router = useRouter()
   const status = readStatus(params)
@@ -81,9 +84,8 @@ function UnsubscribeContent() {
   if (status === "missing") {
     return (
       <>
-        <AuthHeading title="This link is incomplete" art={<SpotEnvelopeBadge />}>
-          Open the unsubscribe link from the email again, or choose which emails you get in your notification settings.
-        </AuthHeading>
+        <AuthHeading title={i18nT("thisLinkIsIncomplete")} art={<SpotEnvelopeBadge />}>
+          {i18nT("openTheUnsubscribeLinkFrom")}</AuthHeading>
         <SettingsButton />
       </>
     )
@@ -93,20 +95,18 @@ function UnsubscribeContent() {
     return (
       <>
         {/* The envelope with a moss check: done, and nothing more to do. */}
-        <AuthHeading title="You won't get these emails" art={<SpotEnvelopeBadge badge="check" />}>
-          Notification emails from OneCamp are off. You&apos;ll still see them in the app and on your devices.
-        </AuthHeading>
+        <AuthHeading title={i18nT("youWonTGetThese")} art={<SpotEnvelopeBadge badge="check" />}>
+          {i18nT("notificationEmailsFromOneCampAre")}</AuthHeading>
         <div className="space-y-4">
           {resubscribe && (
             // A real form posting to the API: a link previewer's GET can't
             // turn emails back on from a leaked address.
             <form action={resubscribe} method="post">
               <Button type="submit" variant="secondary" size="lg" className={authControl}>
-                Undo, keep sending them
-              </Button>
+                {i18nT("undoKeepSendingThem")}</Button>
             </form>
           )}
-          <SettingsLink label="Choose which emails you get" />
+          <SettingsLink label={i18nT("chooseWhichEmailsYouGet")} />
         </div>
       </>
     )
@@ -116,15 +116,12 @@ function UnsubscribeContent() {
     return (
       <>
         {/* The badge swaps to a sun spark with a spring: back on the list. */}
-        <AuthHeading title="You're back on the list" art={<SpotEnvelopeBadge badge="spark" />}>
-          OneCamp will email you notifications again. Choose which ones in your notification settings.
-        </AuthHeading>
+        <AuthHeading title={i18nT("youReBackOnThe")} art={<SpotEnvelopeBadge badge="spark" />}>
+          {i18nT("oneCampWillEmailYouNotifications")}</AuthHeading>
         {isSuppressed && (
           <div className="mb-6">
-            <AuthNotice tone="warning" title="They may not arrive yet" role="note">
-              An earlier email to your address bounced or was marked as spam, so OneCamp&apos;s email service is holding
-              new ones back. Ask your workspace admin to clear your address.
-            </AuthNotice>
+            <AuthNotice tone="warning" title={i18nT("theyMayNotArriveYet")} role="note">
+              {i18nT("anEarlierEmailToYour")}</AuthNotice>
           </div>
         )}
         <SettingsButton />
@@ -134,9 +131,8 @@ function UnsubscribeContent() {
 
   return (
     <>
-      <AuthHeading title="Choose which emails you get" art={<SpotEnvelopeBadge />}>
-        Use the unsubscribe link in any email from OneCamp, or change which emails you get in your notification settings.
-      </AuthHeading>
+      <AuthHeading title={i18nT("chooseWhichEmailsYouGet")} art={<SpotEnvelopeBadge />}>
+        {i18nT("useTheUnsubscribeLinkIn")}</AuthHeading>
       <SettingsButton />
     </>
   )
@@ -146,9 +142,11 @@ const SETTINGS = "/app/settings/notifications"
 
 /** The page's one way on, where there is nothing else to do. */
 function SettingsButton() {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <Button size="lg" className={authControl} asChild>
-      <Link href={SETTINGS}>Open notification settings</Link>
+      <Link href={SETTINGS}>{i18nT("openNotificationSettings")}</Link>
     </Button>
   )
 }

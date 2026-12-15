@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The call's stage as its recording draws it (H3, meet-17): LiveKit's egress
 // opens /call-recording-layout in its own Chrome and records the page from the
@@ -125,6 +126,8 @@ export function RecordingStage() {
 
 /** The stage, measured, as the call draws it for someone who pinned nothing. */
 function LiveStage({ room, onDrawn, boardToken }: { room: Room; onDrawn: () => void; boardToken?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   // Everyone in the room but the recorder itself (and the captions' transcriber, as on the call).
   const tracks = useTracks(
     [
@@ -182,7 +185,7 @@ function LiveStage({ room, onDrawn, boardToken }: { room: Room; onDrawn: () => v
     ) : null
   const boardPlace = (className: string, style?: CSSProperties) => (
     <div key={board ?? "board"} style={style} data-strip-place={board ?? undefined} className={cn(STAGE_PLACE, "grid place-items-center gap-1 p-2 text-center text-ui-sm text-[#EEEEF0]", className)}>
-      <span className="line-clamp-2">{presenter}&apos;s board</span>
+      <span className="line-clamp-2">{presenter}{i18nT("sBoard")}</span>
     </div>
   )
   return (

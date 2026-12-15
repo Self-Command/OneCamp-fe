@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { addDays, isSameDay } from "date-fns";
@@ -104,6 +105,8 @@ export interface PlanWeekProps {
  * the button: the page asks through its own requests.
  */
 export function PlanWeek({ phone, post, events, blockTime, toast, goTo, onLayer, escape, dragCancel, ui, onClose }: PlanWeekProps) {
+      const { t: i18nT } = useTranslation();
+    
     const [plan, setPlan] = useState<WeekPlan | null>(null);
     const [failed, setFailed] = useState(false);
     const [tries, setTries] = useState(0);
@@ -191,7 +194,7 @@ export function PlanWeek({ phone, post, events, blockTime, toast, goTo, onLayer,
             setItems((all) => all.filter((x) => x.task_uuid !== it.task_uuid));
         }
         setBusy(false);
-        if (made) toast({ title: `Added ${blocks(made)} to your week` });
+        if (made) toast({ title: i18nT("addedToYourWeek", { value0: (blocks(made)) }) });
         if (made === kept.length) onClose();
     };
 
@@ -224,23 +227,22 @@ export function PlanWeek({ phone, post, events, blockTime, toast, goTo, onLayer,
     const body: ReactNode = failed ? (
         <ErrorState compact subject="a plan for your week" detail="Nothing was added. This is usually a connection problem: try again in a moment." onRetry={() => (setFailed(false), setTries((n) => n + 1))} />
     ) : !plan ? (
-        <div role="status" aria-label="Planning your week" data-plan-loading="" className="px-2 py-1">
+        <div role="status" aria-label={i18nT("planningYourWeek")} data-plan-loading="" className="px-2 py-1">
             <SkeletonRows rows={3} avatar={false} />
         </div>
     ) : (
         <div className="flex flex-col gap-3 px-2 pb-2">
             {items.length ? (
                 <p className="text-meta text-ink-3">
-                    Nothing is added until you say so.
-                    {phone ? null : " Drag a block to move it."}
+                    {i18nT("nothingIsAddedUntilYou")}{phone ? null : i18nT("dragABlockToMove")}
                 </p>
             ) : (
                 <EmptyState
                     icon={CalendarClock}
                     hue="sun"
                     className="py-6"
-                    title={plan.left.length ? "No time left for these tasks" : "Nothing to plan"}
-                    description={plan.left.length ? "Free up some time, or pick a time for a task from Tasks." : "Assign yourself a task, then plan again."}
+                    title={plan.left.length ? i18nT("noTimeLeftForThese") : i18nT("nothingToPlan")}
+                    description={plan.left.length ? i18nT("freeUpSomeTimeOr") : i18nT("assignYourselfATaskThen")}
                 />
             )}
             {line ? (
@@ -249,9 +251,9 @@ export function PlanWeek({ phone, post, events, blockTime, toast, goTo, onLayer,
                     {line}
                 </p>
             ) : null}
-            {plan.unread && plan.proposals.length ? <p className="rounded-lg bg-sunken px-2.5 py-2 text-meta text-ink-2">A Google calendar couldn&apos;t be read: these blocks may clash with it.</p> : null}
+            {plan.unread && plan.proposals.length ? <p className="rounded-lg bg-sunken px-2.5 py-2 text-meta text-ink-2">{i18nT("aGoogleCalendarCouldnT")}</p> : null}
             {items.length ? (
-                <ul className="flex flex-col gap-1.5" aria-label="Proposed blocks">
+                <ul className="flex flex-col gap-1.5" aria-label={i18nT("proposedBlocks")}>
                     {items.map((it) => (
                         <li key={it.task_uuid} data-plan-row="" data-kept={it.kept || undefined} className={cn("flex items-start gap-2 rounded-lg border border-dashed px-2.5 py-2", it.kept ? "border-brand/40 bg-brand/6" : "border-line opacity-60")}>
                             <div className="min-w-0 flex-1">
@@ -262,7 +264,7 @@ export function PlanWeek({ phone, post, events, blockTime, toast, goTo, onLayer,
                                 </p>
                                 <p className="text-meta text-ink-3">{it.reason}</p>
                             </div>
-                            <Button variant="ghost" size="icon-sm" aria-label={`${it.kept ? "Remove" : "Keep"} ${it.task_name}`} title={it.kept ? "Remove from the plan" : "Keep in the plan"} disabled={busy} onClick={() => toggle(it)}>
+                            <Button variant="ghost" size="icon-sm" aria-label={`${it.kept ? "Remove" : "Keep"} ${it.task_name}`} title={it.kept ? i18nT("removeFromThePlan") : i18nT("keepInThePlan")} disabled={busy} onClick={() => toggle(it)}>
                                 {it.kept ? <X /> : <Plus />}
                             </Button>
                         </li>
@@ -270,10 +272,10 @@ export function PlanWeek({ phone, post, events, blockTime, toast, goTo, onLayer,
                 </ul>
             ) : null}
             {plan.left.length ? (
-                <ul className="flex flex-col gap-1" aria-label="Not planned">
+                <ul className="flex flex-col gap-1" aria-label={i18nT("notPlanned")}>
                     {plan.left.map((l) => (
                         <li key={l.task_uuid} className="text-meta text-ink-3">
-                            <span className="font-medium text-ink-2">{l.task_name}</span> · Not planned: {l.reason}
+                            <span className="font-medium text-ink-2">{l.task_name}</span> {i18nT("notPlanned2")}{" "}{l.reason}
                         </li>
                     ))}
                 </ul>
@@ -283,17 +285,15 @@ export function PlanWeek({ phone, post, events, blockTime, toast, goTo, onLayer,
     const footer = items.length ? (
         <div className="flex gap-2">
             <Button variant="secondary" className={cn("flex-1", phone && "h-11")} disabled={busy} onClick={onClose}>
-                Discard
-            </Button>
+                {i18nT("discard")}</Button>
             <Button className={cn("flex-1", phone && "h-11")} busy={busy} disabled={!kept.length} onClick={() => void add()}>
-                Add {blocks(kept.length)}
+                {i18nT("add")}{" "}{blocks(kept.length)}
             </Button>
         </div>
     ) : (
         // Asked for, empty or failed: nothing to discard or add.
         <Button variant="secondary" className={cn("w-full", phone && "h-11")} onClick={onClose}>
-            Close
-        </Button>
+            {i18nT("closeAction")}</Button>
     );
     // Beside the grid, the focus goes into the plan as it opens (a phone's drawer takes it itself).
     const head = useRef<HTMLHeadingElement>(null);
@@ -317,7 +317,7 @@ export function PlanWeek({ phone, post, events, blockTime, toast, goTo, onLayer,
                     {title}
                 </h2>
                 {/* With nothing to discard (asked for, empty or failed) the x is Close, as the footer is. */}
-                <Button variant="ghost" size="icon-sm" aria-label={items.length ? "Discard the plan" : "Close"} title={items.length ? "Discard · Esc" : "Close · Esc"} disabled={busy} onClick={onClose}>
+                <Button variant="ghost" size="icon-sm" aria-label={items.length ? i18nT("discardThePlan") : i18nT("closeAction")} title={items.length ? i18nT("discardEsc") : i18nT("closeEsc2")} disabled={busy} onClick={onClose}>
                     <X />
                 </Button>
             </div>
@@ -352,6 +352,8 @@ function Ghost({
     onMove: (day: Date, delta: number) => void;
     onToggle: () => void;
 }) {
+      const { t: i18nT } = useTranslation();
+    
     const down = (e: ReactPointerEvent<HTMLDivElement>) => {
         if (e.button !== 0) return;
         // The column's own create stays out, a press on the ghost's own Remove/Keep included (else the column
@@ -378,7 +380,7 @@ function Ghost({
             tabIndex={0}
             data-plan-ghost={it.task_uuid}
             data-kept={it.kept || undefined}
-            aria-label={`Proposed: ${it.task_name}, ${weekday(it.s)} ${spanLabel(it.s, it.e)}. ${it.reason}. Alt and the arrows move it.`}
+            aria-label={i18nT("proposedAltAndTheArrows", { value0: (it.task_name), value1: (weekday(it.s)), value2: (spanLabel(it.s, it.e)), value3: (it.reason) })}
             className={cn(
                 "absolute inset-x-[2px] z-30 cursor-grab touch-none overflow-hidden py-1 pl-[9px] pr-6 outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-1 active:cursor-grabbing",
                 GHOST_LOOK,

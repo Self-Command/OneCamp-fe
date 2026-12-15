@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { AlertCircle } from "@/lib/icons";
 import { Button } from "@/components/ui/button"
@@ -11,6 +12,8 @@ interface ErrorStateProps {
 }
 
 export const ErrorState = ({ onRetry, errorMessage, errorTitle }: ErrorStateProps) => {
+      const { t: i18nT } = useTranslation();
+    
     // Said here, so the request's toast stays quiet (lib/http/loadFailure).
     useSaysLoadFailure()
     return (
@@ -22,8 +25,7 @@ export const ErrorState = ({ onRetry, errorMessage, errorTitle }: ErrorStateProp
             </div>
             {onRetry && (
                 <Button onClick={onRetry} variant="outline">
-                    Try again
-                </Button>
+                    {i18nT("tryAgain")}</Button>
             )}
         </div>
     )

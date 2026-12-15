@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { useAwayRouter } from "@/lib/navigation/awayRouter"
@@ -225,6 +226,8 @@ const NO_BACK: Partial<ReturnFocus> = {}
  * imports neither. Without a hold, no sweep.
  */
 export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<ReturnFocus>; searchBusy?: Hold }) {
+    const { t: i18nT } = useTranslation();
+  
   const [open, setOpen] = React.useState(false)
   // Search or Ask (design v3, P2). What was asked for; Ask only holds where AI is on.
   const [requestedMode, setRequestedMode] = React.useState<PaletteMode>("search")
@@ -493,7 +496,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       // Navigation
       {
         id: "nav-home",
-        label: "Home",
+        label: i18nT("home"),
         keywords: ["home", "feed", "channels"],
         icon: <Home className="h-4 w-4" />,
         group: "Navigate",
@@ -501,7 +504,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       },
       {
         id: "nav-tasks",
-        label: "My tasks",
+        label: i18nT("myTasks"),
         keywords: ["tasks", "my tasks", "todo"],
         icon: <CircleCheck className="h-4 w-4" />,
         group: "Navigate",
@@ -509,7 +512,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       },
       {
         id: "nav-calendar",
-        label: "Calendar",
+        label: i18nT("calendar"),
         keywords: ["calendar", "events", "schedule"],
         icon: <Calendar className="h-4 w-4" />,
         group: "Navigate",
@@ -518,7 +521,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       {
         // Notifications and nudges: the page that was Activity (design v3, N1).
         id: "nav-inbox",
-        label: "Inbox",
+        label: i18nT("inbox"),
         keywords: ["inbox", "activity", "notifications", "mentions", "nudges"],
         icon: <Inbox className="h-4 w-4" />,
         group: "Navigate",
@@ -527,7 +530,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       {
         // The person's own Gmail, which was "Inbox" before v3.
         id: "nav-mail",
-        label: "Mail",
+        label: i18nT("mail"),
         keywords: ["mail", "gmail", "email", "inbox"],
         icon: <Mail className="h-4 w-4" />,
         group: "Navigate",
@@ -535,7 +538,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       },
       {
         id: "nav-later",
-        label: "Later",
+        label: i18nT("later"),
         keywords: ["later", "saved", "bookmarks", "reminders", "remind me"],
         icon: <Bookmark className="h-4 w-4" />,
         group: "Navigate",
@@ -543,7 +546,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       },
       {
         id: "nav-docs",
-        label: "Docs",
+        label: i18nT("docs"),
         keywords: ["docs", "documents", "wiki"],
         icon: <FileText className="h-4 w-4" />,
         group: "Navigate",
@@ -561,7 +564,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       },
       {
         id: "nav-dms",
-        label: "DMs",
+        label: i18nT("dMs"),
         keywords: ["dm", "chat", "messages", "direct message"],
         icon: <MessageCircle className="h-4 w-4" />,
         group: "Navigate",
@@ -569,7 +572,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       },
       {
         id: "nav-projects",
-        label: "Projects",
+        label: i18nT("projects"),
         keywords: ["projects", "work"],
         icon: <FolderKanban className="h-4 w-4" />,
         group: "Navigate",
@@ -577,7 +580,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       },
       {
         id: "nav-workload",
-        label: "Workload",
+        label: i18nT("workload"),
         keywords: ["workload", "capacity", "who has room", "overloaded", "busy", "resourcing"],
         icon: <BarChart3 className="h-4 w-4" />,
         group: "Navigate",
@@ -585,7 +588,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       },
       {
         id: "nav-goals",
-        label: "Goals",
+        label: i18nT("goals"),
         keywords: ["goals", "okr", "objectives", "key results", "targets", "initiatives", "outcomes"],
         icon: <Target className="h-4 w-4" />,
         group: "Navigate",
@@ -593,7 +596,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       },
       {
         id: "nav-reports",
-        label: "Reports",
+        label: i18nT("reports"),
         keywords: ["reports", "dashboard", "analytics", "charts", "throughput", "overdue", "velocity", "portfolio", "burnup", "status report"],
         icon: <TrendingUp className="h-4 w-4" />,
         group: "Navigate",
@@ -601,7 +604,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       },
       {
         id: "nav-teams",
-        label: "Teams",
+        label: i18nT("teams"),
         keywords: ["teams", "groups"],
         icon: <Users className="h-4 w-4" />,
         group: "Navigate",
@@ -625,7 +628,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       },
       {
         id: "nav-templates",
-        label: "Templates",
+        label: i18nT("templates"),
         keywords: ["templates", "gallery", "agent", "automation", "table", "install", "reuse"],
         icon: <Sparkles className="h-4 w-4" />,
         group: "Navigate",
@@ -635,7 +638,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       // Create
       {
         id: "create-task",
-        label: "Create task",
+        label: i18nT("createTask"),
         keywords: ["new task", "add task", "todo"],
         icon: <Plus className="h-4 w-4" />,
         group: "Create",
@@ -648,7 +651,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       },
       {
         id: "create-channel",
-        label: "Create channel",
+        label: i18nT("createChannel"),
         keywords: ["new channel", "add channel"],
         icon: <Plus className="h-4 w-4" />,
         group: "Create",
@@ -656,7 +659,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       },
       {
         id: "create-project",
-        label: "Create project",
+        label: i18nT("createProject"),
         keywords: ["new project", "add project"],
         icon: <Plus className="h-4 w-4" />,
         group: "Create",
@@ -664,7 +667,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       },
       {
         id: "create-team",
-        label: "Create team",
+        label: i18nT("createTeam"),
         keywords: ["new team", "add team"],
         icon: <Plus className="h-4 w-4" />,
         group: "Create",
@@ -672,7 +675,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       },
       {
         id: "create-doc",
-        label: "Create doc",
+        label: i18nT("createDoc"),
         keywords: ["new doc", "add doc", "wiki"],
         icon: <Plus className="h-4 w-4" />,
         group: "Create",
@@ -706,7 +709,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       {
         id: "open-your-room",
         featureKey: FEATURE_CALLS,
-        label: "Open your room",
+        label: i18nT("openYourRoom"),
         keywords: ["room", "personal room", "my room", "meeting", "meet", "call", "video", "guest", "address", "passcode"],
         icon: <Video className="h-4 w-4" />,
         group: "Create",
@@ -765,7 +768,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       // Settings & Account
       {
         id: "profile",
-        label: "Profile",
+        label: i18nT("profile"),
         keywords: ["profile", "me", "account"],
         icon: <User className="h-4 w-4" />,
         group: "Settings",
@@ -773,7 +776,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       },
       {
         id: "settings",
-        label: "Settings",
+        label: i18nT("settings"),
         keywords: ["settings", "preferences", "config", "theme", "appearance"],
         icon: <Settings className="h-4 w-4" />,
         group: "Settings",
@@ -783,7 +786,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       },
       {
         id: "notification-settings",
-        label: "Notification settings",
+        label: i18nT("notificationSettings"),
         keywords: ["notifications", "email", "alerts", "preferences", "mute", "subscribe", "unsubscribe", "digest", "quiet hours"],
         icon: <Bell className="h-4 w-4" />,
         group: "Settings",
@@ -791,7 +794,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       },
       {
         id: "connectors",
-        label: "Connectors",
+        label: i18nT("connectors"),
         keywords: ["connectors", "gmail", "email", "google calendar", "github", "integrations", "connect", "oauth", "accounts"],
         icon: <Plug className="h-4 w-4" />,
         group: "Settings",
@@ -799,7 +802,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       },
       {
         id: "api-tokens",
-        label: "API tokens",
+        label: i18nT("aPITokens"),
         keywords: ["api", "token", "tokens", "developer", "sdk", "personal access token", "pat", "integration", "mcp", "programmatic", "rest"],
         icon: <Key className="h-4 w-4" />,
         group: "Settings",
@@ -807,7 +810,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       },
       {
         id: "workflows",
-        label: "Workflows",
+        label: i18nT("workflows"),
         keywords: ["workflows", "automation", "automate", "rules", "triggers", "bot"],
         icon: <Zap className="h-4 w-4" />,
         group: "Settings",
@@ -835,7 +838,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       },
       {
         id: "invite-people",
-        label: "Invite people",
+        label: i18nT("invitePeople"),
         keywords: ["invite", "add member", "add people", "invitation"],
         icon: <UserPlus className="h-4 w-4" />,
         group: "Settings",
@@ -844,7 +847,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       },
       {
         id: "status",
-        label: "Set your status",
+        label: i18nT("setYourStatus"),
         keywords: ["status", "emoji", "mood"],
         icon: <Zap className="h-4 w-4" />,
         group: "Settings",
@@ -854,7 +857,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
         id: "logout",
         // "Sign out", the pair of the sign-in page's "Sign in", as the phone's
         // menu says it; "log out" still finds it.
-        label: "Sign out",
+        label: i18nT("signOut"),
         keywords: ["sign out", "logout", "log out", "exit"],
         icon: <LogOut className="h-4 w-4" />,
         group: "Settings",
@@ -864,7 +867,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       // Admin
       {
         id: "admin-dashboard",
-        label: "Admin",
+        label: i18nT("admin"),
         keywords: ["admin", "dashboard", "manage"],
         icon: <Shield className="h-4 w-4" />,
         group: "Admin",
@@ -873,7 +876,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       },
       {
         id: "admin-users",
-        label: "Members",
+        label: i18nT("members"),
         keywords: ["users", "members", "people"],
         icon: <Users className="h-4 w-4" />,
         group: "Admin",
@@ -900,7 +903,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       },
       {
         id: "admin-archive",
-        label: "Archive",
+        label: i18nT("archive"),
         keywords: ["archive", "cleanup", "policies"],
         icon: <Trash2 className="h-4 w-4" />,
         group: "Admin",
@@ -910,7 +913,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       // Side by side (split view). Opened here, then the Ctrl+Alt keys.
       {
         id: "view-split-here",
-        label: "Open this page side by side",
+        label: i18nT("openThisPageSideBy"),
         keywords: ["split", "side by side", "pane", "beside", "multiple"],
         icon: <Columns2 className="h-4 w-4" />,
         group: "View",
@@ -946,7 +949,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       },
       {
         id: "view-even-out",
-        label: "Even out the views' widths",
+        label: i18nT("evenOutTheViewsWidths"),
         keywords: ["even", "equal", "widths", "resize", "split", "side by side", "pane"],
         icon: <Columns3 className="h-4 w-4" />,
         group: "View",
@@ -955,7 +958,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       },
       {
         id: "view-full-screen",
-        label: "Full screen",
+        label: i18nT("fullScreen"),
         keywords: ["fullscreen", "full screen", "focus", "present"],
         icon: <Maximize2 className="h-4 w-4" />,
         group: "View",
@@ -963,7 +966,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       },
       {
         id: "view-shortcuts",
-        label: "Keyboard shortcuts",
+        label: i18nT("keyboardShortcuts"),
         keywords: ["keys", "shortcuts", "hotkeys", "keyboard"],
         icon: <Keyboard className="h-4 w-4" />,
         group: "View",
@@ -982,7 +985,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       },
       {
         id: "page-pause",
-        label: "Pause notifications…",
+        label: i18nT("pauseNotifications2"),
         keywords: ["pause", "snooze", "do not disturb", "dnd", "quiet", "mute notifications"],
         icon: <BellOff className="h-4 w-4" />,
         group: "Settings",
@@ -1099,10 +1102,10 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
     const byId = (id: string) => commands.find((c) => c.id === id)
     const rows: { id: string; label: string; icon: React.ReactNode; run: () => void; keys?: string }[] = []
     const dm = byId("create-dm")
-    if (dm) rows.push({ id: dm.id, label: "New message", icon: commandMark(dm.id, <MessageSquarePlus className="h-4 w-4" />), run: () => runCommand(dm.action) })
+    if (dm) rows.push({ id: dm.id, label: i18nT("newMessage"), icon: commandMark(dm.id, <MessageSquarePlus className="h-4 w-4" />), run: () => runCommand(dm.action) })
     const task = byId("create-task")
-    if (task) rows.push({ id: task.id, label: "New task", icon: commandMark(task.id, <Plus className="h-4 w-4" />), run: () => runCommand(task.action) })
-    rows.push({ id: "page-pause", label: "Pause notifications…", icon: <BellOff className="h-4 w-4" />, run: () => pushPage("pause") })
+    if (task) rows.push({ id: task.id, label: i18nT("newTask"), icon: commandMark(task.id, <Plus className="h-4 w-4" />), run: () => runCommand(task.action) })
+    rows.push({ id: "page-pause", label: i18nT("pauseNotifications2"), icon: <BellOff className="h-4 w-4" />, run: () => pushPage("pause") })
     const invite = byId("invite-people")
     if (invite) rows.push({ id: invite.id, label: invite.label, icon: <UserPlus className="h-4 w-4" />, run: () => runCommand(invite.action) })
     rows.push({ id: "page-theme", label: "Change theme…", icon: <Moon className="h-4 w-4" />, run: () => pushPage("theme") })
@@ -1119,7 +1122,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
         className="palette-row-ask"
         onSelect={() => startAsk()}
         icon={<AgentAvatar className="size-5" />}
-        label={hasSearchQuery ? <>Ask OneCamp AI: “{query}”</> : "Ask OneCamp AI…"}
+        label={hasSearchQuery ? <>{i18nT("askOneCampAI3")}{query}”</> : i18nT("askOneCampAI2")}
         // A phone has no Tab key; its Ask is the segment under the field.
         keys={isPhone ? undefined : "Tab"}
       />
@@ -1127,7 +1130,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
   )
 
   const commandsGroup = hasSearchQuery && matchedCommands.length > 0 && (
-    <CommandGroup heading="Commands">
+    <CommandGroup heading={i18nT("commands")}>
       {matchedCommands.map((cmd) => (
         <PaletteRow
           key={cmd.id}
@@ -1170,7 +1173,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
 
       {/* Places from the sidebar: these answer on the keystroke. */}
       {jumpTo.length > 0 && (
-        <CommandGroup heading="Jump to">
+        <CommandGroup heading={i18nT("jumpTo2")}>
           {jumpTo.map((t) => (
             <PaletteRow
               key={`jump-${t.kind}-${t.id}`}
@@ -1198,7 +1201,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       {hasSearchQuery &&
         !scope &&
         aiGroups.map((g) => (
-          <CommandGroup key={`ai-${g.source}`} heading={g.source === "memory" ? "Memory" : g.label}>
+          <CommandGroup key={`ai-${g.source}`} heading={g.source === "memory" ? i18nT("memory") : g.label}>
             {g.hits.map((h, idx) => (
               <PaletteRow
                 key={`ai-${g.source}-${idx}`}
@@ -1246,7 +1249,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
   const searchTail = (
     <>
       {!hasSearchQuery && recent.length > 0 && (
-        <CommandGroup heading="Recent">
+        <CommandGroup heading={i18nT("recent")}>
           {recent.map((item) => (
             <PaletteRow
               key={`recent-${item.type}-${item.id}`}
@@ -1265,12 +1268,12 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
 
       {!hasSearchQuery && scope && recent.length === 0 && (
         <div role="status" className="px-3 py-2 text-sm text-ink-3">
-          Type to search {scopeWords(scope).plural}
+          {i18nT("typeToSearch")}{" "}{scopeWords(scope).plural}
         </div>
       )}
 
       {!hasSearchQuery && !scope && (
-        <CommandGroup heading="Suggested">
+        <CommandGroup heading={i18nT("suggested")}>
           {suggested.map((s) => (
             <PaletteRow key={s.id} value={`suggest-${s.id}`} onSelect={s.run} icon={s.icon} label={s.label} keys={s.keys} />
           ))}
@@ -1358,8 +1361,8 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
     mode === "ask" ? (
       <>
         <span><kbd className="kbd">⏎</kbd> ask</span>
-        <span><kbd className="kbd">{modKey}</kbd><kbd className="kbd">⏎</kbd> continue in the AI panel</span>
-        <span className="ml-auto"><kbd className="kbd">Tab</kbd> back to search</span>
+        <span><kbd className="kbd">{modKey}</kbd><kbd className="kbd">⏎</kbd> {i18nT("continueInTheAIPanel")}</span>
+        <span className="ml-auto"><kbd className="kbd">Tab</kbd> {i18nT("backToSearch")}</span>
       </>
     ) : page ? (
       <>
@@ -1371,20 +1374,19 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       <>
         <span><kbd className="kbd">↑</kbd><kbd className="kbd">↓</kbd> move</span>
         <span><kbd className="kbd">⏎</kbd> open</span>
-        {splitOn && <span><kbd className="kbd">{modKey}</kbd><kbd className="kbd">⏎</kbd> open beside</span>}
-        {scope && <span><kbd className="kbd">⌫</kbd> search everything</span>}
+        {splitOn && <span><kbd className="kbd">{modKey}</kbd><kbd className="kbd">⏎</kbd> {i18nT("openBeside")}</span>}
+        {scope && <span><kbd className="kbd">⌫</kbd> {i18nT("searchEverything")}</span>}
         <span className="ml-auto"><kbd className="kbd">Esc</kbd> close</span>
       </>
     )
 
   const segmented = aiAvailable && !page && (
-    <div className="palette-seg" data-mode={mode} role="group" aria-label="Search or ask">
+    <div className="palette-seg" data-mode={mode} role="group" aria-label={i18nT("searchOrAsk")}>
       <span className="palette-seg-knob" aria-hidden="true" />
       <button type="button" aria-pressed={mode === "search"} onClick={() => switchMode("search")} tabIndex={-1}>
-        Search
-      </button>
+        {i18nT("search")}</button>
       <button type="button" aria-pressed={mode === "ask"} onClick={() => switchMode("ask")} tabIndex={-1}>
-        Ask {!isPhone && <kbd data-kbd-hint="" className="kbd">Tab</kbd>}
+        {i18nT("ask")}{" "}{!isPhone && <kbd data-kbd-hint="" className="kbd">Tab</kbd>}
       </button>
     </div>
   )
@@ -1407,7 +1409,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
              cmdk, the server's hits were filtered a second time against the
              60 characters of their title, and a message that matched further
              in was dropped: 5 of 7 hits showed for "pricing". */
-          <PaletteRoot lead={leadRow} shouldFilter={false} loop onKeyDown={onKeyDown} className="flex min-h-0 flex-1 flex-col" label="Search, jump, or ask">
+          <PaletteRoot lead={leadRow} shouldFilter={false} loop onKeyDown={onKeyDown} className="flex min-h-0 flex-1 flex-col" label={i18nT("searchJumpOrAsk")}>
             <div className="palette-input-row" data-mode={mode}>
               {page ? (
                 <>
@@ -1423,7 +1425,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
                   type="button"
                   className="flex h-11 flex-none items-center"
                   data-palette-scope={scope}
-                  aria-label={`${scopeWords(scope).label}: search everything instead`}
+                  aria-label={i18nT("searchEverythingInstead", { value0: (scopeWords(scope).label) })}
                   onClick={() => {
                     setScope(null)
                     inputRef.current?.focus()
@@ -1452,7 +1454,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
                   }
                   setInputValue(v)
                 }}
-                placeholder={page ? pagePlaceholder(page) : mode === "ask" ? "Ask about your workspace…" : scope ? `Search ${scopeWords(scope).plural}…` : aiAvailable ? "Search, jump, or ask…" : "Search or jump to…"}
+                placeholder={page ? pagePlaceholder(page) : mode === "ask" ? "Ask about your workspace…" : scope ? i18nT("search4", { value0: (scopeWords(scope).plural) }) : aiAvailable ? "Search, jump, or ask…" : "Search or jump to…"}
                 // A placeholder wider than the field (a page's beside its chip and Cancel at 390) ends in an
                 // ellipsis rather than stopping mid-word: one rule for every page and mode.
                 className="palette-input text-ellipsis"
@@ -1460,8 +1462,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
               />
               {isPhone ? (
                 <button type="button" className="palette-cancel" onClick={() => setOpen(false)}>
-                  Cancel
-                </button>
+                  {i18nT("cancel")}</button>
               ) : (
                 segmented
               )}
@@ -1518,6 +1519,8 @@ interface PaletteFrameProps {
   onOpenAutoFocus: (e: Event) => void
 }
 const PaletteFrame = React.memo(function PaletteFrameView({ open, onOpenChange, contentRef, phone, back, onEscapeKeyDown, onOpenAutoFocus }: PaletteFrameProps) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
@@ -1532,7 +1535,7 @@ const PaletteFrame = React.memo(function PaletteFrameView({ open, onOpenChange, 
           onEscapeKeyDown={onEscapeKeyDown}
           onOpenAutoFocus={onOpenAutoFocus}
         >
-          <DialogPrimitive.Title className="sr-only">Search, jump, or ask</DialogPrimitive.Title>
+          <DialogPrimitive.Title className="sr-only">{i18nT("searchJumpOrAsk")}</DialogPrimitive.Title>
           <PaletteBodyOutlet />
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
@@ -1790,6 +1793,8 @@ interface PaletteAnswerProps {
  * answer that lands renders this part, never the palette around it.
  */
 function PaletteAnswer({ inputValue, scope, shown, jumpTo, othersFound, selfId, onSelect, middle, askRow, knownNames, onSearch, onDidYouMean, onAsk, busy }: PaletteAnswerProps) {
+    const { t: i18nT } = useTranslation();
+  
   const { results, isLoading: isSearching, isRefreshing, answerDue, isError: failed, isRetrying: retrying, retry } = useSearchAnswer(inputValue, { scope })
   const query = inputValue.trim()
   const hasSearchQuery = query.length > 0
@@ -1821,7 +1826,7 @@ function PaletteAnswer({ inputValue, scope, shown, jumpTo, othersFound, selfId, 
     <>
       {/* An older answer stays, dimmed, while the next one loads, so the rows don't blank. */}
       {hasSearchQuery && (hasHits || isSearching) && (
-        <CommandGroup heading={scope ? scopeWords(scope).label : "Messages, docs and tasks"} className={isRefreshing ? "opacity-60 transition-opacity duration-150" : "transition-opacity duration-150"}>
+        <CommandGroup heading={scope ? scopeWords(scope).label : i18nT("messagesDocsAndTasks")} className={isRefreshing ? "opacity-60 transition-opacity duration-150" : "transition-opacity duration-150"}>
           <PaletteHitRows hits={hits} selfId={selfId} onSelect={onSelect} />
         </CommandGroup>
       )}
@@ -1834,7 +1839,7 @@ function PaletteAnswer({ inputValue, scope, shown, jumpTo, othersFound, selfId, 
             value="search-everything"
             onSelect={onSearch}
             icon={<Search className="h-4 w-4" />}
-            label={scope ? <>Search all {scopeWords(scope).plural} for “{query}”</> : <>Search everything for “{query}”</>}
+            label={scope ? <>{i18nT("searchAll2")}{" "}{scopeWords(scope).plural} {i18nT("for5")}{query}”</> : <>{i18nT("searchEverythingFor")}{query}”</>}
           />
         </CommandGroup>
       )}
@@ -1990,10 +1995,12 @@ function PaletteRow({
 
 /** "G H" as two chips with "then" between; anything else as one chip. */
 function Keys({ keys }: { keys: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const parts = keys.split(" ")
   if (parts.length === 2 && parts[0] === "G") {
     return (
-      <span data-kbd-hint="" className="palette-keys" aria-label={`G then ${parts[1]}`}>
+      <span data-kbd-hint="" className="palette-keys" aria-label={i18nT("gThen", { value0: (parts[1]) })}>
         <kbd className="kbd">G</kbd>
         <span className="text-3xs text-ink-3">then</span>
         <kbd className="kbd">{parts[1]}</kbd>
@@ -2032,7 +2039,9 @@ function PaletteEmpty({
   onAsk?: () => void
   failed?: { onRetry: () => void; retrying?: boolean }
 }) {
-  if (failed) return <PaletteFailed title="Couldn't search just now" failed={failed} data-palette-search-failed="" />
+    const { t: i18nT } = useTranslation();
+  
+  if (failed) return <PaletteFailed title={i18nT("couldnTSearchJustNow")} failed={failed} data-palette-search-failed="" />
   return (
     <div className="palette-empty" role="status">
       <svg width="72" height="72" viewBox="0 0 96 96" aria-hidden="true" data-spot="">
@@ -2042,33 +2051,32 @@ function PaletteEmpty({
         <path d="m54 54 12 12" stroke="var(--camp-lake)" strokeWidth="5" strokeLinecap="round" />
         <path d="M74 18c.4 3.4 2.1 5.1 7 7-4.9 1.9-6.6 3.6-7 7-.4-3.4-2.1-5.1-7-7 4.9-1.9 6.6-3.6 7-7z" fill="var(--brand)" />
       </svg>
-      <div className="mt-2.5 text-heading text-ink">{due ? answerDueLine(query) : scope ? `No ${scope} called “${query}”` : `Nothing called “${query}”`}</div>
+      <div className="mt-2.5 text-heading text-ink">{due ? answerDueLine(query) : scope ? i18nT("noCalled", { value0: (scope), value1: (query) }) : i18nT("nothingCalled", { value0: (query) })}</div>
       <div className="mt-1 text-sm text-ink-2">
         {scope ? (
-          "Try other words, or search everything."
+          i18nT("tryOtherWordsOrSearch")
         ) : didYouMean ? (
           <>
-            Did you mean{" "}
+            {i18nT("didYouMean")}{" "}
             <button type="button" className="text-brand-text underline underline-offset-[3px]" onClick={() => onDidYouMean(didYouMean)}>
               {didYouMean}
             </button>
-            ?{onAsk ? " Or ask OneCamp AI." : ""}
+            ?{onAsk ? i18nT("orAskOneCampAI") : ""}
           </>
         ) : onAsk ? (
-          "Try other words, or ask OneCamp AI."
+          i18nT("tryOtherWordsOrAsk")
         ) : (
-          "Try other words, or search every message."
+          i18nT("tryOtherWordsOrSearch2")
         )}
       </div>
       <div className="mt-3 flex items-center gap-2">
         <Button type="button" variant="secondary" size="sm" onClick={onSearch}>
-          {scope ? `Search all ${scope}` : "Search messages"}
+          {scope ? i18nT("searchAll", { value0: (scope) }) : i18nT("searchMessages")}
         </Button>
         {onAsk && (
           <Button type="button" variant="ghost" size="sm" onClick={onAsk}>
             <AgentAvatar className="size-[18px]" />
-            Ask
-          </Button>
+            {i18nT("ask")}</Button>
         )}
       </div>
     </div>
@@ -2085,15 +2093,17 @@ function PaletteFailed({
   failed: { onRetry: () => void; retrying?: boolean }
   "data-palette-search-failed"?: ""
 }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <div className="palette-empty" role="status" {...data}>
       {/* Said here, so the read's toast stays quiet. */}
       <SaysLoadFailure />
       <div className="text-heading text-ink">{title}</div>
-      <div className="mt-1 text-sm text-ink-2">Nothing has been lost. Try again in a moment.</div>
+      <div className="mt-1 text-sm text-ink-2">{i18nT("nothingHasBeenLostTry")}</div>
       <div className="mt-3 flex items-center gap-2">
         <Button type="button" variant="secondary" size="sm" onClick={failed.onRetry} disabled={failed.retrying}>
-          {failed.retrying ? "Trying again…" : "Try again"}
+          {failed.retrying ? i18nT("tryingAgain") : i18nT("tryAgain")}
         </Button>
       </div>
     </div>
@@ -2162,15 +2172,16 @@ function useAskedChoices(page: ChoicePage): { choices: PaletteChoice[] } | { fai
 
 /** A surface's choices (a task's statuses, priorities, people): the pick goes to the surface's own handler. */
 function ChoiceRows({ page, query, onDone }: { page: ChoicePage; query: string; onDone: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const asked = useAskedChoices(page)
   if (!asked) {
     return (
       <div role="status" className="px-3 py-2 text-sm text-ink-3">
-        Loading…
-      </div>
+        {i18nT("loading")}</div>
     )
   }
-  if ("failed" in asked) return <PaletteFailed title="Couldn't load these just now" failed={asked.failed} />
+  if ("failed" in asked) return <PaletteFailed title={i18nT("couldnTLoadTheseJust")} failed={asked.failed} />
   const choices = filterChoices(asked.choices, query)
   return (
     <>
@@ -2203,12 +2214,14 @@ function filterChoices<T extends { label: string }>(choices: T[], query: string)
 }
 
 function ThemeRows({ query, onDone }: { query: string; onDone: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const { theme, setTheme } = useTheme()
   const choices = filterChoices(
     [
-      { value: "light", label: "Light", icon: <Sun className="h-4 w-4" /> },
-      { value: "dark", label: "Dark", icon: <Moon className="h-4 w-4" /> },
-      { value: "system", label: "Match my device", icon: <Monitor className="h-4 w-4" /> },
+      { value: "light", label: i18nT("light"), icon: <Sun className="h-4 w-4" /> },
+      { value: "dark", label: i18nT("dark"), icon: <Moon className="h-4 w-4" /> },
+      { value: "system", label: i18nT("matchMyDevice"), icon: <Monitor className="h-4 w-4" /> },
     ],
     query,
   )

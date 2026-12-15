@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useRef, useState, type MutableRefObject } from "react"
 import { Button } from "@/components/ui/button"
@@ -60,6 +61,8 @@ const SCOPES_SHOWN = 3
  * it in the body too, under the key spot.
  */
 const ApiTokensCard = ({ creating, onCreatingChange }: { creating: boolean; onCreatingChange: (open: boolean) => void }) => {
+    const { t: i18nT } = useTranslation();
+  
   const confirm = useConfirm()
   const { data, isLoading, isError, mutate } = useFetch<{ data: ApiToken[] }>(AdminGet.GetApiTokens)
   // The agents endpoint already returns only agents the caller may manage, so
@@ -73,21 +76,21 @@ const ApiTokensCard = ({ creating, onCreatingChange }: { creating: boolean; onCr
 
   const handleRevoke = (t: ApiToken) => {
     confirm({
-      title: `Revoke the token "${t.name}"?`,
-      description: "Apps using it stop working immediately. This can't be undone, but you can create a new token.",
-      confirmText: "Revoke token",
+      title: i18nT("revokeTheToken", { value0: (t.name) }),
+      description: i18nT("appsUsingItStopWorking"),
+      confirmText: i18nT("revokeToken"),
       destructive: true,
       onConfirm: async () => {
         setBusyId(t.id)
         try {
           await revokeApiToken(t.id)
-          toast({ title: "Token revoked", tone: "success" })
+          toast({ title: i18nT("tokenRevoked"), tone: "success" })
           mutate()
         } catch (e) {
           saysWriteFailure(e)
           toast({
-            title: `Couldn't revoke "${t.name}"`,
-            description: apiErrorMessage(e, "Try again in a moment."),
+            title: i18nT("couldnTRevoke", { value0: (t.name) }),
+            description: apiErrorMessage(e, i18nT("tryAgainInAMoment")),
             variant: "destructive",
           })
         } finally {
@@ -105,7 +108,7 @@ const ApiTokensCard = ({ creating, onCreatingChange }: { creating: boolean; onCr
   return (
     <>
       {isLoading ? (
-        <div role="status" aria-label="Loading your API tokens">
+        <div role="status" aria-label={i18nT("loadingYourAPITokens")}>
           <SettingsList>
             <SettingsRowsSkeleton rows={3} control="button" />
           </SettingsList>
@@ -118,21 +121,19 @@ const ApiTokensCard = ({ creating, onCreatingChange }: { creating: boolean; onCr
           <div data-tokens-empty="" className="flex flex-col items-center gap-3 px-6 py-10 text-center">
             <SpotKey hue={HUE} />
             <div className="space-y-1">
-              <h3 className="text-heading text-foreground">No tokens yet</h3>
+              <h3 className="text-heading text-foreground">{i18nT("noTokensYet")}</h3>
               <p className="max-w-[45ch] text-sm text-muted-foreground text-pretty">
-                Tokens let scripts act as you with a member&apos;s powers, never an admin&apos;s, limited to the scopes you pick.
-              </p>
+                {i18nT("tokensLetScriptsActAs")}</p>
             </div>
             {/* The header's New token is the page's one primary (QA SH-12). */}
             <Button variant="secondary" size="sm" onClick={() => onCreatingChange(true)}>
               <Plus aria-hidden="true" />
-              New token
-            </Button>
+              {i18nT("newToken")}</Button>
           </div>
         </SettingsList>
       ) : (
         <SettingsList>
-          <ul aria-label="Your API tokens" className="you-token-rows">
+          <ul aria-label={i18nT("yourAPITokens")} className="you-token-rows">
             {tokens.map((t) => {
               const revoked = !!t.revoked_at
               const scopes = parseScopes(t)
@@ -147,7 +148,7 @@ const ApiTokensCard = ({ creating, onCreatingChange }: { creating: boolean; onCr
                       <code className="shrink-0 font-mono text-2xs text-ink-3" translate="no">
                         {t.token_prefix}…
                       </code>
-                      {revoked && <span className="shrink-0 text-2xs font-medium text-ink-3">Revoked</span>}
+                      {revoked && <span className="shrink-0 text-2xs font-medium text-ink-3">{i18nT("revoked")}</span>}
                     </div>
                     <p className="you-token-dates">{tokenDates(t)}</p>
                   </div>
@@ -157,7 +158,7 @@ const ApiTokensCard = ({ creating, onCreatingChange }: { creating: boolean; onCr
                     {t.agent_id && (
                       <span className="you-scope">
                         <Sparkles className="size-3 text-ink-3" aria-hidden="true" />
-                        {agentsById.get(t.agent_id)?.name || "Agent"}
+                        {agentsById.get(t.agent_id)?.name || i18nT("agent2")}
                       </span>
                     )}
                     {scopes.slice(0, SCOPES_SHOWN).map((s) => (
@@ -174,14 +175,13 @@ const ApiTokensCard = ({ creating, onCreatingChange }: { creating: boolean; onCr
                   {!revoked ? (
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon" className="size-8 shrink-0" aria-label={`Actions for ${t.name}`} disabled={busyId === t.id}>
+                        <Button variant="ghost" size="icon" className="size-8 shrink-0" aria-label={i18nT("actionsFor", { value0: (t.name) })} disabled={busyId === t.id}>
                           <MoreHorizontal className="size-4" />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem className="text-danger-ink focus:text-danger-ink" onSelect={() => handleRevoke(t)}>
-                          Revoke…
-                        </DropdownMenuItem>
+                          {i18nT("revoke3")}</DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   ) : (
@@ -223,6 +223,8 @@ function NewTokenForm({
   onDone: () => void
   closeGuard: MutableRefObject<() => boolean>
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const confirm = useConfirm()
   const { data: scopesData } = useFetch<{ data: string[] }>(AdminGet.GetApiTokenScopes)
   const availableScopes = scopesData?.data || []
@@ -287,7 +289,7 @@ function NewTokenForm({
       once.setSecret(res.plaintext)
       onCreated()
     } catch (e) {
-      setProblem(`Couldn't create the token. ${apiErrorMessage(e, "Try again in a moment.")}`)
+      setProblem(i18nT("couldnTCreateTheToken", { value0: (apiErrorMessage(e, i18nT("tryAgainInAMoment"))) }))
     } finally {
       setSaving(false)
     }
@@ -303,9 +305,9 @@ function NewTokenForm({
           <Tile hue={HUE} size="sm">
             <Key />
           </Tile>
-          {created ? "Token created" : "New API token"}
+          {created ? i18nT("tokenCreated") : i18nT("newAPIToken")}
         </DialogTitle>
-        <DialogDescription>{created ? "Your token is ready." : "Name it, choose how long it lasts and what it can do."}</DialogDescription>
+        <DialogDescription>{created ? i18nT("yourTokenIsReady") : i18nT("nameItChooseHowLong")}</DialogDescription>
       </DialogHeader>
 
       {created ? (
@@ -321,15 +323,12 @@ function NewTokenForm({
           {mcpEndpoint && (
             <details className="you-details">
               <summary className="cursor-pointer px-3 py-2 text-xs font-medium">
-                Use this token with any MCP client (Open WebUI, goose, Cursor, Claude, …)
-              </summary>
+                {i18nT("useThisTokenWithAny")}</summary>
               <div className="space-y-2 px-3 pb-3">
-                <CopyableCode value={mcpClientConfig(created)} label="MCP client config" />
+                <CopyableCode value={mcpClientConfig(created)} label={i18nT("mCPClientConfig")} />
                 <p className="text-xs text-muted-foreground">
-                  The token above is already filled in. External agent access also has to be turned on by an admin, under{" "}
-                  <span className="font-medium">Admin, AI &amp; agents, External agent access</span>. Until it is, the
-                  endpoint refuses every call, whatever this token&apos;s scopes.
-                </p>
+                  {i18nT("theTokenAboveIsAlready")}{" "}
+                  <span className="font-medium">{i18nT("adminAIAgentsExternalAgent")}</span>{i18nT("untilItIsTheEndpoint")}</p>
               </div>
             </details>
           )}
@@ -340,8 +339,7 @@ function NewTokenForm({
                 if (askBeforeClosing()) onDone()
               }}
             >
-              Done
-            </Button>
+              {i18nT("done")}</Button>
           </div>
         </div>
       ) : (
@@ -353,7 +351,7 @@ function NewTokenForm({
             void handleCreate()
           }}
         >
-          <Field label="Name" error={errors.name}>
+          <Field label={i18nT("name")} error={errors.name}>
             <Input
               ref={nameRef}
               value={name}
@@ -361,7 +359,7 @@ function NewTokenForm({
                 setName(e.target.value)
                 setErrors((x) => ({ ...x, name: undefined }))
               }}
-              placeholder="CI pipeline…"
+              placeholder={i18nT("cIPipeline")}
               maxLength={120}
               autoComplete="off"
               name="token-name"
@@ -369,7 +367,7 @@ function NewTokenForm({
           </Field>
 
           <div className="grid gap-2">
-            <Label id="token-expiry-label">Expiry</Label>
+            <Label id="token-expiry-label">{i18nT("expiry")}</Label>
             <SegmentedControl
               value={expiry}
               onValueChange={setExpiry}
@@ -380,7 +378,7 @@ function NewTokenForm({
           </div>
 
           <div className="grid gap-2">
-            <Label id="token-scopes-label">Scopes</Label>
+            <Label id="token-scopes-label">{i18nT("scopes")}</Label>
             <ScopeChecklist
               available={availableScopes}
               selected={selectedScopes}
@@ -397,19 +395,16 @@ function NewTokenForm({
 
           {agents.length > 0 && (
             <div className="grid gap-2">
-              <Label id="token-agent-label">Act as an agent</Label>
+              <Label id="token-agent-label">{i18nT("actAsAnAgent")}</Label>
               <p id="token-agent-help" className="text-xs text-muted-foreground text-pretty">
-                Optional. A token bound to an agent is recorded as that agent in the audit log, stops the moment you
-                deactivate it, spends from its daily budget, and can only use the tools it has enabled. Leave this off
-                for a script.
-              </p>
+                {i18nT("optionalATokenBoundTo")}</p>
               <SegmentedControl
                 value={agentId}
                 onValueChange={setAgentId}
                 aria-labelledby="token-agent-label"
                 aria-describedby="token-agent-help"
                 className="w-fit"
-                options={[{ value: NO_AGENT, label: "No agent" }, ...agents.map((a) => ({ value: a.id, label: a.name }))]}
+                options={[{ value: NO_AGENT, label: i18nT("noAgent") }, ...agents.map((a) => ({ value: a.id, label: a.name }))]}
               />
 
               {/* What the binding will permit, BEFORE the token is minted: a bound
@@ -418,15 +413,12 @@ function NewTokenForm({
                 <div className="you-note text-xs">
                   {boundAgentTools.length === 0 ? (
                     <p className="text-danger-ink">
-                      {boundAgent.name} has no tools enabled, so this token will not be able to do anything. Enable tools
-                      on the agent first.
-                    </p>
+                      {boundAgent.name} {i18nT("hasNoToolsEnabledSo")}</p>
                   ) : (
                     <div>
                       <p className="mb-1.5 text-muted-foreground">
-                        Limited to {boundAgent.name}&apos;s {boundAgentTools.length} enabled{" "}
-                        {boundAgentTools.length === 1 ? "tool" : "tools"}, whatever you grant above:
-                      </p>
+                        {i18nT("limitedTo")}{" "}{boundAgent.name}&apos;s {boundAgentTools.length} enabled{" "}
+                        {boundAgentTools.length === 1 ? "tool" : "tools"}{i18nT("whateverYouGrantAbove")}</p>
                       <div className="flex flex-wrap gap-1">
                         {boundAgentTools.map((tool) => (
                           <span key={tool} className="you-scope">
@@ -449,11 +441,9 @@ function NewTokenForm({
 
           <div className="flex justify-end gap-2">
             <Button type="button" variant="ghost" onClick={onDone}>
-              Cancel
-            </Button>
+              {i18nT("cancel")}</Button>
             <Button type="submit" busy={saving}>
-              Create token
-            </Button>
+              {i18nT("createToken")}</Button>
           </div>
         </form>
       )}

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Above the message box in a DM: when the other person has paused
 // notifications, is in focus time or in quiet hours, say so, and until when.
@@ -49,6 +50,8 @@ function heldWords(first: string | undefined, reason: HeldStatus["reason"], unti
 }
 
 export function HeldNotificationsBar({ userUUID, name, isBot }: { userUUID: string; name?: string; isBot?: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   // Read behind whatever the reader is doing, so a failure is the bar's to
   // say, never a toast. A failed read keeps the last answer (SWR holds it).
   const { data, isError } = useFetch<{ data: HeldStatus }>(userUUID && !isBot ? `${ChatGet.GetTeammateNotificationStatus}/${userUUID}` : "", undefined, {
@@ -75,7 +78,7 @@ export function HeldNotificationsBar({ userUUID, name, isBot }: { userUUID: stri
     return (
       <div className={BAR} role="status">
         <CircleHelp className="h-3.5 w-3.5 shrink-0" aria-hidden />
-        <span className="min-w-0 flex-1">Couldn&apos;t check whether {first || "they"} will be notified now.</span>
+        <span className="min-w-0 flex-1">{i18nT("couldnTCheckWhether")}{" "}{first || "they"} {i18nT("willBeNotifiedNow")}</span>
       </div>
     )
   }
@@ -90,7 +93,7 @@ export function HeldNotificationsBar({ userUUID, name, isBot }: { userUUID: stri
     })
     if (res !== undefined) {
       setSent(true)
-      toast({ title: `${who} was notified`, description: "Their devices got one urgent ping." })
+      toast({ title: i18nT("wasNotified", { value0: (who) }), description: i18nT("theirDevicesGotOneUrgent") })
     }
   }
   const Icon = timeOff || fromCalendar ? CalendarClock : BellOff
@@ -102,15 +105,14 @@ export function HeldNotificationsBar({ userUUID, name, isBot }: { userUUID: stri
         {timeOff
           ? awayWords(name, status?.back)
           : held && !fromCalendar
-          ? `${heldWords(first, held.reason, formatSendAt(new Date(held.until)))} They'll see your messages then.`
+          ? i18nT("theyLlSeeYourMessages", { value0: (heldWords(first, held.reason, formatSendAt(new Date(held.until)))) })
           : `${whoIs(first)} ${calWords.charAt(0).toLowerCase()}${calWords.slice(1)}.`}
       </span>
       {/* Every hold the server keeps, time off included, takes one urgent ping a day (NotifyAnyway). */}
       {(held || timeOff) && !sent && (
         <Button size="sm" variant="ghost" className="h-6 px-2 text-xs" onClick={notify} disabled={isSubmitting}>
           {isSubmitting && <Loader2 className="mr-1 h-3 w-3 animate-spin" />}
-          Notify anyway
-        </Button>
+          {i18nT("notifyAnyway")}</Button>
       )}
     </div>
   )

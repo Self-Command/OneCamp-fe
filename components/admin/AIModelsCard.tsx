@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * AIModelsCard: the parts of AI & agents that read and write the AI settings
@@ -156,13 +157,15 @@ function ConfigGate({
   description?: React.ReactNode
   children: (config: AIConfig) => React.ReactNode
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const { config, refresh, error, isLoading } = useAIConfig()
   // The shape of what is coming under the title: rows in a card, so the page
   // doesn't jump from one line of text to its settings.
   if (isLoading && !config) {
     return (
       <SettingsSection title={title} description={description}>
-        <div role="status" aria-label="Loading the AI settings">
+        <div role="status" aria-label={i18nT("loadingTheAISettings")}>
           <SettingsList>
             <div className="px-4 py-1" aria-hidden="true">
               <SkeletonRows rows={3} avatar={false} />
@@ -191,6 +194,8 @@ function ConfigGate({
 // ─── Models (the default export) ──────────────────────────────────────
 
 const AIModelsCard = () => {
+    const { t: i18nT } = useTranslation();
+  
   const { config, refresh: refreshConfig } = useAIConfig()
   const [stats, setStats] = useState<SystemStats | null>(null)
   const [reindex, setReindex] = useState<ReindexStatus | null>(null)
@@ -247,15 +252,14 @@ const AIModelsCard = () => {
   // once the settings are read: a dot and a word a person uses.
   const title = (
     <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
-      Models
-      {config && (
+      {i18nT("models")}{config && (
         <StatusWord tone={config.enabled ? "success" : "neutral"} className="text-sm font-normal">
-          {config.enabled ? "On" : "Off"}
+          {config.enabled ? i18nT("onEnabled") : i18nT("offStatus")}
         </StatusWord>
       )}
       {config?.circuit_state && config.circuit_state !== "closed" && (
         <StatusWord tone="danger" className="text-sm font-normal">
-          {config.circuit_state === "half_open" ? "Trying the provider again after errors" : "Paused after the provider kept failing"}
+          {config.circuit_state === "half_open" ? i18nT("tryingTheProviderAgainAfter") : i18nT("pausedAfterTheProviderKept")}
         </StatusWord>
       )}
     </span>
@@ -305,6 +309,8 @@ export default AIModelsCard
  * that save the moment they are touched, each with what it needs under it.
  */
 export function AmbientAgentsPanel() {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const { config, setConfig } = useAIConfig()
   const [backfill, setBackfill] = useState<MemoryBackfillStatus | null>(null)
@@ -335,9 +341,9 @@ export function AmbientAgentsPanel() {
     try {
       await setMeetingRecapInstructions(instructions)
       setConfig((c) => (c ? { ...c, meeting_recap_instructions: instructions } : c))
-      toast({ title: "Recap instructions saved" })
+      toast({ title: i18nT("recapInstructionsSaved") })
     } catch (e) {
-      toast({ title: "Couldn't save the recap instructions", description: saidHere(e, "Try again in a moment."), variant: "destructive" })
+      toast({ title: i18nT("couldnTSaveTheRecap"), description: saidHere(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
     }
   }
 
@@ -350,15 +356,15 @@ export function AmbientAgentsPanel() {
     try {
       const res = await runTeamReportNow()
       toast({
-        title: "The team report ran",
+        title: i18nT("theTeamReportRan"),
         description:
           res.msg ||
           (res.posted === 0
-            ? "No channels have turned the weekly report on yet. A channel moderator enables it in the channel's settings."
-            : `Posted ${res.posted} ${res.posted === 1 ? "report" : "reports"}.`),
+            ? i18nT("noChannelsHaveTurnedThe")
+            : i18nT("posted", { value0: (res.posted), value1: ((res.posted === 1 ? i18nT("postedReport") : i18nT("postedReports"))) })),
       })
     } catch (e: unknown) {
-      toast({ title: "Couldn't run the team report", description: saidHere(e, "Try again in a moment."), variant: "destructive" })
+      toast({ title: i18nT("couldnTRunTheTeam"), description: saidHere(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
     } finally {
       setRunningReport(false)
     }
@@ -370,9 +376,9 @@ export function AmbientAgentsPanel() {
     setSendingDigest(true)
     try {
       const msg = await sendTestDigest()
-      toast({ title: "Test digest sent", description: msg })
+      toast({ title: i18nT("testDigestSent"), description: msg })
     } catch (e: unknown) {
-      toast({ title: "Couldn't send the test digest", description: saidHere(e, "Check the email settings, then try again."), variant: "destructive" })
+      toast({ title: i18nT("couldnTSendTheTest"), description: saidHere(e, i18nT("checkTheEmailSettingsThen")), variant: "destructive" })
     } finally {
       setSendingDigest(false)
     }
@@ -382,14 +388,14 @@ export function AmbientAgentsPanel() {
     try {
       await rebuildAIMemory()
       toast({
-        title: "Memory rebuild started",
-        description: "Extracting knowledge from historical content. This runs in the background.",
+        title: i18nT("memoryRebuildStarted"),
+        description: i18nT("extractingKnowledgeFromHistoricalContent"),
       })
       // Optimistically reflect running state; the poller takes over.
       setBackfill({ state: "running", started_at: Math.floor(Date.now() / 1000) })
       void pollBackfill()
     } catch (e: unknown) {
-      toast({ title: "Couldn't start the memory rebuild", description: saidHere(e, "Try again in a moment."), variant: "destructive" })
+      toast({ title: i18nT("couldnTStartTheMemory"), description: saidHere(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
     }
   }
 
@@ -405,16 +411,16 @@ export function AmbientAgentsPanel() {
             <ConfigSwitchRow
               field="meeting_recap_enabled"
               request={setMeetingRecapEnabled}
-              label="Meeting recaps"
-              description="When a call ends, post a recap (summary, decisions, action items) from its transcript where the call happened. The call doesn't need to be recorded. Very short calls are skipped, and so are calls with transcription off. Any language in; the recap is in English."
+              label={i18nT("meetingRecaps")}
+              description={i18nT("whenACallEndsPost")}
               disabled={off}
             />
             {cfg.meeting_recap_enabled && (
               <ConfigSwitchRow
                 field="meeting_notes_doc_enabled"
                 request={setMeetingNotesDocEnabled}
-                label="Also write a notes document"
-                description="Put the recap and the full transcript in a document the people on the call can edit, as well as posting it. It is private to whoever was in the call, so share it if anyone else needs it."
+                label={i18nT("alsoWriteANotesDocument")}
+                description={i18nT("putTheRecapAndThe")}
                 disabled={off}
               />
             )}
@@ -430,23 +436,23 @@ export function AmbientAgentsPanel() {
             <ConfigSwitchRow
               field="memory_layer_enabled"
               request={setMemoryLayerEnabled}
-              label="Workspace memory"
-              description="Keep pulling lasting decisions, commitments and open questions out of meetings, channels, direct messages and project threads into a searchable memory. It answers questions like “what did we decide, who owns it, what's still open”."
+              label={i18nT("workspaceMemory")}
+              description={i18nT("keepPullingLastingDecisionsCommitments")}
               disabled={off}
             />
             {/* Rebuild memory: a backfill over history, once the layer is on. */}
             {cfg.memory_layer_enabled && (
               <div className="flex items-center justify-between gap-3 px-4 py-3">
                 <div className="min-w-0 space-y-1">
-                  <p className="text-sm font-medium">Rebuild from history</p>
+                  <p className="text-sm font-medium">{i18nT("rebuildFromHistory")}</p>
                   <p className="text-xs text-muted-foreground">
                     {backfill?.state === "running"
-                      ? `Reading… ${backfill.scopes_done ?? 0} of ${backfill.scopes_total ?? 0} places, ${backfill.items_extracted ?? 0} items so far`
+                      ? i18nT("readingOfPlacesItemsSo", { value0: (backfill.scopes_done ?? 0), value1: (backfill.scopes_total ?? 0), value2: (backfill.items_extracted ?? 0) })
                       : backfill?.state === "completed"
-                        ? `Last rebuild: ${backfill.items_extracted ?? 0} items from ${backfill.scopes_done ?? 0} places${backfill.error ? ". It stopped part way: run it again to continue." : ""}`
+                        ? i18nT("lastRebuildItemsFromPlaces", { value0: (backfill.items_extracted ?? 0), value1: (backfill.scopes_done ?? 0), value2: ((backfill.error ? i18nT("lastRebuildItemsFromPlacesItStoppedPartWay") : "")) })
                         : backfill?.state === "failed"
-                          ? `The last rebuild stopped: ${backfill.error || "no reason was given"}. Try it again.`
-                          : "Read existing channels, direct messages and projects into memory, once."}
+                          ? i18nT("theLastRebuildStoppedTry", { value0: (backfill.error || i18nT("theLastRebuildStoppedTryNoReasonWasGiven")) })
+                          : i18nT("readExistingChannelsDirectMessages")}
                   </p>
                 </div>
                 <Button
@@ -457,15 +463,15 @@ export function AmbientAgentsPanel() {
                   onClick={handleRebuildMemory}
                 >
                   <Lightbulb className="mr-1.5 h-3.5 w-3.5" />
-                  {backfill?.state === "running" ? "Rebuilding…" : "Rebuild"}
+                  {backfill?.state === "running" ? i18nT("rebuilding") : "Rebuild"}
                 </Button>
               </div>
             )}
             <ConfigSwitchRow
               field="team_report_enabled"
               request={setTeamReportEnabled}
-              label="Weekly team report"
-              description="Allow a weekly report in a channel: open decisions, commitments with their owners, and unanswered questions, from workspace memory. A channel stays quiet until its moderator turns the report on in its settings. Needs workspace memory."
+              label={i18nT("weeklyTeamReport")}
+              description={i18nT("allowAWeeklyReportIn")}
               disabled={off || !cfg.memory_layer_enabled}
             />
             {/* Verify: the report posts into channels on a schedule; the email
@@ -480,7 +486,7 @@ export function AmbientAgentsPanel() {
                   onClick={handleRunTeamReport}
                 >
                   <RefreshCw className={`mr-1.5 h-3.5 w-3.5 ${runningReport ? "animate-spin" : ""}`} />
-                  {runningReport ? "Running…" : "Post this week's reports now"}
+                  {runningReport ? i18nT("running") : i18nT("postThisWeekSReports")}
                 </Button>
                 <Button
                   variant="ghost"
@@ -490,33 +496,31 @@ export function AmbientAgentsPanel() {
                   onClick={handleSendTestDigest}
                 >
                   <Lightbulb className="mr-1.5 h-3.5 w-3.5" />
-                  {sendingDigest ? "Sending…" : "Email me a test digest"}
+                  {sendingDigest ? i18nT("sending") : i18nT("emailMeATestDigest")}
                 </Button>
               </div>
               <p className="text-xs text-muted-foreground">
-                The report posts into channels, not email. The only email is each member&apos;s own open-items digest,
-                which they choose in their notification settings; &quot;Email me a test digest&quot; sends one to you now.
-              </p>
+                {i18nT("theReportPostsIntoChannels")}</p>
             </div>
             <ConfigSwitchRow
               field="nudges_enabled"
               request={setNudgesEnabled}
-              label="Proactive nudges"
-              description="Tell the right person, without being asked, about an overdue commitment or a question left open: it appears in their notifications as it happens. Needs workspace memory."
+              label={i18nT("proactiveNudges")}
+              description={i18nT("tellTheRightPersonWithout")}
               disabled={off || !cfg.memory_layer_enabled}
             />
             <ConfigSwitchRow
               field="coworker_enabled"
               request={setCoworkerEnabled}
-              label="AI coworker (@mention)"
-              description="Let members @mention the AI in a channel and get an answer there, from that channel's recent messages and only what the person asking can see. It only replies when mentioned."
+              label={i18nT("aICoworkerMention")}
+              description={i18nT("letMembersMentionTheAI")}
               disabled={off}
             />
             <ConfigSwitchRow
               field="issue_triage_enabled"
               request={setIssueTriageEnabled}
-              label="GitHub auto-review"
-              description="When an issue or pull request is opened on a linked repository, the AI reviews it against the code and comments on the linked task: a proposed fix for an issue, a review for a pull request. Nothing is pushed to GitHub. Off by default, since it uses one AI call per issue or pull request."
+              label={i18nT("gitHubAutoReview")}
+              description={i18nT("whenAnIssueOrPull")}
               disabled={off}
             />
           </SettingsList>
@@ -530,6 +534,8 @@ export function AmbientAgentsPanel() {
 
 /** What leaves this server: nothing (local-only), or prompts with personal details removed. */
 export function RedactionPanel() {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const { setConfig } = useAIConfig()
   const title = "Redaction"
@@ -542,15 +548,15 @@ export function RedactionPanel() {
             <ConfigSwitchRow
               field="local_only_mode"
               request={setAILocalOnly}
-              label="Local-only AI"
+              label={i18nT("localOnlyAI")}
               locked={cfg.local_only_pinned_by_env ? "Set by whoever runs this server, by an environment variable, so it can't be changed here." : undefined}
-              description="No workspace content leaves this server: every cloud AI provider (OpenAI, Anthropic, hosted endpoints) is blocked at the network layer, so prompts and documents only ever reach local models. Turn it on only once your chat, vision and embedding models all run locally."
+              description={i18nT("noWorkspaceContentLeavesThis")}
             />
             <ConfigSwitchRow
               field="pii_redaction_enabled"
               request={setAIPIIRedaction}
-              label="Redact personal details before cloud models"
-              description="When a prompt goes to a cloud model, emails, phone numbers, card numbers, government IDs, IBANs and your own patterns are removed first. Local models get the content as it is, since nothing leaves the server. No effect while Local-only AI is on."
+              label={i18nT("redactPersonalDetailsBeforeCloud")}
+              description={i18nT("whenAPromptGoesTo")}
               disabled={cfg.local_only_mode}
             />
             {cfg.pii_redaction_enabled && !cfg.local_only_mode && (
@@ -560,7 +566,7 @@ export function RedactionPanel() {
                   onSave={async (patterns) => {
                     await setAIPIIPatterns(patterns)
                     setConfig((c) => (c ? { ...c, pii_custom_patterns: patterns } : c))
-                    toast({ title: "Your patterns are saved" })
+                    toast({ title: i18nT("yourPatternsAreSaved") })
                   }}
                 />
               </div>
@@ -576,6 +582,8 @@ export function RedactionPanel() {
 
 /** Today's meters and the caps on them, each cap saved by its own Save. */
 export function UsagePanel() {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const { setConfig } = useAIConfig()
   const [usage, setUsage] = useState<AIUsage | null>(null)
@@ -603,31 +611,31 @@ export function UsagePanel() {
               onSave={async (n) => {
                 await setAIRateLimit(n)
                 setConfig((c) => (c ? { ...c, rate_limit_per_min: n } : c))
-                toast({ title: "Rate limit updated" })
+                toast({ title: i18nT("rateLimitUpdated") })
               }}
             />
             <TokenBudgetRow
               id="ai-ws-budget"
-              label="Workspace daily token budget"
-              hint="Caps total AI tokens spent across the workspace per day. 0 = unlimited."
+              label={i18nT("workspaceDailyTokenBudget")}
+              hint={i18nT("capsTotalAITokensSpent")}
               initial={cfg.workspace_daily_token_budget ?? 0}
               onSave={async (n) => {
                 await setAIWorkspaceTokenBudget(n)
                 setConfig((c) => (c ? { ...c, workspace_daily_token_budget: n } : c))
                 await readUsage()
-                toast({ title: "Workspace token budget updated" })
+                toast({ title: i18nT("workspaceTokenBudgetUpdated") })
               }}
             />
             <TokenBudgetRow
               id="ai-user-budget"
-              label="Per-user daily token budget"
-              hint="Caps AI tokens spent by each individual user per day, so one person can't drain the workspace budget. 0 = unlimited."
+              label={i18nT("perUserDailyTokenBudget")}
+              hint={i18nT("capsAITokensSpentBy")}
               initial={cfg.user_daily_token_budget ?? 0}
               onSave={async (n) => {
                 await setAIUserTokenBudget(n)
                 setConfig((c) => (c ? { ...c, user_daily_token_budget: n } : c))
                 await readUsage()
-                toast({ title: "Per-user token budget updated" })
+                toast({ title: i18nT("perUserTokenBudgetUpdated") })
               }}
             />
           </SettingsList>
@@ -639,8 +647,10 @@ export function UsagePanel() {
 
 /** Who and where today's spend goes, people with their avatars. */
 export function TopConsumersPanel() {
+    const { t: i18nT } = useTranslation();
+  
   return (
-    <SettingsSection title="Top consumers" description="Who spends the workspace's AI budget today, and in which channels, this UTC day.">
+    <SettingsSection title={i18nT("topConsumers")} description={i18nT("whoSpendsTheWorkspaceS")}>
       <div className="grid gap-6 md:grid-cols-2">
         <TopConsumersRow />
         <TopChannelsRow />
@@ -681,22 +691,24 @@ export function advancedSummaries(c: AIConfig) {
  * what is in force on the right ("On · 3,600 s a day"); a click opens it.
  */
 export function AdvancedPanels() {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const { setConfig, refresh } = useAIConfig()
   const { modelsByProvider, modelsLoading, loadModels } = useProviderModels()
   return (
-    <ConfigGate title="Advanced" description="Model tuning, analysis depth, web search, the sandbox and code pull requests.">
+    <ConfigGate title={i18nT("advanced")} description={i18nT("modelTuningAnalysisDepthWeb")}>
       {(cfg) => {
         const s = advancedSummaries(cfg)
         return (
           <div className="space-y-3">
-            <CollapsibleCard id="ai-models-tuning" title="Model tuning" summary={s.tuning}>
+            <CollapsibleCard id="ai-models-tuning" title={i18nT("modelTuning")} summary={s.tuning}>
               <SettingsList>
                 <ConfigSwitchRow
                   field="reasoning_enabled"
                   request={setAIReasoning}
-                  label="Reasoning mode"
-                  description="Let reasoning models (gemma4, DeepSeek-R1, Qwen3 and others) think before answering. Better answers on hard questions, but noticeably slower, especially on servers without a GPU. Other models ignore this."
+                  label={i18nT("reasoningMode")}
+                  description={i18nT("letReasoningModelsGemma4DeepSeek")}
                   disabled={!cfg.enabled}
                 />
                 <ContextWindowRow
@@ -705,12 +717,12 @@ export function AdvancedPanels() {
                   onSave={async (n) => {
                     await setAIContextWindow(n)
                     setConfig((c) => (c ? { ...c, context_window_tokens: n } : c))
-                    toast({ title: "Context window updated" })
+                    toast({ title: i18nT("contextWindowUpdated") })
                   }}
                 />
               </SettingsList>
             </CollapsibleCard>
-            <CollapsibleCard id="ai-models-depth" title="Code analysis depth" summary={s.depth}>
+            <CollapsibleCard id="ai-models-depth" title={i18nT("codeAnalysisDepth")} summary={s.depth}>
               <SettingsList>
                 <CodeAnalysisRow
                   initial={cfg.code_analysis_max_files}
@@ -718,18 +730,18 @@ export function AdvancedPanels() {
                   onSave={async (n) => {
                     await setAICodeAnalysisMaxFiles(n)
                     setConfig((c) => (c ? { ...c, code_analysis_max_files: n } : c))
-                    toast({ title: "Code analysis budget updated" })
+                    toast({ title: i18nT("codeAnalysisBudgetUpdated") })
                   }}
                 />
               </SettingsList>
             </CollapsibleCard>
-            <CollapsibleCard id="ai-models-web-search" title="Web search" summary={s.webSearch}>
+            <CollapsibleCard id="ai-models-web-search" title={i18nT("webSearch")} summary={s.webSearch}>
               <WebSearchSection bare config={cfg} onChanged={refresh} />
             </CollapsibleCard>
-            <CollapsibleCard id="ai-models-sandbox" title="Code analysis sandbox" summary={s.sandbox}>
+            <CollapsibleCard id="ai-models-sandbox" title={i18nT("codeAnalysisSandbox")} summary={s.sandbox}>
               <SandboxSection bare config={cfg} onChanged={refresh} />
             </CollapsibleCard>
-            <CollapsibleCard id="ai-models-code-prs" title="Code pull requests" summary={s.codePRs}>
+            <CollapsibleCard id="ai-models-code-prs" title={i18nT("codePullRequests")} summary={s.codePRs}>
               <div className="space-y-6">
                 <CodePRSection
                   bare
@@ -789,29 +801,31 @@ function Part({
 // ─── Reindex progress ─────────────────────────────────────────────────
 
 const ReindexBanner: React.FC<{ status: ReindexStatus }> = ({ status }) => {
+    const { t: i18nT } = useTranslation();
+  
   const pct = status.total > 0 ? Math.round(((status.processed + status.failed) / status.total) * 100) : 0
   return (
     <section data-settings-card="" className="set-card space-y-2 p-4">
       <div className="flex items-center justify-between">
         <p className="text-sm font-medium">
-          {status.running ? "Rebuilding the AI search index…" : "The AI search index is rebuilt"}
+          {status.running ? i18nT("rebuildingTheAISearchIndex") : i18nT("theAISearchIndexIs")}
         </p>
         <span className="text-xs text-muted-foreground">
-          {status.processed + status.failed} / {status.total} (dim {status.dimension})
+          {status.processed + status.failed} / {status.total} {i18nT("dim")}{" "}{status.dimension})
         </span>
       </div>
       {/* The shared bar, which moves by transform: this one animated its
           width, a layout property, on every poll. */}
       <Progress
         value={pct}
-        aria-label={`${status.running ? "Rebuilding" : "Rebuilt"} the AI search index: ${pct}%`}
+        aria-label={i18nT("theAISearchIndex", { value0: ((status.running ? i18nT("theAISearchIndexRebuilding") : i18nT("theAISearchIndexRebuilt"))), value1: (pct) })}
         className="h-1.5"
       />
       <p className="text-xs text-muted-foreground">
         {status.running
-          ? "Semantic search returns partial results until this completes. You can keep using the workspace."
-          : status.message || "Done."}
-        {status.failed > 0 ? ` ${status.failed} ${status.failed === 1 ? "item" : "items"} couldn't be indexed.` : ""}
+          ? i18nT("semanticSearchReturnsPartialResults")
+          : status.message || i18nT("done2")}
+        {status.failed > 0 ? i18nT("couldnTBeIndexed", { value0: (status.failed), value1: ((status.failed === 1 ? i18nT("couldnTBeIndexedItem") : i18nT("couldnTBeIndexedItems"))) }) : ""}
       </p>
     </section>
   )
@@ -822,6 +836,8 @@ const ReindexBanner: React.FC<{ status: ReindexStatus }> = ({ status }) => {
 // their daily caps. Caps are configured via env (AI_WORKSPACE_DAILY_TOKEN_BUDGET
 // / AI_USER_DAILY_TOKEN_BUDGET); 0 means unlimited.
 const UsageMeterBar: React.FC<{ label: string; used: number; limit: number }> = ({ label, used, limit }) => {
+    const { t: i18nT } = useTranslation();
+  
   const u = Number.isFinite(used) ? used : 0
   const l = Number.isFinite(limit) ? limit : 0
   const pct = l > 0 ? Math.min(100, Math.round((u / l) * 100)) : 0
@@ -841,7 +857,7 @@ const UsageMeterBar: React.FC<{ label: string; used: number; limit: number }> = 
       {l > 0 && (
         <Progress
           value={pct}
-          aria-label={`${label}: ${pct}% of today's cap`}
+          aria-label={i18nT("ofTodaySCap", { value0: (label), value1: (pct) })}
           className={near ? "h-1.5 [&>div]:bg-warning" : "h-1.5"}
         />
       )}
@@ -850,6 +866,8 @@ const UsageMeterBar: React.FC<{ label: string; used: number; limit: number }> = 
 }
 
 const UsageRow: React.FC<{ usage: AIUsage }> = ({ usage }) => {
+    const { t: i18nT } = useTranslation();
+  
   const ws = usage.workspace || { used: 0, limit: 0 }
   const me = usage.user || { used: 0, limit: 0 }
   const noCaps = (ws.limit || 0) === 0 && (me.limit || 0) === 0
@@ -859,19 +877,15 @@ const UsageRow: React.FC<{ usage: AIUsage }> = ({ usage }) => {
     <div className="space-y-2">
       <SettingsList>
         <div className="px-4 py-3">
-          <UsageMeterBar label="Workspace" used={ws.used} limit={ws.limit} />
+          <UsageMeterBar label={i18nT("workspace")} used={ws.used} limit={ws.limit} />
         </div>
         <div className="px-4 py-3">
-          <UsageMeterBar label="You" used={me.used} limit={me.limit} />
+          <UsageMeterBar label={i18nT("you")} used={me.used} limit={me.limit} />
         </div>
       </SettingsList>
-      {noCaps && <p className="text-xs text-muted-foreground">No daily caps yet. Set one below to limit spend.</p>}
+      {noCaps && <p className="text-xs text-muted-foreground">{i18nT("noDailyCapsYetSet")}</p>}
       <p className="max-w-[65ch] text-xs text-muted-foreground text-pretty">
-        Counts prompt and response tokens together, from each provider&apos;s reported usage where there is one and a
-        calibrated estimate otherwise, and resets at midnight UTC. It is best-effort (a brief metering outage
-        isn&apos;t counted) and can lag a little under heavy use; indexing for search is a separate cost. Treat it as
-        a spend guardrail, not a billing meter.
-      </p>
+        {i18nT("countsPromptAndResponseTokens")}</p>
     </div>
   )
 }
@@ -897,6 +911,8 @@ function SpendList({
   icon: React.ComponentType<{ className?: string }>
   load: () => Promise<{ key: string; name: string; used: number }[]>
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const headingId = useId()
   const [rows, setRows] = useState<{ key: string; name: string; used: number }[] | null>(null)
   const [failure, setFailure] = useState("")
@@ -929,14 +945,14 @@ function SpendList({
         </h4>
         <Button variant="ghost" size="sm" onClick={() => void read()} disabled={busy}>
           <RefreshCw className={busy ? "animate-spin" : undefined} aria-hidden="true" />
-          {busy ? "Refreshing…" : "Refresh"}
+          {busy ? i18nT("refreshing") : i18nT("refresh")}
         </Button>
       </div>
       <p className="text-xs text-muted-foreground text-pretty">{help}</p>
       {failure && !rows ? (
         <ErrorState compact subject={title.toLowerCase()} detail={failure} onRetry={() => void read()} />
       ) : rows === null ? (
-        <SectionListSkeleton label={`Loading ${title.toLowerCase()}`} rows={3} lines={1} />
+        <SectionListSkeleton label={i18nT("loading3", { value0: (title.toLowerCase()) })} rows={3} lines={1} />
       ) : rows.length === 0 ? (
         <div data-settings-card="" className="set-card">
           <EmptyState icon={icon as never} hue={ADMIN_GROUP_HUE.ai} title={empty} headingLevel={5} className="py-6" />
@@ -969,26 +985,26 @@ const loadTopChannels = async () => {
   return (res?.channels || []).map((c: AIChannelUsageRow) => ({ key: c.channel_id, name: c.name ? `#${c.name}` : c.channel_id, used: c.used }))
 }
 
-const TopConsumersRow: React.FC = () => (
+const TopConsumersRow: React.FC = () => { const { t: i18nT } = useTranslation(); return ((
   <SpendList
-    title="Top consumers today"
+    title={i18nT("topConsumersToday")}
     help="Highest AI token spend per person, this UTC day. Use it to tune the per-person cap."
-    empty="No AI use recorded yet today"
+    empty={i18nT("noAIUseRecordedYet")}
     icon={Users}
     load={loadTopConsumers}
     people
   />
-)
+)); }
 
-const TopChannelsRow: React.FC = () => (
+const TopChannelsRow: React.FC = () => { const { t: i18nT } = useTranslation(); return ((
   <SpendList
-    title="Top channels today"
+    title={i18nT("topChannelsToday")}
     help="Where AI spend goes per channel, this UTC day. Set a channel's cap from its members dialog."
-    empty="No channel AI use recorded yet today"
+    empty={i18nT("noChannelAIUseRecorded")}
     icon={Hash}
     load={loadTopChannels}
   />
-)
+)); }
 
 // ─── PII custom-patterns editor ───────────────────────────────────────
 // One regex per line, added on top of the built-in detectors. The backend
@@ -997,6 +1013,8 @@ const PIIPatternsEditor: React.FC<{ initial: string; onSave: (patterns: string) 
   initial,
   onSave,
 }) => {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const [value, setValue] = useState(initial ?? "")
   const [busy, setBusy] = useState(false)
@@ -1004,9 +1022,8 @@ const PIIPatternsEditor: React.FC<{ initial: string; onSave: (patterns: string) 
   return (
     <div className="space-y-2">
       <Label htmlFor="pii-patterns" className="text-sm font-medium">
-        Your own patterns
-      </Label>
-      <p className="text-xs text-muted-foreground">One regular expression per line, removed as well as the ones built in.</p>
+        {i18nT("yourOwnPatterns")}</Label>
+      <p className="text-xs text-muted-foreground">{i18nT("oneRegularExpressionPerLine")}</p>
       <Textarea
         id="pii-patterns"
         value={value}
@@ -1026,8 +1043,8 @@ const PIIPatternsEditor: React.FC<{ initial: string; onSave: (patterns: string) 
               await onSave(value)
             } catch (e: unknown) {
               toast({
-                title: "Couldn't save your patterns",
-                description: apiErrorMessage(e, "Try again in a moment."),
+                title: i18nT("couldnTSaveYourPatterns"),
+                description: apiErrorMessage(e, i18nT("tryAgainInAMoment")),
                 variant: "destructive",
               })
             } finally {
@@ -1035,8 +1052,7 @@ const PIIPatternsEditor: React.FC<{ initial: string; onSave: (patterns: string) 
             }
           }}
         >
-          <Save /> Save patterns
-        </Button>
+          <Save /> {i18nT("savePatterns")}</Button>
       </div>
     </div>
   )
@@ -1050,6 +1066,8 @@ const capField = "w-full @xl:w-40"
 const capSave = "h-11 shrink-0 md:h-9"
 
 function SaveCap({ disabled, onSave }: { disabled: boolean; onSave: () => Promise<void> }) {
+    const { t: i18nT } = useTranslation();
+  
   const [busy, setBusy] = useState(false)
   return (
     <Button
@@ -1066,16 +1084,17 @@ function SaveCap({ disabled, onSave }: { disabled: boolean; onSave: () => Promis
         }
       }}
     >
-      <Save /> Save
-    </Button>
+      <Save /> {i18nT("save")}</Button>
   )
 }
 
 const RateLimitRow: React.FC<{ initial: number; onSave: (n: number) => Promise<void> }> = ({ initial, onSave }) => {
+    const { t: i18nT } = useTranslation();
+  
   const [value, setValue] = useState(initial)
   const dirty = value !== initial
   return (
-    <SettingRow label="Per-person rate limit" description="The most AI requests one person can make in a minute." controlId="ai-rate">
+    <SettingRow label={i18nT("perPersonRateLimit")} description={i18nT("theMostAIRequestsOne")} controlId="ai-rate">
       <Input
         id="ai-rate"
         type="number"
@@ -1100,6 +1119,8 @@ const TokenBudgetRow: React.FC<{
   initial: number
   onSave: (n: number) => Promise<void>
 }> = ({ id, label, hint, initial, onSave }) => {
+    const { t: i18nT } = useTranslation();
+  
   const safeInitial = Number.isFinite(initial) ? initial : 0
   const [value, setValue] = useState(safeInitial)
   useEffect(() => setValue(safeInitial), [safeInitial])
@@ -1110,7 +1131,7 @@ const TokenBudgetRow: React.FC<{
       controlId={id}
       description={
         <>
-          {hint} <span className="text-foreground">{value === 0 ? "Unlimited." : `${value.toLocaleString()} tokens a day.`}</span>
+          {hint} <span className="text-foreground">{value === 0 ? i18nT("unlimited") : i18nT("tokensADay", { value0: (value.toLocaleString()) })}</span>
         </>
       }
     >
@@ -1139,19 +1160,19 @@ const ContextWindowRow: React.FC<{
   effective: number
   onSave: (n: number) => Promise<void>
 }> = ({ initial, effective, onSave }) => {
+    const { t: i18nT } = useTranslation();
+  
   const [value, setValue] = useState(initial)
   const dirty = value !== initial
   const invalid = value !== 0 && (value < 2048 || value > 1_000_000)
   return (
     <SettingRow
-      label="Context window"
+      label={i18nT("contextWindow")}
       controlId="ai-ctx"
       description={
         <>
-          The most tokens the chat model can use per request; match your model (8192, 32768). 0 uses the server
-          default. In force now: <span className="tabular-nums text-foreground">{effective.toLocaleString()}</span> tokens.
-          {invalid && (
-            <span className="mt-1 block font-medium text-danger-ink">Use 0 for the default, or a value from 2048 to 1000000.</span>
+          {i18nT("theMostTokensTheChat")}{" "}<span className="tabular-nums text-foreground">{effective.toLocaleString()}</span> {i18nT("tokens2")}{invalid && (
+            <span className="mt-1 block font-medium text-danger-ink">{i18nT("use0ForTheDefault2")}</span>
           )}
         </>
       }
@@ -1188,6 +1209,8 @@ const CodeAnalysisRow: React.FC<{
   effective: number
   onSave: (n: number) => Promise<void>
 }> = ({ initial, effective, onSave }) => {
+    const { t: i18nT } = useTranslation();
+  
   const [busy, setBusy] = useState(false)
   // Map the stored/effective file budget to the nearest preset for display.
   const current = (() => {
@@ -1218,13 +1241,13 @@ const CodeAnalysisRow: React.FC<{
   // control, in a row of the tuning list, saying so in its help.
   return (
     <SettingRow
-      label="Code analysis depth"
+      label={i18nT("codeAnalysisDepth")}
       controlId="code-depth"
-      description="How many files of a repository the bug-analysis agent reads per run. More is better grounded but slower, and the cost stays within your model's context window. Saves when you pick one."
+      description={i18nT("howManyFilesOfA")}
     >
       <SegmentedControl
         id="code-depth"
-        aria-label="Code analysis depth"
+        aria-label={i18nT("codeAnalysisDepth")}
         aria-describedby="code-depth-desc"
         value={String(current)}
         onValueChange={(v) => void pick(Number(v))}
@@ -1254,6 +1277,8 @@ const ActiveModelSection: React.FC<SectionProps> = ({
   onEnsureModels,
   onChanged,
 }) => {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const confirm = useConfirm()
   const enabledProviders = config.providers.filter((p) => p.enabled)
@@ -1288,12 +1313,12 @@ const ActiveModelSection: React.FC<SectionProps> = ({
       // Empty provider+model clears the selection (image analysis off).
       await setVisionModel(visionProvider || "", visionModel || "")
       toast({
-        title: visionProvider && visionModel ? "Vision model updated" : "Vision turned off",
-        description: visionProvider && visionModel ? `${visionModel} will analyse images.` : "Image analysis is disabled.",
+        title: visionProvider && visionModel ? i18nT("visionModelUpdated") : i18nT("visionTurnedOff"),
+        description: visionProvider && visionModel ? i18nT("willAnalyseImages", { value0: (visionModel) }) : i18nT("imageAnalysisIsDisabled"),
       })
       await onChanged()
     } catch (e: unknown) {
-      toast({ title: "Failed", description: saidHere(e), variant: "destructive" })
+      toast({ title: i18nT("failed3"), description: saidHere(e), variant: "destructive" })
     } finally {
       setSavingVision(false)
     }
@@ -1305,10 +1330,10 @@ const ActiveModelSection: React.FC<SectionProps> = ({
     setSavingVision(true)
     try {
       await setVisionModel("", "")
-      toast({ title: "Vision turned off", description: "Image analysis is disabled." })
+      toast({ title: i18nT("visionTurnedOff"), description: i18nT("imageAnalysisIsDisabled") })
       await onChanged()
     } catch (e: unknown) {
-      toast({ title: "Failed", description: saidHere(e), variant: "destructive" })
+      toast({ title: i18nT("failed3"), description: saidHere(e), variant: "destructive" })
     } finally {
       setSavingVision(false)
     }
@@ -1316,16 +1341,16 @@ const ActiveModelSection: React.FC<SectionProps> = ({
 
   const saveChat = async () => {
     if (!chatProvider || !chatModel) {
-      toast({ title: "Pick a provider and model", variant: "destructive" })
+      toast({ title: i18nT("pickAProviderAndModel"), variant: "destructive" })
       return
     }
     setSavingChat(true)
     try {
       await setChatModel(chatProvider, chatModel)
-      toast({ title: "Chat model updated", description: `${chatModel} is now active.` })
+      toast({ title: i18nT("chatModelUpdated"), description: i18nT("isNowActive", { value0: (chatModel) }) })
       await onChanged()
     } catch (e: unknown) {
-      toast({ title: "Failed", description: saidHere(e), variant: "destructive" })
+      toast({ title: i18nT("failed3"), description: saidHere(e), variant: "destructive" })
     } finally {
       setSavingChat(false)
     }
@@ -1333,30 +1358,30 @@ const ActiveModelSection: React.FC<SectionProps> = ({
 
   const saveEmbedding = async (reindex: boolean) => {
     if (!embProvider || !embModel || embDim < 1) {
-      toast({ title: "Pick a provider, model and dimension", variant: "destructive" })
+      toast({ title: i18nT("pickAProviderModelAnd"), variant: "destructive" })
       return
     }
     setSavingEmb(true)
     try {
       await setEmbeddingModel(embProvider, embModel, embDim, reindex)
-      toast({ title: "Embedding model updated", description: reindex ? "Reindex started in the background." : `${embModel} is now active.` })
+      toast({ title: i18nT("embeddingModelUpdated"), description: reindex ? i18nT("reindexStartedInTheBackground") : i18nT("isNowActive", { value0: (embModel) }) })
       await onChanged()
     } catch (e: unknown) {
       const status = apiErrorStatus(e)
       if (status === 409) {
         // Dimension change requires reindex confirmation.
         confirm({
-          title: "Rebuild AI search index?",
+          title: i18nT("rebuildAISearchIndex"),
           description:
             `Changing the embedding dimension to ${embDim} will rebuild the entire AI search index ` +
             `and re-embed all content. AI search results will be partial until it completes. Continue?`,
-          confirmText: "Rebuild index",
+          confirmText: i18nT("rebuildIndex"),
           onConfirm: () => {
             void saveEmbedding(true)
           },
         })
       } else {
-        toast({ title: "Failed", description: saidHere(e), variant: "destructive" })
+        toast({ title: i18nT("failed3"), description: saidHere(e), variant: "destructive" })
       }
     } finally {
       setSavingEmb(false)
@@ -1366,12 +1391,12 @@ const ActiveModelSection: React.FC<SectionProps> = ({
   // Three rows of one list, each picker's note inside its row: they were three
   // bordered boxes, two with a loose line under the box.
   return (
-    <SettingsSection title="Active models" description="Chat, embeddings and vision can each use a different provider.">
+    <SettingsSection title={i18nT("activeModels")} description={i18nT("chatEmbeddingsAndVisionCan")}>
       <SettingsList>
       {/* Chat model */}
       <ModelSelectorRow
-        title="Chat / completion model"
-        hint="Powers Q&A, summaries, and the document assistant."
+        title={i18nT("chatCompletionModel")}
+        hint={i18nT("powersQASummariesAnd")}
         providers={enabledProviders}
         providerId={chatProvider}
         model={chatModel}
@@ -1389,8 +1414,8 @@ const ActiveModelSection: React.FC<SectionProps> = ({
 
       {/* Embedding model */}
         <ModelSelectorRow
-          title="Embedding model"
-          hint="Powers semantic search (RAG). Changing the vector dimension triggers a reindex."
+          title={i18nT("embeddingModel")}
+          hint={i18nT("powersSemanticSearchRAGChanging")}
           providers={enabledProviders}
           providerId={embProvider}
           model={embModel}
@@ -1407,7 +1432,7 @@ const ActiveModelSection: React.FC<SectionProps> = ({
           extra={
             <div className="flex items-end gap-2">
               <div>
-                <Label htmlFor="emb-dim" className="text-xs">Dimension</Label>
+                <Label htmlFor="emb-dim" className="text-xs">{i18nT("dimension")}</Label>
                 <Input
                   id="emb-dim"
                   type="number"
@@ -1421,15 +1446,14 @@ const ActiveModelSection: React.FC<SectionProps> = ({
           }
           note={
             <p className="text-xs text-warning-ink">
-              The search index is {config.embedding_dimension} wide now. A model with a different dimension rebuilds it.
-            </p>
+              {i18nT("theSearchIndexIs")}{" "}{config.embedding_dimension} {i18nT("wideNowAModelWith")}</p>
           }
         />
 
       {/* Vision model (optional) */}
         <ModelSelectorRow
-          title="Vision model (optional)"
-          hint="Lets the AI analyse images and GIFs. Pick a multimodal model (e.g. gpt-4o, a Claude vision model, or local llava / llama3.2-vision). Leave unset to keep image analysis off. Text documents do not need this."
+          title={i18nT("visionModelOptional")}
+          hint={i18nT("letsTheAIAnalyseImages")}
           providers={enabledProviders}
           providerId={visionProvider}
           model={visionModel}
@@ -1446,17 +1470,16 @@ const ActiveModelSection: React.FC<SectionProps> = ({
           extra={
             config.vision_model ? (
               <Button variant="outline" className="h-11 md:h-8" onClick={turnOffVision} disabled={savingVision}>
-                Turn off
-              </Button>
+                {i18nT("turnOff2")}</Button>
             ) : undefined
           }
           note={
             config.vision_model ? (
               <p className="text-xs text-muted-foreground">
-                In use: <span className="font-medium text-foreground">{config.vision_model}</span>.
+                {i18nT("inUse2")}{" "}<span className="font-medium text-foreground">{config.vision_model}</span>.
               </p>
             ) : (
-              <p className="text-xs text-muted-foreground">No vision model set, so images aren&apos;t analysed.</p>
+              <p className="text-xs text-muted-foreground">{i18nT("noVisionModelSetSo")}</p>
             )
           }
         />
@@ -1499,6 +1522,8 @@ const ModelSelectorRow: React.FC<{
   extra,
   note,
 }) => {
+    const { t: i18nT } = useTranslation();
+  
   const id = useId()
   return (
     <div className="space-y-3 px-4 py-3">
@@ -1508,9 +1533,9 @@ const ModelSelectorRow: React.FC<{
       </div>
       <div className="flex flex-wrap items-end gap-3">
         <div className="min-w-[180px]">
-          <Label htmlFor={`${id}-provider`} className="text-xs">Provider</Label>
+          <Label htmlFor={`${id}-provider`} className="text-xs">{i18nT("provider")}</Label>
           <Select value={providerId} onValueChange={onProviderChange}>
-            <SelectTrigger id={`${id}-provider`}><SelectValue placeholder="Choose a provider" /></SelectTrigger>
+            <SelectTrigger id={`${id}-provider`}><SelectValue placeholder={i18nT("chooseAProvider")} /></SelectTrigger>
             <SelectContent>
               {providers.map((p) => (
                 <SelectItem key={p.id} value={p.id}>{p.label}</SelectItem>
@@ -1521,15 +1546,14 @@ const ModelSelectorRow: React.FC<{
 
         <div className="min-w-[220px] flex-1">
           <div className="flex items-center justify-between">
-            <Label className="text-xs">Model</Label>
+            <Label className="text-xs">{i18nT("model")}</Label>
             <button
               type="button"
               onClick={onRefreshModels}
-              aria-label="Refresh the list of models"
+              aria-label={i18nT("refreshTheListOfModels")}
               className="flex items-center gap-1 rounded-sm text-xs text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70"
             >
-              <RefreshCw className={`h-3 w-3 ${loading ? "animate-spin" : ""}`} aria-hidden="true" /> Refresh
-            </button>
+              <RefreshCw className={`h-3 w-3 ${loading ? "animate-spin" : ""}`} aria-hidden="true" /> {i18nT("refresh")}</button>
           </div>
           {/* Real combobox: a clickable dropdown of available models plus a
               free-text path so any unlisted model id can still be entered.
@@ -1546,7 +1570,7 @@ const ModelSelectorRow: React.FC<{
         {extra}
 
         <Button variant="outline" className="h-11 md:h-8" onClick={onSave} disabled={saving || !providerId || !model}>
-          <Save /> {saving ? "Saving…" : "Set active"}
+          <Save /> {saving ? i18nT("saving") : i18nT("setActive")}
         </Button>
       </div>
       {note}
@@ -1565,6 +1589,8 @@ const ProvidersSection: React.FC<SectionProps & { stats: SystemStats | null; tit
   onEnsureModels,
   onChanged,
 }) => {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const [showAdd, setShowAdd] = useState(false)
 
@@ -1574,8 +1600,7 @@ const ProvidersSection: React.FC<SectionProps & { stats: SystemStats | null; tit
       description={AI_DESCRIPTION}
       action={
         <Button size="sm" variant="outline" className={sectionActionClass} onClick={() => setShowAdd(true)}>
-          <Plus /> Add custom endpoint
-        </Button>
+          <Plus /> {i18nT("addCustomEndpoint")}</Button>
       }
     >
       {showAdd && (
@@ -1602,11 +1627,11 @@ const ProvidersSection: React.FC<SectionProps & { stats: SystemStats | null; tit
             onDeleteModel={async (model) => {
               try {
                 await deleteModel(p.id, model)
-                toast({ title: "Model deleted", description: model })
+                toast({ title: i18nT("modelDeleted"), description: model })
                 await onEnsureModels(p.id, true)
                 await onChanged()
               } catch (e: unknown) {
-                toast({ title: "Failed", description: saidHere(e), variant: "destructive" })
+                toast({ title: i18nT("failed3"), description: saidHere(e), variant: "destructive" })
               }
             }}
           />
@@ -1633,6 +1658,8 @@ function RecapInstructionsField({
   disabled: boolean
   onSave: (instructions: string) => Promise<void>
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [draft, setDraft] = useState(initial)
   useEffect(() => {
     setDraft(initial)
@@ -1641,17 +1668,14 @@ function RecapInstructionsField({
 
   return (
     <div className="space-y-1">
-      <Label htmlFor="recap-instructions" className="text-sm font-medium">Recap instructions (optional)</Label>
+      <Label htmlFor="recap-instructions" className="text-sm font-medium">{i18nT("recapInstructionsOptional")}</Label>
       <p className="mb-2 text-xs text-muted-foreground text-pretty">
-        Tailor what the recap emphasises. These are added to the recap prompt and can&apos;t override its
-        grounding rules (it always uses only the transcript). Example: &quot;Add a Risks section and write the
-        recap in Spanish.&quot;
-      </p>
+        {i18nT("tailorWhatTheRecapEmphasises")}</p>
       <Textarea
         id="recap-instructions"
         value={draft}
         onChange={(e) => setDraft(e.target.value)}
-        placeholder="e.g. Always include a Risks section and a one-line TL;DR at the top."
+        placeholder={i18nT("eGAlwaysIncludeA")}
         rows={3}
         maxLength={2000}
         disabled={disabled}
@@ -1660,8 +1684,7 @@ function RecapInstructionsField({
       <div className="mt-2 flex justify-end">
         <Button size="sm" variant="outline" className="gap-1.5" disabled={disabled || !dirty} onClick={() => onSave(draft.trim())}>
           <Save className="h-3.5 w-3.5" />
-          Save instructions
-        </Button>
+          {i18nT("saveInstructions")}</Button>
       </div>
     </div>
   )
@@ -1676,6 +1699,8 @@ function WebSearchSection({
   config: AIConfig
   onChanged: () => Promise<AIConfig | null> | Promise<void>
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const [provider, setProvider] = useState(config.web_search_provider || "none")
   const [baseURL, setBaseURL] = useState(config.web_search_base_url || "")
@@ -1739,12 +1764,12 @@ function WebSearchSection({
       })
       setApiKey("")
       setClearKey(false)
-      toast({ title: "Web search saved" })
+      toast({ title: i18nT("webSearchSaved") })
       await onChanged()
     } catch (e) {
       toast({
-        title: "Couldn't save web search",
-        description: saidHere(e, "Try again in a moment."),
+        title: i18nT("couldnTSaveWebSearch"),
+        description: saidHere(e, i18nT("tryAgainInAMoment")),
         variant: "destructive",
       })
     } finally {
@@ -1757,13 +1782,13 @@ function WebSearchSection({
   return (
     <Part
       bare={bare}
-      title="Web search"
+      title={i18nT("webSearch")}
       description="Let the AI assistant and agents look up current information on the web. Run your own SearXNG (it stays on your servers and works in local-only mode), or use Tavily or Brave. Changes wait for Save."
     >
       <SettingsList>
       <SwitchRow
-        label="Use web search"
-        description={realProvider === "" ? "Choose a provider first." : "Off until you turn it on and save."}
+        label={i18nT("useWebSearch")}
+        description={realProvider === "" ? i18nT("chooseAProviderFirst") : i18nT("offUntilYouTurnIt")}
         checked={enabled && realProvider !== ""}
         disabled={saving || realProvider === ""}
         onChange={setEnabled}
@@ -1771,23 +1796,23 @@ function WebSearchSection({
 
       <div className="grid grid-cols-1 gap-3 px-4 py-3 sm:grid-cols-2">
         <div className="space-y-1">
-          <Label htmlFor={`${id}-provider`} className="text-xs">Provider</Label>
+          <Label htmlFor={`${id}-provider`} className="text-xs">{i18nT("provider")}</Label>
           <Select value={provider} onValueChange={setProvider}>
             <SelectTrigger id={`${id}-provider`}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="none">Off</SelectItem>
-              <SelectItem value="searxng">SearXNG (self-hosted)</SelectItem>
-              <SelectItem value="tavily">Tavily</SelectItem>
-              <SelectItem value="brave">Brave Search</SelectItem>
+              <SelectItem value="none">{i18nT("offStatus")}</SelectItem>
+              <SelectItem value="searxng">{i18nT("searXNGSelfHosted")}</SelectItem>
+              <SelectItem value="tavily">{i18nT("tavily")}</SelectItem>
+              <SelectItem value="brave">{i18nT("braveSearch")}</SelectItem>
             </SelectContent>
           </Select>
         </div>
         {(needsBase || realProvider !== "") && (
           <div className="space-y-1">
             <Label htmlFor={`${id}-base`} className="text-xs">
-              Address{needsBase ? "" : " (optional)"}
+              {i18nT("address")}{needsBase ? "" : i18nT("optional2")}
             </Label>
             <Input
               ref={baseRef}
@@ -1802,7 +1827,7 @@ function WebSearchSection({
                 setBaseURL(e.target.value)
                 if (baseError) setBaseError("")
               }}
-              placeholder={needsBase ? "https://searx.example.com…" : "Leave empty for the provider's own…"}
+              placeholder={needsBase ? "https://searx.example.com…" : i18nT("leaveEmptyForTheProvider")}
             />
             {baseError && (
               <p id={`${id}-base-error`} className="text-xs font-medium text-danger-ink" aria-live="polite">{baseError}</p>
@@ -1813,7 +1838,7 @@ function WebSearchSection({
 
       {needsKey && (
         <div className="space-y-1 px-4 py-3">
-          <Label htmlFor={`${id}-key`} className="text-xs">API key</Label>
+          <Label htmlFor={`${id}-key`} className="text-xs">{i18nT("aPIKey")}</Label>
           <Input
             {...keyReentry.inputProps}
             id={`${id}-key`}
@@ -1822,7 +1847,7 @@ function WebSearchSection({
             value={apiKey}
             onChange={(e) => setApiKey(e.target.value)}
             placeholder={
-              keyReentry.placeholder ?? (config.has_web_search_key ? "Saved: leave empty to keep it" : "The provider's API key…")
+              keyReentry.placeholder ?? (config.has_web_search_key ? i18nT("savedLeaveEmptyToKeep") : i18nT("theProviderSAPIKey"))
             }
           />
           {keyReentry.note}
@@ -1832,13 +1857,12 @@ function WebSearchSection({
               className="text-xs font-medium text-muted-foreground underline-offset-[3px] hover:text-foreground hover:underline"
               onClick={() => setClearKey(true)}
             >
-              Remove it: this SearXNG takes no key
-            </button>
+              {i18nT("removeItThisSearXNGTakes")}</button>
           )}
         </div>
       )}
       {clearKey && (
-        <p className="px-4 py-3 text-xs text-muted-foreground">The saved key is removed when you save.</p>
+        <p className="px-4 py-3 text-xs text-muted-foreground">{i18nT("theSavedKeyIsRemoved")}</p>
       )}
       </SettingsList>
 
@@ -1863,6 +1887,8 @@ function SandboxSection({
   config: AIConfig
   onChanged: () => Promise<AIConfig | null> | Promise<void>
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const [enabled, setEnabled] = useState(config.sandbox_enabled)
   const [runnerURL, setRunnerURL] = useState(config.sandbox_runner_url || "")
@@ -1937,12 +1963,12 @@ function SandboxSection({
         channel_daily_runs: num(chRuns),
       })
       setRunnerToken("")
-      toast({ title: "Sandbox settings saved" })
+      toast({ title: i18nT("sandboxSettingsSaved") })
       await onChanged()
     } catch (e) {
       toast({
-        title: "Couldn't save the sandbox settings",
-        description: saidHere(e, "Try again in a moment."),
+        title: i18nT("couldnTSaveTheSandbox"),
+        description: saidHere(e, i18nT("tryAgainInAMoment")),
         variant: "destructive",
       })
     } finally {
@@ -1958,7 +1984,7 @@ function SandboxSection({
       // section exists to establish, and a toast erases it after four seconds.
       setProbe({ ok: res.ok, status: res.status, message: res.message, ms: res.wall_ms, at: new Date() })
       toast({
-        title: res.ok ? "Sandbox reachable" : "Sandbox test failed",
+        title: res.ok ? i18nT("sandboxReachable") : i18nT("sandboxTestFailed"),
         description: res.message,
         variant: res.ok ? "default" : "destructive",
       })
@@ -1966,7 +1992,7 @@ function SandboxSection({
       const message = apiErrorMessage(e, "The runner didn't answer. Check its address and token.")
       setProbe({ ok: false, message, at: new Date() })
       saysWriteFailure(e)
-      toast({ title: "Couldn't run the sample analysis", description: message, variant: "destructive" })
+      toast({ title: i18nT("couldnTRunTheSample"), description: message, variant: "destructive" })
     } finally {
       setTesting(false)
     }
@@ -1977,12 +2003,12 @@ function SandboxSection({
     try {
       await setSandboxEnabled(false)
       setEnabled(false)
-      toast({ title: "The sandbox is off" })
+      toast({ title: i18nT("theSandboxIsOff") })
       await onChanged()
     } catch (e) {
       toast({
-        title: "Couldn't turn the sandbox off",
-        description: saidHere(e, "Try again now."),
+        title: i18nT("couldnTTurnTheSandbox"),
+        description: saidHere(e, i18nT("tryAgainNow")),
         variant: "destructive",
       })
     } finally {
@@ -1993,13 +2019,13 @@ function SandboxSection({
   return (
     <Part
       bare={bare}
-      title="Code analysis sandbox"
-      description="Let agents run bounded data analysis and render charts in an isolated code runner with no network, no credentials, a throwaway filesystem and hard CPU, memory and time limits. Every run is checked against the agent owner's permissions and counted against the limits below. Changes wait for Save."
+      title={i18nT("codeAnalysisSandbox")}
+      description={i18nT("letAgentsRunBoundedData")}
     >
       <SettingsList>
       <SwitchRow
-        label="Use the code analysis sandbox"
-        description={runnerURL.trim() ? "Off until you turn it on and save." : "Deploy a runner and enter its address first."}
+        label={i18nT("useTheCodeAnalysisSandbox")}
+        description={runnerURL.trim() ? i18nT("offUntilYouTurnIt") : i18nT("deployARunnerAndEnter")}
         checked={enabled}
         disabled={saving || !runnerURL.trim()}
         onChange={setEnabled}
@@ -2007,7 +2033,7 @@ function SandboxSection({
 
       <div className="grid grid-cols-1 gap-3 px-4 py-3 sm:grid-cols-2">
         <div className="space-y-1">
-          <Label htmlFor={`${id}-url`} className="text-xs">Runner address</Label>
+          <Label htmlFor={`${id}-url`} className="text-xs">{i18nT("runnerAddress")}</Label>
           <Input
             ref={urlRef}
             id={`${id}-url`}
@@ -2028,7 +2054,7 @@ function SandboxSection({
           )}
         </div>
         <div className="space-y-1">
-          <Label htmlFor={`${id}-token`} className="text-xs">Runner token</Label>
+          <Label htmlFor={`${id}-token`} className="text-xs">{i18nT("runnerToken")}</Label>
           <Input
             {...tokenReentry.inputProps}
             id={`${id}-token`}
@@ -2038,7 +2064,7 @@ function SandboxSection({
             onChange={(e) => setRunnerToken(e.target.value)}
             placeholder={
               tokenReentry.placeholder ??
-              (config.has_sandbox_runner_token ? "Saved: leave empty to keep it" : "The token the runner shares…")
+              (config.has_sandbox_runner_token ? i18nT("savedLeaveEmptyToKeep") : i18nT("theTokenTheRunnerShares"))
             }
           />
           {tokenReentry.note}
@@ -2046,40 +2072,40 @@ function SandboxSection({
       </div>
 
       <div className="space-y-1 px-4 py-3">
-        <Label htmlFor={`${id}-digest`} className="text-xs">Image digest (optional)</Label>
+        <Label htmlFor={`${id}-digest`} className="text-xs">{i18nT("imageDigestOptional")}</Label>
         <Input
           id={`${id}-digest`}
           spellCheck={false}
           autoComplete="off"
           value={imageDigest}
           onChange={(e) => setImageDigest(e.target.value)}
-          placeholder="sha256:… pins the runner image, for the record"
+          placeholder={i18nT("sha256PinsTheRunnerImage")}
         />
       </div>
 
       <div className="px-4 py-3">
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-          <p className="text-sm font-medium">Daily limits <span className="font-normal text-muted-foreground">0 means no limit</span></p>
+          <p className="text-sm font-medium">{i18nT("dailyLimits")}{" "}<span className="font-normal text-muted-foreground">{i18nT("t0MeansNoLimit")}</span></p>
           <p className="text-xs text-muted-foreground">
-            Used today: {config.sandbox_used_today_runs} run{config.sandbox_used_today_runs === 1 ? "" : "s"},{" "}
+            {i18nT("usedToday")}{" "}{config.sandbox_used_today_runs} run{config.sandbox_used_today_runs === 1 ? "" : "s"},{" "}
             {config.sandbox_used_today_seconds}s
           </p>
         </div>
         <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div className="space-y-1">
-            <Label htmlFor={`${id}-ws-s`} className="text-xs">Workspace seconds</Label>
+            <Label htmlFor={`${id}-ws-s`} className="text-xs">{i18nT("workspaceSeconds")}</Label>
             <Input id={`${id}-ws-s`} type="number" inputMode="numeric" min={0} value={wsSeconds} onChange={(e) => setWsSeconds(e.target.value)} />
           </div>
           <div className="space-y-1">
-            <Label htmlFor={`${id}-ws-r`} className="text-xs">Workspace runs</Label>
+            <Label htmlFor={`${id}-ws-r`} className="text-xs">{i18nT("workspaceRuns")}</Label>
             <Input id={`${id}-ws-r`} type="number" inputMode="numeric" min={0} value={wsRuns} onChange={(e) => setWsRuns(e.target.value)} />
           </div>
           <div className="space-y-1">
-            <Label htmlFor={`${id}-ch-s`} className="text-xs">Channel seconds</Label>
+            <Label htmlFor={`${id}-ch-s`} className="text-xs">{i18nT("channelSeconds")}</Label>
             <Input id={`${id}-ch-s`} type="number" inputMode="numeric" min={0} value={chSeconds} onChange={(e) => setChSeconds(e.target.value)} />
           </div>
           <div className="space-y-1">
-            <Label htmlFor={`${id}-ch-r`} className="text-xs">Channel runs</Label>
+            <Label htmlFor={`${id}-ch-r`} className="text-xs">{i18nT("channelRuns")}</Label>
             <Input id={`${id}-ch-r`} type="number" inputMode="numeric" min={0} value={chRuns} onChange={(e) => setChRuns(e.target.value)} />
           </div>
         </div>
@@ -2089,11 +2115,11 @@ function SandboxSection({
         <RunnerTestStatus probe={probe} />
         <div className="flex flex-wrap items-center gap-2">
           <Button size="sm" variant="outline" onClick={runTest} disabled={testing || !config.sandbox_runner_url}>
-            {testing ? "Testing…" : "Run sample analysis"}
+            {testing ? i18nT("testing") : i18nT("runSampleAnalysis")}
           </Button>
           {config.sandbox_enabled && (
             <Button size="sm" variant="destructive" onClick={killNow} disabled={killing}>
-              {killing ? "Turning off…" : "Turn off now"}
+              {killing ? i18nT("turningOff") : i18nT("turnOffNow")}
             </Button>
           )}
         </div>
@@ -2134,6 +2160,8 @@ function CodePRSection({
   modelsLoading: Record<string, boolean>
   onEnsureModels: (providerId: string, refresh?: boolean) => Promise<void>
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const [enabled, setEnabled] = useState(config.code_pr_enabled)
   const [runnerURL, setRunnerURL] = useState(config.code_pr_runner_url || "")
@@ -2154,17 +2182,17 @@ function CodePRSection({
     try {
       await setCodePRModel(codeRunProvider || "", codeRunModel || "")
       toast({
-        title: codeRunProvider && codeRunModel ? "Code-run model updated" : "Code-run model cleared",
+        title: codeRunProvider && codeRunModel ? i18nT("codeRunModelUpdated") : i18nT("codeRunModelCleared"),
         description:
           codeRunProvider && codeRunModel
-            ? `${codeRunModel} will run coding tasks.`
-            : "Coding tasks will use the chat model.",
+            ? i18nT("willRunCodingTasks", { value0: (codeRunModel) })
+            : i18nT("codingTasksWillUseThe"),
       })
       await onChanged()
     } catch (e) {
       toast({
-        title: "Couldn't change the code-run model",
-        description: saidHere(e, "Try again in a moment."),
+        title: i18nT("couldnTChangeTheCode"),
+        description: saidHere(e, i18nT("tryAgainInAMoment")),
         variant: "destructive",
       })
     } finally {
@@ -2177,12 +2205,12 @@ function CodePRSection({
     setSavingCodeRunModel(true)
     try {
       await setCodePRModel("", "")
-      toast({ title: "Code-run model cleared", description: "Coding tasks will use the chat model." })
+      toast({ title: i18nT("codeRunModelCleared"), description: i18nT("codingTasksWillUseThe") })
       await onChanged()
     } catch (e) {
       toast({
-        title: "Couldn't go back to the chat model",
-        description: saidHere(e, "Try again in a moment."),
+        title: i18nT("couldnTGoBackTo"),
+        description: saidHere(e, i18nT("tryAgainInAMoment")),
         variant: "destructive",
       })
     } finally {
@@ -2258,7 +2286,7 @@ function CodePRSection({
       const res = await testCodePRRunner()
       setProbe({ ok: res.ok, status: res.status, message: res.message, ms: res.latency_ms, at: new Date() })
       toast({
-        title: res.ok ? "Coding runner reachable" : "Runner check failed",
+        title: res.ok ? i18nT("codingRunnerReachable") : i18nT("runnerCheckFailed"),
         description: `${res.message}${res.latency_ms ? ` (${res.latency_ms}ms)` : ""}`,
         variant: res.ok ? "default" : "destructive",
       })
@@ -2266,7 +2294,7 @@ function CodePRSection({
       const message = apiErrorMessage(e, "The runner didn't answer. Check its address and token.")
       setProbe({ ok: false, message, at: new Date() })
       saysWriteFailure(e)
-      toast({ title: "Couldn't test the coding runner", description: message, variant: "destructive" })
+      toast({ title: i18nT("couldnTTestTheCoding"), description: message, variant: "destructive" })
     } finally {
       setTesting(false)
     }
@@ -2313,12 +2341,12 @@ function CodePRSection({
         channel_daily_runs: num(chRuns),
       })
       setRunnerToken("")
-      toast({ title: "Code pull request settings saved" })
+      toast({ title: i18nT("codePullRequestSettingsSaved") })
       await onChanged()
     } catch (e) {
       toast({
-        title: "Couldn't save the code pull request settings",
-        description: saidHere(e, "Try again in a moment."),
+        title: i18nT("couldnTSaveTheCode"),
+        description: saidHere(e, i18nT("tryAgainInAMoment")),
         variant: "destructive",
       })
     } finally {
@@ -2331,12 +2359,12 @@ function CodePRSection({
     try {
       await setCodePREnabled(false)
       setEnabled(false)
-      toast({ title: "Code pull requests are off" })
+      toast({ title: i18nT("codePullRequestsAreOff") })
       await onChanged()
     } catch (e) {
       toast({
-        title: "Couldn't turn code pull requests off",
-        description: saidHere(e, "Try again now."),
+        title: i18nT("couldnTTurnCodePull"),
+        description: saidHere(e, i18nT("tryAgainNow")),
         variant: "destructive",
       })
     } finally {
@@ -2347,13 +2375,13 @@ function CodePRSection({
   return (
     <Part
       bare={bare}
-      title="Code pull requests"
-      description="Let an agent that is mentioned or given a task change a linked repository and open a verified pull request for review, from an isolated code runner whose only network access is your git host. The agent never merges: every pull request goes through your usual review and checks. Changes wait for Save."
+      title={i18nT("codePullRequests")}
+      description={i18nT("letAnAgentThatIs")}
     >
       <SettingsList>
       <SwitchRow
-        label="Use code pull requests"
-        description={runnerURL.trim() ? "Off until you turn it on and save." : "Deploy a coding runner and enter its address first."}
+        label={i18nT("useCodePullRequests")}
+        description={runnerURL.trim() ? i18nT("offUntilYouTurnIt") : i18nT("deployACodingRunnerAnd")}
         checked={enabled}
         disabled={saving || !runnerURL.trim()}
         onChange={setEnabled}
@@ -2361,7 +2389,7 @@ function CodePRSection({
 
       <div className="grid grid-cols-1 gap-3 px-4 py-3 sm:grid-cols-2">
         <div className="space-y-1">
-          <Label htmlFor={`${id}-url`} className="text-xs">Runner address</Label>
+          <Label htmlFor={`${id}-url`} className="text-xs">{i18nT("runnerAddress")}</Label>
           <Input
             ref={urlRef}
             id={`${id}-url`}
@@ -2382,7 +2410,7 @@ function CodePRSection({
           )}
         </div>
         <div className="space-y-1">
-          <Label htmlFor={`${id}-token`} className="text-xs">Runner token</Label>
+          <Label htmlFor={`${id}-token`} className="text-xs">{i18nT("runnerToken")}</Label>
           <Input
             {...tokenReentry.inputProps}
             id={`${id}-token`}
@@ -2392,7 +2420,7 @@ function CodePRSection({
             onChange={(e) => setRunnerToken(e.target.value)}
             placeholder={
               tokenReentry.placeholder ??
-              (config.has_code_pr_runner_token ? "Saved: leave empty to keep it" : "The token the runner shares…")
+              (config.has_code_pr_runner_token ? i18nT("savedLeaveEmptyToKeep") : i18nT("theTokenTheRunnerShares"))
             }
           />
           {tokenReentry.note}
@@ -2400,7 +2428,7 @@ function CodePRSection({
       </div>
 
       <div className="space-y-1 px-4 py-3">
-        <Label htmlFor={`${id}-egress`} className="text-xs">Hosts the runner may reach</Label>
+        <Label htmlFor={`${id}-egress`} className="text-xs">{i18nT("hostsTheRunnerMayReach")}</Label>
         <Input
           id={`${id}-egress`}
           spellCheck={false}
@@ -2408,42 +2436,40 @@ function CodePRSection({
           value={egress}
           aria-describedby={`${id}-egress-help`}
           onChange={(e) => setEgress(e.target.value)}
-          placeholder="github.com, api.github.com…"
+          placeholder={i18nT("githubComApiGithubCom")}
         />
         <p id={`${id}-egress-help`} className="text-xs text-muted-foreground">
-          Separated by commas. The runner can reach nothing else: list your git host, and any package registry your
-          builds need.
-        </p>
+          {i18nT("separatedByCommasTheRunner")}</p>
       </div>
 
-      <SettingRow label="If a change goes beyond the task" controlId="code-pr-policy">
+      <SettingRow label={i18nT("ifAChangeGoesBeyond")} controlId="code-pr-policy">
         <Select value={policy} onValueChange={setPolicy}>
           <SelectTrigger id="code-pr-policy" className="w-full @xl:w-72">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="flag_open">Open the PR, flagged with the concern</SelectItem>
-            <SelectItem value="pause">Pause and ask a human</SelectItem>
+            <SelectItem value="flag_open">{i18nT("openThePRFlaggedWith")}</SelectItem>
+            <SelectItem value="pause">{i18nT("pauseAndAskAHuman")}</SelectItem>
           </SelectContent>
         </Select>
       </SettingRow>
       <SwitchRow
-        label="Open a draft when it can't verify"
-        description="A clearly labelled draft instead of nothing, when the build or tests can't be made to pass."
+        label={i18nT("openADraftWhenIt")}
+        description={i18nT("aClearlyLabelledDraftInstead")}
         checked={draftOnRed}
         onChange={setDraftOnRed}
       />
       {/* A row of the list like the others: it was a box inside the box. */}
       <SwitchRow
-        label="Allow any repository the agent can access"
-        description="When on, the agent can open a pull request on any repository the connected GitHub account can reach (checked on every run), not only those linked to a project. Leave it off to keep it to linked repositories: the safer choice when that account can see repositories beyond this workspace."
+        label={i18nT("allowAnyRepositoryTheAgent")}
+        description={i18nT("whenOnTheAgentCan")}
         checked={allowUnlinked}
         onChange={setAllowUnlinked}
       />
 
         <ModelSelectorRow
-          title="Code-run model (optional)"
-          hint="The model the coding runner uses to write and fix code. Leave unset to use your chat model. Set a separate, higher-capacity model here so coding tasks aren't blocked when the chat model hits its provider's rate/daily limit."
+          title={i18nT("codeRunModelOptional")}
+          hint={i18nT("theModelTheCodingRunner")}
           providers={enabledProviders}
           providerId={codeRunProvider}
           model={codeRunModel}
@@ -2460,18 +2486,17 @@ function CodePRSection({
           extra={
             config.code_pr_chat_model ? (
               <Button variant="outline" className="h-11 md:h-8" onClick={clearCodeRunModel} disabled={savingCodeRunModel}>
-                Use chat model
-              </Button>
+                {i18nT("useChatModel")}</Button>
             ) : undefined
           }
           note={
             <p className="text-xs text-muted-foreground">
               {config.code_pr_chat_model ? (
                 <>
-                  Coding runs use <span className="font-medium text-foreground">{config.code_pr_chat_model}</span>.
+                  {i18nT("codingRunsUse")}{" "}<span className="font-medium text-foreground">{config.code_pr_chat_model}</span>.
                 </>
               ) : (
-                <>No model of its own, so coding runs use the chat model.</>
+                <>{i18nT("noModelOfItsOwn")}</>
               )}
             </p>
           }
@@ -2479,8 +2504,7 @@ function CodePRSection({
 
       <div className="space-y-1 px-4 py-3">
         <Label htmlFor="code-pr-wall" className="text-xs">
-          Coding time limit (minutes per run)
-        </Label>
+          {i18nT("codingTimeLimitMinutesPer")}</Label>
         <Input
           ref={wallRef}
           id="code-pr-wall"
@@ -2494,40 +2518,38 @@ function CodePRSection({
           className="w-32"
         />
         <p id="code-pr-wall-hint" className="text-xs text-muted-foreground">
-          How long one coding run may work before it wraps up and hands back whatever it finished: partial work is
-          still pushed to a branch. Use 0 for the default, or {CODE_PR_MIN_WALL_MINUTES} to {CODE_PR_MAX_WALL_MINUTES}{" "}
-          minutes. In force now: {config.code_pr_effective_wall_minutes} min.
-        </p>
+          {i18nT("howLongOneCodingRun")}{" "}{CODE_PR_MIN_WALL_MINUTES} {i18nT("to")}{" "}{CODE_PR_MAX_WALL_MINUTES}{" "}
+          {i18nT("minutesInForceNow")}{" "}{config.code_pr_effective_wall_minutes} {i18nT("min")}</p>
         {wallInvalid && (
           <p className="text-xs font-medium text-danger-ink" aria-live="polite">
-            Use 0 for the default, or a number from {CODE_PR_MIN_WALL_MINUTES} to {CODE_PR_MAX_WALL_MINUTES}.
+            {i18nT("use0ForTheDefault")}{" "}{CODE_PR_MIN_WALL_MINUTES} {i18nT("to")}{" "}{CODE_PR_MAX_WALL_MINUTES}.
           </p>
         )}
       </div>
 
       <div className="px-4 py-3">
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-          <p className="text-sm font-medium">Daily limits <span className="font-normal text-muted-foreground">0 means no limit</span></p>
+          <p className="text-sm font-medium">{i18nT("dailyLimits")}{" "}<span className="font-normal text-muted-foreground">{i18nT("t0MeansNoLimit")}</span></p>
           <p className="text-xs text-muted-foreground">
-            Used today: {config.code_pr_used_today_runs} run{config.code_pr_used_today_runs === 1 ? "" : "s"},{" "}
+            {i18nT("usedToday")}{" "}{config.code_pr_used_today_runs} run{config.code_pr_used_today_runs === 1 ? "" : "s"},{" "}
             {config.code_pr_used_today_minutes} min
           </p>
         </div>
         <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div className="space-y-1">
-            <Label htmlFor={`${id}-ws-m`} className="text-xs">Workspace minutes</Label>
+            <Label htmlFor={`${id}-ws-m`} className="text-xs">{i18nT("workspaceMinutes")}</Label>
             <Input id={`${id}-ws-m`} type="number" inputMode="numeric" min={0} value={wsMinutes} onChange={(e) => setWsMinutes(e.target.value)} />
           </div>
           <div className="space-y-1">
-            <Label htmlFor={`${id}-ws-r`} className="text-xs">Workspace runs</Label>
+            <Label htmlFor={`${id}-ws-r`} className="text-xs">{i18nT("workspaceRuns")}</Label>
             <Input id={`${id}-ws-r`} type="number" inputMode="numeric" min={0} value={wsRuns} onChange={(e) => setWsRuns(e.target.value)} />
           </div>
           <div className="space-y-1">
-            <Label htmlFor={`${id}-ch-m`} className="text-xs">Channel minutes</Label>
+            <Label htmlFor={`${id}-ch-m`} className="text-xs">{i18nT("channelMinutes")}</Label>
             <Input id={`${id}-ch-m`} type="number" inputMode="numeric" min={0} value={chMinutes} onChange={(e) => setChMinutes(e.target.value)} />
           </div>
           <div className="space-y-1">
-            <Label htmlFor={`${id}-ch-r`} className="text-xs">Channel runs</Label>
+            <Label htmlFor={`${id}-ch-r`} className="text-xs">{i18nT("channelRuns")}</Label>
             <Input id={`${id}-ch-r`} type="number" inputMode="numeric" min={0} value={chRuns} onChange={(e) => setChRuns(e.target.value)} />
           </div>
         </div>
@@ -2538,7 +2560,7 @@ function CodePRSection({
         <div className="flex flex-wrap items-center gap-2">
           {config.code_pr_enabled && (
             <Button size="sm" variant="destructive" onClick={killNow} disabled={killing}>
-              {killing ? "Turning off…" : "Turn off now"}
+              {killing ? i18nT("turningOff") : i18nT("turnOffNow")}
             </Button>
           )}
           <Button
@@ -2549,7 +2571,7 @@ function CodePRSection({
             className="gap-1.5"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${testing ? "animate-spin" : ""}`} />
-            {testing ? "Testing…" : "Test runner"}
+            {testing ? i18nT("testing") : i18nT("testRunner")}
           </Button>
         </div>
       </div>
@@ -2567,6 +2589,8 @@ function CodePRSection({
 // is how OneCamp measures "are we good?" without over-claiming: numbers a static
 // cloud agent can't produce because it never sees your merge decisions.
 function CodePRReliabilityCard() {
+    const { t: i18nT } = useTranslation();
+  
   const [data, setData] = useState<CodePRScorecardData | null>(null)
   const [runs, setRuns] = useState<CodePRRunView[]>([])
   const [loading, setLoading] = useState(true)
@@ -2580,7 +2604,7 @@ function CodePRReliabilityCard() {
       setData(sc)
       setRuns(rs)
     } catch (e) {
-      setError(apiErrorMessage(e, "Try again in a moment."))
+      setError(apiErrorMessage(e, i18nT("tryAgainInAMoment")))
     } finally {
       setLoading(false)
     }
@@ -2595,37 +2619,36 @@ function CodePRReliabilityCard() {
   const gradeBadge = (grade: string) => {
     switch (grade) {
       case "healthy":
-        return { label: "Healthy", cls: "bg-success/15 text-success-ink" }
+        return { label: i18nT("healthy"), cls: "bg-success/15 text-success-ink" }
       case "needs_attention":
-        return { label: "Needs attention", cls: "bg-warning/15 text-warning-ink" }
+        return { label: i18nT("needsAttention"), cls: "bg-warning/15 text-warning-ink" }
       default:
-        return { label: "Unproven", cls: "bg-muted text-muted-foreground" }
+        return { label: i18nT("unproven"), cls: "bg-muted text-muted-foreground" }
     }
   }
 
   return (
     <SettingsSection
       level={3}
-      title="Coding agent reliability"
-      description="How the coding agent really performs: how often it opens, verifies and stays in scope, how many are drafts, and how often your reviewers merge. It reads unproven until there are enough runs to judge, so it never over-claims."
+      title={i18nT("codingAgentReliability")}
+      description={i18nT("howTheCodingAgentReally")}
       action={
         <Button size="sm" variant="ghost" className={sectionActionClass} onClick={() => void load()} disabled={loading}>
           <RefreshCw className={loading ? "animate-spin" : undefined} aria-hidden="true" />
-          Refresh
-        </Button>
+          {i18nT("refresh")}</Button>
       }
     >
       {error && !data ? (
         <ErrorState compact subject="the coding scorecard" detail={error} onRetry={() => void load()} />
       ) : loading && !data ? (
-        <SectionListSkeleton label="Loading the coding scorecard" rows={3} lines={1} />
+        <SectionListSkeleton label={i18nT("loadingTheCodingScorecard")} rows={3} lines={1} />
       ) : !data || data.total === 0 ? (
         <div data-settings-card="" className="set-card">
           <EmptyState
             icon={GitPullRequest}
             hue={ADMIN_GROUP_HUE.ai}
-            title="No coding runs yet"
-            description="Once the agent opens pull requests, this scorecard fills in and grades itself."
+            title={i18nT("noCodingRunsYet")}
+            description={i18nT("onceTheAgentOpensPull")}
             className="py-6"
           />
         </div>
@@ -2638,32 +2661,32 @@ function CodePRReliabilityCard() {
             })()}
             <span className="text-muted-foreground">
               {data.total} run{data.total === 1 ? "" : "s"}
-              {data.total < data.min_sample ? `, ${data.min_sample} needed to grade` : ""}
+              {data.total < data.min_sample ? i18nT("neededToGrade", { value0: (data.min_sample) }) : ""}
             </span>
           </p>
 
           {/* Property rows on one label column, where they were seven stat tiles. */}
           <dl data-settings-card="" className="set-card divide-y divide-border">
             <Metric
-              label="Merge rate"
+              label={i18nT("mergeRate")}
               value={data.outcome_known > 0 ? pct(data.merge_rate) : "None yet"}
               sub={`${data.merged + data.merged_with_edits} of ${data.outcome_known} decided`}
             />
-            <Metric label="Opened a PR" value={pct(data.open_rate)} sub={`${data.opened} of ${data.total}`} />
-            <Metric label="Verified" value={data.opened > 0 ? pct(data.verify_rate) : "None yet"} sub={`${data.verified} of ${data.opened}`} />
-            <Metric label="Had tests" value={data.opened > 0 ? pct(data.with_tests / data.opened) : "None yet"} sub={`${data.with_tests} of ${data.opened}`} />
-            <Metric label="In scope" value={data.opened > 0 ? pct(data.in_scope_rate) : "None yet"} sub={`${data.in_scope} of ${data.opened}`} />
-            <Metric label="Drafts" value={data.opened > 0 ? pct(data.draft_rate) : "None yet"} sub={`${data.draft} of ${data.opened}`} />
+            <Metric label={i18nT("openedAPR")} value={pct(data.open_rate)} sub={`${data.opened} of ${data.total}`} />
+            <Metric label={i18nT("verified")} value={data.opened > 0 ? pct(data.verify_rate) : "None yet"} sub={`${data.verified} of ${data.opened}`} />
+            <Metric label={i18nT("hadTests")} value={data.opened > 0 ? pct(data.with_tests / data.opened) : "None yet"} sub={`${data.with_tests} of ${data.opened}`} />
+            <Metric label={i18nT("inScope")} value={data.opened > 0 ? pct(data.in_scope_rate) : "None yet"} sub={`${data.in_scope} of ${data.opened}`} />
+            <Metric label={i18nT("drafts")} value={data.opened > 0 ? pct(data.draft_rate) : "None yet"} sub={`${data.draft} of ${data.opened}`} />
             <Metric
-              label="Closed unmerged"
+              label={i18nT("closedUnmerged")}
               value={String(data.closed)}
               sub={data.outcome_known > 0 ? `of ${data.outcome_known} decided` : "none decided"}
             />
           </dl>
 
           {runs.length > 0 && (
-            <section aria-label="Recent runs" className="space-y-2">
-              <p className="text-sm font-medium">Recent runs</p>
+            <section aria-label={i18nT("recentRuns")} className="space-y-2">
+              <p className="text-sm font-medium">{i18nT("recentRuns")}</p>
               <div data-settings-card="" className="set-card divide-y divide-border">
                 {runs.map((run) => (
                   <CodePRRunRow key={run.id} run={run} />
@@ -2681,12 +2704,14 @@ function CodePRReliabilityCard() {
 // status/outcome badge, the diff size, when, and a link to the PR when one was
 // opened.
 function CodePRRunRow({ run }: { run: CodePRRunView }) {
+    const { t: i18nT } = useTranslation();
+  
   const badge = (() => {
     if (run.outcome === "merged" || run.outcome === "merged_with_edits") {
-      return { label: "Merged", cls: "bg-success/15 text-success-ink" }
+      return { label: i18nT("merged"), cls: "bg-success/15 text-success-ink" }
     }
     if (run.outcome === "closed_unmerged") {
-      return { label: "Closed", cls: "bg-destructive/15 text-danger-ink" }
+      return { label: i18nT("closedStatus"), cls: "bg-destructive/15 text-danger-ink" }
     }
     switch (run.status) {
       case "ok":
@@ -2695,9 +2720,9 @@ function CodePRRunRow({ run }: { run: CodePRRunView }) {
           cls: "bg-info/15 text-info-ink",
         }
       case "blocked":
-        return { label: "Needs input", cls: "bg-warning/15 text-warning-ink" }
+        return { label: i18nT("needsInput"), cls: "bg-warning/15 text-warning-ink" }
       case "no_green":
-        return { label: "Unverified", cls: "bg-warning/15 text-warning-ink" }
+        return { label: i18nT("unverified"), cls: "bg-warning/15 text-warning-ink" }
       default:
         return { label: run.status || "Unknown", cls: "bg-muted text-muted-foreground" }
     }
@@ -2711,7 +2736,7 @@ function CodePRRunRow({ run }: { run: CodePRRunView }) {
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
           <Badge className={`${badge.cls} border-transparent`}>{badge.label}</Badge>
-          <span className="truncate font-medium">{run.repo || "No repository"}</span>
+          <span className="truncate font-medium">{run.repo || i18nT("noRepository")}</span>
         </div>
         {run.message ? (
           <p className="mt-0.5 truncate text-xs text-muted-foreground">{run.message}</p>
@@ -2719,9 +2744,8 @@ function CodePRRunRow({ run }: { run: CodePRRunView }) {
       </div>
       <div className="flex shrink-0 items-center gap-3 text-xs text-muted-foreground">
         {run.all_passed ? (
-          <span className="inline-flex items-center gap-1 text-success-ink" title="The build and tests passed in the sandbox">
-            <Check className="h-3 w-3" aria-hidden="true" /> Verified
-          </span>
+          <span className="inline-flex items-center gap-1 text-success-ink" title={i18nT("theBuildAndTestsPassed")}>
+            <Check className="h-3 w-3" aria-hidden="true" /> {i18nT("verified")}</span>
         ) : null}
         {run.diff_files > 0 ? (
           <span className="tabular-nums">{run.diff_files} {run.diff_files === 1 ? "file" : "files"}</span>

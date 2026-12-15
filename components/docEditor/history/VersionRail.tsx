@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * The versions, newest first, in days (docs programme B8): what each is called
@@ -35,6 +36,8 @@ interface VersionRailProps {
 }
 
 export function VersionRail({ list, loading, failed, onRetry, selectedId, onSelect, onOpen, autoFocus, more }: VersionRailProps) {
+    const { t: i18nT } = useTranslation();
+  
   const versions = React.useMemo(() => list?.versions ?? [], [list])
   const days = React.useMemo(() => byDay(versions), [versions])
   const boxRef = React.useRef<HTMLDivElement>(null)
@@ -56,7 +59,7 @@ export function VersionRail({ list, loading, failed, onRetry, selectedId, onSele
   }
   if (loading && !list) {
     return (
-      <div role="status" aria-label="Loading versions" className="space-y-1 p-2">
+      <div role="status" aria-label={i18nT("loadingVersions")} className="space-y-1 p-2">
         {Array.from({ length: 6 }).map((_, i) => (
           <div key={i} aria-hidden="true" className="space-y-1.5 rounded-lg px-3 py-2.5">
             <Skeleton className={cn("h-3.5", i % 2 ? "w-1/3" : "w-2/5")} />
@@ -70,8 +73,8 @@ export function VersionRail({ list, loading, failed, onRetry, selectedId, onSele
     return (
       <EmptyState
         icon={History}
-        title="No versions yet"
-        description="A version is kept every 10 minutes while people edit, and 2 minutes after they stop. Save one yourself any time."
+        title={i18nT("noVersionsYet")}
+        description={i18nT("aVersionIsKeptEvery")}
         headingLevel={3}
         className="px-4 py-10"
       />
@@ -94,7 +97,7 @@ export function VersionRail({ list, loading, failed, onRetry, selectedId, onSele
   }
 
   return (
-    <div ref={boxRef} role="listbox" aria-label="Versions" className="px-2 pb-2" data-history-rail="">
+    <div ref={boxRef} role="listbox" aria-label={i18nT("versions")} className="px-2 pb-2" data-history-rail="">
       {days.map((d) => (
         <div key={d.day} role="group" aria-label={d.day}>
           <div aria-hidden="true" className="sticky top-0 z-[1] bg-pop px-3 pb-1 pt-3 text-meta font-medium text-ink-3">
@@ -117,8 +120,7 @@ export function VersionRail({ list, loading, failed, onRetry, selectedId, onSele
         <div className="px-1 pt-2">
           <Button variant="ghost" size="sm" className="w-full justify-center gap-1.5 text-ink-2 max-md:h-11" onClick={more.onMore} disabled={more.loading} data-history-more="">
             {more.loading ? <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> : <ChevronDown className="size-3.5" aria-hidden="true" />}
-            Show earlier versions
-          </Button>
+            {i18nT("showEarlierVersions")}</Button>
           {more.failed ? (
             <p role="alert" className="px-2 pt-1 text-meta text-danger-ink">
               {more.failed}
@@ -127,8 +129,7 @@ export function VersionRail({ list, loading, failed, onRetry, selectedId, onSele
         </div>
       ) : null}
       <p className="px-3 pb-2 pt-4 text-meta text-ink-3">
-        Every version is kept for a day, then one an hour for a week, then one a day, for as long as the workspace keeps history. Named and pinned versions stay.
-      </p>
+        {i18nT("everyVersionIsKeptFor")}</p>
     </div>
   )
 }
@@ -148,6 +149,8 @@ function VersionRow({
   onSelect(): void
   onKeyDown(e: React.KeyboardEvent): void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const credits = creditsOf(version, people)
   const reason = reasonOf(version, credits)
   const time = versionTime(version)
@@ -172,7 +175,7 @@ function VersionRow({
         {version.pinned && (
           <>
             <Pin aria-hidden="true" className="size-3.5 shrink-0 text-ink-3" />
-            <span className="sr-only">, pinned</span>
+            <span className="sr-only">{i18nT("pinned2")}</span>
           </>
         )}
       </div>

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useState } from "react"
 import type { KeyedMutator } from "swr"
@@ -58,6 +59,8 @@ export function ReminderRow({
   /** Where the menu opens on a computer: beside the row (the card's), or under it (the panel's). */
   side?: "left" | "bottom"
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const post = usePost()
   const allDay = !!event.event_all_day || isAllDayShape(event)
   const saved = event.event_reminders ?? []
@@ -85,7 +88,7 @@ export function ReminderRow({
     } catch {
       setShown(before)
       if (mutateEvents) void mutateEvents()
-      toast({ title: "Couldn't save your reminder. Try again.", variant: "destructive" })
+      toast({ title: i18nT("couldnTSaveYourReminder"), variant: "destructive" })
     }
   }
   const choices = reminderChoices(shown, allDay)
@@ -96,7 +99,7 @@ export function ReminderRow({
   const trigger = (
     <button
       type="button"
-      aria-label={shown.length ? `Reminders: ${line}` : "Add a reminder"}
+      aria-label={shown.length ? i18nT("reminders2", { value0: (line) }) : i18nT("addAReminder")}
       onClick={phone ? () => setSheet(true) : undefined}
       className={cn(
         // 44 px under a finger: its own box is its reach, so it takes
@@ -109,7 +112,7 @@ export function ReminderRow({
       {...ix("row")}
     >
       <Bell className="size-4 shrink-0 text-ink-3" aria-hidden="true" />
-      {shown.length ? <span className="min-w-0 truncate">{line}</span> : <span className="min-w-0 truncate text-ink-3">Add a reminder</span>}
+      {shown.length ? <span className="min-w-0 truncate">{line}</span> : <span className="min-w-0 truncate text-ink-3">{i18nT("addAReminder")}</span>}
       <ChevronDown className="size-3.5 shrink-0 text-ink-3" aria-hidden="true" />
     </button>
   )
@@ -122,11 +125,11 @@ export function ReminderRow({
           <Drawer detent="menu" open={sheet} onOpenChange={setSheet}>
             <DrawerContent data-reminder-sheet="">
               <DrawerHeader className="px-5 pb-1 pt-2">
-                <DrawerTitle className="text-sm font-[510] leading-5">Remind me</DrawerTitle>
+                <DrawerTitle className="text-sm font-[510] leading-5">{i18nT("remindMe")}</DrawerTitle>
                 <DrawerDescription className="line-clamp-1 text-meta text-ink-3">{event.event_title}</DrawerDescription>
               </DrawerHeader>
               <div className="pb-2">
-                <SheetGroup label="Remind me">
+                <SheetGroup label={i18nT("remindMe")}>
                   {choices.map((c) => (
                     <DrawerItem
                       key={c.minutes ?? "none"}

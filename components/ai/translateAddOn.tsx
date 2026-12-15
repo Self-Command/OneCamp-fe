@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useCallback, useState } from "react"
 import { Languages, Loader2 } from "@/lib/icons"
@@ -12,6 +13,8 @@ import { NO_MESSAGE_ADD_ON, provideAddOns } from "@/lib/addOns/core"
  * Offered only while AI is on.
  */
 function useTranslate(text: string) {
+      const { t: i18nT } = useTranslation();
+    
     const available = useAIAvailable()
     const { translateText, isSubmitting } = useTranslateText()
     const [done, setDone] = useState<{ of: string; text: string } | null>(null)
@@ -33,13 +36,12 @@ function useTranslate(text: string) {
                 <div className="mt-2 max-w-[760px] rounded-[10px] bg-sunken px-3 py-2 animate-fade-in">
                     <div className="mb-0.5 flex items-center gap-1.5 text-meta font-medium text-ink-3">
                         <Languages className="size-3" aria-hidden="true" />
-                        {isSubmitting ? "Translating…" : "Translated"}
+                        {isSubmitting ? i18nT("translating") : "Translated"}
                         {translation && !isSubmitting && (
                             <>
                                 <span aria-hidden="true">·</span>
                                 <button type="button" onClick={() => setShown(false)} className="text-ink-3 underline-offset-2 hover:text-ink hover:underline">
-                                    Show original
-                                </button>
+                                    {i18nT("showOriginal")}</button>
                             </>
                         )}
                     </div>
@@ -51,8 +53,7 @@ function useTranslate(text: string) {
                 </div>
             ) : translation ? (
                 <button type="button" onClick={() => setShown(true)} className="mt-1 text-meta font-medium text-brand-text underline-offset-2 hover:underline">
-                    Show translation
-                </button>
+                    {i18nT("showTranslation")}</button>
             ) : null,
     }
 }

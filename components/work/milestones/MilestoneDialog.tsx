@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useId, useState } from "react"
 import { Button } from "@/components/ui/button"
@@ -16,6 +17,8 @@ import { DESCRIPTION_MOST, NAME_MOST, type Milestone, type MilestoneInput } from
  * refusal is shown in its words, and closes once it's kept.
  */
 export function MilestoneDialog({ milestone, onClose, onSave }: { milestone?: Milestone; onClose: () => void; onSave: (input: MilestoneInput) => Promise<void> }) {
+    const { t: i18nT } = useTranslation();
+  
   const id = useId()
   const [name, setName] = useState(milestone?.name ?? "")
   const [description, setDescription] = useState(milestone?.description ?? "")
@@ -31,7 +34,7 @@ export function MilestoneDialog({ milestone, onClose, onSave }: { milestone?: Mi
       await onSave({ name: name.trim(), description: description.trim(), target_date: day || null })
       onClose()
     } catch (e) {
-      setError(apiErrorMessage(e, "The milestone couldn't be saved. Try again."))
+      setError(apiErrorMessage(e, i18nT("theMilestoneCouldnTBe")))
     } finally {
       setSaving(false)
     }
@@ -39,16 +42,15 @@ export function MilestoneDialog({ milestone, onClose, onSave }: { milestone?: Mi
 
   return (
     <ResponsiveDialog
-      title={milestone ? "Edit milestone" : "New milestone"}
-      description="A stage of this project's work, with the tasks that make it up."
+      title={milestone ? i18nT("editMilestone") : i18nT("newMilestone")}
+      description={i18nT("aStageOfThisProject")}
       onClose={onClose}
       footer={
         <>
           <Button variant="ghost" size="sm" onClick={onClose}>
-            Cancel
-          </Button>
+            {i18nT("cancel")}</Button>
           <Button type="submit" form={`${id}-form`} size="sm" busy={saving} disabled={!name.trim()}>
-            {milestone ? "Save" : "Add milestone"}
+            {milestone ? i18nT("save") : i18nT("addMilestone")}
           </Button>
         </>
       }
@@ -63,15 +65,15 @@ export function MilestoneDialog({ milestone, onClose, onSave }: { milestone?: Mi
         }}
       >
         <div className="grid gap-1.5">
-          <Label htmlFor={`${id}-name`}>Name</Label>
+          <Label htmlFor={`${id}-name`}>{i18nT("name")}</Label>
           <Input id={`${id}-name`} value={name} maxLength={NAME_MOST} onChange={(e) => setName(e.target.value)} autoFocus required />
         </div>
         <div className="grid gap-1.5">
-          <Label htmlFor={`${id}-about`}>What it means</Label>
+          <Label htmlFor={`${id}-about`}>{i18nT("whatItMeans")}</Label>
           <Textarea id={`${id}-about`} value={description} maxLength={DESCRIPTION_MOST} rows={3} onChange={(e) => setDescription(e.target.value)} />
         </div>
         <div className="grid gap-1.5">
-          <Label htmlFor={`${id}-day`}>Target date</Label>
+          <Label htmlFor={`${id}-day`}>{i18nT("targetDate")}</Label>
           <DateField id={`${id}-day`} value={day} onChange={setDay} className="w-auto" />
         </div>
         {error && (

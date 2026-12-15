@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
@@ -40,6 +41,8 @@ export function dueAtOf(day: string, time: string): string | null {
  * task drawer (uiSlice askApproval), and loaded only then.
  */
 export default function AskApprovalSheet({ taskUUID, onClose }: { taskUUID: string; onClose: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const info = useFetch<TaskInfoRawInterface>(`${GetEndpointUrl.GetTaskInfo}/${taskUUID}`, undefined, undefined, OWN_ERRORS)
   const self = useFetchOnlyOnce<UserProfileInterface>(GetEndpointUrl.SelfProfile)
   const { approval, ask } = useTaskApproval(taskUUID)
@@ -68,7 +71,7 @@ export default function AskApprovalSheet({ taskUUID, onClose }: { taskUUID: stri
     setRefused("")
     try {
       await ask({ approvers, needed: approvers.length ? needed : 0, client, due_at: dueAtOf(day, time), ask: words.trim() })
-      toast({ title: "Asked for approval", description: client && !approvers.length ? "The client answers from their link." : undefined })
+      toast({ title: i18nT("askedForApproval"), description: client && !approvers.length ? i18nT("theClientAnswersFromTheir") : undefined })
       onClose()
     } catch (e) {
       setRefused(apiErrorMessage(e, "Couldn't ask. Try again in a moment."))
@@ -79,42 +82,42 @@ export default function AskApprovalSheet({ taskUUID, onClose }: { taskUUID: stri
 
   const footer = (
     <>
-      <Button type="button" variant="ghost" className="h-11 md:h-9" onClick={onClose}>Cancel</Button>
+      <Button type="button" variant="ghost" className="h-11 md:h-9" onClick={onClose}>{i18nT("cancel")}</Button>
       <Button type="button" className="h-11 md:h-9" disabled={!canAsk} busy={busy} onClick={() => void send()}>
-        {busy ? "Asking…" : "Ask"}
+        {busy ? i18nT("asking") : i18nT("ask")}
       </Button>
     </>
   )
 
   return (
-    <ResponsiveDialog title="Ask for approval" description="Approvers answer on the task, and the client from their link." footer={footer} onClose={onClose}>
+    <ResponsiveDialog title={i18nT("askForApproval2")} description={i18nT("approversAnswerOnTheTask")} footer={footer} onClose={onClose}>
       <div className="space-y-5" data-ask-approval="">
-        {waiting && <p role="status" className="rounded-lg bg-sunken p-3 text-sm text-ink-2">It&apos;s waiting for approval already. Its card on the task says who has answered.</p>}
+        {waiting && <p role="status" className="rounded-lg bg-sunken p-3 text-sm text-ink-2">{i18nT("itSWaitingForApproval")}</p>}
         <section className="space-y-2" aria-labelledby="ask-who">
-          <h3 id="ask-who" className="text-xs font-medium text-ink-2">Who approves it</h3>
+          <h3 id="ask-who" className="text-xs font-medium text-ink-2">{i18nT("whoApprovesIt")}</h3>
           {info.isError && !info.data ? (
             <ErrorState compact subject="this project's people" onRetry={() => void info.mutate()} />
           ) : !info.data ? (
-            <div role="status" aria-label="Loading people" className="flex gap-1.5">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-[26px] w-24 rounded-sm" />)}</div>
+            <div role="status" aria-label={i18nT("loadingPeople2")} className="flex gap-1.5">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-[26px] w-24 rounded-sm" />)}</div>
           ) : people.length ? (
-            <PeopleChips label="Approvers" people={people} picked={approvers} onChange={(ids) => { setApprovers(ids); setNeeded((n) => neededFor(n, ids.length)) }} />
+            <PeopleChips label={i18nT("approvers")} people={people} picked={approvers} onChange={(ids) => { setApprovers(ids); setNeeded((n) => neededFor(n, ids.length)) }} />
           ) : (
-            <p className="text-sm text-ink-3">Nobody else is in this project yet. Ask the client, or add people to the project first.</p>
+            <p className="text-sm text-ink-3">{i18nT("nobodyElseIsInThis")}</p>
           )}
           <ApprovalsNeeded needed={needed} of={approvers.length} onChange={setNeeded} />
           <ClientToo pressed={client} onChange={setClient} />
         </section>
         <section className="space-y-2" aria-labelledby="ask-when">
-          <h3 id="ask-when" className="text-xs font-medium text-ink-2">By when <span className="font-normal text-ink-3">(optional)</span></h3>
+          <h3 id="ask-when" className="text-xs font-medium text-ink-2">{i18nT("byWhen")}{" "}<span className="font-normal text-ink-3">{i18nT("optional2")}</span></h3>
           <div className="flex flex-wrap gap-2">
-            <DateField aria-label="Due date" value={day} min={localDay()} onChange={setDay} className="w-auto" />
-            {day && <TimeField aria-label="Due time" value={time} onChange={setTime} className="w-auto" />}
+            <DateField aria-label={i18nT("dueDate")} value={day} min={localDay()} onChange={setDay} className="w-auto" />
+            {day && <TimeField aria-label={i18nT("dueTime")} value={time} onChange={setTime} className="w-auto" />}
           </div>
         </section>
         <section className="space-y-2" aria-labelledby="ask-what">
-          <h3 id="ask-what" className="text-xs font-medium text-ink-2">What you ask <span className="font-normal text-ink-3">(optional)</span></h3>
-          <Textarea aria-labelledby="ask-what" rows={3} value={words} onChange={(e) => setWords(e.target.value)} placeholder="Is the launch copy final?" aria-invalid={tooLong || undefined} className="text-sm" />
-          {words.length > MAX_ASK - 50 && <p className={tooLong ? "text-meta text-danger-ink" : "text-meta text-ink-3"}>{`${words.length} of ${MAX_ASK}`}</p>}
+          <h3 id="ask-what" className="text-xs font-medium text-ink-2">{i18nT("whatYouAsk")}{" "}<span className="font-normal text-ink-3">{i18nT("optional2")}</span></h3>
+          <Textarea aria-labelledby="ask-what" rows={3} value={words} onChange={(e) => setWords(e.target.value)} placeholder={i18nT("isTheLaunchCopyFinal")} aria-invalid={tooLong || undefined} className="text-sm" />
+          {words.length > MAX_ASK - 50 && <p className={tooLong ? "text-meta text-danger-ink" : "text-meta text-ink-3"}>{i18nT("of3", { value0: (words.length), value1: (MAX_ASK) })}</p>}
         </section>
         {refused && <p role="alert" className="text-sm text-danger-ink">{refused}</p>}
       </div>

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import type { ReactNode } from "react"
 import { useSelector } from "react-redux"
@@ -29,6 +30,8 @@ import { cn } from "@/lib/utils/helpers/cn"
  * is around a page and its views, so a hidden call never hides it.
  */
 export function MeetingSplit({ pathname, enabled, children }: { pathname: string; enabled: boolean; children: ReactNode }) {
+    const { t: i18nT } = useTranslation();
+  
   const panes = useSelector((s: RootState) => selectSplit(s).panes)
   const order = useSelector((s: RootState) => selectSplit(s).order)
   const active = useSelector((s: RootState) => selectSplit(s).active)
@@ -57,7 +60,7 @@ export function MeetingSplit({ pathname, enabled, children }: { pathname: string
       </ResizablePanel>
       {pane && (
         <>
-          <Seam order={2} label="Resize the call and its conversation" hidden={focused !== null} />
+          <Seam order={2} label={i18nT("resizeTheCallAndIts")} hidden={focused !== null} />
           <ResizablePanel
             id={`meet-${pane.kind}-${pane.id}`}
             order={left ? 1 : 3}

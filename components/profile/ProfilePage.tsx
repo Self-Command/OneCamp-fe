@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { Suspense } from "react"
 import { PageFrameHeader } from "@/components/ui/settingsPage"
@@ -66,18 +67,20 @@ const BELOW_DETAILS_IDS = [
  * moved what the first pass drew while the second came.
  */
 export function ProfilePage() {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <div data-drawn-in-passes="" className={SETTINGS_STACK}>
       <div><PageFrameHeader hue={place.hue} icon={place.icon} title={place.label} description={place.description} className="!mb-0" /></div>
       <ProfileIdentityBand />
-      <SettingsSection id="profile-details" title="Details" description="How people here see you.">
+      <SettingsSection id="profile-details" title={i18nT("details")} description={i18nT("howPeopleHereSeeYou2")}>
         <ProfileFieldsCard />
       </SettingsSection>
       <AfterPaint room={<BelowDetailsRoom />} holds={BELOW_DETAILS_IDS}>
-        <SettingsSection id="profile-presence" title="Presence" description="Saved as soon as you switch it.">
+        <SettingsSection id="profile-presence" title={i18nT("presence")} description={i18nT("savedAsSoonAsYou")}>
           <AppearOnlineCard />
         </SettingsSection>
-        <SettingsSection id="profile-who-knows" title="Who knows" description="Whether you can be suggested when someone asks who knows about something.">
+        <SettingsSection id="profile-who-knows" title={i18nT("whoKnows")} description={i18nT("whetherYouCanBeSuggested")}>
           <Suspense fallback={null}><WhoKnowsSettingCard /></Suspense>
         </SettingsSection>
         {/* Appearance, Calendar, and Sign-in and security: a chunk of their own (fluid-14). */}

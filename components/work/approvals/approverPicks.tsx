@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { Button } from "@/components/ui/button"
 import { ToggleChip } from "@/components/ui/toggleChip"
@@ -24,15 +25,17 @@ export function PeopleChips({ label, people, picked, onChange }: { label: string
 
 /** How many of the picked approvers must say yes: "2 of 3", shown once there is more than one. */
 export function ApprovalsNeeded({ needed, of, onChange }: { needed: number; of: number; onChange: (n: number) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   if (of < 2) return null
   return (
     <div className="flex items-center gap-2 text-xs text-ink-2">
-      <span>Approvals needed</span>
-      <Button type="button" size="icon" variant="ghost" aria-label="Fewer" className="size-11 md:size-7" disabled={needed <= 1} onClick={() => onChange(needed - 1)}>
+      <span>{i18nT("approvalsNeeded")}</span>
+      <Button type="button" size="icon" variant="ghost" aria-label={i18nT("fewer")} className="size-11 md:size-7" disabled={needed <= 1} onClick={() => onChange(needed - 1)}>
         <Minus className="size-3.5" />
       </Button>
-      <span className="w-10 text-center tabular-nums text-ink" aria-live="polite">{`${needed} of ${of}`}</span>
-      <Button type="button" size="icon" variant="ghost" aria-label="More" className="size-11 md:size-7" disabled={needed >= of} onClick={() => onChange(needed + 1)}>
+      <span className="w-10 text-center tabular-nums text-ink" aria-live="polite">{i18nT("of3", { value0: (needed), value1: (of) })}</span>
+      <Button type="button" size="icon" variant="ghost" aria-label={i18nT("more")} className="size-11 md:size-7" disabled={needed >= of} onClick={() => onChange(needed + 1)}>
         <Plus className="size-3.5" />
       </Button>
     </div>
@@ -44,9 +47,10 @@ export const neededFor = (needed: number, picked: number) => Math.max(1, Math.mi
 
 /** "The client approves too": their yes from the link they hold, beside the approvers'. */
 export function ClientToo({ pressed, onChange }: { pressed: boolean; onChange: (on: boolean) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <ToggleChip tone="neutral" offMark="plus" pressed={pressed} onPressedChange={onChange}>
-      The client approves too
-    </ToggleChip>
+      {i18nT("theClientApprovesToo")}</ToggleChip>
   )
 }

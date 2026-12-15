@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import dynamic from "next/dynamic"
@@ -138,12 +139,14 @@ export function TaskTableRow({ id, children }: { id: string; children: React.Rea
 
 /** A task's box in a list's selection, for a row marked group/row. */
 export function TaskRowCheck({ id, selected }: { id: string; selected: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   const store = React.useContext(ListSelectionContext)
   return (
     <Checkbox
       checked={selected}
       onCheckedChange={() => store?.toggle(id)}
-      aria-label="Select task"
+      aria-label={i18nT("selectTask")}
       // Quiet until the row is pointed at or anything is picked; never hidden, so always reachable.
       className={cn("transition-opacity", !selected && "opacity-40 row-hover-in:opacity-100 focus-visible:opacity-100")}
     />

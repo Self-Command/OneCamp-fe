@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // "Describe it" in New project (AI edition): a sentence about the project,
 // and the AI drafts its plan as a template the person reads in the picker
@@ -18,6 +19,8 @@ import { isAbort } from "@/lib/utils/abort"
 import { TEMPLATE_LIMITS, type ProjectTemplate } from "@/lib/projectTemplates"
 
 function DescribeProjectUngated({ onDrafted }: { onDrafted: (t: ProjectTemplate) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [open, setOpen] = React.useState(false)
   const [text, setText] = React.useState("")
   const [busy, setBusy] = React.useState(false)
@@ -41,7 +44,7 @@ function DescribeProjectUngated({ onDrafted }: { onDrafted: (t: ProjectTemplate)
       onDrafted(await draftProjectPlan(text, controller.signal))
       setOpen(false)
     } catch (err) {
-      if (!isAbort(err)) setError(apiErrorMessage(err, "The plan couldn't be drafted just now. Try again, or pick a template."))
+      if (!isAbort(err)) setError(apiErrorMessage(err, i18nT("thePlanCouldnTBe")))
     } finally {
       if (running.current === controller) {
         running.current = null
@@ -61,15 +64,13 @@ function DescribeProjectUngated({ onDrafted }: { onDrafted: (t: ProjectTemplate)
     return (
       <Button type="button" variant="ghost" size="sm" className="h-8 w-fit gap-1.5 px-2 text-xs" onClick={() => setOpen(true)}>
         <Sparkles className="h-3.5 w-3.5 text-muted-foreground" />
-        Describe it, and the AI drafts the plan
-      </Button>
+        {i18nT("describeItAndTheAI")}</Button>
     )
   }
   return (
     <div className="grid gap-2 rounded-lg border border-dashed p-3">
       <label htmlFor={id} className="text-xs font-medium">
-        What is the project, and by when?
-      </label>
+        {i18nT("whatIsTheProjectAnd")}</label>
       <Textarea
         id={id}
         rows={2}
@@ -78,7 +79,7 @@ function DescribeProjectUngated({ onDrafted }: { onDrafted: (t: ProjectTemplate)
         value={text}
         disabled={busy}
         aria-describedby={hintId}
-        placeholder="Launch our mobile app in six weeks, with a beta for 50 users first"
+        placeholder={i18nT("launchOurMobileAppIn")}
         onChange={(e) => setText(e.target.value)}
         onKeyDown={fieldKeyDown((e) => {
           if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
@@ -88,7 +89,7 @@ function DescribeProjectUngated({ onDrafted }: { onDrafted: (t: ProjectTemplate)
         })}
       />
       <p id={hintId} className="text-xs text-muted-foreground" aria-live="polite">
-        {busy ? "Drafting the plan. On a small model this can take a minute or two." : "You'll see the plan before anything is made. Ctrl/⌘ Enter drafts it."}
+        {busy ? i18nT("draftingThePlanOnA") : i18nT("youLlSeeThePlan")}
       </p>
       {error && (
         <p role="alert" className="text-xs text-danger-ink">
@@ -97,11 +98,10 @@ function DescribeProjectUngated({ onDrafted }: { onDrafted: (t: ProjectTemplate)
       )}
       <div className="flex items-center justify-end gap-2">
         <Button type="button" variant="ghost" size="sm" className="h-7 text-xs" onClick={cancel}>
-          Cancel
-        </Button>
+          {i18nT("cancel")}</Button>
         <Button type="button" size="sm" className="h-7 gap-1.5 text-xs" disabled={!ready} busy={busy} onClick={() => void draft()}>
           <Sparkles className="h-3.5 w-3.5" />
-          {busy ? "Drafting…" : "Draft the plan"}
+          {busy ? i18nT("drafting") : i18nT("draftThePlan")}
         </Button>
       </div>
     </div>

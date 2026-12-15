@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * The review bar for a proposed change (docs programme A9): under the change,
@@ -50,6 +51,8 @@ function summary(t: Tracked): string {
 }
 
 export function ProposalReviewBar(props: ProposalReviewBarProps) {
+    const { t: i18nT } = useTranslation();
+  
   const { editor } = props
   const state = useEditorState({
     editor,
@@ -173,7 +176,7 @@ export function ProposalReviewBar(props: ProposalReviewBarProps) {
     <div
       ref={barRef}
       role="toolbar"
-      aria-label="Review the proposed change"
+      aria-label={i18nT("reviewTheProposedChange")}
       tabIndex={-1}
       data-escape-own=""
       onKeyDown={onKeyDown}
@@ -183,17 +186,17 @@ export function ProposalReviewBar(props: ProposalReviewBarProps) {
     >
       <span className="px-2 text-xs text-agent-ink" aria-live="polite">
         {props.label ? `${props.label} · ` : ""}
-        {allMoved ? "The text changed since this was proposed" : summary(tracked)}
+        {allMoved ? i18nT("theTextChangedSinceThis") : summary(tracked)}
       </span>
       {open.length > 1 && (
         <span className="flex items-center">
-          <Button variant="ghost" size="icon-xs" aria-label="Previous change" onClick={() => step(-1)}>
+          <Button variant="ghost" size="icon-xs" aria-label={i18nT("previousChange")} onClick={() => step(-1)}>
             <ChevronLeft />
           </Button>
           <span className="min-w-12 text-center text-2xs text-muted-foreground">
-            {index >= 0 ? `${index + 1} of ${open.length}` : `${open.length} changes`}
+            {index >= 0 ? i18nT("of3", { value0: (index + 1), value1: (open.length) }) : i18nT("changes2", { value0: (open.length) })}
           </span>
-          <Button variant="ghost" size="icon-xs" aria-label="Next change" onClick={() => step(1)}>
+          <Button variant="ghost" size="icon-xs" aria-label={i18nT("nextChange")} onClick={() => step(1)}>
             <ChevronRight />
           </Button>
         </span>
@@ -201,30 +204,25 @@ export function ProposalReviewBar(props: ProposalReviewBarProps) {
       {current && !moved.has(current.id) && (
         <>
           <Button variant="ghost" size="xs" onClick={() => void accept([current.id])} disabled={busy}>
-            <Check /> Accept change
-          </Button>
+            <Check /> {i18nT("acceptChange")}</Button>
           <Button variant="ghost" size="xs" onClick={() => void decline([current.id])} disabled={busy}>
-            <X /> Reject change
-          </Button>
+            <X /> {i18nT("rejectChange")}</Button>
         </>
       )}
       <span className="ml-auto flex items-center gap-1">
         {allMoved ? (
           <Button size="xs" onClick={() => void below()} busy={busy} aria-keyshortcuts="Enter">
-            <CornerDownRight /> Insert below
-          </Button>
+            <CornerDownRight /> {i18nT("insertBelow")}</Button>
         ) : (
           <Button size="xs" onClick={() => void accept()} disabled={live.placed.length === 0} busy={busy} aria-keyshortcuts="Enter">
-            <Check /> {open.length > 1 ? "Accept all" : "Accept"}
+            <Check /> {open.length > 1 ? i18nT("acceptAll") : i18nT("accept")}
           </Button>
         )}
         <Button variant="ghost" size="xs" onClick={() => void decline()} disabled={busy} aria-keyshortcuts="Escape">
-          Discard
-        </Button>
+          {i18nT("discard")}</Button>
         {props.onRetry && (
-          <Button variant="ghost" size="xs" onClick={props.onRetry} disabled={busy} aria-keyshortcuts={isMac() ? "Meta+R" : "Control+R"} title={`Try again (${mod}R)`}>
-            <RotateCcw /> Try again
-          </Button>
+          <Button variant="ghost" size="xs" onClick={props.onRetry} disabled={busy} aria-keyshortcuts={isMac() ? "Meta+R" : "Control+R"} title={i18nT("tryAgainR", { value0: (mod) })}>
+            <RotateCcw /> {i18nT("tryAgain")}</Button>
         )}
       </span>
       {props.onRefine && (
@@ -242,8 +240,8 @@ export function ProposalReviewBar(props: ProposalReviewBarProps) {
           <input
             value={refine}
             onChange={(e) => setRefine(e.target.value)}
-            placeholder="Ask for a change, like “make it warmer”"
-            aria-label="Refine the proposed change"
+            placeholder={i18nT("askForAChangeLike2")}
+            aria-label={i18nT("refineTheProposedChange")}
             {...ix("field")}
             className="h-7 w-full rounded-md bg-transparent px-2 text-xs placeholder:text-faint-foreground"
           />

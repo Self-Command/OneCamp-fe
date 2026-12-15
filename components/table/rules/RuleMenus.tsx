@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The insides of the sort and filter menus above a table (content.md T05):
 // the rules this reader keeps (lib/tables/viewRules), edited with custom
@@ -67,6 +68,8 @@ export function RuleSelect({
   onChange: (value: string) => void
   className?: string
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [open, setOpen] = React.useState(false)
   const current = options.find((o) => o.value === value)
   const listRef = React.useRef<HTMLDivElement>(null)
@@ -88,7 +91,7 @@ export function RuleSelect({
           )}
         >
           {current?.icon}
-          <span className="min-w-0 flex-1 truncate text-left">{current?.label ?? "Choose…"}</span>
+          <span className="min-w-0 flex-1 truncate text-left">{current?.label ?? i18nT("choose")}</span>
           <ChevronDown className="size-3.5 shrink-0 text-ink-3" aria-hidden="true" />
         </button>
       </PopoverTrigger>
@@ -155,6 +158,8 @@ const groupBy = (f: TableField, dir: GroupRule["dir"] = "asc"): GroupRule => (fi
  * order, then up to three sorts, which order the rows within each group.
  */
 export function SortMenuBody({ fields, rules, onChange }: { fields: TableField[]; rules: ViewRules; onChange: (rules: ViewRules) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const groups = rules.groups ?? []
   const groupable = fields.filter(groupsBy)
   const setGroups = (next: GroupRule[]) => onChange(withGroups(rules, next))
@@ -162,15 +167,15 @@ export function SortMenuBody({ fields, rules, onChange }: { fields: TableField[]
   const unusedGroup = groupable.find((f) => !groups.some((g) => g.field === f.id))
   return (
     <>
-      <h2 className="text-ui-sm font-semibold text-ink">Group and sort</h2>
-      {groups.length === 0 && <p className="text-ui-sm text-ink-3">Rows aren&apos;t grouped.</p>}
+      <h2 className="text-ui-sm font-semibold text-ink">{i18nT("groupAndSort")}</h2>
+      {groups.length === 0 && <p className="text-ui-sm text-ink-3">{i18nT("rowsArenTGrouped")}</p>}
       {groups.map((g, i) => {
         const field = fields.find((f) => f.id === g.field)
         const words = sortWords(field)
         return (
           <div key={i} className="flex items-center gap-1.5">
             <RuleSelect
-              label={i === 0 ? "Group by" : "Then group by"}
+              label={i === 0 ? i18nT("groupBy") : i18nT("thenGroupBy")}
               value={g.field}
               options={fieldOptions(groupable)}
               onChange={(v) => {
@@ -179,9 +184,9 @@ export function SortMenuBody({ fields, rules, onChange }: { fields: TableField[]
               }}
               className="flex-1"
             />
-            {g.granularity ? <RuleSelect label="Period" value={g.granularity} options={PERIODS} onChange={(v) => setGroup(i, { ...g, granularity: v as Granularity })} /> : null}
+            {g.granularity ? <RuleSelect label={i18nT("period")} value={g.granularity} options={PERIODS} onChange={(v) => setGroup(i, { ...g, granularity: v as Granularity })} /> : null}
             <RuleSelect
-              label="Group order"
+              label={i18nT("groupOrder")}
               value={g.dir}
               options={[
                 { value: "asc", label: words.asc },
@@ -189,7 +194,7 @@ export function SortMenuBody({ fields, rules, onChange }: { fields: TableField[]
               ]}
               onChange={(v) => setGroup(i, { ...g, dir: v as GroupRule["dir"] })}
             />
-            <Button aria-label="Remove this group" variant="ghost" size="icon-sm" className="shrink-0" onClick={() => setGroups(groups.filter((_, j) => j !== i))}>
+            <Button aria-label={i18nT("removeThisGroup")} variant="ghost" size="icon-sm" className="shrink-0" onClick={() => setGroups(groups.filter((_, j) => j !== i))}>
               <X className="size-3.5" />
             </Button>
           </div>
@@ -197,7 +202,7 @@ export function SortMenuBody({ fields, rules, onChange }: { fields: TableField[]
       })}
       {groups.length < MAX_GROUPS && unusedGroup && (
         <Button variant="ghost" size="sm" className="gap-1 px-2 text-ui-sm" onClick={() => setGroups([...groups, groupBy(unusedGroup)])}>
-          <Plus className="size-3.5" /> {groups.length ? "Add a subgroup" : "Add a group"}
+          <Plus className="size-3.5" /> {groups.length ? i18nT("addASubgroup") : i18nT("addAGroup")}
         </Button>
       )}
       <hr className="border-line" />
@@ -208,19 +213,21 @@ export function SortMenuBody({ fields, rules, onChange }: { fields: TableField[]
 
 /** The menu's sorts: up to three, each a field and an order. */
 function SortList({ fields, sort, grouped, onChange }: { fields: TableField[]; sort: SortRule[]; grouped: boolean; onChange: (sort: SortRule[]) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const set = (i: number, rule: SortRule) => onChange(sort.map((s, j) => (j === i ? rule : s)))
   const unused = fields.find((f) => !sort.some((s) => s.field === f.id))
   return (
     <>
-      {sort.length === 0 && <p className="text-ui-sm text-ink-3">{grouped ? "In each group, rows are in the order they were added." : "Rows are in the order they were added."}</p>}
+      {sort.length === 0 && <p className="text-ui-sm text-ink-3">{grouped ? i18nT("inEachGroupRowsAre") : i18nT("rowsAreInTheOrder")}</p>}
       {sort.map((s, i) => {
         const field = fields.find((f) => f.id === s.field)
         const dir = sortWords(field)
         return (
           <div key={i} className="flex items-center gap-1.5">
-            <RuleSelect label={i === 0 ? "Sort by" : "Then by"} value={s.field} options={fieldOptions(fields)} onChange={(v) => set(i, { ...s, field: v })} className="flex-1" />
+            <RuleSelect label={i === 0 ? i18nT("sortBy") : i18nT("thenBy")} value={s.field} options={fieldOptions(fields)} onChange={(v) => set(i, { ...s, field: v })} className="flex-1" />
             <RuleSelect
-              label="Order"
+              label={i18nT("order")}
               value={s.dir}
               options={[
                 { value: "asc", label: dir.asc },
@@ -228,7 +235,7 @@ function SortList({ fields, sort, grouped, onChange }: { fields: TableField[]; s
               ]}
               onChange={(v) => set(i, { ...s, dir: v as SortRule["dir"] })}
             />
-            <Button aria-label="Remove this sort" variant="ghost" size="icon-sm" className="shrink-0" onClick={() => onChange(sort.filter((_, j) => j !== i))}>
+            <Button aria-label={i18nT("removeThisSort")} variant="ghost" size="icon-sm" className="shrink-0" onClick={() => onChange(sort.filter((_, j) => j !== i))}>
               <X className="size-3.5" />
             </Button>
           </div>
@@ -236,7 +243,7 @@ function SortList({ fields, sort, grouped, onChange }: { fields: TableField[]; s
       })}
       {sort.length < MAX_SORTS && unused && (
         <Button variant="ghost" size="sm" className="gap-1 px-2 text-ui-sm" onClick={() => onChange([...sort, { field: unused.id, dir: "asc" }])}>
-          <Plus className="size-3.5" /> {sort.length ? "Then by another field" : "Add a sort"}
+          <Plus className="size-3.5" /> {sort.length ? i18nT("thenByAnotherField") : i18nT("addASort")}
         </Button>
       )}
     </>
@@ -280,6 +287,8 @@ export function FilterList({
   /** A colour rule's: a number or a date may be compared with another field of the row (applyRules ColourFilter). */
   others?: boolean
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const { filters } = group
   const set = (i: number, e: FilterEntry) => onChange({ ...group, filters: filters.map((f, j) => (j === i ? e : f)) })
   // A group whose last filter goes, goes with it.
@@ -287,12 +296,12 @@ export function FilterList({
   const add = (e: FilterEntry) => onChange({ ...group, filters: [...filters, e] })
   return (
     <>
-      {!onRemove && filters.length === 0 && <p className="text-ui-sm text-ink-3">Every row shows.</p>}
+      {!onRemove && filters.length === 0 && <p className="text-ui-sm text-ink-3">{i18nT("everyRowShows")}</p>}
       {(onRemove || filters.length > 1) && (
         <div className="flex items-center gap-1.5 text-ui-sm text-ink-3">
-          {onRemove ? "Rows that match" : "Show rows that match"}
+          {onRemove ? i18nT("rowsThatMatch") : i18nT("showRowsThatMatch")}
           <RuleSelect
-            label={onRemove ? "Match in this group" : "Match"}
+            label={onRemove ? i18nT("matchInThisGroup") : i18nT("match")}
             value={group.match}
             options={[
               { value: "all", label: "all" },
@@ -300,8 +309,7 @@ export function FilterList({
             ]}
             onChange={(v) => onChange({ ...group, match: v === "any" ? "any" : "all" })}
           />
-          of these
-          {onRemove && (
+          {i18nT("ofThese")}{onRemove && (
             <Button aria-label={removeLabel} variant="ghost" size="icon-sm" className="ml-auto shrink-0" onClick={onRemove}>
               <X className="size-3.5" />
             </Button>
@@ -310,7 +318,7 @@ export function FilterList({
       )}
       {filters.map((e, i) =>
         isGroup(e) ? (
-          <div key={i} role="group" aria-label={`A group of ${filtersText(e.filters)}`} className="flex flex-col gap-1.5 rounded-xl bg-sunken/70 p-2 ring-1 ring-line max-sm:gap-2.5">
+          <div key={i} role="group" aria-label={i18nT("aGroupOf", { value0: (filtersText(e.filters)) })} className="flex flex-col gap-1.5 rounded-xl bg-sunken/70 p-2 ring-1 ring-line max-sm:gap-2.5">
             <FilterList fields={fields} group={e} depth={depth + 1} room={room} onChange={(g) => set(i, g)} onRemove={() => drop(i)} others={others} />
           </div>
         ) : (
@@ -320,12 +328,10 @@ export function FilterList({
       {room && fields.length > 0 && (
         <div className="flex flex-wrap gap-1">
           <Button variant="ghost" size="sm" className="gap-1 px-2 text-ui-sm" onClick={() => add(freshFilter(fields[0]))}>
-            <Plus className="size-3.5" /> Add a filter
-          </Button>
+            <Plus className="size-3.5" /> {i18nT("addAFilter")}</Button>
           {depth < FILTER_DEPTH && (
             <Button variant="ghost" size="sm" className="gap-1 px-2 text-ui-sm" onClick={() => add({ match: "all", filters: [freshFilter(fields[0])] })}>
-              <Plus className="size-3.5" /> Add a group
-            </Button>
+              <Plus className="size-3.5" /> {i18nT("addAGroup")}</Button>
           )}
         </div>
       )}
@@ -340,6 +346,8 @@ export function FilterList({
  * Budget".
  */
 function FilterRow({ fields, rule, onChange, onRemove, others }: { fields: TableField[]; rule: FilterRule; onChange: (rule: FilterRule) => void; onRemove: () => void; others?: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   const field = fields.find((f) => f.id === rule.field)
   if (!field) return null
   const kind = filterKind(field)
@@ -359,7 +367,7 @@ function FilterRow({ fields, rule, onChange, onRemove, others }: { fields: Table
           (DESIGN-BUILD-21's SF-a). */}
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5 max-sm:gap-y-1">
         <RuleSelect
-          label="Field"
+          label={i18nT("field")}
           value={rule.field}
           options={fieldOptions(fields)}
           onChange={(v) => {
@@ -369,29 +377,28 @@ function FilterRow({ fields, rule, onChange, onRemove, others }: { fields: Table
           className="w-32"
         />
         <RuleSelect
-          label="Condition"
+          label={i18nT("condition")}
           value={op.op}
           options={ops.filter((o, j) => ops.findIndex((x) => x.op === o.op) === j).map((o) => ({ value: o.op, label: o.label }))}
           onChange={(v) => onChange({ ...rule, op: v as FilterRule["op"] })}
         />
         {peers.length > 0 && (
           <RuleSelect
-            label="Compare with"
+            label={i18nT("compareWith")}
             value={of ?? ""}
-            options={[{ value: "", label: "a value" }, ...peers.map((f) => ({ value: f.id, label: f.name }))]}
+            options={[{ value: "", label: i18nT("aValue") }, ...peers.map((f) => ({ value: f.id, label: f.name }))]}
             onChange={(v) => onChange(v ? ({ ...rule, value: "", of: v } as ColourFilter) : { field: rule.field, op: rule.op, value: "" })}
           />
         )}
         {op.needsValue && !of && (
           <span className={cn("relative grid min-w-0 grow", kind === "date" ? "basis-40" : "basis-30")}>
             {options.length > 0 ? (
-              <RuleSelect label="Value" value={rule.value ?? ""} options={options.map((o) => ({ value: o.label, label: o.label }))} onChange={set} />
+              <RuleSelect label={i18nT("value")} value={rule.value ?? ""} options={options.map((o) => ({ value: o.label, label: o.label }))} onChange={set} />
             ) : people && rule.value === ME ? (
               <span className={cn(box, "flex items-center justify-between pl-2 pr-1 font-medium text-brand-text")}>
-                Me
-                <button
+                {i18nT("me")}<button
                   type="button"
-                  aria-label="Someone else: type a name"
+                  aria-label={i18nT("someoneElseTypeAName")}
                   data-touch-target=""
                   onClick={() => set("")}
                   className="rounded-md p-1 text-ink-3 hover:bg-hover hover:text-ink"
@@ -401,11 +408,11 @@ function FilterRow({ fields, rule, onChange, onRemove, others }: { fields: Table
               </span>
             ) : kind === "date" ? (
               // The app's one date picker, a sheet's panel on a phone, and its way of writing a day.
-              <DateField aria-label="Value" pickerTitle={field.name} value={rule.value ?? ""} onChange={set} className="h-7 rounded-lg px-2 text-ui-sm" dense />
+              <DateField aria-label={i18nT("value")} pickerTitle={field.name} value={rule.value ?? ""} onChange={set} className="h-7 rounded-lg px-2 text-ui-sm" dense />
             ) : (
               <>
                 <input
-                  aria-label="Value"
+                  aria-label={i18nT("value")}
                   type={kind === "number" ? "number" : "text"}
                   value={rule.value ?? ""}
                   onChange={(e) => set(e.target.value)}
@@ -414,20 +421,19 @@ function FilterRow({ fields, rule, onChange, onRemove, others }: { fields: Table
                 {people && (
                   <button
                     type="button"
-                    aria-label="Me, whoever opens the view"
+                    aria-label={i18nT("meWhoeverOpensTheView")}
                     data-touch-target=""
                     onClick={() => set(ME)}
                     className="absolute inset-y-1 right-1 rounded-md px-1.5 text-meta font-medium text-brand-text hover:bg-hover"
                   >
-                    Me
-                  </button>
+                    {i18nT("me")}</button>
                 )}
               </>
             )}
           </span>
         )}
       </div>
-      <Button aria-label="Remove this filter" variant="ghost" size="icon-sm" className="shrink-0" onClick={onRemove}>
+      <Button aria-label={i18nT("removeThisFilter")} variant="ghost" size="icon-sm" className="shrink-0" onClick={onRemove}>
         <X className="size-3.5" />
       </Button>
     </div>

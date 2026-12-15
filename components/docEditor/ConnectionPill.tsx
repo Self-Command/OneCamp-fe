@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 
@@ -43,6 +44,8 @@ export function ConnectionPill({
   /** Whether its stand-in is saying a problem (LazyConnectionPill): the pill goes on from there. */
   said?: React.RefObject<boolean>
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const shown = useShownProblem(problem, said)
 
   if (!shown) return null
@@ -53,13 +56,12 @@ export function ConnectionPill({
       ) : shown === "back" ? (
         <>
           <span aria-hidden="true" className="size-1.5 rounded-full bg-camp-moss" />
-          Back online
-        </>
+          {i18nT("backOnline")}</>
       ) : (
         <>
           <Loader2 aria-hidden="true" className="size-3.5 animate-spin text-ink-3" />
-          {shown === "stalled" ? "Still connecting…" : "Reconnecting…"}
-          {shown === "stalled" && onRetry && <PillAction onClick={onRetry} docked={docked}>Try again</PillAction>}
+          {shown === "stalled" ? i18nT("stillConnecting") : i18nT("reconnecting")}
+          {shown === "stalled" && onRetry && <PillAction onClick={onRetry} docked={docked}>{i18nT("tryAgain")}</PillAction>}
         </>
       )}
     </PillFrame>

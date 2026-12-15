@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Write this up's preview and its actions (claude-boards-09 1, miro-30 2), a lazy piece of Ask AI's panel: the body in
 // the panel's card at 1280 and in its drawer on a phone, the actions under the body on the card and pinned at the
@@ -26,22 +27,26 @@ function Section({ name, children }: { name: string; children: React.ReactNode }
 
 // A row's card: the panel's sunken rows in light (raised is the panel's own white there), raised in dark as before.
 function Row({ cites, show, children }: { cites: Cite[]; show: (id: string) => void; children: React.ReactNode }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <li className="rounded-md bg-sunken p-2.5 text-xs leading-relaxed text-ink dark:bg-raised">
       {children}
-      <NoteChips label="From" notes={cites} show={show} />
+      <NoteChips label={i18nT("from")} notes={cites} show={show} />
     </li>
   )
 }
 
 export function WriteUpBody({ w, show }: { w: BoardWriteUp; show: (id: string) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const s = w.state
   if (!s) return null
   if (s.kind === "loading")
     return (
       <p role="status" className="mb-3 flex items-center gap-2 text-meta text-ink-2">
         <Loader2 className="size-3.5 animate-spin text-agent" aria-hidden="true" />
-        Writing up {SCOPE_WORDS[w.kind]}…
+        {i18nT("writingUp")}{" "}{SCOPE_WORDS[w.kind]}…
       </p>
     )
   if (s.kind === "empty") return <p className="mb-3 text-meta text-ink-2">{EMPTY}</p>
@@ -57,8 +62,7 @@ export function WriteUpBody({ w, show }: { w: BoardWriteUp; show: (id: string) =
       <div role="status" className="mb-3 flex items-center gap-2">
         <span className="min-w-0 flex-1 text-meta text-ink-2">{s.text}</span>
         <Button size="sm" variant="outline" className="h-7 shrink-0 text-xs" data-touch-target="" onClick={w.retry}>
-          Try again
-        </Button>
+          {i18nT("tryAgain")}</Button>
       </div>
     )
   const { outline, destination, cites } = s
@@ -66,7 +70,7 @@ export function WriteUpBody({ w, show }: { w: BoardWriteUp; show: (id: string) =
     <div data-board-writeup="" className="mb-3 space-y-3">
       <div className="space-y-0.5">
         <h3 className="text-ui font-semibold text-ink">{outline.title || "Write-up"}</h3>
-        {destination && <p className="text-2xs text-ink-3">{`Goes to ${destination.name}`}</p>}
+        {destination && <p className="text-2xs text-ink-3">{i18nT("goesTo", { value0: (destination.name) })}</p>}
       </div>
       {outline.themes.length > 0 && (
         <Section name="Themes">
@@ -114,12 +118,13 @@ export function WriteUpBody({ w, show }: { w: BoardWriteUp; show: (id: string) =
 
 /** Back, and on a preview Make tasks (its actions, to the shared list) and Create doc: under the body, or the drawer's foot. */
 export function WriteUpActions({ w }: { w: BoardWriteUp }) {
+    const { t: i18nT } = useTranslation();
+  
   const ready = w.state?.kind === "ready" ? w.state : null
   return (
     <div className="flex items-center justify-between gap-2" data-touch-group="24">
       <Button variant="ghost" size="sm" onClick={w.close} data-touch-target="">
-        Back
-      </Button>
+        {i18nT("back")}</Button>
       {ready && (
         <div className="flex items-center gap-1.5">
           {w.makeTasks && (
@@ -130,8 +135,7 @@ export function WriteUpActions({ w }: { w: BoardWriteUp }) {
           )}
           <Button size="sm" className="gap-1.5" onClick={() => void w.create()} busy={w.creating} data-touch-target="">
             <FileText className="h-3.5 w-3.5" />
-            Create doc
-          </Button>
+            {i18nT("createDoc")}</Button>
         </div>
       )}
     </div>

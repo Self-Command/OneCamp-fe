@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import * as RadioGroupPrimitive from "@radix-ui/react-radio-group"
@@ -41,6 +42,8 @@ function Row({ label, hint, children }: { label: string; hint?: string; children
  * from").
  */
 export default function CustomizePage({ docId, onClose }: { docId: string; onClose(): void }) {
+    const { t: i18nT } = useTranslation();
+  
   const doc = useDoc(docId)
   const { isMobile } = useMedia()
   const facts = usePageFacts(docId)
@@ -52,7 +55,7 @@ export default function CustomizePage({ docId, onClose }: { docId: string; onClo
     try {
       await setDocLook({ doc_uuid: docId, ...c })
     } catch (e) {
-      toast({ title: "The page's style didn't change", description: saidHere(e, "Try again in a moment."), variant: "destructive" })
+      toast({ title: i18nT("thePageSStyleDidn"), description: saidHere(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
     }
   }
   // Full width is the page's for everyone; this person's view follows at once
@@ -66,24 +69,23 @@ export default function CustomizePage({ docId, onClose }: { docId: string; onClo
   return (
     <ChromeSheet
       onClose={onClose}
-      title="Customise page"
+      title={i18nT("customisePage")}
       description={
-        held ? "The page is locked. Unlock it to change its style." : canEdit ? "The style is the page's, for everyone who opens it." : "Only people who can edit change the page's style."
+        held ? i18nT("thePageIsLockedUnlock") : canEdit ? i18nT("theStyleIsThePage") : i18nT("onlyPeopleWhoCanEdit2")
       }
       data-doc-customize=""
       footer={
         <Button variant="ghost" size="sm" onClick={onClose}>
-          Done
-        </Button>
+          {i18nT("done")}</Button>
       }
     >
-      <section aria-label="Style" className="flex flex-col gap-2">
-        <h3 className="text-meta font-medium text-ink-2">Style</h3>
+      <section aria-label={i18nT("style")} className="flex flex-col gap-2">
+        <h3 className="text-meta font-medium text-ink-2">{i18nT("style")}</h3>
         <RadioGroupPrimitive.Root
           value={doc?.doc_font ?? ""}
           onValueChange={(v) => void change({ font: v as "" | "serif" | "mono" })}
           disabled={!canEdit}
-          aria-label="Font"
+          aria-label={i18nT("font")}
           className="grid grid-cols-3 gap-2"
         >
           {FONTS.map((f) => (
@@ -103,19 +105,19 @@ export default function CustomizePage({ docId, onClose }: { docId: string; onClo
             </RadioGroupPrimitive.Item>
           ))}
         </RadioGroupPrimitive.Root>
-        <Row label="Small text" hint="Everything a step smaller, for long pages.">
-          <Switch checked={!!doc?.doc_small_text} disabled={!canEdit} onCheckedChange={(v) => void change({ small_text: v })} aria-label="Small text" />
+        <Row label={i18nT("smallText")} hint={i18nT("everythingAStepSmallerFor")}>
+          <Switch checked={!!doc?.doc_small_text} disabled={!canEdit} onCheckedChange={(v) => void change({ small_text: v })} aria-label={i18nT("smallText")} />
         </Row>
         {!isMobile ? (
-          <Row label="Full width" hint="The page uses the whole window.">
-            <Switch checked={!!doc?.doc_full_width} disabled={!canEdit} onCheckedChange={fullWidth} aria-label="Full width" />
+          <Row label={i18nT("fullWidth")} hint={i18nT("thePageUsesTheWhole")}>
+            <Switch checked={!!doc?.doc_full_width} disabled={!canEdit} onCheckedChange={fullWidth} aria-label={i18nT("fullWidth")} />
           </Row>
         ) : null}
       </section>
-      <section aria-label="Around the page" className="flex flex-col gap-1 border-t border-line pt-3">
-        <h3 className="text-meta font-medium text-ink-2">Just for you</h3>
-        <Row label="Linked from" hint="The tasks, projects and docs that link here, above the page.">
-          <Switch checked={backlinks} onCheckedChange={setBacklinks} aria-label="Show what links here" />
+      <section aria-label={i18nT("aroundThePage")} className="flex flex-col gap-1 border-t border-line pt-3">
+        <h3 className="text-meta font-medium text-ink-2">{i18nT("justForYou")}</h3>
+        <Row label={i18nT("linkedFrom")} hint={i18nT("theTasksProjectsAndDocs")}>
+          <Switch checked={backlinks} onCheckedChange={setBacklinks} aria-label={i18nT("showWhatLinksHere")} />
         </Row>
       </section>
     </ChromeSheet>

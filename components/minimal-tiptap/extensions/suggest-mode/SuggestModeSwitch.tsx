@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * Editing or Suggesting, in the doc's header (docs C5; a phone, which has no
@@ -21,6 +22,8 @@ import { usePageFacts } from "@/components/docEditor/chrome/pageFacts"
 import { setSuggesting, subscribeSuggest, suggestStateOf } from "./suggestMode"
 
 export default function SuggestModeSwitch({ docId, editor }: SlotProps) {
+    const { t: i18nT } = useTranslation();
+  
   const doc = useDoc(docId)
   const facts = usePageFacts(docId)
   const state = React.useSyncExternalStore(subscribeSuggest, () => suggestStateOf(editor), () => suggestStateOf(null))
@@ -41,23 +44,23 @@ export default function SuggestModeSwitch({ docId, editor }: SlotProps) {
           variant="ghost"
           size="sm"
           data-suggest-mode={suggesting ? "suggesting" : "editing"}
-          aria-label={suggesting ? "Suggesting: your changes are suggestions" : "Editing: your changes go straight in"}
+          aria-label={suggesting ? i18nT("suggestingYourChangesAreSuggestions") : i18nT("editingYourChangesGoStraight")}
           className={cn("gap-1 px-2 text-ui", suggesting ? "text-success-ink" : "text-ink-2")}
         >
           <Icon className="size-3.5" aria-hidden />
-          <span className="hidden md:inline">{suggesting ? "Suggesting" : "Editing"}</span>
+          <span className="hidden md:inline">{suggesting ? i18nT("suggesting2") : i18nT("editing")}</span>
           <ChevronDown className="size-3 text-ink-3" aria-hidden />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64">
         <DropdownMenuRadioGroup value={suggesting ? "suggesting" : "editing"} onValueChange={(v) => setSuggesting(editor, v === "suggesting")}>
           <DropdownMenuRadioItem value="editing" className="flex-col items-start gap-0.5">
-            <span className="font-medium">Editing</span>
-            <span className="text-meta text-ink-3">Change the doc directly</span>
+            <span className="font-medium">{i18nT("editing")}</span>
+            <span className="text-meta text-ink-3">{i18nT("changeTheDocDirectly")}</span>
           </DropdownMenuRadioItem>
           <DropdownMenuRadioItem value="suggesting" className="flex-col items-start gap-0.5">
-            <span className="font-medium">Suggesting</span>
-            <span className="text-meta text-ink-3">Your changes become suggestions to accept or decline</span>
+            <span className="font-medium">{i18nT("suggesting2")}</span>
+            <span className="text-meta text-ink-3">{i18nT("yourChangesBecomeSuggestionsTo")}</span>
           </DropdownMenuRadioItem>
         </DropdownMenuRadioGroup>
       </DropdownMenuContent>

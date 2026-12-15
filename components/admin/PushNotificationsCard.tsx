@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * PushNotificationsCard — mobile push, configured rather than mounted.
@@ -71,6 +72,8 @@ function describe(config: PushConfig | null): { label: string; tone: StatusTone;
 }
 
 const PushNotificationsCard: React.FC = () => {
+      const { t: i18nT } = useTranslation();
+    
     const [config, setConfig] = useState<PushConfig | null>(null)
     const [draft, setDraft] = useState("")
     const [dialogOpen, setDialogOpen] = useState(false)
@@ -116,7 +119,7 @@ const PushNotificationsCard: React.FC = () => {
             // DOM, or in whatever the browser decides to restore later.
             setDraft("")
             setDialogOpen(false)
-            toast({ title: `Push notifications are on for ${next.project_id}`, tone: "success" })
+            toast({ title: i18nT("pushNotificationsAreOnFor", { value0: (next.project_id) }), tone: "success" })
         } catch (e) {
             // Said in the dialog, where the key is, not in a toast behind it.
             setSaveError(saidHere(e, "The key wasn't saved. Try again in a moment."))
@@ -130,10 +133,10 @@ const PushNotificationsCard: React.FC = () => {
     const askToRemove = () => {
         if (removing) return
         confirm({
-            title: "Turn off push notifications?",
+            title: i18nT("turnOffPushNotifications"),
             description:
-                "Phones stop getting notifications from this workspace. The stored key is deleted and can't be shown again, so turning push back on means giving a key again.",
-            confirmText: "Turn off push",
+                i18nT("phonesStopGettingNotificationsFrom"),
+            confirmText: i18nT("turnOffPush"),
             destructive: true,
             onConfirm: () => void remove(),
         })
@@ -144,11 +147,11 @@ const PushNotificationsCard: React.FC = () => {
         try {
             setConfig(await clearPushConfig())
             toast({
-                title: "Push notifications are off",
-                description: "Revoke the key in the Google Cloud console too if you are rotating it.",
+                title: i18nT("pushNotificationsAreOff"),
+                description: i18nT("revokeTheKeyInThe"),
             })
         } catch (e) {
-            toast({ title: "Couldn't turn off push notifications", description: saidHere(e, "Try again in a moment."), tone: "error" })
+            toast({ title: i18nT("couldnTTurnOffPush"), description: saidHere(e, i18nT("tryAgainInAMoment")), tone: "error" })
         } finally {
             setRemoving(false)
         }
@@ -160,7 +163,7 @@ const PushNotificationsCard: React.FC = () => {
     let body: React.ReactNode
     if (state === "loading") {
         body = (
-            <SettingsCard aria-label="Loading the push notification setting">
+            <SettingsCard aria-label={i18nT("loadingThePushNotificationSetting")}>
                 <SettingsRowsSkeleton rows={1} control="button" />
             </SettingsCard>
         )
@@ -183,24 +186,24 @@ const PushNotificationsCard: React.FC = () => {
                                 {config?.project_id && (
                                     <>
                                         <span aria-hidden="true" className="text-ink-3">·</span>
-                                        <span className="sr-only">Project</span>
+                                        <span className="sr-only">{i18nT("project")}</span>
                                         <span className="truncate text-foreground">{config.project_id}</span>
                                     </>
                                 )}
                             </div>
                             {config?.client_email && (
                                 <div className="flex min-w-0 items-center gap-1">
-                                    <span className="sr-only">Service account</span>
+                                    <span className="sr-only">{i18nT("serviceAccount")}</span>
                                     <code title={config.client_email} className="min-w-0 truncate font-mono text-2xs text-muted-foreground">
                                         {config.client_email}
                                     </code>
-                                    <CopyButton value={config.client_email} label="service account" />
+                                    <CopyButton value={config.client_email} label={i18nT("serviceAccount2")} />
                                 </div>
                             )}
                             <p className="text-xs text-muted-foreground text-pretty">{status.detail}</p>
                         </div>
                         <Button type="button" variant="secondary" size="sm" onClick={openDialog} className="justify-self-start">
-                            {stored ? "Replace credential…" : "Add credential…"}
+                            {stored ? i18nT("replaceCredential") : i18nT("addCredential")}
                         </Button>
                     </div>
                 </div>
@@ -212,8 +215,8 @@ const PushNotificationsCard: React.FC = () => {
         <>
             <SettingsSection
                 id="general-push"
-                title="Push notifications"
-                description="Notifications on members' phones, sent through your own Firebase project."
+                title={i18nT("pushNotifications")}
+                description={i18nT("notificationsOnMembersPhonesSent")}
             >
                 {body}
             </SettingsSection>
@@ -221,14 +224,13 @@ const PushNotificationsCard: React.FC = () => {
             {state === "ready" && config?.source === "settings" && (
                 <DangerZone>
                     <SettingRow
-                        label="Turn off push notifications"
-                        description="Members stop getting notifications on their phones."
+                        label={i18nT("turnOffPushNotifications2")}
+                        description={i18nT("membersStopGettingNotificationsOn")}
                         controlId="push-turn-off"
                     >
                         <Button type="button" aria-describedby="push-turn-off-desc" variant="destructive" size="sm" onClick={askToRemove} disabled={removing}>
                             {removing && <Loader2 className="animate-spin" aria-hidden="true" />}
-                            Turn off…
-                        </Button>
+                            {i18nT("turnOff")}</Button>
                     </SettingRow>
                 </DangerZone>
             )}
@@ -236,11 +238,9 @@ const PushNotificationsCard: React.FC = () => {
             <Dialog open={dialogOpen} onOpenChange={(o) => !saving && setDialogOpen(o)}>
                 <DialogContent className="max-w-md">
                     <DialogHeader>
-                        <DialogTitle>{stored ? "Replace the credential" : "Add a credential"}</DialogTitle>
+                        <DialogTitle>{stored ? i18nT("replaceTheCredential") : i18nT("addACredential")}</DialogTitle>
                         <DialogDescription>
-                            Firebase console, Project settings, Service accounts, Generate new private key. It is stored
-                            encrypted and never shown again.
-                        </DialogDescription>
+                            {i18nT("firebaseConsoleProjectSettingsService")}</DialogDescription>
                     </DialogHeader>
                     <CredentialDropZone value={draft} onChange={(t) => { setDraft(t); setSaveError("") }} />
                     {checked && (
@@ -248,7 +248,7 @@ const PushNotificationsCard: React.FC = () => {
                             role={checked.ok ? undefined : "alert"}
                             className={checked.ok ? "text-xs text-muted-foreground" : "text-xs text-danger-ink"}
                         >
-                            {checked.ok ? `Project ${checked.project || "unnamed"}, ${checked.email}` : checked.reason}
+                            {checked.ok ? i18nT("project2", { value0: (checked.project || i18nT("project2Unnamed")), value1: (checked.email) }) : checked.reason}
                         </p>
                     )}
                     {saveError && (
@@ -258,10 +258,9 @@ const PushNotificationsCard: React.FC = () => {
                     )}
                     <DialogFooter>
                         <Button type="button" variant="ghost" onClick={() => setDialogOpen(false)} disabled={saving}>
-                            Cancel
-                        </Button>
+                            {i18nT("cancel")}</Button>
                         <Button type="button" onClick={() => void save()} disabled={!checked?.ok} busy={saving}>
-                            {stored ? "Replace credential" : "Turn on push"}
+                            {stored ? i18nT("replaceCredential2") : i18nT("turnOnPush")}
                         </Button>
                     </DialogFooter>
                 </DialogContent>

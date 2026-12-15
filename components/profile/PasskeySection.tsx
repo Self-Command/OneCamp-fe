@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Passkeys, in profile settings beside the password and two-step cards: add
 // one on this device, see where you have them, rename or remove them. A
@@ -32,6 +33,8 @@ function deviceGlyph(name: string) {
 }
 
 export function PasskeySection() {
+    const { t: i18nT } = useTranslation();
+  
   const [keys, setKeys] = useState<Passkey[] | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
@@ -78,16 +81,15 @@ export function PasskeySection() {
         <div data-setting-row="" className="set-row space-y-2">
           <div className="flex items-center justify-between gap-6">
             <div className="min-w-0">
-              <h3 className="text-sm font-medium leading-5">Passkeys</h3>
+              <h3 className="text-sm font-medium leading-5">{i18nT("passkeys")}</h3>
               <p className="text-xs text-muted-foreground text-pretty">
-                {supported ? "Sign in with your fingerprint, face or device PIN instead of a password." : "This browser can't use passkeys."}
+                {supported ? i18nT("signInWithYourFingerprint") : i18nT("thisBrowserCanTUse")}
               </p>
             </div>
             {supported && (
               <Button size="sm" variant="secondary" className="shrink-0" disabled={busy} onClick={() => run(() => addPasskey(deviceName()))}>
                 {busy && <LoaderCircle className="animate-spin" aria-hidden="true" />}
-                Add a passkey
-              </Button>
+                {i18nT("addAPasskey")}</Button>
             )}
           </div>
           {error && <p role="alert" className="text-xs text-danger-ink">{error}</p>}
@@ -95,7 +97,7 @@ export function PasskeySection() {
       )}
 
       {keys && keys.length > 0 && (
-        <ul aria-label="Your passkeys" className="you-passkeys contents">
+        <ul aria-label={i18nT("yourPasskeys")} className="you-passkeys contents">
           {keys.map((k) => {
             const Glyph = deviceGlyph(k.name)
             return (
@@ -114,40 +116,39 @@ export function PasskeySection() {
                       })
                     }}
                   >
-                    <Input value={renaming.name} onChange={(e) => setRenaming({ id: k.id, name: e.target.value })} maxLength={60} aria-label="Passkey name" className="h-8" autoFocus />
-                    <Button type="submit" size="sm" variant="secondary" disabled={busy}>Save</Button>
-                    <Button type="button" size="sm" variant="ghost" onClick={() => setRenaming(null)}>Cancel</Button>
+                    <Input value={renaming.name} onChange={(e) => setRenaming({ id: k.id, name: e.target.value })} maxLength={60} aria-label={i18nT("passkeyName")} className="h-8" autoFocus />
+                    <Button type="submit" size="sm" variant="secondary" disabled={busy}>{i18nT("save")}</Button>
+                    <Button type="button" size="sm" variant="ghost" onClick={() => setRenaming(null)}>{i18nT("cancel")}</Button>
                   </form>
                 ) : (
                   <>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium">{k.name}</p>
                       <p className="truncate text-xs text-muted-foreground">
-                        Added {when(k.created_at)}
-                        {k.last_used_at ? ` · last used ${when(k.last_used_at)}` : " · not used yet"}
+                        {i18nT("added2")}{" "}{when(k.created_at)}
+                        {k.last_used_at ? i18nT("lastUsed3", { value0: (when(k.last_used_at)) }) : i18nT("notUsedYet2")}
                       </p>
                     </div>
-                    <Button size="icon" variant="ghost" className="size-8 shrink-0" aria-label={`Rename ${k.name}`} onClick={() => setRenaming({ id: k.id, name: k.name })}>
+                    <Button size="icon" variant="ghost" className="size-8 shrink-0" aria-label={i18nT("rename4", { value0: (k.name) })} onClick={() => setRenaming({ id: k.id, name: k.name })}>
                       <Pencil className="size-3.5" />
                     </Button>
                     <Button
                       size="sm"
                       variant="ghost"
                       className="shrink-0 text-danger-ink hover:text-danger-ink"
-                      aria-label={`Remove ${k.name}`}
+                      aria-label={i18nT("remove2", { value0: (k.name) })}
                       disabled={busy}
                       onClick={() =>
                         confirm({
-                          title: "Remove this passkey?",
-                          description: `"${k.name}" will stop signing you in. It stays in your password manager until you delete it there too.`,
-                          confirmText: "Remove passkey",
+                          title: i18nT("removeThisPasskey"),
+                          description: i18nT("willStopSigningYouIn", { value0: (k.name) }),
+                          confirmText: i18nT("removePasskey"),
                           destructive: true,
                           onConfirm: () => run(() => removePasskey(k.id)),
                         })
                       }
                     >
-                      Remove
-                    </Button>
+                      {i18nT("remove")}</Button>
                   </>
                 )}
               </li>

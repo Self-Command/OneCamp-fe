@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * SystemCheckCard — "is this installation actually working?"
@@ -150,6 +151,8 @@ const SECTIONS: { kind: SystemCheckKind; title: string; blurb: string }[] = [
 
 /** A 64px service tile; one needing attention spans both columns with its reason and fix. */
 const ServiceTile: React.FC<{ check: SystemCheckResult; index: number; running: boolean; run: number }> = ({ check, index, running, run }) => {
+      const { t: i18nT } = useTranslation();
+    
     const attention = needsAttention(check)
     const Glyph = glyphOf(check.name)
     const fix = attention ? fixOf(check) : null
@@ -176,18 +179,18 @@ const ServiceTile: React.FC<{ check: SystemCheckResult; index: number; running: 
                         <TooltipContent className="max-w-xs">{check.describe}</TooltipContent>
                     </Tooltip>
                     {running ? (
-                        <Loader2 className="size-2.5 animate-spin text-ink-3" aria-label="Checking" />
+                        <Loader2 className="size-2.5 animate-spin text-ink-3" aria-label={i18nT("checking3")} />
                     ) : (
                         <span key={run} className="cfg-tile-result" style={{ "--i": index } as React.CSSProperties}>
                             {/* The word says whether it failed; the tone says how
                                 much (a service down is danger, a feature sun). */}
                             {attention && !check.healthy ? (
-                                <StatusWord tone={attention} className="text-xs font-medium">Needs attention</StatusWord>
+                                <StatusWord tone={attention} className="text-xs font-medium">{i18nT("needsAttention")}</StatusWord>
                             ) : attention === "warning" ? (
-                                <StatusWord tone="warning" className="text-xs font-medium">Worth knowing</StatusWord>
+                                <StatusWord tone="warning" className="text-xs font-medium">{i18nT("worthKnowing")}</StatusWord>
                             ) : (
                                 <StatusWord tone="success" className="text-xs">
-                                    <span className="sr-only">Healthy</span>
+                                    <span className="sr-only">{i18nT("healthy")}</span>
                                 </StatusWord>
                             )}
                         </span>
@@ -196,7 +199,7 @@ const ServiceTile: React.FC<{ check: SystemCheckResult; index: number; running: 
                         <span
                             data-disk-bar=""
                             role="img"
-                            aria-label={`${used}% used`}
+                            aria-label={i18nT("used2", { value0: (used) })}
                             className="cfg-bar basis-full sm:basis-auto"
                         >
                             <span
@@ -207,7 +210,7 @@ const ServiceTile: React.FC<{ check: SystemCheckResult; index: number; running: 
                     )}
                 </div>
                 <span className="shrink-0 text-2xs tabular-nums text-ink-3">
-                    {used !== null ? `${used}% used` : formatDuration(check.took_ms)}
+                    {used !== null ? i18nT("used2", { value0: (used) }) : formatDuration(check.took_ms)}
                 </span>
             </div>
             {/* The scope, always there for assistive tech; shown when the tile is open. */}
@@ -217,15 +220,15 @@ const ServiceTile: React.FC<{ check: SystemCheckResult; index: number; running: 
             {attention && check.detail && (
                 <div className="space-y-2 pl-10">
                     <p className={cn("text-xs text-pretty", attention === "danger" ? "text-danger-ink" : "text-warning-ink")}>{check.detail}</p>
-                    {fix && <CodeRow value={fix} label="fix command" />}
+                    {fix && <CodeRow value={fix} label={i18nT("fixCommand")} />}
                 </div>
             )}
         </li>
     )
 }
 
-const TilesSkeleton: React.FC = () => (
-    <ul role="status" aria-label="Checking the installation" className="grid gap-2 sm:grid-cols-2">
+const TilesSkeleton: React.FC = () => { const { t: i18nT } = useTranslation(); return ((
+    <ul role="status" aria-label={i18nT("checkingTheInstallation")} className="grid gap-2 sm:grid-cols-2">
         {[0, 1, 2, 3].map((i) => (
             <li key={i} aria-hidden="true" className="cfg-tile">
                 <div className="flex items-center gap-3">
@@ -236,9 +239,11 @@ const TilesSkeleton: React.FC = () => (
             </li>
         ))}
     </ul>
-)
+)); }
 
 const SystemCheckCard: React.FC = () => {
+      const { t: i18nT } = useTranslation();
+    
     const [report, setReport] = useState<SystemCheckReport | null>(null)
     const [loading, setLoading] = useState(false)
     // Held inline rather than thrown at a toast. A failure to REACH the checker is
@@ -288,8 +293,8 @@ const SystemCheckCard: React.FC = () => {
             <EmptyState
                 icon={Activity}
                 hue={ADMIN_GROUP_HUE.system}
-                title="No checks in this build"
-                description="Each subsystem announces its own probe, so an empty list means those subsystems are not part of this edition, not that everything passed."
+                title={i18nT("noChecksInThisBuild")}
+                description={i18nT("eachSubsystemAnnouncesItsOwn")}
             />
         )
     } else {
@@ -308,12 +313,11 @@ const SystemCheckCard: React.FC = () => {
                                 {summary}
                             </p>
                             <p className="text-xs text-muted-foreground">
-                                {report?.checked_at ? `Last run ${formatCheckedAt(report.checked_at)} · ` : ""}nothing here writes to your workspace
-                            </p>
+                                {report?.checked_at ? i18nT("lastRun", { value0: (formatCheckedAt(report.checked_at)) }) : ""}{i18nT("nothingHereWritesToYour")}</p>
                         </div>
                         <Button variant="secondary" size="sm" onClick={() => void run()} disabled={loading}>
                             {loading ? <Loader2 className="animate-spin" aria-hidden="true" /> : <RefreshCw aria-hidden="true" />}
-                            {loading ? "Checking…" : "Run again"}
+                            {loading ? i18nT("checking") : i18nT("runAgain")}
                         </Button>
                     </div>
                 </SettingsCard>
@@ -346,10 +350,8 @@ const SystemCheckCard: React.FC = () => {
                 {report && (
                     <div className="space-y-2">
                         <p className="max-w-[60ch] text-xs text-muted-foreground text-pretty">
-                            Nothing here writes, so it cannot prove that creating something and finding it again works.
-                            The journey check does: run it on the server with an API token and a test project.
-                        </p>
-                        <CodeRow value="go-one-camp journey" label="journey command" className="max-w-sm" />
+                            {i18nT("nothingHereWritesSoIt")}</p>
+                        <CodeRow value="go-one-camp journey" label={i18nT("journeyCommand")} className="max-w-sm" />
                     </div>
                 )}
             </div>
@@ -357,7 +359,7 @@ const SystemCheckCard: React.FC = () => {
     }
 
     return (
-        <SettingsSection id="health-installation" title="Installation health">
+        <SettingsSection id="health-installation" title={i18nT("installationHealth")}>
             {body}
         </SettingsSection>
     )

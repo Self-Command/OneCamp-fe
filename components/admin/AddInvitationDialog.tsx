@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import React, { useMemo, useState } from "react"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -31,6 +32,8 @@ interface AddInvitationDialogProps {
  * been sent at all.
  */
 export const AddInvitationDialog: React.FC<AddInvitationDialogProps> = ({ open, onOpenChange, onSuccess }) => {
+    const { t: i18nT } = useTranslation();
+  
   const { email_enabled } = useClientConfig()
   const { data: list, mutate } = useFetch<InvitationListResponseInterface>(AdminGet.GetAdminInvitationList)
   const plan = usePlan({ enabled: open })
@@ -68,11 +71,11 @@ export const AddInvitationDialog: React.FC<AddInvitationDialogProps> = ({ open, 
                 <Tile hue={ADMIN_GROUP_HUE.people} size="sm">
                   {single ? <Link2 /> : <MailPlus />}
                 </Tile>
-                {single ? describeInvitation(single.answer, single.email).title : done ? "Invitations" : "Invite people"}
+                {single ? describeInvitation(single.answer, single.email).title : done ? i18nT("invitations") : i18nT("invitePeople")}
               </DialogTitle>
               <DialogDescription>
                 {single
-                  ? `An invitation for ${single.email}.`
+                  ? i18nT("anInvitationFor2", { value0: (single.email) })
                   : summary || invitePromise(email_enabled)}
               </DialogDescription>
             </DialogHeader>

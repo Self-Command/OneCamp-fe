@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A task's links to other tasks in its panel (jira-01 J-H): it relates to,
 // duplicates or clones another, in the server's words, each with the other
@@ -42,6 +43,8 @@ export function TaskLinks({
   canEdit: boolean
   onOpen: (taskUUID: string) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const read = useFetch<{ links: TaskLink[]; count: number }>(taskLinksPath(taskUUID), undefined, undefined, OWN_ERRORS)
   const { options } = useProjectStatuses(projectUUID)
   const [busy, setBusy] = React.useState(false)
@@ -60,7 +63,7 @@ export function TaskLinks({
       await read.mutate()
       return true
     } catch (e) {
-      toast({ title: remove ? "The link wasn't taken off" : "The link wasn't made", description: apiErrorMessage(e, "Nothing changed. Try again."), tone: "error" })
+      toast({ title: remove ? i18nT("theLinkWasnTTaken") : i18nT("theLinkWasnTMade"), description: apiErrorMessage(e, i18nT("nothingChangedTryAgain")), tone: "error" })
       return false
     } finally {
       setBusy(false)
@@ -77,12 +80,12 @@ export function TaskLinks({
   return (
     <section className="mb-4" data-task-links="">
       <div className="mb-2 flex items-center justify-between gap-2">
-        <h3 className={panelSection}>Linked tasks</h3>
-        {(busy || (read.isLoading && !links && !later)) && <Loader2 aria-label="Loading" className="size-3.5 animate-spin text-muted-foreground" />}
+        <h3 className={panelSection}>{i18nT("linkedTasks")}</h3>
+        {(busy || (read.isLoading && !links && !later)) && <Loader2 aria-label={i18nT("loading4")} className="size-3.5 animate-spin text-muted-foreground" />}
       </div>
       <div className="grid gap-3">
         {later ? (
-          <PartLater>{"Linked tasks show when you're back online"}</PartLater>
+          <PartLater>{i18nT("linkedTasksShowWhenYou")}</PartLater>
         ) : read.isError && !links ? (
           <PartRetry what="the linked tasks" retry={() => void read.mutate()} />
         ) : (
@@ -108,7 +111,7 @@ export function TaskLinks({
                           type="button"
                           onClick={() => void change({ kind: l.kind, direction: l.direction, other: l.task.uuid }, true)}
                           disabled={busy}
-                          aria-label={`Take off "${l.label} ${l.task.name}"`}
+                          aria-label={i18nT("takeOff3", { value0: (l.label), value1: (l.task.name) })}
                           className={rowRemove}
                         >
                           <X className="size-3.5" />
@@ -119,7 +122,7 @@ export function TaskLinks({
                 })}
               </div>
             ))}
-            {links?.length === 0 && !canEdit && <p className="text-sm text-muted-foreground">It isn&apos;t linked to another task.</p>}
+            {links?.length === 0 && !canEdit && <p className="text-sm text-muted-foreground">{i18nT("itIsnTLinkedTo")}</p>}
             {canEdit && links && <AddLink taskUUID={taskUUID} projectUUID={projectUUID} options={options} busy={busy} onAdd={(way, other) => change({ ...way, other }, false)} />}
           </>
         )}
@@ -145,6 +148,8 @@ function AddLink({
   busy: boolean
   onAdd: (way: (typeof LINK_WAYS)[number], other: string) => Promise<boolean>
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [open, setOpen] = React.useState(false)
   const [way, setWay] = React.useState(0)
   // What it could link to: the project's tasks, read when the picker opens (Dependencies' read).
@@ -163,16 +168,15 @@ function AddLink({
       lead={statusLead(options)}
       head={
         <>
-          <ChipChoice label="How it links" value={String(way)} onValueChange={(v) => setWay(Number(v))} options={WAY_CHOICES} />
-          <p className="mt-2 text-meta text-ink-3">Blocking isn&apos;t a link: add it under Dependencies, where it moves the dates.</p>
+          <ChipChoice label={i18nT("howItLinks")} value={String(way)} onValueChange={(v) => setWay(Number(v))} options={WAY_CHOICES} />
+          <p className="mt-2 text-meta text-ink-3">{i18nT("blockingIsnTALink")}</p>
         </>
       }
       onPick={(t) => void link(t.task_uuid)}
     >
       <Button type="button" variant="ghost" size="sm" className={cn(inlineAdd, "w-fit")} disabled={busy}>
         <Plus className="h-3.5 w-3.5" aria-hidden />
-        Link a task
-      </Button>
+        {i18nT("linkATask")}</Button>
     </ProjectTaskPick>
   )
 }

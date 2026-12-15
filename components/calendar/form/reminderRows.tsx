@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
@@ -44,6 +45,8 @@ export function ReminderRows({
   /** The words after the first of the default's ("your default"); none when "". */
   note?: string
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const shown = reminders ?? defaults?.minutes ?? defaultReminders(allDay)
   const mail = reminders === null ? (defaults?.email ?? []) : email
   const [custom, setCustom] = useState<number | null>(null)
@@ -58,13 +61,13 @@ export function ReminderRows({
   const unused = reminderChoices(shown, allDay).find((c) => c.minutes !== null && !shown.includes(c.minutes))
   return (
     <div className="grid gap-0.5" data-form-reminders="">
-      {shown.length === 0 ? <p className="flex h-8 items-center text-ui-sm text-ink-3">No reminder</p> : null}
+      {shown.length === 0 ? <p className="flex h-8 items-center text-ui-sm text-ink-3">{i18nT("noReminder")}</p> : null}
       {shown.map((m, i) => (
         <div key={`${i}-${m}`} className="grid gap-0.5">
           <div className="flex min-w-0 items-center gap-1" data-form-reminder="">
             <Bell className="size-3.5 shrink-0 text-ink-3" aria-hidden="true" />
             <Select value={String(m)} onValueChange={(v) => (v === "custom" ? setCustom(i) : set(i, Number(v)))}>
-              <SelectTrigger id={i === 0 ? id : undefined} className={inlineChoice + " min-w-0"} aria-label={`Reminder ${i + 1}`} dense>
+              <SelectTrigger id={i === 0 ? id : undefined} className={inlineChoice + " min-w-0"} aria-label={i18nT("reminder", { value0: (i + 1) })} dense>
                 <SelectValue>
                   {/* One line: a note with no room wraps to a second, hidden, line, so it drops out whole. */}
                   <span className="flex h-[1lh] min-w-0 flex-wrap overflow-hidden" data-reminder-value="">
@@ -83,25 +86,25 @@ export function ReminderRows({
                         {c.label}
                       </SelectItem>
                     ))}
-                  {allDay ? null : <SelectItem value="custom">Custom…</SelectItem>}
+                  {allDay ? null : <SelectItem value="custom">{i18nT("custom2")}</SelectItem>}
                 </SelectGroup>
               </SelectContent>
             </Select>
             <Select value={mail.includes(m) ? "email" : "popup"} onValueChange={(way) => emit(shown, way === "email" ? [...mail, m] : mail.filter((x) => x !== m))}>
-              <SelectTrigger className={inlineChoice + " shrink-0"} aria-label={`Reminder ${i + 1} comes as`} dense>
+              <SelectTrigger className={inlineChoice + " shrink-0"} aria-label={i18nT("reminderComesAs", { value0: (i + 1) })} dense>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="popup">Pop-up</SelectItem>
-                <SelectItem value="email">Email</SelectItem>
+                <SelectItem value="popup">{i18nT("popUp")}</SelectItem>
+                <SelectItem value="email">{i18nT("email")}</SelectItem>
               </SelectContent>
             </Select>
             <Button
               type="button"
               variant="ghost"
               size="icon-xs"
-              aria-label="Remove reminder"
-              title="Remove reminder"
+              aria-label={i18nT("removeReminder")}
+              title={i18nT("removeReminder")}
               onClick={() => emit(shown.filter((_, j) => j !== i), mail)}
               className="ml-auto shrink-0 text-ink-3 hover:text-ink"
             >
@@ -123,8 +126,7 @@ export function ReminderRows({
       {shown.length < MAX_REMINDERS && unused?.minutes != null ? (
         <Button type="button" variant="ghost" size="sm" className={inlineAdd + " w-fit"} onClick={() => emit([...shown, unused.minutes as number], mail)}>
           <Plus className="size-3.5" aria-hidden="true" />
-          Add a reminder
-        </Button>
+          {i18nT("addAReminder")}</Button>
       ) : null}
     </div>
   )
@@ -132,6 +134,8 @@ export function ReminderRows({
 
 /** A custom reminder: a count and its unit, up to four weeks before; Set, or Cancel (null). */
 function CustomReminder({ minutes, taken, onDone }: { minutes: number; taken: number[]; onDone: (minutes: number | null) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const start = customOf(minutes)
   const [count, setCount] = useState(String(start.count))
   const [unit, setUnit] = useState<CustomUnit>(start.unit)
@@ -143,7 +147,7 @@ function CustomReminder({ minutes, taken, onDone }: { minutes: number; taken: nu
         type="number"
         inputMode="numeric"
         min={0}
-        aria-label="How many"
+        aria-label={i18nT("howMany")}
         value={count}
         onChange={(e) => setCount(e.target.value)}
         onKeyDown={(e) => {
@@ -156,7 +160,7 @@ function CustomReminder({ minutes, taken, onDone }: { minutes: number; taken: nu
         autoFocus
       />
       <Select value={unit} onValueChange={(u) => setUnit(u as CustomUnit)}>
-        <SelectTrigger className={inlineChoice} aria-label="Unit" dense>
+        <SelectTrigger className={inlineChoice} aria-label={i18nT("unit")} dense>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -168,11 +172,9 @@ function CustomReminder({ minutes, taken, onDone }: { minutes: number; taken: nu
         </SelectContent>
       </Select>
       <Button type="button" size="sm" disabled={!!problem} onClick={() => onDone(at)}>
-        Set
-      </Button>
+        {i18nT("set2")}</Button>
       <Button type="button" size="sm" variant="ghost" onClick={() => onDone(null)}>
-        Cancel
-      </Button>
+        {i18nT("cancel")}</Button>
       {problem ? (
         <p className="w-full text-meta text-danger-ink" role="alert">
           {problem}

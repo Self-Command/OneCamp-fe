@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * A table's Share dialog: a read-only link for people outside the workspace,
@@ -37,13 +38,15 @@ export function ShareTableDialog({
   isPrivate?: boolean
   onClose: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="grid-cols-[minmax(0,1fr)] gap-0 overflow-hidden p-0 sm:max-w-[480px]" data-share-dialog="table">
         <DialogHeader className="px-5 pb-0 pt-5 pr-12 text-start">
-          <DialogTitle className="truncate text-title-3 text-ink">Share “{tableName}”</DialogTitle>
+          <DialogTitle className="truncate text-title-3 text-ink">{i18nT("share3")}{tableName}”</DialogTitle>
           <DialogDescription className="text-ui-sm text-ink-2">
-            {editing ? "Choose who edits its rows and columns, and give people outside your workspace a read-only link." : "Give people outside your workspace a read-only link to this table."}
+            {editing ? i18nT("chooseWhoEditsItsRows") : i18nT("givePeopleOutsideYourWorkspace")}
           </DialogDescription>
         </DialogHeader>
         <div className="flex max-h-[min(70dvh,560px)] flex-col overflow-y-auto px-5 pb-5 pt-4">

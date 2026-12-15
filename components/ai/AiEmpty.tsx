@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * The assistant before the first question (hub.md AI3): a small composition
@@ -85,14 +86,16 @@ export function AiEmpty({
   /** Between the sentence and the suggestions: the page's composer. */
   children?: React.ReactNode
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const mod = useModKey()
   const play = useRiseOnce("ai-empty")
   return (
     <div data-ai-empty="" className={cn("flex flex-col items-center px-5 pt-7 pb-2 text-center", className)}>
       <AiComposition play={play} locked={locked} />
-      <h3 className="mt-1.5 text-title-3 font-semibold">{locked ? "AI is off in this workspace" : "Ask about your workspace"}</h3>
+      <h3 className="mt-1.5 text-title-3 font-semibold">{locked ? i18nT("aIIsOffInThis") : i18nT("askAboutYourWorkspace")}</h3>
       <p className="mt-1 max-w-[300px] text-ui leading-[21px] text-ink-2">
-        {locked ? "An admin can turn it on in AI settings." : "It answers from the channels, docs and tasks you can open."}
+        {locked ? i18nT("anAdminCanTurnIt") : i18nT("itAnswersFromTheChannels")}
       </p>
       {children}
       {!locked ? (
@@ -120,8 +123,7 @@ export function AiEmpty({
           <p className="mt-3.5 hidden items-center gap-1 text-meta text-ink-3 sm:flex [@media(pointer:coarse)]:hidden">
             <kbd className="kbd">{mod}</kbd>
             <kbd className="kbd">J</kbd>
-            opens this anywhere
-          </p>
+            {i18nT("opensThisAnywhere")}</p>
         </>
       ) : null}
     </div>

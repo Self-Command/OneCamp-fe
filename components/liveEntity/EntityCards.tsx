@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { parseISO } from "date-fns"
 import { ChatFace } from "@/components/message/chatFace"
@@ -23,6 +24,8 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
  * who has it and when it's due, as its panel says them.
  */
 export function TaskCard({ data }: { id: string; data: TaskChipData }) {
+    const { t: i18nT } = useTranslation();
+  
   const today = useToday()
   return (
     <div data-entity-card="task" className="flex flex-col gap-2">
@@ -31,21 +34,21 @@ export function TaskCard({ data }: { id: string; data: TaskChipData }) {
         <StatusGlyph status={CATEGORY_KIND[data.status] ?? "todo"} size={14} />
         {data.status_name}
       </div>
-      <p className="text-heading text-ink">{data.name || "Untitled task"}</p>
+      <p className="text-heading text-ink">{data.name || i18nT("untitledTask")}</p>
       <div className="flex flex-col">
-        {data.project_name ? <Row label="Project">{<span className="truncate">{data.project_name}</span>}</Row> : null}
-        <Row label="Assignee">
+        {data.project_name ? <Row label={i18nT("project")}>{<span className="truncate">{data.project_name}</span>}</Row> : null}
+        <Row label={i18nT("assignee")}>
           {data.assignee ? (
             <>
               <ChatFace name={data.assignee.name} profileKey={data.assignee.avatar_key} userUUID={data.assignee.uuid} size={18} />
               <span className="truncate">{data.assignee.name}</span>
             </>
           ) : (
-            <span className="text-ink-3">No one yet</span>
+            <span className="text-ink-3">{i18nT("noOneYet")}</span>
           )}
         </Row>
         {data.due ? (
-          <Row label="Due">
+          <Row label={i18nT("due")}>
             <span title={fullDate(parseISO(data.due))}>
               <DueLabel date={parseISO(data.due)} done={isClosedStatus(data.status)} now={parseISO(today)} />
             </span>

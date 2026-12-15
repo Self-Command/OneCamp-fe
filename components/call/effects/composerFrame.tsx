@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The made background's frame (AiBackground.tsx) and what stands in it for the
 // composer. The composer is a lazy chunk of its own that every picker shares
@@ -60,8 +61,10 @@ function useTakesDroppedFocus(to: React.RefObject<HTMLElement | null>) {
 
 /** The composer's own close, after its words in the tab order. */
 export function ComposerClose({ onClose, ref }: { onClose: () => void; ref?: React.Ref<HTMLButtonElement> }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
-    <button ref={ref} type="button" aria-label="Close making one" onClick={onClose} className={cn(LOBBY_GHOST, "absolute right-3 top-3 size-8 rounded-lg px-0 text-ink-3 max-md:size-11")}>
+    <button ref={ref} type="button" aria-label={i18nT("closeMakingOne")} onClick={onClose} className={cn(LOBBY_GHOST, "absolute right-3 top-3 size-8 rounded-lg px-0 text-ink-3 max-md:size-11")}>
       <X className="size-4" />
     </button>
   )
@@ -69,15 +72,16 @@ export function ComposerClose({ onClose, ref }: { onClose: () => void; ref?: Rea
 
 /** The composer's place while its chunk loads: it closes (a chunk that hangs), its Close last, as the composer's is. */
 export function ComposerLoading({ onClose }: ComposerProps) {
+    const { t: i18nT } = useTranslation();
+  
   const close = React.useRef<HTMLButtonElement>(null)
   useTakesDroppedFocus(close)
   return (
     <div data-made-background="" aria-busy="true" className={FRAME}>
       <div className={HEAD}>
-        <span className={TITLE}>Describe a background</span>
+        <span className={TITLE}>{i18nT("describeABackground")}</span>
         <span role="status" className="sr-only">
-          Loading…
-        </span>
+          {i18nT("loading")}</span>
       </div>
       <div aria-hidden className="h-11 animate-shimmer rounded-[10px] bg-white/[0.06] md:h-9" />
       <div aria-hidden className="flex flex-wrap gap-1.5">
@@ -95,20 +99,21 @@ export function ComposerLoading({ onClose }: ComposerProps) {
 
 /** The composer's chunk couldn't load (offline for a moment): its frame says so, asks again on Try again, and closes. */
 export function ComposerUnloaded({ onClose, retry }: ComposerProps & { retry: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const again = React.useRef<HTMLButtonElement>(null)
   useTakesDroppedFocus(again)
   return (
     <div data-made-background="" className={FRAME}>
       <div className={HEAD}>
-        <span className={TITLE}>Describe a background</span>
+        <span className={TITLE}>{i18nT("describeABackground")}</span>
       </div>
       <p role="alert" className="text-meta text-[#FFB4B8]">
         {FAILED}
       </p>
       <div className="flex">
         <button ref={again} type="button" onClick={retry} className={act("neutral", "h-11 rounded-[10px] md:h-8")}>
-          Try again
-        </button>
+          {i18nT("tryAgain")}</button>
       </div>
       <ComposerClose onClose={onClose} />
     </div>

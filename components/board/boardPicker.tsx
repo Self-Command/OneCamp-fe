@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * Pick a board, for what it is picked for (PURPOSES), most recently edited
@@ -54,13 +55,15 @@ const PURPOSES: Record<BoardPurpose, { title: string; description: string; edita
 
 /** One board to pick: its name, and when it was last changed. */
 function BoardRow({ board, onPick }: { board: BoardListItem; onPick: (board: string, title: string) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const edited = useRelativeTime(board.board_updated_at ?? null)
   return (
     <button type="button" onClick={() => onPick(board.board_uuid, board.board_title || "Untitled board")} {...ix("row")} className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-left">
       <Presentation className="size-4 shrink-0 text-ink-3" aria-hidden />
       <span className="flex min-w-0 flex-col">
-        <span className="truncate text-ui font-medium text-ink">{board.board_title || "Untitled board"}</span>
-        {edited ? <span className="text-meta text-ink-3">Edited {edited}</span> : null}
+        <span className="truncate text-ui font-medium text-ink">{board.board_title || i18nT("untitledBoard")}</span>
+        {edited ? <span className="text-meta text-ink-3">{i18nT("edited2")}{" "}{edited}</span> : null}
       </span>
     </button>
   )
@@ -78,6 +81,8 @@ export default function BoardPicker({
   onNew?: () => void
   onClose: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const words = PURPOSES[purpose]
   const [search, setSearch] = React.useState("")
   const term = useDebounce(search, 350)
@@ -105,13 +110,11 @@ export default function BoardPicker({
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
-            Cancel
-          </Button>
+            {i18nT("cancel")}</Button>
           {onNew ? (
             <Button onClick={makeNew} className="gap-1.5">
               <Plus aria-hidden />
-              New board
-            </Button>
+              {i18nT("newBoard")}</Button>
           ) : null}
         </>
       }

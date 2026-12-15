@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The team pages the reader is asked to host or hosts (gcal-7 H4w I): their own rows only.
 import * as React from "react"
@@ -22,6 +23,8 @@ export interface HostedPage {
 }
 
 export function BookingHosting() {
+    const { t: i18nT } = useTranslation();
+  
   const { data, isLoading, isError, mutate } = useFetch<{ data: HostedPage[] }>(HOSTING)
   const { makeRequest, isSubmitting } = usePost()
   const confirm = useConfirm()
@@ -47,9 +50,9 @@ export function BookingHosting() {
   // A refusal is said in the dialog.
   const leave = (r: HostedPage) =>
     confirm({
-      title: `Leave the booking page “${r.title}”?`,
-      description: "Bookings already made with you stay yours.",
-      confirmText: "Leave booking page",
+      title: i18nT("leaveTheBookingPage", { value0: (r.title) }),
+      description: i18nT("bookingsAlreadyMadeWithYou"),
+      confirmText: i18nT("leaveBookingPage"),
       destructive: true,
       onConfirm: async () => {
         await send(r, false)
@@ -62,7 +65,7 @@ export function BookingHosting() {
   if (isLoading || (!(isError && !data) && rows.length === 0)) return null
   return (
     <section className="mb-6 grid gap-2" data-booking-hosting="">
-      <h2 className="px-1 text-ui font-semibold text-ink-2">Pages you host</h2>
+      <h2 className="px-1 text-ui font-semibold text-ink-2">{i18nT("pagesYouHost")}</h2>
       <div className="rounded-[16px] bg-sheet p-2 shadow-e1 ring-1 ring-line">
         {isError && !data ? (
           <ErrorState compact subject="pages you host" onRetry={() => void mutate()} />
@@ -78,23 +81,20 @@ export function BookingHosting() {
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-ui font-medium text-ink">{r.title}</span>
                     <span className="block truncate text-meta text-ink-3">
-                      {r.owner_name}&apos;s page · <span className={invited ? "font-medium text-brand-text" : undefined}>{invited ? "Invited" : "Hosting"}</span>
+                      {r.owner_name}{i18nT("sPage")}{" "}<span className={invited ? "font-medium text-brand-text" : undefined}>{invited ? i18nT("invited") : "Hosting"}</span>
                     </span>
                   </span>
                   <span className="flex shrink-0 gap-1.5 max-sm:w-full max-sm:justify-end">
                     {invited ? (
                       <>
                         <Button size="sm" busy={isSubmitting} onClick={() => void answer(r, true)}>
-                          Accept
-                        </Button>
+                          {i18nT("accept")}</Button>
                         <Button size="sm" variant="ghost" busy={isSubmitting} onClick={() => void answer(r, false)}>
-                          Decline
-                        </Button>
+                          {i18nT("decline")}</Button>
                       </>
                     ) : (
                       <Button size="sm" variant="ghost" busy={isSubmitting} onClick={() => leave(r)}>
-                        Leave
-                      </Button>
+                        {i18nT("leave")}</Button>
                     )}
                   </span>
                   {refused[r.page_id] && <p role="alert" className="w-full pl-[42px] text-meta text-danger-ink">{refused[r.page_id]}</p>}

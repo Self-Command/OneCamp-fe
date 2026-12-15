@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The task panel's Points row (linear-05), in a project that estimates in
 // points. Its scale comes with the task (lib/work/panelIncludes), so the row
@@ -38,6 +39,8 @@ const value = lazyPart<PointsValueProps>(() => import("@/components/task/taskPoi
 })
 
 export function TaskPointsRow({ taskUUID, projectUUID, points, canEdit }: Omit<PointsValueProps, "scale">) {
+    const { t: i18nT } = useTranslation();
+  
   const estimates = useEstimates(projectUUID)
   const answer = estimates.data
   const scale = answer?.data?.scale
@@ -53,11 +56,11 @@ export function TaskPointsRow({ taskUUID, projectUUID, points, canEdit }: Omit<P
   if (refused || (!failed && !scale && !later)) return null
   return (
     <div className={propertyRow()} data-property="points" data-field-empty={points === undefined ? "" : undefined}>
-      <span className={propertyLabel}>Points</span>
+      <span className={propertyLabel}>{i18nT("points")}</span>
       {scale ? (
         <value.Part taskUUID={taskUUID} projectUUID={projectUUID} points={points} scale={scale} canEdit={canEdit} />
       ) : madeOffline(taskUUID) ? (
-        <PartLater data-points-later="">{"Set points when you're back online"}</PartLater>
+        <PartLater data-points-later="">{i18nT("setPointsWhenYouRe")}</PartLater>
       ) : (
         <PartRetry what="the points" retry={() => void estimates.mutate()} />
       )}

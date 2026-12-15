@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { SavedTaskViewsPanel } from "@/components/task/savedTaskViews"
@@ -53,6 +54,8 @@ interface DocOptionsDrawerProps {
 }
 
 export function TaskFilterDrawer({ drawerOpenState, setOpenState }: DocOptionsDrawerProps) {
+      const { t: i18nT } = useTranslation();
+    
     const [activeTab, setActiveTab] = React.useState("sort")
     const selfProfile = useFetchOnlyOnce<UserProfileInterface>(GetEndpointUrl.SelfProfile)
     const dispatch = useDispatch()
@@ -94,11 +97,11 @@ export function TaskFilterDrawer({ drawerOpenState, setOpenState }: DocOptionsDr
     })
 
     const filterCategories = [
-        { id: "views", label: "Views" },
-        { id: "sort", label: "Sort" },
-        { id: "priority", label: "Priority" },
-        { id: "status", label: "Status" },
-        { id: "project", label: "Project" },
+        { id: "views", label: i18nT("views") },
+        { id: "sort", label: i18nT("sort") },
+        { id: "priority", label: i18nT("priority") },
+        { id: "status", label: i18nT("status") },
+        { id: "project", label: i18nT("project") },
     ]
 
     const sortOptions = DATE_SORTS
@@ -257,7 +260,7 @@ export function TaskFilterDrawer({ drawerOpenState, setOpenState }: DocOptionsDr
                 <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 w-full flex-1 flex-col">
                     <DrawerHeader className="flex shrink-0 flex-row items-start justify-between gap-2 text-left">
                         <div className="min-w-0">
-                            <DrawerTitle>Sort and filter</DrawerTitle>
+                            <DrawerTitle>{i18nT("sortAndFilter")}</DrawerTitle>
                             <DrawerDescription></DrawerDescription>
                         </div>
                         {/* Insights (L32): My tasks' report, the reader's own work, narrowed to these filters. */}
@@ -293,8 +296,8 @@ export function TaskFilterDrawer({ drawerOpenState, setOpenState }: DocOptionsDr
                             </div>
                         </div>
                         <DrawerFooter className="flex shrink-0 flex-row space-x-2 w-full">
-                            <Button type="button" variant="outline" className="flex-1" onClick={handleClear}>Clear filters</Button>
-                            <Button type="submit" className="flex-1">Apply</Button>
+                            <Button type="button" variant="outline" className="flex-1" onClick={handleClear}>{i18nT("clearFilters")}</Button>
+                            <Button type="submit" className="flex-1">{i18nT("apply")}</Button>
                         </DrawerFooter>
                     </div>
                 </form>

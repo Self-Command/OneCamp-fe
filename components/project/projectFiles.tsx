@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { useDispatch, useSelector } from "react-redux"
@@ -166,6 +167,8 @@ export function filesTabState(
  * here, and for someone who can add files, Upload.
  */
 export function ProjectFilesEmpty({ onAdd, canAdd, className }: { onAdd?: () => void; canAdd?: boolean; className?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const can = !!onAdd || !!canAdd
   return (
     <div
@@ -177,15 +180,14 @@ export function ProjectFilesEmpty({ onAdd, canAdd, className }: { onAdd?: () => 
     >
       <EmptyState
         illustration={<SpotPlug />}
-        title={can ? "Drop files here" : "No attachments yet"}
+        title={can ? i18nT("dropFilesHere") : i18nT("noAttachmentsYet")}
         // What lives here, now that the project's Docs & Files is its own tab (docs F1b, agreed with PROJ-LEAD-4).
-        description="Files added to this project's tasks and comments show up here."
+        description={i18nT("filesAddedToThisProject")}
         action={
           onAdd && (
             <Button variant="secondary" size="sm" onClick={onAdd} className="gap-1.5">
               <Upload className="size-3.5" aria-hidden="true" />
-              Upload
-            </Button>
+              {i18nT("upload")}</Button>
           )
         }
       />
@@ -195,13 +197,17 @@ export function ProjectFilesEmpty({ onAdd, canAdd, className }: { onAdd?: () => 
 
 /** A search through a project's files that found nothing. */
 export function ProjectFilesNoMatch({ query, className }: { query: string; className?: string }) {
-  return <EmptyState illustration={<SpotSearch />} title={`No files match “${query}”`} className={className} />
+    const { t: i18nT } = useTranslation();
+  
+  return <EmptyState illustration={<SpotSearch />} title={i18nT("noFilesMatch", { value0: (query) })} className={className} />
 }
 
 /** A project's files while they load: cards (or rows) the size of the real ones. */
 export function ProjectFilesSkeleton({ view = "grid" }: { view?: "grid" | "list" }) {
+    const { t: i18nT } = useTranslation();
+  
   return view === "list" ? (
-    <div role="status" aria-label="Loading files" className="grid">
+    <div role="status" aria-label={i18nT("loadingFiles")} className="grid">
       {Array.from({ length: 4 }).map((_, i) => (
         <div key={i} aria-hidden="true" className="flex h-14 items-center gap-3 border-b border-line">
           <Skeleton className="size-8 rounded-md" />
@@ -210,7 +216,7 @@ export function ProjectFilesSkeleton({ view = "grid" }: { view?: "grid" | "list"
       ))}
     </div>
   ) : (
-    <div role="status" aria-label="Loading files" className="grid grid-cols-[repeat(auto-fill,minmax(176px,1fr))] gap-4">
+    <div role="status" aria-label={i18nT("loadingFiles")} className="grid grid-cols-[repeat(auto-fill,minmax(176px,1fr))] gap-4">
       {Array.from({ length: 4 }).map((_, i) => (
         <Skeleton key={i} aria-hidden="true" className="h-44 rounded-xl" />
       ))}

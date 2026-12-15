@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A task's customer requests in its panel (linear-25): how many customers
 // asked for it and, for the people money is for, their revenue; each request
@@ -40,6 +41,8 @@ export const inAppLink = (link?: string): link is string =>
 const notOffline = () => false
 
 export default function TaskCustomerRequests({ taskUUID, canAdd }: { taskUUID: string; canAdd: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   // Members only: a guest (a client among them) never sees customers, and isn't asked.
   const member = useIsMember()
   const read = useFetch<TaskRequests>(member ? taskRequestsPath(taskUUID) : "", undefined, undefined, OWN_ERRORS)
@@ -58,7 +61,7 @@ export default function TaskCustomerRequests({ taskUUID, canAdd }: { taskUUID: s
     try {
       await read.mutate(await removeRequest(taskUUID, id), { revalidate: false })
     } catch (e) {
-      toast({ title: "Couldn't take that request off", description: apiErrorMessage(e), variant: "destructive" })
+      toast({ title: i18nT("couldnTTakeThatRequest"), description: apiErrorMessage(e), variant: "destructive" })
     } finally {
       setBusy(false)
     }
@@ -68,16 +71,16 @@ export default function TaskCustomerRequests({ taskUUID, canAdd }: { taskUUID: s
   return (
     <section className="mb-4" data-task-requests="">
       <div className="mb-2 flex items-center justify-between gap-2">
-        <h3 className={panelSection}>Customer requests</h3>
+        <h3 className={panelSection}>{i18nT("customerRequests")}</h3>
         {data && data.demand.customers > 0 && (
           <span data-demand="" className="rounded-sm bg-camp-sun-tint px-2 py-0.5 text-meta font-[510] tabular-nums text-camp-sun-ink">
             {demandWords(data.demand)}
           </span>
         )}
-        {(busy || (read.isLoading && !data && !later)) && <Loader2 aria-label="Loading" className="size-3.5 animate-spin text-muted-foreground" />}
+        {(busy || (read.isLoading && !data && !later)) && <Loader2 aria-label={i18nT("loading4")} className="size-3.5 animate-spin text-muted-foreground" />}
       </div>
       {later ? (
-        <PartLater>{"Customer requests show when you're back online"}</PartLater>
+        <PartLater>{i18nT("customerRequestsShowWhenYou")}</PartLater>
       ) : read.isError && !data ? (
         <PartRetry what="the customer requests" retry={() => void read.mutate()} />
       ) : (
@@ -94,7 +97,7 @@ export default function TaskCustomerRequests({ taskUUID, canAdd }: { taskUUID: s
                     type="button"
                     onClick={() => void remove(r.id)}
                     disabled={busy}
-                    aria-label={`Take off ${r.customer.name}'s request`}
+                    aria-label={i18nT("takeOffSRequest", { value0: (r.customer.name) })}
                     className="flex size-7 shrink-0 items-center justify-center rounded-md text-ink-3 outline-none hover:bg-hover hover:text-ink focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <X className="size-3.5" />
@@ -103,7 +106,7 @@ export default function TaskCustomerRequests({ taskUUID, canAdd }: { taskUUID: s
               </div>
               <blockquote className="mt-1 line-clamp-4 whitespace-pre-line border-l-2 border-camp-sun pl-2 text-sm text-ink-2">{r.quote}</blockquote>
               <p className="mt-1 text-meta text-ink-3">
-                {r.added_by ? `Added by ${r.added_by}` : "Added"}
+                {r.added_by ? i18nT("addedBy", { value0: (r.added_by) }) : i18nT("added2")}
                 {inAppLink(r.source_link) && (
                   <>
                     {" · "}
@@ -115,7 +118,7 @@ export default function TaskCustomerRequests({ taskUUID, canAdd }: { taskUUID: s
               </p>
             </div>
           ))}
-          {data?.requests.length === 0 && !canAdd && <p className="text-sm text-muted-foreground">No customer has asked for it yet.</p>}
+          {data?.requests.length === 0 && !canAdd && <p className="text-sm text-muted-foreground">{i18nT("noCustomerHasAskedFor")}</p>}
           {canAdd && data && <AddRequest taskUUID={taskUUID} onAdded={(next) => void read.mutate(next, { revalidate: false })} />}
         </div>
       )}
@@ -125,6 +128,8 @@ export default function TaskCustomerRequests({ taskUUID, canAdd }: { taskUUID: s
 
 /** "Add a request": a listed customer or a new one (components/customers/CustomerPick), and what they asked, typed or pasted. */
 function AddRequest({ taskUUID, onAdded }: { taskUUID: string; onAdded: (next: TaskRequests) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [open, setOpen] = React.useState(false)
   const [customer, setCustomer] = React.useState<PickedCustomer | null>(null)
   const [domain, setDomain] = React.useState("")
@@ -144,7 +149,7 @@ function AddRequest({ taskUUID, onAdded }: { taskUUID: string; onAdded: (next: T
       onAdded(await addRequest({ taskUUID, quote, ...customerOf(customer, domain) }))
       reset()
     } catch (e) {
-      toast({ title: "Couldn't add that request", description: apiErrorMessage(e), variant: "destructive" })
+      toast({ title: i18nT("couldnTAddThatRequest"), description: apiErrorMessage(e), variant: "destructive" })
     } finally {
       setSaving(false)
     }
@@ -154,21 +159,18 @@ function AddRequest({ taskUUID, onAdded }: { taskUUID: string; onAdded: (next: T
     return (
       <Button type="button" variant="ghost" size="sm" className={cn(inlineAdd, "w-fit")} onClick={() => setOpen(true)}>
         <Plus className="h-3.5 w-3.5" aria-hidden />
-        Add a request
-      </Button>
+        {i18nT("addARequest")}</Button>
     )
   }
   return (
     <div data-add-request="" className="grid gap-2 rounded-lg border border-line p-2">
       <CustomerPick value={customer} onChange={setCustomer} domain={domain} onDomainChange={setDomain} />
-      <Textarea aria-label="What they asked" placeholder="What they asked, in their words" value={quote} onChange={(e) => setQuote(e.target.value)} rows={3} />
+      <Textarea aria-label={i18nT("whatTheyAsked")} placeholder={i18nT("whatTheyAskedInTheir")} value={quote} onChange={(e) => setQuote(e.target.value)} rows={3} />
       <div className="flex justify-end gap-2">
         <Button type="button" variant="ghost" size="sm" onClick={reset} disabled={saving}>
-          Cancel
-        </Button>
+          {i18nT("cancel")}</Button>
         <Button type="button" size="sm" onClick={() => void save()} busy={saving} disabled={!customer || !quote.trim()}>
-          Add request
-        </Button>
+          {i18nT("addRequest")}</Button>
       </div>
     </div>
   )

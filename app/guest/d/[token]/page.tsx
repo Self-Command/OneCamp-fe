@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { use, useEffect, useState } from "react";
 import { PublicFrame } from "@/components/guest/PublicFrame";
@@ -14,6 +15,8 @@ import { GuestDoc } from "@/components/guest/GuestDoc";
  * On a phone there is no card: the sheet runs full width.
  */
 export default function GuestDocPage({ params }: { params: Promise<{ token: string }> }) {
+      const { t: i18nT } = useTranslation();
+    
     const { token } = use(params);
     // ?unlock=1 is a password page's way in (docs C6): the server's page sends
     // the reader here for its password, and back with its unlock.
@@ -23,7 +26,7 @@ export default function GuestDocPage({ params }: { params: Promise<{ token: stri
     if (mode === null) {
         return (
             <PublicFrame surface="guest-doc" mainClassName="sm:px-6 sm:pt-12">
-                <PublicPaperSkeleton label="Opening the shared document…" />
+                <PublicPaperSkeleton label={i18nT("openingTheSharedDocument")} />
             </PublicFrame>
         );
     }

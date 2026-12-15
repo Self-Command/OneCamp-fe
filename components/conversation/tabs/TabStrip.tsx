@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react"
 import { useSearchParams } from "next/navigation"
@@ -49,6 +50,8 @@ function useAddressTab(): [string | null, (id: string | null) => void] {
  * there is a tab or the reader may add one, and otherwise gives the room back.
  */
 export function TabStrip({ conversation, open, onOpen, phone }: { conversation: TabbedRef; open: string | null; onOpen: (id: string | null) => void; phone: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   const { tabs, failed, run } = useTabs(conversation)
   const [named, writeAddress] = useAddressTab()
   const [picking, setPicking] = useState(false)
@@ -97,11 +100,10 @@ export function TabStrip({ conversation, open, onOpen, phone }: { conversation: 
         phone ? "snap-x overflow-x-auto px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" : "overflow-x-auto px-4 [scrollbar-width:thin]",
       )}
     >
-      <div ref={listRef} role="tablist" aria-label="Conversation tabs" className="flex items-center gap-1" onKeyDown={onKeyDown}>
+      <div ref={listRef} role="tablist" aria-label={i18nT("conversationTabs")} className="flex items-center gap-1" onKeyDown={onKeyDown}>
         <button type="button" role="tab" aria-selected={open === null} tabIndex={open === null ? 0 : -1} className={TAB} onClick={() => choose(null)}>
           <MessageSquare className="size-3.5 shrink-0 text-brand" aria-hidden="true" />
-          Messages
-        </button>
+          {i18nT("messages")}</button>
         {tabs.tabs.map((tab) => {
           const name = tabName(tab)
           // Its menu, on the server's word for this reader (rename and remove: can_change; move: can_add).
@@ -111,7 +113,7 @@ export function TabStrip({ conversation, open, onOpen, phone }: { conversation: 
             <TabMenu conversation={conversation} tab={tab} tabs={tabs} run={run} onRemoved={joined ? () => choose(null) : undefined}>
               <button
                 type="button"
-                aria-label={`${name} tab options`}
+                aria-label={i18nT("tabOptions", { value0: (name) })}
                 className={cn(
                   "inline-flex h-7 items-center px-1 text-ink-3 hover:text-ink focus-visible:outline-2 focus-visible:outline-ring",
                   joined ? "rounded-r-md bg-raised shadow-e1" : "rounded-md transition-colors hover:bg-hover data-[state=open]:bg-hover data-[state=open]:text-ink",
@@ -128,7 +130,7 @@ export function TabStrip({ conversation, open, onOpen, phone }: { conversation: 
                 <a role="tab" aria-selected={false} tabIndex={-1} data-tab-id={tab.id} href={href || undefined} target="_blank" rel="noopener noreferrer" className={TAB} title={tab.url}>
                   <TabMark tab={tab} />
                   <span className="truncate">{name}</span>
-                  <ExternalLink className="size-3 shrink-0 text-ink-3" aria-label="opens in a new window" />
+                  <ExternalLink className="size-3 shrink-0 text-ink-3" aria-label={i18nT("opensInANewWindow")} />
                 </a>
                 {managed ? options(false) : null}
               </span>
@@ -147,10 +149,10 @@ export function TabStrip({ conversation, open, onOpen, phone }: { conversation: 
         })}
       </div>
       {tabs.can_add ? (
-        <WithTooltip label={full ? `This conversation has ${tabs.max} tabs, the most it holds` : "Add a tab"}>
+        <WithTooltip label={full ? i18nT("thisConversationHasTabsThe", { value0: (tabs.max) }) : i18nT("addATab")}>
           <button
             type="button"
-            aria-label="Add a tab"
+            aria-label={i18nT("addATab")}
             disabled={full}
             onClick={() => setPicking(true)}
             className="ml-0.5 inline-flex size-7 shrink-0 items-center justify-center rounded-md text-ink-3 transition-colors hover:bg-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50"

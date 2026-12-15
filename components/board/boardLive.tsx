@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * A board's presence beyond the lasers (miro-20), a chunk of its own that BoardCursors draws once the board is up,
@@ -494,6 +495,8 @@ function useChat(awareness: Awareness, can: boolean) {
 }
 
 export default function BoardLive({ api, awareness, view, size, cursors, named, publish, hidden, setHidden, still, colours, aiColours, layer }: BoardLiveProps) {
+    const { t: i18nT } = useTranslation();
+  
   const host = layer?.parentElement ?? null
   const placed = placeCursors(cursors, view, size, colours)
   const { chats, outlined, ai } = useLiveFields(awareness, named)
@@ -554,12 +557,12 @@ export default function BoardLive({ api, awareness, view, size, cursors, named, 
         >
           <input
             name="said"
-            aria-label="Cursor chat: a few words for everyone on the board"
+            aria-label={i18nT("cursorChatAFewWords")}
             ref={focusInPlace}
             autoComplete="off"
             maxLength={CHAT_MAX}
             enterKeyHint="send"
-            placeholder="Say something…"
+            placeholder={i18nT("saySomething")}
             data-escape-own=""
             className="h-9 w-[240px] rounded-md bg-raised px-3 text-ui text-ink shadow-e1 outline-none ring-1 ring-line focus:focus-halo"
             onKeyDown={(e) => {
@@ -573,7 +576,7 @@ export default function BoardLive({ api, awareness, view, size, cursors, named, 
           />
           {chat.slow && (
             <span role="status" className="block w-[240px] rounded-md bg-raised px-2 py-1 text-ui-sm text-ink-2 shadow-e1">
-              {"That's a lot at once. Try again in a few seconds."}
+              {i18nT("thatSALotAt")}
             </span>
           )}
         </form>

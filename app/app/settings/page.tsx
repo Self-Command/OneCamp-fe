@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useEffect } from "react"
 import { useRouter } from "next/navigation"
@@ -40,6 +41,8 @@ const YOUR_SECTIONS = SETTINGS_PLACES.flatMap((p) => (p.group === "you" && p.set
  * lists links: Settings opens on Profile.
  */
 export default function SettingsPage() {
+    const { t: i18nT } = useTranslation();
+  
   const { can, isLoading } = useCapabilities()
   const ai = useFeatureState(FEATURE_AI)
   const { isMobile } = useMedia()
@@ -53,10 +56,10 @@ export default function SettingsPage() {
   return (
     <div className="space-y-6">
       {/* The phone's top bar says "Settings". */}
-      <h1 className="sr-only">Settings</h1>
+      <h1 className="sr-only">{i18nT("settings")}</h1>
       <PhoneProfileCard />
-      <nav aria-label="Settings" className="space-y-6">
-        <PhoneSettingsGroup label="You">
+      <nav aria-label={i18nT("settings")} className="space-y-6">
+        <PhoneSettingsGroup label={i18nT("you")}>
           {YOUR_SECTIONS.map((s) => {
             const access = sectionAccess(s, { can, capabilitiesKnown: !isLoading, ai })
             if (access === "hidden") return null
@@ -65,8 +68,8 @@ export default function SettingsPage() {
           })}
         </PhoneSettingsGroup>
         {isAdmin && (
-          <PhoneSettingsGroup label="Workspace">
-            <PhoneSettingsRow href="/app/admin" label="Admin" icon={Shield} hue={SETTINGS_GROUP_HUE.workspace} />
+          <PhoneSettingsGroup label={i18nT("workspace")}>
+            <PhoneSettingsRow href="/app/admin" label={i18nT("admin")} icon={Shield} hue={SETTINGS_GROUP_HUE.workspace} />
           </PhoneSettingsGroup>
         )}
       </nav>

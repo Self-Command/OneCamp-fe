@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import React from "react"
 import { Button } from "@/components/ui/button"
@@ -34,17 +35,18 @@ function splitList(s: string): string[] {
 
 // A compact pass/fail/score chip for one scored run.
 const ScoreBadge: React.FC<{ score?: EvalScore }> = ({ score }) => {
-  if (!score) return <span className="text-2xs text-muted-foreground">not run yet</span>
+    const { t: i18nT } = useTranslation();
+  
+  if (!score) return <span className="text-2xs text-muted-foreground">{i18nT("notRunYet")}</span>
   if (score.inconclusive) {
     return (
       <Badge variant="secondary" className="text-2xs" title={score.reason || "inconclusive"}>
-        Inconclusive
-      </Badge>
+        {i18nT("inconclusive")}</Badge>
     )
   }
   const cls = score.passed ? "text-success-ink" : "text-danger-ink"
   return (
-    <span className={cn("inline-flex items-center gap-1 text-2xs font-medium", cls)} title={`${score.score}% of checks met`}>
+    <span className={cn("inline-flex items-center gap-1 text-2xs font-medium", cls)} title={i18nT("ofChecksMet", { value0: (score.score) })}>
       {score.passed ? <Check className="h-3 w-3" /> : <X className="h-3 w-3" />}
       {score.passed ? "Pass" : "Fail"} · {score.score}%
     </span>
@@ -55,6 +57,8 @@ const ScoreBadge: React.FC<{ score?: EvalScore }> = ({ score }) => {
 // owner saves "what good looks like" once, runs the suite, and sees a pass/fail
 // per scenario — so they can prove the agent behaves before shipping a change.
 export const AgentEvalSection: React.FC<{ agentId: string }> = ({ agentId }) => {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const confirm = useConfirm()
   const [scenarios, setScenarios] = React.useState<EvalScenario[]>([])
@@ -131,8 +135,8 @@ export const AgentEvalSection: React.FC<{ agentId: string }> = ({ agentId }) => 
     const scenario = scenarios.find((s) => s.id === id)
     confirm({
       title: scenario?.name ? `Delete the test "${scenario.name}"?` : "Delete this test?",
-      description: "The test and what it expects are removed. This can't be undone.",
-      confirmText: "Delete test",
+      description: i18nT("theTestAndWhatIt"),
+      confirmText: i18nT("deleteTest"),
       destructive: true,
       onConfirm: () => {
         void deleteScenario(id)
@@ -156,7 +160,7 @@ export const AgentEvalSection: React.FC<{ agentId: string }> = ({ agentId }) => 
       const res = await runEvalScenario(id)
       setResults((r) => ({ ...r, [id]: res.result }))
     } catch (e) {
-      toast({ title: "Couldn't run the test", description: saidHere(e, "Try again in a moment."), variant: "destructive" })
+      toast({ title: i18nT("couldnTRunTheTest"), description: saidHere(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
     } finally {
       setRunningId(null)
     }
@@ -172,7 +176,7 @@ export const AgentEvalSection: React.FC<{ agentId: string }> = ({ agentId }) => 
       setResults(next)
       setSuite({ passed: res.passed, scored: res.scored, total: res.total })
     } catch (e) {
-      toast({ title: "Couldn't run the tests", description: saidHere(e, "Try again in a moment."), variant: "destructive" })
+      toast({ title: i18nT("couldnTRunTheTests"), description: saidHere(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
     } finally {
       setRunningAll(false)
     }
@@ -182,10 +186,9 @@ export const AgentEvalSection: React.FC<{ agentId: string }> = ({ agentId }) => 
     <div className="grid gap-2 border-t pt-3">
       <div className="flex items-center justify-between">
         <div>
-          <Label className="text-sm">Saved tests</Label>
+          <Label className="text-sm">{i18nT("savedTests")}</Label>
           <p className="text-xs text-muted-foreground">
-            Save what a good answer looks like, then run the tests after a change to catch anything it broke.
-          </p>
+            {i18nT("saveWhatAGoodAnswer")}</p>
         </div>
         <div className="flex items-center gap-2">
           {/* The suite's pass rate as a ring at the top (design v3, admin
@@ -194,31 +197,30 @@ export const AgentEvalSection: React.FC<{ agentId: string }> = ({ agentId }) => 
             <ProgressRing
               value={Math.round((suite.passed / suite.scored) * 100)}
               size={28}
-              label={`${suite.passed} of ${suite.scored} tests passing`}
+              label={i18nT("ofTestsPassing", { value0: (suite.passed), value1: (suite.scored) })}
               className="shrink-0"
             />
           )}
           {suite && (
             <span className="text-xs tabular-nums text-muted-foreground" data-eval-pass-rate="">
-              {suite.scored > 0 ? `${Math.round((suite.passed / suite.scored) * 100)}% passing (${suite.passed} of ${suite.scored})` : "No result yet"}
+              {suite.scored > 0 ? i18nT("passingOf", { value0: (Math.round((suite.passed / suite.scored) * 100)), value1: (suite.passed), value2: (suite.scored) }) : i18nT("noResultYet")}
             </span>
           )}
           <Button variant="outline" size="sm" onClick={handleRunAll} disabled={runningAll || scenarios.length === 0}>
-            {runningAll ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Run all"}
+            {runningAll ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : i18nT("runAll")}
           </Button>
         </div>
       </div>
 
       {loading && scenarios.length === 0 ? (
-        <div role="status" aria-label="Loading the saved tests">
+        <div role="status" aria-label={i18nT("loadingTheSavedTests")}>
           <SkeletonRows rows={2} avatar={false} />
         </div>
       ) : failed ? (
         <div className="flex flex-wrap items-center gap-2">
-          <p role="alert" className="text-xs text-muted-foreground">Couldn&apos;t load the saved tests.<SaysLoadFailure /></p>
+          <p role="alert" className="text-xs text-muted-foreground">{i18nT("couldnTLoadTheSaved")}<SaysLoadFailure /></p>
           <Button variant="outline" size="sm" className="h-8" onClick={() => void load()}>
-            Try again
-          </Button>
+            {i18nT("tryAgain")}</Button>
         </div>
       ) : (
         <div data-settings-card="" className="set-card">
@@ -239,16 +241,16 @@ export const AgentEvalSection: React.FC<{ agentId: string }> = ({ agentId }) => 
               </div>
               <div className="flex shrink-0 items-center gap-2">
                 <ScoreBadge score={results[s.id]} />
-                <Button variant="ghost" size="sm" aria-label={`Run ${s.name}`} onClick={() => handleRunOne(s.id)} disabled={runningId === s.id}>
-                  {runningId === s.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Run"}
+                <Button variant="ghost" size="sm" aria-label={i18nT("run", { value0: (s.name) })} onClick={() => handleRunOne(s.id)} disabled={runningId === s.id}>
+                  {runningId === s.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : i18nT("run2")}
                 </Button>
                 <Button
                   variant="ghost"
                   size="icon"
-                  aria-label={`Delete ${s.name}`}
+                  aria-label={i18nT("delete2", { value0: (s.name) })}
                   className="h-7 w-7 text-danger-ink hover:text-danger-ink"
                   onClick={() => handleDelete(s.id)}
-                  title="Delete test"
+                  title={i18nT("deleteTest")}
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </Button>
@@ -256,14 +258,14 @@ export const AgentEvalSection: React.FC<{ agentId: string }> = ({ agentId }) => 
             </div>
           ))}
           {scenarios.length === 0 && (
-            <p className="px-4 py-3 text-xs text-muted-foreground">No saved tests yet. Add one below.</p>
+            <p className="px-4 py-3 text-xs text-muted-foreground">{i18nT("noSavedTestsYetAdd")}</p>
           )}
         </div>
       )}
 
       {/* Labelled fields: placeholders alone vanish as you type. */}
       <div className="mt-1 grid gap-3 rounded-lg bg-muted/20 p-2.5">
-        <Field label="Test name" error={errors.name}>
+        <Field label={i18nT("testName")} error={errors.name}>
           <Input
             ref={nameRef}
             value={name}
@@ -271,12 +273,12 @@ export const AgentEvalSection: React.FC<{ agentId: string }> = ({ agentId }) => 
               setName(e.target.value)
               if (errors.name) setErrors((er) => ({ ...er, name: undefined }))
             }}
-            placeholder="Creates a task for a blocker…"
+            placeholder={i18nT("createsATaskForA")}
             maxLength={120}
             autoComplete="off"
           />
         </Field>
-        <Field label="Prompt" error={errors.prompt}>
+        <Field label={i18nT("prompt")} error={errors.prompt}>
           <Input
             ref={promptRef}
             value={prompt}
@@ -284,22 +286,21 @@ export const AgentEvalSection: React.FC<{ agentId: string }> = ({ agentId }) => 
               setPrompt(e.target.value)
               if (errors.prompt) setErrors((er) => ({ ...er, prompt: undefined }))
             }}
-            placeholder="What to ask the agent…"
+            placeholder={i18nT("whatToAskTheAgent")}
             maxLength={4000}
             autoComplete="off"
           />
         </Field>
-        <Field label="Answer must mention (optional)" help="Separated by commas.">
+        <Field label={i18nT("answerMustMentionOptional")} help="Separated by commas.">
           <Input value={mustContain} onChange={(e) => setMustContain(e.target.value)} autoComplete="off" />
         </Field>
-        <Field label="Tools it should use (optional)" help="Separated by commas.">
+        <Field label={i18nT("toolsItShouldUseOptional")} help="Separated by commas.">
           <Input value={expectedTools} onChange={(e) => setExpectedTools(e.target.value)} spellCheck={false} autoComplete="off" />
         </Field>
         {/* Outline: the dialog's one primary action is Save changes. */}
         <Button size="sm" variant="outline" onClick={handleAdd} disabled={adding} className="justify-self-start">
           {adding ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5 mr-1" />}
-          Add test
-        </Button>
+          {i18nT("addTest")}</Button>
       </div>
     </div>
   )

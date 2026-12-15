@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useEffect, useRef, useState } from "react"
 
@@ -27,6 +28,8 @@ interface CopyableCodeProps {
 }
 
 export function CopyableCode({ value, label, className }: CopyableCodeProps) {
+    const { t: i18nT } = useTranslation();
+  
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle")
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -61,24 +64,23 @@ export function CopyableCode({ value, label, className }: CopyableCodeProps) {
         size="sm"
         variant="outline"
         onClick={copy}
-        aria-label={state === "copied" ? `${label} copied` : `Copy ${label}`}
+        aria-label={state === "copied" ? i18nT("copied2", { value0: (label) }) : i18nT("copy", { value0: (label) })}
         className="absolute right-2 top-2 h-7 gap-1.5 px-2"
       >
         {state === "copied" ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-        {state === "copied" ? "Copied" : "Copy"}
+        {state === "copied" ? i18nT("copied") : i18nT("copy2")}
       </Button>
       {/*
         Announced to a screen reader, which otherwise gets nothing from an icon changing shape.
         role=status is polite, so it does not interrupt.
       */}
       <span role="status" aria-live="polite" className="sr-only">
-        {state === "copied" ? `${label} copied to clipboard` : ""}
-        {state === "failed" ? `Could not copy the ${label}. Select the text and copy it manually.` : ""}
+        {state === "copied" ? i18nT("copiedToClipboard", { value0: (label) }) : ""}
+        {state === "failed" ? i18nT("couldNotCopyTheSelect", { value0: (label) }) : ""}
       </span>
       {state === "failed" && (
         <p className="px-3 pb-2 text-2xs text-danger-ink">
-          Couldn&apos;t reach the clipboard. Select the text above and copy it manually.
-        </p>
+          {i18nT("couldnTReachTheClipboard")}</p>
       )}
     </div>
   )

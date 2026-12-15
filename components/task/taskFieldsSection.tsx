@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The task panel's custom fields: one row each, in the project's order. The
 // project's admins set values, as every task edit, and add or change fields
@@ -115,6 +116,8 @@ export function TaskFieldsSection({
   canEdit: boolean
   members: UserProfileDataInterface[]
 }) {
+    const { t: i18nT } = useTranslation();
+  
   // The fields dialog is for whom the server lets manage fields (can_edit), not all who may change the task.
   const { fields, isLoading, refresh, canEdit: canManage } = useProjectFields(projectUUID)
   const [managing, setManaging] = React.useState(false)
@@ -129,11 +132,10 @@ export function TaskFieldsSection({
     if (!canManage || isLoading) return null
     return (
       <div className={propertyRow()} data-field-empty="">
-        <span className={propertyLabel}>Fields</span>
+        <span className={propertyLabel}>{i18nT("fields")}</span>
         <Button type="button" variant="ghost" size="sm" className={cn(inlineValue, "justify-self-start text-muted-foreground")} onClick={() => setManaging(true)}>
           <Plus className="h-3.5 w-3.5" aria-hidden />
-          Add a field
-        </Button>
+          {i18nT("addAField")}</Button>
         {dialog}
       </div>
     )
@@ -148,8 +150,7 @@ export function TaskFieldsSection({
         <div className={propertyRow()} data-field-empty="">
           <span aria-hidden />
           <Button type="button" variant="link" size="sm" className="h-7 justify-self-start px-0 text-xs text-muted-foreground" onClick={() => setManaging(true)}>
-            Edit fields
-          </Button>
+            {i18nT("editFields")}</Button>
         </div>
       )}
       {dialog}
@@ -170,6 +171,8 @@ function TaskFieldRow({
   members: UserProfileDataInterface[]
   onSave: (value: FieldValue | null) => Promise<void>
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const id = React.useId()
   if (fieldHidden(field)) {
     return (
@@ -209,7 +212,7 @@ function TaskFieldRow({
         {!canEdit || field.type === "formula" ? (
           // No one sets a formula's value: the server works it out (J-F).
           // A value that reads as nothing (an option since taken away) is None.
-          fieldText(field, value) ? <FieldValueView field={field} value={value} /> : <span className="text-sm text-muted-foreground">None</span>
+          fieldText(field, value) ? <FieldValueView field={field} value={value} /> : <span className="text-sm text-muted-foreground">{i18nT("noneValue")}</span>
         ) : field.type === "select" ? (
           <SelectEditor id={id} field={field} value={value} onSave={onSave} />
         ) : field.type === "multi_select" ? (
@@ -236,14 +239,16 @@ const fieldInput = lazyChunk(() => import("@/lib/tasks/fieldInput"))
 /** Text, a link, a number or money: typed, saved when the box loses focus;
  * Escape puts the value back. A value at rest, as every other (InlineEdit). */
 function TypedEditor({ id, field, value, onSave }: EditorProps) {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const shown = draftOf(field, value)
   const commit = async (draft: string) => {
-    const reader = await fieldInput.use(() => toast({ variant: "destructive", title: `${field.name} wasn't changed`, description: "Check your connection and try again." }))
+    const reader = await fieldInput.use(() => toast({ variant: "destructive", title: i18nT("wasnTChanged", { value0: (field.name) }), description: i18nT("checkYourConnectionAndTry") }))
     if (!reader) return
     const parsed = reader.parseFieldInput(field, draft)
     if ("error" in parsed) {
-      toast({ variant: "destructive", title: `${field.name} wasn't changed`, description: parsed.error })
+      toast({ variant: "destructive", title: i18nT("wasnTChanged", { value0: (field.name) }), description: parsed.error })
       return
     }
     void onSave(parsed.value)
@@ -255,7 +260,7 @@ function TypedEditor({ id, field, value, onSave }: EditorProps) {
       <InlineEdit
         id={id}
         value={shown}
-        placeholder={PLACEHOLDER[field.type] ?? "Add text…"}
+        placeholder={PLACEHOLDER[field.type] ?? i18nT("addText")}
         onCommit={commit}
         // The currency beside an amount, not beside "Add an amount…".
         prefix={field.type === "money" && field.currency ? field.currency : undefined}
@@ -265,7 +270,7 @@ function TypedEditor({ id, field, value, onSave }: EditorProps) {
         inputClassName={numeric ? "w-40 tabular-nums" : "w-full max-w-xs"}
       />
       {field.type === "url" && typeof value === "string" && (
-        <a href={value} target="_blank" rel="noopener noreferrer" aria-label={`Open ${field.name}`} className="text-muted-foreground hover:text-foreground">
+        <a href={value} target="_blank" rel="noopener noreferrer" aria-label={i18nT("open2", { value0: (field.name) })} className="text-muted-foreground hover:text-foreground">
           <ExternalLink className="h-4 w-4" />
         </a>
       )}
@@ -276,6 +281,8 @@ function TypedEditor({ id, field, value, onSave }: EditorProps) {
 const NONE = "__none"
 
 function SelectEditor({ id, field, value, onSave }: EditorProps) {
+    const { t: i18nT } = useTranslation();
+  
   const chosen = typeof value === "string" ? field.options.find((o) => o.id === value) : undefined
   return (
     <Select value={typeof value === "string" ? value : NONE} onValueChange={(v) => void onSave(v === NONE ? null : v)}>
@@ -287,14 +294,13 @@ function SelectEditor({ id, field, value, onSave }: EditorProps) {
               {chosen.label}
             </span>
           ) : (
-            <span className="text-muted-foreground">Choose…</span>
+            <span className="text-muted-foreground">{i18nT("choose")}</span>
           )}
         </SelectValue>
       </SelectTrigger>
       <SelectContent>
         <SelectItem value={NONE} className="text-muted-foreground">
-          None
-        </SelectItem>
+          {i18nT("noneValue")}</SelectItem>
         {field.options.map((o) => (
           <SelectItem key={o.id} value={o.id}>
             <span className="flex items-center gap-2">
@@ -310,6 +316,8 @@ function SelectEditor({ id, field, value, onSave }: EditorProps) {
 
 /** Any of a field's options: a list to tick, each tick saved as it's made. */
 function MultiSelectEditor({ id, field, value, onSave }: EditorProps) {
+    const { t: i18nT } = useTranslation();
+  
   const chosen = Array.isArray(value) ? value : []
   const toggle = (optionId: string) => {
     const next = chosen.includes(optionId) ? chosen.filter((x) => x !== optionId) : [...chosen, optionId]
@@ -317,13 +325,13 @@ function MultiSelectEditor({ id, field, value, onSave }: EditorProps) {
   }
   return (
     <Combobox multiple>
-      <ComboboxField id={id} variant="inline" aria-label={field.name} placeholder="Choose…" className="h-auto min-h-8">
+      <ComboboxField id={id} variant="inline" aria-label={field.name} placeholder={i18nT("choose")} className="h-auto min-h-8">
         {chosen.length ? <FieldValueView field={field} value={chosen} /> : undefined}
       </ComboboxField>
       <ComboboxContent label={field.name}>
-        <ComboboxInput placeholder={`Find in ${field.name}…`} />
+        <ComboboxInput placeholder={i18nT("findIn", { value0: (field.name) })} />
         <ComboboxList>
-          <ComboboxEmpty>No option by that name.</ComboboxEmpty>
+          <ComboboxEmpty>{i18nT("noOptionByThatName")}</ComboboxEmpty>
           {field.options.map((o) => (
             <ComboboxItem key={o.id} checked={chosen.includes(o.id)} value={o.id} keywords={[o.label]} onSelect={toggle}>
               <OptionPill label={o.label} color={o.color} />

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import type { AddOnAction } from "@/lib/addOns/core"
 import { useEffect, useRef, useState, type ReactNode } from "react"
@@ -150,6 +151,8 @@ export default function MessageDesktopDropdown({
     deleteMessage,
     triggerClassName,
 }: MessageDesktopDropdownProps) {
+      const { t: i18nT } = useTranslation();
+    
     const [open, setOpen] = useState(false)
     const [confirming, setConfirming] = useState(false)
     const Open = loadedMenu()
@@ -170,7 +173,7 @@ export default function MessageDesktopDropdown({
     const copy = (text: string, done: string) => {
         void navigator.clipboard?.writeText(text).then(
             () => toast({ title: done }),
-            () => toast({ title: "Couldn't copy", variant: "destructive" }),
+            () => toast({ title: i18nT("couldnTCopy"), variant: "destructive" }),
         )
     }
 
@@ -184,7 +187,7 @@ export default function MessageDesktopDropdown({
         // A press before the chunk is here opens the menu as it lands, whole.
         void loadMenu().then(
             () => show(true),
-            () => toast({ title: "Couldn't open More actions", description: "Check your connection, then try again.", variant: "destructive" }),
+            () => toast({ title: i18nT("couldnTOpenMoreActions"), description: i18nT("checkYourConnectionThenTry"), variant: "destructive" }),
         )
     }
 
@@ -196,7 +199,7 @@ export default function MessageDesktopDropdown({
             <DropdownMenuTrigger asChild>
                 <Button
                     ref={trigger}
-                    aria-label="More actions"
+                    aria-label={i18nT("moreActions")}
                     data-tip="More actions"
                     data-actions={MENU.filter(on).join(" ")}
                     variant="ghost"

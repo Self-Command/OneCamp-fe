@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { Field } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
@@ -52,24 +53,26 @@ export function WebhookScopeFields({
   idPrefix: string
   error?: string
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const known: WebhookScope = scope === "channel" || scope === "project" ? scope : "org"
   return (
     <>
-      <Field label="Events from" help={SCOPE_HELP[known]}>
+      <Field label={i18nT("eventsFrom")} help={SCOPE_HELP[known]}>
         <Select id={`${idPrefix}-scope`} value={known} onValueChange={(v) => onChange(v as WebhookScope, "")}>
           <SelectTrigger><SelectValue /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="org">The whole workspace</SelectItem>
-            <SelectItem value="channel">One channel</SelectItem>
-            <SelectItem value="project">One project</SelectItem>
+            <SelectItem value="org">{i18nT("theWholeWorkspace")}</SelectItem>
+            <SelectItem value="channel">{i18nT("oneChannel")}</SelectItem>
+            <SelectItem value="project">{i18nT("oneProject")}</SelectItem>
           </SelectContent>
         </Select>
       </Field>
       {known === "channel" && (
-        <Field label="Channel" error={error}>
+        <Field label={i18nT("channel")} error={error}>
           <Select id={`${idPrefix}-scope-channel`} value={entity || undefined} onValueChange={(v) => onChange("channel", v)} disabled={channelsLoading}>
             <SelectTrigger>
-              <SelectValue placeholder={channelsLoading ? "Loading channels…" : "Choose a channel"} />
+              <SelectValue placeholder={channelsLoading ? i18nT("loadingChannels") : i18nT("chooseAChannel")} />
             </SelectTrigger>
             <SelectContent>
               {channels.map((ch) => (
@@ -80,7 +83,7 @@ export function WebhookScopeFields({
         </Field>
       )}
       {known === "project" && (
-        <Field label="Project ID" error={error} help="The last part of the project's address in your browser.">
+        <Field label={i18nT("projectID")} error={error} help="The last part of the project's address in your browser.">
           <Input
             id={`${idPrefix}-scope-project`}
             value={entity}

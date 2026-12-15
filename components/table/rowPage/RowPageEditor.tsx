@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * The editor of a row's page (RowPage): a doc's own editor, the same blocks a
@@ -37,6 +38,8 @@ export interface RowPageEditorProps {
 }
 
 export default function RowPageEditor({ docId, body, level, autoFocus }: RowPageEditorProps) {
+    const { t: i18nT } = useTranslation();
+  
   const profile = useFetchOnlyOnce<UserProfileInterface>(GetEndpointUrl.SelfProfile)
   const me = profile.data?.data
   const editorRef = React.useRef<Editor | null>(null)
@@ -86,7 +89,7 @@ export default function RowPageEditor({ docId, body, level, autoFocus }: RowPage
   if (session.refused === "gone" || session.refused === "not-found" || session.refused === "forbidden") {
     return (
       <p role="status" className="text-meta text-ink-3" data-row-page-refused={session.refused}>
-        {session.refused === "gone" ? "This row's page went to the trash with the row." : "This row's page can't be opened."}
+        {session.refused === "gone" ? i18nT("thisRowSPageWent") : i18nT("thisRowSPageCan")}
       </p>
     )
   }
@@ -94,7 +97,7 @@ export default function RowPageEditor({ docId, body, level, autoFocus }: RowPage
   // An editor binds to the live copy from the start (no rebuild when it
   // connects); a reader's saved body shows while it does.
   const ready = level !== "edit" || !!session.provider
-  if (!ready || !me) return <Loader2 className="size-3.5 animate-spin text-ink-3" aria-label="Opening the row's page" />
+  if (!ready || !me) return <Loader2 className="size-3.5 animate-spin text-ink-3" aria-label={i18nT("openingTheRowSPage")} />
 
   return (
     // Its text lines up with the fields above it (table.css .row-page).
@@ -116,7 +119,7 @@ export default function RowPageEditor({ docId, body, level, autoFocus }: RowPage
         abilities={abilities}
         hosted
         autofocus={autoFocus ? "end" : false}
-        placeholder="Write, or press / for blocks"
+        placeholder={i18nT("writeOrPressForBlocks")}
       />
     </div>
   )

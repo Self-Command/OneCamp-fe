@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Presenter notes' read and write (miro-28 2a), on the shared core the board page already ships, so the lazy pieces
 // that draw them (the Frames panel's row and the presenter's slides, through components/board/slideNotes) import none
@@ -34,6 +35,8 @@ export type FrameNotesSource = React.ComponentType<{ board: string; may: boolean
 const notOffline = () => false
 
 function useFrameNotesReads(board: string, may: boolean): FrameNotesReads {
+    const { t: i18nT } = useTranslation();
+  
   const res = useFetch<{ data?: FrameNote[] }>(frameNotesUrl(board, may), undefined, undefined, OWN_ERRORS)
   const { makeRequest } = usePost()
   const offline = React.useSyncExternalStore(subscribeConnectivity, isAppOffline, notOffline)
@@ -64,11 +67,11 @@ function useFrameNotesReads(board: string, may: boolean): FrameNotesReads {
     [board, makeRequest, keep],
   )
   const waiting = notes ? null : offline ? (
-    <p className="px-1 py-2 text-ui-sm text-ink-3">You&apos;re offline: the notes load when you&apos;re back.</p>
+    <p className="px-1 py-2 text-ui-sm text-ink-3">{i18nT("youReOfflineTheNotes")}</p>
   ) : res.isError ? (
     <ErrorRow subject="the notes" detail={refusalReason(res.isError)} onRetry={() => void mutate()} />
   ) : (
-    <div role="status" aria-label="Loading the notes" className="py-1">
+    <div role="status" aria-label={i18nT("loadingTheNotes")} className="py-1">
       <SkeletonRows rows={2} />
     </div>
   )

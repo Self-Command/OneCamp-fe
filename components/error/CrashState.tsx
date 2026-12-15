@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useState } from "react"
 import type { ReactNode } from "react"
@@ -37,6 +38,8 @@ export function CrashState({
   details?: () => string
   children?: ReactNode
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const ref = shortRef(digest)
   const [copied, setCopied] = useState(false)
   const copy = async () => {
@@ -57,7 +60,7 @@ export function CrashState({
         {line}
         {ref && (
           <>
-            {" "}Ref <span className="font-mono text-2xs tracking-normal">{ref}</span>
+            {" "}{i18nT("ref")}{" "}<span className="font-mono text-2xs tracking-normal">{ref}</span>
           </>
         )}
       </p>
@@ -68,7 +71,7 @@ export function CrashState({
         </Button>
         {details && (
           <Button size="sm" variant="ghost" onClick={() => void copy()}>
-            {copied ? "Copied" : "Copy details"}
+            {copied ? i18nT("copied") : i18nT("copyDetails")}
           </Button>
         )}
       </div>

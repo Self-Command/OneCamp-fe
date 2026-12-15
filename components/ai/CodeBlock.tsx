@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import "./ai.css"
 /**
@@ -11,6 +12,8 @@ import * as React from "react"
 import { Check, Copy } from "@/lib/icons"
 
 export function CodeBlock({ code, language }: { code: string; language?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const [copied, setCopied] = React.useState(false)
   const copy = async () => {
     try {
@@ -28,7 +31,7 @@ export function CodeBlock({ code, language }: { code: string; language?: string 
         <button
           type="button"
           onClick={copy}
-          aria-label={copied ? "Copied" : "Copy code"}
+          aria-label={copied ? i18nT("copied") : i18nT("copyCode")}
           className="grid size-6 place-items-center rounded-sm text-ink-3 transition-colors hover:bg-hover hover:text-foreground [&_svg]:size-3.5"
         >
           {copied ? <Check /> : <Copy />}

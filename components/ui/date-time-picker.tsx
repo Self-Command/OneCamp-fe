@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { format } from "date-fns"
@@ -89,6 +90,8 @@ export function TimeList({
   flow?: boolean
   className?: string
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const box = React.useRef<HTMLDivElement>(null)
   React.useEffect(() => {
     const el = box.current?.querySelector<HTMLElement>("[aria-selected='true']")
@@ -128,7 +131,7 @@ export function TimeList({
   return (
     // Under a finger (a phone's sheet), its rows line up with the typed field, 12px in, and its window shows
     // five 44px rows; the computer's 160px showed three and a half (DESIGN-REVIEWER-1, 9 Dec).
-    <div ref={box} role="listbox" aria-label="Time" data-time-list="" onKeyDown={onKeyDown} className={cn("p-1", !flow && "h-40 overflow-y-auto overscroll-contain pointer-coarse:px-3 pointer-coarse:h-56", className)}>
+    <div ref={box} role="listbox" aria-label={i18nT("time")} data-time-list="" onKeyDown={onKeyDown} className={cn("p-1", !flow && "h-40 overflow-y-auto overscroll-contain pointer-coarse:px-3 pointer-coarse:h-56", className)}>
       {options.map((m, i) => {
         const selected = value !== null && Math.abs(value - m) < 8
         const d = new Date(2000, 0, 1, Math.floor(m / 60), m % 60)
@@ -177,6 +180,8 @@ export function TimeList({
  * is picked at 7:30 AM there, wherever its reader is.
  */
 export function DateTimePicker({ value, onChange, disabled, id, since, zone, named, ...aria }: DateTimePickerProps) {
+    const { t: i18nT } = useTranslation();
+  
   const [isOpen, setIsOpen] = React.useState(false)
   // On a phone the popover is a sheet: its month is the sheet's, 44px a day and 44px arrows (SHEET_MONTH), as a date field's.
   const sheet = useSheetMode()
@@ -237,7 +242,7 @@ export function DateTimePicker({ value, onChange, disabled, id, since, zone, nam
         >
           <CalendarIcon className="size-3.5 shrink-0 text-ink-3" aria-hidden="true" />
           <span className="truncate">
-            {said || "Pick a date and time"}
+            {said || i18nT("pickADateAndTime")}
             {short && said ? <span className="text-ink-3"> {short}</span> : null}
           </span>
         </button>
@@ -255,22 +260,21 @@ export function DateTimePicker({ value, onChange, disabled, id, since, zone, nam
                 setText("")
               }
             }}
-            placeholder="Type a time, like tomorrow 3pm"
-            aria-label="Type a date and time"
+            placeholder={i18nT("typeATimeLikeTomorrow")}
+            aria-label={i18nT("typeADateAndTime")}
             // 16px on a phone, or iOS zooms the page when it's focused; a finger's 44px under a coarse pointer.
             className="h-8 w-full rounded-lg bg-raised px-2.5 text-ui-sm text-ink shadow-e1 outline-none placeholder:text-ink-3 focus-visible:focus-halo max-sm:text-base pointer-coarse:h-11"
           />
           {typed ? (
             <p className="mt-1 text-meta text-ink-3">
-              {format(typed, "EEE d MMM")} · {clockTime(typed)} · press Enter
-            </p>
+              {format(typed, "EEE d MMM")} · {clockTime(typed)} {i18nT("pressEnter2")}</p>
           ) : null}
         </div>
         <Calendar mode="single" selected={value ? shown : undefined} onSelect={handleDateSelect} weekStartsOn={1} initialFocus className="p-3 pb-2" classNames={sheet ? SHEET_MONTH : undefined} />
         <div className="border-t border-line">
           {long ? (
             <p className="px-3 pt-2 text-meta text-ink-3" data-picker-clock="">
-              Times in {long}
+              {i18nT("timesIn")}{" "}{long}
             </p>
           ) : null}
           <TimeList value={minutes} onPick={handleTime} since={sinceMinutes} />

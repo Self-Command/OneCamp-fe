@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useProfileHover } from "@/hooks/useProfileHover"
 import { displayNameOf, secondaryNameOf } from "@/lib/personName"
@@ -53,6 +54,8 @@ export const AdminAdminList: React.FC<AdminAdminListProps> = ({
   isLoading,
   currentUserUUID,
 }) => {
+    const { t: i18nT } = useTranslation();
+  
   const dispatch = useDispatch()
   const sentinelRef = useRef<HTMLDivElement>(null)
 
@@ -83,7 +86,7 @@ export const AdminAdminList: React.FC<AdminAdminListProps> = ({
   const onlyOne = admins.length === 1 && !hasMore
   return (
     <>
-      <PeopleRows label="Admins">
+      <PeopleRows label={i18nT("admins")}>
         {admins.map((admin) => (
           <AdminAdminRow
             key={admin.user_uuid}
@@ -112,6 +115,8 @@ interface AdminAdminRowProps {
 }
 
 function AdminAdminRow({ admin, isSubmitting, currentUserUUID, onOpenProfile, onRemoveAdmin, last }: AdminAdminRowProps) {
+    const { t: i18nT } = useTranslation();
+  
   const { src: imageSrc } = useUserAvatar(admin.user_profile_object_key)
   const seed = displayNameOf(admin)
   const hover = useProfileHover(admin.user_uuid)
@@ -136,10 +141,10 @@ function AdminAdminRow({ admin, isSubmitting, currentUserUUID, onOpenProfile, on
         </Avatar>
       }
       title={seed}
-      tags={isSelf ? <PersonTag>You</PersonTag> : undefined}
+      tags={isSelf ? <PersonTag>{i18nT("you")}</PersonTag> : undefined}
       meta={added || (fullName ? `${fullName} · ${admin.user_email_id ?? ""}` : admin.user_email_id)}
       menu={
-        <RowMenu label={`Actions for ${seed}`}>
+        <RowMenu label={i18nT("actionsFor", { value0: (seed) })}>
           {blocked ? (
             // A disabled item takes no pointer, so the tooltip sits on a span
             // around it, and the reason is also its accessible description.
@@ -148,8 +153,7 @@ function AdminAdminRow({ admin, isSubmitting, currentUserUUID, onOpenProfile, on
                 <span tabIndex={0} aria-label={blocked} data-remove-blocked="" className="block rounded-md">
                   <DropdownMenuItem disabled variant="destructive">
                     <UserMinus aria-hidden="true" />
-                    Remove as admin
-                  </DropdownMenuItem>
+                    {i18nT("removeAsAdmin")}</DropdownMenuItem>
                 </span>
               </TooltipTrigger>
               <TooltipContent>{blocked}</TooltipContent>
@@ -161,8 +165,7 @@ function AdminAdminRow({ admin, isSubmitting, currentUserUUID, onOpenProfile, on
               onSelect={() => onRemoveAdmin(admin.user_email_id!, admin.user_uuid)}
             >
               <UserMinus aria-hidden="true" />
-              Remove as admin…
-            </DropdownMenuItem>
+              {i18nT("removeAsAdmin2")}</DropdownMenuItem>
           )}
         </RowMenu>
       }

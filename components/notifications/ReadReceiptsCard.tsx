@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * A person's switch for read receipts in DMs and group chats. Off, others
@@ -11,6 +12,8 @@ import { SettingsList, SettingsSection, SwitchRow } from "@/components/ui/settin
 import { usePreferenceSwitch } from "./usePreferenceSwitch"
 
 export function ReadReceiptsCard() {
+    const { t: i18nT } = useTranslation();
+  
   const { data, value, status, change } = usePreferenceSwitch("read_receipts", "Read receipts")
   // Nothing while the shared answer loads or failed: the email card above
   // reads the same request and says which.
@@ -20,14 +23,14 @@ export function ReadReceiptsCard() {
   return (
     <SettingsSection
       id="notifications-read-receipts"
-      title="Read receipts"
-      description="In DMs and group chats of up to 20 people. Off, neither side sees it."
+      title={i18nT("readReceipts")}
+      description={i18nT("inDMsAndGroupChats2")}
     >
       <SettingsList>
         <SwitchRow
           id="read-receipts"
-          label="Send and see read receipts"
-          description={allowed ? "Others see “Seen” once you've read their latest message, and you see theirs." : "Your workspace has turned read receipts off."}
+          label={i18nT("sendAndSeeReadReceipts")}
+          description={allowed ? i18nT("othersSeeSeenOnceYou") : i18nT("yourWorkspaceHasTurnedRead")}
           checked={allowed && !!value}
           locked={allowed ? undefined : "Your workspace has turned read receipts off."}
           status={status}

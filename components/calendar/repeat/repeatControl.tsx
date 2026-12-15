@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useState } from "react";
 import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -30,6 +31,8 @@ export function RepeatControl({
     onChange: (rule: string) => void;
     disabled?: boolean;
 }) {
+      const { t: i18nT } = useTranslation();
+    
     const [sheet, setSheet] = useState(false);
     const presets = repeatPresets(start);
     const preset = presetOf(rule, start);
@@ -46,7 +49,7 @@ export function RepeatControl({
                     else if (v !== CURRENT) onChange(presets.find((p) => p.key === v)?.rule ?? "");
                 }}
             >
-                <SelectTrigger id={id} aria-label="Repeat" data-repeat-control="">
+                <SelectTrigger id={id} aria-label={i18nT("repeat")} data-repeat-control="">
                     <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -57,7 +60,7 @@ export function RepeatControl({
                     ))}
                     {current ? <SelectItem value={CURRENT}>{current}</SelectItem> : null}
                     <SelectSeparator />
-                    <SelectItem value={CUSTOM}>Custom…</SelectItem>
+                    <SelectItem value={CUSTOM}>{i18nT("custom2")}</SelectItem>
                 </SelectContent>
             </Select>
             {sheet ? (

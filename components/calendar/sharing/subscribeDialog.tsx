@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * Adding a calendar by its address (calendar B8): public holidays by
@@ -25,6 +26,8 @@ import { apiErrorMessage } from "@/lib/utils/apiError"
 type Way = "holidays" | "address"
 
 export default function SubscribeDialog({ onAdded, onClose }: { onAdded: (s: Subscription) => void; onClose: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [way, setWay] = React.useState<Way>("holidays")
   const [country, setCountry] = React.useState(HOLIDAY_CALENDARS[0].country)
   const [address, setAddress] = React.useState("")
@@ -47,7 +50,7 @@ export default function SubscribeDialog({ onAdded, onClose }: { onAdded: (s: Sub
     try {
       onAdded(await subscribe(chosen, way === "address" ? name.trim() : ""))
     } catch (err) {
-      setError(apiErrorMessage(err, "The calendar couldn't be added. Try again."))
+      setError(apiErrorMessage(err, i18nT("theCalendarCouldnTBe")))
     } finally {
       setBusy(false)
     }
@@ -58,15 +61,14 @@ export default function SubscribeDialog({ onAdded, onClose }: { onAdded: (s: Sub
       <DialogContent className="sm:max-w-md" data-subscribe-dialog="">
         <form onSubmit={(e) => void add(e)} className="flex min-h-0 flex-col gap-4">
           <DialogHeader>
-            <DialogTitle>Add a calendar</DialogTitle>
+            <DialogTitle>{i18nT("addACalendar")}</DialogTitle>
             <DialogDescription>
-              Its events show with yours and change only where it&apos;s published. OneCamp reads it again every 15 minutes.
-            </DialogDescription>
+              {i18nT("itsEventsShowWithYours")}</DialogDescription>
           </DialogHeader>
           <OverlayBody className="grid gap-4">
             <SegmentedControl<Way>
               className="justify-self-start"
-              aria-label="Add"
+              aria-label={i18nT("add")}
               value={way}
               onValueChange={(w) => {
                 setWay(w)
@@ -74,12 +76,12 @@ export default function SubscribeDialog({ onAdded, onClose }: { onAdded: (s: Sub
               }}
               disabled={busy}
               options={[
-                { value: "holidays", label: "Public holidays" },
-                { value: "address", label: "By its address" },
+                { value: "holidays", label: i18nT("publicHolidays") },
+                { value: "address", label: i18nT("byItsAddress") },
               ]}
             />
             {way === "holidays" ? (
-              <Field label="Country" help="The public holidays Google publishes for it.">
+              <Field label={i18nT("country")} help="The public holidays Google publishes for it.">
                 <Select value={country} onValueChange={setCountry} disabled={busy}>
                   <SelectTrigger data-holiday-country="">
                     <SelectValue />
@@ -96,7 +98,7 @@ export default function SubscribeDialog({ onAdded, onClose }: { onAdded: (s: Sub
             ) : (
               <>
                 <Field
-                  label="Address"
+                  label={i18nT("address")}
                   help={addressError ? undefined : "It ends in .ics, or starts with webcal://. OneCamp keeps it encrypted and never shows it again."}
                   error={addressError || undefined}
                 >
@@ -112,8 +114,8 @@ export default function SubscribeDialog({ onAdded, onClose }: { onAdded: (s: Sub
                     className="font-mono text-meta"
                   />
                 </Field>
-                <Field label="Name" help="Leave it empty to use the calendar's own.">
-                  <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={120} placeholder="As the calendar names itself" disabled={busy} />
+                <Field label={i18nT("name")} help="Leave it empty to use the calendar's own.">
+                  <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={120} placeholder={i18nT("asTheCalendarNamesItself")} disabled={busy} />
                 </Field>
               </>
             )}
@@ -125,11 +127,9 @@ export default function SubscribeDialog({ onAdded, onClose }: { onAdded: (s: Sub
           </OverlayBody>
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={onClose} disabled={busy}>
-              Cancel
-            </Button>
+              {i18nT("cancel")}</Button>
             <Button type="submit" busy={busy}>
-              Add calendar
-            </Button>
+              {i18nT("addCalendar")}</Button>
           </DialogFooter>
         </form>
       </DialogContent>

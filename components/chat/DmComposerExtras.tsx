@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useSelector } from "react-redux"
 import { useFetch } from "@/hooks/useFetch"
@@ -24,6 +25,8 @@ export function DmComposerExtras({ conversation, send, peerName, isBot }: {
     peerName?: string
     isBot: boolean
 }) {
+      const { t: i18nT } = useTranslation();
+    
     const other = listIdOf(conversation)
     // Only once the DM is known to be empty and its box holds nothing, so they
     // never flash over a conversation: its latest page (the one its list asks
@@ -44,8 +47,7 @@ export function DmComposerExtras({ conversation, send, peerName, isBot }: {
             {shown.length > 0 && (
                 <div className="mb-2 flex flex-wrap items-center gap-1.5 pointer-coarse:gap-y-5">
                     <span className="mr-0.5 inline-flex items-center gap-1 text-2xs font-medium text-muted-foreground">
-                        <Sparkles className="h-3 w-3 text-agent" aria-hidden="true" /> Try asking
-                    </span>
+                        <Sparkles className="h-3 w-3 text-agent" aria-hidden="true" /> {i18nT("tryAsking")}</span>
                     {shown.map((s) => (
                         <button
                             key={s}

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { useSWRConfig } from "swr"
@@ -49,20 +50,26 @@ export function whyMessageId(a: UnifiedActivityItem): string | null {
 const inThread = (c: CommentInfoInterface) => Boolean(c.comment_post || c.comment_chat)
 
 /** The panel, from the notifications settings' one lazy chunk (main, 9 Nov): never on the Inbox's first load. */
+function PanelFailed({ onClose }: { onClose: () => void }) {
+  const { t: i18nT } = useTranslation()
+  return <OverlayUnavailable title={i18nT("couldnTOpenWhyYou")} onClose={onClose} />
+}
 const Panel = lazyPart<React.ComponentProps<typeof WhyRecordPanel>>(
   () => import("@/components/notifications/KeywordsAndVipsCard").then((m) => m.WhyRecordPanel),
-  { failed: ({ onClose }) => <OverlayUnavailable title="Couldn't open why you're seeing this" onClose={onClose} /> },
+  { failed: PanelFailed },
 )
 const warm = () => void Panel.warm()
 
 export function WhyAmISeeingThis({ messageId, place }: { messageId: string; place: string }) {
+    const { t: i18nT } = useTranslation();
+  
   // The open panel's door: this button's element, or null while it is shut.
   const [door, setDoor] = React.useState<HTMLElement | null>(null)
   const id = React.useId()
   return (
     <>
       <HubToolButton
-        label="Why am I seeing this?"
+        label={i18nT("whyAmISeeingThis")}
         aria-haspopup="dialog"
         aria-expanded={!!door}
         aria-controls={door ? id : undefined}

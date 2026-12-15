@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * AgentWorkStrip — "an AI teammate is working on this, here's how to stop it",
@@ -59,6 +60,8 @@ const AgentWorkStripUngated: React.FC<{
   revalidateKey?: string | number
   className?: string
 }> = ({ entityId, revalidateKey, className }) => {
+    const { t: i18nT } = useTranslation();
+  
   const [items, setItems] = useState<ActiveWorkItem[]>([])
   const { toast } = useToast()
   const { connectionState } = useMqtt()
@@ -131,7 +134,7 @@ const AgentWorkStripUngated: React.FC<{
             item={it}
             hideWhere
             onChanged={load}
-            onError={(msg) => toast({ title: "Couldn't stop it", description: msg, variant: "destructive" })}
+            onError={(msg) => toast({ title: i18nT("couldnTStopIt"), description: msg, variant: "destructive" })}
           />
         ))}
       </ul>

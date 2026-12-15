@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { drawnSelected } from "@/components/minimal-tiptap/utils"
@@ -23,6 +24,8 @@ import { takeOpen } from "./opening"
  * reads only that it is a page, and it goes nowhere.
  */
 export function SubpageView({ node, editor, selected }: NodeViewProps) {
+    const { t: i18nT } = useTranslation();
+  
   const docId: string = node.attrs.docId || ""
   const guest = useGuestReader()
   const live = useLiveEntity<DocChipData>("doc", guest ? null : docId)
@@ -54,22 +57,21 @@ export function SubpageView({ node, editor, selected }: NodeViewProps) {
       break
     case "ok":
       lead = <DocIcon icon={d?.icon} size={18} />
-      words = d?.title ? d.title : <span className="text-ink-3">Untitled</span>
+      words = d?.title ? d.title : <span className="text-ink-3">{i18nT("untitled")}</span>
       break
     case "none":
       lead = <Lock className="size-[18px] text-ink-3" aria-hidden="true" />
-      words = <span className="text-ink-3">No access</span>
+      words = <span className="text-ink-3">{i18nT("noAccess")}</span>
       break
     case "gone":
       lead = <DocIcon size={18} />
-      words = <span className="text-ink-3">Deleted page</span>
+      words = <span className="text-ink-3">{i18nT("deletedPage")}</span>
       break
     case "error":
       lead = <DocIcon size={18} />
       words = (
         <span className="text-ink-3">
-          Couldn&apos;t load this page. Select to try again.
-          <SaysLoadFailure />
+          {i18nT("couldnTLoadThisPage2")}<SaysLoadFailure />
         </span>
       )
       break
@@ -86,7 +88,7 @@ export function SubpageView({ node, editor, selected }: NodeViewProps) {
         data-subpage-open=""
         role={acts ? "link" : undefined}
         tabIndex={acts ? 0 : undefined}
-        aria-label={live.state === "ok" ? `Page: ${d?.title || "Untitled"}` : undefined}
+        aria-label={live.state === "ok" ? i18nT("page2", { value0: (d?.title || i18nT("page2Untitled")) }) : undefined}
         onClick={acts ? open : undefined}
         onAuxClick={acts ? onMiddleClick<React.MouseEvent>(open) : undefined}
         onKeyDown={(e) => {
@@ -102,7 +104,7 @@ export function SubpageView({ node, editor, selected }: NodeViewProps) {
       >
         <span className="inline-flex size-[18px] shrink-0 items-center justify-center">{lead}</span>
         <span className={cn("min-w-0 truncate font-[510]", live.state === "ok" && "underline decoration-line-3 decoration-1 underline-offset-[3px]")}>{words}</span>
-        {elsewhere ? <ArrowUpRight className="size-3.5 shrink-0 text-ink-3" aria-label="Elsewhere" /> : null}
+        {elsewhere ? <ArrowUpRight className="size-3.5 shrink-0 text-ink-3" aria-label={i18nT("elsewhere")} /> : null}
       </div>
     </NodeViewWrapper>
   )

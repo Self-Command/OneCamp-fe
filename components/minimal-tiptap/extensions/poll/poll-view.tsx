@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import React, { useState } from "react"
 import { NodeViewWrapper, type NodeViewProps } from "@tiptap/react"
@@ -18,6 +19,8 @@ import { useGuestReader } from "@/components/minimal-tiptap/guestReader"
  * reader's own choice marked. Clicking your choice again takes the vote back.
  */
 export function PollView({ node }: NodeViewProps) {
+    const { t: i18nT } = useTranslation();
+  
   const id = String(node.attrs.id || "")
   const { toast } = useToast()
   // A guest has no session to read or vote with (a 401 would sign the page out).
@@ -33,7 +36,7 @@ export function PollView({ node }: NodeViewProps) {
       const next = await run()
       await mutate({ data: next }, { revalidate: false })
     } catch (e) {
-      toast({ title: "The poll didn't update", description: apiErrorMessage(e, "Try again."), variant: "destructive" })
+      toast({ title: i18nT("thePollDidnTUpdate2"), description: apiErrorMessage(e, i18nT("tryAgain2")), variant: "destructive" })
     } finally {
       setBusy(null)
     }
@@ -43,12 +46,12 @@ export function PollView({ node }: NodeViewProps) {
     <NodeViewWrapper className="my-2 max-w-md" data-drag-handle={false} contentEditable={false}>
       {/* The question itself is the "Poll:" line the message carries above
           this block, so the card names it only for a screen reader. */}
-      <div role="group" aria-label={poll ? `Poll: ${poll.question}` : "Poll"}>
-      <EmbedCard kind="poll" icon={BarChart3} title="Poll" meta={poll ? `${poll.voters} ${poll.voters === 1 ? "vote" : "votes"}` : undefined} bodyClassName="px-3.5 pb-3">
+      <div role="group" aria-label={poll ? i18nT("poll2", { value0: (poll.question) }) : i18nT("poll")}>
+      <EmbedCard kind="poll" icon={BarChart3} title={i18nT("poll")} meta={poll ? `${poll.voters} ${poll.voters === 1 ? "vote" : "votes"}` : undefined} bodyClassName="px-3.5 pb-3">
         {!poll ? (
           <p className="flex items-center gap-2 text-ui-sm text-ink-3">
             {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-            {guest ? "This poll isn't shared through this link." : isLoading ? "Loading the poll…" : "This poll is no longer available."}
+            {guest ? i18nT("thisPollIsnTShared") : isLoading ? i18nT("loadingThePoll") : i18nT("thisPollIsNoLonger")}
           </p>
         ) : (
           <>
@@ -56,8 +59,8 @@ export function PollView({ node }: NodeViewProps) {
             <div className="mt-2 flex items-center justify-between gap-2 text-meta text-ink-3">
               <span>
                 {poll.voters} {poll.voters === 1 ? "person" : "people"} voted
-                {poll.multiple ? " · choose any" : ""}
-                {poll.closed ? " · closed" : poll.closes_at ? ` · closes ${shortDateTime(new Date(poll.closes_at))}` : ""}
+                {poll.multiple ? i18nT("chooseAny") : ""}
+                {poll.closed ? i18nT("closed2") : poll.closes_at ? i18nT("closes", { value0: (shortDateTime(new Date(poll.closes_at))) }) : ""}
               </span>
               {poll.can_close && !poll.closed && (
                 <button
@@ -66,8 +69,7 @@ export function PollView({ node }: NodeViewProps) {
                   disabled={!!busy}
                   className="rounded-md px-1.5 py-0.5 font-medium text-ink-2 hover:bg-hover hover:text-ink"
                 >
-                  Close poll
-                </button>
+                  {i18nT("closePoll")}</button>
               )}
             </div>
           </>

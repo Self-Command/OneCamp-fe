@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { PhoneHuddleButton, WhileConversationThere } from "@/components/navigationBar/mobile/phoneConversationTitle";
 import {usePathname} from "next/navigation";
@@ -42,6 +43,8 @@ function CreateButton({ label, onClick, children }: { label: string; onClick: ()
 }
 
 export function MobileTopNavigationBarThird() {
+      const { t: i18nT } = useTranslation();
+    
 
 
     const path = usePathname().split('/')
@@ -64,7 +67,7 @@ export function MobileTopNavigationBarThird() {
                 return <div className='flex items-center gap-0.5 justify-end'>
                     <button
                         type="button"
-                        aria-label="Search or ask"
+                        aria-label={i18nT("searchOrAsk")}
                         onClick={() => openPalette()}
                         className="h-11 w-11 flex items-center justify-center rounded-md text-ink-2 active:bg-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70"
                     >
@@ -72,7 +75,7 @@ export function MobileTopNavigationBarThird() {
                     </button>
                     <button
                         type="button"
-                        aria-label="Your profile"
+                        aria-label={i18nT("yourProfile2")}
                         onClick={openMenu}
                         className="h-11 w-11 flex items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70"
                     >
@@ -92,11 +95,11 @@ export function MobileTopNavigationBarThird() {
                 // team.
                 if(path.length < 4)
                     return selfProfile.data?.data.user_is_admin
-                        ? <CreateButton label='New team' onClick={()=>{dispatch(openUI({ key: 'createTeam' }))}} />
+                        ? <CreateButton label={i18nT("newTeam")} onClick={()=>{dispatch(openUI({ key: 'createTeam' }))}} />
                         : null
                 if(path.length < 5)
                     return <div className='flex space-x-1'>
-                        <Button aria-label='Team options' variant='ghost' size='icon' className="h-11 w-11" onClick={()=>{dispatch(openUI({ key: 'teamOptionDrawer', data: {teamId: path[3]} }))}}><Ellipsis className='h-5'/></Button>
+                        <Button aria-label={i18nT("teamOptions")} variant='ghost' size='icon' className="h-11 w-11" onClick={()=>{dispatch(openUI({ key: 'teamOptionDrawer', data: {teamId: path[3]} }))}}><Ellipsis className='h-5'/></Button>
 
                     </div>
                 break
@@ -105,12 +108,12 @@ export function MobileTopNavigationBarThird() {
                 const route = projectRouteOf(path.join('/'))
                 // The list: New project for all, as on the computer; the dialog says who may.
                 if (route && !route.page && !route.id)
-                    return <CreateButton label='New project' onClick={()=>{dispatch(openUI({ key: 'createProject' }))}} />
+                    return <CreateButton label={i18nT("newProject")} onClick={()=>{dispatch(openUI({ key: 'createProject' }))}} />
                 // A project's actions on its page only (DB-114 F1).
                 if (route?.id)
                     return <div className='flex space-x-1'>
                         <LazyConnected kind="project" id={route.id} className={PHONE_CONNECTED} />
-                        <Button aria-label='Filter tasks' variant='ghost' size='icon' className="h-11 w-11" onClick={()=>{dispatch(openUI({ key: 'projectTaskFilterDrawer', data: { projectUUID: route.id } }))}}><Filter className='h-5'/></Button>
+                        <Button aria-label={i18nT("filterTasks")} variant='ghost' size='icon' className="h-11 w-11" onClick={()=>{dispatch(openUI({ key: 'projectTaskFilterDrawer', data: { projectUUID: route.id } }))}}><Filter className='h-5'/></Button>
                         {/* No "⋯" here: the project header line's menu is the one,
                             holding the tools, notifications, name and members. */}
 
@@ -120,34 +123,34 @@ export function MobileTopNavigationBarThird() {
 
             case "calendar":
                 return path[3] === "event" ? null : <div className='flex space-x-1'>
-                    <Button aria-label='Calendar options' variant='ghost' size='icon' className="h-11 w-11" onClick={()=>{dispatch(openUI({ key: 'calendarOptionsDrawer' }))}}><Ellipsis className='h-5'/></Button>
+                    <Button aria-label={i18nT("calendarOptions")} variant='ghost' size='icon' className="h-11 w-11" onClick={()=>{dispatch(openUI({ key: 'calendarOptionsDrawer' }))}}><Ellipsis className='h-5'/></Button>
                 </div>
 
             case "myTask":
 
                 if(path.length < 4)
                     return <div className='flex space-x-1'>
-                        <Button aria-label='Filter tasks' variant='ghost' size='icon' className="h-11 w-11" onClick={()=>{dispatch(openUI({ key: 'taskFilterDrawer' }))}}><Filter className='h-5'/></Button>
-                        <Button aria-label='Task list options' variant='ghost' size='icon' className="h-11 w-11" onClick={()=>{dispatch(openUI({ key: 'myTaskOptionsDrawer' }))}}><Ellipsis className='h-5'/></Button>
+                        <Button aria-label={i18nT("filterTasks")} variant='ghost' size='icon' className="h-11 w-11" onClick={()=>{dispatch(openUI({ key: 'taskFilterDrawer' }))}}><Filter className='h-5'/></Button>
+                        <Button aria-label={i18nT("taskListOptions")} variant='ghost' size='icon' className="h-11 w-11" onClick={()=>{dispatch(openUI({ key: 'myTaskOptionsDrawer' }))}}><Ellipsis className='h-5'/></Button>
                     </div>
 
                 break
             case "task":
                 return <div className='flex items-center'>
                     <LazyConnected kind="task" id={path[3]} className={PHONE_CONNECTED} />
-                    <Button aria-label='Task options' variant='ghost' size='icon' className="h-11 w-11" onClick={()=>{dispatch(openUI({ key: 'taskOptionDrawer', data: { taskId: path[3] } }))}}><Ellipsis className='h-5'/></Button>
+                    <Button aria-label={i18nT("taskOptions")} variant='ghost' size='icon' className="h-11 w-11" onClick={()=>{dispatch(openUI({ key: 'taskOptionDrawer', data: { taskId: path[3] } }))}}><Ellipsis className='h-5'/></Button>
                 </div>
             break
 
             case "channel":
 
                 if(path.length < 4)
-                    return <CreateButton label='New channel' onClick={()=>{dispatch(openUI({ key: 'createChannel' }))}} />
+                    return <CreateButton label={i18nT("newChannel")} onClick={()=>{dispatch(openUI({ key: 'createChannel' }))}} />
                 if(path.length < 5)
                     return <WhileConversationThere kind="channel" id={path[3]}><div className='flex items-center'>
                         <PhoneHuddleButton kind="channel" id={path[3]} />
                         <LazyConnected kind="channel" id={path[3]} className={PHONE_CONNECTED} />
-                        <Button aria-label='Channel options' variant='ghost' size='icon' className="h-11 w-11" onClick={()=>{dispatch(openUI({ key: 'channelOptionsDrawer', data: { channelUUID: path[3] } }))}}><Ellipsis className='h-5'/></Button>
+                        <Button aria-label={i18nT("channelOptions")} variant='ghost' size='icon' className="h-11 w-11" onClick={()=>{dispatch(openUI({ key: 'channelOptionsDrawer', data: { channelUUID: path[3] } }))}}><Ellipsis className='h-5'/></Button>
                         </div></WhileConversationThere>
                 break
             case "board":
@@ -156,7 +159,7 @@ export function MobileTopNavigationBarThird() {
                 break
             case "doc":
                 if(path.length < 4)
-                    return <CreateButton label='New doc' onClick={()=>{dispatch(openUI({ key: 'createDoc' }))}} />
+                    return <CreateButton label={i18nT("newDoc")} onClick={()=>{dispatch(openUI({ key: 'createDoc' }))}} />
                 // The docs' trash has no doc to act on.
                 if(path[3] === "trash")
                     return null
@@ -167,7 +170,7 @@ export function MobileTopNavigationBarThird() {
 
                 
                 if(path.length < 4)
-                return  <CreateButton label='New chat' onClick={()=>(dispatch(openUI({ key: 'createChatMessage' })))} />
+                return  <CreateButton label={i18nT("newChat")} onClick={()=>(dispatch(openUI({ key: 'createChatMessage' })))} />
 
                 if(path.length < 5) {
 
@@ -175,7 +178,7 @@ export function MobileTopNavigationBarThird() {
                         <WhileConversationThere kind="dm" id={path[3]}>
                         <div className='flex items-center'>
                             <PhoneHuddleButton kind="dm" id={path[3]} />
-                            <Button aria-label='Chat options' variant='ghost' size='icon' className="h-11 w-11" onClick={()=>{dispatch(openUI({ key: 'chatOptionsDrawer', data: {chatUUID: path[3]} }))}}><Ellipsis className='h-5'/></Button>
+                            <Button aria-label={i18nT("chatOptions")} variant='ghost' size='icon' className="h-11 w-11" onClick={()=>{dispatch(openUI({ key: 'chatOptionsDrawer', data: {chatUUID: path[3]} }))}}><Ellipsis className='h-5'/></Button>
                         </div>
                         </WhileConversationThere>
                     )
@@ -187,7 +190,7 @@ export function MobileTopNavigationBarThird() {
                     if (path.length < 6)
                         return (
                             <WhileConversationThere kind="group" id={path[4]}>
-                            <Button aria-label='Group chat options' variant='ghost' size='icon' className="h-11 w-11" onClick={()=>{dispatch(openUI({ key: 'groupChatOptionsDrawer', data: {grpId: path[4]} }))}}><Ellipsis className='h-5'/></Button>
+                            <Button aria-label={i18nT("groupChatOptions")} variant='ghost' size='icon' className="h-11 w-11" onClick={()=>{dispatch(openUI({ key: 'groupChatOptionsDrawer', data: {grpId: path[4]} }))}}><Ellipsis className='h-5'/></Button>
                             </WhileConversationThere>
                         )
 

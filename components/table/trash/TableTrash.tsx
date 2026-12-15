@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A table's trash (tables A2, the row ledger): the rows deleted from it,
 // newest first, with who deleted them and when, each with Restore; and, for
@@ -65,6 +66,8 @@ function deletedLine(at: string, by: string | undefined, now: Date, aside?: stri
 }
 
 function TrashLine({ name, at, by, aside, glyph, busy, disabled, onRestore }: { name: string; at?: string; by?: string; aside?: string; glyph?: React.ReactNode; busy: boolean; disabled: boolean; onRestore: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const d = at ? new Date(at) : null
   // min-h-12 is a full touch reach; on a touch screen Restore is a full touch target too, and the line grows to hold it.
   return (
@@ -78,9 +81,8 @@ function TrashLine({ name, at, by, aside, glyph, busy, disabled, onRestore }: { 
           </p>
         ) : null}
       </div>
-      <Button size="sm" variant="secondary" onClick={onRestore} busy={busy} disabled={disabled} className="shrink-0 gap-1.5 pointer-coarse:h-11" aria-label={`Restore ${name}`}>
-        Restore
-      </Button>
+      <Button size="sm" variant="secondary" onClick={onRestore} busy={busy} disabled={disabled} className="shrink-0 gap-1.5 pointer-coarse:h-11" aria-label={i18nT("restore2", { value0: (name) })}>
+        {i18nT("restore")}</Button>
     </li>
   )
 }
@@ -123,6 +125,8 @@ export function TableTrash({
   onClose: () => void
   onRestored: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const [trash, setTrash] = React.useState<Trash | null>(null)
   const [failed, setFailed] = React.useState<string | null>(null)
@@ -153,7 +157,7 @@ export function TableTrash({
       const next = await readTableTrash(tableId, trash.rows[trash.rows.length - 1].id)
       setTrash((t) => (t ? { ...t, rows: [...t.rows, ...next.rows], more: next.more } : t))
     } catch (e) {
-      toast({ title: "Couldn't read more of the trash", description: apiErrorMessage(e, "Try again in a moment."), variant: "destructive" })
+      toast({ title: i18nT("couldnTReadMoreOf"), description: apiErrorMessage(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
     } finally {
       setMore(false)
     }
@@ -214,13 +218,13 @@ export function TableTrash({
   }
   return (
     <ResponsiveDialog
-      title={versions ? "Version history" : "Trash"}
+      title={versions ? i18nT("versionHistory") : i18nT("trash")}
       description={
         versions
-          ? "Named moments of this table, newest first. Putting the table back to one keeps the history after it."
+          ? i18nT("namedMomentsOfThisTable")
           : canEdit
-            ? "Rows, columns and views deleted from this table, newest first."
-            : "Your views deleted from this table, newest first."
+            ? i18nT("rowsColumnsAndViewsDeleted")
+            : i18nT("yourViewsDeletedFromThis")
       }
       onClose={onClose}
       wide
@@ -232,22 +236,19 @@ export function TableTrash({
             footer stacks it as a full-width 44px action, as it does the others.
           */}
           <Button variant="ghost" onClick={() => setShown(versions ? "trash" : "versions")}>
-            {versions ? "Trash" : "Versions"}
+            {versions ? i18nT("trash") : i18nT("versions")}
           </Button>
           {versions ? (
             canEdit ? (
               <Button variant="ghost" onClick={() => setNaming(true)}>
-                Name this moment
-              </Button>
+                {i18nT("nameThisMoment")}</Button>
             ) : null
           ) : timeOffered ? (
             <Button variant="ghost" onClick={() => setBackToTime(true)}>
-              Put the table back to a time
-            </Button>
+              {i18nT("putTheTableBackTo2")}</Button>
           ) : null}
           <Button variant="secondary" onClick={onClose}>
-            Done
-          </Button>
+            {i18nT("done")}</Button>
         </>
       }
     >
@@ -269,19 +270,19 @@ export function TableTrash({
           </p>
         ) : !trash ? (
           <div className="flex justify-center py-8">
-            <Loader2 className="size-4 animate-spin text-ink-3" aria-label="Reading the trash" />
+            <Loader2 className="size-4 animate-spin text-ink-3" aria-label={i18nT("readingTheTrash")} />
           </div>
         ) : empty ? (
-          <EmptyState icon={RotateCcw} title="The trash is empty" description={`${canEdit ? "Rows, columns and views" : "Views"} you delete wait here, until you bring them back.`} />
+          <EmptyState icon={RotateCcw} title={i18nT("theTrashIsEmpty")} description={i18nT("youDeleteWaitHereUntil", { value0: ((canEdit ? i18nT("youDeleteWaitHereUntilRowsColumnsAndViews") : i18nT("youDeleteWaitHereUntilViews"))) })} />
         ) : (
           <>
             {rows.length > 0 ? (
-              <section aria-label="Deleted rows">
+              <section aria-label={i18nT("deletedRows")}>
                 <div className="flex h-8 items-center justify-between px-2">
-                  <h3 className="text-meta font-medium text-ink-3">Rows</h3>
+                  <h3 className="text-meta font-medium text-ink-3">{i18nT("rows")}</h3>
                   {rows.length > 1 ? (
                     <Button size="xs" variant="ghost" {...busyWith(busy, busyKeyOf(everyRow))} onClick={() => void restore(everyRow, `${rowsText(rows.length)} restored`)}>
-                      Restore all {rows.length.toLocaleString()}
+                      {i18nT("restoreAll")}{" "}{rows.length.toLocaleString()}
                     </Button>
                   ) : null}
                 </div>
@@ -295,15 +296,14 @@ export function TableTrash({
                   <div className="flex justify-center py-2">
                     <Button size="sm" variant="ghost" onClick={() => void showMore()} disabled={more}>
                       {more ? <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> : null}
-                      Show more
-                    </Button>
+                      {i18nT("showMore2")}</Button>
                   </div>
                 ) : null}
               </section>
             ) : null}
             {columns.length > 0 ? (
-              <section aria-label="Deleted columns" className={rows.length > 0 ? "mt-3" : undefined}>
-                <h3 className="flex h-8 items-center px-2 text-meta font-medium text-ink-3">Columns</h3>
+              <section aria-label={i18nT("deletedColumns")} className={rows.length > 0 ? "mt-3" : undefined}>
+                <h3 className="flex h-8 items-center px-2 text-meta font-medium text-ink-3">{i18nT("columns")}</h3>
                 <ul>
                   {columns.map((c) => {
                     const G = fieldKind(c.field.type).glyph
@@ -323,8 +323,8 @@ export function TableTrash({
               </section>
             ) : null}
             {views.length > 0 ? (
-              <section aria-label="Deleted views" className={rows.length > 0 || columns.length > 0 ? "mt-3" : undefined}>
-                <h3 className="flex h-8 items-center px-2 text-meta font-medium text-ink-3">Views</h3>
+              <section aria-label={i18nT("deletedViews")} className={rows.length > 0 || columns.length > 0 ? "mt-3" : undefined}>
+                <h3 className="flex h-8 items-center px-2 text-meta font-medium text-ink-3">{i18nT("views")}</h3>
                 <ul>
                   {views.map((v) => {
                     const G = (VIEW_LAYOUTS.find((l) => l.type === v.type) ?? VIEW_LAYOUTS[0]).icon

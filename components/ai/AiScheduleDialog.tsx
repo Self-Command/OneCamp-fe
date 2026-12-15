@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * AiScheduleDialog — "Find a time" scheduling assistant.
@@ -41,6 +42,8 @@ const AiScheduleDialog: React.FC<{
   open: boolean
   onOpenChange: (v: boolean) => void
 }> = ({ open, onOpenChange }) => {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const [title, setTitle] = useState("")
   const [participants, setParticipants] = useState("")
@@ -77,14 +80,14 @@ const AiScheduleDialog: React.FC<{
         window_days: parseInt(windowDays, 10),
       })
       if (!res.enabled) {
-        toast({ title: "AI is not enabled for this workspace", variant: "destructive" })
+        toast({ title: i18nT("aIIsNotEnabledFor"), variant: "destructive" })
         return
       }
       setResult(res)
       if (res.unresolved.length > 0) {
         toast({
-          title: "Some names didn't match",
-          description: `Couldn't resolve: ${res.unresolved.join(", ")}. They were left out.`,
+          title: i18nT("someNamesDidnTMatch"),
+          description: i18nT("couldnTResolveTheyWere", { value0: (res.unresolved.join(", ")) }),
         })
       }
     } catch {
@@ -119,7 +122,7 @@ const AiScheduleDialog: React.FC<{
         participant_uuids: result.participants.map((p) => p.uuid),
         sync_to_google: true,
       })
-      toast({ title: "Meeting scheduled", description: `${created.title} · ${formatSlot(c.start, c.end)}` })
+      toast({ title: i18nT("meetingScheduled"), description: `${created.title} · ${formatSlot(c.start, c.end)}` })
       onOpenChange(false)
       reset()
     } catch {
@@ -141,57 +144,54 @@ const AiScheduleDialog: React.FC<{
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <CalendarClock className="h-4 w-4 text-primary" /> Find a time
-          </DialogTitle>
+            <CalendarClock className="h-4 w-4 text-primary" /> {i18nT("findATime")}</DialogTitle>
           <DialogDescription>
-            Name a meeting and who should be there. The assistant proposes times that work across
-            everyone&apos;s calendars; pick one, then send the invitations.
-          </DialogDescription>
+            {i18nT("nameAMeetingAndWho")}</DialogDescription>
         </DialogHeader>
 
         <div className="flex flex-col gap-3">
           <div className="space-y-1">
-            <Label htmlFor="sched-title" className="text-xs">Meeting title</Label>
+            <Label htmlFor="sched-title" className="text-xs">{i18nT("meetingTitle")}</Label>
             <Input
               id="sched-title"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="Design review"
+              placeholder={i18nT("designReview")}
             />
           </div>
           <div className="space-y-1">
-            <Label htmlFor="sched-people" className="text-xs">Participants</Label>
+            <Label htmlFor="sched-people" className="text-xs">{i18nT("participants")}</Label>
             <Input
               id="sched-people"
               value={participants}
               onChange={(e) => setParticipants(e.target.value)}
-              placeholder="alice, bob (comma-separated names)"
+              placeholder={i18nT("aliceBobCommaSeparatedNames")}
             />
-            <p className="text-2xs text-muted-foreground/70">You&apos;re always included.</p>
+            <p className="text-2xs text-muted-foreground/70">{i18nT("youReAlwaysIncluded")}</p>
           </div>
           <div className="flex gap-3">
             <div className="space-y-1">
-              <Label className="text-xs">Length</Label>
+              <Label className="text-xs">{i18nT("length")}</Label>
               <Select value={duration} onValueChange={setDuration}>
                 <SelectTrigger className="w-32"><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="15">15 min</SelectItem>
-                  <SelectItem value="30">30 min</SelectItem>
-                  <SelectItem value="45">45 min</SelectItem>
-                  <SelectItem value="60">1 hour</SelectItem>
-                  <SelectItem value="90">1.5 hours</SelectItem>
+                  <SelectItem value="15">{i18nT("t15Min")}</SelectItem>
+                  <SelectItem value="30">{i18nT("t30Min")}</SelectItem>
+                  <SelectItem value="45">{i18nT("t45Min")}</SelectItem>
+                  <SelectItem value="60">{i18nT("t1Hour")}</SelectItem>
+                  <SelectItem value="90">{i18nT("t15Hours")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-1">
-              <Label className="text-xs">Within</Label>
+              <Label className="text-xs">{i18nT("within")}</Label>
               <Select value={windowDays} onValueChange={setWindowDays}>
                 <SelectTrigger className="w-32"><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="3">3 days</SelectItem>
-                  <SelectItem value="7">1 week</SelectItem>
-                  <SelectItem value="14">2 weeks</SelectItem>
-                  <SelectItem value="30">1 month</SelectItem>
+                  <SelectItem value="3">{i18nT("t3Days")}</SelectItem>
+                  <SelectItem value="7">{i18nT("t1Week")}</SelectItem>
+                  <SelectItem value="14">{i18nT("t2Weeks")}</SelectItem>
+                  <SelectItem value="30">{i18nT("t1Month")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -199,7 +199,7 @@ const AiScheduleDialog: React.FC<{
 
           <Button onClick={find} disabled={loading} className="self-start">
             {loading ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Sparkles className="mr-1 h-4 w-4" />}
-            {loading ? "Finding times…" : "Find times"}
+            {loading ? i18nT("findingTimes") : i18nT("findTimes")}
           </Button>
 
           {result && (
@@ -212,7 +212,7 @@ const AiScheduleDialog: React.FC<{
               )}
               {result.candidates.length === 0 ? (
                 <p className="text-sm text-muted-foreground">
-                  {result.note || "No open slots found. Try a longer window or a shorter meeting."}
+                  {result.note || i18nT("noOpenSlotsFoundTry")}
                 </p>
               ) : (
                 <ul className="flex flex-col gap-1.5">
@@ -240,7 +240,7 @@ const AiScheduleDialog: React.FC<{
                                 c.all_free ? "text-success-ink" : "text-warning-ink"
                               }`}
                             >
-                              {c.all_free ? "All free" : `${c.free_count} of ${c.total} free`}
+                              {c.all_free ? i18nT("allFree") : i18nT("ofFree", { value0: (c.free_count), value1: (c.total) })}
                             </span>
                           </span>
                           {isConfirming ? (
@@ -274,11 +274,9 @@ const AiScheduleDialog: React.FC<{
           <DialogFooter data-schedule-send="" className="sm:flex-wrap">
             <p className="order-last text-meta text-ink-2 sm:order-first sm:basis-full">{invited(chosen)}</p>
             <Button variant="ghost" disabled={!!confirming} onClick={() => setChosen(null)}>
-              Pick another time
-            </Button>
+              {i18nT("pickAnotherTime")}</Button>
             <Button disabled={!!confirming} onClick={() => create(chosen)}>
-              Send invitations
-            </Button>
+              {i18nT("sendInvitations")}</Button>
           </DialogFooter>
         ) : null}
       </DialogContent>

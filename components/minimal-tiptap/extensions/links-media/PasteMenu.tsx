@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { createPortal } from "react-dom"
@@ -35,6 +36,8 @@ function placeAt(editor: Editor, pos: number) {
  * throughout (smartPaste.ts reads the keys); a pointer or a tap picks too.
  */
 export default function PasteMenu({ editor }: { editor: Editor }) {
+    const { t: i18nT } = useTranslation();
+  
   // The keys move the highlight and take a choice (smartPaste.ts): follow every change.
   const menu = React.useSyncExternalStore(
     React.useCallback(
@@ -78,14 +81,14 @@ export default function PasteMenu({ editor }: { editor: Editor }) {
   return createPortal(
     <div
       role="listbox"
-      aria-label="Paste as"
+      aria-label={i18nT("pasteAs")}
       aria-activedescendant={id(choices[index])}
       data-paste-menu=""
       style={{ position: "fixed", ...at }}
       className="content-float z-[var(--z-popover)] w-[280px] rounded-[10px] bg-pop p-1 text-ink shadow-e3"
       onMouseDown={(e) => e.preventDefault()}
     >
-      <p className="px-2 pb-1 pt-1.5 text-micro font-medium text-ink-3">Paste as</p>
+      <p className="px-2 pb-1 pt-1.5 text-micro font-medium text-ink-3">{i18nT("pasteAs")}</p>
       {choices.map((c, i) => {
         const item = ITEMS[c]
         const Icon = item.icon
@@ -104,14 +107,13 @@ export default function PasteMenu({ editor }: { editor: Editor }) {
             <Icon className="size-4 shrink-0 text-ink-2" aria-hidden="true" />
             <span className="min-w-0">
               <span className="block text-ui-sm font-medium">{item.label}</span>
-              <span className="block truncate text-meta text-ink-3">{c === "embed" && embed ? `Show the ${embed.name} ${embed.aspect ? "player" : "view"} here` : item.hint}</span>
+              <span className="block truncate text-meta text-ink-3">{c === "embed" && embed ? i18nT("showTheHere", { value0: (embed.name), value1: ((embed.aspect ? i18nT("showTheHerePlayer") : i18nT("showTheHereView"))) }) : item.hint}</span>
             </span>
           </div>
         )
       })}
       <p className="sr-only" aria-live="polite">
-        Paste as {choices.map((c) => ITEMS[c].label).join(", ")}. Up and down to choose, Enter to pick, Escape to keep the link.
-      </p>
+        {i18nT("pasteAs")}{" "}{choices.map((c) => ITEMS[c].label).join(", ")}{i18nT("upAndDownToChoose")}</p>
     </div>,
     document.body,
   )

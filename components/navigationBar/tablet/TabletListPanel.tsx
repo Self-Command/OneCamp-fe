@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import type { ReactNode } from "react"
 import { Plus, X } from "@/lib/icons"
@@ -32,17 +33,19 @@ export function TabletListPanel({
   onAdd?: () => void
   children: ReactNode
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const body = (
     <>
       <header className="tablet-list-head">
-        <h2 className="truncate text-heading text-ink">Channels</h2>
+        <h2 className="truncate text-heading text-ink">{i18nT("channels")}</h2>
         <span className="flex-1" />
         {onAdd && (
-          <button type="button" onClick={onAdd} aria-label="New channel" {...ix("icon")} className="shell-icon-btn">
+          <button type="button" onClick={onAdd} aria-label={i18nT("newChannel")} {...ix("icon")} className="shell-icon-btn">
             <Plus className="h-4 w-4" aria-hidden="true" />
           </button>
         )}
-        <button type="button" onClick={onClose} aria-label={mode === "overlay" ? "Close the channel list" : "Hide the channel list"} {...ix("icon")} className="shell-icon-btn">
+        <button type="button" onClick={onClose} aria-label={mode === "overlay" ? i18nT("closeTheChannelList") : i18nT("hideTheChannelList")} {...ix("icon")} className="shell-icon-btn">
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
       </header>
@@ -52,13 +55,13 @@ export function TabletListPanel({
 
   if (mode === "docked") {
     return (
-      <aside aria-label="Channels" data-tablet-list="docked" className="tablet-list app-sheet">
+      <aside aria-label={i18nT("channels")} data-tablet-list="docked" className="tablet-list app-sheet">
         {body}
       </aside>
     )
   }
   return (
-    <OverlaySheet open onClose={onClose} label="Channels" data-tablet-list="overlay" className="tablet-list app-sheet">
+    <OverlaySheet open onClose={onClose} label={i18nT("channels")} data-tablet-list="overlay" className="tablet-list app-sheet">
       {body}
     </OverlaySheet>
   )

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog"
@@ -32,16 +33,18 @@ const FIELD: Record<string, string> = {
 
 /** A value as the member would say it: in the words the rest of the app uses for it. */
 export function FieldValue({ op, value }: { op: Op; value: unknown }) {
+    const { t: i18nT } = useTranslation();
+  
   const text = value === null || value === undefined ? "" : String(value)
   if (op.field === "task_status") return <StatusWords projectId={op.parent} value={text} />
   if (op.field === "task_assignee") return <PersonWords projectId={op.parent} id={text} />
   if (op.field === "task_priority") return <>{TASK_PRIORITIES.find((p) => p.value === text)?.label ?? NO_PRIORITY.label}</>
   if (op.field === "task_start_date" || op.field === "task_due_date") {
     const d = dueDateOf(text)
-    return <>{d ? shortDate(d) : "No date"}</>
+    return <>{d ? shortDate(d) : i18nT("noDate")}</>
   }
-  if (op.field === "task_description") return <>{wordsOf(text) || "None"}</>
-  return <>{text || "None"}</>
+  if (op.field === "task_description") return <>{wordsOf(text) || i18nT("noneValue")}</>
+  return <>{text || i18nT("noneValue")}</>
 }
 
 /** A description's words without its markup, its blocks a space apart. */
@@ -52,14 +55,18 @@ function wordsOf(html: string): string {
 }
 
 function StatusWords({ projectId, value }: { projectId?: string; value: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const { options } = useProjectStatuses(projectId)
   const label = useStatusLabel(options.find((o) => o.value === value))
-  return <>{label || "Another status"}</>
+  return <>{label || i18nT("anotherStatus")}</>
 }
 
 function PersonWords({ projectId, id }: { projectId?: string; id: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const { nameOf } = useProjectMembers(id ? projectId : undefined)
-  return <>{id ? nameOf(id) ?? "A member" : "No one"}</>
+  return <>{id ? nameOf(id) ?? i18nT("aMember") : i18nT("noOne")}</>
 }
 
 function name(op: Op): string {
@@ -83,6 +90,8 @@ export function OfflineChanges({
   onDiscard(seq: number): Promise<void>
   onClose(): void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [busy, setBusy] = React.useState<string | null>(null)
   const run = async (key: string, work: () => Promise<void>) => {
     setBusy(key)
@@ -102,22 +111,19 @@ export function OfflineChanges({
   const footer = one ? (
     <>
       <Button variant="outline" {...busyWith(busy, `t${one.seq}`)} onClick={() => void run(`t${one.seq}`, () => onKeep(one.seq!, "theirs"))} data-offline-keep="theirs">
-        Keep theirs
-      </Button>
+        {i18nT("keepTheirs")}</Button>
       <Button {...busyWith(busy, `m${one.seq}`)} onClick={() => void run(`m${one.seq}`, () => onKeep(one.seq!, "mine"))} data-offline-keep="mine">
-        Keep mine
-      </Button>
+        {i18nT("keepMine")}</Button>
     </>
   ) : (
     <Button variant="outline" onClick={onClose}>
-      Done
-    </Button>
+      {i18nT("done")}</Button>
   )
 
   return (
     <ResponsiveDialog
-      title={total === 1 ? "A change needs you" : `${total} changes need you`}
-      description="Made while you were offline. Nothing is sent until you choose."
+      title={total === 1 ? i18nT("aChangeNeedsYou") : i18nT("changesNeedYou", { value0: (total) })}
+      description={i18nT("madeWhileYouWereOffline")}
       onClose={onClose}
       footer={footer}
     >
@@ -125,22 +131,19 @@ export function OfflineChanges({
         {conflicts.map((op) => (
           <li key={op.seq} className="grid gap-2 rounded-lg border border-line p-3" data-offline-conflict={op.seq}>
             <p className="text-ui-sm text-ink">
-              {name(op)}: <span className="font-medium">{FIELD[op.field ?? ""] ?? "A field"}</span> was changed by someone else while you were offline.
-            </p>
+              {name(op)}: <span className="font-medium">{FIELD[op.field ?? ""] ?? i18nT("aField")}</span> {i18nT("wasChangedBySomeoneElse")}</p>
             <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-meta">
-              <dt className="text-ink-3">Yours</dt>
+              <dt className="text-ink-3">{i18nT("yours2")}</dt>
               <dd className="min-w-0 truncate font-medium text-ink"><FieldValue op={op} value={op.value} /></dd>
-              <dt className="text-ink-3">Now</dt>
+              <dt className="text-ink-3">{i18nT("now3")}</dt>
               <dd className="min-w-0 truncate text-ink-2"><FieldValue op={op} value={op.theirs} /></dd>
             </dl>
             {one ? null : (
               <div className="flex flex-wrap justify-end gap-2">
                 <Button size="sm" variant="outline" {...busyWith(busy, `t${op.seq}`)} onClick={() => void run(`t${op.seq}`, () => onKeep(op.seq!, "theirs"))}>
-                  Keep theirs
-                </Button>
+                  {i18nT("keepTheirs")}</Button>
                 <Button size="sm" {...busyWith(busy, `m${op.seq}`)} onClick={() => void run(`m${op.seq}`, () => onKeep(op.seq!, "mine"))}>
-                  Keep mine
-                </Button>
+                  {i18nT("keepMine")}</Button>
               </div>
             )}
           </li>
@@ -148,27 +151,22 @@ export function OfflineChanges({
         {failed.map((op) => (
           <li key={op.seq} className="grid gap-2 rounded-lg border border-line p-3" data-offline-failed={op.seq}>
             <p className="text-ui-sm text-ink">
-              {name(op)}: the change to <span className="font-medium">{FIELD[op.field ?? ""] ?? "a field"}</span> keeps failing on the server.
-            </p>
+              {name(op)}{i18nT("theChangeTo")}{" "}<span className="font-medium">{FIELD[op.field ?? ""] ?? i18nT("aField2")}</span> {i18nT("keepsFailingOnTheServer")}</p>
             <div className="flex flex-wrap justify-end gap-2">
               <Button size="sm" variant="outline" {...busyWith(busy, `d${op.seq}`)} onClick={() => void run(`d${op.seq}`, () => onDiscard(op.seq!))}>
-                Discard
-              </Button>
+                {i18nT("discard")}</Button>
               <Button size="sm" {...busyWith(busy, `r${op.seq}`)} onClick={() => void run(`r${op.seq}`, () => onRetry(op.seq!))}>
-                Retry
-              </Button>
+                {i18nT("retry")}</Button>
             </div>
           </li>
         ))}
         {held.map((op) => (
           <li key={op.seq} className="grid gap-2 rounded-lg border border-line p-3" data-offline-held={op.seq}>
             <p className="text-ui-sm text-ink">
-              {name(op)}: this change can&apos;t be sent, because what it belongs to wasn&apos;t created.
-            </p>
+              {name(op)}{i18nT("thisChangeCanTBe")}</p>
             <div className="flex justify-end">
               <Button size="sm" variant="outline" {...busyWith(busy, `d${op.seq}`)} onClick={() => void run(`d${op.seq}`, () => onDiscard(op.seq!))}>
-                Discard
-              </Button>
+                {i18nT("discard")}</Button>
             </div>
           </li>
         ))}

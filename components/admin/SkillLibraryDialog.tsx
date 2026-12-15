@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { BookOpen, History, RotateCcw, Trash2, Users } from "lucide-react"
@@ -51,6 +52,8 @@ interface Props {
 }
 
 export function SkillLibraryDialog({ open, onClose, onChanged, selectedIds, onToggle }: Props) {
+      const { t: i18nT } = useTranslation();
+    
     const { toast } = useToast()
     const [skills, setSkills] = React.useState<AgentSkill[]>([])
     const [selected, setSelected] = React.useState<AgentSkill | null>(null)
@@ -107,14 +110,14 @@ export function SkillLibraryDialog({ open, onClose, onChanged, selectedIds, onTo
                 note: note.trim(),
             })
             toast({
-                title: "Skill saved",
-                description: `${selected.agent_count} ${selected.agent_count === 1 ? "agent uses" : "agents use"} it from their next run.`,
+                title: i18nT("skillSaved"),
+                description: i18nT("itFromTheirNextRun", { value0: (selected.agent_count), value1: (selected.agent_count === 1 ? i18nT("agentUses") : i18nT("agentsUse")) }),
             })
             setNote("")
             load()
             onChanged?.()
         } catch (e) {
-            toast({ title: "Couldn't save the skill", description: saidHere(e, "Try again in a moment."), variant: "destructive" })
+            toast({ title: i18nT("couldnTSaveTheSkill"), description: saidHere(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
         } finally {
             setSaving(false)
         }
@@ -126,17 +129,17 @@ export function SkillLibraryDialog({ open, onClose, onChanged, selectedIds, onTo
         try {
             await deleteAgentSkill(selected.id)
             toast({
-                title: "Skill deleted",
+                title: i18nT("skillDeleted"),
                 description: selected.agent_count > 0
-                    ? `${selected.agent_count} ${selected.agent_count === 1 ? "agent stops" : "agents stop"} using it from their next run.`
-                    : "No agent was using it.",
+                    ? i18nT("usingItFromTheirNext", { value0: (selected.agent_count), value1: ((selected.agent_count === 1 ? i18nT("usingItFromTheirNextAgentStops") : i18nT("usingItFromTheirNextAgentsStop"))) })
+                    : i18nT("noAgentWasUsingIt"),
             })
             setSelected(null)
             setConfirmDelete(false)
             load()
             onChanged?.()
         } catch (e) {
-            toast({ title: "Couldn't delete the skill", description: saidHere(e, "Try again in a moment."), variant: "destructive" })
+            toast({ title: i18nT("couldnTDeleteTheSkill"), description: saidHere(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
         } finally {
             setSaving(false)
         }
@@ -160,12 +163,12 @@ export function SkillLibraryDialog({ open, onClose, onChanged, selectedIds, onTo
             const updated = await revertAgentSkill(selected.id, rev.id)
             setName(updated.name)
             setInstructions(updated.instructions)
-            toast({ title: "Earlier version restored", description: "It is live now, and the restore is in the history." })
+            toast({ title: i18nT("earlierVersionRestored"), description: i18nT("itIsLiveNowAnd") })
             void openHistory()
             load()
             onChanged?.()
         } catch (e) {
-            toast({ title: "Couldn't restore that version", description: saidHere(e, "Try again in a moment."), variant: "destructive" })
+            toast({ title: i18nT("couldnTRestoreThatVersion"), description: saidHere(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
         } finally {
             setSaving(false)
         }
@@ -175,10 +178,9 @@ export function SkillLibraryDialog({ open, onClose, onChanged, selectedIds, onTo
         <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
             <DialogContent className="max-w-3xl">
                 <DialogHeader>
-                    <DialogTitle>Skill library</DialogTitle>
+                    <DialogTitle>{i18nT("skillLibrary")}</DialogTitle>
                     <DialogDescription>
-                        Instructions shared across agents. Editing one changes every agent using it on its next run.
-                    </DialogDescription>
+                        {i18nT("instructionsSharedAcrossAgentsEditing")}</DialogDescription>
                 </DialogHeader>
 
                 {/* The library as cards, like apps (design v3, admin §S5): each
@@ -198,19 +200,18 @@ export function SkillLibraryDialog({ open, onClose, onChanged, selectedIds, onTo
                                         <p className="truncate text-sm font-medium text-foreground">{s.name}</p>
                                         <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{s.instructions}</p>
                                         <p className="mt-1.5 text-2xs tabular-nums text-ink-3">
-                                            {s.created_by_name ? `Shared by ${s.created_by_name} · ` : ""}
+                                            {s.created_by_name ? i18nT("sharedBy", { value0: (s.created_by_name) }) : ""}
                                             {s.agent_count} agent{s.agent_count === 1 ? "" : "s"}
                                         </p>
                                         <div className="mt-2 flex items-center gap-2">
                                             {onToggle ? (
                                                 <label className="flex cursor-pointer items-center gap-2 text-xs font-medium">
-                                                    <Switch checked={added} onCheckedChange={(v) => onToggle(s.id, v)} aria-label={`Add ${s.name}`} />
-                                                    <span aria-hidden="true">{added ? "Added" : "Add"}</span>
+                                                    <Switch checked={added} onCheckedChange={(v) => onToggle(s.id, v)} aria-label={i18nT("add2", { value0: (s.name) })} />
+                                                    <span aria-hidden="true">{added ? i18nT("added2") : i18nT("add")}</span>
                                                 </label>
                                             ) : null}
-                                            <Button size="sm" variant="ghost" className="ml-auto h-8" onClick={() => select(s)} aria-label={`Edit ${s.name}`}>
-                                                Edit
-                                            </Button>
+                                            <Button size="sm" variant="ghost" className="ml-auto h-8" onClick={() => select(s)} aria-label={i18nT("edit2", { value0: (s.name) })}>
+                                                {i18nT("edit")}</Button>
                                         </div>
                                     </div>
                                 </li>
@@ -221,31 +222,28 @@ export function SkillLibraryDialog({ open, onClose, onChanged, selectedIds, onTo
                                 <ErrorState compact subject="the skills" onRetry={load} />
                             </li>
                         ) : !read ? (
-                            <li role="status" aria-label="Loading the skills">
+                            <li role="status" aria-label={i18nT("loadingTheSkills")}>
                                 <SkeletonRows rows={2} />
                             </li>
                         ) : skills.length === 0 ? (
-                            <li className="px-2 py-1.5 text-xs text-muted-foreground">No skills yet.</li>
+                            <li className="px-2 py-1.5 text-xs text-muted-foreground">{i18nT("noSkillsYet")}</li>
                         ) : null}
                     </ul>
                 ) : (
                         <div className="space-y-3">
                             <Button size="sm" variant="ghost" className="-ml-2 h-8" onClick={() => setSelected(null)}>
-                                All skills
-                            </Button>
+                                {i18nT("allSkills")}</Button>
                             {/* The blast radius, stated before the fields rather than after them. */}
                             <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
                                 <Users className="h-3 w-3 shrink-0" aria-hidden="true" />
-                                Used by {selected.agent_count} agent{selected.agent_count === 1 ? "" : "s"}. Saving changes
-                                {selected.agent_count === 1 ? " it" : " all of them"} on the next run.
-                            </p>
+                                {i18nT("usedBy")}{" "}{selected.agent_count} agent{selected.agent_count === 1 ? "" : "s"}{i18nT("savingChanges")}{selected.agent_count === 1 ? " it" : i18nT("allOfThem")} {i18nT("onTheNextRun")}</p>
 
                             <div className="space-y-1.5">
-                                <Label htmlFor="skill-name" className="text-xs">Name</Label>
+                                <Label htmlFor="skill-name" className="text-xs">{i18nT("name")}</Label>
                                 <Input id="skill-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} autoComplete="off" />
                             </div>
                             <div className="space-y-1.5">
-                                <Label htmlFor="skill-instructions" className="text-xs">Instructions</Label>
+                                <Label htmlFor="skill-instructions" className="text-xs">{i18nT("instructions")}</Label>
                                 <Textarea
                                     id="skill-instructions"
                                     value={instructions}
@@ -255,40 +253,36 @@ export function SkillLibraryDialog({ open, onClose, onChanged, selectedIds, onTo
                                 />
                             </div>
                             <div className="space-y-1.5">
-                                <Label htmlFor="skill-note" className="text-xs">Why (optional)</Label>
+                                <Label htmlFor="skill-note" className="text-xs">{i18nT("whyOptional")}</Label>
                                 <Input
                                     id="skill-note"
                                     value={note}
                                     onChange={(e) => setNote(e.target.value)}
                                     maxLength={500}
                                     autoComplete="off"
-                                    placeholder="Kept with this version: stopped it repeating the channel name…"
+                                    placeholder={i18nT("keptWithThisVersionStopped")}
                                 />
                             </div>
 
                             <div className="flex items-center gap-2">
                                 <Button size="sm" onClick={save} disabled={!dirty} busy={saving}>
-                                    Save
-                                </Button>
+                                    {i18nT("save")}</Button>
                                 <Button size="sm" variant="ghost" onClick={openHistory} disabled={saving}>
                                     <History className="mr-1.5 h-3.5 w-3.5" />
-                                    History
-                                </Button>
+                                    {i18nT("history")}</Button>
                                 {/* Asks once, and the question carries the count rather than the
                                     generic "are you sure" that teaches people to click through. */}
                                 {confirmDelete ? (
                                     <div className="ml-auto flex items-center gap-2">
                                         <span className="text-xs text-muted-foreground">
                                             {selected.agent_count > 0
-                                                ? `Remove it from ${selected.agent_count} agent${selected.agent_count === 1 ? "" : "s"}?`
-                                                : "Delete this skill?"}
+                                                ? i18nT("removeItFromAgent", { value0: (selected.agent_count), value1: ((selected.agent_count === 1 ? "" : i18nT("removeItFromAgentS"))) })
+                                                : i18nT("deleteThisSkill")}
                                         </span>
                                         <Button size="sm" variant="destructive" onClick={remove} disabled={saving}>
-                                            Delete
-                                        </Button>
+                                            {i18nT("delete")}</Button>
                                         <Button size="sm" variant="ghost" onClick={() => setConfirmDelete(false)} disabled={saving}>
-                                            Cancel
-                                        </Button>
+                                            {i18nT("cancel")}</Button>
                                     </div>
                                 ) : (
                                     <Button
@@ -299,8 +293,7 @@ export function SkillLibraryDialog({ open, onClose, onChanged, selectedIds, onTo
                                         disabled={saving}
                                     >
                                         <Trash2 className="mr-1.5 h-3.5 w-3.5" />
-                                        Delete
-                                    </Button>
+                                        {i18nT("delete")}</Button>
                                 )}
                             </div>
 
@@ -329,8 +322,8 @@ export function SkillLibraryDialog({ open, onClose, onChanged, selectedIds, onTo
                                                     variant="ghost"
                                                     onClick={() => revert(r)}
                                                     disabled={saving}
-                                                    title="Restore this version"
-                                                    aria-label={`Restore the version from ${shortDate(new Date(r.created_at))}`}
+                                                    title={i18nT("restoreThisVersion")}
+                                                    aria-label={i18nT("restoreTheVersionFrom", { value0: (shortDate(new Date(r.created_at))) })}
                                                 >
                                                     <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                                                 </Button>
@@ -338,7 +331,7 @@ export function SkillLibraryDialog({ open, onClose, onChanged, selectedIds, onTo
                                         </li>
                                     ))}
                                     {!historyFailed && revisions.length === 0 && (
-                                        <li className="text-xs text-muted-foreground">No history yet.</li>
+                                        <li className="text-xs text-muted-foreground">{i18nT("noHistoryYet")}</li>
                                     )}
                                 </ul>
                             )}

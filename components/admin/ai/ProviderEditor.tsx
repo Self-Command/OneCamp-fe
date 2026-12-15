@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * ProviderEditor — one provider's row in the admin AI panel.
@@ -104,6 +105,8 @@ export const ProviderEditor: React.FC<Props> = (props) => {
 }
 
 const EditProviderRow: React.FC<EditProps> = (props) => {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const confirm = useConfirm()
   // `stats` was declared on EditProps and passed by AIModelsCard but never destructured here, so the
@@ -160,8 +163,8 @@ const EditProviderRow: React.FC<EditProps> = (props) => {
     if (next && needsKey) {
       setExpanded(true)
       toast({
-        title: "API key required",
-        description: `Add an API key to enable ${provider.label}.`,
+        title: i18nT("aPIKeyRequired"),
+        description: i18nT("addAnAPIKeyTo", { value0: (provider.label) }),
       })
       return
     }
@@ -170,11 +173,11 @@ const EditProviderRow: React.FC<EditProps> = (props) => {
     setBusy(true)
     try {
       await updateProvider(provider.id, { enabled: next })
-      toast({ title: next ? `${provider.label} enabled` : `${provider.label} disabled` })
+      toast({ title: next ? i18nT("enabled", { value0: (provider.label) }) : i18nT("disabled", { value0: (provider.label) }) })
       await onChanged()
     } catch (e: unknown) {
       setEnabled(prev) // roll back on failure
-      toast({ title: "Failed", description: saidHere(e), variant: "destructive" })
+      toast({ title: i18nT("failed3"), description: saidHere(e), variant: "destructive" })
     } finally {
       setBusy(false)
     }
@@ -190,11 +193,11 @@ const EditProviderRow: React.FC<EditProps> = (props) => {
         api_key: apiKey === "" ? undefined : apiKey,
         insecure_tls: insecureTLS,
       })
-      toast({ title: "Provider updated", description: provider.label })
+      toast({ title: i18nT("providerUpdated"), description: provider.label })
       setApiKey("")
       await onChanged()
     } catch (e: unknown) {
-      toast({ title: "Failed", description: saidHere(e), variant: "destructive" })
+      toast({ title: i18nT("failed3"), description: saidHere(e), variant: "destructive" })
     } finally {
       setBusy(false)
     }
@@ -229,9 +232,9 @@ const EditProviderRow: React.FC<EditProps> = (props) => {
   // working until a new one is saved, so it asks first (UX review A20).
   const askClearKey = () =>
     confirm({
-      title: `Clear the API key for ${provider.label}?`,
-      description: "The stored key is deleted, and every model that uses this provider stops working until a new key is saved.",
-      confirmText: "Clear API key",
+      title: i18nT("clearTheAPIKeyFor", { value0: (provider.label) }),
+      description: i18nT("theStoredKeyIsDeleted"),
+      confirmText: i18nT("clearAPIKey"),
       destructive: true,
       onConfirm: () => clearKey(),
     })
@@ -240,10 +243,10 @@ const EditProviderRow: React.FC<EditProps> = (props) => {
     setBusy(true)
     try {
       await updateProvider(provider.id, { api_key: "" })
-      toast({ title: "API key cleared" })
+      toast({ title: i18nT("aPIKeyCleared") })
       await onChanged()
     } catch (e: unknown) {
-      toast({ title: "Failed", description: saidHere(e), variant: "destructive" })
+      toast({ title: i18nT("failed3"), description: saidHere(e), variant: "destructive" })
     } finally {
       setBusy(false)
     }
@@ -255,10 +258,10 @@ const EditProviderRow: React.FC<EditProps> = (props) => {
   // admin needs told BEFORE the click, not discovered afterwards.
   const confirmRemoveProvider = () => {
     confirm({
-      title: `Remove the provider ${provider.label}?`,
+      title: i18nT("removeTheProvider", { value0: (provider.label) }),
       description:
-        "Its stored API key is deleted and any model using it stops working until you point that model somewhere else.",
-      confirmText: "Remove provider",
+        i18nT("itsStoredAPIKeyIs"),
+      confirmText: i18nT("removeProvider"),
       destructive: true,
       onConfirm: () => {
         void removeProvider()
@@ -270,10 +273,10 @@ const EditProviderRow: React.FC<EditProps> = (props) => {
     setBusy(true)
     try {
       await deleteProvider(provider.id)
-      toast({ title: "Provider removed", description: provider.label })
+      toast({ title: i18nT("providerRemoved"), description: provider.label })
       await onChanged()
     } catch (e: unknown) {
-      toast({ title: "Failed", description: saidHere(e), variant: "destructive" })
+      toast({ title: i18nT("failed3"), description: saidHere(e), variant: "destructive" })
     } finally {
       setBusy(false)
     }
@@ -293,13 +296,12 @@ const EditProviderRow: React.FC<EditProps> = (props) => {
         <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2 min-w-0">
           <span className="font-medium text-sm truncate">{provider.label}</span>
-          <StatusWord tone={enabled ? "success" : "neutral"} className="text-xs">{enabled ? "On" : "Off"}</StatusWord>
+          <StatusWord tone={enabled ? "success" : "neutral"} className="text-xs">{enabled ? i18nT("onEnabled") : i18nT("offStatus")}</StatusWord>
           {kindBadge(provider.kind)}
-          {provider.has_api_key && <Badge variant="outline" className="gap-1"><KeyRound className="h-3 w-3" /> key set</Badge>}
+          {provider.has_api_key && <Badge variant="outline" className="gap-1"><KeyRound className="h-3 w-3" /> {i18nT("keySet")}</Badge>}
           {needsKey && (
             <Badge variant="outline" className="gap-1 border-warning/40 text-warning-ink">
-              <KeyRound className="h-3 w-3" /> key required
-            </Badge>
+              <KeyRound className="h-3 w-3" /> {i18nT("keyRequired")}</Badge>
           )}
           {/*
             A PERSISTENT badge, not a toast, because the condition is persistent. It survives
@@ -314,18 +316,17 @@ const EditProviderRow: React.FC<EditProps> = (props) => {
           */}
           {keyUnreadable && (
             <Badge variant="outline" className="gap-1 border-destructive/40 text-danger-ink">
-              <KeyRound className="h-3 w-3" /> key unreadable
-            </Badge>
+              <KeyRound className="h-3 w-3" /> {i18nT("keyUnreadable")}</Badge>
           )}
         </div>
-        <p data-provider-url="" className="mt-0.5 truncate font-mono text-2xs text-ink-3">{provider.base_url || "Built in"}</p>
+        <p data-provider-url="" className="mt-0.5 truncate font-mono text-2xs text-ink-3">{provider.base_url || i18nT("builtIn")}</p>
         </div>
         <div className="flex items-center gap-3 shrink-0">
           <Switch
             checked={enabled}
             disabled={busy}
             onCheckedChange={toggleEnabled}
-            aria-label={`Enable ${provider.label}`}
+            aria-label={i18nT("enable", { value0: (provider.label) })}
           />
           <Button
             type="button"
@@ -336,8 +337,7 @@ const EditProviderRow: React.FC<EditProps> = (props) => {
             className="gap-1.5 text-muted-foreground hover:text-foreground"
           >
             <Settings2 className="h-3.5 w-3.5" />
-            Configure
-            <ChevronDown className={`h-3.5 w-3.5 transition-transform ${expanded ? "rotate-180" : ""}`} />
+            {i18nT("configure")}<ChevronDown className={`h-3.5 w-3.5 transition-transform ${expanded ? "rotate-180" : ""}`} />
           </Button>
         </div>
       </div>
@@ -346,7 +346,7 @@ const EditProviderRow: React.FC<EditProps> = (props) => {
         <div className="space-y-3 pt-1">
           {/* Base URL — editable only for custom endpoints; shown read-only otherwise. */}
           <div className="grid gap-1.5">
-            <Label className="text-xs">Base URL</Label>
+            <Label className="text-xs">{i18nT("baseURL")}</Label>
             <Input
               value={baseURL}
               disabled={!isCustom || busy}
@@ -356,7 +356,7 @@ const EditProviderRow: React.FC<EditProps> = (props) => {
             />
             {!isCustom && (
               <p className="text-xs text-muted-foreground">
-                {isOllama ? "Set by OLLAMA_HOST on the server." : "The built-in provider's own address."}
+                {isOllama ? i18nT("setByOLLAMAHOSTOn") : i18nT("theBuiltInProviderS")}
               </p>
             )}
           </div>
@@ -364,7 +364,7 @@ const EditProviderRow: React.FC<EditProps> = (props) => {
           {/* API key — write-only. Ollama usually needs none. */}
           {!isOllama && (
             <div className="grid gap-1.5">
-              <Label className="text-xs">API key</Label>
+              <Label className="text-xs">{i18nT("aPIKey")}</Label>
               <div className="flex gap-2">
                 <Input
                   ref={keyReentry.inputProps.ref}
@@ -375,10 +375,10 @@ const EditProviderRow: React.FC<EditProps> = (props) => {
                   placeholder={
                     keyReentry.placeholder ??
                     (keyUnreadable
-                      ? "paste the key again to replace it"
+                      ? i18nT("pasteTheKeyAgainTo")
                       : provider.has_api_key
-                        ? "•••••••• (unchanged)"
-                        : "paste key to set")
+                        ? i18nT("unchanged")
+                        : i18nT("pasteKeyToSet"))
                   }
                   onChange={(e) => setApiKey(e.target.value)}
                   className={`h-9 font-mono text-xs ${keyUnreadable ? "border-destructive/50" : ""}`}
@@ -406,10 +406,7 @@ const EditProviderRow: React.FC<EditProps> = (props) => {
               */}
               {keyUnreadable && (
                 <p id={keyUnreadableHintId} className="text-xs text-danger-ink">
-                  A key is stored but the server can no longer decrypt it, so this provider is
-                  unusable. This normally means AI_CONFIG_KEK changed since the key was saved. Paste
-                  the key again to fix it.
-                </p>
+                  {i18nT("aKeyIsStoredBut")}</p>
               )}
             </div>
           )}
@@ -418,23 +415,19 @@ const EditProviderRow: React.FC<EditProps> = (props) => {
           {isCustom && baseURL.startsWith("https://") && (
             <label className="flex items-center gap-2 text-xs text-muted-foreground">
               <Switch checked={insecureTLS} disabled={busy} onCheckedChange={setInsecureTLS} />
-              Skip TLS verification (self-signed cert on a trusted network)
-            </label>
+              {i18nT("skipTLSVerificationSelfSigned")}</label>
           )}
 
           {/* Actions */}
           <div className="flex flex-wrap items-center gap-2">
             <Button size="sm" onClick={save} disabled={!dirty} busy={busy}>
-              <Save className="h-4 w-4 mr-1" /> Save
-            </Button>
+              <Save className="h-4 w-4 mr-1" /> {i18nT("save")}</Button>
             <Button size="sm" variant="secondary" onClick={test} disabled={busy}>
               {busy ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Plug className="h-4 w-4 mr-1" />}
-              Test connection
-            </Button>
+              {i18nT("testConnection")}</Button>
             {!provider.is_builtin && (
               <Button size="sm" variant="ghost" className="text-danger-ink" disabled={busy} onClick={confirmRemoveProvider}>
-                <Trash2 className="h-4 w-4 mr-1" /> Remove
-              </Button>
+                <Trash2 className="h-4 w-4 mr-1" /> {i18nT("remove")}</Button>
             )}
             {testState && (
               <span className={`text-xs flex items-center gap-1 ${testState.ok ? "text-success-ink" : "text-danger-ink"}`}>
@@ -448,7 +441,7 @@ const EditProviderRow: React.FC<EditProps> = (props) => {
           {isOllama && (
             <div className="space-y-2 pt-1">
               <div className="flex items-center justify-between">
-                <Label className="text-xs font-medium">Installed models</Label>
+                <Label className="text-xs font-medium">{i18nT("installedModels")}</Label>
                 <button
                   type="button"
                   onClick={() => onEnsureModels(provider.id, true)}
@@ -458,9 +451,9 @@ const EditProviderRow: React.FC<EditProps> = (props) => {
                 </button>
               </div>
               {modelsLoading ? (
-                <p className="text-xs text-muted-foreground">loading…</p>
+                <p className="text-xs text-muted-foreground">{i18nT("loading2")}</p>
               ) : models.length === 0 ? (
-                <p className="text-xs text-muted-foreground">No models installed yet.</p>
+                <p className="text-xs text-muted-foreground">{i18nT("noModelsInstalledYet")}</p>
               ) : (
                 <div className="flex flex-wrap gap-2">
                   {models.map((m) => (
@@ -472,7 +465,7 @@ const EditProviderRow: React.FC<EditProps> = (props) => {
                       {m.size_bytes ? <span className="text-muted-foreground">{formatBytes(m.size_bytes)}</span> : null}
                       <button
                         type="button"
-                        aria-label={`Delete ${m.id}`}
+                        aria-label={i18nT("delete2", { value0: (m.id) })}
                         className="text-muted-foreground hover:text-danger-ink"
                         onClick={() => setDeleteTarget(m.id)}
                       >
@@ -491,10 +484,9 @@ const EditProviderRow: React.FC<EditProps> = (props) => {
 
               {/* Browse & install from the curated, server-driven catalog. */}
               <div className="pt-1">
-                <Label className="text-xs font-medium">Browse models</Label>
+                <Label className="text-xs font-medium">{i18nT("browseModels")}</Label>
                 <p className="mb-2 text-xs text-muted-foreground">
-                  Popular models, kept current. Anything not listed can still be installed by tag above.
-                </p>
+                  {i18nT("popularModelsKeptCurrentAnything")}</p>
                 <ModelCatalog
                   providerId={provider.id}
                   onInstalled={() => onEnsureModels(provider.id, true)}
@@ -510,14 +502,12 @@ const EditProviderRow: React.FC<EditProps> = (props) => {
       <AlertDialog open={!!deleteTarget} onOpenChange={(o) => !o && setDeleteTarget(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete model?</AlertDialogTitle>
+            <AlertDialogTitle>{i18nT("deleteModel")}</AlertDialogTitle>
             <AlertDialogDescription>
-              This removes <span className="font-mono">{deleteTarget}</span> from the Ollama server and frees its
-              disk space. If it&apos;s the active model, switch to another first.
-            </AlertDialogDescription>
+              {i18nT("thisRemoves")}{" "}<span className="font-mono">{deleteTarget}</span> {i18nT("fromTheOllamaServerAnd")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{i18nT("cancel")}</AlertDialogCancel>
             <AlertDialogAction
               variant="dangerSolid"
               onClick={async () => {
@@ -526,8 +516,7 @@ const EditProviderRow: React.FC<EditProps> = (props) => {
                 if (target) await onDeleteModel(target)
               }}
             >
-              Delete
-            </AlertDialogAction>
+              {i18nT("delete")}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
@@ -541,6 +530,8 @@ const CreateProviderForm: React.FC<{ onClose: () => void; onChanged: () => Promi
   onClose,
   onChanged,
 }) => {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const [label, setLabel] = useState("")
   const [baseURL, setBaseURL] = useState("")
@@ -570,17 +561,17 @@ const CreateProviderForm: React.FC<{ onClose: () => void; onChanged: () => Promi
 
   const create = async () => {
     if (!label || !baseURL) {
-      toast({ title: "Label and base URL are required", variant: "destructive" })
+      toast({ title: i18nT("labelAndBaseURLAre"), variant: "destructive" })
       return
     }
     setBusy(true)
     try {
       await createProvider({ label, base_url: baseURL, api_key: apiKey || undefined, insecure_tls: insecureTLS })
-      toast({ title: "Endpoint added", description: label })
+      toast({ title: i18nT("endpointAdded"), description: label })
       await onChanged()
       onClose()
     } catch (e: unknown) {
-      toast({ title: "Failed", description: saidHere(e), variant: "destructive" })
+      toast({ title: i18nT("failed3"), description: saidHere(e), variant: "destructive" })
     } finally {
       setBusy(false)
     }
@@ -591,24 +582,21 @@ const CreateProviderForm: React.FC<{ onClose: () => void; onChanged: () => Promi
     // whole form, where the accent is for the one action in it.
     <div className="space-y-3 rounded-lg border border-border p-4">
       <div className="flex items-center justify-between">
-        <p className="text-sm font-medium">Add an OpenAI-compatible endpoint</p>
-        <Button type="button" variant="ghost" size="icon" aria-label="Close" onClick={onClose} className="h-8 w-8 text-muted-foreground hover:text-foreground">
+        <p className="text-sm font-medium">{i18nT("addAnOpenAICompatibleEndpoint")}</p>
+        <Button type="button" variant="ghost" size="icon" aria-label={i18nT("closeAction")} onClick={onClose} className="h-8 w-8 text-muted-foreground hover:text-foreground">
           <X className="h-4 w-4" />
         </Button>
       </div>
       <p className="text-xs text-muted-foreground">
-        Works with vLLM, LM Studio, OpenRouter, llama.cpp server, Together, Groq, xAI (Grok), or any gateway
-        that speaks the OpenAI /v1 API. A hosted assistant is not the same thing as its model: this is how you
-        run an agent on a vendor&apos;s model, and the agent stays yours.
-      </p>
+        {i18nT("worksWithVLLMLMStudio")}</p>
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="grid gap-1.5">
-          <Label className="text-xs">Label</Label>
-          <Input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="e.g. Our vLLM" className="h-9" />
+          <Label className="text-xs">{i18nT("label")}</Label>
+          <Input value={label} onChange={(e) => setLabel(e.target.value)} placeholder={i18nT("eGOurVLLM")} className="h-9" />
         </div>
         <div className="grid gap-1.5">
-          <Label className="text-xs">Base URL</Label>
+          <Label className="text-xs">{i18nT("baseURL")}</Label>
           <Input
             value={baseURL}
             onChange={(e) => setBaseURL(e.target.value)}
@@ -618,29 +606,26 @@ const CreateProviderForm: React.FC<{ onClose: () => void; onChanged: () => Promi
         </div>
       </div>
       <div className="grid gap-1.5">
-        <Label className="text-xs">API key (optional)</Label>
+        <Label className="text-xs">{i18nT("aPIKeyOptional")}</Label>
         <Input
           type="password"
           value={apiKey}
           onChange={(e) => setApiKey(e.target.value)}
-          placeholder="leave blank if not required"
+          placeholder={i18nT("leaveBlankIfNotRequired")}
           className="h-9 font-mono text-xs"
         />
       </div>
 
       <label className="flex items-center gap-2 text-xs text-muted-foreground">
         <Switch checked={insecureTLS} onCheckedChange={setInsecureTLS} />
-        Skip TLS verification (only for self-signed certs on a trusted internal network)
-      </label>
+        {i18nT("skipTLSVerificationOnlyFor")}</label>
 
       <div className="flex flex-wrap items-center gap-2">
         <Button size="sm" onClick={create} disabled={!label || !baseURL} busy={busy}>
-          <Save className="h-4 w-4 mr-1" /> Add endpoint
-        </Button>
+          <Save className="h-4 w-4 mr-1" /> {i18nT("addEndpoint")}</Button>
         <Button size="sm" variant="secondary" onClick={test} disabled={busy || !baseURL}>
           {busy ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Plug className="h-4 w-4 mr-1" />}
-          Test
-        </Button>
+          {i18nT("test")}</Button>
         {testState && (
           <span className={`text-xs flex items-center gap-1 ${testState.ok ? "text-success-ink" : "text-danger-ink"}`}>
             {testState.ok ? <CheckCircle2 className="h-3.5 w-3.5" /> : <XCircle className="h-3.5 w-3.5" />}

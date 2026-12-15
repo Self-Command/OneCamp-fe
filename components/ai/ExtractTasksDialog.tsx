@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * ExtractTasksDialog — "Create tasks from this".
@@ -97,6 +98,8 @@ const ExtractTasksDialog: React.FC<ExtractTasksOpen & { open: boolean; onOpenCha
   text,
   owners: setOwners = false,
 }) => {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const [loading, setLoading] = useState(false)
   const [creating, setCreating] = useState(false)
@@ -144,7 +147,7 @@ const ExtractTasksDialog: React.FC<ExtractTasksOpen & { open: boolean; onOpenCha
         const res = await extractTasks({ source_type: sourceType, source_id: sourceId, text }, setOwners ? { quiet: true } : undefined)
         if (!res.enabled) {
           if (setOwners) setSaid({ text: "AI is not enabled for this workspace." })
-          else toast({ title: "AI is not enabled for this workspace", variant: "destructive" })
+          else toast({ title: i18nT("aIIsNotEnabledFor"), variant: "destructive" })
           return
         }
         setScanned(res.scanned_count || 0)
@@ -193,12 +196,12 @@ const ExtractTasksDialog: React.FC<ExtractTasksOpen & { open: boolean; onOpenCha
 
   const create = async () => {
     if (!projectId) {
-      toast({ title: "Pick a project first", variant: "destructive" })
+      toast({ title: i18nT("pickAProjectFirst"), variant: "destructive" })
       return
     }
     const chosen = tasks.filter((_, i) => selected.has(i))
     if (chosen.length === 0) {
-      toast({ title: "Select at least one task", variant: "destructive" })
+      toast({ title: i18nT("selectAtLeastOneTask"), variant: "destructive" })
       return
     }
     setCreating(true)
@@ -206,8 +209,8 @@ const ExtractTasksDialog: React.FC<ExtractTasksOpen & { open: boolean; onOpenCha
     try {
       const res = await createTasksFromExtraction(projectId, chosen, setOwners ? { quiet: true } : undefined)
       toast({
-        title: `Created ${res.created} task${res.created === 1 ? "" : "s"}`,
-        description: res.failed > 0 ? `${res.failed} couldn't be created.` : undefined,
+        title: i18nT("createdTask", { value0: (res.created), value1: ((res.created === 1 ? "" : i18nT("createdTaskS"))) }),
+        description: res.failed > 0 ? i18nT("couldnTBeCreated", { value0: (res.failed) }) : undefined,
       })
       onOpenChange(false)
     } catch (e) {
@@ -276,12 +279,12 @@ const ExtractTasksDialog: React.FC<ExtractTasksOpen & { open: boolean; onOpenCha
 
   const projectPicker = (
     <div className="space-y-1">
-      <label className="text-xs text-muted-foreground">Create in project</label>
+      <label className="text-xs text-muted-foreground">{i18nT("createInProject")}</label>
       <ProjectsForNewTaskNote status={projectsStatus} none={projects.length === 0} retry={retryProjects} />
       {picking && (
         <Select value={projectId} onValueChange={setProjectId}>
-          <SelectTrigger aria-label="Create in project">
-            <SelectValue placeholder="Pick a project" />
+          <SelectTrigger aria-label={i18nT("createInProject")}>
+            <SelectValue placeholder={i18nT("pickAProject")} />
           </SelectTrigger>
           <SelectContent>
             {projects.map((p) => (
@@ -292,13 +295,12 @@ const ExtractTasksDialog: React.FC<ExtractTasksOpen & { open: boolean; onOpenCha
           </SelectContent>
         </Select>
       )}
-      {setOwners && picking && !projectId && <p className="text-2xs text-muted-foreground">Pick the project first: an owner is someone who can see it.</p>}
+      {setOwners && picking && !projectId && <p className="text-2xs text-muted-foreground">{i18nT("pickTheProjectFirstAn")}</p>}
       {setOwners && projectId && people.failed && (
         <p role="alert" className="text-2xs text-danger-ink">
-          Couldn&apos;t read who can see this project.{" "}
+          {i18nT("couldnTReadWhoCan")}{" "}
           <button type="button" className="underline" onClick={people.retry}>
-            Try again
-          </button>
+            {i18nT("tryAgain")}</button>
         </p>
       )}
     </div>
@@ -311,12 +313,11 @@ const ExtractTasksDialog: React.FC<ExtractTasksOpen & { open: boolean; onOpenCha
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <CheckSquare className="h-4 w-4 text-primary" /> Create tasks from this
-          </DialogTitle>
+            <CheckSquare className="h-4 w-4 text-primary" /> {i18nT("createTasksFromThis")}</DialogTitle>
           <DialogDescription>
             {setOwners
-              ? `The assistant drafts action items from the ${sourceLabel}. Pick a project, set each one's owner and date, and make the ones you want.`
-              : `The assistant pulls action items from the ${sourceLabel}. Pick a project, choose which to create, and confirm.`}
+              ? i18nT("theAssistantDraftsActionItems", { value0: (sourceLabel) })
+              : i18nT("theAssistantPullsActionItems", { value0: (sourceLabel) })}
           </DialogDescription>
         </DialogHeader>
 
@@ -326,7 +327,7 @@ const ExtractTasksDialog: React.FC<ExtractTasksOpen & { open: boolean; onOpenCha
             <Textarea
               value={manualText}
               onChange={(e) => setManualText(e.target.value)}
-              placeholder="Paste meeting notes or a discussion here…"
+              placeholder={i18nT("pasteMeetingNotesOrA")}
               className="min-h-[120px] resize-none text-sm"
               maxLength={16000}
             />
@@ -334,8 +335,7 @@ const ExtractTasksDialog: React.FC<ExtractTasksOpen & { open: boolean; onOpenCha
 
           {loading && !isTextMode && (
             <div className="flex items-center gap-2 py-8 text-sm text-muted-foreground">
-              <Loader2 className="h-4 w-4 animate-spin" /> Finding action items…
-            </div>
+              <Loader2 className="h-4 w-4 animate-spin" /> {i18nT("findingActionItems2")}</div>
           )}
 
           {scanCaption && !loading && (
@@ -379,12 +379,12 @@ const ExtractTasksDialog: React.FC<ExtractTasksOpen & { open: boolean; onOpenCha
             {showFind ? (
               <Button onClick={() => run(manualText)} disabled={loading || manualText.trim().length < 40}>
                 {loading ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Sparkles className="mr-1 h-4 w-4" />}
-                {loading ? "Reading…" : "Find action items"}
+                {loading ? i18nT("reading2") : i18nT("findActionItems")}
               </Button>
             ) : (
               <Button onClick={create} disabled={selected.size === 0 || !projectId} busy={creating}>
                 <Check className="mr-1 h-4 w-4" />
-                {setOwners ? "Make" : "Create"} {selected.size} task{selected.size === 1 ? "" : "s"}
+                {setOwners ? i18nT("make") : i18nT("create")} {selected.size} task{selected.size === 1 ? "" : "s"}
               </Button>
             )}
           </DialogFooter>

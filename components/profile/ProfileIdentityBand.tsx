@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The top of your profile (design v3, admin D1, mock M7b): the one playful
 // moment in settings. A 168px band on --sunken with a soft campfire glow in
@@ -42,6 +43,8 @@ const R = 43 // its radius, on a 2px stroke
 
 /** The band's person, as the rest of the page reads them. */
 export function ProfileIdentityBand() {
+    const { t: i18nT } = useTranslation();
+  
   const { profile, save } = useSelfProfile()
   const dispatch = useDispatch()
   const config = useClientConfig()
@@ -59,7 +62,7 @@ export function ProfileIdentityBand() {
 
   if (!profile) {
     return (
-      <div data-identity-band="" role="status" aria-label="Loading your profile" className="you-band">
+      <div data-identity-band="" role="status" aria-label={i18nT("loadingYourProfile")} className="you-band">
         <Skeleton className="size-20 shrink-0 rounded-full" />
         <div className="space-y-2">
           <Skeleton className="h-6 w-40" />
@@ -82,7 +85,7 @@ export function ProfileIdentityBand() {
   const upload = async (file: File) => {
     setProblem("")
     if (!file.type.startsWith("image/")) {
-      setProblem("That file isn't an image. Choose a PNG, JPEG, GIF or WebP.")
+      setProblem(i18nT("thatFileIsnTAn2"))
       return
     }
     if (exceedsUploadLimit(file.size, config.upload_limit_bytes)) {
@@ -106,7 +109,7 @@ export function ProfileIdentityBand() {
       }
       setPreview(local)
     } catch (e) {
-      setProblem(`Couldn't upload your photo. ${apiErrorMessage(e, "Try again in a moment.")}`)
+      setProblem(i18nT("couldnTUploadYourPhoto", { value0: (apiErrorMessage(e, i18nT("tryAgainInAMoment"))) }))
     } finally {
       setProgress(null)
     }
@@ -151,7 +154,7 @@ export function ProfileIdentityBand() {
             type="button"
             onClick={() => fileRef.current?.click()}
             disabled={uploading}
-            aria-label={photo ? "Change your photo" : "Add a photo"}
+            aria-label={photo ? i18nT("changeYourPhoto") : i18nT("addAPhoto")}
             className="you-avatar group/avatar"
           >
             <span aria-hidden="true" className={cn("you-avatar-initials", getAvatarFallbackClass(name))}>
@@ -163,7 +166,7 @@ export function ProfileIdentityBand() {
             )}
             <span aria-hidden="true" className="you-avatar-change">
               <Camera className="size-5" />
-              <span className="text-2xs font-medium">Change</span>
+              <span className="text-2xs font-medium">{i18nT("change2")}</span>
             </span>
           </button>
           <span
@@ -174,7 +177,7 @@ export function ProfileIdentityBand() {
           {uploading && (
             <svg
               role="progressbar"
-              aria-label="Uploading your photo"
+              aria-label={i18nT("uploadingYourPhoto")}
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={progress ?? 0}
@@ -224,12 +227,11 @@ export function ProfileIdentityBand() {
               className="you-chip"
             >
               {statusEmoji ? <span aria-hidden="true">{statusEmoji}</span> : <Smile className="size-3.5 text-ink-3" aria-hidden="true" />}
-              <span className="truncate">{statusText || "Set a status"}</span>
+              <span className="truncate">{statusText || i18nT("setAStatus")}</span>
             </button>
             {photo && !uploading && (
               <Button type="button" variant="ghost" size="sm" className="h-6 px-2 text-2xs" onClick={() => void removePhoto()}>
-                Remove photo
-              </Button>
+                {i18nT("removePhoto")}</Button>
             )}
           </div>
         </div>

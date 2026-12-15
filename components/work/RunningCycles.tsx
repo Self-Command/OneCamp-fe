@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import Link from "next/link"
 import { Chip } from "@/components/ui/chip"
@@ -29,6 +30,8 @@ const href = (c: RunningCycle) => `${app_project_path}/${c.project_uuid}?tab=bac
  * row opens the project's Backlog, where its cycles are planned.
  */
 export function RunningCycles({ compact }: { compact?: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   const { data, isLoading, isError, mutate } = useFetch<{ data: { cycles: RunningCycle[] } }>(RUNNING_CYCLES_URL)
   const list = listOnceRead<NonNullable<typeof data>, RunningCycle>(data, (a) => a.data?.cycles)
   const grow = useGrow("overview:cycles", list !== undefined, 24)
@@ -47,8 +50,8 @@ export function RunningCycles({ compact }: { compact?: boolean }) {
       <WorkState>
         <EmptyState
           illustration={<SpotCalendar />}
-          title="No cycles running"
-          description="A project's cycle shows here while it runs. Start one, or set cycles to run themselves, in a project's Backlog."
+          title={i18nT("noCyclesRunning")}
+          description={i18nT("aProjectSCycleShows")}
         />
       </WorkState>
     )
@@ -67,20 +70,20 @@ export function RunningCycles({ compact }: { compact?: boolean }) {
         )}
       </p>
       {compact ? (
-        <ul aria-label="Running cycles">
+        <ul aria-label={i18nT("runningCycles")}>
           {shown.map((c) => (
             <PhoneRow key={c.id} c={c} />
           ))}
         </ul>
       ) : (
-        <div role="table" aria-label="Running cycles">
+        <div role="table" aria-label={i18nT("runningCycles")}>
           <div role="row" className={cn(COLUMNS, "h-8 border-y border-line text-xs text-ink-3")}>
-            <span role="columnheader" aria-label="Project" />
-            <span role="columnheader">Project and cycle</span>
-            <span role="columnheader">Dates</span>
-            <span role="columnheader">Done</span>
-            <span role="columnheader">Left</span>
-            <span role="columnheader">Pace</span>
+            <span role="columnheader" aria-label={i18nT("project")} />
+            <span role="columnheader">{i18nT("projectAndCycle")}</span>
+            <span role="columnheader">{i18nT("dates")}</span>
+            <span role="columnheader">{i18nT("done")}</span>
+            <span role="columnheader">{i18nT("left")}</span>
+            <span role="columnheader">{i18nT("pace")}</span>
           </div>
           {shown.map((c, i) => (
             <Row key={c.id} c={c} grow={grow.bar(i)} />
@@ -92,6 +95,8 @@ export function RunningCycles({ compact }: { compact?: boolean }) {
 }
 
 function Row({ c, grow }: { c: RunningCycle; grow: ReturnType<Grow["bar"]> }) {
+    const { t: i18nT } = useTranslation();
+  
   const hue = useProjectHue(c.project_uuid)
   const pct = percentDone(c.progress)
   const pace = paceWords(c.pace)
@@ -108,7 +113,7 @@ function Row({ c, grow }: { c: RunningCycle; grow: ReturnType<Grow["bar"]> }) {
         {cycleDates(c)}
       </span>
       <span role="cell" className="flex items-center gap-2.5">
-        <Bar value={pct} size={6} pace={Math.round(c.elapsed * 100)} label={`${c.project_name}, ${cycleLabel(c)}: ${pct}% done, ${Math.round(c.elapsed * 100)}% of its time gone`} grow={grow} />
+        <Bar value={pct} size={6} pace={Math.round(c.elapsed * 100)} label={i18nT("doneOfItsTimeGone", { value0: (c.project_name), value1: (cycleLabel(c)), value2: (pct), value3: (Math.round(c.elapsed * 100)) })} grow={grow} />
         <span className="w-[88px] shrink-0 whitespace-nowrap text-right text-xs tabular-nums text-ink-2">{doneWords(c.progress)}</span>
       </span>
       <span role="cell" className="text-xs tabular-nums text-ink-2">
@@ -123,6 +128,8 @@ function Row({ c, grow }: { c: RunningCycle; grow: ReturnType<Grow["bar"]> }) {
 
 /** A cycle as a phone lists it: 72 px, two lines and the bar. */
 function PhoneRow({ c }: { c: RunningCycle }) {
+    const { t: i18nT } = useTranslation();
+  
   const hue = useProjectHue(c.project_uuid)
   const pct = percentDone(c.progress)
   const pace = paceWords(c.pace)
@@ -139,7 +146,7 @@ function PhoneRow({ c }: { c: RunningCycle }) {
           <span className="block truncate text-xs text-ink-3">
             {cycleLabel(c)} · {daysLeftWords(c.days_left)} · {doneWords(c.progress)}
           </span>
-          <Bar value={pct} size={4} pace={Math.round(c.elapsed * 100)} label={`${c.project_name}, ${cycleLabel(c)}: ${pct}% done, ${Math.round(c.elapsed * 100)}% of its time gone`} className="mt-1.5" />
+          <Bar value={pct} size={4} pace={Math.round(c.elapsed * 100)} label={i18nT("doneOfItsTimeGone", { value0: (c.project_name), value1: (cycleLabel(c)), value2: (pct), value3: (Math.round(c.elapsed * 100)) })} className="mt-1.5" />
         </span>
       </Link>
     </li>

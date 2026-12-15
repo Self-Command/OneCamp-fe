@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A doc as a list row (docs programme B5): the docs home's list view, its
 // search results, a project's docs. 36 px on a wide screen: the page's icon,
@@ -76,6 +77,8 @@ export interface DocRowProps {
 }
 
 export function DocRow({ doc, when = "edited", canEdit = false, passages }: DocRowProps) {
+    const { t: i18nT } = useTranslation();
+  
   // Its icon, for the lists that name a doc without it (lib/docLook).
   rememberDocIcon(doc.doc_uuid, doc.doc_icon)
   const title = titleOf(doc.doc_title)
@@ -158,7 +161,7 @@ export function DocRow({ doc, when = "edited", canEdit = false, passages }: DocR
           <span className="flex min-w-0 items-center gap-1.5 text-ui-sm text-ink-3 sm:flex-1">
             {detail ? <span className="shrink-0 tabular-nums">{detail}</span> : null}
             {detail && where ? <span aria-hidden="true">·</span> : null}
-            {where && <span className="min-w-0 truncate">in {where}</span>}
+            {where && <span className="min-w-0 truncate">{i18nT("in")}{" "}{where}</span>}
             <LevelMark level={"level" in doc ? doc.level : undefined} />
             {/* The phone's second line ends with when. */}
             {time.short && (

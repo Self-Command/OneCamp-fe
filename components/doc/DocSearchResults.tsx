@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The docs home's search (docs programme B5, structure.md P0.6): the words in
 // docs' bodies, not only their titles (it searched titles with a regexp),
@@ -53,6 +54,8 @@ export function DocSearchResults({
   /** The answer's count, for the page's heading. */
   onCount?: (label: string) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const keyOf = React.useCallback((cursor?: string) => searchKey(q, { owner, cursor, limit: SEARCH_PAGE }), [q, owner])
   const list = usePagedList(keyOf, readSearch, docId)
   // Whether more matched than were searched is the first page's to say: the
@@ -86,13 +89,12 @@ export function DocSearchResults({
         {list.loaders}
         <EmptyState
           illustration={<SpotSearch />}
-          title={`No docs match “${q.trim()}”`}
-          description="Search finds words in a doc's title and in its body. Check the spelling, or try fewer words."
+          title={i18nT("noDocsMatch", { value0: (q.trim()) })}
+          description={i18nT("searchFindsWordsInA")}
           className="pt-10"
           action={
             <Button variant="secondary" size="sm" onClick={onClear}>
-              Clear search
-            </Button>
+              {i18nT("clearSearch")}</Button>
           }
         />
       </>

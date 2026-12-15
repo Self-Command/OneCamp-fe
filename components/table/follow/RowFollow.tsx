@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Following a row (gsheets-collab-02): the record's bell. Following is hearing
 // of every change to the row and every comment on it, in the inbox; pressed
@@ -17,6 +18,8 @@ import { useFollowChoice } from "@/components/docEditor/follow/useFollowChoice"
 const KIND = "table_row"
 
 export default function RowFollow({ rowId, className }: { rowId: string; className?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const { state, saving, choose } = useFollowChoice(rowId, KIND)
   if (!state) return null
   const following = state.mode === "all"
@@ -25,8 +28,8 @@ export default function RowFollow({ rowId, className }: { rowId: string; classNa
       variant="ghost"
       size="icon-sm"
       aria-pressed={following}
-      aria-label={following ? "Following this row: you hear of every change" : "Follow this row"}
-      title={following ? "Following: every change and comment comes to your inbox" : "Follow: hear of every change and comment"}
+      aria-label={following ? i18nT("followingThisRowYouHear") : i18nT("followThisRow")}
+      title={following ? i18nT("followingEveryChangeAndComment") : i18nT("followHearOfEveryChange")}
       disabled={saving}
       data-row-follow={following ? "on" : "off"}
       className={cn(following && "text-brand-text hover:text-brand-text", className)}

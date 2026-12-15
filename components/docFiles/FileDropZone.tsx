@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 
@@ -15,6 +16,8 @@ import type { UploadPlace } from "@/services/docFilesService"
  * Opacity and transform only, so nothing on the page moves.
  */
 export function FileDropZone({ place, label, className, children }: { place: UploadPlace; label: string; className?: string; children: React.ReactNode }) {
+    const { t: i18nT } = useTranslation();
+  
   const [over, setOver] = React.useState(false)
   return (
     <div
@@ -48,7 +51,7 @@ export function FileDropZone({ place, label, className, children }: { place: Upl
         className="pointer-events-none absolute bottom-4 left-1/2 flex w-max max-w-[calc(100%-2rem)] -translate-x-1/2 translate-y-1 items-center gap-1.5 rounded-full bg-brand px-3 py-1.5 text-ui-sm font-medium text-brand-foreground opacity-0 shadow-e2 transition-[opacity,transform] duration-[180ms] ease-[var(--ease-out)] group-data-[over]/drop:translate-y-0 group-data-[over]/drop:opacity-100"
       >
         <Upload className="size-3.5" aria-hidden="true" />
-        {over ? `Drop to upload to ${label}` : ""}
+        {over ? i18nT("dropToUploadTo", { value0: (label) }) : ""}
       </span>
     </div>
   )

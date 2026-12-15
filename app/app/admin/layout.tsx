@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import {useFetchOnlyOnce} from "@/hooks/useFetch";
 import { useSaysLoadFailure } from "@/lib/http/loadFailure";
@@ -23,8 +24,10 @@ import {SETTINGS_GROUP_HUE} from "@/lib/adminSections";
  * own shape. The settings nav is already in the sidebar.
  */
 function AdminFrameSkeleton() {
+      const { t: i18nT } = useTranslation();
+    
     return (
-        <div role="status" aria-label="Loading Admin" className="flex h-full min-h-0 flex-col bg-background">
+        <div role="status" aria-label={i18nT("loadingAdmin")} className="flex h-full min-h-0 flex-col bg-background">
             <div className="mx-auto w-full max-w-[944px] px-4 pb-24 pt-6 sm:px-6 sm:pt-10" aria-hidden="true">
                 <div className="mb-8 flex items-start gap-4">
                     <Skeleton className="size-9 shrink-0 rounded-[10px] max-sm:hidden" />
@@ -56,11 +59,13 @@ function AdminFrameSkeleton() {
  * It was a lone lock and grey text in the middle of an empty sheet.
  */
 function AdminOnly() {
+      const { t: i18nT } = useTranslation();
+    
     const [back, setBack] = useState("/app")
     useEffect(() => setBack(lastAppRoute()), [])
     return (
         <PageFrame>
-            <PageFrameHeader hue={SETTINGS_GROUP_HUE.workspace} icon={Shield} title="Admin" />
+            <PageFrameHeader hue={SETTINGS_GROUP_HUE.workspace} icon={Shield} title={i18nT("admin")} />
             <PermissionLockedNotice
                 what="Only workspace admins can open Admin."
                 who="Ask an admin if you need a change made here."
@@ -68,8 +73,7 @@ function AdminOnly() {
             <Button asChild variant="secondary" size="sm" className="mt-4 gap-1.5">
                 <Link href={back}>
                     <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                    Back to app
-                </Link>
+                    {i18nT("backToApp")}</Link>
             </Button>
         </PageFrame>
     )
@@ -80,6 +84,8 @@ export default function AdminGate({
                                   }: Readonly<{
     children: React.ReactNode;
 }>) {
+      const { t: i18nT } = useTranslation();
+    
 
     const selfProfile = useFetchOnlyOnce<UserProfileInterface>(GetEndpointUrl.SelfProfile)
     // The page says a failed profile read itself, below; the toast stays quiet.
@@ -99,13 +105,12 @@ export default function AdminGate({
                 <EmptyState
                     illustration={<SpotError />}
                     headingLevel={1}
-                    title="Couldn't load this page"
-                    description="Nothing has been lost. This is usually a connection problem: try again in a moment."
+                    title={i18nT("couldnTLoadThisPage")}
+                    description={i18nT("nothingHasBeenLostThis")}
                     action={
                         <Button variant="outline" size="sm" onClick={() => void selfProfile.mutate()} className="gap-1.5">
                             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-                            Try again
-                        </Button>
+                            {i18nT("tryAgain")}</Button>
                     }
                 />
             </div>

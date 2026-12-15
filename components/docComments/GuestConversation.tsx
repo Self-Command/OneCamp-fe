@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * The doc's conversation with its guests, under its threads (docs C5-2): each
@@ -29,6 +30,8 @@ function When({ at }: { at: string }) {
 }
 
 function Verdict({ verdict }: { verdict: DocVerdict }) {
+    const { t: i18nT } = useTranslation();
+  
   const approved = verdict.decision === "approved"
   return (
     <div className="flex items-start gap-2.5 rounded-xl bg-sunken px-3 py-2.5" data-doc-verdict={verdict.decision}>
@@ -37,7 +40,7 @@ function Verdict({ verdict }: { verdict: DocVerdict }) {
       </span>
       <div className="min-w-0 flex-1">
         <p className="text-ui-sm text-ink">
-          {approved ? `${verdict.name} approved this doc` : `${verdict.name} asked for changes`} <When at={verdict.created_at} />
+          {approved ? i18nT("approvedThisDoc", { value0: (verdict.name) }) : i18nT("askedForChanges", { value0: (verdict.name) })} <When at={verdict.created_at} />
         </p>
         {verdict.note ? <p className="mt-0.5 whitespace-pre-wrap text-ui-sm text-ink-2">{verdict.note}</p> : null}
       </div>
@@ -46,6 +49,8 @@ function Verdict({ verdict }: { verdict: DocVerdict }) {
 }
 
 function Comment({ c, children }: { c: GuestThreadComment; children?: React.ReactNode }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <div className={c.from_team ? "ml-6 border-l border-line pl-3" : ""} data-guest-comment={c.from_team ? "team" : "guest"}>
       <p className="flex flex-wrap items-center gap-x-1.5 text-ui-sm">
@@ -53,8 +58,7 @@ function Comment({ c, children }: { c: GuestThreadComment; children?: React.Reac
         {c.from_team ? (
           <span className="inline-flex items-center gap-1 text-meta text-ink-3">
             <Eye aria-hidden="true" className="size-3" />
-            Visible to guest
-          </span>
+            {i18nT("visibleToGuest")}</span>
         ) : (
           <PrincipalTag kind="guest" />
         )}
@@ -71,6 +75,8 @@ function Comment({ c, children }: { c: GuestThreadComment; children?: React.Reac
 const CommentMenu = dynamic(() => import("./GuestCommentMenu").then((m) => m.GuestCommentMenu), { ssr: false })
 
 export function GuestConversation({ docId }: { docId: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const { thread, verdict } = useGuestConversation(docId)
   const { toast } = useToast()
   const confirm = useConfirm()
@@ -100,18 +106,17 @@ export function GuestConversation({ docId }: { docId: string }) {
       setReplyTo(null)
       await thread.mutate()
     } catch (e) {
-      toast({ title: "Your reply wasn't sent", description: apiErrorMessage(e, "Try again in a moment."), variant: "destructive" })
+      toast({ title: i18nT("yourReplyWasnTSent"), description: apiErrorMessage(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
     } finally {
       setBusy(false)
     }
   }
 
   return (
-    <section aria-label="Guests" className="flex flex-col gap-3 border-line px-3 pb-3 pt-4 not-first:border-t" data-guest-conversation="">
+    <section aria-label={i18nT("guests")} className="flex flex-col gap-3 border-line px-3 pb-3 pt-4 not-first:border-t" data-guest-conversation="">
       <h3 className="flex items-center gap-2 px-1 text-meta font-medium text-ink-2">
         <Globe aria-hidden="true" className="size-3.5" />
-        Guests
-      </h3>
+        {i18nT("guests")}</h3>
       {review ? <Verdict verdict={review} /> : null}
       {threads.map(({ comment, replies }) => (
         <div key={comment.id} className="flex flex-col gap-2 rounded-xl bg-raised p-3 shadow-e1" data-guest-thread={comment.id}>
@@ -131,43 +136,40 @@ export function GuestConversation({ docId }: { docId: string }) {
               <Textarea
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
-                placeholder="Reply… your guest sees this"
-                aria-label={`Reply to ${comment.guest_name}, visible to them`}
+                placeholder={i18nT("replyYourGuestSeesThis")}
+                aria-label={i18nT("replyToVisibleToThem", { value0: (comment.guest_name) })}
                 maxLength={4000}
                 autoFocus
                 className="min-h-[72px]"
               />
               <div className="flex items-center justify-end gap-2">
                 <Button type="button" variant="ghost" size="sm" onClick={() => setReplyTo(null)}>
-                  Cancel
-                </Button>
+                  {i18nT("cancel")}</Button>
                 <Button type="submit" size="sm" busy={busy} disabled={!draft.trim()}>
-                  Reply to guest
-                </Button>
+                  {i18nT("replyToGuest")}</Button>
               </div>
             </form>
           ) : (
             <div className="flex items-center gap-1">
               {data?.can_reply ? (
                 <Button variant="ghost" size="sm" className="text-ink-2" onClick={() => setReplyTo(comment.id)}>
-                  Reply
-                </Button>
+                  {i18nT("reply")}</Button>
               ) : null}
               {data?.can_moderate ? (
                 <CommentMenu
                   name={comment.guest_name}
                   onRemove={() =>
                     confirm({
-                      title: `Remove ${comment.guest_name}'s comment?`,
-                      description: "It goes from the doc and from the guest's page, with the replies to it. This is recorded.",
-                      confirmText: "Remove comment",
+                      title: i18nT("removeSComment", { value0: (comment.guest_name) }),
+                      description: i18nT("itGoesFromTheDoc"),
+                      confirmText: i18nT("removeComment"),
                       destructive: true,
                       onConfirm: async () => {
                         try {
                           await removeGuestComment(docId, comment.id)
                           await thread.mutate()
                         } catch (e) {
-                          toast({ title: "The comment wasn't removed", description: apiErrorMessage(e, "Try again in a moment."), variant: "destructive" })
+                          toast({ title: i18nT("theCommentWasnTRemoved"), description: apiErrorMessage(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
                         }
                       },
                     })

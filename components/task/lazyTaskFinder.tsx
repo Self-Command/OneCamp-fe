@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import type { ReactElement } from "react"
 import { lazyView } from "@/lib/lazy/lazyView"
@@ -34,17 +35,18 @@ interface PickTaskProps {
  * once it's opened.
  */
 export function PickTask({ dueBy, onPick, open, onOpenChange, children }: PickTaskProps) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <Combobox open={open} onOpenChange={onOpenChange}>
       <ComboboxTrigger asChild onPointerEnter={warmTaskFinder} onFocus={warmTaskFinder}>
         {children}
       </ComboboxTrigger>
-      <ComboboxContent label="Your tasks" command={{ shouldFilter: false }} className="w-80" data-task-finder="">
+      <ComboboxContent label={i18nT("yourTasks")} command={{ shouldFilter: false }} className="w-80" data-task-finder="">
         <Finder.View
           fallback={
             <p role="status" className="px-3 py-6 text-center text-ui-sm text-ink-3">
-              Looking for your tasks…
-            </p>
+              {i18nT("lookingForYourTasks")}</p>
           }
           render={(m) => <m.TaskFinder dueBy={dueBy} onPick={onPick} />}
         />

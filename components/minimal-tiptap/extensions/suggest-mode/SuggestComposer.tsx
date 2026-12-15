@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * Writing a suggestion (docs C5): the words chosen, as they would read, in a
@@ -39,7 +40,9 @@ export function startingText(target: SuggestTarget, open: OpenSuggestion): strin
 // The phone's sheet comes with its first use. When its code can't come (no network), it says so, as every lazy overlay
 // does, and the suggestion closes before anything is typed into it; the next one asks again.
 function SheetUnavailable({ onClose }: { onClose: () => void }) {
-  return <OverlayUnavailable title="Couldn't open Suggest an edit" onClose={onClose} />
+    const { t: i18nT } = useTranslation();
+  
+  return <OverlayUnavailable title={i18nT("couldnTOpenSuggestAn")} onClose={onClose} />
 }
 const ResponsiveSheet = lazyPiece(() => import("@/components/ui/responsive-sheet"), { failed: SheetUnavailable })
 
@@ -47,6 +50,8 @@ const ResponsiveSheet = lazyPiece(() => import("@/components/ui/responsive-sheet
 const LOST = "The words you chose changed while you wrote. Close this and choose them again."
 
 export function SuggestComposer({ editor, docId, open, onClose }: { editor: Editor; docId: string; open: OpenSuggestion; onClose(): void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [target] = React.useState(() => targetAt(editor.state, open.from, open.to))
   const [text, setText] = React.useState(() => (target ? startingText(target, open) : ""))
   const [note, setNote] = React.useState("")
@@ -174,7 +179,7 @@ export function SuggestComposer({ editor, docId, open, onClose }: { editor: Edit
     if (sending || lost) return
     const tracked = preview()
     if (!tracked) {
-      setError(lost ? LOST : "Change the words to suggest something.")
+      setError(lost ? LOST : i18nT("changeTheWordsToSuggest"))
       return
     }
     setSending(true)
@@ -186,7 +191,7 @@ export function SuggestComposer({ editor, docId, open, onClose }: { editor: Edit
       onClose()
       if (!editor.isDestroyed) editor.commands.focus()
     } catch (e) {
-      setError(saidHere(e, "Couldn't suggest it. Try again in a moment."))
+      setError(saidHere(e, i18nT("couldnTSuggestItTry")))
     } finally {
       setSending(false)
     }
@@ -211,7 +216,7 @@ export function SuggestComposer({ editor, docId, open, onClose }: { editor: Edit
   const words = (
     <>
       <label htmlFor={wordsId} className="mb-1 block text-meta font-medium text-ink-2">
-        {target?.text ? "Suggest these words instead" : "Suggest words to add here"}
+        {target?.text ? i18nT("suggestTheseWordsInstead") : i18nT("suggestWordsToAddHere")}
       </label>
       <textarea
         id={wordsId}
@@ -223,16 +228,16 @@ export function SuggestComposer({ editor, docId, open, onClose }: { editor: Edit
           setText(e.target.value)
           setError(null)
         }}
-        placeholder={target?.text ? "Leave it empty to suggest taking the words out" : "What should it say here?"}
+        placeholder={target?.text ? i18nT("leaveItEmptyToSuggest") : i18nT("whatShouldItSayHere")}
         className="w-full resize-none rounded-md border border-line bg-background px-2 py-1.5 text-body text-foreground outline-none focus-visible:ring-2 focus-visible:ring-brand"
       />
       {noting ? (
         <input
-          aria-label="A note for whoever reviews it"
+          aria-label={i18nT("aNoteForWhoeverReviews")}
           value={note}
           maxLength={500}
           onChange={(e) => setNote(e.target.value)}
-          placeholder="Why, if it helps (optional)"
+          placeholder={i18nT("whyIfItHelpsOptional")}
           className="mt-1.5 h-8 w-full rounded-md border border-line bg-background px-2 text-ui text-foreground outline-none focus-visible:ring-2 focus-visible:ring-brand"
         />
       ) : null}
@@ -249,16 +254,14 @@ export function SuggestComposer({ editor, docId, open, onClose }: { editor: Edit
   )
   const addNote = !noting ? (
     <Button type="button" variant="ghost" size="xs" className="text-ink-3" onClick={() => setNoting(true)}>
-      Add a note
-    </Button>
+      {i18nT("addANote")}</Button>
   ) : null
   const actions = (
     <>
       <Button type="button" variant="ghost" size="sm" onClick={cancel}>
-        Cancel
-      </Button>
+        {i18nT("cancel")}</Button>
       <Button type="button" size="sm" busy={sending} disabled={lost || !changed} onClick={() => void suggest()}>
-        {sending ? "Suggesting…" : "Suggest"}
+        {sending ? i18nT("suggesting") : "Suggest"}
       </Button>
     </>
   )
@@ -266,7 +269,7 @@ export function SuggestComposer({ editor, docId, open, onClose }: { editor: Edit
   if (sheet) {
     return (
       <React.Suspense fallback={null}>
-        <ResponsiveSheet title="Suggest an edit" onClose={cancel} footer={actions}>
+        <ResponsiveSheet title={i18nT("suggestAnEdit")} onClose={cancel} footer={actions}>
           {/* The sheet's Esc and scrim are its onClose; ⌘↵ still suggests from a keyboard. */}
           <div data-suggest-composer="" onKeyDown={onModEnter} className="flex flex-col">
             {words}
@@ -280,7 +283,7 @@ export function SuggestComposer({ editor, docId, open, onClose }: { editor: Edit
     <div
       ref={card}
       role="dialog"
-      aria-label="Suggest an edit"
+      aria-label={i18nT("suggestAnEdit")}
       data-suggest-composer=""
       // Its own Esc lets go of the suggestion: the one Escape leaves the press here (lib/keys/escape).
       data-escape-own=""

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { Check, Plus } from "@/lib/icons"
 import type { CampHue } from "@/lib/campHue"
@@ -55,6 +56,8 @@ const INPUT: Partial<Record<AnswerKind, Box>> = {
 }
 
 export function AnswerInput({ id, kind, value, onChange, choices = [], hue, invalid, describedBy, labelledBy, maxLength, className }: AnswerInputProps) {
+    const { t: i18nT } = useTranslation();
+  
   const str = typeof value === "string" ? value : ""
   const aria = { "aria-invalid": invalid || undefined, "aria-describedby": describedBy }
   switch (kind) {
@@ -90,7 +93,7 @@ export function AnswerInput({ id, kind, value, onChange, choices = [], hue, inva
       return (
         <Select value={str} onValueChange={onChange}>
           <SelectTrigger id={id} className={className} {...aria}>
-            <SelectValue placeholder={kind === "person" ? "Choose someone" : "Choose one"} />
+            <SelectValue placeholder={kind === "person" ? i18nT("chooseSomeone") : i18nT("chooseOne")} />
           </SelectTrigger>
           <SelectContent>
             {choices.map((c) => (

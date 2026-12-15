@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { memo, useEffect, useRef, useState, type DOMAttributes, type ReactNode } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -144,6 +145,8 @@ export interface SectionExtras {
 export type RowExtra = (ch: DesktopChildrenNavType, second: boolean) => ReactNode;
 
 export const SideNavLink = memo(({ ch, extra }: { ch: DesktopChildrenNavType; extra?: RowExtra }) => {
+    const { t: i18nT } = useTranslation();
+  
   const splitOn = useSelector(selectSplitOn);
   const isActive = ch.variant === "sidebarActive";
   const signal = rowSignal(ch);
@@ -171,8 +174,8 @@ export const SideNavLink = memo(({ ch, extra }: { ch: DesktopChildrenNavType; ex
         <span className="min-w-0 flex-1 truncate">{ch.title}</span>
         {/* An agent carries the Agent tag; a bot of another kind says Bot. */}
         {ch.userProfile?.is_bot && <BotTag userUUID={ch.userProfile.user_uuid} />}
-        {ch.isCallActive && <span className="shell-call-dot" aria-label="Call in progress" role="img" />}
-        {ch.muted && <BellOff className="h-3 w-3 shrink-0 text-ink-3" aria-label="Muted" />}
+        {ch.isCallActive && <span className="shell-call-dot" aria-label={i18nT("callInProgress")} role="img" />}
+        {ch.muted && <BellOff className="h-3 w-3 shrink-0 text-ink-3" aria-label={i18nT("muted")} />}
         {signal.badge && <Badge value={signal.badge} />}
         {ch.userProfile && !ch.userProfile.is_bot && <DesktopNavigationEmojiStatus userUUID={ch.userProfile.user_uuid} />}
         {signal.spoken && <span className="sr-only">{signal.spoken}</span>}
@@ -181,8 +184,8 @@ export const SideNavLink = memo(({ ch, extra }: { ch: DesktopChildrenNavType; ex
         <button
           type="button"
           onClick={() => dispatch(openInSplit(pane))}
-          aria-label={`Open ${ch.title} side by side`}
-          title="Open side by side (Alt + click)"
+          aria-label={i18nT("openSideBySide", { value0: (ch.title) })}
+          title={i18nT("openSideBySideAlt")}
           {...ix("icon")}
           className="shell-split-btn"
         >
@@ -197,12 +200,14 @@ SideNavLink.displayName = "SideNavLink";
 
 /** One of the four primary rows: a destination with an optional count or badge. */
 const PrimaryRow = memo(({ link, inboxPulse }: { link: DesktopNavType; inboxPulse?: boolean }) => {
+  const { t: i18nT } = useTranslation();
   const isActive = link.variant === "sidebarActive";
   const fade = useChipFade(isActive);
   const n = Number(String(link.label || "").replace(/\D/g, "")) || 0;
   // Inbox earns the brand badge (mentions, assignments, urgent nudges); a
   // row's other numbers (tasks due, reminders come) are quiet counts.
   const asBadge = link.title === "Inbox";
+  const shownTitle = link.titleKey ? i18nT(link.titleKey, { defaultValue: link.title }) : link.title;
   return (
     <IntentLink
       href={`${link.path}`}
@@ -214,7 +219,7 @@ const PrimaryRow = memo(({ link, inboxPulse }: { link: DesktopNavType; inboxPuls
       className={cn("shell-row", isActive ? "nav-active" : "nav-idle")}
     >
       {link.icon && <link.icon className="h-4 w-4 shrink-0" aria-hidden="true" />}
-      <span className="min-w-0 flex-1 truncate">{link.title}</span>
+      <span className="min-w-0 flex-1 truncate">{shownTitle}</span>
       {link.label ? (asBadge ? <Badge value={link.label} pulse={inboxPulse} /> : <Count value={n} />) : null}
       {link.label ? <span className="sr-only">, {link.label}</span> : null}
     </IntentLink>
@@ -229,22 +234,25 @@ PrimaryRow.displayName = "PrimaryRow";
  * page the sidebar does.
  */
 export function MorePopover({ links, children }: { links: DesktopNavType[]; children: ReactNode }) {
+    const { t: i18nT } = useTranslation();
+  
   // As a sheet it says what it is; beside its button it needn't.
   const sheet = useSheetMode();
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>{children}</DropdownMenuTrigger>
-      <DropdownMenuContent side="right" align="start" sideOffset={6} aria-label="More places" onCloseAutoFocus={returnFocusOnlyForKeys} className="shell-menu shell-pop w-56">
-        {sheet && <DropdownMenuLabel className="text-center text-ui font-semibold text-ink">More places</DropdownMenuLabel>}
+      <DropdownMenuContent side="right" align="start" sideOffset={6} aria-label={i18nT("morePlaces")} onCloseAutoFocus={returnFocusOnlyForKeys} className="shell-menu shell-pop w-56">
+        {sheet && <DropdownMenuLabel className="text-center text-ui font-semibold text-ink">{i18nT("morePlaces")}</DropdownMenuLabel>}
         {links.map((l) => {
           const hue = destinationHue(String(l.path || "").split("?")[0]);
+          const shownTitle = l.titleKey ? i18nT(l.titleKey, { defaultValue: l.title }) : l.title;
           return (
             <DropdownMenuItem key={l.title} asChild className="shell-menu-item">
               <IntentLink href={`${l.path}`} aria-current={l.variant === "sidebarActive" ? "page" : undefined}>
                 <span className={cn(HUE_CLASS[hue], "grid size-5 shrink-0 place-items-center rounded-[6px] bg-hue-tint text-hue [&>svg]:size-3")} aria-hidden="true">
                   {l.icon && <l.icon />}
                 </span>
-                <span className={cn("flex-1 truncate", l.variant === "sidebarActive" && "font-medium")}>{l.title}</span>
+                <span className={cn("flex-1 truncate", l.variant === "sidebarActive" && "font-medium")}>{shownTitle}</span>
               </IntentLink>
             </DropdownMenuItem>
           );
@@ -260,20 +268,23 @@ export function MorePopover({ links, children }: { links: DesktopNavType[]; chil
  * idle row didn't read as where you are.
  */
 const MoreRow = memo(function MoreNav({ links }: { links: DesktopNavType[] }) {
+    const { t: i18nT } = useTranslation();
+  
   const current = links.find((l) => l.variant === "sidebarActive");
+  const currentTitle = current ? (current.titleKey ? i18nT(current.titleKey, { defaultValue: current.title }) : current.title) : "";
   const fade = useChipFade(!!current);
   return (
     <MorePopover links={links}>
       <button
         type="button"
-        aria-label={current ? `More, on ${current.title}` : "More"}
+        aria-label={current ? i18nT("moreOn2", { value0: currentTitle }) : i18nT("more")}
         data-fade={fade ? "true" : undefined}
         {...ix("nav")}
         className={cn("shell-row w-full text-left", current ? "nav-active" : "nav-idle !text-ink-3")}
       >
         <MoreHorizontal className="h-4 w-4 shrink-0" aria-hidden="true" />
-        <span className="min-w-0 flex-1 truncate">More</span>
-        {current && <span className="shell-count">{current.title}</span>}
+        <span className="min-w-0 flex-1 truncate">{i18nT("more")}</span>
+        {current && <span className="shell-count">{currentTitle}</span>}
       </button>
     </MorePopover>
   );
@@ -281,8 +292,10 @@ const MoreRow = memo(function MoreNav({ links }: { links: DesktopNavType[] }) {
 
 /** The four primary rows and More. */
 export function PrimaryNav({ links, more, inboxPulse }: { links: DesktopNavType[]; more: DesktopNavType[]; inboxPulse?: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
-    <nav aria-label="Main" className="flex flex-col gap-px">
+    <nav aria-label={i18nT("main")} className="flex flex-col gap-px">
       {links.map((l) => (
         <PrimaryRow key={l.title} link={l} inboxPulse={l.title === "Inbox" ? inboxPulse : undefined} />
       ))}
@@ -322,6 +335,8 @@ interface SectionProps {
 const rowKey = (r: DesktopChildrenNavType) => r.path;
 
 export const SidebarSection = memo(function NavSection({ title, open: openProp, setOpen, onAdd, addLabel, href, rows: liveRows, invite, cap, bare = false, extras }: SectionProps) {
+    const { t: i18nT } = useTranslation();
+  
   const [showAll, setShowAll] = useState(false);
   const open = bare || openProp;
   // A row never moves under the pointer: DMs follow their latest message,
@@ -354,7 +369,7 @@ export const SidebarSection = memo(function NavSection({ title, open: openProp, 
         {href ? (
           <>
             <IntentLink href={href} className="shell-sect-btn">{label}</IntentLink>
-            <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={open ? `Hide ${title.toLowerCase()}` : `Show ${title.toLowerCase()}`} {...ix("icon")} className="shell-icon-btn shell-sect-plus" data-size="24">
+            <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={open ? i18nT("hide2", { value0: (title.toLowerCase()) }) : i18nT("show2", { value0: (title.toLowerCase()) })} {...ix("icon")} className="shell-icon-btn shell-sect-plus" data-size="24">
               <ChevronDown className={cn("h-3.5 w-3.5", !open && "-rotate-90")} aria-hidden="true" />
             </button>
           </>
@@ -367,11 +382,11 @@ export const SidebarSection = memo(function NavSection({ title, open: openProp, 
         {onAdd && (
           <Tooltip>
             <TooltipTrigger asChild>
-              <button type="button" onClick={onAdd} aria-label={addLabel ?? `Add ${title.toLowerCase()}`} {...ix("icon")} className="shell-icon-btn shell-sect-plus" data-size="24">
+              <button type="button" onClick={onAdd} aria-label={addLabel ?? i18nT("add2", { value0: (title.toLowerCase()) })} {...ix("icon")} className="shell-icon-btn shell-sect-plus" data-size="24">
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </TooltipTrigger>
-            <TooltipContent side="right">{addLabel ?? `Add ${title.toLowerCase()}`}</TooltipContent>
+            <TooltipContent side="right">{addLabel ?? i18nT("add2", { value0: (title.toLowerCase()) })}</TooltipContent>
           </Tooltip>
         )}
       </div>}
@@ -389,7 +404,7 @@ export const SidebarSection = memo(function NavSection({ title, open: openProp, 
               {!!cap && rows.length > cap && (showAll || more > 0) && (
                 <button type="button" onClick={() => setShowAll(!showAll)} {...ix("nav")} className="shell-row nav-idle w-full text-left !text-2xs !font-medium !text-ink-3">
                   <span className="w-4 shrink-0" aria-hidden="true" />
-                  {showAll ? "Show fewer" : `Show ${more} more`}
+                  {showAll ? i18nT("showFewer") : i18nT("showMore3", { value0: (more) })}
                 </button>
               )}
             </>

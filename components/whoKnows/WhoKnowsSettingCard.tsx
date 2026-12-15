@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * A person's switch for Who knows (DG9): whether others may see them
@@ -20,6 +21,8 @@ import { WHO_KNOWS_PATHS } from "@/lib/whoKnows/key"
 type Mine = { data?: { listed?: boolean } }
 
 export default function WhoKnowsSettingCard() {
+    const { t: i18nT } = useTranslation();
+  
   const mine = useFetch<Mine>(WHO_KNOWS_PATHS.me, undefined, { revalidateOnFocus: false }, OWN_ERRORS)
   const { status, run } = useSaveStatus()
   const listed = mine.data?.data?.listed
@@ -39,11 +42,11 @@ export default function WhoKnowsSettingCard() {
     <SettingsCard>
       <SwitchRow
         id="who-knows-listed"
-        label="Show me in Who knows"
+        label={i18nT("showMeInWhoKnows")}
         description={
           listed
-            ? "When someone asks who knows about something, you can be suggested for work of yours they can already open: what you wrote, are assigned or commented on."
-            : "You're left out of every Who knows answer, wherever it's asked. You can still ask."
+            ? i18nT("whenSomeoneAsksWhoKnows")
+            : i18nT("youReLeftOutOf")
         }
         checked={listed}
         status={status}

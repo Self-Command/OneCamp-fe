@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A board's exports and its file in (miro-36), loaded when More › Export… or
 // More › Open a board file… is pressed:
@@ -150,6 +151,8 @@ export default function BoardExport({
   /** Opened as the deck: named so, the frames' PDF chosen; the label rule holds as for any export. */
   deck?: boolean
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const [format, setFormat] = React.useState<Format>(initial)
   const [busy, setBusy] = React.useState(false)
@@ -173,22 +176,20 @@ export default function BoardExport({
 
   return (
     <ResponsiveDialog
-      title={deck ? "Export the deck" : "Export this board"}
-      description="A copy to keep or share. It is made here, in this browser."
+      title={deck ? i18nT("exportTheDeck") : i18nT("exportThisBoard")}
+      description={i18nT("aCopyToKeepOr")}
       onClose={onClose}
       footer={
         <>
           <Button variant="outline" onClick={onClose}>
-            Cancel
-          </Button>
+            {i18nT("cancel")}</Button>
           <Button onClick={() => void run()} disabled={held || (format === "csv" && counts.notes === 0)} busy={busy} className="gap-1.5" data-board-export-run="">
-            Export
-          </Button>
+            {i18nT("export2")}</Button>
         </>
       }
     >
       {held && label ? <LabelHeldNote label={label} rule={RULE_NO_EXPORT} className="mb-3" /> : null}
-      <div role="radiogroup" aria-label="Format" className="grid gap-2" data-board-export="">
+      <div role="radiogroup" aria-label={i18nT("format")} className="grid gap-2" data-board-export="">
         {OPTIONS.map((o) => {
           const on = format === o.id
           const Icon = o.icon

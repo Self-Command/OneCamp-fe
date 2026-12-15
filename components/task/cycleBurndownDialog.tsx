@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A cycle's burndown and the project's velocity, opened from the Cycles
 // button: how the cycle's work went down day by day against an even pace, and
@@ -37,6 +38,8 @@ export function CycleBurndownDialog({
   /** Where focus goes when it closes: it has no trigger of its own. */
   returnFocus?: React.RefObject<HTMLElement | null>
 }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <Dialog open={!!cycle} onOpenChange={(o) => !o && onClose()}>
       <DialogContent
@@ -49,10 +52,9 @@ export function CycleBurndownDialog({
         }}
       >
         <DialogHeader>
-          <DialogTitle>{cycle ? `${cycleLabel(cycle)}: burndown` : "Burndown"}</DialogTitle>
+          <DialogTitle>{cycle ? i18nT("burndown2", { value0: (cycleLabel(cycle)) }) : i18nT("burndown")}</DialogTitle>
           <DialogDescription>
-            {cycle ? `${cycleDates(cycle)}. ` : ""}How the cycle&apos;s work went down each day, against an even pace to its last day.
-          </DialogDescription>
+            {cycle ? `${cycleDates(cycle)}. ` : ""}{i18nT("howTheCycleSWork")}</DialogDescription>
         </DialogHeader>
         {cycle && <CycleBurndown projectId={projectId} cycleId={cycle.id} />}
       </DialogContent>
@@ -61,6 +63,8 @@ export function CycleBurndownDialog({
 }
 
 export function CycleBurndown({ projectId, cycleId }: { projectId: string; cycleId: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const { data, isError, mutate } = useFetch<{ data: BurndownView }>(burndownKey(projectId, cycleId))
   const view = data?.data
 
@@ -81,17 +85,16 @@ export function CycleBurndown({ projectId, cycleId }: { projectId: string; cycle
       burndown={b}
       of="cycle"
       state={cycle.state}
-      empty="No tasks in this cycle yet. Add tasks to it from their Cycle field, and its burndown starts here."
+      empty={i18nT("noTasksInThisCycle")}
       notStarted="It hasn't started yet. The dashed line is the pace to finish everything in it by its last day."
       after={(shown) => {
         const load = cycle.state === "current" || cycle.state === "upcoming" ? loadNote(b, v, shown) : null
         return (
           <section aria-labelledby="velocity-title" className="grid gap-2">
             <h3 id="velocity-title" className="text-ui-sm font-semibold text-foreground">
-              Velocity
-            </h3>
+              {i18nT("velocity")}</h3>
             {v.cycles.length === 0 ? (
-              <p className="text-sm text-ink-2">Once a cycle is completed, what each one finished shows here, to size the next.</p>
+              <p className="text-sm text-ink-2">{i18nT("onceACycleIsCompleted")}</p>
             ) : (
               <>
                 {load && <p className="text-sm text-ink-2">{load}</p>}

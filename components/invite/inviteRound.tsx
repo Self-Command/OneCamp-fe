@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // One round of invitations and its rows (SHELL-02), shared by the invite
 // dialogs (InviteForm) and the first run's last step (FirstRun's TeamStep):
@@ -83,12 +84,14 @@ export function useInviteRound(asAdmin: boolean) {
  * is ready, and why no email went is the caller's one line over the rows.
  */
 export function InviteResults({ results, emailOn = true }: { results: InviteResult[]; emailOn?: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   const { copied, copy } = useCopyToClipboard()
   const links = results.flatMap((r) => (r.state === "created" && r.answer.invite_link ? [{ email: r.email, link: r.answer.invite_link }] : []))
   const done = !results.some((r) => r.state === "waiting")
   return (
     <div className="grid gap-2">
-      <ul aria-label="Invitations" aria-live="polite" data-invite-results="" className="space-y-1 py-1">
+      <ul aria-label={i18nT("invitations")} aria-live="polite" data-invite-results="" className="space-y-1 py-1">
         {results.map((r, i) => (
           <ResultRow key={r.email} result={r} index={i} emailOn={emailOn} />
         ))}
@@ -106,6 +109,8 @@ export function InviteResults({ results, emailOn = true }: { results: InviteResu
 }
 
 function ResultRow({ result, index, emailOn }: { result: InviteResult; index: number; emailOn: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   const { copied, copy } = useCopyToClipboard()
   const link = "answer" in result ? result.answer.invite_link : undefined
   return (
@@ -124,15 +129,14 @@ function ResultRow({ result, index, emailOn }: { result: InviteResult; index: nu
       <span className="min-w-0 flex-1 truncate text-sm" translate="no">
         {result.email}
       </span>
-      {result.state === "sent" && <span className="text-xs text-ink-3">Sent</span>}
+      {result.state === "sent" && <span className="text-xs text-ink-3">{i18nT("sent")}</span>}
       {/* The reason whole, under the address: it is the row's answer, a phone has no hover for a title, and
           beside the address it cut the address short. Read before Copy link; order-last draws it under. */}
       {result.state === "created" && emailOn && <span className="order-last basis-full pb-1 pl-8 text-xs text-camp-sun-ink">{couldntEmail(result.answer)}</span>}
       {result.state === "created" && link && (
-        <Button type="button" size="xs" variant="secondary" onClick={() => void copy(link, "Invitation link copied")} aria-label={`Copy the link for ${result.email}`}>
+        <Button type="button" size="xs" variant="secondary" onClick={() => void copy(link, "Invitation link copied")} aria-label={i18nT("copyTheLinkFor", { value0: (result.email) })}>
           {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-          Copy link
-        </Button>
+          {i18nT("copyLink")}</Button>
       )}
       {result.state === "refused" && <span className="basis-full pb-1 pl-8 text-xs text-danger-ink">{result.msg}</span>}
     </li>

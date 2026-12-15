@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * ImportErrorsDialog: what an import skipped or couldn't bring across, page by
@@ -65,8 +66,10 @@ export function EmptyLog({ choice }: { choice: SeverityChoice }) {
 
 /** The log while it loads, in its rows' own frame and shape. Shared by the Slack import's log. */
 export function ErrorRowsSkeleton() {
+    const { t: i18nT } = useTranslation();
+  
   return (
-    <ul role="status" aria-label="Loading the error log" className={LOG_LIST}>
+    <ul role="status" aria-label={i18nT("loadingTheErrorLog")} className={LOG_LIST}>
       {Array.from({ length: 4 }).map((_, i) => (
         <li key={i} aria-hidden="true" className="space-y-1.5 px-3 py-2.5">
           <div className="flex items-center gap-2">
@@ -101,10 +104,12 @@ export function SeverityFilter({
   onChange: (v: SeverityChoice) => void
   disabled?: boolean
 }) {
+    const { t: i18nT } = useTranslation();
+  
   // "All" is the empty choice, which a radio can't carry as its value.
   return (
     <SegmentedControl
-      aria-label="Show"
+      aria-label={i18nT("show")}
       value={value || "all"}
       onValueChange={(v) => onChange(v === "all" ? "" : (v as SeverityChoice))}
       disabled={disabled}
@@ -146,6 +151,8 @@ export function ErrorRow({ row }: { row: Pick<ImportError, "severity" | "code" |
 }
 
 export const ImportErrorsDialog: React.FC<Props> = ({ jobId, open, onOpenChange }) => {
+    const { t: i18nT } = useTranslation();
+  
   const [rows, setRows] = useState<ImportError[]>([])
   const [loading, setLoading] = useState(false)
   const [failed, setFailed] = useState<"first" | "more" | null>(null)
@@ -184,10 +191,9 @@ export const ImportErrorsDialog: React.FC<Props> = ({ jobId, open, onOpenChange 
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex max-h-[85vh] flex-col overflow-hidden sm:max-w-3xl">
         <DialogHeader>
-          <DialogTitle>Import errors</DialogTitle>
+          <DialogTitle>{i18nT("importErrors")}</DialogTitle>
           <DialogDescription>
-            What the import left out or brought across only in part, and why. Most are minor and need no new import.
-          </DialogDescription>
+            {i18nT("whatTheImportLeftOut")}</DialogDescription>
         </DialogHeader>
 
         <SeverityFilter value={severity} onChange={setSeverity} disabled={loading && rows.length === 0} />
@@ -203,7 +209,7 @@ export const ImportErrorsDialog: React.FC<Props> = ({ jobId, open, onOpenChange 
           ) : rows.length === 0 ? (
             <EmptyLog choice={severity} />
           ) : (
-            <ul aria-label="Logged problems" className={LOG_LIST}>
+            <ul aria-label={i18nT("loggedProblems")} className={LOG_LIST}>
               {rows.map((r) => (
                 <ErrorRow key={r.id} row={{ ...r, source: r.source_id || r.slack_id }} />
               ))}
@@ -211,7 +217,7 @@ export const ImportErrorsDialog: React.FC<Props> = ({ jobId, open, onOpenChange 
           )}
           {failed === "more" && (
             <p role="alert" className="mt-2 text-sm text-danger-ink">
-              Couldn&apos;t load more. Try again.<SaysLoadFailure />
+              {i18nT("couldnTLoadMoreTry")}<SaysLoadFailure />
             </p>
           )}
         </div>
@@ -220,13 +226,12 @@ export const ImportErrorsDialog: React.FC<Props> = ({ jobId, open, onOpenChange 
           <div>
             {hasMore && (
               <Button variant="outline" onClick={() => void load(rows.length)} disabled={loading}>
-                {loading ? "Loading…" : "Show more"}
+                {loading ? i18nT("loading") : i18nT("showMore2")}
               </Button>
             )}
           </div>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Close
-          </Button>
+            {i18nT("closeAction")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

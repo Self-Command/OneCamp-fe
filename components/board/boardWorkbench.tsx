@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The board's tools, in one chunk loaded after the canvas paints (the board
 // route's first load stays the canvas and its chrome): the empty board's
@@ -110,18 +111,20 @@ export interface BoardCommand {
  * in place. One whose block has gone (someone else deleted it) closes, saying so.
  */
 function CodeBlockEditor({ api, id, onClose }: { api: ExcalidrawImperativeAPI; id: string | null; onClose: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const [block] = React.useState(() => (id ? codeBlockOf(api.getSceneElements().find((e) => e.id === id) as never) : null))
   const gone = id !== null && block === null
   React.useEffect(() => {
     if (!gone) return
-    toast({ title: "That code block is no longer on the board" })
+    toast({ title: i18nT("thatCodeBlockIsNo") })
     onClose()
   }, [gone, onClose, toast])
   if (gone) return null
   const save = (next: CodeBlock) => {
     if (id) {
-      if (!changeCodeBlock(api, id, next)) toast({ title: "That code block is no longer on the board" })
+      if (!changeCodeBlock(api, id, next)) toast({ title: i18nT("thatCodeBlockIsNo") })
     } else {
       const s = api.getAppState()
       layCodeBlock(api, next, viewCentre({ ...s, zoom: s.zoom.value }), window.location.origin)
@@ -320,6 +323,8 @@ export default function BoardWorkbench({
   /** The page's store, for Star board (miro-46): the workbench itself renders with no store. */
   dispatch?: Dispatch
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const selection = useBoardSelection(api)
   const anyFolded = useAnyFolded(api)
   useBranchFollow(api, editable, provider.document)
@@ -414,9 +419,9 @@ export default function BoardWorkbench({
     try {
       const { openBoardFile } = await import("@/components/board/boardExport")
       const n = await openBoardFile(api, file)
-      toast({ title: n === 0 ? "The file has nothing on it" : `${n} ${n === 1 ? "thing" : "things"} from ${file.name} laid on the board` })
+      toast({ title: n === 0 ? i18nT("theFileHasNothingOn") : i18nT("fromLaidOnTheBoard", { value0: (n), value1: ((n === 1 ? i18nT("fromLaidOnTheBoardThing") : i18nT("fromLaidOnTheBoardThings"))), value2: (file.name) }) })
     } catch {
-      toast({ variant: "destructive", title: "That file couldn't be opened", description: "Choose an .excalidraw file, from OneCamp or Excalidraw." })
+      toast({ variant: "destructive", title: i18nT("thatFileCouldnTBe"), description: i18nT("chooseAnExcalidrawFileFrom") })
     }
   }
 
@@ -564,7 +569,7 @@ export default function BoardWorkbench({
         at={find.at}
         fromLink={find.fromLink}
         onMissed={() => {
-          toast({ title: "Those words are no longer on the board", description: "They may have been changed or deleted.", tone: "info" })
+          toast({ title: i18nT("thoseWordsAreNoLonger"), description: i18nT("theyMayHaveBeenChanged"), tone: "info" })
           if (findFirstVisit.current) frameDrawing(api)
         }}
         onClose={closeSide}
@@ -618,7 +623,7 @@ export default function BoardWorkbench({
       {editable && selection.editingNote && <HideExcalidrawPanel />}
       {frameBar && <FrameBar api={api} frameId={selection.frame!} boardId={boardId} extra={protect && protect(true)} />}
       {mindBar && (
-        <Floating api={api} ids={selection.ids} label="Mind map" attr="data-mind-map-bar">
+        <Floating api={api} ids={selection.ids} label={i18nT("mindMap")} attr="data-mind-map-bar">
           <React.Suspense fallback={null}>
             {/* Keyed by its node: More and its state go with the node, so a bar that moves on (Delete branch selects
                 the parent) never keeps the last node's More open over the board. */}
@@ -634,7 +639,7 @@ export default function BoardWorkbench({
       )}
       {editable && mindTasks && <NotesToTasksDialog open onOpenChange={(o) => !o && setMindTasks(null)} api={api} notes={mindTasks} what="idea" />}
       {protect && !notesBar && !frameBar && !mindBar && (
-        <Floating api={api} ids={selection.ids} label="Protection" attr="data-protect-bar">
+        <Floating api={api} ids={selection.ids} label={i18nT("protection")} attr="data-protect-bar">
           {protect(false)}
         </Floating>
       )}

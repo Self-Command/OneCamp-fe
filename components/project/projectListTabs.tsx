@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useEffect, useState } from "react"
 import { SectionTabs, SectionTabsContent } from "@/components/ui/sectionTabs"
@@ -65,6 +66,8 @@ const FROM_ADDRESS: Record<string, Tab> = {
 const TO_ADDRESS: Record<Tab, string> = { task: "list", board: "kanban", backlog: "backlog", timeline: "timeline", releases: "releases", updates: "updates", attachment: "attachments", docs: "docs", triage: "triage" }
 
 export function ProjectListTabs({ projectId }: { projectId: string }) {
+      const { t: i18nT } = useTranslation();
+    
     const params = useSearchParams()
     const [selectedTab, setSelectedTab] = useState<Tab>(() => FROM_ADDRESS[params?.get("tab") ?? ""] ?? "task")
     const tabInAddress = useTabInAddress()
@@ -89,9 +92,9 @@ export function ProjectListTabs({ projectId }: { projectId: string }) {
     }, [selectedTab, infoRead, triage.on])
     const extra: ProjectMenuExtra[] = [
         ...(access.manage
-            ? [{ key: "rename", label: "Edit project name", Icon: Pencil, onSelect: () => dispatch(openUI({ key: "editProjectName", data: { projectUUID: projectId } })) }]
+            ? [{ key: "rename", label: i18nT("editProjectName"), Icon: Pencil, onSelect: () => dispatch(openUI({ key: "editProjectName", data: { projectUUID: projectId } })) }]
             : []),
-        { key: "members", label: "Project members", Icon: Users, onSelect: () => dispatch(openUI({ key: "editProjectMember", data: { projectUUID: projectId } })) },
+        { key: "members", label: i18nT("projectMembers"), Icon: Users, onSelect: () => dispatch(openUI({ key: "editProjectMember", data: { projectUUID: projectId } })) },
     ]
 
     return (
@@ -125,15 +128,15 @@ export function ProjectListTabs({ projectId }: { projectId: string }) {
             </div>
         <SectionTabs
             tabs={[
-                { value: "task", label: "Tasks" },
-                { value: "board", label: "Board" },
-                { value: "backlog", label: "Backlog" },
-                { value: "timeline", label: "Timeline" },
-                { value: "releases", label: "Releases" },
-                { value: "updates", label: "Updates" },
-                { value: "attachment", label: "Attachments" },
-                { value: "docs", label: "Docs & Files" },
-                ...(triage.on ? [{ value: "triage", label: "Triage", count: triage.count }] : []),
+                { value: "task", label: i18nT("tasks") },
+                { value: "board", label: i18nT("board") },
+                { value: "backlog", label: i18nT("backlog") },
+                { value: "timeline", label: i18nT("timeline") },
+                { value: "releases", label: i18nT("releases2") },
+                { value: "updates", label: i18nT("updates") },
+                { value: "attachment", label: i18nT("attachments") },
+                { value: "docs", label: i18nT("docsFiles") },
+                ...(triage.on ? [{ value: "triage", label: i18nT("triage"), count: triage.count }] : []),
             ]}
             value={selectedTab}
             onValueChange={(v) => setSelectedTab(v as Tab)}

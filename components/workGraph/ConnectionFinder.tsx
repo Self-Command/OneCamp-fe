@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 
@@ -41,6 +42,8 @@ const SETTLE_MS = 200
  * far as they can see.
  */
 export function ConnectionFinder({ kind, id, subject, onNavigate }: { kind: GraphRootKind; id: string; subject: string; onNavigate?: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [text, setText] = React.useState("")
   const [picked, setPicked] = React.useState<PickHit | null>(null)
   const query = useDebounce(text.trim(), SETTLE_MS)
@@ -82,7 +85,7 @@ export function ConnectionFinder({ kind, id, subject, onNavigate }: { kind: Grap
               requestAnimationFrame(() => input.current?.focus())
             }}
             {...ix("icon")}
-            aria-label="Choose something else"
+            aria-label={i18nT("chooseSomethingElse")}
             className="inline-flex size-7 items-center justify-center rounded-md text-ink-3 outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-ring"
           >
             <X className="size-4" aria-hidden="true" />
@@ -95,21 +98,21 @@ export function ConnectionFinder({ kind, id, subject, onNavigate }: { kind: Grap
 
   let list: React.ReactNode = null
   if (query.length < 2) {
-    list = <EmptyState tone="muted" illustration={<SpotSearch hue="sky" />} title="Find anything to connect to" description="A doc, a task, a project, a person or a channel." />
+    list = <EmptyState tone="muted" illustration={<SpotSearch hue="sky" />} title={i18nT("findAnythingToConnectTo")} description={i18nT("aDocATaskA")} />
   } else if (search.isError && (search.isPrevious || !search.data)) {
     // The hits kept from the last words aren't picks for these (useFetch's isPrevious).
     list = <ErrorState subject="the search" compact onRetry={() => void search.mutate()} />
   } else if (!search.data && search.isLoading) {
     list = (
-      <div role="status" aria-label="Searching">
+      <div role="status" aria-label={i18nT("searching2")}>
         <SkeletonRows rows={3} avatar lines={1} />
       </div>
     )
   } else if (!hits.length) {
-    list = <EmptyState tone="muted" title={`Nothing found for “${query}”`} description="Try another word, or the name of a person or channel." />
+    list = <EmptyState tone="muted" title={i18nT("nothingFoundFor", { value0: (query) })} description={i18nT("tryAnotherWordOrThe")} />
   } else {
     list = (
-      <ul role="listbox" aria-label="Things to connect to" className="flex flex-col gap-0.5" onKeyDown={roving}>
+      <ul role="listbox" aria-label={i18nT("thingsToConnectTo")} className="flex flex-col gap-0.5" onKeyDown={roving}>
         {hits.map((h) => (
           <li key={`${h.kind}:${h.id}`} role="none">
             <button
@@ -138,8 +141,8 @@ export function ConnectionFinder({ kind, id, subject, onNavigate }: { kind: Grap
       <SearchInput
         ref={input}
         name="graph_target"
-        aria-label="Find something to connect to"
-        placeholder="Search docs, tasks, people…"
+        aria-label={i18nT("findSomethingToConnectTo")}
+        placeholder={i18nT("searchDocsTasksPeople")}
         value={text}
         onValueChange={setText}
         onKeyDown={(e) => {
@@ -156,18 +159,20 @@ export function ConnectionFinder({ kind, id, subject, onNavigate }: { kind: Grap
 
 /** The ways one thing connects to another, each a chain of steps. */
 function PathResult({ from, to, subject, onNavigate }: { from: { kind: GraphRootKind; id: string }; to: PickHit; subject: string; onNavigate?: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const { data, isError, isLoading, mutate } = useFetch<{ data?: GraphPaths }>(pathKey(from, to), undefined, { revalidateOnFocus: false }, OWN_ERRORS)
   const paths = data?.data
   if (isError && !paths) {
     return loadFailure(isError) === "failed" ? (
       <ErrorState subject="how these connect" compact onRetry={() => void mutate()} />
     ) : (
-      <EmptyState tone="muted" title="You can't open that" description="It may have been deleted, or it isn't shared with you." />
+      <EmptyState tone="muted" title={i18nT("youCanTOpenThat")} description={i18nT("itMayHaveBeenDeleted2")} />
     )
   }
   if (!paths && isLoading) {
     return (
-      <div role="status" aria-label="Finding how these connect">
+      <div role="status" aria-label={i18nT("findingHowTheseConnect")}>
         <SkeletonRows rows={3} avatar lines={2} />
       </div>
     )
@@ -175,25 +180,25 @@ function PathResult({ from, to, subject, onNavigate }: { from: { kind: GraphRoot
   if (!paths?.paths.length) {
     return (
       <>
-        <p className="sr-only" role="status" aria-live="polite">Not connected</p>
-        <EmptyState tone="muted" title="Not connected within four steps" description={`Nothing you can see links ${subject || "this"} to ${to.title} yet.`} />
+        <p className="sr-only" role="status" aria-live="polite">{i18nT("notConnected")}</p>
+        <EmptyState tone="muted" title={i18nT("notConnectedWithinFourSteps")} description={i18nT("nothingYouCanSeeLinks", { value0: (subject || i18nT("nothingYouCanSeeLinksThis")), value1: (to.title) })} />
       </>
     )
   }
   return (
     <div className="flex flex-col gap-2.5">
       <p className="sr-only" role="status" aria-live="polite">
-        {paths.paths.length === 1 ? "One way they connect" : `${paths.paths.length} ways they connect`}
+        {paths.paths.length === 1 ? i18nT("oneWayTheyConnect") : i18nT("waysTheyConnect", { value0: (paths.paths.length) })}
       </p>
       {paths.paths.map((p, i) => (
         <section
           key={i}
-          aria-label={`Way ${i + 1}: ${sentenceOf(paths.from, p.hops)}`}
+          aria-label={i18nT("way", { value0: (i + 1), value1: (sentenceOf(paths.from, p.hops)) })}
           data-graph-path={i}
           className="rounded-xl bg-raised p-2 shadow-e1"
         >
           <Eyebrow as="p" className="block px-2 pb-1">
-            {i === 0 ? "Shortest" : `Way ${i + 1}`} · <span className="tabular-nums">{p.hops.length}</span> {p.hops.length === 1 ? "step" : "steps"}
+            {i === 0 ? "Shortest" : i18nT("way2", { value0: (i + 1) })} · <span className="tabular-nums">{p.hops.length}</span> {p.hops.length === 1 ? "step" : "steps"}
           </Eyebrow>
           <ol className="flex flex-col">
             <li>

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 
@@ -71,6 +72,8 @@ export function saveDotCopy(state: SaveState, savedAt?: Date | null, live?: bool
 }
 
 function SaveDotView({ state, savedAt, live, thing, onRetry, className }: SaveDotProps) {
+    const { t: i18nT } = useTranslation();
+  
   // "saving" shows only after it has lasted; until then the dot keeps what it
   // showed before (usually saved).
   const [shown, setShown] = React.useState<SaveState>(state === "saving" ? "saved" : state)
@@ -108,9 +111,9 @@ function SaveDotView({ state, savedAt, live, thing, onRetry, className }: SaveDo
 
   const label =
     disconnected(shown) ? (
-      <span className="content-slide-in text-meta font-medium text-camp-sun-ink">{shown === "offline" ? "Offline" : "Reconnecting"}</span>
+      <span className="content-slide-in text-meta font-medium text-camp-sun-ink">{shown === "offline" ? i18nT("offline") : "Reconnecting"}</span>
     ) : shown === "failed" ? (
-      <span className="content-slide-in text-meta font-medium text-danger-ink">Not saved</span>
+      <span className="content-slide-in text-meta font-medium text-danger-ink">{i18nT("notSaved")}</span>
     ) : null
 
   const body = (

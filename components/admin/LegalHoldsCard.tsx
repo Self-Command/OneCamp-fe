@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * LegalHoldsCard: when old calendar events are removed for good, and the legal
@@ -90,6 +91,8 @@ const nameIn = (names: Names, uuid: string) => names.get(uuid) ?? "A former memb
 const QUIET = { suppressErrorToast: true } as const
 
 export default function LegalHoldsCard({ http }: { http: RetentionHttp }) {
+    const { t: i18nT } = useTranslation();
+  
   const [rules, setRules] = React.useState<RetentionRules | null>(null)
   const [state, setState] = React.useState<Load>("loading")
   const load = React.useCallback(async () => {
@@ -109,11 +112,11 @@ export default function LegalHoldsCard({ http }: { http: RetentionHttp }) {
   return (
     <SettingsSection
       id="audit-holds"
-      title="Calendar retention and legal holds"
-      description="When old calendar events are removed for good, and the holds that keep people's events through any rule."
+      title={i18nT("calendarRetentionAndLegalHolds")}
+      description={i18nT("whenOldCalendarEventsAre")}
     >
       {state === "loading" && (
-        <SettingsCard aria-label="Loading the retention rules">
+        <SettingsCard aria-label={i18nT("loadingTheRetentionRules")}>
           <SettingsRowsSkeleton rows={1} control="field" />
         </SettingsCard>
       )}
@@ -125,6 +128,8 @@ export default function LegalHoldsCard({ http }: { http: RetentionHttp }) {
 }
 
 function RuleCard({ rule, http, onSaved }: { rule: RetentionRule; http: RetentionHttp; onSaved: (r: RetentionRule) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [draft, setDraft] = React.useState(daysDraft(rule.days))
   const [preview, setPreview] = React.useState<RulePreview | null>(null)
   const [error, setError] = React.useState("")
@@ -180,7 +185,7 @@ function RuleCard({ rule, http, onSaved }: { rule: RetentionRule; http: Retentio
       dirty={dirty}
       footer={
         <SettingsCardFooter
-          hint={dirty ? <span data-rule-preview="" aria-live="polite">{shown ? previewWords(shown, rule.label) : days === null ? "" : `Counting the ${rule.label} this would remove…`}</span> : "The sweep runs nightly. Held items are never removed."}
+          hint={dirty ? <span data-rule-preview="" aria-live="polite">{shown ? previewWords(shown, rule.label) : days === null ? "" : i18nT("countingTheThisWouldRemove", { value0: (rule.label) })}</span> : i18nT("theSweepRunsNightlyHeld")}
           dirty={dirty}
           saving={status.state === "saving"}
           saveDisabled={!shown}
@@ -194,7 +199,7 @@ function RuleCard({ rule, http, onSaved }: { rule: RetentionRule; http: Retentio
         />
       }
     >
-      <SettingRow label={`Remove ${rule.label} after`} controlId={id} status={status} description={<>{rule.help} Empty or 0 keeps them all.</>}>
+      <SettingRow label={i18nT("removeAfter", { value0: (rule.label) })} controlId={id} status={status} description={<>{rule.help} {i18nT("emptyOr0KeepsThem")}</>}>
         <NumberUnitInput
           id={id}
           name={id}
@@ -203,7 +208,7 @@ function RuleCard({ rule, http, onSaved }: { rule: RetentionRule; http: Retentio
           max={rule.max}
           autoComplete="off"
           value={draft}
-          placeholder="Off"
+          placeholder={i18nT("offStatus")}
           className="w-28"
           invalid={!!said}
           aria-describedby={said ? `${id}-error` : undefined}
@@ -226,6 +231,8 @@ function RuleCard({ rule, http, onSaved }: { rule: RetentionRule; http: Retentio
 }
 
 function Holds({ http, kinds }: { http: RetentionHttp; kinds: RetentionKind[] }) {
+    const { t: i18nT } = useTranslation();
+  
   const { status, run } = useSaveStatus()
   const back = useUndoInPlace()
   const [holds, setHolds] = React.useState<LegalHold[]>([])
@@ -282,17 +289,16 @@ function Holds({ http, kinds }: { http: RetentionHttp; kinds: RetentionKind[] })
     <div className="grid gap-2">
       <div className="flex items-center justify-between gap-3 pt-2">
         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-          <h3 className="text-sm font-semibold text-foreground">Legal holds</h3>
+          <h3 className="text-sm font-semibold text-foreground">{i18nT("legalHolds")}</h3>
           <SavedTick status={status} />
           <UndoInPlace back={back} />
         </div>
         <Button type="button" variant="outline" size="sm" className={sectionActionClass} onClick={() => setOpen({ to: "place" })}>
           <Plus className="h-4 w-4" aria-hidden />
-          Place a hold
-        </Button>
+          {i18nT("placeAHold")}</Button>
       </div>
       {state === "loading" && (
-        <SettingsCard aria-label="Loading the legal holds">
+        <SettingsCard aria-label={i18nT("loadingTheLegalHolds")}>
           <SettingsRowsSkeleton rows={2} control="field" />
         </SettingsCard>
       )}
@@ -300,13 +306,13 @@ function Holds({ http, kinds }: { http: RetentionHttp; kinds: RetentionKind[] })
       {state === "ready" && holds.length === 0 && (
         <EmptyState
           headingLevel={4}
-          title="No holds"
-          description="A hold keeps its people's calendar events, deleted ones included, through every retention rule until it is released."
+          title={i18nT("noHolds")}
+          description={i18nT("aHoldKeepsItsPeople")}
         />
       )}
       {state === "ready" && holds.length > 0 && (
         <SettingsCard>
-          <ul aria-label="Legal holds" className="divide-y divide-border">
+          <ul aria-label={i18nT("legalHolds")} className="divide-y divide-border">
             {holds.map((hold) => (
               <HoldRow key={hold.id} hold={hold} names={names} namesFailed={members === null} onRetryNames={loadMembers} onOpen={(to) => setOpen({ to, hold })} />
             ))}
@@ -322,6 +328,8 @@ function Holds({ http, kinds }: { http: RetentionHttp; kinds: RetentionKind[] })
 }
 
 function HoldRow({ hold, names, namesFailed, onRetryNames, onOpen }: { hold: LegalHold; names: Names; namesFailed: boolean; onRetryNames: () => void; onOpen: (to: "change" | "release" | "search") => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const live = !hold.released_at
   const retry = namesFailed && hold.people.length > 0
   return (
@@ -329,7 +337,7 @@ function HoldRow({ hold, names, namesFailed, onRetryNames, onOpen }: { hold: Leg
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <p className="min-w-0 font-medium text-foreground [overflow-wrap:anywhere]">{hold.name}</p>
         <span className={live ? "text-xs font-medium text-success-ink" : "text-xs text-muted-foreground"}>
-          {live ? `Live since ${shortDate(new Date(hold.created_at))}` : `Released ${shortDate(new Date(hold.released_at!))}${hold.released_by ? ` by ${nameIn(names, hold.released_by)}` : ""}`}
+          {live ? i18nT("liveSince", { value0: (shortDate(new Date(hold.created_at))) }) : i18nT("released", { value0: (shortDate(new Date(hold.released_at!))), value1: ((hold.released_by ? i18nT("releasedBy", { value0: (nameIn(names, hold.released_by)) }) : "")) })}
         </span>
       </div>
       {hold.note && <p className="text-sm text-ink-2 [overflow-wrap:anywhere]">{hold.note}</p>}
@@ -337,25 +345,21 @@ function HoldRow({ hold, names, namesFailed, onRetryNames, onOpen }: { hold: Leg
           actions its line is a touch group of the Button's size (F3b) with --touch-gap under it, so the two reaches meet
           and never cover each other (DESIGN-BUILD-99 at 390: a low tap opened Change). */}
       <p data-touch-group={retry && live ? "24" : undefined} className={cn("text-sm text-ink-2", retry && live && "mb-[var(--touch-gap,0px)]")}>
-        {hold.people.length === 0 ? "Nobody yet." : namesFailed ? `${hold.people.length} ${hold.people.length === 1 ? "person" : "people"}. ` : hold.people.map((p) => nameIn(names, p)).join(", ")}
+        {hold.people.length === 0 ? i18nT("nobodyYet") : namesFailed ? `${hold.people.length} ${hold.people.length === 1 ? "person" : "people"}. ` : hold.people.map((p) => nameIn(names, p)).join(", ")}
         {retry && (
           <Button type="button" variant="link" size="xs" className="-my-1 px-1" onClick={onRetryNames}>
-            Show their names
-          </Button>
+            {i18nT("showTheirNames")}</Button>
         )}
       </p>
       {/* A released hold keeps nothing any more: the server neither changes it nor searches or exports its items (409). */}
       {live && (
         <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="outline" size="sm" className={sectionActionClass} aria-label={`Search ${hold.name}`} onClick={() => onOpen("search")}>
-            Search
-          </Button>
-          <Button type="button" variant="outline" size="sm" className={sectionActionClass} aria-label={`Change ${hold.name}`} onClick={() => onOpen("change")}>
-            Change
-          </Button>
-          <Button type="button" variant="destructive" size="sm" className={sectionActionClass} aria-label={`Release ${hold.name}`} onClick={() => onOpen("release")}>
-            Release
-          </Button>
+          <Button type="button" variant="outline" size="sm" className={sectionActionClass} aria-label={i18nT("search2", { value0: (hold.name) })} onClick={() => onOpen("search")}>
+            {i18nT("search")}</Button>
+          <Button type="button" variant="outline" size="sm" className={sectionActionClass} aria-label={i18nT("change", { value0: (hold.name) })} onClick={() => onOpen("change")}>
+            {i18nT("change2")}</Button>
+          <Button type="button" variant="destructive" size="sm" className={sectionActionClass} aria-label={i18nT("release", { value0: (hold.name) })} onClick={() => onOpen("release")}>
+            {i18nT("release2")}</Button>
         </div>
       )}
     </li>
@@ -381,6 +385,8 @@ function HoldDialog({
   onClose: () => void
   onDone: (back: HoldBack) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [name, setName] = React.useState(hold?.name ?? "")
   const [note, setNote] = React.useState(hold?.note ?? "")
   const [people, setPeople] = React.useState<string[]>(hold?.people ?? [])
@@ -391,7 +397,7 @@ function HoldDialog({
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!name.trim()) {
-      setError("Give the hold a name, such as the matter it is for.")
+      setError(i18nT("giveTheHoldAName"))
       return
     }
     // A change that changes nothing is sent nowhere and offered back nowhere.
@@ -413,7 +419,7 @@ function HoldDialog({
         onDone({ what: `Placed ${name.trim()}`, take: () => http.post(`${RetentionRoutes.Holds}/${placed.id}/release`, undefined, QUIET) })
       }
     } catch (err) {
-      setError(apiErrorMessage(err, "Couldn't save the hold. Try again."))
+      setError(apiErrorMessage(err, i18nT("couldnTSaveTheHold")))
       setSaving(false)
     }
   }
@@ -423,20 +429,20 @@ function HoldDialog({
       <DialogContent size="md">
         <form onSubmit={(e) => void submit(e)} className="contents">
           <DialogHeader>
-            <DialogTitle>{hold ? "Change the hold" : "Place a legal hold"}</DialogTitle>
-            <DialogDescription>Its people&apos;s calendar events, deleted ones included, are kept through every retention rule until it is released. They aren&apos;t told.</DialogDescription>
+            <DialogTitle>{hold ? i18nT("changeTheHold") : i18nT("placeALegalHold")}</DialogTitle>
+            <DialogDescription>{i18nT("itsPeopleSCalendarEvents")}</DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 px-6 py-4">
             <div className="grid gap-1.5">
-              <Label htmlFor="hold-name">Name</Label>
+              <Label htmlFor="hold-name">{i18nT("name")}</Label>
               <Input id="hold-name" value={name} maxLength={120} autoComplete="off" onChange={(e) => (setName(e.target.value), setError(""))} />
             </div>
             <div className="grid gap-1.5">
-              <Label htmlFor="hold-note">Note</Label>
+              <Label htmlFor="hold-note">{i18nT("note")}</Label>
               <Textarea id="hold-note" value={note} maxLength={2000} rows={2} onChange={(e) => setNote(e.target.value)} />
             </div>
             <div className="grid gap-1.5">
-              <Label id="hold-people">People</Label>
+              <Label id="hold-people">{i18nT("people")}</Label>
               {/* Each person is the shared Chip, whose × takes a finger (app/phone.css F3). The × is 16px and stands 3px
                   inside its 22px chip, so the list is a touch group of 20 (F3b): under a finger its rows stand --touch-gap
                   apart and "Add people" --touch-gap below, and no two reaches cover each other (DESIGN-BUILD-99 at 390:
@@ -458,13 +464,13 @@ function HoldDialog({
                 <Combobox multiple>
                   <ComboboxTrigger asChild>
                     <Button type="button" variant="outline" size="sm" className={`${sectionActionClass} justify-self-start`} disabled={!members}>
-                      {members ? "Add people" : "Loading members…"}
+                      {members ? i18nT("addPeople") : i18nT("loadingMembers2")}
                     </Button>
                   </ComboboxTrigger>
-                  <ComboboxContent label="Members" portalled={false}>
-                    <ComboboxInput placeholder="Find a member…" />
+                  <ComboboxContent label={i18nT("members")} portalled={false}>
+                    <ComboboxInput placeholder={i18nT("findAMember")} />
                     <ComboboxList>
-                      <ComboboxEmpty>No member by that name.</ComboboxEmpty>
+                      <ComboboxEmpty>{i18nT("noMemberByThatName")}</ComboboxEmpty>
                       {(members ?? []).map((m) => (
                         <ComboboxItem key={m.user_uuid} value={m.user_uuid} keywords={personKeywords(m)} checked={people.includes(m.user_uuid)} onSelect={toggle}>
                           <span className="truncate">{displayNameOf(m)}</span>
@@ -483,10 +489,9 @@ function HoldDialog({
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
-              Cancel
-            </Button>
+              {i18nT("cancel")}</Button>
             <Button type="submit" busy={saving}>
-              {hold ? "Save the hold" : "Place the hold"}
+              {hold ? i18nT("saveTheHold") : i18nT("placeTheHold")}
             </Button>
           </DialogFooter>
         </form>
@@ -496,6 +501,8 @@ function HoldDialog({
 }
 
 function ReleaseDialog({ http, hold, onClose, onDone }: { http: RetentionHttp; hold: LegalHold; onClose: () => void; onDone: (back: HoldBack) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [error, setError] = React.useState("")
   const [saving, setSaving] = React.useState(false)
   const release = async () => {
@@ -505,7 +512,7 @@ function ReleaseDialog({ http, hold, onClose, onDone }: { http: RetentionHttp; h
       // Back: a release has no way back of its own, so the hold is placed again, with its name, note and people.
       onDone({ what: `Released ${hold.name}`, take: () => http.post(RetentionRoutes.Holds, { name: hold.name, note: hold.note, add: hold.people }, QUIET) })
     } catch (e) {
-      setError(apiErrorMessage(e, "Couldn't release the hold. Try again."))
+      setError(apiErrorMessage(e, i18nT("couldnTReleaseTheHold")))
       setSaving(false)
     }
   }
@@ -513,8 +520,8 @@ function ReleaseDialog({ http, hold, onClose, onDone }: { http: RetentionHttp; h
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent size="sm">
         <DialogHeader>
-          <DialogTitle>Release {hold.name}?</DialogTitle>
-          <DialogDescription>Its people&apos;s calendar events go back under the retention rules. The hold stays listed, and the audit log keeps who released it.</DialogDescription>
+          <DialogTitle>{i18nT("release2")}{" "}{hold.name}?</DialogTitle>
+          <DialogDescription>{i18nT("itsPeopleSCalendarEvents2")}</DialogDescription>
         </DialogHeader>
         {error && (
           <p role="alert" className="px-6 pb-2 text-sm text-danger-ink">
@@ -523,11 +530,9 @@ function ReleaseDialog({ http, hold, onClose, onDone }: { http: RetentionHttp; h
         )}
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onClose}>
-            Keep it
-          </Button>
+            {i18nT("keepIt")}</Button>
           <Button type="button" variant="destructive" busy={saving} onClick={() => void release()}>
-            Release the hold
-          </Button>
+            {i18nT("releaseTheHold")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -538,6 +543,8 @@ function ReleaseDialog({ http, hold, onClose, onDone }: { http: RetentionHttp; h
 type MadePart = { href: string; name: string; format: string; part: ExportPart; from: string }
 
 function SearchDialog({ http, hold, kinds, onClose }: { http: RetentionHttp; hold: LegalHold; kinds: RetentionKind[]; onClose: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   // The kind searched: the first until the admin picks another (calendar events, boards: miro-44 R, V-388 (2)).
   const [kindName, setKindName] = React.useState(kinds[0]?.name ?? "")
   const kind = kinds.find((k) => k.name === kindName) ?? kinds[0]
@@ -576,7 +583,7 @@ function SearchDialog({ http, hold, kinds, onClose }: { http: RetentionHttp; hol
   const search = async (e?: React.FormEvent) => {
     e?.preventDefault()
     const wrong = queryError(query)
-    if (wrong || !kind) return setError(wrong ?? "There's nothing a hold keeps yet.")
+    if (wrong || !kind) return setError(wrong ?? i18nT("thereSNothingAHold"))
     const forKind = kind.name
     setBusy(true)
     setError("")
@@ -585,7 +592,7 @@ function SearchDialog({ http, hold, kinds, onClose }: { http: RetentionHttp; hol
       // An answer for a kind the admin has left is never shown under the one picked now.
       if (picked.current === forKind) setItems(res.data.data ?? [])
     } catch (err) {
-      if (picked.current === forKind) setError(apiErrorMessage(err, "Couldn't search the hold. Try again."))
+      if (picked.current === forKind) setError(apiErrorMessage(err, i18nT("couldnTSearchTheHold")))
     } finally {
       setBusy(false)
     }
@@ -594,7 +601,7 @@ function SearchDialog({ http, hold, kinds, onClose }: { http: RetentionHttp; hol
   // `busyAs` is what shows it busy: a format's button for the first export, else the part's own.
   const exportPart = async (format: string, n: number, busyAs: string) => {
     const wrong = queryError(query)
-    if (wrong || !kind) return setError(wrong ?? "There's nothing a hold keeps yet.")
+    if (wrong || !kind) return setError(wrong ?? i18nT("thereSNothingAHold"))
     const from = partCursor(made.current, n)
     if (from === null) return
     const search = asked.current
@@ -610,7 +617,7 @@ function SearchDialog({ http, hold, kinds, onClose }: { http: RetentionHttp; hol
       if (replaced) URL.revokeObjectURL(replaced.href)
       keep(next)
     } catch (err) {
-      setError(apiErrorMessage(err, "Couldn't export them. Try again."))
+      setError(apiErrorMessage(err, i18nT("couldnTExportThemTry")))
     } finally {
       setExporting(null)
     }
@@ -639,29 +646,28 @@ function SearchDialog({ http, hold, kinds, onClose }: { http: RetentionHttp; hol
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent size="lg">
         <DialogHeader>
-          <DialogTitle>Search {hold.name}</DialogTitle>
-          <DialogDescription>Everything its people&apos;s {kind?.label ?? "items"} hold, deleted ones included. Each search and export is in the audit log.</DialogDescription>
+          <DialogTitle>{i18nT("search")}{" "}{hold.name}</DialogTitle>
+          <DialogDescription>{i18nT("everythingItsPeopleS")}{" "}{kind?.label ?? "items"} {i18nT("holdDeletedOnesIncludedEach")}</DialogDescription>
         </DialogHeader>
         <div className="grid min-h-0 gap-3 overflow-y-auto px-6 py-4">
           {kind && kinds.length > 1 && (
             <div className="grid gap-1.5">
               <p id={kindsId} className="text-sm font-medium leading-none">
-                Items
-              </p>
+                {i18nT("items")}</p>
               <SegmentedControl aria-labelledby={kindsId} value={kind.name} onValueChange={pick} options={kindChoices(kinds)} className="w-fit" />
             </div>
           )}
           <form id={formId} onSubmit={(e) => void search(e)} className="grid gap-3 sm:grid-cols-[1fr_auto_auto] sm:items-end">
             <div className="grid gap-1.5">
-              <Label htmlFor="hold-q">Words</Label>
+              <Label htmlFor="hold-q">{i18nT("words")}</Label>
               <Input id="hold-q" type="search" value={query.q} maxLength={200} onChange={(e) => put("q", e.target.value)} />
             </div>
             <div className="grid gap-1.5">
-              <Label htmlFor="hold-from">From</Label>
+              <Label htmlFor="hold-from">{i18nT("from")}</Label>
               <DateField id="hold-from" value={query.from} onChange={(v) => put("from", v)} pickerTitle="From" />
             </div>
             <div className="grid gap-1.5">
-              <Label htmlFor="hold-to">To</Label>
+              <Label htmlFor="hold-to">{i18nT("to2")}</Label>
               <DateField id="hold-to" value={query.to} onChange={(v) => put("to", v)} pickerTitle="To" />
             </div>
           </form>
@@ -676,28 +682,26 @@ function SearchDialog({ http, hold, kinds, onClose }: { http: RetentionHttp; hol
             </p>
           )}
           {inParts && (
-            <ol aria-label="The export's parts" className="divide-y divide-border rounded-lg border border-border">
+            <ol aria-label={i18nT("theExportSParts")} className="divide-y divide-border rounded-lg border border-border">
               {parts.map((p) => {
                 const n = p.part.part
                 const again = partCursor(parts, n) !== null
                 return (
-                  <li key={n} aria-label={`Part ${n}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2">
+                  <li key={n} aria-label={i18nT("part", { value0: (n) })} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2">
                     {/* On a phone the label takes the row whole and its actions sit under it, at the right (DB-108 F1:
                         squeezed beside them it broke into three or four lines). */}
                     <p className="min-w-0 flex-1 text-sm [overflow-wrap:anywhere] max-sm:basis-full">
-                      <span className="font-medium text-foreground">Part {n}</span>
+                      <span className="font-medium text-foreground">{i18nT("part2")}{" "}{n}</span>
                       {p.part.count !== null && <span className="text-ink-2"> · {p.part.count.toLocaleString("en-US")} {label}</span>}
                     </p>
                     <div className="ml-auto flex items-center gap-x-3">
                       {again && (
-                        <Button type="button" variant="ghost" size="sm" className="h-11 md:h-7" aria-label={`Export again: part ${n}`} {...busyWith(exporting, partBusy(n))} onClick={() => void exportPart(p.format, n, partBusy(n))}>
-                          Export again
-                        </Button>
+                        <Button type="button" variant="ghost" size="sm" className="h-11 md:h-7" aria-label={i18nT("exportAgainPart", { value0: (n) })} {...busyWith(exporting, partBusy(n))} onClick={() => void exportPart(p.format, n, partBusy(n))}>
+                          {i18nT("exportAgain")}</Button>
                       )}
-                      <a href={p.href} download={p.name} aria-label={`Save ${p.name}`} data-hold-file="" className="inline-flex h-11 items-center justify-center gap-1.5 rounded-md border border-border px-3 text-sm font-medium text-foreground hover:bg-muted md:h-7">
+                      <a href={p.href} download={p.name} aria-label={i18nT("save2", { value0: (p.name) })} data-hold-file="" className="inline-flex h-11 items-center justify-center gap-1.5 rounded-md border border-border px-3 text-sm font-medium text-foreground hover:bg-muted md:h-7">
                         <Download className="h-4 w-4" aria-hidden />
-                        Save
-                      </a>
+                        {i18nT("save")}</a>
                     </div>
                   </li>
                 )
@@ -706,24 +710,24 @@ function SearchDialog({ http, hold, kinds, onClose }: { http: RetentionHttp; hol
           )}
           {items && (
             <p aria-live="polite" className="text-sm text-ink-2">
-              {items.length === 0 ? "Nothing matches." : items.length >= SEARCH_CAP ? `The first ${SEARCH_CAP} matches. Narrow the search, or export them all.` : `${items.length} ${items.length === 1 ? "match" : "matches"}.`}
+              {items.length === 0 ? i18nT("nothingMatches3") : items.length >= SEARCH_CAP ? i18nT("theFirstMatchesNarrowThe", { value0: (SEARCH_CAP) }) : `${items.length} ${items.length === 1 ? "match" : "matches"}.`}
             </p>
           )}
           {items && items.length > 0 && (
-            <ul aria-label={`Held ${kind?.label ?? "items"}`} className="divide-y divide-border rounded-lg border border-border">
+            <ul aria-label={i18nT("held", { value0: (kind?.label ?? i18nT("heldItems")) })} className="divide-y divide-border rounded-lg border border-border">
               {items.map((item) => {
                 const day = itemDay(item)
                 // What the item has to say of its time; a kind with no date of its own (a board) says none.
                 const when = [day && (item.start_date ? shortDate(day) : shortDateTime(day)), item.repeats && "Repeats"].filter(Boolean).join(" · ")
                 return (
                   <li key={item.id} aria-label={item.title} data-deleted={item.deleted_at ? "" : undefined} className="grid gap-0.5 px-3 py-2">
-                    <p className="font-medium text-foreground [overflow-wrap:anywhere]">{item.title || "Untitled"}</p>
+                    <p className="font-medium text-foreground [overflow-wrap:anywhere]">{item.title || i18nT("untitled")}</p>
                     {(when || item.deleted_at) && (
                       <p className="text-xs text-muted-foreground">
                         {when}
                         {item.deleted_at && (
                           <span className="font-medium text-danger-ink">
-                            {when && " · "}Deleted {shortDate(new Date(item.deleted_at))}
+                            {when && " · "}{i18nT("deleted2")}{" "}{shortDate(new Date(item.deleted_at))}
                           </span>
                         )}
                       </p>
@@ -738,23 +742,22 @@ function SearchDialog({ http, hold, kinds, onClose }: { http: RetentionHttp; hol
         <DialogFooter>
           {/* The form's own Search, in the footer that stays in view (a sheet's, on a phone), not in what scrolls. */}
           <Button type="submit" form={formId} variant={last ? "outline" : "default"} busy={busy}>
-            Search
-          </Button>
+            {i18nT("search")}</Button>
           {last && !inParts ? (
             <a href={last.href} download={last.name} className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground md:h-9" data-hold-file="">
               <Download className="h-4 w-4" aria-hidden />
-              Save {last.name}
+              {i18nT("save")}{" "}{last.name}
             </a>
           ) : last ? (
             last.part.next !== "" && (
               <Button type="button" {...busyWith(exporting, partBusy(last.part.part + 1))} onClick={() => void exportPart(last.format, last.part.part + 1, partBusy(last.part.part + 1))}>
-                {exporting === partBusy(last.part.part + 1) ? "Exporting…" : `Export part ${last.part.part + 1}`}
+                {exporting === partBusy(last.part.part + 1) ? i18nT("exporting") : i18nT("exportPart", { value0: (last.part.part + 1) })}
               </Button>
             )
           ) : (
             (kind?.formats ?? []).map((format) => (
               <Button key={format} type="button" variant="outline" {...busyWith(exporting, format)} onClick={() => void exportPart(format, 1, format)}>
-                {exporting === format ? "Exporting…" : `Export .${format}`}
+                {exporting === format ? i18nT("exporting") : i18nT("export3", { value0: (format) })}
               </Button>
             ))
           )}

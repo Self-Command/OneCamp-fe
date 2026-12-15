@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { OWN_ERRORS } from "@/lib/axiosInstance"
@@ -111,6 +112,8 @@ export type MoveToProps = { onClose(): void } & (
  * C7a).
  */
 export default function MoveToDialog(props: MoveToProps) {
+    const { t: i18nT } = useTranslation();
+  
   const { onClose } = props
   const rows = "items" in props ? props : null
   const openDocId = "docId" in props ? props.docId : ""
@@ -142,11 +145,10 @@ export default function MoveToDialog(props: MoveToProps) {
       if (staged) {
         await staged.moveTo(target.uuid!)
         toast({
-          title: `Moved ${staged.count === 1 ? "1 block" : `${staged.count} blocks`} to “${target.title}”`,
+          title: i18nT("movedTo", { value0: (staged.count === 1 ? i18nT("t1Block") : i18nT("blocks", { value0: (staged.count) })), value1: (target.title) }),
           action: (
             <ToastAction altText={`Open ${target.title}`} onClick={() => navigate(`/app/doc/${target.uuid}`)}>
-              Open
-            </ToastAction>
+              {i18nT("open")}</ToastAction>
           ),
         })
         onClose()
@@ -155,30 +157,29 @@ export default function MoveToDialog(props: MoveToProps) {
       const done = await moveAll(items, (item) => ({ ...moveTarget(item, target), access: target.uuid ? how : "keep" }), space)
       if (done.error !== undefined) {
         const why = apiErrorMessage(done.error, done.moved.length ? "The rest didn't." : items.length === 1 ? "It didn't move. Try again in a moment." : "Nothing moved. Try again in a moment.")
-        setError(done.moved.length ? `${done.moved.length} of ${items.length} moved. ${why}` : why)
+        setError(done.moved.length ? i18nT("ofMoved", { value0: (done.moved.length), value1: (items.length), value2: (why) }) : why)
         return
       }
       const one = items.length === 1
       const undo = done.undo
       toast({
-        title: rows ? `Moved ${itemsWord(items)} to “${target.title.trim() || "Untitled"}”` : target.uuid ? `Moved to “${target.title}”` : "Moved to the top of Docs",
-        description: done.results.some((r) => r.access === "adopt") ? "It has its new parent's access now." : undefined,
+        title: rows ? i18nT("movedTo", { value0: (itemsWord(items)), value1: (target.title.trim() || i18nT("movedToUntitled")) }) : target.uuid ? i18nT("movedTo2", { value0: (target.title) }) : i18nT("movedToTheTopOf"),
+        description: done.results.some((r) => r.access === "adopt") ? i18nT("itHasItsNewParent") : undefined,
         action: undo ? (
           <ToastAction
             altText={one ? "Move it back" : "Move them back"}
             onClick={() =>
               void undo().catch((e: unknown) =>
-                toast({ variant: "destructive", title: one ? "It didn't move back" : "They didn't move back", description: apiErrorMessage(e, one ? "Move it from its new place." : "Move them from their new place.") }),
+                toast({ variant: "destructive", title: one ? i18nT("itDidnTMoveBack") : i18nT("theyDidnTMoveBack"), description: apiErrorMessage(e, one ? i18nT("moveItFromItsNew") : i18nT("moveThemFromTheirNew")) }),
               )
             }
           >
-            Undo
-          </ToastAction>
+            {i18nT("undo")}</ToastAction>
         ) : undefined,
       })
       onClose()
     } catch (e) {
-      setError(e instanceof Error && staged ? e.message : saidHere(e, "It didn't move. Try again in a moment."))
+      setError(e instanceof Error && staged ? e.message : saidHere(e, i18nT("itDidnTMoveTry")))
     } finally {
       setBusy(false)
     }
@@ -204,7 +205,7 @@ export default function MoveToDialog(props: MoveToProps) {
       await finish(target, how)
     } catch (e) {
       setChosen(null)
-      setError(saidHere(e, "Couldn't check who'd have access there. Try again."))
+      setError(saidHere(e, i18nT("couldnTCheckWhoD")))
     } finally {
       setBusy(false)
     }
@@ -230,7 +231,7 @@ export default function MoveToDialog(props: MoveToProps) {
       <ChromeSheet
         onClose={onClose}
         title={preview.summary}
-        description={`Moving ${itemsWord(items)} ${where}.${reason ? ` ${reason}` : ""}`}
+        description={i18nT("moving", { value0: (itemsWord(items)), value1: (where), value2: (reason ? ` ${reason}` : "") })}
         data-doc-move-dialog="access"
         footer={
           <>
@@ -244,22 +245,20 @@ export default function MoveToDialog(props: MoveToProps) {
               }}
             >
               <ArrowLeft className="size-3.5" aria-hidden="true" />
-              Back
-            </Button>
+              {i18nT("back")}</Button>
             <Button size="sm" busy={busy} onClick={() => void finish(chosen, access)} data-doc-move-confirm="">
-              Move
-            </Button>
+              {i18nT("move")}</Button>
           </>
         }
       >
         {/* Rows keep their access, and to the top of Docs there is no parent's access to take: the question is the move. */}
         {chosen.uuid && !rows ? (
           <ChoiceCards
-            label="What happens to who can open it"
+            label={i18nT("whatHappensToWhoCan")}
             value={access}
             onChange={setAccess}
             choices={[
-              { value: "keep", label: "Keep its current access", description: keepWording(preview) },
+              { value: "keep", label: i18nT("keepItsCurrentAccess"), description: keepWording(preview) },
               { value: "adopt", label: adopt.label, description: adopt.description },
             ]}
           />
@@ -297,6 +296,8 @@ function ChoosePage({
   onChoose: (target: Target) => void
   onClose: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [query, setQuery] = React.useState("")
   const found = useFoundDocs(query)
   const [active, setActive] = React.useState(0)
@@ -304,7 +305,7 @@ function ChoosePage({
 
   const options: Target[] = React.useMemo(() => {
     const rows: Target[] = []
-    if (!staged && !query.trim() && parentNow) rows.push({ uuid: null, title: "Docs", path: "The top level, under no page" })
+    if (!staged && !query.trim() && parentNow) rows.push({ uuid: null, title: i18nT("docs"), path: "The top level, under no page" })
     const docs = found.docs ?? (query.trim() ? [] : (recent?.docs ?? []).map((d) => ({ doc_uuid: d.doc_uuid, doc_title: d.doc_title, doc_icon: d.doc_icon, path: d.path })))
     for (const d of docs as (FoundDoc & { path?: { doc_title?: string; redacted?: boolean }[] })[]) {
       if (d.doc_uuid === docId || d.doc_uuid === (staged ? undefined : parentNow)) continue
@@ -321,8 +322,8 @@ function ChoosePage({
         <SearchInput
           value={query}
           onValueChange={setQuery}
-          placeholder="Search for a page"
-          aria-label="Search for a page"
+          placeholder={i18nT("searchForAPage")}
+          aria-label={i18nT("searchForAPage")}
           role="combobox"
           aria-expanded="true"
           aria-controls={listId}
@@ -344,8 +345,8 @@ function ChoosePage({
         />
       </div>
       <div className="flex flex-col gap-1">
-        <p className="px-1 text-meta font-medium text-ink-3">{query.trim() ? "Pages" : "Recent"}</p>
-        <ul id={listId} role="listbox" aria-label="Where to move it" className="flex max-h-[min(50dvh,320px)] flex-col overflow-y-auto">
+        <p className="px-1 text-meta font-medium text-ink-3">{query.trim() ? i18nT("pages") : i18nT("recent")}</p>
+        <ul id={listId} role="listbox" aria-label={i18nT("whereToMoveIt")} className="flex max-h-[min(50dvh,320px)] flex-col overflow-y-auto">
           {options.map((o, i) => (
             <li
               key={o.uuid ?? "top"}
@@ -363,12 +364,12 @@ function ChoosePage({
                 <span className="truncate text-ui text-ink">{o.title}</span>
                 {o.path ? <span className="truncate text-meta text-ink-3">{o.path}</span> : null}
               </span>
-              {busy && chosen?.uuid === o.uuid ? <Loader2 aria-label="Checking" className="size-4 animate-spin text-ink-3" /> : null}
+              {busy && chosen?.uuid === o.uuid ? <Loader2 aria-label={i18nT("checking3")} className="size-4 animate-spin text-ink-3" /> : null}
             </li>
           ))}
           {options.length === 0 ? (
             <li className="px-2 py-6 text-center text-ui-sm text-ink-3">
-              {found.failed ? "Search isn't answering. Try again in a moment." : query.trim() ? (found.docs ? "No page is called that. Try another word." : "Searching…") : "Search for the page to move it into."}
+              {found.failed ? i18nT("searchIsnTAnsweringTry") : query.trim() ? (found.docs ? i18nT("noPageIsCalledThat") : i18nT("searching")) : i18nT("searchForThePageTo")}
             </li>
           ) : null}
         </ul>
@@ -402,6 +403,8 @@ function ChooseLevel({
   onChoose: (target: Target) => void
   onClose: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [path, setPath] = React.useState<MoveStop[]>(start)
   const at = path[path.length - 1] ?? { id: null, title: "" }
   const moving = React.useMemo(() => new Set(items.map((i) => i.id)), [items])
@@ -422,11 +425,9 @@ function ChooseLevel({
       footer={
         <>
           <Button variant="ghost" size="sm" onClick={onClose}>
-            Cancel
-          </Button>
+            {i18nT("cancel")}</Button>
           <Button size="sm" busy={busy} disabled={here} onClick={() => onChoose({ uuid: at.id, title: at.title })} className="gap-1.5">
-            Move here
-          </Button>
+            {i18nT("moveHere")}</Button>
         </>
       }
     >
@@ -434,7 +435,7 @@ function ChooseLevel({
         {up ? (
           <button
             type="button"
-            aria-label={`Back to ${up.title.trim() || "Untitled"}`}
+            aria-label={i18nT("backTo", { value0: (up.title.trim() || i18nT("backToUntitled")) })}
             onClick={() => setPath((p) => p.slice(0, -1))}
             {...ix("icon")}
             className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-ink-2"
@@ -445,30 +446,30 @@ function ChooseLevel({
         <span className="min-w-0 truncate text-ui font-medium text-ink" data-move-at={at.id ?? "top"}>
           {where}
         </span>
-        {here ? <span className="shrink-0 text-meta text-ink-3">· where {items.length === 1 ? "it is" : "they are"} now</span> : null}
+        {here ? <span className="shrink-0 text-meta text-ink-3">{i18nT("where2")}{" "}{items.length === 1 ? i18nT("itIs") : i18nT("theyAre")} now</span> : null}
       </div>
       {level.isLoading && !level.data ? (
         <div className="flex h-24 items-center justify-center text-ink-3">
-          <Loader2 className="size-4 animate-spin" aria-label="Loading" />
+          <Loader2 className="size-4 animate-spin" aria-label={i18nT("loading4")} />
         </div>
       ) : level.isError && !level.data ? (
         // A failed read of this level, said with Try again: "Nothing to move into here." said it was empty (UX review A27).
         <ErrorState compact subject="the pages and folders here" onRetry={() => void level.mutate()} className="rounded-xl bg-sunken px-3" />
       ) : places.length === 0 ? (
-        <p className="rounded-xl bg-sunken px-3 py-6 text-center text-ui-sm text-ink-3">Nothing to move into here.</p>
+        <p className="rounded-xl bg-sunken px-3 py-6 text-center text-ui-sm text-ink-3">{i18nT("nothingToMoveIntoHere")}</p>
       ) : (
-        <ul aria-label="Places to move to" className="flex max-h-[min(50dvh,340px)] flex-col gap-px overflow-y-auto">
+        <ul aria-label={i18nT("placesToMoveTo")} className="flex max-h-[min(50dvh,340px)] flex-col gap-px overflow-y-auto">
           {places.map((n) => (
             <li key={n.uuid}>
               <button
                 type="button"
-                aria-label={n.title?.trim() || "Untitled"}
+                aria-label={n.title?.trim() || i18nT("untitled")}
                 onClick={() => setPath((p) => [...p, { id: n.uuid!, title: n.title ?? "" }])}
                 {...ix("row", { hue: undefined })}
                 className="group flex h-10 w-full items-center gap-2.5 rounded-lg px-2 text-left text-ui text-ink pointer-coarse:h-12"
               >
                 <NodeMark node={markOfRow(n)} size={16} />
-                <span className="min-w-0 flex-1 truncate">{n.title?.trim() || "Untitled"}</span>
+                <span className="min-w-0 flex-1 truncate">{n.title?.trim() || i18nT("untitled")}</span>
                 <ChevronRight className="size-4 shrink-0 text-ink-3 transition-transform duration-[140ms] group-hover:translate-x-0.5" aria-hidden="true" />
               </button>
             </li>

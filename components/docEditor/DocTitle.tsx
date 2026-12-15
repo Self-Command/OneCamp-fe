@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from 'react'
 import type { Editor } from '@tiptap/react'
@@ -34,6 +35,8 @@ const DocTitleField = React.memo(function DocTitleField({ store, titleRef, id, e
     onKeyDown: (e: React.KeyboardEvent<HTMLTextAreaElement>) => void
     padded: string
 }) {
+      const { t: i18nT } = useTranslation();
+    
     const title = useTitle(store)
     // As tall as its lines.
     React.useLayoutEffect(() => {
@@ -51,8 +54,8 @@ const DocTitleField = React.memo(function DocTitleField({ store, titleRef, id, e
                 onBlur={onBlur}
                 onKeyDown={onKeyDown}
                 disabled={!editable}
-                placeholder="Untitled"
-                aria-label="Title"
+                placeholder={i18nT("untitled")}
+                aria-label={i18nT("title")}
                 id={id}
                 rows={1}
                 data-doc-title=""

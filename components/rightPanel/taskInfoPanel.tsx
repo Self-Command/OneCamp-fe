@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ComponentProps } from "react"
 import { TagPills } from "@/components/tags/TagPills"
 import { lazyPart } from "@/lib/lazy/lazyPart"
@@ -254,6 +255,8 @@ export function TaskRoute() {
 }
 
 export default function TaskInfoPanel({ taskUUID, onPage = false }: TaskInfoPanelProps) {
+      const { t: i18nT } = useTranslation();
+    
     const dispatch = useDispatch()
     const post = usePost()
     const uploadFile = useUploadFile()
@@ -1108,9 +1111,9 @@ export default function TaskInfoPanel({ taskUUID, onPage = false }: TaskInfoPane
             dispatch(openUI({
                 key: 'confirmAlert',
                 data: {
-                    title: "Delete this comment?",
-                    description: "It's removed from the task for everyone. This can't be undone.",
-                    confirmText: "Delete comment",
+                    title: i18nT("deleteThisComment2"),
+                    description: i18nT("itSRemovedFromThe2"),
+                    confirmText: i18nT("deleteComment"),
                     destructive: true,
                     onConfirm: ()=>{executeDeleteTaskComment(commentIndex, commentUUID)}
                 }
@@ -1165,9 +1168,9 @@ export default function TaskInfoPanel({ taskUUID, onPage = false }: TaskInfoPane
     const hasGitHub = !!(taskInfo.data?.data?.task_github_issue_url || taskInfo.data?.data?.task_github_pr_url || taskInfo.data?.data?.task_github_branch)
     const streamOptions = useMemo(
         () => [
-            { value: "all" as const, label: "All" },
+            { value: "all" as const, label: i18nT("all") },
             { value: "comments" as const, label: taskCommentState.length ? `Comments ${taskCommentState.length}` : "Comments" },
-            { value: "history" as const, label: "History" },
+            { value: "history" as const, label: i18nT("history") },
             ...(hasGitHub ? [{ value: "github" as const, label: "GitHub" }] : []),
         ],
         [taskCommentState.length, hasGitHub],
@@ -1207,7 +1210,7 @@ export default function TaskInfoPanel({ taskUUID, onPage = false }: TaskInfoPane
                     error={cantOpen}
                     noun="task"
                     onRetry={() => void taskInfo.mutate()}
-                    back={onPage ? { label: "Back to My Tasks", href: app_my_task_path } : isDesktop ? { label: "Close", onClick: () => dispatch(closeRightPanel()) } : undefined}
+                    back={onPage ? { label: i18nT("backToMyTasks"), href: app_my_task_path } : isDesktop ? { label: i18nT("closeAction"), onClick: () => dispatch(closeRightPanel()) } : undefined}
                     goneDetail="If someone sent you the link, it may be in a project you're not in, or kept to a few people."
                     noAccessDetail="It's in a project you're not in. Ask one of the project's admins to add you."
                     className="m-auto pt-0"
@@ -1248,19 +1251,17 @@ export default function TaskInfoPanel({ taskUUID, onPage = false }: TaskInfoPane
                     <div data-task-deleted="" className="flex h-10 items-center justify-between gap-2 bg-destructive/10 pl-5 pr-2.5 text-ui-sm text-danger-ink">
                         <span className="flex items-center gap-2">
                             <Trash2 className="h-3.5 w-3.5" />
-                            This task is deleted
-                        </span>
+                            {i18nT("thisTaskIsDeleted")}</span>
                         {canDelete && (
                             <Button data-tone="danger" variant="ghost" size="sm" onClick={handleUndeleteTask} className="h-7 text-danger-ink hover:text-danger-ink">
-                                Undelete
-                            </Button>
+                                {i18nT("undelete")}</Button>
                         )}
                     </div>
                 )}
                 {partial && (
                     <div data-task-partial="" role="status" className="flex items-start gap-2 border-b bg-muted/40 px-5 py-2.5 text-ui-sm text-ink-3">
                         <WifiOff className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-                        <span>Offline, this is what this device kept of the task. Its comments, sub-tasks and history load once you&apos;re back online.</span>
+                        <span>{i18nT("offlineThisIsWhatThis")}</span>
                     </div>
                 )}
             </div>
@@ -1297,7 +1298,7 @@ export default function TaskInfoPanel({ taskUUID, onPage = false }: TaskInfoPane
                         {content ? (
                             <ResizeableTextInput
                                 key={titleKey}
-                                aria-label="Task name"
+                                aria-label={i18nT("taskName")}
                                 content={savedName}
                                 textUpdate={onTitle}
                                 onCommit={onTitleDone}
@@ -1356,7 +1357,7 @@ export default function TaskInfoPanel({ taskUUID, onPage = false }: TaskInfoPane
 
                     <TaskAssigneePicker
                         isAdmin={may(canSetAssignee)}
-                        label="Assignee"
+                        label={i18nT("assignee")}
                         members={projectMembers}
                         assignee={taskInfo.data?.data.task_assignee}
                         onChange={(uid) => void updateTaskAssignee(uid, taskUUID, taskInfo.data?.data.task_assignee)}
@@ -1397,7 +1398,7 @@ export default function TaskInfoPanel({ taskUUID, onPage = false }: TaskInfoPane
                     {/* Tags: chips for everyone, the picker for whoever can edit. */}
                     {(plan || taskLabel.trim() !== "") && (
                         <div className={propertyRow()} data-property="labels">
-                            <span className={propertyLabel}>Labels</span>
+                            <span className={propertyLabel}>{i18nT("labels")}</span>
                             <div className="min-w-0">
                                 <tagPicker.Part projectId={projectUUID} label={taskLabel} canEdit={plan} onChange={editLabel} />
                             </div>
@@ -1585,7 +1586,7 @@ export default function TaskInfoPanel({ taskUUID, onPage = false }: TaskInfoPane
                                             },
                                             showErrorToast: true,
                                         })
-                                        toast({ title: "PR Created", description: `Draft PR #${res?.pr_number} created.` })
+                                        toast({ title: i18nT("pRCreated"), description: i18nT("draftPRCreated", { value0: (res?.pr_number) }) })
                                         mutate(`${GetEndpointUrl.GetTaskInfo}/${taskUUID}`)
                                     } catch {
                                         // Error toast handled by usePost
@@ -1599,9 +1600,9 @@ export default function TaskInfoPanel({ taskUUID, onPage = false }: TaskInfoPane
                     {/* One stream: comments and history in time order, filtered (W32). */}
                     <section className="mt-8" data-task-stream="">
                         <div className="mb-2 flex items-center justify-between gap-2">
-                            <h3 className={panelSection}>Activity</h3>
+                            <h3 className={panelSection}>{i18nT("activity")}</h3>
                             <SegmentedControl
-                                aria-label="Show"
+                                aria-label={i18nT("show")}
                                 value={streamFilter}
                                 onValueChange={setStreamFilter}
                                 options={streamOptions}
@@ -1619,7 +1620,7 @@ export default function TaskInfoPanel({ taskUUID, onPage = false }: TaskInfoPane
                             <GitHubActivityTab taskUUID={taskUUID} />
                         ) : streamFilter === "comments" ? (
                             taskCommentState.length ? renderComments(0, taskCommentState.length) : (
-                                <p className="py-6 text-center text-ui-sm text-ink-3">No comments yet. Ask a question or share where it stands.</p>
+                                <p className="py-6 text-center text-ui-sm text-ink-3">{i18nT("noCommentsYetAskA")}</p>
                             )
                         ) : null}
                         <TaskHistoryFeed

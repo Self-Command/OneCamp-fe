@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import {MobileTopNavigationBar} from "@/components/navigationBar/mobile/mobileTopNavigationBar";
 import {MobileBottomNavigationBar} from "@/components/navigationBar/mobile/mobileBottomNavigationBar";
@@ -43,6 +44,8 @@ export function MobileNavigationBar({
      */
     banners?: React.ReactNode;
 }>) {
+      const { t: i18nT } = useTranslation();
+    
 
     // Seed + keep-fresh the sidebar unread counts (channels/DMs/activity) that
     // the bottom nav badges read. Without this the mobile PWA never hydrates
@@ -123,7 +126,7 @@ export function MobileNavigationBar({
     const pull = usePullToRefresh(scrollerRef, {
         enabled: tabRoot,
         onRefresh: refreshOnScreen,
-        onError: () => toast({ title: "Couldn't refresh", description: "Check the connection, then pull again.", tone: "error" }),
+        onError: () => toast({ title: i18nT("couldnTRefresh"), description: i18nT("checkTheConnectionThenPull"), tone: "error" }),
     });
 
     return (

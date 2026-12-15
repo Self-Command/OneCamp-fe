@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useEffect, useState, type ReactNode } from "react"
 import { NoticeBar } from "@/components/banner/NoticeBar"
@@ -37,6 +38,8 @@ export function LoadFailedRow({
   /** What's missing and what that means: "Couldn't load …, so … aren't shown." */
   children: ReactNode
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [present, setPresent] = useState(shown)
   useEffect(() => {
     if (shown) {
@@ -60,8 +63,7 @@ export function LoadFailedRow({
         action={
           <Button type="button" variant="secondary" size="sm" onClick={onRetry} busy={retrying}>
             <RefreshCw aria-hidden="true" />
-            Try again
-          </Button>
+            {i18nT("tryAgain")}</Button>
         }
       >
         {children}

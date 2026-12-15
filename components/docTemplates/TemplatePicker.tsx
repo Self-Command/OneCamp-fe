@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Choosing a doc template (docs programme B5): OneCamp's ten and the team's
 // own, found by name or by kind, each shown as its page will start, and used
@@ -109,6 +110,8 @@ function Preview({ t }: { t: PickerTemplate }) {
 }
 
 export default function TemplatePicker({ mode, onClose }: { mode: PickerMode; onClose: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const { data, isError, mutate } = useFetch<{ data: MarketplaceTemplate[] }>(docTemplatesKey, undefined, { revalidateOnFocus: false }, OWN_ERRORS)
   const all = React.useMemo(() => pickerTemplates(data?.data), [data])
   const { create } = useCreateDoc()
@@ -130,7 +133,7 @@ export default function TemplatePicker({ mode, onClose }: { mode: PickerMode; on
       }
     } catch (err) {
       // Said here, by the list, where the person is looking.
-      setError(apiErrorMessage(err, "The template couldn't be added just now. Try again in a moment."))
+      setError(apiErrorMessage(err, i18nT("theTemplateCouldnTBe3")))
     } finally {
       setBusy(null)
     }
@@ -140,10 +143,9 @@ export default function TemplatePicker({ mode, onClose }: { mode: PickerMode; on
     <p role="alert" className="px-1 text-ui-sm text-danger-ink">
       {error || (
         <>
-          Your team&apos;s templates couldn&apos;t be loaded.{" "}
+          {i18nT("yourTeamSTemplatesCouldn")}{" "}
           <button type="button" onClick={() => void mutate()} className="font-medium underline-offset-2 hover:underline">
-            Try again
-          </button>
+            {i18nT("tryAgain")}</button>
         </>
       )}
     </p>
@@ -152,8 +154,8 @@ export default function TemplatePicker({ mode, onClose }: { mode: PickerMode; on
   return (
     <TemplateGallery
       items={all}
-      title={mode.kind === "create" ? "Start from a template" : "Use a template"}
-      description={mode.kind === "create" ? "The doc opens with the template in it, ready to fill in." : "It goes into this doc, which is empty."}
+      title={mode.kind === "create" ? i18nT("startFromATemplate") : i18nT("useATemplate")}
+      description={mode.kind === "create" ? i18nT("theDocOpensWithThe") : i18nT("itGoesIntoThisDoc")}
       tile={(t, o) =>
         o.busy ? (
           <Tile hue={templateHue(t.hue)} size={o.size}>

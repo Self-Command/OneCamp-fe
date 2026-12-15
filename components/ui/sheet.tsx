@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import * as SheetPrimitive from "@radix-ui/react-dialog"
@@ -78,6 +79,8 @@ const SheetContent = React.forwardRef<
   React.ElementRef<typeof SheetPrimitive.Content>,
   SheetContentProps
 >(({ side = "right", wide = false, className, children, onOpenAutoFocus, onFocusCapture, onCloseAutoFocus, ...props }, ref) => {
+    const { t: i18nT } = useTranslation();
+  
   const back = useReturnFocus({ onFocusCapture, onCloseAutoFocus })
   const open = useOpenFocusRef(ref)
   return (
@@ -102,7 +105,7 @@ const SheetContent = React.forwardRef<
           {...ix("icon")}
         >
           <X className="h-4 w-4" />
-          <span className="sr-only">Close</span>
+          <span className="sr-only">{i18nT("closeAction")}</span>
         </SheetPrimitive.Close>
       </SheetPrimitive.Content>
     </SheetPortal>

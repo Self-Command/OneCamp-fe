@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // ScheduleSendButton: the clock beside Send. Slack's choices (later today,
 // tomorrow morning, Monday morning) and any time the person picks.
@@ -103,6 +104,8 @@ export function SchedulePicker({
 }
 
 export function ScheduleSendButton({ onPick }: { onPick: (at: Date) => Promise<void> | void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [open, setOpen] = React.useState(false)
   const [busy, setBusy] = React.useState(false)
   return (
@@ -111,8 +114,8 @@ export function ScheduleSendButton({ onPick }: { onPick: (at: Date) => Promise<v
         <Button
           size="icon"
           variant="ghost"
-          aria-label="Schedule message"
-          title="Schedule message"
+          aria-label={i18nT("scheduleMessage")}
+          title={i18nT("scheduleMessage")}
           className="h-8 w-8 text-muted-foreground hover:text-foreground"
         >
           <CalendarClock className="h-4 w-4" />
@@ -120,7 +123,7 @@ export function ScheduleSendButton({ onPick }: { onPick: (at: Date) => Promise<v
       </PopoverTrigger>
       {/* Held sideways, the custom time ran off the top: the shared PopoverContent keeps it to the room, scrolling. */}
       <PopoverContent align="end" side="top" className="w-64 p-2">
-        <p className="px-1 pb-1.5 text-sm font-medium">Send later</p>
+        <p className="px-1 pb-1.5 text-sm font-medium">{i18nT("sendLater")}</p>
         <SchedulePicker
           busy={busy}
           onPick={async (at) => {

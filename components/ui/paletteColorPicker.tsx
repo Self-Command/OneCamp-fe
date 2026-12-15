@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A colour for a status or a field option (design v3, work.md W48): the camp
 // hues, each a named swatch. Writes the name the server stores
@@ -25,6 +26,8 @@ const ALL: StatusHue[] = ["neutral", "sky", "lake", "moss", "sun", "berry", "dus
 
 /** `label` names what it colours ("Blog"), so a list of them reads apart. */
 export function ColorPicker({ value, onChange, disabled, hues = ALL, label }: { value: string; onChange: (c: string) => void; disabled?: boolean; hues?: StatusHue[]; label?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const [open, setOpen] = useState(false)
   const current = statusHueOf(value)
   return (
@@ -34,14 +37,14 @@ export function ColorPicker({ value, onChange, disabled, hues = ALL, label }: { 
           type="button"
           disabled={disabled}
           data-touch-target=""
-          aria-label={label ? `Colour of ${label}: ${HUE_NAME[current]}` : `Colour: ${HUE_NAME[current]}`}
+          aria-label={label ? i18nT("colourOf3", { value0: (label), value1: (HUE_NAME[current]) }) : i18nT("colour2", { value0: (HUE_NAME[current]) })}
           className="flex size-8 shrink-0 items-center justify-center rounded-md hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70"
         >
           <span className={cn("size-3 rounded-full", colorDot(value))} />
         </button>
       </PopoverTrigger>
       <PopoverContent className="w-auto p-1.5" align="start">
-        <div className="flex gap-1" role="listbox" aria-label="Colour">
+        <div className="flex gap-1" role="listbox" aria-label={i18nT("colour")}>
           {hues.map((h) => {
             const stored = STORED_NAME[h]
             const on = h === current

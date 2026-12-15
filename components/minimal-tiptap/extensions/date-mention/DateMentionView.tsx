@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { parseISO } from "date-fns"
@@ -16,7 +17,9 @@ import { OverlayUnavailable } from "@/lib/lazy/overlayUnavailable"
 
 // The picker's code can't come (no network): it says so, as every lazy overlay does, and closes; the next open asks again.
 function PickerUnavailable({ onClose }: { onClose: () => void }) {
-  return <OverlayUnavailable title="Couldn't open the date picker" onClose={onClose} />
+    const { t: i18nT } = useTranslation();
+  
+  return <OverlayUnavailable title={i18nT("couldnTOpenTheDate")} onClose={onClose} />
 }
 const DatePopover = lazyPiece(() => import("./DatePopover"), { failed: PickerUnavailable })
 
@@ -27,6 +30,8 @@ const DatePopover = lazyPiece(() => import("./DatePopover"), { failed: PickerUna
  * it, opens the day: its reminder, and for whoever may edit, another day.
  */
 export function DateMentionView({ node, selected, editor, getPos, updateAttributes }: NodeViewProps) {
+    const { t: i18nT } = useTranslation();
+  
   const today = useToday()
   // A guest has no Later and can't change the doc: the day is all there is.
   const guest = useGuestReader()
@@ -50,7 +55,7 @@ export function DateMentionView({ node, selected, editor, getPos, updateAttribut
         contentEditable={false}
         data-date-chip=""
         title={full}
-        aria-label={date ? `${full}${reminder ? ", with a reminder" : ""}` : "A date"}
+        aria-label={date ? `${full}${reminder ? ", with a reminder" : ""}` : i18nT("aDate")}
         aria-haspopup={opens ? "dialog" : undefined}
         onClick={show}
         onKeyDown={(e) => {
@@ -66,7 +71,7 @@ export function DateMentionView({ node, selected, editor, getPos, updateAttribut
         )}
       >
         {reminder ? <Bell className="size-3.5" aria-hidden="true" /> : null}
-        {date ? dateLabel(date, today) : "Date"}
+        {date ? dateLabel(date, today) : i18nT("date")}
       </span>
       {open ? (
         <React.Suspense fallback={null}>

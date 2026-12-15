@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -133,6 +134,8 @@ const noGroups: ReturnType<typeof pageGroups> = []
  * pressed while open lights its row, without doing it.
  */
 export function ShortcutsDialog() {
+    const { t: i18nT } = useTranslation();
+  
   const [open, setOpen] = React.useState(false)
   // The app's key table (lib/keys/chatKeys) loads off the shell's path with the list's groups; the list reads it once open.
   // A list's keys (lib/listKeys listShortcuts) come with it: its own rows are the shell's, and the Work Commands' rows
@@ -278,8 +281,8 @@ export function ShortcutsDialog() {
         }}
       >
         <DialogHeader className="px-5 pb-3 pt-5 text-left">
-          <DialogTitle className="text-title-3 font-semibold">Keyboard shortcuts</DialogTitle>
-          <DialogDescription className="text-xs text-ink-2">On a Mac, Ctrl is ⌘. Press a shortcut to find it.</DialogDescription>
+          <DialogTitle className="text-title-3 font-semibold">{i18nT("keyboardShortcuts")}</DialogTitle>
+          <DialogDescription className="text-xs text-ink-2">{i18nT("onAMacCtrlIs")}</DialogDescription>
         </DialogHeader>
         <label className="mx-5 mb-2 flex h-8 items-center gap-2 rounded-md bg-raised px-2.5 shadow-e1 focus-within:focus-halo">
           <Search className="size-3.5 shrink-0 text-ink-3" aria-hidden="true" />
@@ -290,14 +293,14 @@ export function ShortcutsDialog() {
               setFilter(e.target.value)
               setHit(null)
             }}
-            placeholder="Filter shortcuts"
-            aria-label="Filter shortcuts"
+            placeholder={i18nT("filterShortcuts")}
+            aria-label={i18nT("filterShortcuts")}
             className="h-full min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-ink-3"
           />
         </label>
         <div data-shortcut-columns="" data-edge-fade="block" className="grid min-h-0 grid-cols-1 content-start gap-x-8 overflow-y-auto overscroll-contain px-5 pb-8 pt-1 md:grid-cols-2">
           {shown.length === 0 ? (
-            <p className="py-6 text-sm text-ink-3 md:col-span-2">No shortcut matches “{filter.trim()}”.</p>
+            <p className="py-6 text-sm text-ink-3 md:col-span-2">{i18nT("noShortcutMatches")}{filter.trim()}”.</p>
           ) : (
             columns.map((col, i) => <div key={i}>{col.map(section)}</div>)
           )}

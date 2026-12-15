@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { useEffect, useId, useRef } from "react"
@@ -252,11 +253,12 @@ export function PeopleFrame({
 
 /** The 32px header row on --sunken: Name, the tab's columns, room for the ⋯. */
 function PeopleHead({ columns, count, countId }: { columns: string[]; count?: string; countId: string }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <div data-people-head="" className="people-head" aria-hidden="true">
       <span className="flex items-center gap-1.5">
-        Name
-        {count ? (
+        {i18nT("name")}{count ? (
           <span id={countId} className="font-book tabular-nums text-ink-3">
             {count}
           </span>
@@ -323,15 +325,17 @@ export function PeopleListSkeleton({
  * sizes the tab will draw, so it drops in without a jump.
  */
 export function PeopleTabSkeleton({ leading = "avatar", hasAction = true }: { leading?: "avatar" | "tile"; hasAction?: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
-    <div role="status" aria-label="Loading this section" data-people-frame="" className="space-y-3">
+    <div role="status" aria-label={i18nT("loadingThisSection")} data-people-frame="" className="space-y-3">
       <div data-people-toolbar="" className="people-toolbar" aria-hidden="true">
         <Skeleton className="h-8 min-w-0 flex-1 md:w-[280px] md:flex-none" />
         {hasAction ? <Skeleton className="ml-auto h-7 w-32 shrink-0 max-md:hidden" /> : null}
       </div>
       <div aria-hidden="true" className="people-list" style={gridStyle()}>
         <div className="people-head" />
-        <PeopleListSkeleton label="Loading" leading={leading} />
+        <PeopleListSkeleton label={i18nT("loading4")} leading={leading} />
       </div>
     </div>
   )
@@ -496,12 +500,13 @@ export function PeopleFab({ icon: Icon, label, onClick }: { icon: LucideIcon; la
 
 /** "Loading more…" under a list that pages as it is scrolled. Words, not a spinner. */
 export function PeopleMoreLine({ sentinelRef, loading }: { sentinelRef: React.Ref<HTMLDivElement>; loading: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <div ref={sentinelRef} className="flex h-10 items-center justify-center" aria-hidden={!loading}>
       {loading ? (
         <p role="status" className="text-xs text-muted-foreground">
-          Loading more…
-        </p>
+          {i18nT("loadingMore")}</p>
       ) : null}
     </div>
   )

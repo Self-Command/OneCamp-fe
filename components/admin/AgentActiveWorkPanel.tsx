@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // AgentActiveWorkPanel — the live "what are my AI teammates doing right now"
 // view: the open durable jobs an agent is handling in the background, bucketed
@@ -33,6 +34,8 @@ import { AgentAvatar } from "@/components/ui/graphics/PrincipalAvatar"
 const POLL_MS = 15000
 
 const AgentActiveWorkPanel: React.FC<{ title?: string; className?: string }> = ({ title = "In progress", className }) => {
+    const { t: i18nT } = useTranslation();
+  
   const [items, setItems] = useState<ActiveWorkItem[] | null>(null)
   const [loading, setLoading] = useState(true)
   // A failed read, kept as one: an empty list hid the panel as if no agent were at work.
@@ -93,7 +96,7 @@ const AgentActiveWorkPanel: React.FC<{ title?: string; className?: string }> = (
           {title}
         </h3>
         <span className="text-xs tabular-nums text-muted-foreground">
-          {items.length} active{blockedCount > 0 ? ` · ${blockedCount} waiting on you` : ""}
+          {items.length} active{blockedCount > 0 ? i18nT("waitingOnYou", { value0: (blockedCount) }) : ""}
         </span>
         <Button
           variant="ghost"
@@ -101,8 +104,8 @@ const AgentActiveWorkPanel: React.FC<{ title?: string; className?: string }> = (
           className="ml-auto h-7 w-7 text-muted-foreground"
           onClick={load}
           disabled={loading}
-          title="Refresh"
-          aria-label="Refresh active agent work"
+          title={i18nT("refresh")}
+          aria-label={i18nT("refreshActiveAgentWork")}
         >
           <RefreshCw className="h-3.5 w-3.5" />
         </Button>
@@ -128,7 +131,7 @@ const AgentActiveWorkPanel: React.FC<{ title?: string; className?: string }> = (
                   item={it}
                   className="bg-transparent pr-3"
                   onChanged={load}
-                  onError={(msg) => toast({ title: "Couldn't stop it", description: msg, variant: "destructive" })}
+                  onError={(msg) => toast({ title: i18nT("couldnTStopIt"), description: msg, variant: "destructive" })}
                 />
               </ul>
             </li>

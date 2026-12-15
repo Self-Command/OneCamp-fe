@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { usePathname } from "next/navigation"
 import { Button } from "@/components/ui/button"
@@ -29,6 +30,8 @@ export function queryFromPath(path: string | null | undefined): string {
  * the link's last words already typed (PG2-01: four designs for one moment).
  */
 export function AppNotFound() {
+    const { t: i18nT } = useTranslation();
+  
   const mod = useModKey()
   const pathname = usePathname()
   // The tab says so too (QA SH-11): it said "OneCamp".
@@ -39,11 +42,10 @@ export function AppNotFound() {
       surface="not-found"
       noun="page"
       detail="The link may be old, or what it pointed to was deleted."
-      back={{ label: "Go home", href: app_home_path }}
+      back={{ label: i18nT("goHome"), href: app_home_path }}
       more={
         <Button size="sm" variant="secondary" onClick={() => openPalette({ query: queryFromPath(pathname) })}>
-          Search
-          <kbd data-kbd-hint="" className="kbd ml-1">{mod === "⌘" ? "⌘K" : "Ctrl K"}</kbd>
+          {i18nT("search")}<kbd data-kbd-hint="" className="kbd ml-1">{mod === "⌘" ? "⌘K" : i18nT("ctrlK")}</kbd>
         </Button>
       }
     />

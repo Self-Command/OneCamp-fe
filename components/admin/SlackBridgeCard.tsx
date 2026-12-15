@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * SlackBridgeCard: keep a Slack channel and a OneCamp channel in one
@@ -54,6 +55,8 @@ const INTRO =
     "Keep a Slack channel and a OneCamp channel in one conversation while your team moves over. Messages, thread replies, edits and deletions go both ways, each under the name of the person who wrote it. People in Slack don't need a OneCamp account or a seat."
 
 const SlackBridgeCard: React.FC = () => {
+      const { t: i18nT } = useTranslation();
+    
     const { toast } = useToast()
     const confirm = useConfirm()
     const [status, setStatus] = useState<SlackBridgeStatus | null>(null)
@@ -109,9 +112,9 @@ const SlackBridgeCard: React.FC = () => {
         async (text: string, what: string) => {
             try {
                 await navigator.clipboard.writeText(text)
-                toast({ title: "Copied", description: what })
+                toast({ title: i18nT("copied"), description: what })
             } catch {
-                toast({ title: "Couldn't copy", description: "Select the text and copy it yourself.", variant: "destructive" })
+                toast({ title: i18nT("couldnTCopy"), description: i18nT("selectTheTextAndCopy"), variant: "destructive" })
             }
         },
         [toast],
@@ -124,7 +127,7 @@ const SlackBridgeCard: React.FC = () => {
             setStatus(await connectSlackBridge(token, secret))
             setToken("")
             setSecret("")
-            toast({ title: "Slack connected", description: "Now link a Slack channel to a OneCamp channel." })
+            toast({ title: i18nT("slackConnected"), description: i18nT("nowLinkASlackChannel") })
         } catch (e) {
             setFormError(saidHere(e, "Couldn't connect Slack."))
         } finally {
@@ -138,11 +141,11 @@ const SlackBridgeCard: React.FC = () => {
             await disconnectSlackBridge()
             setSlackChannels(null)
             await load()
-            toast({ title: "Slack disconnected", description: "Messages already bridged stay in both apps." })
+            toast({ title: i18nT("slackDisconnected"), description: i18nT("messagesAlreadyBridgedStayIn") })
         } catch (e) {
             toast({
-                title: "Couldn't disconnect Slack",
-                description: saidHere(e, "Try again in a moment."),
+                title: i18nT("couldnTDisconnectSlack"),
+                description: saidHere(e, i18nT("tryAgainInAMoment")),
                 variant: "destructive",
             })
         } finally {
@@ -152,10 +155,10 @@ const SlackBridgeCard: React.FC = () => {
 
     const askDisconnect = () =>
         confirm({
-            title: "Disconnect Slack?",
+            title: i18nT("disconnectSlack"),
             description:
-                "Every linked channel stops bridging, in both directions. Messages already bridged stay in both apps.",
-            confirmText: "Disconnect Slack",
+                i18nT("everyLinkedChannelStopsBridging"),
+            confirmText: i18nT("disconnectSlack2"),
             destructive: true,
             onConfirm: () => void disconnect(),
         })
@@ -169,7 +172,7 @@ const SlackBridgeCard: React.FC = () => {
             setPickOneCamp("")
             await Promise.all([load(), loadSlackChannels()])
             toast({
-                title: "Channels linked",
+                title: i18nT("channelsLinked"),
                 description: `#${created.slack_channel_name} in Slack and #${created.channel_name} here now share one conversation.`,
             })
         } catch (e) {
@@ -184,11 +187,11 @@ const SlackBridgeCard: React.FC = () => {
         try {
             await unlinkSlackChannel(id)
             await Promise.all([load(), loadSlackChannels()])
-            toast({ title: "Channels unlinked", description: "Past messages stay where they are." })
+            toast({ title: i18nT("channelsUnlinked"), description: i18nT("pastMessagesStayWhereThey") })
         } catch (e) {
             toast({
-                title: "Couldn't unlink the channels",
-                description: saidHere(e, "Try again in a moment."),
+                title: i18nT("couldnTUnlinkTheChannels"),
+                description: saidHere(e, i18nT("tryAgainInAMoment")),
                 variant: "destructive",
             })
         } finally {
@@ -198,11 +201,9 @@ const SlackBridgeCard: React.FC = () => {
 
     const askUnlink = (l: SlackBridgeLink) =>
         confirm({
-            title: `Unlink the #${l.slack_channel_name} channel?`,
-            description: `Messages stop going between #${l.slack_channel_name} in Slack and ${
-                l.channel_name ? `#${l.channel_name}` : "the deleted channel"
-            } here. Past messages stay where they are.`,
-            confirmText: "Unlink channel",
+            title: i18nT("unlinkTheChannel", { value0: (l.slack_channel_name) }),
+            description: i18nT("messagesStopGoingBetweenIn", { value0: (l.slack_channel_name), value1: ((l.channel_name ? `#${l.channel_name}` : i18nT("messagesStopGoingBetweenInTheDeletedChannel"))) }),
+            confirmText: i18nT("unlinkChannel"),
             destructive: true,
             onConfirm: () => void unlink(l.id),
         })
@@ -224,25 +225,24 @@ const SlackBridgeCard: React.FC = () => {
             </div>
         )
     } else if (!status) {
-        body = <ConnectionSkeleton label="Loading the Slack bridge" />
+        body = <ConnectionSkeleton label={i18nT("loadingTheSlackBridge")} />
     } else if (!status.connected) {
         // Two steps as two rows of the card: Slack needs its workspace admin
         // to create and install the app before there is anything to paste.
         body = (
             <>
-                <ConnectionNote>{INTRO} Two steps: create the app in Slack, then paste its two keys here.</ConnectionNote>
+                <ConnectionNote>{INTRO} {i18nT("twoStepsCreateTheApp")}</ConnectionNote>
                 <ol>
                     <li className="cx-int-step space-y-2">
-                        <h3 className="text-sm font-medium">1. Create the app in Slack</h3>
+                        <h3 className="text-sm font-medium">{i18nT("t1CreateTheAppIn")}</h3>
                         <p className="text-xs text-muted-foreground text-pretty">
-                            Slack opens with everything filled in. Choose your workspace, create the app, then click{" "}
-                            <span className="font-medium text-foreground">Install to Workspace</span>.
+                            {i18nT("slackOpensWithEverythingFilled")}{" "}
+                            <span className="font-medium text-foreground">{i18nT("installToWorkspace")}</span>.
                         </p>
                         <div className="flex flex-wrap gap-2">
                             <Button asChild variant="secondary" size="sm" className={sectionActionClass}>
                                 <a href={status.manifest_url} target="_blank" rel="noopener noreferrer">
-                                    <ExternalLink aria-hidden="true" /> Create the app in Slack
-                                </a>
+                                    <ExternalLink aria-hidden="true" /> {i18nT("createTheAppInSlack")}</a>
                             </Button>
                             <Button
                                 variant="secondary"
@@ -250,17 +250,15 @@ const SlackBridgeCard: React.FC = () => {
                                 className={sectionActionClass}
                                 onClick={() => void copy(status.manifest, "Paste it under “From a manifest” in Slack.")}
                             >
-                                <Copy aria-hidden="true" /> Copy the manifest
-                            </Button>
+                                <Copy aria-hidden="true" /> {i18nT("copyTheManifest")}</Button>
                         </div>
                     </li>
                     <li className="cx-int-step space-y-3">
-                        <h3 className="text-sm font-medium">2. Paste the app&apos;s two keys</h3>
+                        <h3 className="text-sm font-medium">{i18nT("t2PasteTheAppS")}</h3>
                         <div className="grid gap-3 sm:grid-cols-2">
                             <div className="space-y-1.5">
                                 <Label htmlFor="slack-bot-token" className="text-xs text-muted-foreground">
-                                    Bot token
-                                </Label>
+                                    {i18nT("botToken")}</Label>
                                 {/* new-password: a browser never fills the admin's own
                                     saved password into a key field. */}
                                 <Input
@@ -275,13 +273,11 @@ const SlackBridgeCard: React.FC = () => {
                                     className="h-8"
                                 />
                                 <p id="slack-bot-token-help" className="text-xs text-muted-foreground">
-                                    In Slack, under OAuth &amp; Permissions, as Bot User OAuth Token.
-                                </p>
+                                    {i18nT("inSlackUnderOAuthPermissions")}</p>
                             </div>
                             <div className="space-y-1.5">
                                 <Label htmlFor="slack-signing-secret" className="text-xs text-muted-foreground">
-                                    Signing secret
-                                </Label>
+                                    {i18nT("signingSecret")}</Label>
                                 <Input
                                     id="slack-signing-secret"
                                     type="password"
@@ -293,8 +289,7 @@ const SlackBridgeCard: React.FC = () => {
                                     className="h-8"
                                 />
                                 <p id="slack-signing-secret-help" className="text-xs text-muted-foreground">
-                                    In Slack, under Basic Information.
-                                </p>
+                                    {i18nT("inSlackUnderBasicInformation")}</p>
                             </div>
                         </div>
                         {formError && (
@@ -309,13 +304,10 @@ const SlackBridgeCard: React.FC = () => {
                             onClick={() => void connect()}
                             disabled={!token.trim() || !secret.trim()} busy={busy === "connect"}
                         >
-                            Connect Slack
-                        </Button>
+                            {i18nT("connectSlack")}</Button>
                         <p className="text-xs text-muted-foreground">
-                            Slack delivers messages to{" "}
-                            <code className="break-all rounded-sm bg-sunken px-1 py-0.5 font-mono">{status.events_url}</code>.
-                            The manifest sets this for you.
-                        </p>
+                            {i18nT("slackDeliversMessagesTo")}{" "}
+                            <code className="break-all rounded-sm bg-sunken px-1 py-0.5 font-mono">{status.events_url}</code>{i18nT("theManifestSetsThisFor")}</p>
                     </li>
                 </ol>
             </>
@@ -326,9 +318,9 @@ const SlackBridgeCard: React.FC = () => {
                 {status.last_error && <ConnectionBanner tone="danger">{status.last_error}</ConnectionBanner>}
 
                 <div>
-                    <h3 id="slack-linked-channels" className="cx-int-subhead">Linked channels</h3>
+                    <h3 id="slack-linked-channels" className="cx-int-subhead">{i18nT("linkedChannels")}</h3>
                     {status.links.length === 0 ? (
-                        <ConnectionNote className="pt-0">None yet. Link your first pair below.</ConnectionNote>
+                        <ConnectionNote className="pt-0">{i18nT("noneYetLinkYourFirst")}</ConnectionNote>
                     ) : (
                         <ul aria-labelledby="slack-linked-channels">
                             {status.links.map((l) => (
@@ -338,12 +330,12 @@ const SlackBridgeCard: React.FC = () => {
                                         <span className="text-muted-foreground">Slack</span>{" "}
                                         <span className="font-medium">#{l.slack_channel_name}</span>
                                         <span className="mx-2 text-ink-3" aria-hidden="true">⇄</span>
-                                        <span className="sr-only"> linked with </span>
+                                        <span className="sr-only"> {i18nT("linkedWith")}{" "}</span>
                                         <span className="text-muted-foreground">OneCamp</span>{" "}
                                         {l.channel_name ? (
                                             <span className="font-medium">#{l.channel_name}</span>
                                         ) : (
-                                            <span className="text-muted-foreground">a deleted channel</span>
+                                            <span className="text-muted-foreground">{i18nT("aDeletedChannel")}</span>
                                         )}
                                     </p>
                                     <Button
@@ -352,7 +344,7 @@ const SlackBridgeCard: React.FC = () => {
                                         className="size-11 shrink-0 md:size-8"
                                         onClick={() => askUnlink(l)}
                                         disabled={busy === l.id}
-                                        aria-label={`Unlink #${l.slack_channel_name}`}
+                                        aria-label={i18nT("unlink2", { value0: (l.slack_channel_name) })}
                                     >
                                         {busy === l.id ? (
                                             <Loader2 className="animate-spin" aria-hidden="true" />
@@ -367,19 +359,18 @@ const SlackBridgeCard: React.FC = () => {
                 </div>
 
                 <div className="cx-int-step space-y-2">
-                    <h3 className="text-sm font-medium">Link a channel</h3>
+                    <h3 className="text-sm font-medium">{i18nT("linkAChannel")}</h3>
                     <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
                         <div className="space-y-1.5">
                             <Label htmlFor="slack-link-slack" className="text-xs text-muted-foreground">
-                                Slack channel
-                            </Label>
+                                {i18nT("slackChannel")}</Label>
                             <Select value={pickSlack} onValueChange={setPickSlack}>
                                 <SelectTrigger id="slack-link-slack" className="h-11 md:h-8">
-                                    <SelectValue placeholder={slackChannels === null ? "Loading Slack channels…" : "Choose a channel"} />
+                                    <SelectValue placeholder={slackChannels === null ? i18nT("loadingSlackChannels") : i18nT("chooseAChannel")} />
                                 </SelectTrigger>
                                 <SelectContent>
                                     {slackChannels?.length === 0 && (
-                                        <div className="px-2 py-3 text-center text-sm text-muted-foreground">No channels left to link</div>
+                                        <div className="px-2 py-3 text-center text-sm text-muted-foreground">{i18nT("noChannelsLeftToLink")}</div>
                                     )}
                                     {slackChannels?.map((c) => (
                                         <SelectItem key={c.id} value={c.id} disabled={c.is_private && !c.is_member}>
@@ -391,15 +382,14 @@ const SlackBridgeCard: React.FC = () => {
                         </div>
                         <div className="space-y-1.5">
                             <Label htmlFor="slack-link-onecamp" className="text-xs text-muted-foreground">
-                                OneCamp channel
-                            </Label>
+                                {i18nT("oneCampChannel")}</Label>
                             <Select value={pickOneCamp} onValueChange={setPickOneCamp}>
                                 <SelectTrigger id="slack-link-onecamp" className="h-11 md:h-8">
-                                    <SelectValue placeholder="Choose a channel" />
+                                    <SelectValue placeholder={i18nT("chooseAChannel")} />
                                 </SelectTrigger>
                                 <SelectContent>
                                     {oneCampChoices.length === 0 && (
-                                        <div className="px-2 py-3 text-center text-sm text-muted-foreground">No channels left to link</div>
+                                        <div className="px-2 py-3 text-center text-sm text-muted-foreground">{i18nT("noChannelsLeftToLink")}</div>
                                     )}
                                     {oneCampChoices.map((c) => (
                                         <SelectItem key={c.ch_uuid} value={c.ch_uuid}>
@@ -415,8 +405,7 @@ const SlackBridgeCard: React.FC = () => {
                             onClick={() => void link()}
                             disabled={!pickSlack || !pickOneCamp} busy={busy === "link"}
                         >
-                            Link
-                        </Button>
+                            {i18nT("link2")}</Button>
                     </div>
                     {slackChannelsError && <p className="text-sm text-danger-ink">{slackChannelsError}</p>}
                     {formError && (
@@ -425,11 +414,7 @@ const SlackBridgeCard: React.FC = () => {
                         </p>
                     )}
                     <p className="text-xs text-muted-foreground text-pretty">
-                        Everyone in the Slack channel will read what is written in the OneCamp one, so link a
-                        private channel only to a Slack channel with the same people. The app joins a public Slack
-                        channel itself; for a private one, type /invite @OneCamp in it first. Files shared in Slack
-                        arrive as links; replies from agents and workflows stay in OneCamp.
-                    </p>
+                        {i18nT("everyoneInTheSlackChannel")}</p>
                 </div>
             </>
         )
@@ -447,15 +432,15 @@ const SlackBridgeCard: React.FC = () => {
             state={
                 status ? (
                     <StateWord tone={connected ? "success" : "neutral"}>
-                        {connected ? `Connected to ${status.team_name || "Slack"}` : "Not connected"}
+                        {connected ? i18nT("connectedTo2", { value0: (status.team_name || i18nT("connectedTo2Slack")) }) : i18nT("notConnected")}
                     </StateWord>
                 ) : null
             }
             action={
                 connected ? (
                     <RowMenu
-                        label="Slack bridge actions"
-                        items={[{ label: "Disconnect Slack", icon: Unlink, destructive: true, disabled: busy === "disconnect", onSelect: askDisconnect }]}
+                        label={i18nT("slackBridgeActions")}
+                        items={[{ label: i18nT("disconnectSlack2"), icon: Unlink, destructive: true, disabled: busy === "disconnect", onSelect: askDisconnect }]}
                     />
                 ) : null
             }

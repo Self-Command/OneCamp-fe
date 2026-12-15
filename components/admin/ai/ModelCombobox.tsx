@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * ModelCombobox — a clickable, searchable model picker for the AI admin
@@ -35,6 +36,8 @@ export const ModelCombobox: React.FC<{
   placeholder?: string
   onChange: (model: string) => void
 }> = ({ value, models, loading, disabled, placeholder, onChange }) => {
+    const { t: i18nT } = useTranslation();
+  
   const [query, setQuery] = useState("")
 
   // Whether the typed query exactly matches a known model. If not (and it's
@@ -47,25 +50,25 @@ export const ModelCombobox: React.FC<{
 
   return (
     <Combobox onOpenChange={(open) => !open && setQuery("")}>
-      <ComboboxField disabled={disabled} aria-label="Model" placeholder={loading ? "loading…" : placeholder || "Select or type a model id"}>
+      <ComboboxField disabled={disabled} aria-label={i18nT("model")} placeholder={loading ? i18nT("loading2") : placeholder || i18nT("selectOrTypeAModel")}>
         {value || undefined}
       </ComboboxField>
-      <ComboboxContent label="Models" selected={value || undefined}>
+      <ComboboxContent label={i18nT("models")} selected={value || undefined}>
         {/* cmdk filters the rows by their value against the query, which is
             exactly what we want for the model list. */}
-        <ComboboxInput placeholder="Find or type a model id…" value={query} onValueChange={setQuery} />
+        <ComboboxInput placeholder={i18nT("findOrTypeAModel")} value={query} onValueChange={setQuery} />
         <ComboboxList>
           <ComboboxEmpty>
-            {loading ? "Loading models…" : "No installed models match. Type a tag to use it."}
+            {loading ? i18nT("loadingModels") : i18nT("noInstalledModelsMatchType")}
           </ComboboxEmpty>
 
           {models.length > 0 && (
-            <ComboboxGroup heading="Available models">
+            <ComboboxGroup heading={i18nT("availableModels")}>
               {models.map((m) => (
                 <ComboboxItem key={m.id} value={m.id} checked={value === m.id} onSelect={onChange}>
                   <span className="min-w-0 flex-1 truncate">{m.id}</span>
                   <span className="shrink-0 text-2xs text-ink-3">
-                    {!m.installed ? "not installed" : m.size_bytes ? formatBytes(m.size_bytes) : ""}
+                    {!m.installed ? i18nT("notInstalled") : m.size_bytes ? formatBytes(m.size_bytes) : ""}
                   </span>
                 </ComboboxItem>
               ))}
@@ -74,17 +77,16 @@ export const ModelCombobox: React.FC<{
 
           {/* Allow a custom id that isn't in the catalog. */}
           {trimmed !== "" && !hasExactMatch && (
-            <ComboboxGroup heading="Custom">
+            <ComboboxGroup heading={i18nT("custom")}>
               <ComboboxItem value={`__custom__${trimmed}`} onSelect={() => onChange(trimmed)}>
-                Use “{trimmed}”
+                {i18nT("use")}{trimmed}”
               </ComboboxItem>
             </ComboboxGroup>
           )}
         </ComboboxList>
         {loading && (
           <div className="flex items-center gap-1.5 border-t border-line px-2 pt-1.5 text-2xs text-ink-3">
-            <RefreshCw className="h-3 w-3 animate-spin" /> refreshing…
-          </div>
+            <RefreshCw className="h-3 w-3 animate-spin" /> {i18nT("refreshing2")}</div>
         )}
       </ComboboxContent>
     </Combobox>

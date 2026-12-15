@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { Moon, Sun } from "@/lib/icons";
@@ -20,6 +21,8 @@ const Menu = lazyPiece(() => import("@/components/themeProvider/themeMenu").then
 })
 
 export function ThemeToggle() {
+      const { t: i18nT } = useTranslation();
+    
     const [open, setOpen] = React.useState(false)
     // Asked for after the first draw, in a transition: the stand-in stays until the menu's button replaces it.
     const [asked, setAsked] = React.useState(false)
@@ -32,7 +35,7 @@ export function ThemeToggle() {
         // 44px on mobile, the desktop 36px from md up — same mobile-first
         // split as Input. size="icon" alone is 36px, which is under the
         // touch guidance; caught by e2e/designSystem.spec.ts at 390px.
-        <Button ref={carry} variant="ghost" size="icon" className="h-11 w-11 md:h-9 md:w-9" aria-label="Toggle theme" aria-haspopup="menu" onClick={opens}>
+        <Button ref={carry} variant="ghost" size="icon" className="h-11 w-11 md:h-9 md:w-9" aria-label={i18nT("toggleTheme")} aria-haspopup="menu" onClick={opens}>
             <Sun className="h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition dark:-rotate-90 dark:scale-0" />
             <Moon className="absolute h-[1.2rem] w-[1.2rem] rotate-90 scale-0 transition dark:rotate-0 dark:scale-100" />
         </Button>

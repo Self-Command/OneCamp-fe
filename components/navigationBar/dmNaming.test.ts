@@ -13,7 +13,7 @@ const src = (p: string) => readFileSync(join(ROOT, p), "utf8")
 describe("the name of direct messages", () => {
   it("is the desktop pane's heading", () => {
     const s = src("app/app/chat/layout.tsx")
-    expect(s).toMatch(/>Direct messages<\/h1>/)
+    expect(s).toMatch(/\{i18nT\("directMessages"\)\}<\/h1>/)
     expect(s).not.toMatch(/>Messages<\/h1>/)
   })
 
@@ -31,7 +31,7 @@ describe("the name of direct messages", () => {
   })
 
   it("heads the desktop sidebar's list, in sentence case", () => {
-    expect(src("components/navigationBar/desktop/desktopNavigationBar.tsx")).toMatch(/title="Direct messages"/)
+    expect(src("components/navigationBar/desktop/desktopNavigationBar.tsx")).toMatch(/title=\{i18nT\("directMessages"\)\}/)
     // The heading is written in sentence case, never capitalised by CSS.
     const side = src("components/navigationBar/desktop/desktopSideNavigationBar.tsx")
     expect(side).not.toMatch(/\bcapitalize\b/)

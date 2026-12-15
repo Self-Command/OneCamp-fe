@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog"
@@ -20,6 +21,8 @@ const LANGUAGES = CODE_LANGUAGES.filter((l) => l.id !== MERMAID)
  * (lib/board/codeBlocks).
  */
 export function CodeBlockDialog({ block, onSave, onClose }: { block: CodeBlock | null; onSave: (block: CodeBlock) => void; onClose: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [title, setTitle] = React.useState(block?.title ?? "")
   const [language, setLanguage] = React.useState(block?.language ?? AUTO)
   const [code, setCode] = React.useState(block?.code ?? "")
@@ -30,17 +33,16 @@ export function CodeBlockDialog({ block, onSave, onClose }: { block: CodeBlock |
 
   return (
     <ResponsiveDialog
-      title={block ? "Edit code block" : "Add a code block"}
-      description="Coloured as a doc's code is, with its lines numbered, for anyone who can see the board."
+      title={block ? i18nT("editCodeBlock") : i18nT("addACodeBlock")}
+      description={i18nT("colouredAsADocS")}
       onClose={onClose}
       wide
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
-            Cancel
-          </Button>
+            {i18nT("cancel")}</Button>
           <Button onClick={save} disabled={!ready} data-save-code-block="">
-            {block ? "Save" : "Add code block"}
+            {block ? i18nT("save") : i18nT("addCodeBlock")}
           </Button>
         </>
       }
@@ -48,19 +50,18 @@ export function CodeBlockDialog({ block, onSave, onClose }: { block: CodeBlock |
       <div className="grid gap-3">
         <div className="grid gap-3 sm:grid-cols-[1fr_12rem]">
           <label className="grid gap-1.5">
-            <span className="text-ui-sm font-medium text-ink">Title</span>
-            <Input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} aria-label="Title" placeholder="handler.ts" />
+            <span className="text-ui-sm font-medium text-ink">{i18nT("title")}</span>
+            <Input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} aria-label={i18nT("title")} placeholder="handler.ts" />
           </label>
           <div className="grid gap-1.5">
             <span className="text-ui-sm font-medium text-ink" aria-hidden>
-              Language
-            </span>
+              {i18nT("language")}</span>
             <Select value={language} onValueChange={setLanguage}>
-              <SelectTrigger aria-label="Language">
+              <SelectTrigger aria-label={i18nT("language")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={AUTO}>Auto</SelectItem>
+                <SelectItem value={AUTO}>{i18nT("auto")}</SelectItem>
                 {LANGUAGES.map((l) => (
                   <SelectItem key={l.id} value={l.id}>
                     {l.label}
@@ -71,13 +72,13 @@ export function CodeBlockDialog({ block, onSave, onClose }: { block: CodeBlock |
           </div>
         </div>
         <label className="grid gap-1.5">
-          <span className="text-ui-sm font-medium text-ink">Code</span>
+          <span className="text-ui-sm font-medium text-ink">{i18nT("code3")}</span>
           <Textarea
             value={code}
             onChange={(e) => setCode(e.target.value)}
             maxLength={CODE_MAX}
             rows={12}
-            aria-label="Code"
+            aria-label={i18nT("code3")}
             spellCheck={false}
             autoCapitalize="off"
             autoCorrect="off"

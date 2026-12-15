@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * What the assistant proposes to do as you, asked in place (hub.md AI9).
@@ -125,6 +126,8 @@ type Failed = { state: "failed"; message: string; refused: boolean };
 type RowState = { state: "running" } | { state: "done"; message: string; resultId?: string } | Failed;
 
 const ActionConfirmation: React.FC<ActionConfirmationProps> = ({ actions, onClose, onActionComplete }) => {
+      const { t: i18nT } = useTranslation();
+    
     // The platform's key for the confirm hint: Ctrl off a Mac.
     const confirmKeys = useModEnter();
     const { executeAction } = useExecuteAction();
@@ -246,8 +249,7 @@ const ActionConfirmation: React.FC<ActionConfirmationProps> = ({ actions, onClos
         return (
             <div data-action-card="cancelled" className="mt-3 flex h-8 items-center gap-2 text-ui-sm text-ink-3">
                 <X className="size-3.5" aria-hidden />
-                Cancelled · nothing was changed
-            </div>
+                {i18nT("cancelledNothingWasChanged")}</div>
         );
     }
 
@@ -261,11 +263,11 @@ const ActionConfirmation: React.FC<ActionConfirmationProps> = ({ actions, onClos
                 </span>
                 <span className="min-w-0 truncate">
                     {head.done}
-                    {head.place ? ` in ${head.place}` : ""}
+                    {head.place ? i18nT("in2", { value0: (head.place) }) : ""}
                 </span>
                 {openId ? (
                     <a href={`/app/task/${openId}`} className="ml-auto inline-flex items-center gap-1 text-meta text-ink-2 hover:text-foreground">
-                        Open <ArrowUpRight className="size-3" aria-hidden />
+                        {i18nT("open")}{" "}<ArrowUpRight className="size-3" aria-hidden />
                     </a>
                 ) : null}
             </div>
@@ -291,15 +293,13 @@ const ActionConfirmation: React.FC<ActionConfirmationProps> = ({ actions, onClos
         >
             <div className="flex items-center gap-2 px-3 pt-3 text-meta font-medium text-ink-3">
                 <AiMark size={20} />
-                OneCamp AI wants to
-                <span className="ml-auto inline-flex items-center gap-1 font-normal">
+                {i18nT("oneCampAIWantsTo")}<span className="ml-auto inline-flex items-center gap-1 font-normal">
                     <Shield className="size-3 text-agent" aria-hidden />
-                    Acts as you
-                </span>
+                    {i18nT("actsAsYou")}</span>
             </div>
             <div className="px-3 pb-2.5 pt-1.5 text-body font-semibold leading-[22px] tracking-[-0.012em]" data-action-title="">
                 {head.label}
-                {head.place ? ` in ${head.place}` : ""}
+                {head.place ? i18nT("in2", { value0: (head.place) }) : ""}
             </div>
             <div className="mx-3 rounded-[10px] bg-sunken p-1 dark:bg-white/[0.03]">
                 {visible.map((a, i) => {
@@ -319,9 +319,9 @@ const ActionConfirmation: React.FC<ActionConfirmationProps> = ({ actions, onClos
                                     </span>
                                 ) : r?.state === "failed" ? (
                                     r.refused ? (
-                                        <Shield className="size-3.5 text-agent-ink" aria-label="Refused" />
+                                        <Shield className="size-3.5 text-agent-ink" aria-label={i18nT("refused")} />
                                     ) : (
-                                        <X className="size-3.5 text-danger-ink" aria-label="Failed" />
+                                        <X className="size-3.5 text-danger-ink" aria-label={i18nT("failed3")} />
                                     )
                                 ) : isTaskTool(a.tool_name) ? (
                                     <StatusGlyph status="todo" size={16} />
@@ -338,14 +338,13 @@ const ActionConfirmation: React.FC<ActionConfirmationProps> = ({ actions, onClos
             {actions.length > visible.length ? <p className="px-4 pt-1.5 text-meta text-ink-3">+{actions.length - visible.length} more</p> : null}
             <p className="flex items-center gap-1.5 px-3 pt-2 text-meta text-ink-3">
                 <Shield className="size-3 text-agent" aria-hidden />
-                Can do only what you can · written to your record
-            </p>
+                {i18nT("canDoOnlyWhatYou")}</p>
             {refusal ? (
                 <div data-refusal="" className="mt-3 flex items-start gap-2 bg-agent-muted px-3 py-2.5 text-ui-sm text-agent-ink" role="status">
                     <Shield className="mt-0.5 size-3.5 shrink-0" aria-hidden />
                     <span>
-                        Not allowed: {refusal.message.replace(/^not allowed:?\s*/i, "")}
-                        {doneCount === 0 ? " Nothing was changed." : ""}
+                        {i18nT("notAllowed")}{" "}{refusal.message.replace(/^not allowed:?\s*/i, "")}
+                        {doneCount === 0 ? i18nT("nothingWasChanged") : ""}
                     </span>
                 </div>
             ) : null}
@@ -353,16 +352,15 @@ const ActionConfirmation: React.FC<ActionConfirmationProps> = ({ actions, onClos
                 {settled && failed.length > 0 ? (
                     <>
                         <span className="text-ui-sm text-ink-2" data-partial="">
-                            {doneCount} of {actions.length} {head.done.split(" ")[0].toLowerCase()}
+                            {doneCount} {i18nT("of")}{" "}{actions.length} {head.done.split(" ")[0].toLowerCase()}
                         </span>
                         {retryable.length > 0 ? (
                             <Button size="sm" variant="secondary" onClick={confirm} disabled={busy}>
-                                Retry {retryable.length}
+                                {i18nT("retry")}{" "}{retryable.length}
                             </Button>
                         ) : null}
                         <Button size="sm" variant="ghost" className="ml-auto" onClick={() => onClose?.()}>
-                            Dismiss
-                        </Button>
+                            {i18nT("dismiss")}</Button>
                     </>
                 ) : (
                     <>
@@ -379,8 +377,7 @@ const ActionConfirmation: React.FC<ActionConfirmationProps> = ({ actions, onClos
                                 onClose?.();
                             }}
                         >
-                            Cancel
-                        </Button>
+                            {i18nT("cancel")}</Button>
                     </>
                 )}
             </div>

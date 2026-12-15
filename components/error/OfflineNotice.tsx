@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useEffect, useSyncExternalStore, type ReactNode } from "react"
 import { useLatch } from "@/hooks/useLatch"
@@ -132,29 +133,31 @@ function useConnectionPill(): { pill: ConnectionPill; retry: () => void; reload:
 }
 
 function Pill({ pill, retry, reload, reconnect, className }: { pill: NonNullable<ConnectionPill>; retry: () => void; reload: () => void; reconnect?: () => void; className?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   let lead: ReactNode
   let action: ReactNode = null
   const btn = "h-6 shrink-0 rounded-[6px] px-2 text-2xs font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
   if (pill.kind === "offline") {
     lead = <WifiOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-    action = <button type="button" onClick={retry} className={cn(btn, "bg-raised text-ink shadow-e1")}>Retry</button>
+    action = <button type="button" onClick={retry} className={cn(btn, "bg-raised text-ink shadow-e1")}>{i18nT("retry")}</button>
   } else if (pill.kind === "review") {
     lead = <span className="shell-footpill-dot" aria-hidden="true" />
-    action = <button type="button" onClick={() => reviewOfflineChanges()} className={cn(btn, "bg-brand text-brand-foreground shadow-primary")}>Review</button>
+    action = <button type="button" onClick={() => reviewOfflineChanges()} className={cn(btn, "bg-brand text-brand-foreground shadow-primary")}>{i18nT("review2")}</button>
   } else if (pill.kind === "sync") {
     // Neutral: the brand's dot is for what needs the member (Review, Reload).
     lead = <span className="shell-footpill-dot" data-quiet="" aria-hidden="true" />
   } else if (pill.kind === "waiting") {
     lead = <span className="shell-footpill-dot" data-quiet="" aria-hidden="true" />
-    action = <button type="button" onClick={retry} className={cn(btn, "bg-raised text-ink shadow-e1")}>Retry</button>
+    action = <button type="button" onClick={retry} className={cn(btn, "bg-raised text-ink shadow-e1")}>{i18nT("retry")}</button>
   } else if (pill.kind === "live") {
     lead = <Zap className="h-3.5 w-3.5 shrink-0 text-ink-3" aria-hidden="true" />
     if (pill.waiting && reconnect) {
-      action = <button type="button" onClick={reconnect} className={cn(btn, "bg-raised text-ink shadow-e1")}>Reconnect</button>
+      action = <button type="button" onClick={reconnect} className={cn(btn, "bg-raised text-ink shadow-e1")}>{i18nT("reconnect")}</button>
     }
   } else {
     lead = <span className="shell-footpill-dot" aria-hidden="true" />
-    action = <button type="button" onClick={reload} className={cn(btn, "bg-brand text-brand-foreground shadow-primary")}>Reload</button>
+    action = <button type="button" onClick={reload} className={cn(btn, "bg-brand text-brand-foreground shadow-primary")}>{i18nT("reload")}</button>
   }
   const detail = pill.kind === "offline" || pill.kind === "live" ? pill.detail : undefined
   const said = detail ? `${pill.title} · ${detail}` : pill.title
@@ -166,7 +169,7 @@ function Pill({ pill, retry, reload, reconnect, className }: { pill: NonNullable
       data-connection-pill={pill.kind}
       data-tone={pill.kind === "offline" ? "warn" : undefined}
       className={cn("shell-footpill", className)}
-      title={pill.kind === "offline" ? `${said}. ${pill.line}` : pill.kind === "waiting" ? `${said}. Kept on this device, and sent when the server answers.` : said}
+      title={pill.kind === "offline" ? `${said}. ${pill.line}` : pill.kind === "waiting" ? i18nT("keptOnThisDeviceAnd", { value0: (said) }) : said}
     >
       {lead}
       {/* Wrapped, never cut (DESIGN-BUILD-19): the detail takes a line of its own; read as one line. */}

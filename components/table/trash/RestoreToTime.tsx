@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Putting a whole table back to a time (gsheets-collab-03, claude-sheets-02), from
 // its trash, for its managers. What would change is read first (a preview writes
@@ -47,6 +48,8 @@ export function RestoreToTime({
   /** The table was put back, or its Undo pressed: the page reads its rows again. */
   onDone: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const offerUndo = useUndoToast(onDone)
   // The app's one connectivity state: no network, or a server that stopped answering.
   const online = !React.useSyncExternalStore(subscribeConnectivity, isAppOffline, notOffline)
@@ -124,16 +127,15 @@ export function RestoreToTime({
   const edited = rows - (seen?.rows_back ?? 0) - (seen?.rows_removed ?? 0)
   return (
     <ResponsiveDialog
-      title={from ? "Put the table back to this version" : "Put the table back to a time"}
-      description={`Every row changed since ${from ? `"${from.name}"` : "then"} goes back to how it was. The history after it is kept.`}
+      title={from ? i18nT("putTheTableBackTo") : i18nT("putTheTableBackTo2")}
+      description={i18nT("everyRowChangedSinceGoes", { value0: ((from ? `"${from.name}"` : i18nT("everyRowChangedSinceGoesThen"))) })}
       onClose={close}
       footer={
         <>
           <Button variant="secondary" disabled={busy} onClick={close}>
-            Cancel
-          </Button>
+            {i18nT("cancel")}</Button>
           <Button busy={busy} disabled={!rows || reading || !online} onClick={() => void putBack()}>
-            {rows ? `Put back ${count(rows, "row", "rows")}` : "Put back"}
+            {rows ? i18nT("putBack3", { value0: (count(rows, i18nT("putBack3Row"), i18nT("putBack3Rows"))) }) : i18nT("putBack")}
           </Button>
         </>
       }
@@ -141,11 +143,10 @@ export function RestoreToTime({
       <div data-restore-to-time="" className="space-y-3">
         <div className="space-y-1.5">
           <span id={id} className="block text-sm font-medium leading-none">
-            Back to
-          </span>
+            {i18nT("backTo2")}</span>
           <DateTimeField aria-labelledby={id} value={when} onChange={setWhen} disabled={busy} />
         </div>
-        {!online ? <p className="text-meta text-ink-3">You&apos;re offline: putting back waits for the connection.</p> : null}
+        {!online ? <p className="text-meta text-ink-3">{i18nT("youReOfflinePuttingBack")}</p> : null}
         {failed ? (
           <>
             <p role="alert" className="text-meta text-danger-ink">
@@ -154,24 +155,23 @@ export function RestoreToTime({
             {tryAgain(again ? () => setRound((n) => n + 1) : undefined)}
           </>
         ) : reading ? (
-          <Loader2 className="size-3.5 animate-spin text-ink-3" aria-label="Reading what would change" />
+          <Loader2 className="size-3.5 animate-spin text-ink-3" aria-label={i18nT("readingWhatWouldChange")} />
         ) : seen && !rows ? (
-          <p className="text-ui-sm text-ink-2">Nothing changed since then.</p>
+          <p className="text-ui-sm text-ink-2">{i18nT("nothingChangedSinceThen")}</p>
         ) : seen ? (
           <ul className="space-y-1 text-ui-sm text-ink-2">
             {edited > 0 ? (
               <li>
-                {count(edited, "row", "rows")} changed since then {edited === 1 ? "goes back to how it was" : "go back to how they were"}.
+                {count(edited, "row", "rows")} {i18nT("changedSinceThen")}{" "}{edited === 1 ? i18nT("goesBackToHowIt") : i18nT("goBackToHowThey")}.
               </li>
             ) : null}
-            {seen.rows_removed ? <li>{count(seen.rows_removed, "row", "rows")} added since go to the trash.</li> : null}
+            {seen.rows_removed ? <li>{count(seen.rows_removed, "row", "rows")} {i18nT("addedSinceGoToThe")}</li> : null}
             {seen.rows_back ? (
               <li>
-                {count(seen.rows_back, "row", "rows")} deleted since {seen.rows_back === 1 ? "comes" : "come"} back.
-              </li>
+                {count(seen.rows_back, "row", "rows")} {i18nT("deletedSince")}{" "}{seen.rows_back === 1 ? "comes" : "come"} {i18nT("back2")}</li>
             ) : null}
-            {seen.skipped ? <li>{count(seen.skipped, "cell no longer fits its column", "cells no longer fit their columns")} and stay as they are.</li> : null}
-            <li className="text-meta text-ink-3">Columns stay as they are now. Undo takes it all back.</li>
+            {seen.skipped ? <li>{count(seen.skipped, "cell no longer fits its column", "cells no longer fit their columns")} {i18nT("andStayAsTheyAre")}</li> : null}
+            <li className="text-meta text-ink-3">{i18nT("columnsStayAsTheyAre")}</li>
           </ul>
         ) : null}
       </div>

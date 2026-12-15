@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The rows, headers and hints both column menus are made of (the column's
 // own and the "+"), in the menus' chunks.
@@ -83,9 +84,11 @@ export function SettingsPage({ title, onBack, footer, children }: { title: strin
 }
 
 export function SubHeader({ title, onBack }: { title: string; onBack: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <div className="flex h-8 items-center gap-1 px-1">
-      <button type="button" onClick={onBack} aria-label="Back" data-touch-target="" className="inline-flex size-6 items-center justify-center rounded-md text-ink-3 hover:bg-hover hover:text-ink">
+      <button type="button" onClick={onBack} aria-label={i18nT("back")} data-touch-target="" className="inline-flex size-6 items-center justify-center rounded-md text-ink-3 hover:bg-hover hover:text-ink">
         <ChevronLeft className="size-4" />
       </button>
       <span className="text-ui-sm font-semibold text-ink">{title}</span>

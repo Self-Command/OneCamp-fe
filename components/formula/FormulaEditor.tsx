@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The one formula editor (J-F WEB): a table's formula field (its adapter,
 // components/table/FormulaEditor) and a project's task field alike, written
@@ -178,6 +179,8 @@ export function FormulaEditor({
   value: string
   onChange: (formula: string) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const ref = React.useRef<HTMLTextAreaElement>(null)
   // Where the caret is, for what to offer there; a list dismissed with Esc
   // stays shut until the text or the caret moves.
@@ -354,13 +357,13 @@ export function FormulaEditor({
           }}
           rows={3}
           spellCheck={false}
-          aria-label="Formula"
-          placeholder="{Price} * {Quantity}"
+          aria-label={i18nT("formula")}
+          placeholder={i18nT("priceQuantity")}
           className="relative block min-h-[74px] w-full resize-y bg-transparent px-2.5 py-2 font-mono text-ui-sm leading-[21px] text-transparent caret-ink outline-none placeholder:text-ink-3"
         />
       </div>
       {shown ? (
-        <div id={listId} role="listbox" aria-label="Suggestions" data-formula-suggestions="" className="max-h-56 overflow-y-auto rounded-lg bg-raised p-1 shadow-e3">
+        <div id={listId} role="listbox" aria-label={i18nT("suggestions")} data-formula-suggestions="" className="max-h-56 overflow-y-auto rounded-lg bg-raised p-1 shadow-e3">
           {suggestions.map((sg, j) => (
             <div
               key={sg.key}
@@ -400,7 +403,7 @@ export function FormulaEditor({
       {assist?.({ formula: value, error: preview?.error, apply: onChange })}
       {others.length > 0 && (
         <div className="space-y-1">
-          <p className="text-meta font-medium text-ink-3">Fields</p>
+          <p className="text-meta font-medium text-ink-3">{i18nT("fields")}</p>
           <div className="flex flex-wrap gap-1">
             {others.map((f) => {
               const Glyph = f.glyph
@@ -428,7 +431,7 @@ export function FormulaEditor({
           className="inline-flex h-6 items-center gap-1 rounded-md px-1.5 text-meta font-medium text-ink-3 hover:bg-hover hover:text-ink"
         >
           <ChevronRight aria-hidden className={`size-3 transition-transform ${showFunctions ? "rotate-90" : ""}`} />
-          {showFunctions ? "Hide functions" : "Show functions"}
+          {showFunctions ? i18nT("hideFunctions") : i18nT("showFunctions")}
         </button>
         {showFunctions && (
           <div className="mt-1 max-h-48 space-y-2 overflow-y-auto rounded-lg bg-sunken p-1.5">

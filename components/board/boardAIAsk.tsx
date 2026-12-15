@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Ask AI on a selection or a frame (claude-boards-03, claude-boards-02 3), in Ask AI's panel, a chunk of its own.
 // What the AI reads is a scope: the selection, the frame it is or sits in, or the whole board, read as the board may
@@ -136,10 +137,12 @@ export function useBoardScope(api: ScopeSource | null, open: boolean): BoardScop
  * cover each other, while a mouse keeps the toggle's 12px.
  */
 export function ScopeChips({ scope, action }: { scope: BoardScope; action?: React.ReactNode }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <div data-touch-group="24" className="mb-3 mt-[var(--touch-gap,6px)] flex flex-wrap items-center gap-2">
-      <span className="shrink-0 text-meta text-ink-3">Reads</span>
-      <ChipChoice label="What the AI reads" value={scope.kind} onValueChange={scope.choose} options={scope.options.map((k) => ({ value: k, label: SCOPE_LABEL[k] }))} />
+      <span className="shrink-0 text-meta text-ink-3">{i18nT("reads")}</span>
+      <ChipChoice label={i18nT("whatTheAIReads")} value={scope.kind} onValueChange={scope.choose} options={scope.options.map((k) => ({ value: k, label: SCOPE_LABEL[k] }))} />
       {/* What acts on the scope as a whole (Write this up), at the row's end; it wraps under the chips when they fill it. */}
       {action ? <div className="ml-auto shrink-0">{action}</div> : null}
     </div>
@@ -153,9 +156,11 @@ export async function themeDraft(api: AskSource, themes: readonly BoardTheme[], 
 
 /** What a result read, named by the chip that chose its scope (Cluster's themes, V-1498): "From Selection · 3 notes". */
 export function ScopeRead({ kind, read }: { kind: ScopeKind; read: number }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <p data-board-ai-read="" className="mb-1.5 text-2xs text-muted-foreground">
-      From <span className="font-medium text-foreground/80">{SCOPE_LABEL[kind]}</span> · {read} {read === 1 ? "note" : "notes"}
+      {i18nT("from")}{" "}<span className="font-medium text-foreground/80">{SCOPE_LABEL[kind]}</span> · {read} {read === 1 ? "note" : "notes"}
     </p>
   )
 }
@@ -322,15 +327,15 @@ export function useAskBoard({ api, boardId, makeRequest, scope, keep, open }: { 
 
 /** Keep all and Drop all, under the drafts (a phone's drawer pins them in its footer). */
 export function DraftsActions({ board }: { board: AskBoard }) {
+    const { t: i18nT } = useTranslation();
+  
   if (!board.drafts.length) return null
   return (
     <div className="flex items-center justify-end gap-2" data-touch-group="32">
       <Button variant="ghost" size="sm" onClick={() => board.drafts.forEach((d) => board.drop(d.key))}>
-        Drop all
-      </Button>
+        {i18nT("dropAll")}</Button>
       <Button size="sm" className="gap-1.5" disabled={board.keeping} onClick={() => void board.keepDrafts(board.drafts)}>
-        <Check className="h-3.5 w-3.5" /> Keep all
-      </Button>
+        <Check className="h-3.5 w-3.5" /> {i18nT("keepAll")}</Button>
     </div>
   )
 }
@@ -340,6 +345,8 @@ export function DraftsActions({ board }: { board: AskBoard }) {
  * Escape in the question closes the panel (`close`), as it does in the prompt below it: the field owns the press.
  */
 export function AskBody({ board, sheet, disabled, close }: { board: AskBoard; sheet: boolean; disabled: boolean; close: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const { question, setQuestion, busy, answer, drafts, error, flowReason } = board
   return (
     <div className="mb-3 space-y-2 rounded-lg bg-sunken p-2.5" data-board-ai-ask="">
@@ -355,8 +362,8 @@ export function AskBody({ board, sheet, disabled, close }: { board: AskBoard; sh
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           maxLength={ASK_MAX_QUESTION}
-          placeholder="Ask about these notes…"
-          aria-label="Ask about this"
+          placeholder={i18nT("askAboutTheseNotes")}
+          aria-label={i18nT("askAboutThis")}
           data-escape-own=""
           onKeyDown={fieldKeyDown((e) => {
             if (e.key === "Escape") close()
@@ -365,25 +372,23 @@ export function AskBody({ board, sheet, disabled, close }: { board: AskBoard; sh
         />
         <Button type="submit" size="sm" variant="outline" className="h-7 shrink-0 gap-1.5 text-xs" disabled={disabled || !question.trim() || busy !== null}>
           {busy === "ask" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
-          Ask
-        </Button>
+          {i18nT("ask")}</Button>
       </form>
 
       {answer && (
         <div className="rounded-md bg-raised p-2.5 text-xs leading-relaxed text-ink" data-board-ai-answer="">
           <p className="whitespace-pre-wrap">{answer.text}</p>
-          <NoteChips label="From" notes={answer.cites} show={board.show} />
-          <NoteChips label="Checked" notes={answer.checked} show={board.show} />
+          <NoteChips label={i18nT("from")} notes={answer.cites} show={board.show} />
+          <NoteChips label={i18nT("checked2")} notes={answer.checked} show={board.show} />
         </div>
       )}
 
       <div className="flex items-center gap-2">
         <Workflow className="size-3.5 shrink-0 text-agent" aria-hidden="true" />
-        <span className="min-w-0 flex-1 text-meta text-ink-2">{flowReason ?? "Suggest the steps this flow lacks."}</span>
+        <span className="min-w-0 flex-1 text-meta text-ink-2">{flowReason ?? i18nT("suggestTheStepsThisFlow")}</span>
         <Button size="sm" variant="outline" className="h-7 shrink-0 gap-1.5 text-xs" onClick={board.missing} disabled={disabled || busy !== null || flowReason !== null}>
           {busy === "missing" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
-          What&apos;s missing?
-        </Button>
+          {i18nT("whatSMissing")}</Button>
       </div>
 
       {error && (
@@ -394,18 +399,17 @@ export function AskBody({ board, sheet, disabled, close }: { board: AskBoard; sh
 
       {drafts.length > 0 && (
         <div className="space-y-1.5" data-board-ai-drafts="">
-          <p className="text-2xs text-ink-3">Drafts: nothing is on the board until you keep it.</p>
+          <p className="text-2xs text-ink-3">{i18nT("draftsNothingIsOnThe")}</p>
           <ul className="space-y-1.5">
             {drafts.map((d) => (
               <li key={d.key} className="flex items-center gap-2 rounded-md border border-dashed border-line bg-raised px-2.5 py-1.5">
                 <span className="min-w-0 flex-1 text-xs text-ink">{d.text}</span>
                 <div className="flex shrink-0 items-center gap-1" data-touch-group="28">
-                  <Button size="icon" variant="ghost" className="h-7 w-7" aria-label={`Drop "${d.text}"`} onClick={() => board.drop(d.key)}>
+                  <Button size="icon" variant="ghost" className="h-7 w-7" aria-label={i18nT("drop2", { value0: (d.text) })} onClick={() => board.drop(d.key)}>
                     <X className="h-3.5 w-3.5" />
                   </Button>
-                  <Button size="sm" variant="outline" className="h-7 gap-1 px-2 text-xs" aria-label={`Keep "${d.text}"`} disabled={board.keeping} onClick={() => void board.keepDrafts([d])}>
-                    <Check className="h-3.5 w-3.5" /> Keep
-                  </Button>
+                  <Button size="sm" variant="outline" className="h-7 gap-1 px-2 text-xs" aria-label={i18nT("keep2", { value0: (d.text) })} disabled={board.keeping} onClick={() => void board.keepDrafts([d])}>
+                    <Check className="h-3.5 w-3.5" /> {i18nT("keep")}</Button>
                 </div>
               </li>
             ))}

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useState } from "react"
 import { useSWRConfig } from "swr"
@@ -33,14 +34,16 @@ const KEY_SHAPE = /^[A-Z][A-Z0-9]{1,4}$/
  * tasks; and the types its tasks can have, the six built in and its own.
  */
 export function ProjectKeyTypesDialog({ projectId, open, onOpenChange }: { projectId: string; open: boolean; onOpenChange: (open: boolean) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const key = useFetch<{ data: ProjectKey }>(open ? projectKeyPath(projectId) : "", undefined, { revalidateOnFocus: false })
   const types = useFetch<{ data: ProjectType[]; icons: string[] }>(open ? projectTypesPath(projectId) : "", undefined, { revalidateOnFocus: false })
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Key and types</DialogTitle>
-          <DialogDescription>Every task in this project reads as its key and a number. A key you change keeps its old links working.</DialogDescription>
+          <DialogTitle>{i18nT("keyAndTypes")}</DialogTitle>
+          <DialogDescription>{i18nT("everyTaskInThisProject")}</DialogDescription>
         </DialogHeader>
         {key.isError ? (
           <ErrorState subject="the project's key" onRetry={() => void key.mutate()} />
@@ -49,8 +52,8 @@ export function ProjectKeyTypesDialog({ projectId, open, onOpenChange }: { proje
         ) : (
           <Skeleton className="h-16 w-full" />
         )}
-        <section aria-label="Types" className="space-y-1.5 border-t border-line pt-4">
-          <h3 className="text-ui-sm font-[590] text-foreground">Types</h3>
+        <section aria-label={i18nT("types")} className="space-y-1.5 border-t border-line pt-4">
+          <h3 className="text-ui-sm font-[590] text-foreground">{i18nT("types")}</h3>
           {types.isError ? (
             <ErrorState subject="the project's types" onRetry={() => void types.mutate()} />
           ) : types.data ? (
@@ -65,6 +68,8 @@ export function ProjectKeyTypesDialog({ projectId, open, onOpenChange }: { proje
 }
 
 function KeyEditor({ projectId, current, onSaved }: { projectId: string; current: ProjectKey; onSaved: (k: ProjectKey) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const { mutate } = useSWRConfig()
   const [typed, setTyped] = useState(current.key)
@@ -79,11 +84,11 @@ function KeyEditor({ projectId, current, onSaved }: { projectId: string; current
       const k = await setProjectKey(projectId, next)
       onSaved(k)
       setTyped(k.key)
-      toast({ title: `Tasks now read as ${k.key}-${Math.max(1, k.next_number - 1)}`, description: `${current.key} links keep working.` })
+      toast({ title: i18nT("tasksNowReadAs", { value0: (k.key), value1: (Math.max(1, k.next_number - 1)) }), description: i18nT("linksKeepWorking", { value0: (current.key) }) })
       // Every list of this project's tasks reads the new keys.
       void mutate((cacheKey) => typeof cacheKey === "string" && cacheKey.includes(projectId))
     } catch (e) {
-      toast({ title: "Couldn't change the key", description: apiErrorMessage(e, "The key is as it was."), tone: "error" })
+      toast({ title: i18nT("couldnTChangeTheKey"), description: apiErrorMessage(e, i18nT("theKeyIsAsIt")), tone: "error" })
     } finally {
       setSaving(false)
     }
@@ -97,8 +102,7 @@ function KeyEditor({ projectId, current, onSaved }: { projectId: string; current
       }}
     >
       <label htmlFor="project-key" className="text-ui-sm font-[510] text-foreground">
-        Key
-      </label>
+        {i18nT("key")}</label>
       <div className="flex items-center gap-2">
         <Input
           id="project-key"
@@ -113,22 +117,23 @@ function KeyEditor({ projectId, current, onSaved }: { projectId: string; current
           className="w-28 font-[510] tabular-nums uppercase"
         />
         <Button type="button" onClick={(e) => e.currentTarget.form?.requestSubmit()} variant="secondary" size="sm" disabled={!valid || !changed || saving}>
-          {saving ? "Saving…" : "Save key"}
+          {saving ? i18nT("saving") : i18nT("saveKey")}
         </Button>
       </div>
       <p id="project-key-hint" className={cn("text-meta", valid ? "text-ink-3" : "text-danger-ink")}>
-        {valid ? `The next task is ${next}-${current.next_number}.` : "2 to 5 letters and digits, starting with a letter."}
+        {valid ? i18nT("theNextTaskIs", { value0: (next), value1: (current.next_number) }) : i18nT("t2To5LettersAnd")}
       </p>
       {current.aliases.length > 0 && (
         <p className="text-meta text-ink-3">
-          Links with {current.aliases.join(", ")} still open their tasks.
-        </p>
+          {i18nT("linksWith")}{" "}{current.aliases.join(", ")} {i18nT("stillOpenTheirTasks")}</p>
       )}
     </form>
   )
 }
 
 function TypeList({ projectId, types, refresh }: { projectId: string; types: ProjectType[]; refresh: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const [busy, setBusy] = useState(false)
   // Says whether it worked, so a form clears only what was saved.
@@ -139,7 +144,7 @@ function TypeList({ projectId, types, refresh }: { projectId: string; types: Pro
       refresh()
       return true
     } catch (e) {
-      toast({ title: failed, description: apiErrorMessage(e, "Nothing changed."), tone: "error" })
+      toast({ title: failed, description: apiErrorMessage(e, i18nT("nothingChanged")), tone: "error" })
       return false
     } finally {
       setBusy(false)
@@ -149,7 +154,7 @@ function TypeList({ projectId, types, refresh }: { projectId: string; types: Pro
   const own = types.filter((t) => t.own)
   return (
     <div className="space-y-3">
-      <ul aria-label="Built in" className="flex flex-wrap gap-1.5">
+      <ul aria-label={i18nT("builtIn")} className="flex flex-wrap gap-1.5">
         {builtIn.map((t) => (
           <li key={t.id} className="chip h-6 gap-1.5 bg-raised text-foreground shadow-e1">
             <TaskTypeGlyph type={t} className="text-ink-2" />
@@ -158,7 +163,7 @@ function TypeList({ projectId, types, refresh }: { projectId: string; types: Pro
         ))}
       </ul>
       {own.length > 0 ? (
-        <ul aria-label="This project's own" className="space-y-1">
+        <ul aria-label={i18nT("thisProjectSOwn")} className="space-y-1">
           {own.map((t) => (
             <OwnType
               key={t.id}
@@ -170,7 +175,7 @@ function TypeList({ projectId, types, refresh }: { projectId: string; types: Pro
           ))}
         </ul>
       ) : (
-        <p className="text-meta text-ink-3">No types of its own yet. Add one for the kinds of work this project has.</p>
+        <p className="text-meta text-ink-3">{i18nT("noTypesOfItsOwn")}</p>
       )}
       <AddType busy={busy} onAdd={(name, icon) => run(() => createProjectType(projectId, name, icon), "Couldn't add the type")} />
     </div>
@@ -197,19 +202,21 @@ function IconPicker({ icon, onPick, disabled, label }: { icon: string; onPick: (
 }
 
 function OwnType({ type, busy, onSave, onArchive }: { type: ProjectType; busy: boolean; onSave: (name: string, icon: string) => void; onArchive: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [name, setName] = useState(type.name)
   const [icon, setIcon] = useState(type.icon)
   const changed = name.trim() !== type.name || icon !== type.icon
   return (
     <li className="flex items-center gap-2" data-own-type={type.id}>
-      <IconPicker icon={icon} onPick={setIcon} disabled={busy} label={`The icon of ${type.name}`} />
-      <Input value={name} maxLength={40} onChange={(e) => setName(e.target.value)} aria-label={`The name of ${type.name}`} className="h-8 flex-1" />
+      <IconPicker icon={icon} onPick={setIcon} disabled={busy} label={i18nT("theIconOf", { value0: (type.name) })} />
+      <Input value={name} maxLength={40} onChange={(e) => setName(e.target.value)} aria-label={i18nT("theNameOf", { value0: (type.name) })} className="h-8 flex-1" />
       {changed && (
-        <Button type="button" variant="secondary" size="icon" className="size-8" aria-label={`Save ${type.name}`} disabled={busy || !name.trim()} onClick={() => onSave(name, icon)}>
+        <Button type="button" variant="secondary" size="icon" className="size-8" aria-label={i18nT("save2", { value0: (type.name) })} disabled={busy || !name.trim()} onClick={() => onSave(name, icon)}>
           <Check className="size-4" />
         </Button>
       )}
-      <Button type="button" variant="ghost" size="icon" className="size-8 text-ink-3 hover:text-foreground" aria-label={`Archive ${type.name}; its tasks keep it`} title="Archive: its tasks keep it" disabled={busy} onClick={onArchive}>
+      <Button type="button" variant="ghost" size="icon" className="size-8 text-ink-3 hover:text-foreground" aria-label={i18nT("archiveItsTasksKeepIt", { value0: (type.name) })} title={i18nT("archiveItsTasksKeepIt2")} disabled={busy} onClick={onArchive}>
         <Archive className="size-4" />
       </Button>
     </li>
@@ -217,6 +224,8 @@ function OwnType({ type, busy, onSave, onArchive }: { type: ProjectType; busy: b
 }
 
 function AddType({ busy, onAdd }: { busy: boolean; onAdd: (name: string, icon: string) => Promise<boolean> }) {
+    const { t: i18nT } = useTranslation();
+  
   const [name, setName] = useState("")
   const [icon, setIcon] = useState<TypeIcon>("flag")
   return (
@@ -228,12 +237,11 @@ function AddType({ busy, onAdd }: { busy: boolean; onAdd: (name: string, icon: s
         void onAdd(name, icon).then((saved) => saved && setName(""))
       }}
     >
-      <IconPicker icon={icon} onPick={setIcon} disabled={busy} label="The new type's icon" />
-      <Input value={name} maxLength={40} onChange={(e) => setName(e.target.value)} placeholder="A type, such as Spike" aria-label="The new type's name" className="h-8 flex-1" />
+      <IconPicker icon={icon} onPick={setIcon} disabled={busy} label={i18nT("theNewTypeSIcon")} />
+      <Input value={name} maxLength={40} onChange={(e) => setName(e.target.value)} placeholder={i18nT("aTypeSuchAsSpike")} aria-label={i18nT("theNewTypeSName")} className="h-8 flex-1" />
       <Button type="button" onClick={(e) => e.currentTarget.form?.requestSubmit()} variant="secondary" size="sm" disabled={busy || !name.trim()} className="gap-1.5">
         <Plus className="size-3.5" />
-        Add type
-      </Button>
+        {i18nT("addType")}</Button>
     </form>
   )
 }

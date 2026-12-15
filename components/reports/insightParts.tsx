@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The pieces of How long work takes (ReportInsights) that a dashboard's
 // widgets draw too (B9-b3): a spread's tile, time in each status, and the
@@ -28,13 +29,15 @@ export function SpreadTile({ label, spread, none, size }: { label: string; sprea
 
 /** Time in each step: the median as a bar, reaching on, lighter, to the 85th percentile. */
 export function InStatus({ rows, bare }: { rows: Insights["in_status"]; /** In a frame that names it already (a dashboard's widget). */ bare?: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   const max = Math.max(0, ...rows.map((r) => r.p85))
   return (
-    <section className={bare ? undefined : "rounded-lg bg-raised px-5 py-4 shadow-e1"} aria-label="Time in status">
-      {!bare && <h4 className="text-sm font-[590]">Time in status</h4>}
-      <p className="mb-3 mt-0.5 text-xs text-ink-2">How long the tasks done spent at each step on their way.</p>
+    <section className={bare ? undefined : "rounded-lg bg-raised px-5 py-4 shadow-e1"} aria-label={i18nT("timeInStatus")}>
+      {!bare && <h4 className="text-sm font-[590]">{i18nT("timeInStatus")}</h4>}
+      <p className="mb-3 mt-0.5 text-xs text-ink-2">{i18nT("howLongTheTasksDone")}</p>
       {max === 0 ? (
-        <p className="py-4 text-sm text-ink-2">No task done in these weeks spent time at a step.</p>
+        <p className="py-4 text-sm text-ink-2">{i18nT("noTaskDoneInThese")}</p>
       ) : (
         <ul className="grid gap-3">
           {rows.map((r) => {
@@ -99,6 +102,8 @@ export function ControlChart({
   note?: string
   className?: string
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const spread = spreads[measure]
   const label = measure === "cycle" ? "Cycle" : "Lead"
   const shown: ScatterPoint[] = []
@@ -119,15 +124,15 @@ export function ControlChart({
   const first = weeks.length ? Date.parse(weeks[0]) : now
   return (
     <ScatterPart
-      title={title || `${label} time of each task done`}
-      subtitle={measure === "cycle" ? "From first started to done, by the day it was done." : "From made to done, by the day it was done."}
-      actions={<SegmentedControl value={measure} onValueChange={onMeasure} options={MEASURES} aria-label="Measure" />}
+      title={title || i18nT("timeOfEachTaskDone", { value0: (label) })}
+      subtitle={measure === "cycle" ? i18nT("fromFirstStartedToDone") : i18nT("fromMadeToDoneBy")}
+      actions={<SegmentedControl value={measure} onValueChange={onMeasure} options={MEASURES} aria-label={i18nT("measure")} />}
       points={shown}
       guides={spread.n ? [
-        { y: spread.p50, label: `Median ${durationLabel(spread.p50)}` },
-        { y: spread.p85, label: `85% within ${durationLabel(spread.p85)}`, dashed: true },
+        { y: spread.p50, label: i18nT("median", { value0: (durationLabel(spread.p50)) }) },
+        { y: spread.p85, label: i18nT("t85Within", { value0: (durationLabel(spread.p85)) }), dashed: true },
       ] : []}
-      band={spread.n ? { from: spread.p25, to: spread.p95, label: "25th to 95th percentile" } : undefined}
+      band={spread.n ? { from: spread.p25, to: spread.p95, label: i18nT("t25thTo95thPercentile") } : undefined}
       xDomain={[first, Math.max(now, first + 1)]}
       xTicks={weekTicks(weeks, compact ? 3 : 5)}
       yFormat={durationLabel}
@@ -136,7 +141,7 @@ export function ControlChart({
           ? `${label} time of ${tasks(spread.n)} done: median ${durationLabel(spread.p50)}, 85% within ${durationLabel(spread.p85)}.${note ? ` ${note}` : ""}`
           : `No ${label.toLowerCase()} time in these weeks.`
       }
-      empty={measure === "cycle" ? "No task was started and done in these weeks." : "No task was done in these weeks."}
+      empty={measure === "cycle" ? i18nT("noTaskWasStartedAnd") : i18nT("noTaskWasDoneIn")}
       linkLabel="Open task"
       className={className}
     />

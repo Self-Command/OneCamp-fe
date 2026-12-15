@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { Users } from "@/lib/icons";
 import { ChannelTile } from "@/components/ui/graphics/ChannelTile";
@@ -27,6 +28,8 @@ export function ForwardMessageDropdown({
                                            maxItems = MAX_FORWARD_PLACES,
                                            className,
                                        }: ForwardMessageDropdownProps) {
+      const { t: i18nT } = useTranslation();
+    
     const { makeRequest } = usePost()
     // Counted under the picker, to the server's limit (DG4): at the limit
     // the search stops taking more, and the note says why.
@@ -64,7 +67,7 @@ export function ForwardMessageDropdown({
                 <div className="flex flex-col">
                     <span className="text-sm font-semibold">{item.name}</span>
                     {item.type === "groupChat" && (
-                        <span className="text-xs text-muted-foreground">Group chat</span>
+                        <span className="text-xs text-muted-foreground">{i18nT("groupChat")}</span>
                     )}
                 </div>
             </div>

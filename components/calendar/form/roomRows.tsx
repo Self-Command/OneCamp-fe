@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The event form's Rooms row (gcal-6): the rooms free for the event's slot,
 // sized for its people, as chips to press (the shared ToggleChip); the chosen
@@ -40,6 +41,8 @@ export function RoomRows({
   capacity: number
   problem?: RoomRefusal | null
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const free = useFreeRooms(start, end, capacity)
   const [all, setAll] = React.useState(false)
   const chosen = new Set(rooms.map((r) => r.id))
@@ -58,10 +61,8 @@ export function RoomRows({
   else if (retry) {
     note = (
       <span className="flex items-center gap-2">
-        Couldn&apos;t find the free rooms.
-        <Button type="button" variant="ghost" size="xs" onClick={retry}>
-          Try again
-        </Button>
+        {i18nT("couldnTFindTheFree")}<Button type="button" variant="ghost" size="xs" onClick={retry}>
+          {i18nT("tryAgain")}</Button>
       </span>
     )
   } else if (!free.rooms || (noneFree && !directory.rooms)) note = "Finding free rooms…"
@@ -71,7 +72,7 @@ export function RoomRows({
   return (
     <div id={id} className="grid gap-2" data-form-rooms="">
       {shown.length ? (
-        <div role="group" aria-label="Rooms" className="flex flex-wrap items-center gap-1.5">
+        <div role="group" aria-label={i18nT("rooms")} className="flex flex-wrap items-center gap-1.5">
           {shown.map((room) => (
             <ToggleChip key={room.id} tone="neutral" pressed={chosen.has(room.id)} title={roomWhere(room) || undefined} onPressedChange={(on) => toggle(room, on)}>
               {room.name}
@@ -80,7 +81,7 @@ export function RoomRows({
           ))}
           {more > 0 ? (
             <Button type="button" variant="ghost" size="xs" onClick={() => setAll(true)}>
-              {`${more} more ${more === 1 ? "room" : "rooms"}`}
+              {i18nT("more7", { value0: (more), value1: ((more === 1 ? i18nT("more7Room") : i18nT("more7Rooms"))) })}
             </Button>
           ) : null}
         </div>
@@ -89,7 +90,7 @@ export function RoomRows({
       {problem ? (
         <p role="alert" className="grid gap-0.5 text-meta text-danger-ink">
           <span>{problem.message}</span>
-          {problem.taken ? <span className="text-ink-2">Pick another room or time.</span> : null}
+          {problem.taken ? <span className="text-ink-2">{i18nT("pickAnotherRoomOrTime")}</span> : null}
         </p>
       ) : null}
     </div>
@@ -98,12 +99,13 @@ export function RoomRows({
 
 /** No rooms set up yet: an admin gets the way to Settings, Rooms; a member, who adds them. */
 function NoRoomsYet() {
-  if (!useWorkspaceAdmin()) return <>No rooms yet. An admin adds them in Settings, Rooms.</>
+    const { t: i18nT } = useTranslation();
+  
+  if (!useWorkspaceAdmin()) return <>{i18nT("noRoomsYetAnAdmin")}</>
   return (
     <span className="flex flex-wrap items-center gap-x-2">
-      No rooms yet.
-      <a href={ADD_ROOMS} className="inline-flex items-center rounded-sm font-medium text-brand-text underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand pointer-coarse:min-h-11">
-        Add rooms<span aria-hidden="true">&nbsp;→</span>
+      {i18nT("noRoomsYet2")}<a href={ADD_ROOMS} className="inline-flex items-center rounded-sm font-medium text-brand-text underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand pointer-coarse:min-h-11">
+        {i18nT("addRooms")}<span aria-hidden="true">&nbsp;→</span>
       </a>
     </span>
   )

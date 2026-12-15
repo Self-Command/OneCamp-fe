@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Mark released (jira-04 part 4), from a planned release's sheet
 // (./ReleaseSheet), for the project's admins: a drawer that lists the
@@ -49,6 +50,8 @@ export function ShipRelease({
   onShipped: () => void
   onClose: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const open = (r.tasks ?? []).filter((t) => !isClosedStatus(t.task_status))
   const others = planned.filter((o) => o.id !== r.id && o.state === "planned")
   const [to, setTo] = React.useState<string>(KEEP)
@@ -62,7 +65,7 @@ export function ShipRelease({
     try {
       await ship(to === KEEP ? undefined : to)
     } catch (e) {
-      setError(apiErrorMessage(e, "Nothing changed. Try again."))
+      setError(apiErrorMessage(e, i18nT("nothingChangedTryAgain")))
       setBusy(false)
       return
     }
@@ -71,17 +74,15 @@ export function ShipRelease({
 
   return (
     <ResponsiveDialog
-      title={`Mark ${r.name} released`}
+      title={i18nT("markReleased2", { value0: (r.name) })}
       onClose={onClose}
       footer={
         <>
           <Button variant="ghost" size="sm" onClick={onClose}>
-            Cancel
-          </Button>
+            {i18nT("cancel")}</Button>
           <Button size="sm" busy={busy} onClick={() => void go()}>
             <Check aria-hidden />
-            Mark released
-          </Button>
+            {i18nT("markReleased")}</Button>
         </>
       }
     >
@@ -92,12 +93,12 @@ export function ShipRelease({
           value={to}
           onChange={setTo}
           options={[
-            { value: KEEP, label: `Keep ${them} in ${r.name}` },
-            ...others.map((o) => ({ value: o.id, label: `Move ${them} to ${o.name}` })),
-            { value: SHIP_TAKE_OUT, label: `Take ${them} out of ${r.name}` },
+            { value: KEEP, label: i18nT("keepIn", { value0: (them), value1: (r.name) }) },
+            ...others.map((o) => ({ value: o.id, label: i18nT("moveTo3", { value0: (them), value1: (o.name) }) })),
+            { value: SHIP_TAKE_OUT, label: i18nT("takeOutOf", { value0: (them), value1: (r.name) }) },
           ]}
         >
-          <ul className="flex flex-col divide-y divide-line rounded-lg border border-line" aria-label="Unfinished tasks">
+          <ul className="flex flex-col divide-y divide-line rounded-lg border border-line" aria-label={i18nT("unfinishedTasks")}>
             {open.map((t) => (
               <li key={t.task_uuid} className="flex min-h-10 items-center gap-2 px-2.5 py-1.5">
                 <ReleaseTaskWords task={t} />

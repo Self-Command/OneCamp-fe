@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { ConnectedTrigger } from "@/components/workGraph/ConnectedTrigger"
 import { useCallback, useEffect, useRef, useState, type ReactElement } from "react"
@@ -154,6 +155,8 @@ export function RightPanelTaskHeader({
     place,
     onOpenTask,
 }: HeaderActionsProps) {
+      const { t: i18nT } = useTranslation();
+    
     const post = usePost()
     const dispatch = useDispatch()
     const { isDesktop } = useMedia()
@@ -262,7 +265,7 @@ export function RightPanelTaskHeader({
                 Under 40rem of header (the panel, a phone) a subtask's project is
                 its tile, its name kept for screen readers, so the parent's reads. */}
             {projectName && projectUUID ? (
-                <nav aria-label="Where this task sits" className="flex min-w-min shrink items-center">
+                <nav aria-label={i18nT("whereThisTaskSits")} className="flex min-w-min shrink items-center">
                     {/* Under a finger the crumbs stand apart: a tile alone (16 px)
                         reaches 14 px past each side (phone.css F3), and so does a
                         parent named in two letters. */}
@@ -300,7 +303,7 @@ export function RightPanelTaskHeader({
                                         type="button"
                                         onClick={parent.onOpen}
                                         data-touch-target=""
-                                        aria-label={`Open ${parent.name}, the task this one is part of`}
+                                        aria-label={i18nT("openTheTaskThisOne", { value0: (parent.name) })}
                                         className="flex min-w-0 items-center rounded-sm text-ui-sm text-ink-2 transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
                                     >
                                         <CornerUpLeft aria-hidden className={PARENT_GLYPH} />
@@ -323,13 +326,13 @@ export function RightPanelTaskHeader({
                                             onClick={() => copyToClipboard.copy(taskKey, `Copied ${taskKey}`)}
                                             data-touch-target=""
                                             data-crumb-key=""
-                                            aria-label={`Copy key ${taskKey}`}
+                                            aria-label={i18nT("copyKey", { value0: (taskKey) })}
                                             className="whitespace-nowrap rounded-sm text-ui-sm font-[510] text-ink-2 transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
                                         >
                                             {taskKey}
                                         </button>
                                     </TooltipTrigger>
-                                    <TooltipContent side="bottom">Copy key</TooltipContent>
+                                    <TooltipContent side="bottom">{i18nT("copyKey2")}</TooltipContent>
                                 </Tooltip>
                             </li>
                         ) : null}
@@ -355,7 +358,7 @@ export function RightPanelTaskHeader({
                     <CrumbTip name="Completed" align="center">
                         <span data-done="" className="flex h-7 items-center gap-1.5 px-1 text-sm font-medium text-foreground pointer-coarse:h-11">
                             <CompleteGlyph done animate={false} />
-                            <span data-tip-words="" className="@max-[7rem]/complete:sr-only">Completed</span>
+                            <span data-tip-words="" className="@max-[7rem]/complete:sr-only">{i18nT("completed")}</span>
                         </span>
                     </CrumbTip>
                     </TooltipProvider>
@@ -378,29 +381,29 @@ export function RightPanelTaskHeader({
                         onBlur={done ? () => setArmed(false) : undefined}
                         data-done={done || undefined}
                         data-armed={(done && armed) || undefined}
-                        aria-label={done ? (armed ? "Mark as not done" : "Task completed") : "Mark task as complete"}
+                        aria-label={done ? (armed ? i18nT("markAsNotDone") : i18nT("taskCompleted")) : i18nT("markTaskAsComplete")}
                     >
                         <CompleteGlyph done={done} animate={justDone && done} />
                         {done ? (
                             armed ? (
                                 // "Mark as not done" where it fits, "Undo" where only "Completed" does.
                                 <>
-                                    <span aria-hidden className="hidden @[9.75rem]/complete:inline">Mark as not done</span>
-                                    <span aria-hidden className="@max-[7rem]/complete:sr-only @[9.75rem]/complete:hidden">Undo</span>
+                                    <span aria-hidden className="hidden @[9.75rem]/complete:inline">{i18nT("markAsNotDone")}</span>
+                                    <span aria-hidden className="@max-[7rem]/complete:sr-only @[9.75rem]/complete:hidden">{i18nT("undo")}</span>
                                 </>
                             ) : (
-                                <span data-tip-words="" className="@max-[7rem]/complete:sr-only">Completed</span>
+                                <span data-tip-words="" className="@max-[7rem]/complete:sr-only">{i18nT("completed")}</span>
                             )
                         ) : (
                             <>
-                                <span data-tip-words="" className="@max-[8.5rem]/complete:sr-only">Mark complete</span>
-                                <span aria-hidden className="hidden @[6.75rem]/complete:@max-[8.5rem]/complete:inline">Complete</span>
+                                <span data-tip-words="" className="@max-[8.5rem]/complete:sr-only">{i18nT("markComplete")}</span>
+                                <span aria-hidden className="hidden @[6.75rem]/complete:@max-[8.5rem]/complete:inline">{i18nT("complete")}</span>
                             </>
                         )}
                     </Button>
                     </CrumbTip>
                     {/* What the armed button now does, said to a screen reader. */}
-                    <span className="sr-only" role="status" aria-live="polite">{done && armed ? "Press again to mark as not done" : ""}</span>
+                    <span className="sr-only" role="status" aria-live="polite">{done && armed ? i18nT("pressAgainToMarkAs") : ""}</span>
                     </TooltipProvider>
                 )}
             </div>
@@ -408,7 +411,7 @@ export function RightPanelTaskHeader({
             <div className="flex shrink-0 items-center gap-0.5">
                 {isDesktop && (
                     // Under 30rem of header it folds into More, which always offers it.
-                    <Button variant="ghost" size="icon" className={cn(iconButton, hasMore && "@max-[30rem]/taskhead:hidden")} onClick={copyTaskLink} aria-label="Copy task link">
+                    <Button variant="ghost" size="icon" className={cn(iconButton, hasMore && "@max-[30rem]/taskhead:hidden")} onClick={copyTaskLink} aria-label={i18nT("copyTaskLink")}>
                         <LinkIcon className="size-4" />
                     </Button>
                 )}
@@ -417,7 +420,7 @@ export function RightPanelTaskHeader({
                 {/* Under 30rem of header it folds into More too, beside Copy link. */}
                 {isDesktop && !onPage && (
                     <Button asChild variant="ghost" size="icon" className={cn(iconButton, hasMore && "@max-[30rem]/taskhead:hidden")}>
-                        <Link href={pageHref} aria-label="Open the full page">
+                        <Link href={pageHref} aria-label={i18nT("openTheFullPage")}>
                             <ArrowUpRight className="size-4" />
                         </Link>
                     </Button>
@@ -426,12 +429,12 @@ export function RightPanelTaskHeader({
                 {hasMore && (
                     <DropdownMenu open={moreOpen} onOpenChange={(open) => (open ? void loadWorkWords().then(showMore, showMore) : setMoreOpen(false))}>
                         <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon" className={cn(iconButton, !ownMore && "@[30rem]/taskhead:hidden")} aria-label="More task actions">
+                            <Button variant="ghost" size="icon" className={cn(iconButton, !ownMore && "@[30rem]/taskhead:hidden")} aria-label={i18nT("moreTaskActions")}>
                                 <EllipsisVertical className="size-4" />
                             </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="w-56">
-                            {!words && <DropdownMenuLabel>Some of this menu didn&apos;t load. Check your connection and try again.</DropdownMenuLabel>}
+                            {!words && <DropdownMenuLabel>{i18nT("someOfThisMenuDidn")}</DropdownMenuLabel>}
                             {words && COPY_LINK && (
                                 <DropdownMenuItem onClick={copyTaskLink} aria-keyshortcuts={words.keyShortcuts(COPY_LINK)}>
                                     <LinkIcon className="mr-2 h-4 w-4" />
@@ -443,27 +446,23 @@ export function RightPanelTaskHeader({
                                 <DropdownMenuItem asChild>
                                     <Link href={pageHref} onClick={() => setMoreOpen(false)}>
                                         <ArrowUpRight className="mr-2 h-4 w-4" />
-                                        Open the full page
-                                    </Link>
+                                        {i18nT("openTheFullPage")}</Link>
                                 </DropdownMenuItem>
                             )}
                             {ownMore && <DropdownMenuSeparator />}
                             {ownMore && isAdmin && (
                                 <DropdownMenuItem onClick={() => dispatch(openUI({ key: "askApproval", data: { taskId: taskUUID } }))}>
                                     <BadgeCheck className="mr-2 h-4 w-4" />
-                                    Ask for approval…
-                                </DropdownMenuItem>
+                                    {i18nT("askForApproval")}</DropdownMenuItem>
                             )}
                             {ownMore && isAdmin && !hasGitHubLink && (
                                 <>
                                     <DropdownMenuItem onClick={() => dispatch(openUI({ key: "githubLinkTask", data: { taskId: taskUUID } }))}>
                                         <Github className="mr-2 h-4 w-4" />
-                                        Link to GitHub…
-                                    </DropdownMenuItem>
+                                        {i18nT("linkToGitHub")}</DropdownMenuItem>
                                     <DropdownMenuItem onClick={() => dispatch(openUI({ key: "createBranch", data: { taskId: taskUUID, taskName: taskName || "" } }))}>
                                         <GitBranch className="mr-2 h-4 w-4" />
-                                        Create branch…
-                                    </DropdownMenuItem>
+                                        {i18nT("createBranch")}</DropdownMenuItem>
                                 </>
                             )}
                             {ownMore && isAdmin && hasGitHubLink && (
@@ -477,8 +476,7 @@ export function RightPanelTaskHeader({
                                     }}
                                 >
                                     <Unlink className="mr-2 h-4 w-4" />
-                                    Unlink GitHub
-                                </DropdownMenuItem>
+                                    {i18nT("unlinkGitHub")}</DropdownMenuItem>
                             )}
                             {ownMore && isAdmin && canDelete && <DropdownMenuSeparator />}
                             {ownMore && canDelete && words && DELETE && (
@@ -492,7 +490,7 @@ export function RightPanelTaskHeader({
                     </DropdownMenu>
                 )}
                 {isDesktop && !onPage && (
-                    <Button variant="ghost" size="icon" className={iconButton} onClick={() => dispatch(closeRightPanel())} aria-label="Close panel">
+                    <Button variant="ghost" size="icon" className={iconButton} onClick={() => dispatch(closeRightPanel())} aria-label={i18nT("closePanel")}>
                         <X className="size-4" />
                     </Button>
                 )}

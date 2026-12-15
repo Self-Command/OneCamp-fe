@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 import dynamic from "next/dynamic"
 import { memo, useDeferredValue } from "react"
 import { useLatch } from "@/hooks/useLatch"
@@ -78,9 +79,11 @@ type ThemeChoice = "light" | "dark" | "system"
  * device", the default.
  */
 function ThemeRow({ value, onChange }: { value: ThemeChoice; onChange: (v: ThemeChoice) => void }) {
+      const { t: i18nT } = useTranslation();
+    
     return (
         <div data-theme-row="" className="w-full h-11 flex items-center gap-3 px-3">
-            <span id="drawer-theme-label" className="flex-1 truncate text-body leading-5">Theme</span>
+            <span id="drawer-theme-label" className="flex-1 truncate text-body leading-5">{i18nT("theme")}</span>
             <SegmentedControl<ThemeChoice>
                 aria-labelledby="drawer-theme-label"
                 value={value}
@@ -88,9 +91,9 @@ function ThemeRow({ value, onChange }: { value: ThemeChoice; onChange: (v: Theme
                 className="flex-nowrap rounded-[7px] bg-press p-0.5"
                 itemClassName="h-7 min-w-9 px-2 text-2xs md:h-7 rounded-[5px] data-[state=checked]:bg-raised data-[state=checked]:ring-0 data-[state=checked]:shadow-e1"
                 options={[
-                    { value: "light", label: <span className="sr-only">Light</span>, icon: Sun, title: "Light" },
-                    { value: "dark", label: <span className="sr-only">Dark</span>, icon: Moon, title: "Dark" },
-                    { value: "system", label: "Auto", title: "Match my device" },
+                    { value: "light", label: <span className="sr-only">{i18nT("light")}</span>, icon: Sun, title: i18nT("light") },
+                    { value: "dark", label: <span className="sr-only">{i18nT("dark")}</span>, icon: Moon, title: i18nT("dark") },
+                    { value: "system", label: i18nT("auto"), title: i18nT("matchMyDevice") },
                 ]}
             />
         </div>
@@ -147,6 +150,8 @@ function PlaceItems({ label, rows, onOpen }: { label: string; rows: DesktopChild
  * a move leaves it alone; what it reads itself still renders it.
  */
 export const UserProfileDrawer = memo(function UserProfileDrawer({ drawerOpenState, setOpenState }: ProfileDrawerProps) {
+      const { t: i18nT } = useTranslation();
+    
     const { logout } = useLogout()
     const router = useAppRouter()
     const dispatch = useDispatch()
@@ -195,17 +200,17 @@ export const UserProfileDrawer = memo(function UserProfileDrawer({ drawerOpenSta
                     <DrawerTitle>
                         <WorkspaceName />
                     </DrawerTitle>
-                    <DrawerDescription>App menu</DrawerDescription>
+                    <DrawerDescription>{i18nT("appMenu")}</DrawerDescription>
                 </DrawerHeader>
                 <div className="px-2 pt-1 pb-5 space-y-px">
                     {/* You first (design v3, Ph3): who you are and the state
                         you are in, and the three things you set about
                         yourself. Your avatar on the Home bar opens here. */}
-                    <DrawerSection label="You" />
+                    <DrawerSection label={i18nT("you")} />
                     <button
                         type="button"
                         data-you-row=""
-                        aria-label={`Your profile: ${displayNameOf(me)}, ${statusLine}`}
+                        aria-label={i18nT("yourProfile3", { value0: (displayNameOf(me)), value1: (statusLine) })}
                         onClick={() => handleNavigate("/app/profile")}
                         className="w-full min-h-14 flex items-center gap-3 px-3 py-2 rounded-[10px] text-left transition-colors hover:bg-hover active:bg-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70"
                     >
@@ -213,7 +218,7 @@ export const UserProfileDrawer = memo(function UserProfileDrawer({ drawerOpenSta
                         <span className="flex-1 min-w-0">
                             <span className="block truncate text-body leading-5 font-medium text-ink">{displayNameOf(me)}</span>
                             <span data-you-status="" className="block truncate text-2xs text-ink-3">
-                                {focusUntil ? <><b className="font-medium text-brand-text">In focus</b>{statusLine.slice("In focus".length)}</> : statusLine}
+                                {focusUntil ? <><b className="font-medium text-brand-text">{i18nT("inFocus")}</b>{statusLine.slice("In focus".length)}</> : statusLine}
                             </span>
                         </span>
                     </button>
@@ -224,7 +229,7 @@ export const UserProfileDrawer = memo(function UserProfileDrawer({ drawerOpenSta
                     <DrawerItem
                         icon={Smile}
                         neutralTile
-                        label={status ? "Change your status" : "Set a status"}
+                        label={status ? i18nT("changeYourStatus") : i18nT("setAStatus")}
                         onClick={() => {
                             closeDrawer()
                             dispatch(openUI({ key: "userStatusUpdate", data: { userUUID: "" } }))
@@ -233,8 +238,8 @@ export const UserProfileDrawer = memo(function UserProfileDrawer({ drawerOpenSta
                     <DrawerItem
                         icon={Focus}
                         neutralTile
-                        label={focusUntil ? "End focus time" : "Start focus time"}
-                        description={focusUntil ? statusLine : "1 hour, notifications held"}
+                        label={focusUntil ? i18nT("endFocusTime") : i18nT("startFocusTime")}
+                        description={focusUntil ? statusLine : i18nT("t1HourNotificationsHeld")}
                         disabled={focus.busy}
                         onClick={() => void (focusUntil ? focus.end() : focus.start()).then((ok) => ok && closeDrawer())}
                     />
@@ -248,41 +253,41 @@ export const UserProfileDrawer = memo(function UserProfileDrawer({ drawerOpenSta
                     {/* The theme colour, the account menu's swatches at a finger's
                         44px (hub P2's AppearanceControl, shared). */}
                     <div data-theme-swatches="" className="flex h-11 items-center gap-3 px-3">
-                        <span className="shrink-0 text-body leading-5">Colour</span>
+                        <span className="shrink-0 text-body leading-5">{i18nT("colour")}</span>
                         <ThemeSwatches touch />
                     </div>
 
                     {/* Channels used to lead this list while sitting in the bottom bar
                         two centimetres below, spending the drawer's first row on the
                         one destination that never needed it. */}
-                    <DrawerSection label="Work" />
+                    <DrawerSection label={i18nT("work")} />
                     <DrawerItem
                         icon={ClipboardCheck}
-                        label="My tasks"
+                        label={i18nT("myTasks")}
                         hue={destinationHue("/app/myTask")}
                         onClick={() => handleNavigate("/app/myTask")}
                     />
                     <DrawerItem
                         icon={InboxIcon}
-                        label="Mail"
+                        label={i18nT("mail")}
                         hue={destinationHue("/app/mail")}
                         onClick={() => handleNavigate("/app/mail")}
                     />
                     <DrawerItem
                         icon={Bookmark}
-                        label="Later"
+                        label={i18nT("later")}
                         hue={destinationHue("/app/later")}
                         onClick={() => handleNavigate("/app/later")}
                     />
                     <DrawerItem
                         icon={Calendar}
-                        label="Calendar"
+                        label={i18nT("calendar")}
                         hue={destinationHue("/app/calendar")}
                         onClick={() => handleNavigate("/app/calendar")}
                     />
                     <DrawerItem
                         icon={FileIcon}
-                        label="Docs"
+                        label={i18nT("docs")}
                         hue={destinationHue("/app/doc")}
                         onClick={() => handleNavigate("/app/doc")}
                     />
@@ -297,12 +302,12 @@ export const UserProfileDrawer = memo(function UserProfileDrawer({ drawerOpenSta
                         only by typing the URL. */}
                     <DrawerItem
                         icon={TableIcon}
-                        label="Tables"
+                        label={i18nT("tables")}
                         hue={destinationHue(tablesPath())}
                         onClick={() => handleNavigate(tablesPath())}
                     />
-                    <PlaceItems label="Starred" rows={starred} onOpen={handleNavigate} />
-                    <PlaceItems label="Recent boards" rows={recentBoards} onOpen={handleNavigate} />
+                    <PlaceItems label={i18nT("starred")} rows={starred} onOpen={handleNavigate} />
+                    <PlaceItems label={i18nT("recentBoards")} rows={recentBoards} onOpen={handleNavigate} />
 
                     {aiAvailable && (
                         <>
@@ -312,7 +317,7 @@ export const UserProfileDrawer = memo(function UserProfileDrawer({ drawerOpenSta
                                 Activity and then find the last tab. */}
                             <DrawerItem
                                 icon={Bell}
-                                label="AI activity"
+                                label={i18nT("aIActivity")}
                         hue={destinationHue("/app/inbox?tab=ai")}
                                 onClick={() => handleNavigate("/app/inbox?tab=ai")}
                             />
@@ -326,7 +331,7 @@ export const UserProfileDrawer = memo(function UserProfileDrawer({ drawerOpenSta
                             {can(CAP_AGENT_MANAGE) && (
                                 <DrawerItem
                                     icon={Sparkles}
-                                    label="Agents and skills"
+                                    label={i18nT("agentsAndSkills")}
                         hue={destinationHue("/app/settings/agents")}
                                     onClick={() => handleNavigate("/app/settings/agents")}
                                 />
@@ -334,13 +339,13 @@ export const UserProfileDrawer = memo(function UserProfileDrawer({ drawerOpenSta
                         </>
                     )}
 
-                    <DrawerSection label="Workspace" />
+                    <DrawerSection label={i18nT("workspace")} />
                     {/* Admin was reachable on a phone only through the org avatar in
                         the top bar, which is not where anyone looks for it. */}
                     {isAdmin && (
                         <DrawerItem
                             icon={Shield}
-                            label="Admin"
+                            label={i18nT("admin")}
                         hue={destinationHue("/app/admin")}
                             onClick={() => handleNavigate("/app/admin")}
                         />
@@ -348,7 +353,7 @@ export const UserProfileDrawer = memo(function UserProfileDrawer({ drawerOpenSta
 
                     <DrawerItem
                         icon={Plug}
-                        label="Connectors"
+                        label={i18nT("connectors")}
                         hue={destinationHue("/app/settings/connectors")}
                         onClick={() => handleNavigate("/app/settings/connectors")}
                     />
@@ -356,7 +361,7 @@ export const UserProfileDrawer = memo(function UserProfileDrawer({ drawerOpenSta
                     {can(CAP_WORKFLOW_MANAGE) && (
                         <DrawerItem
                             icon={Zap}
-                            label="Workflows"
+                            label={i18nT("workflows")}
                         hue={destinationHue("/app/settings/workflows")}
                             onClick={() => handleNavigate("/app/settings/workflows")}
                         />
@@ -365,7 +370,7 @@ export const UserProfileDrawer = memo(function UserProfileDrawer({ drawerOpenSta
                     {can(CAP_INVITATION_CREATE) && (
                         <DrawerItem
                             icon={MailPlus}
-                            label="Invite people"
+                            label={i18nT("invitePeople")}
                         hue={destinationHue("invite")}
                             onClick={() => handTo("invite")}
                         />
@@ -375,7 +380,7 @@ export const UserProfileDrawer = memo(function UserProfileDrawer({ drawerOpenSta
 
                     <DrawerItem
                         icon={LogOut}
-                        label="Sign out"
+                        label={i18nT("signOut")}
                         onClick={logout}
                         destructive
                     />

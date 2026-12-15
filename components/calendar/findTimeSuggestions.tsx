@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Find a time: the times everyone in the event is free, each person in their
 // own working hours and zone (calendar A3), from OneCamp and Google calendars;
@@ -74,6 +75,8 @@ export function FindTimeSuggestions({
   /** The event's start as it stands, so the chip it matches is ringed. */
   selected?: Date
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const { makeRequest, isSubmitting } = usePost()
   const [slots, setSlots] = React.useState<Suggestion[] | null>(null)
   const [unread, setUnread] = React.useState(0)
@@ -123,8 +126,7 @@ export function FindTimeSuggestions({
         <p className="text-meta text-ink-3">{slotsLine(participants.length, kept)}</p>
         <Button type="button" variant="ghost" size="xs" onClick={() => void find()} busy={isSubmitting}>
           <Sparkles />
-          Find a time
-        </Button>
+          {i18nT("findATime")}</Button>
       </div>
       {slots && kept > 0 && (
         <SlotsNote icon={EyeOff} tone="text-ink-3" ink="text-ink-3">
@@ -136,9 +138,9 @@ export function FindTimeSuggestions({
           {unreadWords(unread)}
         </SlotsNote>
       )}
-      {slots && slots.length === 0 && <p className="text-ui-sm text-ink-2">No shared free time this week. Try a shorter meeting.</p>}
+      {slots && slots.length === 0 && <p className="text-ui-sm text-ink-2">{i18nT("noSharedFreeTimeThis")}</p>}
       {slots && slots.length > 0 && slots.every((s) => s.away?.length) && (
-        <p className="text-meta text-ink-3">Nobody&apos;s free together this week. These times suit most of them.</p>
+        <p className="text-meta text-ink-3">{i18nT("nobodySFreeTogetherThis")}</p>
       )}
       {slots && slots.length > 0 && (
         // The strip scrolls sideways: an edge with more past it fades, so a
@@ -168,7 +170,7 @@ export function FindTimeSuggestions({
                       )}
                     >
                       {formatTime(s.start, tz)}
-                      {most ? <span className="ml-1 text-meta font-normal text-ink-3">{s.free.length} of {s.free.length + (s.away?.length ?? 0)}</span> : null}
+                      {most ? <span className="ml-1 text-meta font-normal text-ink-3">{s.free.length} {i18nT("of")}{" "}{s.free.length + (s.away?.length ?? 0)}</span> : null}
                     </button>
                   )
                 })}

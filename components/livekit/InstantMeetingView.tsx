@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // An instant meeting's own page, /app/meet/m/<id> (CALL-BUG-17). Its creator
 // can always come back: after leaving, reloading or losing the tab, the page
@@ -50,6 +51,8 @@ export function meetingUnavailable(status: number, code: string): { title: strin
 }
 
 export function InstantMeetingView({ meetingId }: { meetingId: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const router = useRouter()
   const confirm = useConfirm()
   const self = useFetchOnlyOnce<UserProfileInterface>(GetEndpointUrl.SelfProfile)
@@ -114,7 +117,7 @@ export function InstantMeetingView({ meetingId }: { meetingId: string }) {
     return <MemberCallEnd call={life} noun="meeting" onBack={back} companion={companion?.onJoin} />
   }
   if (unavailable && life.phase !== "in-call") {
-    return <CallRemoved kind="unavailable" title={unavailable.title} detail={unavailable.detail} primary={{ label: "Start a new meeting", onClick: () => router.push("/app/meet/instant") }} onBack={back} />
+    return <CallRemoved kind="unavailable" title={unavailable.title} detail={unavailable.detail} primary={{ label: i18nT("startANewMeeting"), onClick: () => router.push("/app/meet/instant") }} onBack={back} />
   }
   if (life.phase === "left") return <MemberCallEnd call={life} noun="meeting" onBack={back} companion={companion?.onJoin} />
   if (life.phase === "in-call" && life.token) {

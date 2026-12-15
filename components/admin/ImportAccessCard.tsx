@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Admin > Import and export: what earlier imports let everyone in their
 // projects see, re-checked against each import's own tool with the
@@ -138,6 +139,8 @@ export function importedLine(imp: ImportAccess): string {
 }
 
 function ImportRow({ imp, onOpen }: { imp: ImportAccess; onOpen(): void }) {
+    const { t: i18nT } = useTranslation();
+  
   const title = importTitle(imp)
   const { word, tone } = stateWord(imp.state)
   const waits = imp.state === "needs_admin"
@@ -161,9 +164,9 @@ function ImportRow({ imp, onOpen }: { imp: ImportAccess; onOpen(): void }) {
           size="sm"
           className="min-w-[4.75rem]"
           onClick={onOpen}
-          aria-label={`${waits ? "Review" : "See"} ${title}, imported ${shortDate(new Date(imp.ran_at))}`}
+          aria-label={i18nT("imported", { value0: ((waits ? i18nT("importedReview") : i18nT("importedSee"))), value1: (title), value2: (shortDate(new Date(imp.ran_at))) })}
         >
-          {waits ? "Review…" : "See…"}
+          {waits ? i18nT("review") : i18nT("see")}
         </Button>
       </div>
     </li>
@@ -196,6 +199,8 @@ export function projectLine(p: ImportAccessProject, provider: string): string | 
 }
 
 function ProjectBlock({ project, provider }: { project: ImportAccessProject; provider: string }) {
+    const { t: i18nT } = useTranslation();
+  
   // An undone project's counts say what its re-check did, which was put back.
   const lines = project.state === "undone" ? [] : countLines(project, provider)
   const lists = taskLists(project, provider)
@@ -204,8 +209,8 @@ function ProjectBlock({ project, provider }: { project: ImportAccessProject; pro
   return (
     <li className="py-3" data-access-project={project.project_uuid}>
       <p className="flex items-center gap-2 text-ui font-medium text-ink">
-        <span className="truncate">{project.name || "Untitled project"}</span>
-        {project.archived ? <span className="shrink-0 rounded-sm bg-hover px-1.5 text-meta text-ink-3">Archived</span> : null}
+        <span className="truncate">{project.name || i18nT("untitledProject")}</span>
+        {project.archived ? <span className="shrink-0 rounded-sm bg-hover px-1.5 text-meta text-ink-3">{i18nT("archived2")}</span> : null}
       </p>
       {line ? <p className="mt-1 text-meta text-ink-3">{line}</p> : null}
       {lines.length > 0 ? (
@@ -224,7 +229,7 @@ function ProjectBlock({ project, provider }: { project: ImportAccessProject; pro
             {l.ids.map((id, i) => (
               <li key={id}>
                 <Link href={`/app/task/${id}`} className="inline-flex h-11 items-center rounded-md px-2 text-xs font-medium text-brand-text md:h-7">
-                  Task {i + 1}
+                  {i18nT("task")}{" "}{i + 1}
                 </Link>
               </li>
             ))}
@@ -280,6 +285,8 @@ const QUESTIONS: Record<Exclude<ImportAccessChoice, "recheck">, { title: string;
 }
 
 function AccessDialog({ imp, onClose }: { imp: ImportAccess; onClose(): void }) {
+    const { t: i18nT } = useTranslation();
+  
   const title = importTitle(imp)
   const [busy, setBusy] = React.useState<ImportAccessChoice | null>(null)
   const [problem, setProblem] = React.useState("")
@@ -294,7 +301,7 @@ function AccessDialog({ imp, onClose }: { imp: ImportAccess; onClose(): void }) 
       toast({ title: await chooseForImportAccess(imp.import_id, choice) })
       onClose()
     } catch (e) {
-      setProblem(apiErrorMessage(e, "Couldn't do that. Try again."))
+      setProblem(apiErrorMessage(e, i18nT("couldnTDoThatTry")))
     } finally {
       setBusy(null)
       await appMutate(IMPORT_ACCESS_KEY)
@@ -321,33 +328,29 @@ function AccessDialog({ imp, onClose }: { imp: ImportAccess; onClose(): void }) 
           <>
             {imp.state === "needs_admin" ? (
               <Button variant="ghost" className="sm:mr-auto" onClick={() => ask("contain")} {...busyWith(busy, "contain")}>
-                Keep to admins
-              </Button>
+                {i18nT("keepToAdmins")}</Button>
             ) : null}
             {undoable ? (
               <Button variant="ghost" className="text-danger-ink hover:text-danger-ink sm:mr-auto" onClick={() => ask("undo")} {...busyWith(busy, "undo")}>
-                Undo changes
-              </Button>
+                {i18nT("undoChanges")}</Button>
             ) : null}
             {imp.state === "needs_admin" ? (
               <Button variant="secondary" onClick={() => ask("keep")} {...busyWith(busy, "keep")}>
-                Keep as it is
-              </Button>
+                {i18nT("keepAsItIs")}</Button>
             ) : null}
             {recheckable ? (
               <Button onClick={() => void choose("recheck")} {...busyWith(busy, "recheck")}>
-                Re-check with my connection
-              </Button>
+                {i18nT("reCheckWithMyConnection")}</Button>
             ) : (
-              <Button onClick={onClose}>Done</Button>
+              <Button onClick={onClose}>{i18nT("done")}</Button>
             )}
           </>
         ) : (
-          <Button onClick={onClose}>Done</Button>
+          <Button onClick={onClose}>{i18nT("done")}</Button>
         )
       }
     >
-      <ul aria-label={`Projects ${title} made`} className="divide-y divide-line">
+      <ul aria-label={i18nT("projectsMade", { value0: (title) })} className="divide-y divide-line">
         {imp.projects.map((p) => (
           <ProjectBlock key={p.project_uuid} project={p} provider={imp.provider} />
         ))}
@@ -371,6 +374,8 @@ const OWN_CONNECTION = "with the connection it was made with, where that still w
 const SECTION_ID = "import-access"
 
 export default function ImportAccessCard() {
+    const { t: i18nT } = useTranslation();
+  
   const access = useImportAccess()
   const [openId, setOpenId] = React.useState<string | null>(null)
   const imports = access.data?.imports ?? []
@@ -381,22 +386,22 @@ export default function ImportAccessCard() {
   return (
     <SettingsSection
       id={SECTION_ID}
-      title="Earlier imports re-checked"
+      title={i18nT("earlierImportsReChecked")}
       description={
         !access.data
-          ? "What earlier imports let everyone in their projects see, re-checked against each import's tool."
+          ? i18nT("whatEarlierImportsLetEveryone")
           : needYou > 0
-            ? `Each was re-checked against its tool ${OWN_CONNECTION}. ${needYou === 1 ? "1 needs" : `${n(needYou)} need`} you: choose what happens to ${needYou === 1 ? "it" : "each"}.`
+            ? i18nT("eachWasReCheckedAgainst", { value0: (OWN_CONNECTION), value1: ((needYou === 1 ? i18nT("eachWasReCheckedAgainst1Needs") : i18nT("eachWasReCheckedAgainstNeed", { value0: (n(needYou)) }))), value2: ((needYou === 1 ? i18nT("eachWasReCheckedAgainstIt") : i18nT("eachWasReCheckedAgainstEach"))) })
             : imports.some((i) => i.state === "rechecking")
-              ? `Re-checking each against its tool ${OWN_CONNECTION}…`
-              : `Each was re-checked against its tool ${OWN_CONNECTION}.`
+              ? i18nT("reCheckingEachAgainstIts", { value0: (OWN_CONNECTION) })
+              : i18nT("eachWasReCheckedAgainst2", { value0: (OWN_CONNECTION) })
       }
     >
       <SettingsCard>
         {access.isError && !access.data ? (
           <SettingsCardError what="the earlier imports' re-check" onRetry={() => void access.mutate()} />
         ) : (
-          <ul aria-label="Earlier imports re-checked" className="divide-y divide-line">
+          <ul aria-label={i18nT("earlierImportsReChecked")} className="divide-y divide-line">
             {imports.map((i) => (
               <ImportRow key={i.import_id} imp={i} onOpen={() => setOpenId(i.import_id)} />
             ))}

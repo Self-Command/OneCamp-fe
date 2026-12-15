@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useFetch } from "@/hooks/useFetch";
 import { GetEndpointUrl } from "@/services/endPoints";
@@ -10,6 +11,8 @@ import type { DocInfoResponse } from "@/types/doc";
  * said "Comments" alone).
  */
 export function MobileTopNavigationBarSecondDoc({ docId, page }: { docId: string; page?: string }) {
+      const { t: i18nT } = useTranslation();
+    
     const docInfo = useFetch<DocInfoResponse>(
         docId ? `${GetEndpointUrl.GetDocInfo}/${docId}` : "",
     );
@@ -18,7 +21,7 @@ export function MobileTopNavigationBarSecondDoc({ docId, page }: { docId: string
     return (
         <div className="flex justify-center items-center min-w-0 px-2">
             <span data-doc-phone-title="" className="text-base font-semibold text-foreground truncate">
-                {page ? (title ? `${page} · ${title}` : page) : title || "Doc"}
+                {page ? (title ? `${page} · ${title}` : page) : title || i18nT("doc")}
             </span>
         </div>
     );

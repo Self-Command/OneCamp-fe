@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { Hand } from "@/lib/icons"
 
@@ -8,6 +9,8 @@ import { Hand } from "@/lib/icons"
  * person running the call sees who is next without reading names.
  */
 export function HandBadge({ place, className }: { place: number; className?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <span
       data-hand-badge={place}
@@ -18,7 +21,7 @@ export function HandBadge({ place, className }: { place: number; className?: str
     >
       <Hand aria-hidden />
       {place}
-      <span className="sr-only">{place === 1 ? ", hand raised, next to speak" : `, hand raised, ${place} in line`}</span>
+      <span className="sr-only">{place === 1 ? i18nT("handRaisedNextToSpeak") : i18nT("handRaisedInLine", { value0: (place) })}</span>
     </span>
   )
 }

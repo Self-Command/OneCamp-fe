@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 
@@ -20,6 +21,8 @@ const HUE_WHEEL = "conic-gradient(var(--camp-moss) 0 60deg, var(--camp-sun) 0 12
  * action a finger's height, with Done.
  */
 export function BulkBar({ ids, onMove, onColourSheet, onClear }: { ids: string[]; onMove: () => void; onColourSheet: () => void; onClear: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const phone = useSheetMode()
   const n = ids.length
   const count = `${n} selected`
@@ -28,20 +31,17 @@ export function BulkBar({ ids, onMove, onColourSheet, onClear }: { ids: string[]
     return (
       <div
         role="toolbar"
-        aria-label="Selected items"
+        aria-label={i18nT("selectedItems")}
         data-bulk-bar="phone"
         className="content-rise fixed inset-x-0 bottom-0 z-[var(--z-popover)] flex items-center gap-2 bg-pop px-3 pb-[max(env(safe-area-inset-bottom),12px)] pt-3 shadow-e4"
       >
         <span className="min-w-0 flex-1 truncate text-ui font-medium tabular-nums text-ink">{count}</span>
         <Button variant="secondary" className="h-11" disabled={n === 0} onClick={onColourSheet}>
-          Colour
-        </Button>
+          {i18nT("colour")}</Button>
         <Button variant="secondary" className="h-11" disabled={n === 0} onClick={onMove}>
-          Move to…
-        </Button>
+          {i18nT("moveTo")}</Button>
         <Button className="h-11" onClick={onClear}>
-          Done
-        </Button>
+          {i18nT("done")}</Button>
       </div>
     )
   }
@@ -49,29 +49,29 @@ export function BulkBar({ ids, onMove, onColourSheet, onClear }: { ids: string[]
   if (n === 0) return null
   return (
     <div className="pointer-events-none sticky bottom-4 z-[6] mt-3 flex justify-center" data-bulk-bar="">
-      <FloatingBar label="Selected items" className="pointer-events-auto" onEscape={onClear}>
+      <FloatingBar label={i18nT("selectedItems")} className="pointer-events-auto" onEscape={onClear}>
         <span className="px-2 text-ui-sm font-medium tabular-nums text-ink">{count}</span>
         <FloatingBarDivider />
         <DropdownMenu modal={false}>
           <DropdownMenuTrigger asChild>
-            <FloatingBarButton label="Colour">
+            <FloatingBarButton label={i18nT("colour")}>
               {/* The six hues to pick from, round as a row's colour dot: an
                   empty square beside the rows' checks read as one more box to
                   tick (design review, 21 Oct). */}
               <span aria-hidden="true" data-colour-glyph="pick" className="size-3.5 shrink-0 rounded-full" style={{ background: HUE_WHEEL }} />
-              <span>Colour</span>
+              <span>{i18nT("colour")}</span>
             </FloatingBarButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent side="top" align="center" sideOffset={8} className="w-44">
             <ColourItems ids={ids} />
           </DropdownMenuContent>
         </DropdownMenu>
-        <FloatingBarButton label="Move to…" onClick={onMove}>
+        <FloatingBarButton label={i18nT("moveTo")} onClick={onMove}>
           <ArrowRightToLine />
-          <span>Move to…</span>
+          <span>{i18nT("moveTo")}</span>
         </FloatingBarButton>
         <FloatingBarDivider />
-        <FloatingBarButton label="Clear the selection" onClick={onClear}>
+        <FloatingBarButton label={i18nT("clearTheSelection")} onClick={onClear}>
           <X />
         </FloatingBarButton>
       </FloatingBar>

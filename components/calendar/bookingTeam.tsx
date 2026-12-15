@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A booking page's hosts (gcal-7 H4w), in its owner's editor: the page is
 // theirs alone, booked with members together, or theirs and members' in turn.
@@ -35,6 +36,8 @@ export function BookingTeam({
   onMode: (mode: TeamMode) => void
   onHosts: (hosts: BookingHost[]) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const id = React.useId()
   const team = mode !== "solo"
   const picked: PickedPerson[] = hosts.map((h) => ({ uuid: h.user_id, name: h.name }))
@@ -48,13 +51,13 @@ export function BookingTeam({
   const leaving = activeHosts(opened)
   return (
     <fieldset className="grid min-w-0 gap-2" data-booking-team="">
-      <legend className="mb-1.5 text-ui-sm font-medium text-ink">Hosts</legend>
-      <SegmentedControl<TeamMode> aria-label="Who hosts this page" value={mode} onValueChange={onMode} options={TEAM_MODES} />
+      <legend className="mb-1.5 text-ui-sm font-medium text-ink">{i18nT("hosts")}</legend>
+      <SegmentedControl<TeamMode> aria-label={i18nT("whoHostsThisPage")} value={mode} onValueChange={onMode} options={TEAM_MODES} />
       <p className="text-meta text-ink-3">{TEAM_MODES.find((m) => m.value === mode)?.says}</p>
       {team ? (
         <>
           {hosts.length > 0 ? (
-            <ul className="flex flex-wrap gap-1.5" aria-label="Hosts">
+            <ul className="flex flex-wrap gap-1.5" aria-label={i18nT("hosts")}>
               {hosts.map((h) => (
                 <li key={h.user_id} data-host={h.name} className="inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-sm bg-raised py-0.5 pl-2.5 pr-0.5 text-ui-sm text-ink shadow-e1">
                   <span className="truncate font-medium">{h.name}</span>
@@ -64,8 +67,8 @@ export function BookingTeam({
                     size="icon-sm"
                     variant="ghost"
                     className="shrink-0 max-sm:size-11 pointer-coarse:size-11"
-                    aria-label={`Remove ${h.name}`}
-                    title="Remove host"
+                    aria-label={i18nT("remove2", { value0: (h.name) })}
+                    title={i18nT("removeHost")}
                     onClick={() => onHosts(hosts.filter((x) => x.user_id !== h.user_id))}
                   >
                     <X />
@@ -76,16 +79,16 @@ export function BookingTeam({
           ) : null}
           {activeHosts(hosts).length < MAX_HOSTS ? (
             <div className="grid gap-1.5">
-              <Label htmlFor={id}>Add a host</Label>
-              <PeoplePicker id={id} value={picked} onChange={pick} exclude={ownerId ? [ownerId] : undefined} showChosen={false} placeholder="Add members by name" />
+              <Label htmlFor={id}>{i18nT("addAHost")}</Label>
+              <PeoplePicker id={id} value={picked} onChange={pick} exclude={ownerId ? [ownerId] : undefined} showChosen={false} placeholder={i18nT("addMembersByName")} />
             </div>
           ) : (
-            <p className="text-meta text-ink-3">A team page has up to {MAX_HOSTS} hosts besides you.</p>
+            <p className="text-meta text-ink-3">{i18nT("aTeamPageHasUp")}{" "}{MAX_HOSTS} {i18nT("hostsBesidesYou")}</p>
           )}
-          <p className="text-meta text-ink-3">Each host is asked first; their busy time counts once they accept.</p>
+          <p className="text-meta text-ink-3">{i18nT("eachHostIsAskedFirst")}</p>
         </>
       ) : leaving.length > 0 ? (
-        <p className="text-meta text-ink-2">Saving takes {andList(leaving.map((h) => h.name))} off this page.</p>
+        <p className="text-meta text-ink-2">{i18nT("savingTakes")}{" "}{andList(leaving.map((h) => h.name))} {i18nT("offThisPage")}</p>
       ) : null}
     </fieldset>
   )

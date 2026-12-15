@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { HelpCircle, Shield, UserPlus, Users } from "@/lib/icons"
 import { ClipboardList } from "lucide-react"
@@ -50,6 +51,8 @@ interface OrgDrawerProps {
  * install.
  */
 export function OrgDrawer({ drawerOpenState, setOpenState }: OrgDrawerProps) {
+      const { t: i18nT } = useTranslation();
+    
     const router = useRouter()
     const selfProfile = useFetchOnlyOnce<UserProfileInterface>(GetEndpointUrl.SelfProfile)
     const { can } = useCapabilities()
@@ -73,7 +76,7 @@ export function OrgDrawer({ drawerOpenState, setOpenState }: OrgDrawerProps) {
             <DrawerContent {...phoneSheet}>
                 <DrawerHeader className="sr-only">
                     <DrawerTitle>{orgName}</DrawerTitle>
-                    <DrawerDescription>The workspace menu.</DrawerDescription>
+                    <DrawerDescription>{i18nT("theWorkspaceMenu")}</DrawerDescription>
                 </DrawerHeader>
                 <div className="px-2 pt-1 pb-5 space-y-px">
                     <div data-org-head="" className="flex items-center gap-3 px-3 pt-2 pb-3">
@@ -86,13 +89,13 @@ export function OrgDrawer({ drawerOpenState, setOpenState }: OrgDrawerProps) {
                     {selfProfile.data?.data.user_is_admin && <PlanSheetRow onGo={closeDrawer} />}
                     <DrawerItem
                         icon={ClipboardList}
-                        label="Projects"
+                        label={i18nT("projects")}
                         hue={destinationHue(app_project_path)}
                         onClick={() => handleNavigate(app_project_path)}
                     />
                     <DrawerItem
                         icon={Users}
-                        label="Teams"
+                        label={i18nT("teams")}
                         hue={destinationHue(app_team_path)}
                         onClick={() => handleNavigate(app_team_path)}
                     />
@@ -101,7 +104,7 @@ export function OrgDrawer({ drawerOpenState, setOpenState }: OrgDrawerProps) {
                         <DrawerItem
                             icon={UserPlus}
                             neutralTile
-                            label="Invite people"
+                            label={i18nT("invitePeople")}
                             onClick={() => handTo("invite")}
                         />
                     )}
@@ -109,8 +112,8 @@ export function OrgDrawer({ drawerOpenState, setOpenState }: OrgDrawerProps) {
                     {selfProfile.data?.data.user_is_admin && (
                         <DrawerItem
                             icon={Shield}
-                            label="Admin"
-                            description="Audit, agents, SSO"
+                            label={i18nT("admin")}
+                            description={i18nT("auditAgentsSSO")}
                             hue={destinationHue(app_admin)}
                             onClick={() => handleNavigate(app_admin)}
                         />
@@ -119,7 +122,7 @@ export function OrgDrawer({ drawerOpenState, setOpenState }: OrgDrawerProps) {
                         <DrawerItem
                             icon={HelpCircle}
                             neutralTile
-                            label="Help and docs"
+                            label={i18nT("helpAndDocs")}
                             onClick={() => {
                                 closeDrawer()
                                 window.open(help, "_blank", "noopener,noreferrer")

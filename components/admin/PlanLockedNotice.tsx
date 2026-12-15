@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { ArrowRight, Lock } from "@/lib/icons"
 import { UPGRADE_STEPS } from "@/lib/plan/upgradeSteps"
@@ -27,12 +28,13 @@ export function PlanLockedNotice({
   upgradeUrl?: string
   className?: string
 }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <PlanNote role="note" data-plan-locked="" icon={<Lock />} className={className}>
-      <p className="text-sm font-medium text-foreground">{what} needs a OneCamp licence.</p>
+      <p className="text-sm font-medium text-foreground">{what} {i18nT("needsAOneCampLicence")}</p>
       <p className="mt-0.5 text-xs text-muted-foreground text-pretty">
-        The free plan has everything a team uses, but not company controls: single sign-on, LDAP, SCIM and audit export.
-      </p>
+        {i18nT("theFreePlanHasEverything")}</p>
       <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
         {upgradeUrl && (
           <a

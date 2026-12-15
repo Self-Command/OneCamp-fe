@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useMemo, useState, useEffect } from "react"
 import { SearchField } from "@/components/search/searchField"
@@ -8,6 +9,8 @@ import { ChannelListTabAllActive } from "@/components/channel/channelListTabAllA
 import { debounceUtil } from "@/lib/utils/helpers/debounce"
 
 export const ChannelListTabContent = ({ selectedTab, onDiscover }: { selectedTab: string; onDiscover?: () => void }) => {
+      const { t: i18nT } = useTranslation();
+    
     const [inputValue, setInputValue] = useState("")
     const [searchQuery, setSearchQuery] = useState("")
 
@@ -48,7 +51,7 @@ export const ChannelListTabContent = ({ selectedTab, onDiscover }: { selectedTab
                 <SearchField
                     onChange={handleChSearchOnChange}
                     value={inputValue}
-                    placeholder="Search channels…"
+                    placeholder={i18nT("searchChannels")}
                     className="max-w-[880px]"
                 />
             </div>

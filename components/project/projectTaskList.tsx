@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { useStableCallback } from "@/hooks/useStableCallback"
@@ -63,6 +64,8 @@ const EMPTY_SORT_FILTER: sortingAndFilterOptionInterface = { sort: [], filters: 
 const NO_TASKS: TaskInfoInterface[] = []
 
 export const ProjectTaskList = ({ searchQuery, projectId, search }: { searchQuery: string; projectId: string; search?: ReactNode }) => {
+      const { t: i18nT } = useTranslation();
+    
     const searchParams = useSearchParams()
 
     const [urlParams, setUrlParams] = useState<string>("")
@@ -349,9 +352,9 @@ export const ProjectTaskList = ({ searchQuery, projectId, search }: { searchQuer
                         }}
                     >
                         {selectionMode ? (
-                            <><X className="h-3.5 w-3.5" /> Done</>
+                            <><X className="h-3.5 w-3.5" /> {i18nT("done")}</>
                         ) : (
-                            <><ListChecks className="h-3.5 w-3.5" /> Select</>
+                            <><ListChecks className="h-3.5 w-3.5" /> {i18nT("select2")}</>
                         )}
                     </Button>
                 )}
@@ -365,11 +368,10 @@ export const ProjectTaskList = ({ searchQuery, projectId, search }: { searchQuer
                         onClick={handleSelectAll}
                     >
                         <ListChecks className="h-3.5 w-3.5" />
-                        {selectedTaskUUIDs.size === taskListState.length ? "Clear selection" : "Select all"}
+                        {selectedTaskUUIDs.size === taskListState.length ? i18nT("clearSelection") : i18nT("selectAll")}
                     </Button>
                     <Badge variant="secondary" className="text-xs">
-                        {selectedTaskUUIDs.size} selected
-                    </Badge>
+                        {selectedTaskUUIDs.size} {i18nT("selected")}</Badge>
                 </div>
             )}
             <Separator className="shrink-0" />
@@ -379,7 +381,7 @@ export const ProjectTaskList = ({ searchQuery, projectId, search }: { searchQuer
                 <ErrorState subject="this project's tasks" onRetry={() => void projectInfo.mutate()} />
             ) : !projectInfo.isLoading && projectInfo.data && taskListState.length === 0 && (projectInfo.data.data.project_tasks?.length ?? 0) === 0 ? (
                 searchQuery ? (
-                    <EmptyState illustration={<SpotSearch />} title={`No tasks match “${searchQuery}”.`} />
+                    <EmptyState illustration={<SpotSearch />} title={i18nT("noTasksMatch2", { value0: (searchQuery) })} />
                 ) : (
                     <NoProjectTasks projectId={projectId} canCreate={access.create_tasks} admin={admin} />
                 )
@@ -415,8 +417,7 @@ export const ProjectTaskList = ({ searchQuery, projectId, search }: { searchQuer
                             onClick={() => dispatch(openUI({ key: 'githubBulkLinkTask', data: { taskIds: Array.from(selectedTaskUUIDs) } }))}
                         >
                             <Github className="h-3.5 w-3.5" />
-                            Link to GitHub…
-                        </Button>
+                            {i18nT("linkToGitHub")}</Button>
                         <Button
                             data-tone="danger"
                             size="sm"
@@ -426,10 +427,9 @@ export const ProjectTaskList = ({ searchQuery, projectId, search }: { searchQuer
                             disabled={bulkUnlinking}
                         >
                             <Unlink className="h-3.5 w-3.5" />
-                            Unlink GitHub
-                        </Button>
+                            {i18nT("unlinkGitHub")}</Button>
                         <Button
- aria-label="Exit selection mode"                            variant="ghost"
+ aria-label={i18nT("exitSelectionMode")}                            variant="ghost"
                             size="sm"
                             className="h-7 w-7 p-0 rounded-full"
                             onClick={handleExitSelectionMode}

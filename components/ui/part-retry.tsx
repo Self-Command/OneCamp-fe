@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import type { ComponentProps } from "react"
 import { RefreshCw, WifiOff } from "@/lib/icons"
@@ -12,18 +13,20 @@ import { cn } from "@/lib/utils/helpers/cn"
  * by itself once the browser is back online.
  */
 export function PartRetry({ what, retry, className }: { what: string; retry: () => void; className?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <button
       type="button"
       onClick={retry}
       data-part-failed=""
-      title="Check your connection, then try again."
+      title={i18nT("checkYourConnectionThenTry")}
       className={cn("inline-flex min-h-11 min-w-0 items-center gap-1.5 rounded-md px-2 py-1 text-left text-meta text-ink-2 hover:bg-hover hover:text-ink md:min-h-7", className)}
     >
       <RefreshCw className="size-3.5 shrink-0" aria-hidden="true" />
       <span className="min-w-0">
-        {`Couldn't load ${what}. `}
-        <span className="whitespace-nowrap">Try again</span>
+        {i18nT("couldnTLoad3", { value0: (what) })}
+        <span className="whitespace-nowrap">{i18nT("tryAgain")}</span>
       </span>
     </button>
   )

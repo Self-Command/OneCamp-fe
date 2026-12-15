@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { memo } from "react"
 import { useComposerTarget } from "@/components/conversation/ComposerHost"
@@ -18,6 +19,8 @@ import type { UserProfileInterface } from "@/types/user"
  * changing redraws this and not the row. Nothing outside a conversation.
  */
 export const PinnedMark = memo(function PinnedMark({ messageId, line = false }: { messageId?: string; line?: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   const conversation = rowConversation(useComposerTarget(), messageId)
   const pin = usePins(conversation).byMessage.get(messageId ?? "")
   const self = useFetchOnlyOnce<UserProfileInterface>(GetEndpointUrl.SelfProfile).data?.data?.user_uuid
@@ -26,12 +29,12 @@ export const PinnedMark = memo(function PinnedMark({ messageId, line = false }: 
   return (
     <span
       data-pinned=""
-      title={`Pinned by ${by}`}
+      title={i18nT("pinnedBy", { value0: (by) })}
       className={cn("flex min-w-0 shrink items-center gap-1 text-meta font-medium text-camp-sun-ink", line && "mb-0.5 h-5")}
     >
       <Pin className="size-3 shrink-0" aria-hidden="true" />
       <span className="truncate">
-        Pinned<span className="hidden sm:inline"> by {by}</span>
+        {i18nT("pinned")}<span className="hidden sm:inline"> {i18nT("by")}{" "}{by}</span>
       </span>
     </span>
   )

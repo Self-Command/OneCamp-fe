@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Settings for fields that reach into another table:
 //  - what a relation links to: OneCamp items, or a table's rows, with the
@@ -101,6 +102,8 @@ export function RelationSettings({
   draft: RelationDraft
   onChange: (d: RelationDraft) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const id = React.useId()
   const made = field ? relationOf(field) : undefined
   // A link to a table's rows keeps its table: one to another is a new relation.
@@ -124,27 +127,24 @@ export function RelationSettings({
           className="mt-0.5 h-3.5 w-3.5"
         />
         <span>
-          Also show these links in {name}
-          {t && !canChange(t) ? " (only someone who can change it can add that)" : ""}
+          {i18nT("alsoShowTheseLinksIn")}{" "}{name}
+          {t && !canChange(t) ? i18nT("onlySomeoneWhoCanChange") : ""}
         </span>
       </label>
       {draft.two_way && t && here && t.id !== here.id && here.visibility === "private" && t.visibility !== "private" && (
         <p className="text-2xs leading-snug text-warning-ink">
-          {here.name} is private, but everyone who can open {t.name} will see a column there named after it. Its rows and links stay hidden
-          from them.
-        </p>
+          {here.name} {i18nT("isPrivateButEveryoneWho")}{" "}{t.name} {i18nT("willSeeAColumnThere")}</p>
       )}
     </>
   )
   if (fixed) {
     return (
       <div className="space-y-1">
-        <p className={labelClass}>Links to</p>
-        <p className="text-sm">Rows of {made.tableName ?? "a table you can't open"}</p>
+        <p className={labelClass}>{i18nT("linksTo")}</p>
+        <p className="text-sm">{i18nT("rowsOf")}{" "}{made.tableName ?? i18nT("aTableYouCanT")}</p>
         <p className="text-2xs leading-snug text-muted-foreground">
-          {made.inverseOf ? "These are the links that table makes to this one. " : ""}
-          {made.inverse ? `These links show in ${made.tableName ?? "that table"} too. ` : ""}To link to another table, add a new relation.
-        </p>
+          {made.inverseOf ? i18nT("theseAreTheLinksThat") : ""}
+          {made.inverse ? i18nT("theseLinksShowInToo", { value0: (made.tableName ?? i18nT("theseLinksShowInTooThatTable")) }) : ""}{i18nT("toLinkToAnotherTable")}</p>
         {oneWay && made.tableName && showIn(tables.find((t) => t.id === made.tableId), made.tableName)}
       </div>
     )
@@ -154,16 +154,15 @@ export function RelationSettings({
     <div className="space-y-2">
       <div className="space-y-1">
         <label htmlFor={`${id}-target`} className={labelClass}>
-          Links to
-        </label>
+          {i18nT("linksTo")}</label>
         <LinkSelect id={`${id}-target`} value={draft.relation_target} options={RELATION_TARGETS} onChange={(v) => onChange({ relation_target: v })} />
       </div>
       {draft.relation_target === "table" && (
         <>
           <LinkSelect
-            label="Table"
+            label={i18nT("table")}
             value={draft.table_id ?? ""}
-            placeholder="Choose a table…"
+            placeholder={i18nT("chooseATable")}
             options={tables.map((t) => ({ value: t.id, label: t.id === tableId ? `${t.name} (this table)` : t.name }))}
             onChange={(v) => {
               const next = tables.find((t) => t.id === v)
@@ -274,10 +273,12 @@ function conditionKey(w: RollupCondition, field?: TableField): string {
 
 /** The rollup's conditions: only the linked rows that meet all of them are added up. */
 function RollupConditions({ fields, where, onChange }: { fields: TableField[]; where: RollupCondition[]; onChange: (w: RollupCondition[]) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const set = (i: number, w: RollupCondition) => onChange(where.map((x, j) => (j === i ? w : x)))
   return (
     <div className="space-y-1.5">
-      <p className={labelClass}>Only rows where</p>
+      <p className={labelClass}>{i18nT("onlyRowsWhere")}</p>
       {where.map((w, i) => {
         const field = fields.find((f) => f.id === w.field)
         const ops = conditionOps(field)
@@ -288,9 +289,9 @@ function RollupConditions({ fields, where, onChange }: { fields: TableField[]; w
             <div className="flex items-center gap-1">
               <div className="min-w-0 flex-1">
                 <LinkSelect
-                  label="Condition's field"
+                  label={i18nT("conditionSField")}
                   value={w.field}
-                  placeholder="Field"
+                  placeholder={i18nT("field")}
                   options={fields.map((f) => ({ value: f.id, label: f.name }))}
                   onChange={(v) => {
                     const first = conditionOps(fields.find((f) => f.id === v))[0]
@@ -300,9 +301,9 @@ function RollupConditions({ fields, where, onChange }: { fields: TableField[]; w
               </div>
               <div className="w-32 shrink-0">
                 <LinkSelect
-                  label="Condition"
+                  label={i18nT("condition")}
                   value={key}
-                  placeholder="is"
+                  placeholder={i18nT("is")}
                   options={ops.map((o) => ({ value: o.key, label: o.label }))}
                   onChange={(v) => {
                     const o = ops.find((x) => x.key === v)!
@@ -312,7 +313,7 @@ function RollupConditions({ fields, where, onChange }: { fields: TableField[]; w
               </div>
               <button
                 type="button"
-                aria-label="Remove the condition"
+                aria-label={i18nT("removeTheCondition")}
                 data-touch-target=""
                 onClick={() => onChange(where.filter((_, j) => j !== i))}
                 className="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-ink-3 hover:bg-hover hover:text-ink"
@@ -322,8 +323,8 @@ function RollupConditions({ fields, where, onChange }: { fields: TableField[]; w
             </div>
             {needsValue && conditionOps(field).find((o) => o.key === key)?.value === undefined ? (
               <input
-                aria-label="Condition's value"
-                placeholder="Value"
+                aria-label={i18nT("conditionSValue")}
+                placeholder={i18nT("value")}
                 value={w.value ?? ""}
                 onChange={(e) => set(i, { ...w, value: e.target.value })}
                 className="h-8 w-full rounded-lg bg-raised px-2.5 text-ui text-ink shadow-e1 outline-none placeholder:text-ink-3 focus:focus-halo"
@@ -343,8 +344,7 @@ function RollupConditions({ fields, where, onChange }: { fields: TableField[]; w
           className="inline-flex h-7 items-center gap-1 rounded-md px-1.5 text-ui-sm font-medium text-ink-2 hover:bg-hover hover:text-ink"
         >
           <Plus className="size-3.5" aria-hidden />
-          Add a condition
-        </button>
+          {i18nT("addACondition")}</button>
       ) : null}
     </div>
   )
@@ -355,6 +355,8 @@ const LINK_ORDER = "link-order"
 
 /** The order a rollup adds up its linked rows in, and how many of the first: Airtable's sorted rollups and first N (airtable-02). */
 function RollupOrder({ fields, all, draft, onChange }: { fields: TableField[]; all: TableField[]; draft: RollupDraft; onChange: (d: RollupDraft) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const by = fields.find((f) => f.id === draft.sort)
   const words = sortWords(by)
   // A saved sort by a field since deleted, or one it can't sort by, shows as
@@ -364,20 +366,20 @@ function RollupOrder({ fields, all, draft, onChange }: { fields: TableField[]; a
   const unusable = draft.sort && !by ? [{ value: draft.sort, label: kept ? `Can't sort by ${kept.name}` : "Can't sort by a deleted field", disabled: true }] : []
   return (
     <div className="space-y-1.5">
-      <p className={labelClass}>Order</p>
+      <p className={labelClass}>{i18nT("order")}</p>
       <div className="flex items-center gap-1">
         <div className="min-w-0 flex-1">
           <LinkSelect
-            label="Sort the rows by"
+            label={i18nT("sortTheRowsBy")}
             value={draft.sort || LINK_ORDER}
-            options={[{ value: LINK_ORDER, label: "Link order" }, ...fields.map((f) => ({ value: f.id, label: f.name })), ...unusable]}
+            options={[{ value: LINK_ORDER, label: i18nT("linkOrder") }, ...fields.map((f) => ({ value: f.id, label: f.name })), ...unusable]}
             onChange={(v) => onChange(v === LINK_ORDER ? { ...draft, sort: undefined, desc: undefined } : { ...draft, sort: v })}
           />
         </div>
         {by ? (
           <div className="w-32 shrink-0">
             <LinkSelect
-              label="Direction"
+              label={i18nT("direction")}
               value={draft.desc ? "desc" : "asc"}
               options={[
                 { value: "asc", label: words.asc },
@@ -389,15 +391,15 @@ function RollupOrder({ fields, all, draft, onChange }: { fields: TableField[]; a
         ) : null}
       </div>
       <div className="flex items-center gap-2 text-ui text-ink-2">
-        <span aria-hidden>Only the first</span>
+        <span aria-hidden>{i18nT("onlyTheFirst")}</span>
         <input
           type="number"
           inputMode="numeric"
           min={1}
           max={MAX_ROLLED_UP}
           step={1}
-          aria-label="Only the first rows"
-          placeholder="All"
+          aria-label={i18nT("onlyTheFirstRows")}
+          placeholder={i18nT("all")}
           value={draft.limit ?? ""}
           onChange={(e) => {
             const n = Number(e.target.value)
@@ -413,6 +415,8 @@ function RollupOrder({ fields, all, draft, onChange }: { fields: TableField[]; a
 }
 
 export function RollupSettings({ fields, draft, onChange }: { fields: TableField[]; draft: RollupDraft; onChange: (d: RollupDraft) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const id = React.useId()
   const relations = tableRelations(fields)
   const relation = relations.find((f) => f.id === draft.relation)
@@ -427,39 +431,36 @@ export function RollupSettings({ fields, draft, onChange }: { fields: TableField
   if (relations.length === 0) {
     return (
       <p className="text-2xs leading-snug text-muted-foreground">
-        A rollup adds up the rows a relation links to. Add a relation to a table&apos;s rows first.
-      </p>
+        {i18nT("aRollupAddsUpThe")}</p>
     )
   }
   return (
     <div className="space-y-2">
       <div className="space-y-1">
         <label htmlFor={`${id}-relation`} className={labelClass}>
-          Rows of
-        </label>
+          {i18nT("rowsOf")}</label>
         <LinkSelect
           id={`${id}-relation`}
           value={draft.relation}
-          placeholder="Choose a relation…"
+          placeholder={i18nT("chooseARelation")}
           options={relations.map((f) => ({ value: f.id, label: f.name }))}
           onChange={(v) => onChange({ relation: v, field: "", aggregate: v ? "count" : "" })}
         />
       </div>
       {relation && isError && (
-        <p className="text-2xs leading-snug text-muted-foreground">You can&apos;t open the table this relation links to, so it can&apos;t be added up here.</p>
+        <p className="text-2xs leading-snug text-muted-foreground">{i18nT("youCanTOpenThe")}</p>
       )}
       {relation && !isError && (
         <>
           <div className="space-y-1">
             <label htmlFor={`${id}-field`} className={labelClass}>
-              Field
-            </label>
+              {i18nT("field")}</label>
             <LinkSelect
               id={`${id}-field`}
               value={isLoading ? "" : draft.field || JUST_THE_ROWS}
-              placeholder="Loading…"
+              placeholder={i18nT("loading")}
               disabled={isLoading}
-              options={[{ value: JUST_THE_ROWS, label: "None: just the rows" }, ...linkedFields.map((f) => ({ value: f.id, label: f.name }))]}
+              options={[{ value: JUST_THE_ROWS, label: i18nT("noneJustTheRows") }, ...linkedFields.map((f) => ({ value: f.id, label: f.name }))]}
               onChange={(v) => {
                 const fieldId = v === JUST_THE_ROWS ? "" : v
                 const next = linkedFields.find((f) => f.id === fieldId)
@@ -469,24 +470,22 @@ export function RollupSettings({ fields, draft, onChange }: { fields: TableField
           </div>
           <div className="space-y-1">
             <label htmlFor={`${id}-how`} className={labelClass}>
-              Calculate
-            </label>
+              {i18nT("calculate")}</label>
             <LinkSelect id={`${id}-how`} value={draft.aggregate} options={options.map((how) => ({ value: how, label: ROLLUP_LABELS[how] }))} onChange={(v) => onChange({ ...draft, aggregate: v as RollupHow })} />
           </div>
           {draft.aggregate === "formula" && (
             <div className="space-y-1">
               <label htmlFor={`${id}-formula`} className={labelClass}>
-                Formula
-              </label>
+                {i18nT("formula")}</label>
               <input
                 id={`${id}-formula`}
                 value={draft.formula ?? ""}
                 onChange={(e) => onChange({ ...draft, formula: e.target.value })}
-                placeholder="SUM(values) * 1.18"
+                placeholder={i18nT("sUMValues118")}
                 spellCheck={false}
                 className="h-8 w-full rounded-lg bg-raised px-2.5 font-mono text-ui text-ink shadow-e1 outline-none focus:focus-halo"
               />
-              <p className="text-2xs leading-snug text-muted-foreground">values is the linked rows&apos; values, as a list: SUM(values), ARRAYJOIN(values, &quot;; &quot;).</p>
+              <p className="text-2xs leading-snug text-muted-foreground">{i18nT("valuesIsTheLinkedRows")}</p>
             </div>
           )}
           {!isLoading && <RollupConditions fields={(data?.data ?? []).filter((f) => !workedOutElsewhere(f))} where={draft.where ?? []} onChange={(where) => onChange({ ...draft, where })} />}

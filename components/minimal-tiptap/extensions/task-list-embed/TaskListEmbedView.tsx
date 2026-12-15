@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { drawnSelected } from "@/components/minimal-tiptap/utils"
@@ -45,6 +46,8 @@ function tasksFor(board: Parameters<typeof tasksIn>[0], show: TaskListShow): Tas
  * and never its name; a guest reads only that it is a project's tasks.
  */
 export function TaskListEmbedView({ node, editor, updateAttributes, selected }: NodeViewProps) {
+    const { t: i18nT } = useTranslation();
+  
   const projectId: string = node.attrs.projectId || ""
   const show = taskListShow(node.attrs.show)
   const guest = useGuestReader()
@@ -82,11 +85,11 @@ export function TaskListEmbedView({ node, editor, updateAttributes, selected }: 
   const head = (
     <>
       <ListTodo className="size-4 text-ink-3" aria-hidden="true" />
-      <span className="min-w-0 truncate font-[510] text-ink">{guest || project.state !== "ok" ? "Tasks" : `${name} · Tasks`}</span>
+      <span className="min-w-0 truncate font-[510] text-ink">{guest || project.state !== "ok" ? i18nT("tasks") : i18nT("tasks2", { value0: (name) })}</span>
       <span className="flex-1" />
       {project.state === "ok" ? (
         editor.isEditable ? (
-          <span role="group" aria-label="Which tasks" className="flex rounded-md bg-hover p-0.5">
+          <span role="group" aria-label={i18nT("whichTasks")} className="flex rounded-md bg-hover p-0.5">
             {TASK_LIST_SHOWS.map((s) => (
               <button
                 key={s}
@@ -109,7 +112,7 @@ export function TaskListEmbedView({ node, editor, updateAttributes, selected }: 
       {project.state === "ok" ? (
         <a href={`/app/project/${projectId}`} onClick={go(`/app/project/${projectId}`)} className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-meta text-ink-2 hover:bg-hover hover:text-ink">
           {/* On a phone the arrow alone, so the head keeps the project's name. */}
-          <span className="max-sm:sr-only">Open project</span>
+          <span className="max-sm:sr-only">{i18nT("openProject")}</span>
           <ArrowUpRight className="size-3.5" aria-hidden="true" />
         </a>
       ) : null}
@@ -135,7 +138,7 @@ export function TaskListEmbedView({ node, editor, updateAttributes, selected }: 
     body = tasks.length ? (
       <>
         {/* Not ul/li: inside the doc, the editor's list styles would bullet and indent the rows. */}
-        <div role="list" aria-label={`${name}: ${SHOW_LABEL[show].toLowerCase()} tasks`}>
+        <div role="list" aria-label={i18nT("tasks3", { value0: (name), value1: (SHOW_LABEL[show].toLowerCase()) })}>
           {shown.map((t) => (
             // A refused tick is said by the request layer, as on the project's list.
             <TaskRow key={t.task_uuid} task={t} today={today} canTick={mayTick && canEditTask(t, me, board)} onTick={() => void tick(t).catch(() => undefined)} onOpen={(e) => open(e, t.task_uuid)} />
@@ -145,18 +148,17 @@ export function TaskListEmbedView({ node, editor, updateAttributes, selected }: 
           <div className="border-t border-line px-3 py-1.5">
             {all ? (
               <a href={`/app/project/${projectId}`} onClick={go(`/app/project/${projectId}`)} className="text-meta text-ink-2 hover:text-ink">
-                {tasks.length - shown.length} more in the project
-              </a>
+                {tasks.length - shown.length} {i18nT("moreInTheProject")}</a>
             ) : (
               <button type="button" onClick={() => setAll(true)} className="text-meta text-ink-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-brand">
-                Show all {tasks.length}
+                {i18nT("showAll")}{" "}{tasks.length}
               </button>
             )}
           </div>
         ) : null}
       </>
     ) : (
-      <EmbedNote>{show === "mine" ? `Nothing in ${name} is assigned to you.` : show === "open" ? `No open tasks in ${name}.` : `No tasks in ${name} yet.`}</EmbedNote>
+      <EmbedNote>{show === "mine" ? i18nT("nothingInIsAssignedTo", { value0: (name) }) : show === "open" ? i18nT("noOpenTasksIn", { value0: (name) }) : i18nT("noTasksInYet", { value0: (name) })}</EmbedNote>
     )
   }
 
@@ -171,6 +173,8 @@ export function TaskListEmbedView({ node, editor, updateAttributes, selected }: 
 
 /** One task: its status (a tick for whoever may), its name, who has it and when it's due. */
 function TaskRow({ task, today, canTick, onTick, onOpen }: { task: TaskInfoInterface; today: string; canTick: boolean; onTick(): void; onOpen(e: React.MouseEvent): void }) {
+    const { t: i18nT } = useTranslation();
+  
   const status = (task.task_status || "todo") as StatusCategory
   const done = status === "done"
   const statusName = statusOptionOf(task)?.label ?? "To do"
@@ -181,7 +185,7 @@ function TaskRow({ task, today, canTick, onTick, onOpen }: { task: TaskInfoInter
         <button
           type="button"
           onClick={onTick}
-          aria-label={done ? `Mark “${task.task_name}” not done` : `Mark “${task.task_name}” done`}
+          aria-label={done ? i18nT("markNotDone", { value0: (task.task_name) }) : i18nT("markDone2", { value0: (task.task_name) })}
           className="inline-flex size-6 shrink-0 items-center justify-center rounded-md hover:bg-hover focus-visible:outline-2 focus-visible:outline-brand"
         >
           {glyph}
@@ -194,7 +198,7 @@ function TaskRow({ task, today, canTick, onTick, onOpen }: { task: TaskInfoInter
         onClick={onOpen}
         className={cn("min-w-0 flex-1 truncate text-ui text-ink hover:underline", done && "text-ink-3 line-through")}
       >
-        {task.task_name || "Untitled task"}
+        {task.task_name || i18nT("untitledTask")}
       </a>
       {/* Each reader reads the embed as themselves: a restricted task shows
           only to its people, with its lock, so they know others don't (WA2b). */}

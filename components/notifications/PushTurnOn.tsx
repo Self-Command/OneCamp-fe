@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { Button } from "@/components/ui/button"
 import { toast } from "@/hooks/use-toast"
@@ -16,9 +17,10 @@ const said = (answer: string) => {
  * row (PushOnThisDevice), so neither file is loaded both ways (lib/lazy/lazyStaticGuard).
  */
 export function PushTurnOn({ id, label }: { id?: string; label: string }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <Button id={id} type="button" size="sm" aria-label={label} onClick={() => void askPush().then(said)}>
-      Turn on
-    </Button>
+      {i18nT("turnOn")}</Button>
   )
 }

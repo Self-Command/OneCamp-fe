@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { Button } from "@/components/ui/button"
@@ -42,6 +43,8 @@ export function ZonePicker({
   footer?: React.ReactNode
   className?: string
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [open, setOpen] = React.useState(false)
   const [query, setQuery] = React.useState("")
   // Built when the list first opens, never on load.
@@ -102,20 +105,20 @@ export function ZonePicker({
             onKeyDown={(e) => {
               if (listRef.current?.onKeyDown(e)) e.preventDefault()
             }}
-            placeholder="Search time zones"
-            aria-label="Search time zones"
+            placeholder={i18nT("searchTimeZones")}
+            aria-label={i18nT("searchTimeZones")}
             className="h-8 w-full rounded-md bg-transparent px-2 text-ui text-ink outline-none placeholder:text-ink-3"
           />
         </div>
-        <React.Suspense fallback={<div className="h-20" role="status" aria-label="Loading time zones" />}>
+        <React.Suspense fallback={<div className="h-20" role="status" aria-label={i18nT("loadingTimeZones")} />}>
           <CommandList
             ref={listRef as never}
             items={items}
-            label="Time zones"
+            label={i18nT("timeZones")}
             query={query}
             maxHeight={280}
             className="rounded-none border-0 shadow-none"
-            empty={<p className="px-3 py-2 text-ui-sm text-ink-3">No time zone matches.</p>}
+            empty={<p className="px-3 py-2 text-ui-sm text-ink-3">{i18nT("noTimeZoneMatches")}</p>}
             onSelect={(it) => {
               onTz(it.id)
               setOpen(false)

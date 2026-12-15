@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * AiInstructionsDialog — a member's personal AI custom instructions
@@ -22,6 +23,8 @@ const AiInstructionsDialog: React.FC<{
   open: boolean
   onOpenChange: (v: boolean) => void
 }> = ({ open, onOpenChange }) => {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const [value, setValue] = useState("")
   const [initial, setInitial] = useState("")
@@ -56,11 +59,11 @@ const AiInstructionsDialog: React.FC<{
     try {
       await setMyAIInstructions(value.trim())
       setInitial(value.trim())
-      toast({ title: "Instructions saved" })
+      toast({ title: i18nT("instructionsSaved") })
       onOpenChange(false)
     } catch (error) {
       saysWriteFailure(error)
-      toast({ title: "Error", description: "Couldn't save your instructions", variant: "destructive" })
+      toast({ title: i18nT("error"), description: i18nT("couldnTSaveYourInstructions"), variant: "destructive" })
     } finally {
       setSaving(false)
     }
@@ -72,19 +75,16 @@ const AiInstructionsDialog: React.FC<{
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base">
             <Sparkles className="h-4 w-4 text-primary" />
-            Custom instructions
-          </DialogTitle>
+            {i18nT("customInstructions")}</DialogTitle>
           <DialogDescription>
-            Tell the assistant how you&apos;d like it to respond: your role, preferred tone, default
-            language, or anything to always keep in mind. Applies to your AI only.
-          </DialogDescription>
+            {i18nT("tellTheAssistantHowYou")}</DialogDescription>
         </DialogHeader>
 
         <div className="relative">
           <Textarea
             value={value}
             onChange={(e) => setValue(e.target.value)}
-            placeholder="e.g. I'm a product manager. Keep answers brief and action-oriented, and default to British English."
+            placeholder={i18nT("eGIMA")}
             rows={6}
             maxLength={MAX_LEN}
             disabled={loading || saving}
@@ -97,11 +97,9 @@ const AiInstructionsDialog: React.FC<{
 
         <DialogFooter className="gap-2 sm:gap-2">
           <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={saving}>
-            Cancel
-          </Button>
+            {i18nT("cancel")}</Button>
           <Button onClick={save} disabled={loading || !dirty} busy={saving} className="gap-1.5">
-            Save
-          </Button>
+            {i18nT("save")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

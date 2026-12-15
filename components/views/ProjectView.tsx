@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from "@/lib/utils/i18n";
 
 
 import {useMedia} from "@/context/MediaQueryContext";
@@ -18,6 +19,8 @@ import { DueAwayLabel } from "@/components/task/DueAwayLabel"
 const ProjectListTabs = dynamic(() => import("@/components/project/projectListTabs").then((m) => m.ProjectListTabs), { loading: () => <TabLoading kind="list" /> });
 
 export function ProjectView({ projectId }: { projectId: string }) {
+      const { t: i18nT } = useTranslation();
+    
 
     const { isMobile, isDesktop } = useMedia();
     // The project's own read decides the page (PTC-1). A project the reader
@@ -35,7 +38,7 @@ export function ProjectView({ projectId }: { projectId: string }) {
                 error={info.isError}
                 noun="project"
                 onRetry={() => void info.mutate()}
-                back={{ label: "Back to projects", href: app_project_path }}
+                back={{ label: i18nT("backToProjects"), href: app_project_path }}
                 noAccessDetail="Only the project's members can open it. Ask one of its admins to add you."
                 className="pt-20"
             />

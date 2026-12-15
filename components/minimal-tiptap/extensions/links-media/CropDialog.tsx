@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { Button } from "@/components/ui/button"
@@ -30,6 +31,8 @@ const clamp = (b: Box): Box => {
  * keeps the frame (its crop), and Reset gives the whole picture back.
  */
 export default function CropDialog({ onClose }: { docId: string; onClose(): void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [target] = React.useState(takePendingImage)
   React.useEffect(() => () => target?.done(), [target])
   React.useEffect(() => {
@@ -94,17 +97,15 @@ export default function CropDialog({ onClose }: { docId: string; onClose(): void
   return (
     <ResponsiveDialog
       wide
-      title="Crop"
-      description="Drag the frame or its corners. The arrow keys move it; with Shift they resize it."
+      title={i18nT("crop")}
+      description={i18nT("dragTheFrameOrIts")}
       onClose={onClose}
       footer={
         <>
           <Button type="button" variant="ghost" className="mr-auto" onClick={() => setBox(FULL)}>
-            Reset
-          </Button>
+            {i18nT("reset")}</Button>
           <Button type="button" variant="secondary" onClick={onClose}>
-            Cancel
-          </Button>
+            {i18nT("cancel")}</Button>
           <Button
             type="button"
             onClick={() => {
@@ -115,12 +116,11 @@ export default function CropDialog({ onClose }: { docId: string; onClose(): void
               onClose()
             }}
           >
-            Save
-          </Button>
+            {i18nT("save")}</Button>
         </>
       }
     >
-      <div className="mb-3 flex gap-1" role="group" aria-label="Shape">
+      <div className="mb-3 flex gap-1" role="group" aria-label={i18nT("shape")}>
         {RATIOS.map(([label, r]) => (
           <Button
             key={label}
@@ -156,11 +156,11 @@ export default function CropDialog({ onClose }: { docId: string; onClose(): void
           <div
             role="slider"
             tabIndex={0}
-            aria-label="Crop frame"
+            aria-label={i18nT("cropFrame")}
             aria-valuemin={5}
             aria-valuemax={100}
             aria-valuenow={Math.round(box.w * 100)}
-            aria-valuetext={`${Math.round(box.w * 100)}% wide, ${Math.round(box.h * 100)}% high, ${Math.round(box.x * 100)}% from the left, ${Math.round(box.y * 100)}% from the top`}
+            aria-valuetext={i18nT("wideHighFromTheLeft", { value0: (Math.round(box.w * 100)), value1: (Math.round(box.h * 100)), value2: (Math.round(box.x * 100)), value3: (Math.round(box.y * 100)) })}
             onKeyDown={keys}
             onPointerDown={drag("move")}
             className="absolute cursor-move outline-none ring-2 ring-white focus-visible:ring-brand"

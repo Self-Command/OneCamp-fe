@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from "@/lib/utils/i18n";
 
 
 import {useLayoutEffect, useRef} from "react";
@@ -10,6 +11,8 @@ import {useForwardDraft} from "@/components/dialog/useForwardDraft";
 import {goBack} from "@/lib/navigation/back";
 
 export default function Page() {
+      const { t: i18nT } = useTranslation();
+    
 
 
     const params = useParams()
@@ -47,8 +50,7 @@ export default function Page() {
             </div>
             <div className='shrink-0 border-t bg-background px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]'>
                 <Button className='h-11 w-full' onClick={() => draft.send()} disabled={draft.recipients.length == 0 || draft.previewLoading} busy={draft.sending}>
-                    Forward
-                </Button>
+                    {i18nT("forward")}</Button>
             </div>
         </div>
     );

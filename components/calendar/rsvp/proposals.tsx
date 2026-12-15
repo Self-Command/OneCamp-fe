@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useId, useState } from "react"
 import { format, isValid, parse } from "date-fns"
@@ -66,6 +67,8 @@ export function ProposeTime({
   onPropose: (p: EventProposal) => Promise<boolean | null>
   onClose: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [day, setDay] = useState(() => format(from.start, "yyyy-MM-dd"))
   const [start, setStart] = useState(() => timeValueOf(from.start))
   const [end, setEnd] = useState(() => timeValueOf(from.end))
@@ -88,30 +91,26 @@ export function ProposeTime({
     <div role="group" aria-labelledby={captionId} className="grid gap-2 rounded-lg bg-sunken p-2.5" data-propose-time="">
       <p id={captionId} className="flex items-center gap-1.5 text-ui-sm text-ink-2">
         <Clock className="size-3.5 shrink-0" aria-hidden="true" />
-        Propose a new time
-      </p>
-      <DateField aria-label="Day" value={day} onChange={setDay} min={format(new Date(), "yyyy-MM-dd")} dense />
+        {i18nT("proposeANewTime")}</p>
+      <DateField aria-label={i18nT("day")} value={day} onChange={setDay} min={format(new Date(), "yyyy-MM-dd")} dense />
       <div className="flex items-center gap-2 text-ui-sm text-ink-3">
         <div className="min-w-0 flex-1">
-          <TimeField aria-label="From" value={start} onChange={moveFrom} dense />
+          <TimeField aria-label={i18nT("from")} value={start} onChange={moveFrom} dense />
         </div>
-        <span>to</span>
+        <span>{i18nT("to")}</span>
         <div className="min-w-0 flex-1">
-          <TimeField aria-label="Until" value={end} since={start} onChange={setEnd} dense />
+          <TimeField aria-label={i18nT("until")} value={end} since={start} onChange={setEnd} dense />
         </div>
       </div>
       {proposed ? null : (
         <p role="alert" className="text-meta text-danger-ink">
-          Pick a time that ends after it starts.
-        </p>
+          {i18nT("pickATimeThatEnds")}</p>
       )}
       <div className="flex justify-end gap-1">
         <Button type="button" variant="ghost" size="sm" onClick={onClose}>
-          Cancel
-        </Button>
+          {i18nT("cancel")}</Button>
         <Button type="button" size="sm" busy={busy} onClick={() => void send()}>
-          Propose
-        </Button>
+          {i18nT("propose")}</Button>
       </div>
     </div>
   )
@@ -119,6 +118,8 @@ export function ProposeTime({
 
 /** The time the guest proposed, with a way to take it back (a refusal is said by the sender). */
 export function YourProposal({ proposal, onTakeBack }: { proposal: EventProposal; onTakeBack: () => Promise<boolean | null> }) {
+    const { t: i18nT } = useTranslation();
+  
   const [busy, setBusy] = useState(false)
   const takeBack = async () => {
     setBusy(true)
@@ -128,11 +129,10 @@ export function YourProposal({ proposal, onTakeBack }: { proposal: EventProposal
   return (
     <div className="flex min-h-8 items-center justify-between gap-2 text-meta text-ink-2" data-your-proposal="">
       <span className="min-w-0">
-        You proposed <When p={proposal} />
+        {i18nT("youProposed")}{" "}<When p={proposal} />
       </span>
       <Button type="button" variant="ghost" size="xs" busy={busy} onClick={() => void takeBack()}>
-        Take it back
-      </Button>
+        {i18nT("takeItBack")}</Button>
     </div>
   )
 }
@@ -149,6 +149,8 @@ export function ProposedRow({
   onUse?: (p: EventProposal) => Promise<void>
   onDismiss?: (g: FaceGuest) => Promise<void>
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [running, setRunning] = useState<"use" | "dismiss" | null>(null)
   const run = (what: "use" | "dismiss", act: () => Promise<void>) => {
     setRunning(what)
@@ -157,19 +159,17 @@ export function ProposedRow({
   return (
     <div className="mt-1 grid gap-1" data-guest-proposal="">
       <p className="text-meta text-ink-2">
-        Proposes <When p={proposal} />
+        {i18nT("proposes")}{" "}<When p={proposal} />
       </p>
       {onUse || onDismiss ? (
         <div className="flex flex-wrap gap-1">
           {onUse ? (
             <Button type="button" variant="secondary" size="xs" {...busyWith(running, "use")} onClick={() => run("use", () => onUse(proposal))}>
-              Use this time
-            </Button>
+              {i18nT("useThisTime")}</Button>
           ) : null}
           {onDismiss ? (
-            <Button type="button" variant="ghost" size="xs" {...busyWith(running, "dismiss")} aria-label={`Dismiss ${guest.name}'s proposal`} onClick={() => run("dismiss", () => onDismiss(guest))}>
-              Dismiss
-            </Button>
+            <Button type="button" variant="ghost" size="xs" {...busyWith(running, "dismiss")} aria-label={i18nT("dismissSProposal", { value0: (guest.name) })} onClick={() => run("dismiss", () => onDismiss(guest))}>
+              {i18nT("dismiss")}</Button>
           ) : null}
         </div>
       ) : null}

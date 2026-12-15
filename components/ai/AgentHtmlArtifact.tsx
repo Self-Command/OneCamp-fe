@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * AgentHtmlArtifact — renders an AI-generated HTML/JS snippet (a ```html block)
@@ -28,6 +29,8 @@ import { Play, Code, Eye } from "@/lib/icons"
 const MAX_ARTIFACT_CHARS = 100_000
 
 const AgentHtmlArtifact: React.FC<{ html: string }> = ({ html }) => {
+    const { t: i18nT } = useTranslation();
+  
   const [running, setRunning] = React.useState(false)
   const tooLarge = html.length > MAX_ARTIFACT_CHARS
 
@@ -36,8 +39,7 @@ const AgentHtmlArtifact: React.FC<{ html: string }> = ({ html }) => {
       <div className="flex items-center justify-between gap-2 border-b border-border/50 bg-foreground/[0.04] px-2.5 py-1.5">
         <span className="flex items-center gap-1.5 text-2xs font-medium text-muted-foreground">
           <Code className="h-3.5 w-3.5" />
-          HTML preview
-        </span>
+          {i18nT("hTMLPreview")}</span>
         {!tooLarge && (
           <button
             type="button"
@@ -46,12 +48,10 @@ const AgentHtmlArtifact: React.FC<{ html: string }> = ({ html }) => {
           >
             {running ? (
               <>
-                <Code className="h-3.5 w-3.5" /> Show code
-              </>
+                <Code className="h-3.5 w-3.5" /> {i18nT("showCode")}</>
             ) : (
               <>
-                <Play className="h-3.5 w-3.5" /> Run
-              </>
+                <Play className="h-3.5 w-3.5" /> {i18nT("run2")}</>
             )}
           </button>
         )}
@@ -64,7 +64,7 @@ const AgentHtmlArtifact: React.FC<{ html: string }> = ({ html }) => {
           sandbox="allow-scripts"
           referrerPolicy="no-referrer"
           srcDoc={html}
-          title="AI HTML preview"
+          title={i18nT("aIHTMLPreview")}
           className="h-80 w-full bg-white"
         />
       ) : (
@@ -76,8 +76,7 @@ const AgentHtmlArtifact: React.FC<{ html: string }> = ({ html }) => {
       {tooLarge && (
         <div className="flex items-center gap-1.5 border-t border-border/50 px-2.5 py-1.5 text-2xs text-muted-foreground">
           <Eye className="h-3.5 w-3.5" />
-          This preview is too large to run safely: showing the code only.
-        </div>
+          {i18nT("thisPreviewIsTooLarge")}</div>
       )}
     </div>
   )

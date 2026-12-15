@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * A board's signals (miro-24), for Here now (components/board/boardHereNow) to offer through its control: reactions
@@ -58,6 +59,8 @@ export type SignalsOpened = Readonly<Record<string, ReadonlySet<string>>>
  * it was drawn, show at once.
  */
 export function useBoardSignals(awareness: Live | null | undefined, editable: boolean, opened: SignalsOpened) {
+    const { t: i18nT } = useTranslation();
+  
   const { shown, add } = useReactionQueue()
   const { toast } = useToast()
   const [up, setUp] = React.useState(false)
@@ -101,8 +104,7 @@ export function useBoardSignals(awareness: Live | null | undefined, editable: bo
           title: `${name} raised a hand`,
           action: (
             <ToastAction altText={`Lower ${name}'s hand`} onClick={() => heard.current.lower(h.client)}>
-              Lower
-            </ToastAction>
+              {i18nT("lower")}</ToastAction>
           ),
         })
       }
@@ -110,7 +112,7 @@ export function useBoardSignals(awareness: Live | null | undefined, editable: bo
       if (lowered.length > 0 && awareness.getLocalState()?.[HAND_FIELD]) {
         awareness.setLocalStateField(HAND_FIELD, null)
         setUp(false)
-        toast({ title: `${lowered[0].name || "Someone"} lowered your hand` })
+        toast({ title: i18nT("loweredYourHand", { value0: (lowered[0].name || i18nT("someone")) }) })
       }
     }
     onChange()
@@ -120,7 +122,7 @@ export function useBoardSignals(awareness: Live | null | undefined, editable: bo
 
   const hand = React.useMemo(() => ({ up, set: setHand }), [up, setHand])
   const layer = (
-    <ol role="log" aria-live="polite" aria-label="Reactions" data-board-reactions="" className="pointer-events-none fixed inset-0 z-40 m-0 list-none p-0">
+    <ol role="log" aria-live="polite" aria-label={i18nT("reactions")} data-board-reactions="" className="pointer-events-none fixed inset-0 z-40 m-0 list-none p-0">
       {shown.map((r) => (
         <Rising key={r.id} r={r} />
       ))}

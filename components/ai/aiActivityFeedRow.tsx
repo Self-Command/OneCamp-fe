@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * One entry of your agents record (hub.md AI14), as a feed HubRow:
@@ -79,6 +80,8 @@ export interface AIActivityFeedRowProps {
 }
 
 export function AIActivityFeedRow({ item: it, chain = "idle", sweepIndex = 0, broken, open: openProp, onOpenChange, separated }: AIActivityFeedRowProps) {
+      const { t: i18nT } = useTranslation();
+    
     const [openState, setOpenState] = React.useState(false)
     const open = openProp ?? openState
     const setOpen = (v: boolean) => (onOpenChange ? onOpenChange(v) : setOpenState(v))
@@ -132,8 +135,7 @@ export function AIActivityFeedRow({ item: it, chain = "idle", sweepIndex = 0, br
                 <>
                     {" "}
                     <span data-drill="" className="ml-0.5 inline-flex h-[18px] items-center rounded-[5px] bg-hover px-1.5 align-[1px] text-3xs font-medium leading-none text-ink-2 ring-1 ring-inset ring-line">
-                        Drill
-                    </span>
+                        {i18nT("drill")}</span>
                 </>
             ) : null}
             <OutcomeTag outcome={lines.outcome} />
@@ -179,6 +181,8 @@ export function AIActivityFeedRow({ item: it, chain = "idle", sweepIndex = 0, br
 
 /** The evidence for one entry (AI15): a two-column grid on a sunken block. */
 function RecordEvidence({ item: it, started }: { item: AIActivityItem; started: string }) {
+      const { t: i18nT } = useTranslation();
+    
     const [copied, setCopied] = React.useState(false)
     const copy = async (e: React.MouseEvent) => {
         e.stopPropagation()
@@ -223,7 +227,7 @@ function RecordEvidence({ item: it, started }: { item: AIActivityItem; started: 
             {it.entry_hash ? (
                 <button type="button" onClick={copy} className="mt-2 inline-flex h-6 items-center gap-1.5 rounded-sm px-2 text-2xs font-medium text-ink-2 hover:bg-hover hover:text-foreground [&_svg]:size-3.5">
                     <Copy aria-hidden />
-                    {copied ? "Copied" : "Copy proof"}
+                    {copied ? i18nT("copied") : i18nT("copyProof")}
                 </button>
             ) : null}
         </div>

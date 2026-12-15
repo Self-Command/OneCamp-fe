@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import Link from "next/link"
 import { Fragment, type ReactNode } from "react"
@@ -128,14 +129,13 @@ function Count({ n, href, children }: { n: number; href: string; children: strin
 }
 
 /** "2 tasks overdue", "1 commitment overdue": the count and its noun in danger ink, linking to the rows. */
-const Overdue = ({ n, one, many }: { n: number; one: string; many: string }) => (
+const Overdue = ({ n, one, many }: { n: number; one: string; many: string }) => { const { t: i18nT } = useTranslation(); return ((
   <>
     <Link href="#needs-due" className={cn(LINK, "text-danger-ink")}>
       {n} {plural(n, one, many)}
     </Link>{" "}
-    overdue
-  </>
-)
+    {i18nT("overdue4")}</>
+)); }
 
 export function GlanceLine({
   counts,
@@ -157,9 +157,11 @@ export function GlanceLine({
   stacked?: boolean
   className?: string
 }) {
+    const { t: i18nT } = useTranslation();
+  
   if (loading) {
     return (
-      <p className={cn("text-body", className)} role="status" aria-label="Counting what needs you">
+      <p className={cn("text-body", className)} role="status" aria-label={i18nT("countingWhatNeedsYou")}>
         <span aria-hidden="true" className="inline-block h-3.5 w-72 max-w-full rounded-sm bg-press align-middle animate-shimmer" />
       </p>
     )
@@ -181,11 +183,11 @@ export function GlanceLine({
     next ? (
       next.running ? (
         <>
-          Now: {title}, until {nextLink}
+          {i18nT("now2")}{" "}{title}{i18nT("until4")}{" "}{nextLink}
         </>
       ) : (
         <>
-          {alone ? "Next up" : "Next"}: {title} at {nextLink}
+          {alone ? i18nT("nextUp") : i18nT("next")}: {title} {i18nT("at2")}{" "}{nextLink}
         </>
       )
     ) : null
@@ -201,15 +203,15 @@ export function GlanceLine({
     return (
       <p className={cn("text-body text-ink-2 [text-wrap:pretty]", className)} data-glance="">
         {!next ? (
-          "Nothing needs you today."
+          i18nT("nothingNeedsYouToday")
         ) : stacked ? (
           <>
-            <span data-fact="" className="block">Nothing needs you.</span>
+            <span data-fact="" className="block">{i18nT("nothingNeedsYou")}</span>
             <span className="sr-only"> </span>
             <span data-fact="" className="block">{clause(true)}.</span>
           </>
         ) : (
-          <>Nothing needs you. {clause(true)}.</>
+          <>{i18nT("nothingNeedsYou")}{" "}{clause(true)}.</>
         )}
       </p>
     )
@@ -220,8 +222,8 @@ export function GlanceLine({
   const facts: { node: ReactNode; then: "," | " ·" | "" }[] = []
   for (const p of parts) {
     if (p.kind === "tasks" && p.count > 0) {
-      facts.push({ node: <><Count n={p.count} href="#needs-due">{plural(p.count, "task", "tasks")}</Count> due today</>, then: p.overdue > 0 ? "," : " ·" })
-      if (p.overdue > 0) facts.push({ node: <Link href="#needs-due" className={cn(LINK, "text-danger-ink")}>{p.overdue} overdue</Link>, then: " ·" })
+      facts.push({ node: <><Count n={p.count} href="#needs-due">{plural(p.count, "task", "tasks")}</Count> {i18nT("dueToday")}</>, then: p.overdue > 0 ? "," : " ·" })
+      if (p.overdue > 0) facts.push({ node: <Link href="#needs-due" className={cn(LINK, "text-danger-ink")}>{p.overdue} {i18nT("overdue4")}</Link>, then: " ·" })
     } else if (p.kind === "tasks") {
       facts.push({ node: <Overdue n={p.overdue} one="task" many="tasks" />, then: " ·" })
     } else if (p.kind === "commitments") {

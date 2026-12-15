@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import dynamic from "next/dynamic"
 import { memo, useCallback, useLayoutEffect } from "react"
@@ -98,6 +99,8 @@ type Props = {
  * rightmost view on screen lists the views tucked away.
  */
 export const SplitPane = memo(function SplitPane({ pane, index, at, count, active, focused, shown, tucked }: Props) {
+    const { t: i18nT } = useTranslation();
+  
   const run = useSplitActions()
   const { label, icon: Icon } = KIND[pane.kind]
   const what = label.toLowerCase()
@@ -115,13 +118,13 @@ export const SplitPane = memo(function SplitPane({ pane, index, at, count, activ
   const close = useCallback(() => run({ type: "close" }, index), [run, index])
   const copyLink = () => {
     void navigator.clipboard?.writeText(window.location.origin + hrefOfPane(pane)).then(
-      () => toast({ title: "Link copied", description: title }),
-      () => toast({ title: "Couldn't copy the link", variant: "destructive" }),
+      () => toast({ title: i18nT("linkCopied"), description: title }),
+      () => toast({ title: i18nT("couldnTCopyTheLink"), variant: "destructive" }),
     )
   }
   return (
     <section
-      aria-label={`${title}, view ${at + 1} of ${count}`}
+      aria-label={i18nT("viewOf", { value0: (title), value1: (at + 1), value2: (count) })}
       data-split-view={index}
       // The active view, for keys that answer only there (lib/work/listCommands pageOf); none marked: the main page.
       data-split-active={active || undefined}
@@ -146,40 +149,35 @@ export const SplitPane = memo(function SplitPane({ pane, index, at, count, activ
           <TuckedViews keys={tucked} />
         ) : null}
         <div className="relative ml-auto flex items-center gap-0.5">
-          <button type="button" onClick={() => run({ type: "focus" }, index)} aria-label={focused ? "Show every view" : `Focus this ${what}`} title={focused ? "Show every view (Ctrl+Alt+Enter)" : "Focus: this view alone (Ctrl+Alt+Enter)"} className={barButton}>
+          <button type="button" onClick={() => run({ type: "focus" }, index)} aria-label={focused ? i18nT("showEveryView") : i18nT("focusThis", { value0: (what) })} title={focused ? i18nT("showEveryViewCtrlAlt") : i18nT("focusThisViewAloneCtrl")} className={barButton}>
             {focused ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
           </button>
           <DropdownMenu modal={false}>
             <DropdownMenuTrigger asChild>
-              <button type="button" aria-label={`More for this ${what}`} title="Move, swap, copy its link" className={barButton}>
+              <button type="button" aria-label={i18nT("moreForThis", { value0: (what) })} title={i18nT("moveSwapCopyItsLink")} className={barButton}>
                 <MoreHorizontal className="h-4 w-4" />
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="pop-surface w-60 p-1">
               <DropdownMenuItem disabled={at === 0} onClick={() => run({ type: "move", by: -1 }, index)}>
-                <ArrowLeft className="text-ink-3" aria-hidden="true" /> Move left
-                <DropdownMenuShortcut data-kbd-hint="">Ctrl+Alt+Shift+[</DropdownMenuShortcut>
+                <ArrowLeft className="text-ink-3" aria-hidden="true" /> {i18nT("moveLeft")}<DropdownMenuShortcut data-kbd-hint="">Ctrl+Alt+Shift+[</DropdownMenuShortcut>
               </DropdownMenuItem>
               <DropdownMenuItem disabled={at === count - 1} onClick={() => run({ type: "move", by: 1 }, index)}>
-                <ArrowRight className="text-ink-3" aria-hidden="true" /> Move right
-                <DropdownMenuShortcut data-kbd-hint="">Ctrl+Alt+Shift+]</DropdownMenuShortcut>
+                <ArrowRight className="text-ink-3" aria-hidden="true" /> {i18nT("moveRight")}<DropdownMenuShortcut data-kbd-hint="">Ctrl+Alt+Shift+]</DropdownMenuShortcut>
               </DropdownMenuItem>
               {canSwapBeside(pane, pathname) && (
                 <DropdownMenuItem onClick={() => run({ type: "swap" }, index)}>
-                  <ArrowLeftRight className="text-ink-3" aria-hidden="true" /> Make it the main view
-                </DropdownMenuItem>
+                  <ArrowLeftRight className="text-ink-3" aria-hidden="true" /> {i18nT("makeItTheMainView")}</DropdownMenuItem>
               )}
               <DropdownMenuItem onClick={() => run({ type: "even" })}>
-                <Columns3 className="text-ink-3" aria-hidden="true" /> Even out widths
-                <DropdownMenuShortcut data-kbd-hint="">Ctrl+Alt+=</DropdownMenuShortcut>
+                <Columns3 className="text-ink-3" aria-hidden="true" /> {i18nT("evenOutWidths")}<DropdownMenuShortcut data-kbd-hint="">Ctrl+Alt+=</DropdownMenuShortcut>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={copyLink}>
-                <Link2 className="text-ink-3" aria-hidden="true" /> Copy link
-              </DropdownMenuItem>
+                <Link2 className="text-ink-3" aria-hidden="true" /> {i18nT("copyLink")}</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-          <button type="button" onClick={close} aria-label={`Close this ${what}`} title="Close (Ctrl+Alt+W)" className={barButton}>
+          <button type="button" onClick={close} aria-label={i18nT("closeThis", { value0: (what) })} title={i18nT("closeCtrlAltW")} className={barButton}>
             <X className="h-4 w-4" />
           </button>
         </div>

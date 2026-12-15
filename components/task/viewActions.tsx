@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A saved view's own menu in Display (linear-30), part of Display's chunk
 // (components/task/displayMenu): star it into the sidebar, keep what the list
@@ -77,10 +78,12 @@ interface ViewActionsProps {
 }
 
 export function ViewActions(props: ViewActionsProps) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        aria-label={`${props.view.name}: more`}
+        aria-label={i18nT("more8", { value0: (props.view.name) })}
         className="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-ink-3 outline-none hover:bg-press hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
       >
         <MoreHorizontal className="size-3.5" aria-hidden="true" />
@@ -94,6 +97,8 @@ export function ViewActions(props: ViewActionsProps) {
 
 /** The menu's items: read (the star, who the reader is) only once it opens. */
 function Items({ view, current, canSave, canDefault, update, remove, setDefault, starring, confirm }: ViewActionsProps) {
+    const { t: i18nT } = useTranslation();
+  
   const dispatch = useDispatch()
   const starred = useSelector((s: RootState) => s.users.userSidebar.userStarred?.find((p) => p.resource_uuid === view.id))
   const self = useFetchOnlyOnce<UserProfileInterface>(GetEndpointUrl.SelfProfile).data?.data?.user_uuid
@@ -104,9 +109,9 @@ function Items({ view, current, canSave, canDefault, update, remove, setDefault,
   // One click took the view from everyone it was shared with (UX review A20).
   const askRemove = () =>
     confirm({
-      title: `Delete the view “${view.name}”?`,
+      title: i18nT("deleteTheView", { value0: (view.name) }),
       description: viewDeleteNote(view),
-      confirmText: "Delete view",
+      confirmText: i18nT("deleteView"),
       destructive: true,
       onConfirm: () => void remove(view.id),
     })
@@ -117,17 +122,17 @@ function Items({ view, current, canSave, canDefault, update, remove, setDefault,
           onSelect={() => {
             const failure = starred ? `Couldn't take ${named} from starred` : `Couldn't star ${named}`
             void starring
-              .use(() => toast({ variant: "destructive", title: failure, description: "Try again in a moment." }))
+              .use(() => toast({ variant: "destructive", title: failure, description: i18nT("tryAgainInAMoment") }))
               .then((s) => s && s.toggleViewStar(dispatch, { id: view.id, name: view.name, href: viewHref(view) }, starred, failure))
           }}
         >
-          {starred ? "Unstar" : "Star in the sidebar"}
+          {starred ? i18nT("unstar2") : i18nT("starInTheSidebar2")}
         </DropdownMenuItem>
       )}
-      {rights?.change && <DropdownMenuItem onSelect={() => void update(view.id, { state: current })}>Keep what&rsquo;s shown in this view</DropdownMenuItem>}
+      {rights?.change && <DropdownMenuItem onSelect={() => void update(view.id, { state: current })}>{i18nT("keepWhatSShownIn")}</DropdownMenuItem>}
       {(mine || (view.visibility === "workspace" && rights?.change)) && shares.length > 1 && (
         <DropdownMenuSub>
-          <DropdownMenuSubTrigger>Who sees it</DropdownMenuSubTrigger>
+          <DropdownMenuSubTrigger>{i18nT("whoSeesIt")}</DropdownMenuSubTrigger>
           <DropdownMenuSubContent>
             <DropdownMenuRadioGroup value={view.visibility ?? "personal"} onValueChange={(v) => void update(view.id, { visibility: v as ViewVisibility })}>
               {shares.map((v) => (
@@ -141,15 +146,14 @@ function Items({ view, current, canSave, canDefault, update, remove, setDefault,
       )}
       {canDefault && view.visibility === "project" && (
         <DropdownMenuItem onSelect={() => void setDefault(view.is_default ? null : view.id)}>
-          {view.is_default ? "Stop being the project's default" : "Make it the project's default"}
+          {view.is_default ? i18nT("stopBeingTheProjectS") : i18nT("makeItTheProjectS")}
         </DropdownMenuItem>
       )}
       {rights?.delete && (
         <>
           <DropdownMenuSeparator />
           <DropdownMenuItem className="text-danger-ink" onSelect={askRemove}>
-            Delete view
-          </DropdownMenuItem>
+            {i18nT("deleteView")}</DropdownMenuItem>
         </>
       )}
     </>

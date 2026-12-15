@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useProfileHover } from "@/hooks/useProfileHover"
 import { displayNameOf, secondaryNameOf } from "@/lib/personName"
@@ -76,6 +77,8 @@ export const AdminUserList: React.FC<AdminUserListProps> = ({
   onOpenProfile,
   isSubmitting,
 }) => {
+    const { t: i18nT } = useTranslation();
+  
   const scroller = useAdminScroller()
 
   const row = (user: MemberRow) => (
@@ -96,25 +99,25 @@ export const AdminUserList: React.FC<AdminUserListProps> = ({
   return scroller ? (
     <VirtualMembers users={users} scroller={scroller} renderRow={row} />
   ) : (
-    <PeopleRows label="Members">{users.map((u) => <li key={u.user_uuid}>{row(u)}</li>)}</PeopleRows>
+    <PeopleRows label={i18nT("members")}>{users.map((u) => <li key={u.user_uuid}>{row(u)}</li>)}</PeopleRows>
   )
 }
 
 /** The line under the list while the rest load, or when the rest couldn't be. */
 export function RestLine({ loadFailed, totalLoaded, onRetry }: { loadFailed: boolean; totalLoaded: number; onRetry: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   if (!loadFailed) {
     return (
       <p role="status" className="py-3 text-center text-xs text-muted-foreground">
-        Loading the rest… {totalLoaded} so far.
-      </p>
+        {i18nT("loadingTheRest")}{" "}{totalLoaded} {i18nT("soFar")}</p>
     )
   }
   return (
     <div role="alert" className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 py-3 text-xs text-muted-foreground">
-      <span>Couldn&apos;t load everyone. {totalLoaded} are shown.<SaysLoadFailure /></span>
+      <span>{i18nT("couldnTLoadEveryone")}{" "}{totalLoaded} {i18nT("areShown")}<SaysLoadFailure /></span>
       <Button variant="secondary" size="sm" onClick={onRetry}>
-        Try again
-      </Button>
+        {i18nT("tryAgain")}</Button>
     </div>
   )
 }
@@ -188,6 +191,8 @@ const AdminUserRow = memo(function AdminUserRow({
   onMakeAdmin,
   onResetTwoFactor,
 }: AdminUserRowProps) {
+    const { t: i18nT } = useTranslation();
+  
   const { src: imageSrc } = useUserAvatar(user.user_profile_object_key)
   const seed = displayNameOf(user)
   const hover = useProfileHover(user.user_uuid)
@@ -200,14 +205,14 @@ const AdminUserRow = memo(function AdminUserRow({
     // Role as a word, never a coloured pill; Admin with a shield in ink-3.
     <span key="role" data-member-role={isAdmin ? "admin" : "member"} className="inline-flex items-center gap-1.5">
       {isAdmin && <Shield className="size-3.5 text-ink-3" aria-hidden="true" />}
-      {isAdmin ? "Admin" : "Member"}
+      {isAdmin ? i18nT("admin") : i18nT("member")}
     </span>,
   ]
   if (columns.twoFactor)
     cells.push(
       typeof user.user_two_factor_enabled === "boolean" ? (
         <DotWord key="2fa" tone={user.user_two_factor_enabled ? "ok" : "neutral"}>
-          {user.user_two_factor_enabled ? "On" : "Off"}
+          {user.user_two_factor_enabled ? i18nT("onEnabled") : i18nT("offStatus")}
         </DotWord>
       ) : (
         <span key="2fa" />
@@ -246,38 +251,34 @@ const AdminUserRow = memo(function AdminUserRow({
       title={seed}
       // Only the exception is marked: a list where every row said "Active" in
       // green said nothing, fourteen times.
-      tags={isDeactivated ? <PersonTag>Deactivated</PersonTag> : undefined}
+      tags={isDeactivated ? <PersonTag>{i18nT("deactivated")}</PersonTag> : undefined}
       meta={fullName ? `${fullName} · ${user.user_email_id ?? ""}` : user.user_email_id}
       cells={cells}
       menu={
         <>
-          <RowMenu label={`Actions for ${seed}`}>
+          <RowMenu label={i18nT("actionsFor", { value0: (seed) })}>
             {/* Where this person's data lives. It fetches only when opened:
                 the endpoint runs one COUNT per user-referencing column. */}
             <DropdownMenuItem onSelect={() => setDataOpen(true)}>
               <Database aria-hidden="true" />
-              See where their data is
-            </DropdownMenuItem>
+              {i18nT("seeWhereTheirDataIs")}</DropdownMenuItem>
             {/* Only for an ACTIVE member: resetting the second factor of
                 somebody who cannot sign in achieves nothing. */}
             {!isDeactivated && (
               <DropdownMenuItem disabled={isSubmitting} onSelect={() => onResetTwoFactor(user.user_email_id!, user.user_uuid)}>
                 <ShieldAlert aria-hidden="true" />
-                Reset two-factor
-              </DropdownMenuItem>
+                {i18nT("resetTwoFactor")}</DropdownMenuItem>
             )}
             {!isDeactivated && !isAdmin && (
               <DropdownMenuItem disabled={isSubmitting} onSelect={() => onMakeAdmin(user.user_uuid)}>
                 <ShieldPlus aria-hidden="true" />
-                Make admin
-              </DropdownMenuItem>
+                {i18nT("makeAdmin")}</DropdownMenuItem>
             )}
             <DropdownMenuSeparator />
             {isDeactivated ? (
               <DropdownMenuItem disabled={isSubmitting} onSelect={() => onActivate(user.user_email_id!, user.user_uuid)}>
                 <RotateCcw aria-hidden="true" />
-                Reactivate
-              </DropdownMenuItem>
+                {i18nT("reactivate")}</DropdownMenuItem>
             ) : (
               // Not a trash can: deactivation is reversible, and a bin reads as
               // deleting the person.
@@ -287,8 +288,7 @@ const AdminUserRow = memo(function AdminUserRow({
                 onSelect={() => onDeactivate(user.user_email_id!, user.user_uuid)}
               >
                 <UserMinus aria-hidden="true" />
-                Deactivate…
-              </DropdownMenuItem>
+                {i18nT("deactivate")}</DropdownMenuItem>
             )}
           </RowMenu>
           {dataOpen && <DataInventoryButton userUUID={user.user_uuid} displayName={seed} open={dataOpen} onOpenChange={setDataOpen} />}

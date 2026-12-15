@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // "Insights for this view" (B9-b1, L32), where a task view keeps its menus:
 // a Display menu's item (the boards, the timeline) and a button (the phone's
@@ -12,13 +13,14 @@ import { BarChart3 } from "@/lib/icons"
 
 /** A Display menu's Insights; note says what the report can't keep of the view (its own tag filter). */
 export function InsightsMenuItem({ href, note }: { href: string; note?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <DropdownMenuItem asChild>
       <Link href={href} className="gap-2">
         <BarChart3 className="size-3.5 shrink-0 text-ink-3" aria-hidden="true" />
         <span className="min-w-0 flex-1">
-          Insights for this view
-          {note && <span className="block text-xs text-ink-3">{note}</span>}
+          {i18nT("insightsForThisView")}{note && <span className="block text-xs text-ink-3">{note}</span>}
         </span>
       </Link>
     </DropdownMenuItem>
@@ -27,12 +29,13 @@ export function InsightsMenuItem({ href, note }: { href: string; note?: string }
 
 /** Insights as a quiet button; onClick closes the sheet it sits in. */
 export function InsightsButton({ href, onClick }: { href: string; onClick?: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <Button asChild variant="ghost" size="sm">
       <Link href={href} onClick={onClick}>
         <BarChart3 className="size-3.5" aria-hidden="true" />
-        Insights
-      </Link>
+        {i18nT("insights")}</Link>
     </Button>
   )
 }

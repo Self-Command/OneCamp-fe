@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * AIActivityCard — the unified "what did the AI do" timeline for admins.
@@ -90,6 +91,8 @@ export const AINeutralChip: React.FC<{ icon?: React.ComponentType<{ className?: 
  * hue, a category dressed as identity.
  */
 export const AIActivityRow: React.FC<{ item: AIActivityItem }> = ({ item: it }) => {
+    const { t: i18nT } = useTranslation();
+  
   /**
    * What goes on the top line.
    *
@@ -134,7 +137,7 @@ export const AIActivityRow: React.FC<{ item: AIActivityItem }> = ({ item: it }) 
           <span className="ai-row-chips">
             {it.source && <AINeutralChip>{it.source}</AINeutralChip>}
             {model && (
-              <AINeutralChip icon={Cpu} title={`Ran on ${model}`}>
+              <AINeutralChip icon={Cpu} title={i18nT("ranOn", { value0: (model) })}>
                 {model}
               </AINeutralChip>
             )}
@@ -169,16 +172,18 @@ export const AIActivityRow: React.FC<{ item: AIActivityItem }> = ({ item: it }) 
 // settings card (r12, e1) holding the rows between inset hairlines. It was a
 // 1px grey box of rows on tinted tiles.
 const AIActivityCard = () => {
+    const { t: i18nT } = useTranslation();
+  
   const { data, isLoading, isError, mutate } = useFetch<{ data: AIActivityItem[] }>(`${AdminGet.GetAIActivity}?limit=50`)
   const items = data?.data || []
 
   return (
     <SettingsSection
-      title="AI activity"
-      description="What the AI did across the workspace, newest first: agent runs, and actions taken with AI (search, tool calls from outside agents, changes to these settings)."
+      title={i18nT("aIActivity")}
+      description={i18nT("whatTheAIDidAcross")}
     >
       {isLoading ? (
-        <SectionListSkeleton label="Loading the AI activity" rows={4} lines={3} leading="tile-sm" />
+        <SectionListSkeleton label={i18nT("loadingTheAIActivity")} rows={4} lines={3} leading="tile-sm" />
       ) : isError ? (
         // Before the empty case: on the governance record, "nothing happened"
         // is the one claim that must not be made by a failed request.
@@ -193,8 +198,8 @@ const AIActivityCard = () => {
         <SettingsCard>
           <EmptyState
             illustration={<SpotDocs size={64} hue={ADMIN_GROUP_HUE.ai} />}
-            title="No AI activity yet"
-            description="Agent runs, and actions taken with AI, show up here as they happen."
+            title={i18nT("noAIActivityYet")}
+            description={i18nT("agentRunsAndActionsTaken")}
             className="min-h-[200px] py-6"
           />
         </SettingsCard>

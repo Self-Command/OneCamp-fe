@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { X } from "@/lib/icons"
 import { useFetchOnlyOnce } from "@/hooks/useFetch"
@@ -28,14 +29,16 @@ export function useWithinName(within: SearchWithin | null): string {
  * (QA F-15): "In #engineering", with × to search everywhere instead.
  */
 export function SearchWithinChip({ name, onRemove }: { name: string; onRemove: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <span data-search-within="" className="chip h-7 gap-1 pl-2.5 pr-1 text-ui-sm">
-      In {name}
+      {i18nT("in4")}{" "}{name}
       <button
         type="button"
         data-touch-target=""
         onClick={onRemove}
-        aria-label={`Search everywhere, not only in ${name}`}
+        aria-label={i18nT("searchEverywhereNotOnlyIn", { value0: (name) })}
         className="grid size-5 place-items-center rounded-sm text-ink-3 transition-colors hover:bg-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-brand"
       >
         <X className="size-3.5" aria-hidden />

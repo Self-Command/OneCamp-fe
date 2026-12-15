@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { ChromeSheet } from "@/components/docEditor/chrome/Sheet"
 import { Button } from "@/components/ui/button"
@@ -14,17 +15,18 @@ import { colorDocs } from "@/services/docFilesService"
  * colours them all at once and closes; Cancel sits in the footer.
  */
 export function ColourSheet({ ids, current, title, onClose }: { ids: string[]; current?: CampHue | null; title?: string; onClose: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const heading = ids.length > 1 ? `Colour ${ids.length} items` : title?.trim() ? `Colour “${title.trim()}”` : "Colour"
   return (
     <ChromeSheet
       onClose={onClose}
       title={heading}
-      description="A colour marks it in every list, for everyone."
+      description={i18nT("aColourMarksItIn")}
       data-colour-sheet=""
       footer={
         <Button variant="ghost" size="sm" onClick={onClose}>
-          Cancel
-        </Button>
+          {i18nT("cancel")}</Button>
       }
     >
       <HueSwatches
@@ -32,7 +34,7 @@ export function ColourSheet({ ids, current, title, onClose }: { ids: string[]; c
         value={ids.length === 1 ? current ?? null : undefined}
         onPick={(hue) => {
           onClose()
-          colorDocs(ids, hue).catch((e) => toast({ variant: "destructive", title: ids.length > 1 ? "Their colour didn't change" : "Its colour didn't change", description: apiErrorMessage(e, "Try again in a moment.") }))
+          colorDocs(ids, hue).catch((e) => toast({ variant: "destructive", title: ids.length > 1 ? i18nT("theirColourDidnTChange") : i18nT("itsColourDidnTChange"), description: apiErrorMessage(e, i18nT("tryAgainInAMoment")) }))
         }}
         className="py-2"
       />

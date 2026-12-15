@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useState } from "react"
 import { ChevronDown } from "@/lib/icons"
@@ -33,6 +34,8 @@ export function TaskTypeField({
   canEdit: boolean
   onChanged: (type: TaskWorkType | undefined) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const [open, setOpen] = useState(false)
   // Read when the picker first opens: the row itself needs only the task's own type.
@@ -49,7 +52,7 @@ export function TaskTypeField({
       onChanged(now ?? undefined)
     } catch (e) {
       onChanged(before)
-      toast({ title: "Couldn't change the type", description: apiErrorMessage(e, "It's back to what it was."), tone: "error" })
+      toast({ title: i18nT("couldnTChangeTheType"), description: apiErrorMessage(e, i18nT("itSBackToWhat")), tone: "error" })
     }
   }
   const value = (
@@ -60,12 +63,12 @@ export function TaskTypeField({
   )
   return (
     <div className={propertyRow()} data-property="type">
-      <span className={propertyLabel}>Type</span>
+      <span className={propertyLabel}>{i18nT("type3")}</span>
       <div className="min-w-0">
         {canEdit ? (
           <DropdownMenu open={open} onOpenChange={setOpen}>
             <DropdownMenuTrigger asChild>
-              <button type="button" className={propertyValue} aria-label={`Type: ${shown.name}. Change it`}>
+              <button type="button" className={propertyValue} aria-label={i18nT("typeChangeIt", { value0: (shown.name) })}>
                 {value}
                 <ChevronDown aria-hidden className="size-3.5 text-ink-3 opacity-0 transition-opacity group-hover/value:opacity-100 group-focus-visible/value:opacity-100 [@media(hover:none)]:opacity-100" />
               </button>

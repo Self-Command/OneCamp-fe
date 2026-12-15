@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useCallback, useEffect, useState } from "react"
 import { Check, X } from "@/lib/icons"
@@ -18,6 +19,8 @@ import { SHOW_AFTER_MS, keysTipSeen, knowsTheKeys, markSeen, onComputer, rowOf, 
  * good on "Got it" or "See all".
  */
 export function KeyboardTip({ showAfterMs = SHOW_AFTER_MS }: { showAfterMs?: number }) {
+    const { t: i18nT } = useTranslation();
+  
   const [open, setOpen] = useState(false)
   const [pressed, setPressed] = useState<Row | null>(null)
   const [done, setDone] = useState<Set<Row>>(() => new Set())
@@ -61,13 +64,13 @@ export function KeyboardTip({ showAfterMs = SHOW_AFTER_MS }: { showAfterMs?: num
   return (
     // The left-hand corner stack places it (components/ui/CornerStack).
     <CornerCard side="left" order={1}>
-      <aside role="complementary" aria-label="Keyboard tips" className="ktip text-ink">
+      <aside role="complementary" aria-label={i18nT("keyboardTips")} className="ktip text-ink">
         <div className="flex items-center justify-between gap-2">
-          <p className="text-sm font-medium">Three keys worth knowing</p>
+          <p className="text-sm font-medium">{i18nT("threeKeysWorthKnowing")}</p>
           <button
             type="button"
             onClick={close}
-            aria-label="Close the keyboard tips"
+            aria-label={i18nT("closeTheKeyboardTips")}
             className="-mr-1 inline-flex size-7 shrink-0 items-center justify-center rounded-md text-faint-foreground transition-colors hover:bg-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
           >
             <X className="h-4 w-4" aria-hidden="true" />
@@ -83,11 +86,9 @@ export function KeyboardTip({ showAfterMs = SHOW_AFTER_MS }: { showAfterMs?: num
               openShortcuts()
             }}
           >
-            See all
-          </button>
+            {i18nT("seeAll")}</button>
           <Button variant="ghost" size="xs" onClick={close}>
-            Got it
-          </Button>
+            {i18nT("gotIt")}</Button>
         </div>
       </aside>
     </CornerCard>
@@ -96,6 +97,8 @@ export function KeyboardTip({ showAfterMs = SHOW_AFTER_MS }: { showAfterMs?: num
 
 /** The three rows: here, and on the guided first run's last step. */
 export function KeyRows({ pressed, done }: { pressed: Row | null; done: ReadonlySet<Row> }) {
+    const { t: i18nT } = useTranslation();
+  
   const mod = getShortcutKey("mod").symbol
   const alt = getShortcutKey("alt").symbol
   const rows: Array<{ id: Row; keys: string[]; does: string }> = [
@@ -117,7 +120,7 @@ export function KeyRows({ pressed, done }: { pressed: Row | null; done: Readonly
             ))}
           </span>
           <span className="text-foreground">{r.does}</span>
-          {done.has(r.id) && <Check className="ktip-tick" aria-label="Tried" role="img" />}
+          {done.has(r.id) && <Check className="ktip-tick" aria-label={i18nT("tried")} role="img" />}
         </li>
       ))}
     </ul>

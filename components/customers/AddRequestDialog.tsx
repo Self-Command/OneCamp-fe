@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // "Add as a request" (linear-25): what a customer asked, kept in their words on
 // the task it's for, from wherever a member read it: a message (a channel's or
@@ -53,6 +54,8 @@ interface Added {
 }
 
 export default function AddRequestDialog({ data, onClose }: { data: AddRequestData; onClose: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [task, setTask] = React.useState<{ id: string; name: string } | null>(data.task ? { id: data.task.uuid, name: data.task.name || "This task" } : null)
   const [customer, setCustomer] = React.useState<PickedCustomer | null>(null)
   const [domain, setDomain] = React.useState("")
@@ -74,7 +77,7 @@ export default function AddRequestDialog({ data, onClose }: { data: AddRequestDa
       const mine = next.requests.find((r) => r.id === next.added)
       setAdded({ id: next.added ?? "", taskUUID: task.id, taskName: task.name, customer: mine?.customer.name ?? customer.name })
     } catch (e) {
-      toast({ title: "Couldn't add that request", description: apiErrorMessage(e), variant: "destructive" })
+      toast({ title: i18nT("couldnTAddThatRequest"), description: apiErrorMessage(e), variant: "destructive" })
     } finally {
       setBusy(false)
     }
@@ -84,10 +87,10 @@ export default function AddRequestDialog({ data, onClose }: { data: AddRequestDa
     setBusy(true)
     try {
       void mutate(taskRequestsPath(added.taskUUID), await removeRequest(added.taskUUID, added.id), { revalidate: false })
-      toast({ title: "Request taken off" })
+      toast({ title: i18nT("requestTakenOff") })
       onClose()
     } catch (e) {
-      toast({ title: "Couldn't take it off", description: apiErrorMessage(e), variant: "destructive" })
+      toast({ title: i18nT("couldnTTakeItOff"), description: apiErrorMessage(e), variant: "destructive" })
       setBusy(false)
     }
   }
@@ -95,25 +98,23 @@ export default function AddRequestDialog({ data, onClose }: { data: AddRequestDa
   if (added) {
     return (
       <ResponsiveDialog
-        title="Added as a request"
+        title={i18nT("addedAsARequest")}
         onClose={onClose}
         focusSelf
         footer={
           <>
             <Button type="button" variant="ghost" onClick={() => void undo()} busy={busy} disabled={!added.id}>
               <Undo2 className="mr-1 size-4" aria-hidden />
-              Undo
-            </Button>
+              {i18nT("undo")}</Button>
             {/* Done waits while Undo runs (lib/ui/busyWith): it isn't Done's own action. */}
             <Button type="button" onClick={onClose} {...busyWith(busy ? "undo" : null, "done")}>
-              Done
-            </Button>
+              {i18nT("done")}</Button>
           </>
         }
       >
         <div data-request-added="" className="grid gap-2 text-sm">
           <p>
-            <span className="font-[510]">{added.customer}</span> asked for{" "}
+            <span className="font-[510]">{added.customer}</span> {i18nT("askedFor")}{" "}
             <Link href={`/app/task/${added.taskUUID}`} onClick={onClose} className="font-[510] text-brand-text underline-offset-2 hover:underline focus-visible:underline">
               {added.taskName}
             </Link>
@@ -127,23 +128,21 @@ export default function AddRequestDialog({ data, onClose }: { data: AddRequestDa
 
   return (
     <ResponsiveDialog
-      title="Add as a request"
-      description={source ? `What a customer asked, ${source.words ?? SOURCE_WORDS[source.kind]}, kept on the task it's for.` : "What a customer asked, kept on the task it's for."}
+      title={i18nT("addAsARequest")}
+      description={source ? i18nT("whatACustomerAskedKept", { value0: (source.words ?? SOURCE_WORDS[source.kind]) }) : i18nT("whatACustomerAskedKept2")}
       onClose={onClose}
       footer={
         <>
           <Button type="button" variant="ghost" onClick={onClose} disabled={busy}>
-            Cancel
-          </Button>
+            {i18nT("cancel")}</Button>
           <Button type="button" onClick={() => void save()} busy={busy} disabled={!ready}>
-            Add request
-          </Button>
+            {i18nT("addRequest")}</Button>
         </>
       }
     >
       <div data-add-request-dialog="" className="grid gap-3">
         <div className="grid gap-1.5">
-          <span className="text-meta font-[510] text-ink-2">Task</span>
+          <span className="text-meta font-[510] text-ink-2">{i18nT("task")}</span>
           {task ? (
             <div data-request-task="" className="flex min-h-9 items-center gap-2 rounded-lg border border-line bg-raised px-2.5">
               <ListTodo className="size-4 shrink-0 text-brand-text" aria-hidden />
@@ -151,7 +150,7 @@ export default function AddRequestDialog({ data, onClose }: { data: AddRequestDa
               <button
                 type="button"
                 onClick={() => setTask(null)}
-                aria-label="Pick another task"
+                aria-label={i18nT("pickAnotherTask")}
                 className="flex size-7 shrink-0 items-center justify-center rounded-md text-ink-3 outline-none hover:bg-hover hover:text-ink focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <X className="size-3.5" aria-hidden />
@@ -162,8 +161,7 @@ export default function AddRequestDialog({ data, onClose }: { data: AddRequestDa
               <SearchPart.View
                 fallback={
                   <div className="py-6 text-center text-meta text-ink-3" role="status">
-                    Opening…
-                  </div>
+                    {i18nT("opening2")}</div>
                 }
                 render={(m) => <m.EntityLinkSearch kinds={TASK_ONLY} onPick={(_, id, title) => setTask({ id, name: title })} isLinked={() => false} />}
               />
@@ -171,12 +169,12 @@ export default function AddRequestDialog({ data, onClose }: { data: AddRequestDa
           )}
         </div>
         <div className="grid gap-1.5">
-          <span className="text-meta font-[510] text-ink-2">Customer</span>
+          <span className="text-meta font-[510] text-ink-2">{i18nT("customer")}</span>
           <CustomerPick value={customer} onChange={setCustomer} domain={domain} onDomainChange={setDomain} />
         </div>
         <label className="grid gap-1.5">
-          <span className="text-meta font-[510] text-ink-2">What they asked</span>
-          <Textarea aria-label="What they asked" placeholder="What they asked, in their words" value={quote} onChange={(e) => setQuote(e.target.value)} rows={4} />
+          <span className="text-meta font-[510] text-ink-2">{i18nT("whatTheyAsked")}</span>
+          <Textarea aria-label={i18nT("whatTheyAsked")} placeholder={i18nT("whatTheyAskedInTheir")} value={quote} onChange={(e) => setQuote(e.target.value)} rows={4} />
         </label>
       </div>
     </ResponsiveDialog>

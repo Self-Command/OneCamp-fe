@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react"
 import {VList, VListHandle, type CustomItemComponentProps} from "virtua"
@@ -115,6 +116,8 @@ export function VirtualInfiniteScroll<T>({
                                              itemSize,
                                              scrollToIndex,
                                          }: VirtualInfiniteScrollProps<T>) {
+      const { t: i18nT } = useTranslation();
+    
 
 
 
@@ -186,7 +189,7 @@ export function VirtualInfiniteScroll<T>({
                             {loadingComponent || (
                                 <div className="flex items-center gap-2 text-muted-foreground">
                                     <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-                                    <span>Loading more…</span>
+                                    <span>{i18nT("loadingMore")}</span>
                                 </div>
                             )}
                         </div>

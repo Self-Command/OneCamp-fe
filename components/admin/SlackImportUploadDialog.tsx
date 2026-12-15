@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * SlackImportUploadDialog — accepts a Slack workspace export ZIP,
@@ -90,6 +91,8 @@ const PRESIGN_THRESHOLD = 2 * 1024 * 1024 * 1024 // 2 GB
 type Problem = { message: string; existing?: string }
 
 export const SlackImportUploadDialog: React.FC<Props> = ({ open, onOpenChange, onUploaded, onShowExisting, onChanged, onReading }) => {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const [way, setWay] = useState<WayIn>("file")
   const [token, setToken] = useState("")
@@ -199,7 +202,7 @@ export const SlackImportUploadDialog: React.FC<Props> = ({ open, onOpenChange, o
     try {
       const uploader = usePresigned ? uploadSlackExportPresigned : uploadSlackExport
       const res = await uploader(file, workspaceName.trim(), "export_zip", setProgress, controller.signal)
-      toast({ title: "Uploaded", description: "OneCamp is counting what's in it. Nothing is imported until you run it." })
+      toast({ title: i18nT("uploaded"), description: i18nT("oneCampIsCountingWhatS") })
       onUploaded(res.job_id)
       reset()
     } catch (err) {
@@ -213,14 +216,14 @@ export const SlackImportUploadDialog: React.FC<Props> = ({ open, onOpenChange, o
       const code = e?.response?.data?.code
       const existing = e?.response?.data?.existing_job_id
       if (status === 409 && code === "duplicate_upload" && existing) {
-        setProblem({ message: "You've uploaded this export before, so importing it again would bring nothing new.", existing: String(existing) })
+        setProblem({ message: i18nT("youVeUploadedThisExport"), existing: String(existing) })
         return
       }
       if (status === 409 && code === "active_job") {
-        setProblem({ message: "Another import of this workspace is waiting or running. Finish or cancel it, then upload again." })
+        setProblem({ message: i18nT("anotherImportOfThisWorkspace") })
         return
       }
-      setProblem({ message: importProblemOf(err, "The upload didn't finish. Try again.").message })
+      setProblem({ message: importProblemOf(err, i18nT("theUploadDidnTFinish")).message })
     } finally {
       setUploading(false)
       abortRef.current = null
@@ -239,7 +242,7 @@ export const SlackImportUploadDialog: React.FC<Props> = ({ open, onOpenChange, o
     setProblem(null)
     try {
       const res = await readSlackWorkspace(name, token.trim())
-      toast({ title: "Reading from Slack", description: "It shows in the import history. Plan it when the read finishes: nothing is imported until you run it." })
+      toast({ title: i18nT("readingFromSlack"), description: i18nT("itShowsInTheImport") })
       onReading?.(res.job_id)
       reset()
       onOpenChange(false)
@@ -250,11 +253,11 @@ export const SlackImportUploadDialog: React.FC<Props> = ({ open, onOpenChange, o
       if (status === 400 && code === "bad_token") {
         setTokenError("That isn't a Slack token. A person's starts xoxp-, an app's xoxb-.")
       } else if (status === 409 && code === "active_job") {
-        setProblem({ message: "Another import of this workspace is waiting or running. Finish or cancel it, then start the read again." })
+        setProblem({ message: i18nT("anotherImportOfThisWorkspace2") })
       } else if (status === 429) {
-        setProblem({ message: "That's a few reads in a minute. Wait a moment, then start it again." })
+        setProblem({ message: i18nT("thatSAFewReads") })
       } else {
-        setProblem({ message: importProblemOf(err, "The read didn't start. Try again.").message })
+        setProblem({ message: importProblemOf(err, i18nT("theReadDidnTStart")).message })
       }
     } finally {
       setStarting(false)
@@ -273,19 +276,14 @@ export const SlackImportUploadDialog: React.FC<Props> = ({ open, onOpenChange, o
         <DialogHeader>
           {/* No tile beside the title: a hue is identity, and a dialog is not
               one (design v3, §1.5). */}
-          <DialogTitle>{way === "file" ? "Upload a Slack export" : "Read a Slack workspace"}</DialogTitle>
+          <DialogTitle>{way === "file" ? i18nT("uploadASlackExport") : i18nT("readASlackWorkspace")}</DialogTitle>
           <DialogDescription>
             {way === "file" ? (
               <>
-                The .zip file you downloaded from Slack&apos;s Workspace settings
-                {maxBytes !== null && <> (up to {readableBytes(maxBytes)} on this server)</>}. OneCamp reads it and shows
-                what would come across before anything is imported.
-              </>
+                {i18nT("theZipFileYouDownloaded")}{maxBytes !== null && <> {i18nT("upTo")}{" "}{readableBytes(maxBytes)} {i18nT("onThisServer")}</>}{i18nT("oneCampReadsItAndShows")}</>
             ) : (
               <>
-                OneCamp reads the workspace through Slack&apos;s API with your token, and shows what would come across
-                before anything is imported.
-              </>
+                {i18nT("oneCampReadsTheWorkspaceThrough")}</>
             )}
           </DialogDescription>
         </DialogHeader>
@@ -294,7 +292,7 @@ export const SlackImportUploadDialog: React.FC<Props> = ({ open, onOpenChange, o
 
         <SegmentedControl<WayIn>
           className="w-fit"
-          aria-label="How it comes in"
+          aria-label={i18nT("howItComesIn")}
           value={way}
           onValueChange={(v) => {
             if (uploading || starting) return
@@ -303,18 +301,18 @@ export const SlackImportUploadDialog: React.FC<Props> = ({ open, onOpenChange, o
           }}
           disabled={uploading || starting}
           options={[
-            { value: "file", label: "An export file" },
-            { value: "api", label: "Slack's API" },
+            { value: "file", label: i18nT("anExportFile") },
+            { value: "api", label: i18nT("slackSAPI") },
           ]}
         />
 
         <div className="space-y-4 py-2">
           <Field
-            label="Slack workspace name"
+            label={i18nT("slackWorkspaceName")}
             help="Shown in the import history. Importing the same workspace again under this name brings only what is new."
           >
             <Input
-              placeholder="Acme Inc.…"
+              placeholder={i18nT("acmeInc2")}
               value={workspaceName}
               onChange={(e) => setWorkspaceName(e.target.value)}
               disabled={uploading || starting}
@@ -326,7 +324,7 @@ export const SlackImportUploadDialog: React.FC<Props> = ({ open, onOpenChange, o
           {way === "api" ? (
             <>
               <Field
-                label="Slack token"
+                label={i18nT("slackToken")}
                 help="A user token (xoxp-) reads every public channel, and the private channels, DMs and group DMs you're in. A bot token (xoxb-) reads only the channels its app was added to. It's held in memory for this read alone, and never stored."
                 error={tokenError}
               >
@@ -347,7 +345,7 @@ export const SlackImportUploadDialog: React.FC<Props> = ({ open, onOpenChange, o
             </>
           ) : (
             <>
-              <Field label="Export file" help="A .zip, from Slack's Workspace settings, under Import/Export Data." error={fileError}>
+              <Field label={i18nT("exportFile")} help="A .zip, from Slack's Workspace settings, under Import/Export Data." error={fileError}>
                 <Input type="file" accept=".zip,application/zip" onChange={handleFileChange} disabled={uploading} />
               </Field>
               {file && (
@@ -357,7 +355,7 @@ export const SlackImportUploadDialog: React.FC<Props> = ({ open, onOpenChange, o
                     {file.name}, {readableBytes(file.size)}
                   </span>
                   {file.size > PRESIGN_THRESHOLD && (
-                    <span className="text-info-ink">A large file goes straight to storage: keep this tab open until it finishes.</span>
+                    <span className="text-info-ink">{i18nT("aLargeFileGoesStraight")}</span>
                   )}
                 </div>
               )}
@@ -365,16 +363,15 @@ export const SlackImportUploadDialog: React.FC<Props> = ({ open, onOpenChange, o
               {uploading && (
                 <div>
                   <div className="mb-1 text-xs text-muted-foreground" aria-live="polite">
-                    Uploading {progress}%…
+                    {i18nT("uploading2")}{" "}{progress}%…
                   </div>
-                  <Progress value={progress} className="h-2" aria-label="Upload progress" />
+                  <Progress value={progress} className="h-2" aria-label={i18nT("uploadProgress")} />
                 </div>
               )}
 
               {stopped && (
                 <p role="status" className="text-sm text-muted-foreground">
-                  Upload stopped. Nothing was imported.
-                  {stopped === "direct" && " The unfinished upload is in the import history: discard it there."}
+                  {i18nT("uploadStoppedNothingWasImported")}{stopped === "direct" && i18nT("theUnfinishedUploadIsIn")}
                 </p>
               )}
             </>
@@ -385,8 +382,7 @@ export const SlackImportUploadDialog: React.FC<Props> = ({ open, onOpenChange, o
               <p className="break-words text-danger-ink">{problem.message}</p>
               {problem.existing && onShowExisting && (
                 <Button size="sm" variant="outline" className="h-8" onClick={() => showExisting(problem.existing!)}>
-                  Show that import
-                </Button>
+                  {i18nT("showThatImport")}</Button>
               )}
             </div>
           )}
@@ -395,18 +391,15 @@ export const SlackImportUploadDialog: React.FC<Props> = ({ open, onOpenChange, o
             <div className="cx-imp-note flex gap-2 text-xs">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-warning-ink" aria-hidden="true" />
               <p className="text-muted-foreground">
-                Workspace exports include public channels only. Direct messages and private channels need a Corporate
-                (Plus or Enterprise) export, or{" "}
+                {i18nT("workspaceExportsIncludePublicChannels")}{" "}
                 <button
                   type="button"
                   className="font-medium text-brand-text underline-offset-2 hover:underline"
                   onClick={() => setWay("api")}
                   disabled={uploading}
                 >
-                  a read through Slack&apos;s API
-                </button>
-                . The plan shows exactly what is in your file before anything is imported.
-              </p>
+                  {i18nT("aReadThroughSlackS")}</button>
+                {i18nT("thePlanShowsExactlyWhat")}</p>
             </div>
           )}
         </div>
@@ -414,20 +407,18 @@ export const SlackImportUploadDialog: React.FC<Props> = ({ open, onOpenChange, o
         <DialogFooter>
           {uploading ? (
             <Button variant="outline" onClick={() => abortRef.current?.abort()}>
-              Stop upload
-            </Button>
+              {i18nT("stopUpload")}</Button>
           ) : (
             <Button variant="outline" onClick={() => handleClose(false)}>
-              Cancel
-            </Button>
+              {i18nT("cancel")}</Button>
           )}
           {way === "api" ? (
             <Button onClick={handleRead} disabled={!workspaceName.trim() || !token.trim()} busy={starting}>
-              {starting ? "Starting…" : "Start the read"}
+              {starting ? i18nT("starting") : i18nT("startTheRead")}
             </Button>
           ) : (
             <Button onClick={handleSubmit} disabled={!file || !workspaceName.trim()} busy={uploading}>
-              {uploading ? "Uploading…" : "Upload and plan"}
+              {uploading ? i18nT("uploading") : i18nT("uploadAndPlan")}
             </Button>
           )}
         </DialogFooter>

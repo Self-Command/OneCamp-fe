@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -34,6 +35,8 @@ const CreateChatMessageDialog: React.FC<updateUserStatusDialogProps> = ({
   dialogOpenState,
   setOpenState,
 }) => {
+    const { t: i18nT } = useTranslation();
+  
 
   const router = useRouter();
 
@@ -120,10 +123,9 @@ const CreateChatMessageDialog: React.FC<updateUserStatusDialogProps> = ({
             nothing of what the dialog is for. */}
         <DialogContent size="md">
           <DialogHeader>
-            <DialogTitle>New message</DialogTitle>
+            <DialogTitle>{i18nT("newMessage")}</DialogTitle>
             <DialogDescription>
-              Pick one person to message them, or several to start a group.
-            </DialogDescription>
+              {i18nT("pickOnePersonToMessage")}</DialogDescription>
           </DialogHeader>
 
           <SelectUserToMessageDropdown onSelect={handleSelectUsers}/>

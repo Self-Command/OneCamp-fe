@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import Link from "next/link"
 import { Suspense } from "react"
@@ -40,13 +41,15 @@ const HEADLESS = new Set<TabKind>(["doc", "project"])
  * whose item was deleted says that.
  */
 export function TabPanel({ conversation, tabId, onClose, phone }: { conversation: TabbedRef; tabId: string; onClose: () => void; phone: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   const { tabs, run } = useTabs(conversation)
   const tab = tabs?.tabs?.find((t) => t.id === tabId)
   if (!tab) return <div aria-busy="true" className="flex-1 animate-pulse bg-sunken/40 motion-reduce:animate-none" />
   const href = tabHref(tab)
 
   return (
-    <section data-tab-panel={tab.kind} aria-label={`${tabName(tab)} tab`} className="flex min-h-0 flex-1 flex-col overflow-hidden bg-sheet">
+    <section data-tab-panel={tab.kind} aria-label={i18nT("tab", { value0: (tabName(tab)) })} className="flex min-h-0 flex-1 flex-col overflow-hidden bg-sheet">
       {!tab.locked && !tab.gone && HEADLESS.has(tab.kind) ? (
         <div className={cn("flex h-9 shrink-0 items-center gap-2 border-b border-line text-ui-sm", phone ? "px-3" : "px-5")}>
           <TabMark tab={tab} />
@@ -54,7 +57,7 @@ export function TabPanel({ conversation, tabId, onClose, phone }: { conversation
           <span className="flex-1" />
           {href ? (
             <Link href={href} className="inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-meta text-ink-2 hover:bg-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-ring">
-              Open in full <ArrowUpRight className="size-3.5" aria-hidden="true" />
+              {i18nT("openInFull")}{" "}<ArrowUpRight className="size-3.5" aria-hidden="true" />
             </Link>
           ) : null}
         </div>
@@ -71,18 +74,20 @@ export function TabPanel({ conversation, tabId, onClose, phone }: { conversation
 }
 
 function TabBody({ tab, phone, onRemove }: { tab: ConversationTab; phone: boolean; onRemove?: () => Promise<void> }) {
+    const { t: i18nT } = useTranslation();
+  
   const noun = TAB_NOUN[tab.kind].toLowerCase()
   const href = tabHref(tab)
   if (tab.locked) {
     return (
       <EmptyState
         icon={Lock}
-        title={`You can't open this ${noun}`}
-        description="Someone pinned it here, but it hasn't been shared with you. Ask for access and its owner will hear from you."
+        title={i18nT("youCanTOpenThis", { value0: (noun) })}
+        description={i18nT("someonePinnedItHereBut")}
         action={
           href ? (
             <Button asChild>
-              <Link href={href}>Ask for access</Link>
+              <Link href={href}>{i18nT("askForAccess")}</Link>
             </Button>
           ) : undefined
         }
@@ -94,13 +99,12 @@ function TabBody({ tab, phone, onRemove }: { tab: ConversationTab; phone: boolea
     return (
       <EmptyState
         icon={Trash2}
-        title={`This ${noun} was deleted`}
-        description="The tab stays until someone removes it."
+        title={i18nT("thisWasDeleted", { value0: (noun) })}
+        description={i18nT("theTabStaysUntilSomeone")}
         action={
           onRemove ? (
             <Button variant="secondary" onClick={() => void onRemove()}>
-              Remove tab
-            </Button>
+              {i18nT("removeTab")}</Button>
           ) : undefined
         }
         className="mt-16"

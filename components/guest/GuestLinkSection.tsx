@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * GuestLinkSection — an inline "Share to web" panel for the share dialog. Mints
@@ -111,6 +112,8 @@ export function GuestLinkSection(props: GuestLinkSectionProps) {
 }
 
 function GuestLinkPanel({ resourceType, resourceId, canShare, embedded = false }: GuestLinkSectionProps) {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const confirm = useConfirm()
   const expiryId = React.useId()
@@ -151,12 +154,12 @@ function GuestLinkPanel({ resourceType, resourceId, canShare, embedded = false }
     } catch (e: unknown) {
       const status = (e as { response?: { status?: number } })?.response?.status
       toast({
-        title: "Couldn't create the link",
+        title: i18nT("couldnTCreateTheLink"),
         // The server says which it was: guest access off, or not allowed to
         // share this resource.
         description: saidHere(
           e,
-          status === 403 ? `Guest access is off for this workspace, or you can't share this ${noun}.` : "Try again in a moment.",
+          status === 403 ? i18nT("guestAccessIsOffFor", { value0: (noun) }) : i18nT("tryAgainInAMoment"),
         ),
         variant: "destructive",
       })
@@ -181,8 +184,7 @@ function GuestLinkPanel({ resourceType, resourceId, canShare, embedded = false }
         !link && kind.blurb && <p className="text-sm text-muted-foreground">{kind.blurb}</p>
       ) : (
         <Label className="text-sm font-medium text-foreground">
-          Share to web
-        </Label>
+          {i18nT("shareToWeb")}</Label>
       )}
 
       {!open && !link && (
@@ -209,7 +211,7 @@ function GuestLinkPanel({ resourceType, resourceId, canShare, embedded = false }
         // past the dialog's edge (the client share sheet at 390).
         <div data-link-options="" className="flex flex-wrap items-end gap-2 sm:flex-nowrap">
           <div className="min-w-0 flex-1 space-y-1.5">
-            <Label htmlFor={expiryId} className="text-xs text-muted-foreground">Link expires</Label>
+            <Label htmlFor={expiryId} className="text-xs text-muted-foreground">{i18nT("linkExpires")}</Label>
             <Select value={String(ttl)} onValueChange={(v) => setTtlHours(Number(v))}>
               <SelectTrigger id={expiryId} className="h-9">
                 <SelectValue />
@@ -225,7 +227,7 @@ function GuestLinkPanel({ resourceType, resourceId, canShare, embedded = false }
           </div>
           {supportsComment && (
             <div className="min-w-0 flex-[1.4] space-y-1.5">
-              <Label htmlFor={permissionId} className="text-xs text-muted-foreground">Permission</Label>
+              <Label htmlFor={permissionId} className="text-xs text-muted-foreground">{i18nT("permission")}</Label>
               <Select value={capability} onValueChange={(v) => setCapability(v as GuestCapability)}>
                 <SelectTrigger id={permissionId} className="h-9">
                   <SelectValue />
@@ -239,7 +241,7 @@ function GuestLinkPanel({ resourceType, resourceId, canShare, embedded = false }
           )}
           <Button onClick={handleCreate} busy={creating} className="h-9 shrink-0 max-sm:h-11 max-sm:w-full">
             <Link2 className="mr-1.5 h-4 w-4" />
-            {creating ? "Creating…" : "Create link"}
+            {creating ? i18nT("creating") : i18nT("createLink")}
           </Button>
         </div>
       )}
@@ -249,7 +251,7 @@ function GuestLinkPanel({ resourceType, resourceId, canShare, embedded = false }
         <div className="space-y-2">
           <div className="flex items-center gap-2">
             <Input value={link} readOnly onFocus={(e) => e.currentTarget.select()} className="h-9 text-xs" />
-            <Button size="sm" variant="outline" className="h-9 shrink-0" onClick={handleCopy} aria-label="Copy link">
+            <Button size="sm" variant="outline" className="h-9 shrink-0" onClick={handleCopy} aria-label={i18nT("copyLink")}>
               {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
             </Button>
             <Button
@@ -257,20 +259,19 @@ function GuestLinkPanel({ resourceType, resourceId, canShare, embedded = false }
               variant="outline"
               className="h-9 shrink-0"
               onClick={() => window.open(link, "_blank", "noopener,noreferrer")}
-              aria-label="Open link"
+              aria-label={i18nT("openLink")}
             >
               <ExternalLink className="h-4 w-4" />
             </Button>
           </div>
           <p className="text-xs text-muted-foreground">
-            Copy this link now, it won&apos;t be shown again. Turn it off any time below.
-          </p>
+            {i18nT("copyThisLinkNowIt")}</p>
         </div>
       )}
 
       {(links.data?.data?.length ?? 0) > 0 && (
         <div className="grid gap-1">
-          <p className="text-xs text-muted-foreground">Links that work now</p>
+          <p className="text-xs text-muted-foreground">{i18nT("linksThatWorkNow")}</p>
           <ul className="grid">
             {links.data!.data.map((l) => {
               const permission = l.capability === "view" ? kind.viewLabel : kind.writeLabel ?? kind.viewLabel
@@ -280,7 +281,7 @@ function GuestLinkPanel({ resourceType, resourceId, canShare, embedded = false }
                   await turnOffGuestLink(l.id)
                   await links.mutate()
                 } catch (e: unknown) {
-                  toast({ title: "Couldn't turn the link off", description: saidHere(e, "Try again in a moment."), variant: "destructive" })
+                  toast({ title: i18nT("couldnTTurnTheLink"), description: saidHere(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
                 } finally {
                   setTurningOff(null)
                 }
@@ -291,8 +292,8 @@ function GuestLinkPanel({ resourceType, resourceId, canShare, embedded = false }
                     {permission}
                     <span className="text-xs text-muted-foreground">
                       {" · "}
-                      {l.expires_at ? `ends ${formatDistanceToNow(new Date(l.expires_at), { addSuffix: true })}` : "doesn't expire"}
-                      {l.mine ? " · yours" : ""}
+                      {l.expires_at ? i18nT("ends2", { value0: (formatDistanceToNow(new Date(l.expires_at), { addSuffix: true })) }) : i18nT("doesnTExpire2")}
+                      {l.mine ? i18nT("yours") : ""}
                     </span>
                   </span>
                   <Button
@@ -304,15 +305,15 @@ function GuestLinkPanel({ resourceType, resourceId, canShare, embedded = false }
                     // in the words of what stops working.
                     onClick={() =>
                       confirm({
-                        title: `Turn off the “${permission}” link?`,
-                        description: `Anyone using it loses access at once, and the link stops working for good. You can make a new one any time.`,
-                        confirmText: "Turn off link",
+                        title: i18nT("turnOffTheLink", { value0: (permission) }),
+                        description: i18nT("anyoneUsingItLosesAccess"),
+                        confirmText: i18nT("turnOffLink"),
                         destructive: true,
                         onConfirm: () => void turnOff(),
                       })
                     }
                   >
-                    {turningOff === l.id ? "Turning off…" : "Turn off"}
+                    {turningOff === l.id ? i18nT("turningOff") : i18nT("turnOff2")}
                   </Button>
                 </li>
               )
@@ -334,6 +335,8 @@ function GuestLinkPanel({ resourceType, resourceId, canShare, embedded = false }
  * off. Turning the switch off asks first, then turns every live link off.
  */
 function GuestLinkCard({ resourceType, resourceId, canShare, extra }: GuestLinkSectionProps) {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const confirm = useConfirm()
   const kind = RESOURCE[resourceType]
@@ -400,8 +403,8 @@ function GuestLinkCard({ resourceType, resourceId, canShare, extra }: GuestLinkS
     } catch (e: unknown) {
       const status = (e as { response?: { status?: number } })?.response?.status
       toast({
-        title: "Couldn't create the link",
-        description: saidHere(e, status === 403 ? `Guest access is off for this workspace, or you can't share this ${kind.noun}.` : "Try again in a moment."),
+        title: i18nT("couldnTCreateTheLink"),
+        description: saidHere(e, status === 403 ? i18nT("guestAccessIsOffFor", { value0: (kind.noun) }) : i18nT("tryAgainInAMoment")),
         variant: "destructive",
       })
     } finally {
@@ -415,7 +418,7 @@ function GuestLinkCard({ resourceType, resourceId, canShare, extra }: GuestLinkS
       try {
         await turnOffGuestLink(id)
       } catch (e: unknown) {
-        toast({ title: "Couldn't turn the link off", description: saidHere(e, "Try again in a moment."), variant: "destructive" })
+        toast({ title: i18nT("couldnTTurnTheLink"), description: saidHere(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
       }
     }
     setTurningOff(null)
@@ -427,7 +430,7 @@ function GuestLinkCard({ resourceType, resourceId, canShare, extra }: GuestLinkS
     try {
       await changeGuestLink(id, change)
     } catch (e: unknown) {
-      toast({ title: "Couldn't change the link", description: saidHere(e, "Try again in a moment."), variant: "destructive" })
+      toast({ title: i18nT("couldnTChangeTheLink"), description: saidHere(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
       const status = (e as { response?: { status?: number } })?.response?.status
       if (status !== 409 && status !== 404 && status !== 403) return
     }
@@ -467,10 +470,10 @@ function GuestLinkCard({ resourceType, resourceId, canShare, extra }: GuestLinkS
   return (
     <AccessCard
       tile={<LinkAccessTile />}
-      label="Anyone with the link"
+      label={i18nT("anyoneWithTheLink")}
       description={status}
       data-guest-link-card=""
-      aside={<Switch checked={on} onCheckedChange={onSwitch} disabled={held} aria-label="Anyone with the link" />}
+      aside={<Switch checked={on} onCheckedChange={onSwitch} disabled={held} aria-label={i18nT("anyoneWithTheLink")} />}
     >
       {held ? <LabelHeldNote label={heldBy!} rule={RULE_NO_GUEST_LINKS} className="ml-11 mt-2" /> : null}
       {on ? (
@@ -486,7 +489,7 @@ function GuestLinkCard({ resourceType, resourceId, canShare, extra }: GuestLinkS
                   />
                 ) : null}
                 <GhostMenu
-                  label={ttl === NEVER ? "Does not expire" : `Expires in ${expiryLabel}`}
+                  label={ttl === NEVER ? i18nT("doesNotExpire") : i18nT("expiresIn", { value0: (expiryLabel) })}
                   name="Link expires"
                   options={options.map((o) => ({ value: String(o.hours), label: o.hours === NEVER ? o.label : `Expires in ${o.label}` }))}
                   onSelect={(v) => setTtlHours(Number(v))}
@@ -499,8 +502,7 @@ function GuestLinkCard({ resourceType, resourceId, canShare, extra }: GuestLinkS
                 ) : null}
                 <Button variant="secondary" size="sm" className="ml-auto h-7 gap-1.5" onClick={() => void create()} disabled={creating}>
                   {creating ? <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> : <Link2 className="size-3.5" aria-hidden="true" />}
-                  Create link
-                </Button>
+                  {i18nT("createLink")}</Button>
                 {capLine(links.data?.max_days) ? (
                   <p className="basis-full text-meta text-ink-3" data-link-cap="">
                     {capLine(links.data?.max_days)}
@@ -514,7 +516,7 @@ function GuestLinkCard({ resourceType, resourceId, canShare, extra }: GuestLinkS
                   <input
                     value={link}
                     readOnly
-                    aria-label="Guest link"
+                    aria-label={i18nT("guestLink")}
                     onFocus={(e) => e.currentTarget.select()}
                     className="h-8 min-w-0 flex-1 rounded-lg bg-raised px-2.5 font-mono text-meta text-ink-2 shadow-e1 outline-none focus-visible:focus-halo"
                   />
@@ -533,15 +535,15 @@ function GuestLinkCard({ resourceType, resourceId, canShare, extra }: GuestLinkS
                     }}
                   >
                     {copied ? <Check className="size-3.5 text-[var(--camp-moss-ink)]" aria-hidden="true" /> : <Copy className="size-3.5" aria-hidden="true" />}
-                    {copied ? "Copied" : "Copy"}
+                    {copied ? i18nT("copied") : i18nT("copy2")}
                   </Button>
                 </div>
-                {extra ? extra(link, locked) : <p className="text-meta text-ink-3">Copy it now: it won&apos;t be shown again.</p>}
+                {extra ? extra(link, locked) : <p className="text-meta text-ink-3">{i18nT("copyItNowItWon3")}</p>}
               </>
             )}
             {live.length > (link ? 1 : 0) ? (
               <div className="grid min-w-0">
-                <p className="text-meta font-medium text-ink-2">{link ? "Other links" : "Links that work now"}</p>
+                <p className="text-meta font-medium text-ink-2">{link ? i18nT("otherLinks") : i18nT("linksThatWorkNow")}</p>
                 {(link ? live.slice(1) : live).map((l) => (
                   <React.Fragment key={l.id}>
                   {/* Two lines, none cut short at any width: its role and what it takes, then what it is. */}
@@ -555,20 +557,19 @@ function GuestLinkCard({ resourceType, resourceId, canShare, extra }: GuestLinkS
                         disabled={turningOff === l.id}
                         onClick={() =>
                           confirm({
-                            title: `Turn off the “${permissionOf(l.capability)}” link?`,
-                            description: "Anyone using it loses access at once, and the link stops working for good. You can make a new one any time.",
-                            confirmText: "Turn off link",
+                            title: i18nT("turnOffTheLink", { value0: (permissionOf(l.capability)) }),
+                            description: i18nT("anyoneUsingItLosesAccess"),
+                            confirmText: i18nT("turnOffLink"),
                             destructive: true,
                             onConfirm: () => void turnOff([l.id]),
                           })
                         }
                       >
-                        {turningOff === l.id ? "Turning off…" : "Turn off"}
+                        {turningOff === l.id ? i18nT("turningOff") : i18nT("turnOff2")}
                       </Button>
                       {kind.password ? (
-                        <Button variant="ghost" size="sm" className="extend-touch-target h-7 shrink-0 px-2" aria-expanded={changing === l.id} aria-label={`Change the “${permissionOf(l.capability)}” link`} onClick={() => setChanging(changing === l.id ? null : l.id)}>
-                          Change
-                        </Button>
+                        <Button variant="ghost" size="sm" className="extend-touch-target h-7 shrink-0 px-2" aria-expanded={changing === l.id} aria-label={i18nT("changeTheLink", { value0: (permissionOf(l.capability)) })} onClick={() => setChanging(changing === l.id ? null : l.id)}>
+                          {i18nT("change2")}</Button>
                       ) : null}
                     </div>
                     <p className="text-meta text-ink-3" data-link-facts="">

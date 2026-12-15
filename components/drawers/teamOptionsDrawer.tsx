@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { Pencil, Users } from "@/lib/icons"
 import {
@@ -31,6 +32,8 @@ export function TeamOptionsDrawer({
     teamId,
     teamName,
 }: TeamOptionsDrawerProps) {
+      const { t: i18nT } = useTranslation();
+    
     const dispatch = useDispatch()
     const selfProfile = useFetchOnlyOnce<UserProfileInterface>(GetEndpointUrl.SelfProfile)
     const teamInfo = useFetch<TeamInfoRawInterface>(
@@ -64,19 +67,19 @@ export function TeamOptionsDrawer({
                     <DrawerTitle>
                         <WorkspaceName />
                     </DrawerTitle>
-                    <DrawerDescription>Team options</DrawerDescription>
+                    <DrawerDescription>{i18nT("teamOptions")}</DrawerDescription>
                 </DrawerHeader>
                 <div className="pb-2">
-                    <SheetGroup label="Team">
+                    <SheetGroup label={i18nT("team")}>
                     <DrawerItem
                         icon={Users}
-                        label="Team members"
+                        label={i18nT("teamMembers")}
                         onClick={clickEditTeamMember}
                     />
                     {canEdit && (
                         <DrawerItem
                             icon={Pencil}
-                            label="Edit team name"
+                            label={i18nT("editTeamName")}
                             onClick={editTeamName}
                         />
                     )}

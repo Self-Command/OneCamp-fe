@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Pause notifications: for a while or until a moment, Slack's choices. Nothing
 // reaches the person's devices or inbox until it ends; quiet hours keep working
@@ -49,6 +50,8 @@ export function pauseEndLabel(at: Date, now: Date = new Date()): string {
 }
 
 export function PauseNotificationsDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const { pausedUntil, focusUntil, pause, resume, busy } = usePauseNotifications()
   const { toast } = useToast()
   const sheet = useSheetMode()
@@ -71,13 +74,13 @@ export function PauseNotificationsDialog({ open, onOpenChange }: { open: boolean
 
   const onPick = async (at: Date) => {
     if (await pause(at)) {
-      toast({ title: "Notifications paused", description: `Until ${formatSendAt(at)}.` })
+      toast({ title: i18nT("notificationsPaused"), description: i18nT("until5", { value0: (formatSendAt(at)) }) })
       onOpenChange(false)
     }
   }
   const onResume = async () => {
     if (await resume()) {
-      toast({ title: "Notifications are back on" })
+      toast({ title: i18nT("notificationsAreBackOn") })
       onOpenChange(false)
     }
   }
@@ -85,24 +88,22 @@ export function PauseNotificationsDialog({ open, onOpenChange }: { open: boolean
   const row = `flex ${sheet ? "h-12" : "h-[34px]"} w-full items-center gap-2.5 rounded-md px-2 text-left text-ui transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-brand disabled:opacity-50`
   const pauseCustom = (
     <Button size={sheet ? "lg" : "sm"} className={sheet ? "h-11 w-full" : "self-end"} disabled={!!problem} busy={busy} aria-describedby={problem ? problemId : undefined} onClick={() => customAt && void onPick(customAt)}>
-      Pause
-    </Button>
+      {i18nT("pause2")}</Button>
   )
   const contents = (
     <div data-pause-menu="" className="flex flex-col gap-1">
-      <h2 className="px-2 pb-1 pt-0.5 text-heading font-semibold">Pause notifications</h2>
-      {pausedUntil ? <p className="px-2 pb-1 text-ui-sm text-ink-2">Paused until {formatSendAt(pausedUntil)}.</p> : null}
+      <h2 className="px-2 pb-1 pt-0.5 text-heading font-semibold">{i18nT("pauseNotifications")}</h2>
+      {pausedUntil ? <p className="px-2 pb-1 text-ui-sm text-ink-2">{i18nT("pausedUntil2")}{" "}{formatSendAt(pausedUntil)}.</p> : null}
       {focusUntil ? (
         <p className="mx-2 mb-1 rounded-md bg-sunken px-2.5 py-1.5 text-ui-sm text-ink-2">
-          Focus time until {formatSendAt(focusUntil)}, from your calendar. It ends when the event does.
-        </p>
+          {i18nT("focusTimeUntil")}{" "}{formatSendAt(focusUntil)}{i18nT("fromYourCalendarItEnds")}</p>
       ) : null}
       {pausedUntil ? (
         <button type="button" data-pause-resume="" className={row} disabled={busy} onClick={onResume}>
-          <span className="flex-1 font-medium">Resume notifications</span>
+          <span className="flex-1 font-medium">{i18nT("resumeNotifications")}</span>
         </button>
       ) : null}
-      <div role="group" aria-label="Pause for" className="flex flex-col">
+      <div role="group" aria-label={i18nT("pauseFor")} className="flex flex-col">
         {pausePresets(now).map((p) => (
           <button key={p.label} type="button" data-pause-row="" className={row} disabled={busy} onClick={() => void onPick(p.at)}>
             <span className="min-w-0 flex-1 truncate">{p.label}</span>
@@ -111,7 +112,7 @@ export function PauseNotificationsDialog({ open, onOpenChange }: { open: boolean
           </button>
         ))}
         <button type="button" data-pause-row="custom" className={row} aria-expanded={customOpen} onClick={() => setCustomOpen((o) => !o)}>
-          <span className="flex-1">Custom…</span>
+          <span className="flex-1">{i18nT("custom2")}</span>
         </button>
       </div>
       {customOpen ? (
@@ -129,8 +130,8 @@ export function PauseNotificationsDialog({ open, onOpenChange }: { open: boolean
           />
         </div>
       ) : null}
-      <p className="px-2 pt-1 text-meta text-ink-3">Messages still arrive in OneCamp.</p>
-      {AGENT_MENTIONS_WAIT ? <p className="px-2 text-meta text-ink-3">Mentions from agents wait too.</p> : null}
+      <p className="px-2 pt-1 text-meta text-ink-3">{i18nT("messagesStillArriveInOneCamp")}</p>
+      {AGENT_MENTIONS_WAIT ? <p className="px-2 text-meta text-ink-3">{i18nT("mentionsFromAgentsWaitToo")}</p> : null}
       {/* The popover's Pause comes last, under the note, as the sheet's footer does. */}
       {customOpen && !sheet ? <div className="flex justify-end px-2 pt-1">{pauseCustom}</div> : null}
     </div>
@@ -140,7 +141,7 @@ export function PauseNotificationsDialog({ open, onOpenChange }: { open: boolean
     return (
       <Drawer open={open} onOpenChange={onOpenChange}>
         <DrawerContent className="px-2" footer={customOpen ? pauseCustom : undefined}>
-          <DrawerTitle className="sr-only">Pause notifications</DrawerTitle>
+          <DrawerTitle className="sr-only">{i18nT("pauseNotifications")}</DrawerTitle>
           {/* Its bottom space in the body: on the sheet (pb-6) it took the
               home-indicator strip's place. The one scroller: the pinned Pause
               draws its hairline while there is more below. */}
@@ -163,7 +164,7 @@ export function PauseNotificationsDialog({ open, onOpenChange }: { open: boolean
         align="start"
         sideOffset={8}
         collisionPadding={12}
-        aria-label="Pause notifications"
+        aria-label={i18nT("pauseNotifications")}
         className="hub-pop w-[300px] rounded-xl bg-pop p-2 shadow-e3"
       >
         {contents}

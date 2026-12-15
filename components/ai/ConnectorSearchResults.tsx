@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * ConnectorSearchResults — the cross-source layer of the global search page.
@@ -60,6 +61,8 @@ function memoryKindLabel(kind?: string): string {
 }
 
 const ConnectorSearchResults: React.FC<{ query: string }> = ({ query }) => {
+    const { t: i18nT } = useTranslation();
+  
   const [loading, setLoading] = React.useState(false)
   const [groups, setGroups] = React.useState<UnifiedSearchGroup[]>([])
   const [enabled, setEnabled] = React.useState(true)
@@ -130,7 +133,7 @@ const ConnectorSearchResults: React.FC<{ query: string }> = ({ query }) => {
             {!isMemory && !g.connected ? (
               <p className="flex items-center gap-2 rounded-lg bg-sunken px-3 py-2.5 text-ui-sm text-ink-2">
                 <Plug className="size-3.5 shrink-0 text-ink-3" />
-                {g.note || `Connect ${g.label} to search it here.`}
+                {g.note || i18nT("connectToSearchItHere", { value0: (g.label) })}
               </p>
             ) : (
               <ul>
@@ -159,7 +162,7 @@ const ConnectorSearchResults: React.FC<{ query: string }> = ({ query }) => {
                       second={
                         <span className="inline-flex min-w-0 items-center gap-1">
                           <span className="truncate">{[h.meta, h.snippet].filter(Boolean).join(" · ")}</span>
-                          <ArrowUpRight className="size-3 shrink-0" aria-label="opens in a new tab" />
+                          <ArrowUpRight className="size-3 shrink-0" aria-label={i18nT("opensInANewTab")} />
                         </span>
                       }
                     />

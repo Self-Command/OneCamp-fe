@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 
@@ -26,6 +27,8 @@ export const WHO_KNOWS_SETTING_HREF = "/app/settings/profile#profile-who-knows"
  * counted only what the asker can open, so every item here is one they can.
  */
 export function WhoKnowsPersonRow({ person, full, onNavigate }: { person: WhoKnowsPerson; full: boolean; onNavigate?: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const line = countsLine(person)
   const first = person.evidence[0]
   // The strongest item, set apart from the counts (an em space, in ink-2) so it
@@ -52,7 +55,7 @@ export function WhoKnowsPersonRow({ person, full, onNavigate }: { person: WhoKno
         </span>
       </IntentLink>
       {full && person.evidence.length ? (
-        <ul aria-label={`What shows ${person.name} knows`} className="ml-[18px] flex flex-col border-l border-line pl-[18px]">
+        <ul aria-label={i18nT("whatShowsKnows", { value0: (person.name) })} className="ml-[18px] flex flex-col border-l border-line pl-[18px]">
           {person.evidence.map((e) => {
             const hop = evidenceHop(e)
             const href = hrefOf(hop)
@@ -89,13 +92,14 @@ export function WhoKnowsPersonRow({ person, full, onNavigate }: { person: WhoKno
 
 /** The asker's own note: they left themselves out, and where to change it. */
 export function YouAreHidden({ onNavigate }: { onNavigate?: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <p data-who-knows-hidden="" className="flex items-center gap-2 rounded-lg bg-sunken px-3 py-2 text-meta text-ink-2">
       <EyeOff className="size-3.5 shrink-0 text-ink-3" aria-hidden="true" />
-      <span className="min-w-0 flex-1">{"You're hidden from Who knows, so others don't see you here."}</span>
+      <span className="min-w-0 flex-1">{i18nT("youReHiddenFromWho")}</span>
       <IntentLink href={WHO_KNOWS_SETTING_HREF} onClick={onNavigate} className="shrink-0 font-medium text-ink underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring rounded-sm">
-        Change
-      </IntentLink>
+        {i18nT("change2")}</IntentLink>
     </p>
   )
 }
@@ -123,19 +127,21 @@ export function WhoKnowsList({
   retrying: boolean
   onNavigate?: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const roving = useRovingRows()
   if (error && !answer) {
     if (isRefused(error)) {
-      return <EmptyState tone="muted" title="Who knows is for workspace members" description="Sign in with your workspace account to see who knows about something." />
+      return <EmptyState tone="muted" title={i18nT("whoKnowsIsForWorkspace")} description={i18nT("signInWithYourWorkspace")} />
     }
     if (loadFailure(error) === "gone") {
-      return <EmptyState tone="muted" title="Try other words" description={apiErrorMessage(error, "Ask about something in 2 to 200 characters.")} />
+      return <EmptyState tone="muted" title={i18nT("tryOtherWords")} description={apiErrorMessage(error, "Ask about something in 2 to 200 characters.")} />
     }
     return <ErrorState subject="who knows about this" compact retrying={retrying} onRetry={onRetry} />
   }
   if (!answer && loading) {
     return (
-      <div role="status" aria-label="Finding who knows" className="pt-1">
+      <div role="status" aria-label={i18nT("findingWhoKnows")} className="pt-1">
         <SkeletonRows rows={4} avatar lines={2} />
       </div>
     )
@@ -156,8 +162,8 @@ export function WhoKnowsList({
         <EmptyState
           tone="muted"
           illustration={<SpotSearch />}
-          title="No one yet"
-          description={`Nobody has written, been assigned or commented on anything about “${words}” that you can open.`}
+          title={i18nT("noOneYet")}
+          description={i18nT("nobodyHasWrittenBeenAssigned", { value0: (words) })}
         />
       )}
     </div>

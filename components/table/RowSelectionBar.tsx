@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * The bar the grid floats over its rows while some are selected (FloatingBar):
@@ -74,20 +75,22 @@ export async function duplicateRows({ tableId, fields, rows, ids, clear, offerUn
 }
 
 export function RowSelectionBar({ count, onDuplicate, onDelete, onClear }: { count: number; onDuplicate: () => void; onDelete: () => void; onClear: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
-    <FloatingBar label="Selected rows" className="pointer-events-auto" onEscape={onClear}>
+    <FloatingBar label={i18nT("selectedRows")} className="pointer-events-auto" onEscape={onClear}>
       <span className="px-2 text-ui-sm font-medium text-ink">
         {count} {count === 1 ? "row" : "rows"}
       </span>
       <FloatingBarDivider />
-      <FloatingBarButton label="Duplicate" onClick={onDuplicate}>
+      <FloatingBarButton label={i18nT("duplicate")} onClick={onDuplicate}>
         <Copy className="size-4" />
       </FloatingBarButton>
-      <FloatingBarButton label="Delete" onClick={onDelete} className="text-danger-ink">
+      <FloatingBarButton label={i18nT("delete")} onClick={onDelete} className="text-danger-ink">
         <Trash2 className="size-4" />
       </FloatingBarButton>
       <FloatingBarDivider />
-      <FloatingBarButton label="Clear the selection" onClick={onClear}>
+      <FloatingBarButton label={i18nT("clearTheSelection")} onClick={onClear}>
         <X className="size-4" />
       </FloatingBarButton>
     </FloatingBar>

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 
@@ -46,6 +47,8 @@ export function ConnectedList({
   onHidden?: (hidden: boolean) => void
   onNavigate?: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [depth, setDepth] = React.useState<1 | 2>(2)
   const [only, setOnly] = React.useState<GraphKind | "all">("all")
   const { data, isError, isPrevious, isLoading, mutate } = useFetch<{ data?: Connected }>(connectedKey(kind, id, depth), undefined, { revalidateOnFocus: false, keepPreviousData: true }, OWN_ERRORS)
@@ -72,7 +75,7 @@ export function ConnectedList({
   // Failure before empty (app/errorState.test.ts): a failed read is never "nothing here".
   if (failed) {
     content = hidden ? (
-      <EmptyState tone="muted" title="You can't see what this connects to" description="It may have been deleted, or it isn't shared with you." />
+      <EmptyState tone="muted" title={i18nT("youCanTSeeWhat")} description={i18nT("itMayHaveBeenDeleted2")} />
     ) : (
       <ErrorState
         subject="what this connects to"
@@ -86,7 +89,7 @@ export function ConnectedList({
     )
   } else if (!connected && isLoading) {
     content = (
-      <div role="status" aria-label="Loading what this connects to" className="pt-1">
+      <div role="status" aria-label={i18nT("loadingWhatThisConnectsTo")} className="pt-1">
         <SkeletonRows rows={4} avatar lines={2} />
       </div>
     )
@@ -95,8 +98,8 @@ export function ConnectedList({
       <EmptyState
         tone="muted"
         illustration={<SpotPlug hue={kindHue(kind)} />}
-        title="Nothing connected yet"
-        description="Link a doc to a task, share it in a channel or assign the work, and it shows up here."
+        title={i18nT("nothingConnectedYet")}
+        description={i18nT("linkADocToA")}
       />
     )
   } else {
@@ -135,7 +138,7 @@ export function ConnectedList({
           data-connected-controls=""
           className="sticky top-0 z-10 flex flex-col items-start gap-1.5 bg-pop pb-1 pt-0.5 before:absolute before:inset-y-0 before:-left-4 before:-right-4 before:-z-10 before:bg-pop"
         >
-          <div role="radiogroup" aria-label="How far to look" className="inline-flex shrink-0 rounded-lg bg-sunken p-0.5">
+          <div role="radiogroup" aria-label={i18nT("howFarToLook")} className="inline-flex shrink-0 rounded-lg bg-sunken p-0.5">
             {([1, 2] as const).map((d) => (
               <button
                 key={d}
@@ -149,14 +152,14 @@ export function ConnectedList({
                   depth === d && "bg-raised text-ink shadow-e1",
                 )}
               >
-                {d === 1 ? "Direct" : "Two steps"}
+                {d === 1 ? i18nT("direct") : i18nT("twoSteps")}
               </button>
             ))}
           </div>
           {all.length > 1 ? (
             // Their own row, the kinds present only, wrapping: a chip is never cut (DESIGN-BUILD-4).
-            <div role="radiogroup" aria-label="Show" data-graph-chips="" className="flex flex-wrap gap-1 py-0.5">
-              <Chip on={only === "all"} onClick={() => setOnly("all")} label="All" />
+            <div role="radiogroup" aria-label={i18nT("show")} data-graph-chips="" className="flex flex-wrap gap-1 py-0.5">
+              <Chip on={only === "all"} onClick={() => setOnly("all")} label={i18nT("all")} />
               {all.map((g) => (
                 <Chip key={g.kind} on={only === g.kind} onClick={() => setOnly(only === g.kind ? "all" : g.kind)} label={kindLabel(g.kind, 2)} />
               ))}

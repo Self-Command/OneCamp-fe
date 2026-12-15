@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { ArrowRight, Users } from "@/lib/icons"
 import { Disclosure } from "@/components/ui/disclosure"
@@ -42,6 +43,8 @@ interface SeatLimitNoteProps {
  * so its code comes only when a screen is at the limit.
  */
 export function SeatLimitNote({ asAdmin, limit, used, sending = 0, links, line, variant = "inline", id, className }: SeatLimitNoteProps) {
+    const { t: i18nT } = useTranslation();
+  
   if (!limit || limit <= 0) return null
   const known = used != null
   if (known && !line && !seatNoteDue(used, limit, sending)) return null
@@ -76,8 +79,7 @@ export function SeatLimitNote({ asAdmin, limit, used, sending = 0, links, line, 
           )}
           {pricing && (
             <a href={pricing} target="_blank" rel="noopener noreferrer" className={cn(linkClass, "text-muted-foreground hover:text-foreground")}>
-              Prices
-            </a>
+              {i18nT("prices")}</a>
           )}
           {card && (
             <Disclosure className="text-muted-foreground" summary="How" summaryClassName="font-medium hover:text-foreground">

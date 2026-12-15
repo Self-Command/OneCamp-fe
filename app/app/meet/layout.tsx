@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { FeatureRoute } from "@/components/common/withFeature"
 import { FEATURE_CALLS } from "@/hooks/useClientConfig"
@@ -22,12 +23,14 @@ import { Video } from "@/lib/icons"
  * having remembered.
  */
 export default function MeetLayout({ children }: { children: React.ReactNode }) {
+      const { t: i18nT } = useTranslation();
+    
     return (
         <FeatureRoute
             feature={FEATURE_CALLS}
             icon={Video}
-            title="Calling is not set up on this server"
-            description="Audio and video need a LiveKit server, which this workspace does not have running. An admin can add one, and the call buttons will come back on their own."
+            title={i18nT("callingIsNotSetUp")}
+            description={i18nT("audioAndVideoNeedA")}
         >
             {children}
         </FeatureRoute>

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 
@@ -17,6 +18,8 @@ import { createFolder, type NodePlace } from "@/services/docFilesService"
  * access, as a page made there does, and appears in the tree as it's made.
  */
 export function NewFolderDialog({ place, onClose }: { place: NodePlace; onClose: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [name, setName] = React.useState("")
   const [busy, setBusy] = React.useState(false)
   const [error, setError] = React.useState("")
@@ -30,7 +33,7 @@ export function NewFolderDialog({ place, onClose }: { place: NodePlace; onClose:
       await createFolder(name, place)
       onClose()
     } catch (e) {
-      setError(saidHere(e, "The folder wasn't made. Try again in a moment."))
+      setError(saidHere(e, i18nT("theFolderWasnTMade")))
     } finally {
       setBusy(false)
     }
@@ -39,27 +42,25 @@ export function NewFolderDialog({ place, onClose }: { place: NodePlace; onClose:
   return (
     <ChromeSheet
       onClose={onClose}
-      title="New folder"
-      description="Keep files, links and pages that go together in one place."
+      title={i18nT("newFolder")}
+      description={i18nT("keepFilesLinksAndPages")}
       data-new-folder-dialog=""
       footer={
         <>
           <Button variant="ghost" size="sm" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button size="sm" disabled={!ready} onClick={() => void create()} aria-label="Create folder" className="gap-1.5">
+            {i18nT("cancel")}</Button>
+          <Button size="sm" disabled={!ready} onClick={() => void create()} aria-label={i18nT("createFolder")} className="gap-1.5">
             {busy ? <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> : null}
-            Create
-          </Button>
+            {i18nT("create")}</Button>
         </>
       }
     >
-      <Field label="Name">
+      <Field label={i18nT("name")}>
         <Input
           autoFocus
           value={name}
           maxLength={200}
-          placeholder="Contracts"
+          placeholder={i18nT("contracts")}
           onChange={(e) => setName(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter" && !isComposingKey(e.nativeEvent)) {

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { SettingRow } from "@/components/ui/settingsSection"
 import { PushTurnOn } from "@/components/notifications/PushTurnOn"
@@ -9,6 +10,8 @@ const IPHONE = () => typeof navigator !== "undefined" && /iPhone|iPad|iPod/.test
 
 /** Settings > Notifications' row for this device's push: Turn on, On, or how to unblock it. */
 export function PushDeviceRow() {
+    const { t: i18nT } = useTranslation();
+  
   const permission = usePushPermission()
   // An iPhone gets push from the Home Screen, but only from a server with push set up (CR-887): no advice for one that can't come.
   if (permission === "unsupported" && (!IPHONE() || !isFirebaseConfigured)) return null
@@ -21,12 +24,12 @@ export function PushDeviceRow() {
           ? "Get notified here, even with OneCamp closed."
           : "On an iPhone, add OneCamp to your Home Screen first (Share, then Add to Home Screen), and open it from there."
   return (
-    <SettingRow label="Push on this device" controlId="push_device" description={description}>
+    <SettingRow label={i18nT("pushOnThisDevice")} controlId="push_device" description={description}>
       {permission === "default" ? (
-        <PushTurnOn id="push_device" label="Turn on push on this device" />
+        <PushTurnOn id="push_device" label={i18nT("turnOnPushOnThis")} />
       ) : (
         <span id="push_device" className="text-ui-sm text-ink-3">
-          {permission === "granted" ? "On" : permission === "denied" ? "Blocked" : "Not yet"}
+          {permission === "granted" ? i18nT("onEnabled") : permission === "denied" ? "Blocked" : i18nT("notYet")}
         </span>
       )}
     </SettingRow>

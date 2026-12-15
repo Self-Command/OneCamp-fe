@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A board comment's thread (components/board/boardComments): its messages,
 // reactions and reply box, in a popover or the phone's sheet. A piece of its
@@ -53,6 +54,8 @@ function CommentThread({
   /** A phone's sheet (components/board/boardComments CommentSheet: the shared sheet's chunk), handed in: this piece reaches no drawer. */
   Sheet: typeof CommentSheet
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [reply, setReply] = React.useState("")
   const [replyMentions, setReplyMentions] = React.useState<MentionedUser[]>([])
   const field = React.useRef<HTMLTextAreaElement>(null)
@@ -86,22 +89,21 @@ function CommentThread({
       onChange={setReply}
       onMentionedUsersChange={setReplyMentions}
       onSubmit={submitReply}
-      placeholder="Reply…"
+      placeholder={i18nT("reply2")}
       inputRef={field}
       className="min-h-[44px] resize-none text-sm"
     />
   )
   const replyButton = (
     <Button size="sm" disabled={!reply.trim()} busy={busy} onClick={submitReply}>
-      Reply
-    </Button>
+      {i18nT("reply")}</Button>
   )
 
   if (sheet) {
     return (
       <Sheet
         data-board-comment=""
-        title={<p className="text-heading text-ink">{comment.resolved ? "Resolved" : "Comment"}</p>}
+        title={<p className="text-heading text-ink">{comment.resolved ? i18nT("resolved") : i18nT("comment")}</p>}
         onClose={onClose}
         footer={
           onReply ? (
@@ -117,13 +119,12 @@ function CommentThread({
             <div className="flex justify-end gap-1">
               <Button variant="ghost" size="sm" onClick={onResolve}>
                 <Check className={cn("h-3.5 w-3.5", comment.resolved && "text-success-ink")} />
-                {comment.resolved ? "Reopen" : "Resolve"}
+                {comment.resolved ? i18nT("reopen") : i18nT("resolve")}
               </Button>
               {canManage && (
                 <Button variant="ghost" size="sm" className="text-ink-3 hover:text-danger-ink" onClick={onDelete}>
                   <Trash className="h-3.5 w-3.5" />
-                  Delete
-                </Button>
+                  {i18nT("delete")}</Button>
               )}
             </div>
           ) : null}
@@ -137,19 +138,19 @@ function CommentThread({
     // Never taller than the comments layer its card sits in (--pin-card-max, boardComments' PinCard): its messages scroll.
     <div className="flex max-h-[min(60vh,var(--pin-card-max,60vh))] flex-col">
       <div className="flex h-11 items-center justify-between px-3">
-        <span className="text-ui-sm font-medium text-ink">{comment.resolved ? "Resolved" : "Comment"}</span>
+        <span className="text-ui-sm font-medium text-ink">{comment.resolved ? i18nT("resolved") : i18nT("comment")}</span>
         <div className="flex items-center gap-1" data-touch-group="24">
           {editable && (
-            <Button variant="ghost" size="icon" aria-label="Resolve this comment" className="h-6 w-6" onClick={onResolve} title={comment.resolved ? "Reopen" : "Resolve"}>
+            <Button variant="ghost" size="icon" aria-label={i18nT("resolveThisComment")} className="h-6 w-6" onClick={onResolve} title={comment.resolved ? i18nT("reopen") : i18nT("resolve")}>
               <Check className={cn("h-3.5 w-3.5", comment.resolved && "text-success-ink")} />
             </Button>
           )}
           {canManage && (
-            <Button variant="ghost" size="icon" aria-label="Delete this comment" className="h-6 w-6 text-muted-foreground hover:text-danger-ink" onClick={onDelete} title="Delete">
+            <Button variant="ghost" size="icon" aria-label={i18nT("deleteThisComment")} className="h-6 w-6 text-muted-foreground hover:text-danger-ink" onClick={onDelete} title={i18nT("delete")}>
               <Trash className="h-3.5 w-3.5" />
             </Button>
           )}
-          <Button variant="ghost" size="icon" aria-label="Close comments" className="h-6 w-6" onClick={onClose} title="Close">
+          <Button variant="ghost" size="icon" aria-label={i18nT("closeComments")} className="h-6 w-6" onClick={onClose} title={i18nT("closeAction")}>
             <X className="h-3.5 w-3.5" />
           </Button>
         </div>
@@ -186,6 +187,8 @@ function ThreadMessageRow({
   onToggleReaction: (emoji: string) => void
   onDelete?: () => Asked
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const relative = useWhen(message.createdAt ? new Date(message.createdAt).toISOString() : null)
   const deleting = useAsking()
   const [pickerOpen, setPickerOpen] = React.useState(false)
@@ -199,7 +202,7 @@ function ThreadMessageRow({
           <span className="truncate text-ui-sm font-semibold text-ink">{message.authorName}</span>
           {relative && <span className="text-meta text-ink-3">{relative}</span>}
           {onDelete && (
-            <Button variant="ghost" size="icon" aria-label="Delete your message" className="ml-auto size-6 text-ink-3" busy={deleting.busy} onClick={() => deleting.send(onDelete())}>
+            <Button variant="ghost" size="icon" aria-label={i18nT("deleteYourMessage")} className="ml-auto size-6 text-ink-3" busy={deleting.busy} onClick={() => deleting.send(onDelete())}>
               <Trash className="size-3.5" />
             </Button>
           )}
@@ -221,7 +224,7 @@ function ThreadMessageRow({
                     "flex h-[26px] items-center gap-1 rounded-[13px] px-2 text-meta tabular-nums transition-colors",
                     mine ? "bg-brand-muted text-brand-text ring-1 ring-inset ring-brand/30" : "bg-raised text-ink-2 shadow-e1 hover:text-ink",
                   )}
-                  title={`${users.length} reaction${users.length > 1 ? "s" : ""}`}
+                  title={i18nT("reaction", { value0: (users.length), value1: ((users.length > 1 ? i18nT("reactionS") : "")) })}
                 >
                   <span>{emoji}</span>
                   <span>{users.length}</span>
@@ -234,7 +237,7 @@ function ThreadMessageRow({
                   type="button"
                   onClick={() => setPickerOpen((o) => !o)}
                   className="flex h-5 w-5 items-center justify-center rounded-full border border-border/60 text-muted-foreground opacity-0 transition-opacity hover:bg-accent/50 group-hover/msg:opacity-100 group-focus-within/msg:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 [@media(hover:none)]:pointer-events-auto extend-touch-target"
-                  title="Add reaction"
+                  title={i18nT("addReaction")}
                 >
                   <SmilePlus className="h-3 w-3" />
                 </button>

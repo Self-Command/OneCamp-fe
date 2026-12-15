@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import type { Editor } from "@tiptap/core"
@@ -42,6 +43,8 @@ export function outlinePlace(
 const none: DocHeading[] = []
 
 export default function DocOutline({ editor }: { docId: string; editor?: Editor | null }) {
+    const { t: i18nT } = useTranslation();
+  
   const headings = React.useSyncExternalStore(
     React.useCallback((done: () => void) => (editor ? onDocHeadings(editor, done) : () => {}), [editor]),
     () => (editor ? docHeadings(editor) : none),
@@ -93,7 +96,7 @@ export default function DocOutline({ editor }: { docId: string; editor?: Editor 
 
   if (!editor || !place) return null
   return (
-    <nav aria-label="Outline" data-doc-outline="" className="doc-outline" style={{ right: place.right, top: place.top }}>
+    <nav aria-label={i18nT("outline")} data-doc-outline="" className="doc-outline" style={{ right: place.right, top: place.top }}>
       <ul aria-hidden="true" className="doc-outline-rail">
         {headings.map((h, i) => (
           <li key={`${h.id ?? h.pos}-${i}`} data-level={h.level} data-active={i === active || undefined} />
@@ -110,7 +113,7 @@ export default function DocOutline({ editor }: { docId: string; editor?: Editor 
                 aria-current={i === active ? "location" : undefined}
                 onClick={() => goToHeading(editor, h)}
               >
-                {h.text || "Untitled heading"}
+                {h.text || i18nT("untitledHeading")}
               </button>
             </li>
           ))}

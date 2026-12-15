@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * The two lists at the foot of Home (hub.md H16, H17).
@@ -28,6 +29,8 @@ import type { RootState } from "@/store/store"
 import { RecentMark, recentHue } from "@/components/ui/graphics/recentMark"
 
 export function JumpBackIn({ className }: { className?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const dispatch = useDispatch()
   const items = useSelector((s: RootState) => s.recentItems.items)
   // Offered only where views can sit side by side: on a phone or a tablet it
@@ -35,7 +38,7 @@ export function JumpBackIn({ className }: { className?: string }) {
   const splitOn = useSelector(selectSplitOn)
   return (
     <section aria-labelledby="recent-title" className={className} data-jump-back-in="">
-      <HubSectionHeader id="recent-title" title="Jump back in" action={<Link href="/app/search">Search</Link>} />
+      <HubSectionHeader id="recent-title" title={i18nT("jumpBackIn")} action={<Link href="/app/search">{i18nT("search")}</Link>} />
       {items.length > 0 ? (
         <div className="-mx-2.5">
           {items.slice(0, 6).map((item) => {
@@ -54,7 +57,7 @@ export function JumpBackIn({ className }: { className?: string }) {
                 tools={
                   pane ? (
                     <HubToolButton
-                      label="Open in split"
+                      label={i18nT("openInSplit")}
                       onClick={(e) => {
                         e.preventDefault()
                         dispatch(openInSplit(pane))
@@ -71,7 +74,7 @@ export function JumpBackIn({ className }: { className?: string }) {
       ) : (
         // What YOU opened, not what happened: saying so stops the empty list
         // reading as a broken feed.
-        <p className="py-2 text-ui text-ink-2">Nothing opened yet. Channels, docs and tasks you visit appear here.</p>
+        <p className="py-2 text-ui text-ink-2">{i18nT("nothingOpenedYetChannelsDocs")}</p>
       )}
     </section>
   )
@@ -98,22 +101,26 @@ function CreateButton({
   onClick: () => void
   pressed?: boolean
 }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <button type="button" onClick={onClick} aria-pressed={pressed} className={TILE_BUTTON} data-create-tile={label}>
       {tile}
       <span className="min-w-0 flex-1 truncate text-ui font-medium">{label}</span>
-      {pressed ? <span className="chip h-[18px] px-1.5 text-micro">Open</span> : kbd ? <span data-kbd-hint="" className="kbd @max-[8.5rem]:hidden">{kbd}</span> : null}
+      {pressed ? <span className="chip h-[18px] px-1.5 text-micro">{i18nT("open")}</span> : kbd ? <span data-kbd-hint="" className="kbd @max-[8.5rem]:hidden">{kbd}</span> : null}
     </button>
   )
 }
 
 export function CreateTiles({ aiAvailable, aiOpen, onToggleAI, className }: { aiAvailable: boolean; aiOpen: boolean; onToggleAI: () => void; className?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const dispatch = useDispatch()
   // The key that opens the AI here: Ctrl J off a Mac, as the sidebar says it.
   const mod = useModKey()
   return (
     <section aria-labelledby="create-title" className={className} data-create="">
-      <HubSectionHeader id="create-title" title="Create" />
+      <HubSectionHeader id="create-title" title={i18nT("create")} />
       <div className={cn("grid grid-cols-2 gap-2.5")}>
         <CreateButton
           tile={
@@ -121,7 +128,7 @@ export function CreateTiles({ aiAvailable, aiOpen, onToggleAI, className }: { ai
               <CheckSquare />
             </Tile>
           }
-          label="Task"
+          label={i18nT("task")}
           kbd="C"
           onClick={() => dispatch(openUI({ key: "createTask" }))}
         />
@@ -131,7 +138,7 @@ export function CreateTiles({ aiAvailable, aiOpen, onToggleAI, className }: { ai
               <FileText />
             </Tile>
           }
-          label="Doc"
+          label={i18nT("doc")}
           kbd="⇧D"
           onClick={() => dispatch(openUI({ key: "createDoc" }))}
         />
@@ -141,7 +148,7 @@ export function CreateTiles({ aiAvailable, aiOpen, onToggleAI, className }: { ai
               <LayoutTemplate />
             </Tile>
           }
-          label="Project"
+          label={i18nT("project")}
           onClick={() => dispatch(openUI({ key: "createProject", data: { templateId: "client-project" } }))}
         />
         {aiAvailable ? (
@@ -151,7 +158,7 @@ export function CreateTiles({ aiAvailable, aiOpen, onToggleAI, className }: { ai
                 <Spark className="size-3.5" />
               </span>
             }
-            label="Ask AI"
+            label={i18nT("askAI")}
             kbd={mod === "⌘" ? "⌘J" : `${mod} J`}
             pressed={aiOpen}
             onClick={onToggleAI}
@@ -163,7 +170,7 @@ export function CreateTiles({ aiAvailable, aiOpen, onToggleAI, className }: { ai
                 <MessageCircle />
               </Tile>
             }
-            label="Message"
+            label={i18nT("message2")}
             onClick={() => dispatch(openUI({ key: "createChatMessage" }))}
           />
         )}

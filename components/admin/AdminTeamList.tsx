@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import React, { useRef, useEffect } from "react"
 import { TeamInfoInterface } from "@/types/team"
@@ -81,6 +82,8 @@ export const AdminTeamList: React.FC<AdminTeamListProps> = ({
   hasMore,
   isLoading,
 }) => {
+    const { t: i18nT } = useTranslation();
+  
   const dispatch = useDispatch()
   const sentinelRef = useRef<HTMLDivElement>(null)
 
@@ -105,7 +108,7 @@ export const AdminTeamList: React.FC<AdminTeamListProps> = ({
 
   return (
     <>
-      <PeopleRows label="Teams">
+      <PeopleRows label={i18nT("teams")}>
         {teams.map((team) => {
           const isDeleted = !isZeroEpoch(team.team_deleted_at || "")
           return (
@@ -116,27 +119,24 @@ export const AdminTeamList: React.FC<AdminTeamListProps> = ({
               openLabel={`Open ${team.team_name}`}
               leading={<TeamMark team={team} />}
               title={team.team_name}
-              tags={isDeleted ? <PersonTag>Deleted</PersonTag> : undefined}
+              tags={isDeleted ? <PersonTag>{i18nT("deleted2")}</PersonTag> : undefined}
               meta={teamMeta(team)}
               cells={[<MemberStack key="stack" team={team} />]}
               menu={
-                <RowMenu label={`Actions for ${team.team_name}`}>
+                <RowMenu label={i18nT("actionsFor", { value0: (team.team_name) })}>
                   {/* The way in first, the destructive one last, as on Members. */}
                   <DropdownMenuItem onSelect={() => openTeam(team)}>
                     <Users aria-hidden="true" />
-                    View members
-                  </DropdownMenuItem>
+                    {i18nT("viewMembers")}</DropdownMenuItem>
                   <DropdownMenuSeparator />
                   {isDeleted ? (
                     <DropdownMenuItem disabled={isSubmitting} onSelect={() => onUnDelete(team.team_uuid)}>
                       <RotateCcw aria-hidden="true" />
-                      Restore team
-                    </DropdownMenuItem>
+                      {i18nT("restoreTeam")}</DropdownMenuItem>
                   ) : (
                     <DropdownMenuItem variant="destructive" disabled={isSubmitting} onSelect={() => onDelete(team.team_uuid)}>
                       <Trash2 aria-hidden="true" />
-                      Delete team…
-                    </DropdownMenuItem>
+                      {i18nT("deleteTeam2")}</DropdownMenuItem>
                   )}
                 </RowMenu>
               }

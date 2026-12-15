@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { PRESENCE_WORDS, presenceOf } from "@/lib/presence"
 import { useDispatch, useSelector } from "react-redux"
@@ -53,6 +54,8 @@ function TitleButton({ title, subtitle, onClick, label }: { title: React.ReactNo
 }
 
 function ChannelTitle({ id }: { id: string }) {
+      const { t: i18nT } = useTranslation();
+    
     const dispatch = useDispatch()
     const info = useFetch<ChannelInfoInterfaceResp>(id ? `${GetEndpointUrl.ChannelBasicInfo}/${id}` : "")
     const ch = info.data?.channel_info
@@ -63,7 +66,7 @@ function ChannelTitle({ id }: { id: string }) {
     const subtitle = ch ? [plural(members, "member"), agents.length ? plural(agents.length, "agent") : ""].filter(Boolean).join(" · ") : undefined
     return (
         <TitleButton
-            label={`${name || "Channel"}, details`}
+            label={i18nT("details2", { value0: (name || i18nT("details2Channel")) })}
             onClick={() => dispatch(openChannelDetails(id))}
             title={
                 <>
@@ -78,6 +81,8 @@ function ChannelTitle({ id }: { id: string }) {
 }
 
 function DmTitle({ id }: { id: string }) {
+      const { t: i18nT } = useTranslation();
+    
     const dispatch = useDispatch()
     const other = useFetchOnlyOnce<UserProfileInterface>(`${GetEndpointUrl.SelfProfile}/${id}`)
     const state = useUserInfoState(id)
@@ -94,7 +99,7 @@ function DmTitle({ id }: { id: string }) {
     ) : said || (person || loaded ? PRESENCE_WORDS[presenceOf(state, person)] : undefined)
     return (
         <TitleButton
-            label={`${name || "Person"}, profile`}
+            label={i18nT("profile2", { value0: (name || i18nT("profile2Person")) })}
             onClick={() => dispatch(openUI({ key: "otherUserProfile", data: { userUUID: id } }))}
             title={<span className="truncate">{name}</span>}
             subtitle={subtitle}
@@ -105,6 +110,8 @@ function DmTitle({ id }: { id: string }) {
 const NO_GROUP = {} as LocallyCreatedGrpInfoInterface
 
 function GroupTitle({ id }: { id: string }) {
+      const { t: i18nT } = useTranslation();
+    
     const dispatch = useDispatch()
     const fetched = useFetchOnlyOnce<RawUserDMInterface>(`${GetEndpointUrl.GetDmGroupParticipants}/${id}`)
     const local = useSelector((s: RootState) => s.groupChat.locallyCreatedGrpInfo[id] || NO_GROUP)
@@ -112,7 +119,7 @@ function GroupTitle({ id }: { id: string }) {
     const names = fetched.data?.data?.dm_name || people.map((p) => userDisplayName(p)).join(", ")
     return (
         <TitleButton
-            label={`${names || "Group"}, members`}
+            label={i18nT("members2", { value0: (names || i18nT("members2Group")) })}
             onClick={() => dispatch(openUI({ key: "editDmMember", data: { grpId: id } }))}
             title={
                 <>

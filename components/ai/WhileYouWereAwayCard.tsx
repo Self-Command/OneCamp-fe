@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * WhileYouWereAwayCard — "what did I miss?", answered on the home screen.
@@ -79,6 +80,8 @@ function WhileYouWereAwayCard({
 }: {
   threshold?: number
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const channels = useSelector((s: RootState) => s.users.userSidebar.userChannels)
   const chats = useSelector((s: RootState) => s.users.userSidebar.userChats)
   // Whether this server has AI at all: unknown while its config is on the way.
@@ -181,23 +184,22 @@ function WhileYouWereAwayCard({
         {/* Short enough for its column, and never cut: beside Catch me up
             it read "12 unread messages across 3 conversa…" (QA SH-19). */}
         <span id="away-recap-heading" className="min-w-0 line-clamp-2 text-ui font-book">
-          {unreadTotal} unread in {conversationCount} {conversationCount === 1 ? "conversation" : "conversations"}
+          {unreadTotal} {i18nT("unreadIn")}{" "}{conversationCount} {conversationCount === 1 ? "conversation" : "conversations"}
         </span>
         <span className="flex items-center gap-1">
           {!summary ? (
             <Button variant="secondary" size="xs" onClick={handleCatchUp} disabled={isLoading}>
               <Sparkles className="size-3" />
-              Catch me up
-            </Button>
+              {i18nT("catchMeUp")}</Button>
           ) : null}
-          <Button variant="ghost" size="icon-xs" aria-label="Dismiss the recap" onClick={handleDismiss}>
+          <Button variant="ghost" size="icon-xs" aria-label={i18nT("dismissTheRecap")} onClick={handleDismiss}>
             <X className="size-3.5" />
           </Button>
         </span>
       </div>
       {open ? (
         <div className="hub-pop ml-[48px] mt-1 rounded-lg bg-sunken px-3.5 py-3" data-away-recap="">
-          <p className="mb-1.5 text-meta font-semibold text-agent-ink">While you were away</p>
+          <p className="mb-1.5 text-meta font-semibold text-agent-ink">{i18nT("whileYouWereAway")}</p>
           {summary ? (
             <div className="hub-stream-chunk">
               <MarkdownMessage content={summary} className="text-ui" />
@@ -205,16 +207,15 @@ function WhileYouWereAwayCard({
             </div>
           ) : isLoading ? (
             <p role="status" className="hub-shimmer text-ui">
-              Reading {conversationCount} {conversationCount === 1 ? "conversation" : "conversations"}…
+              {i18nT("reading")}{" "}{conversationCount} {conversationCount === 1 ? "conversation" : "conversations"}…
             </p>
           ) : null}
           {error ? (
             <div className="mt-1 flex flex-wrap items-center gap-2">
-              <p className="min-w-0 flex-1 text-meta text-danger-ink"><span>Couldn&apos;t summarise · </span><span>{error}</span></p>
+              <p className="min-w-0 flex-1 text-meta text-danger-ink"><span>{i18nT("couldnTSummarise")}{" "}</span><span>{error}</span></p>
               <Button variant="ghost" size="xs" onClick={handleCatchUp} disabled={isLoading}>
                 <RefreshCw className="size-3" />
-                Try again
-              </Button>
+                {i18nT("tryAgain")}</Button>
             </div>
           ) : null}
         </div>
@@ -239,8 +240,10 @@ export default WhileYouWereAwayCard
 
 /** The row's own shape while AI is confirmed. */
 function AwaySkeleton() {
+    const { t: i18nT } = useTranslation();
+  
   return (
-    <div className="hub-row" data-density="compact" role="status" aria-label="Loading your recap">
+    <div className="hub-row" data-density="compact" role="status" aria-label={i18nT("loadingYourRecap")}>
       <span />
       <span className="hub-row-lead">
         <Skeleton className="size-6 rounded-[32%]" />

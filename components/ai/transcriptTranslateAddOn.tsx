@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useEffect, useRef, useState } from "react"
 import { useAIAvailable } from "@/hooks/useClientConfig"
@@ -29,6 +30,8 @@ type Lazy = typeof import("./transcriptTranslator")
 const refusedFor = (status: number) => status >= 400 && status < 500 && status !== 408 && status !== 429
 
 function TranscriptTranslate({ lang, pick, read, lazy, load }: { lang: string | null; pick: (lang: string | null) => void; read: TranscriptRead; lazy: Lazy | null; load: () => void }) {
+      const { t: i18nT } = useTranslation();
+    
     const [menu, setMenu] = useState(false)
     // The re-reads stopped on a failed read: one note, and Try again.
     const [stalled, setStalled] = useState(false)
@@ -89,17 +92,15 @@ function TranscriptTranslate({ lang, pick, read, lazy, load }: { lang: string | 
                 <DropdownMenuTrigger asChild>
                     <Button type="button" variant="ghost" size="sm" className={cn("h-7 gap-1.5 px-2 text-ui-sm font-normal", FINGER)}>
                         <Languages className="size-4" aria-hidden />
-                        Translate
-                    </Button>
+                        {i18nT("translate")}</Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" aria-label="Translate the transcript">
+                <DropdownMenuContent align="end" aria-label={i18nT("translateTheTranscript")}>
                     {lazy ? (
                         <LanguageRadios value={lang} languages={lazy.TRANSCRIPT_LANGUAGES} onPick={choose} />
                     ) : (
                         <p role="status" className="flex items-center gap-2 px-2 py-1.5 text-ui-sm text-muted-foreground">
                             <AiMark size={16} breathing />
-                            Loading languages…
-                        </p>
+                            {i18nT("loadingLanguages")}</p>
                     )}
                 </DropdownMenuContent>
             </DropdownMenu>
@@ -116,7 +117,7 @@ function TranscriptTranslate({ lang, pick, read, lazy, load }: { lang: string | 
             ) : lang ? (
                 <p role="status" className="order-last flex basis-full items-center gap-1.5 text-ui-sm font-normal text-muted-foreground">
                     {!translation || translation.pending > 0 ? <AiMark size={16} breathing /> : null}
-                    {translation && lazy ? lazy.translationWords(translation) : "Translating…"}
+                    {translation && lazy ? lazy.translationWords(translation) : i18nT("translating")}
                 </p>
             ) : null}
         </>

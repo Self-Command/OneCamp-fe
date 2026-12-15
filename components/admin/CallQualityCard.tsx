@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // How the workspace's calls went over the last 30 days (calls A5, #56): what
 // each person's own app saw of their connection, rolled up a day at a time on
@@ -57,11 +58,13 @@ function StatTile({ label, value, note, className }: { label: string; value: str
 }
 
 export default function CallQualityCard() {
+    const { t: i18nT } = useTranslation();
+  
   const { data, isError } = useFetch<{ data?: QualityDay[] }>("/calls/quality/days?days=30", undefined, undefined, OWN_ERRORS)
   const sum = summarizeDays(data?.data ?? [])
   let body: ReactNode
   if (isError) {
-    body = <p className="px-4 py-3 text-ui-sm text-ink-2">This server couldn&apos;t read its calls just now. Try again in a moment.</p>
+    body = <p className="px-4 py-3 text-ui-sm text-ink-2">{i18nT("thisServerCouldnTRead")}</p>
   } else if (!data) {
     body = <div className="m-3 h-[68px] animate-pulse rounded-[10px] bg-sunken motion-reduce:animate-none" aria-hidden />
   } else if (!sum) {
@@ -70,7 +73,7 @@ export default function CallQualityCard() {
         <span aria-hidden="true" className={NEUTRAL_TILE}>
           <Video className="size-4" />
         </span>
-        <p className="text-ui-sm text-ink-2">No calls in the last 30 days. Once people call, how each call went shows here.</p>
+        <p className="text-ui-sm text-ink-2">{i18nT("noCallsInTheLast")}</p>
       </div>
     )
   } else {
@@ -78,19 +81,19 @@ export default function CallQualityCard() {
       // The card brings no padding of its own (its rows do): the tiles keep 12px from its edge.
       <div className="grid grid-cols-2 gap-2 p-3 sm:grid-cols-3 lg:grid-cols-5">
         {/* Calls take the phone's first row whole, so the four shares make a 2×2 under it. */}
-        <StatTile label="Calls" value={sum.calls.toLocaleString()} note={`${sum.people.toLocaleString()} people`} className="col-span-2 sm:col-span-1" />
-        <StatTile label="Typical round trip" value={`${sum.rttMs} ms`} />
-        <StatTile label="Held back by the network" value={percent(sum.network)} />
-        <StatTile label="Held back by a computer" value={percent(sum.cpu)} />
-        <StatTile label="Video froze" value={percent(sum.freeze)} />
+        <StatTile label={i18nT("calls")} value={sum.calls.toLocaleString()} note={`${sum.people.toLocaleString()} people`} className="col-span-2 sm:col-span-1" />
+        <StatTile label={i18nT("typicalRoundTrip")} value={`${sum.rttMs} ms`} />
+        <StatTile label={i18nT("heldBackByTheNetwork")} value={percent(sum.network)} />
+        <StatTile label={i18nT("heldBackByAComputer")} value={percent(sum.cpu)} />
+        <StatTile label={i18nT("videoFroze")} value={percent(sum.freeze)} />
       </div>
     )
   }
   return (
     <SettingsSection
       id="health-calls"
-      title="Call quality"
-      description="The last 30 days of this workspace's calls, as each person's own app saw its connection. Kept on this server; whoever runs a call sees why it stuttered for each person."
+      title={i18nT("callQuality")}
+      description={i18nT("theLast30DaysOf")}
     >
       <SettingsCard>{body}</SettingsCard>
     </SettingsSection>

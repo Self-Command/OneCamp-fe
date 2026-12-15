@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { Badge } from "@/components/ui/badge"
@@ -79,6 +80,8 @@ export function McpToolRiskBadge({ tool, compact, className }: McpToolRiskBadgeP
 // McpToolRiskLegend explains the three icons and, crucially, whose judgement
 // they are: OneCamp's enforcement, not the external server's claim about itself.
 export function McpToolRiskLegend({ className }: { className?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const order: McpToolRisk[] = ["auto", "approval", "destructive"]
   return (
     <p className={cn("flex flex-wrap items-center gap-x-3 gap-y-1 text-2xs text-muted-foreground", className)}>
@@ -92,8 +95,7 @@ export function McpToolRiskLegend({ className }: { className?: string }) {
         )
       })}
       <span className="text-muted-foreground/80">
-        OneCamp decides this from the tool itself, not from what the external server claims.
-      </span>
+        {i18nT("oneCampDecidesThisFromThe")}</span>
     </p>
   )
 }

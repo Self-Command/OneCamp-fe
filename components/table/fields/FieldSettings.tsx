@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A field's settings page in its column menu (tables A1, PROGRAM.md §6): what
 // it is for, what a new row's cell starts as, and whether rows added through
@@ -43,6 +44,8 @@ function defaultText(field: TableField): string {
 
 /** The default for a field whose cells are typed: read as its kind reads typing. */
 function TypedDefault({ field, onSave }: { field: TableField; onSave: (patch: SettingsPatch) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const saved = defaultText(field)
   const [text, setText] = React.useState(saved)
   React.useEffect(() => setText(saved), [saved])
@@ -57,7 +60,7 @@ function TypedDefault({ field, onSave }: { field: TableField; onSave: (patch: Se
   const id = `default-${field.id}`
   return (
     <div>
-      <Caption htmlFor={id}>Default for new rows</Caption>
+      <Caption htmlFor={id}>{i18nT("defaultForNewRows")}</Caption>
       <input
         id={id}
         value={text}
@@ -78,7 +81,7 @@ function TypedDefault({ field, onSave }: { field: TableField; onSave: (patch: Se
         })}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : undefined}
-        placeholder="None"
+        placeholder={i18nT("noneValue")}
         className={cn(INPUT, "h-8")}
       />
       {error ? (
@@ -92,18 +95,20 @@ function TypedDefault({ field, onSave }: { field: TableField; onSave: (patch: Se
 
 /** The default of a select: one of its options, or none. */
 function OptionDefault({ field, onSave }: { field: TableField; onSave: (patch: SettingsPatch) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const id = `default-${field.id}`
   const current = typeof field.default_value === "string" ? field.default_value : ""
   return (
     <div>
-      <Caption htmlFor={id}>Default for new rows</Caption>
+      <Caption htmlFor={id}>{i18nT("defaultForNewRows")}</Caption>
       <select
         id={id}
         value={current}
         onChange={(e) => onSave({ default_value: e.target.value === "" ? null : e.target.value })}
         className={cn(INPUT, "h-8 appearance-none")}
       >
-        <option value="">None</option>
+        <option value="">{i18nT("noneValue")}</option>
         {optionsOf(field).map((o) => (
           <option key={o.id} value={o.label}>
             {o.label}
@@ -116,17 +121,21 @@ function OptionDefault({ field, onSave }: { field: TableField; onSave: (patch: S
 
 /** The default of a date: a day, or none. */
 function DateDefault({ field, onSave }: { field: TableField; onSave: (patch: SettingsPatch) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const id = `default-${field.id}`
   const current = typeof field.default_value === "string" ? field.default_value : ""
   return (
     <div>
-      <Caption htmlFor={id}>Default for new rows</Caption>
+      <Caption htmlFor={id}>{i18nT("defaultForNewRows")}</Caption>
       <DateField id={id} value={current} onChange={(day) => onSave({ default_value: day === "" ? null : day })} className="h-8" dense />
     </div>
   )
 }
 
 export function FieldSettings({ field, onSave }: { field: TableField; onSave: (patch: SettingsPatch) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const kind = fieldKind(field.type)
   const saved = field.description ?? ""
   const [description, setDescription] = React.useState(saved)
@@ -140,7 +149,7 @@ export function FieldSettings({ field, onSave }: { field: TableField; onSave: (p
   return (
     <div className="space-y-3 px-1 pb-1.5">
       <div>
-        <Caption htmlFor={descriptionId}>Description</Caption>
+        <Caption htmlFor={descriptionId}>{i18nT("description")}</Caption>
         <textarea
           id={descriptionId}
           rows={2}
@@ -157,7 +166,7 @@ export function FieldSettings({ field, onSave }: { field: TableField; onSave: (p
               setDescription(saved)
             }
           })}
-          placeholder="What this field is for"
+          placeholder={i18nT("whatThisFieldIsFor")}
           className={cn(INPUT, "resize-none py-1.5 leading-5")}
         />
       </div>
@@ -169,8 +178,7 @@ export function FieldSettings({ field, onSave }: { field: TableField; onSave: (p
           <DateDefault field={field} onSave={onSave} />
         ) : field.type === "checkbox" ? (
           <label className="flex min-h-8 items-center justify-between gap-3 rounded-lg px-1 text-ui text-ink">
-            New rows start ticked
-            <Switch checked={field.default_value === true} aria-label="New rows start ticked" onCheckedChange={(on) => onSave({ default_value: on ? true : null })} />
+            {i18nT("newRowsStartTicked")}<Switch checked={field.default_value === true} aria-label={i18nT("newRowsStartTicked")} onCheckedChange={(on) => onSave({ default_value: on ? true : null })} />
           </label>
         ) : (
           <TypedDefault field={field} onSave={onSave} />
@@ -180,10 +188,9 @@ export function FieldSettings({ field, onSave }: { field: TableField; onSave: (p
       {kind.stored ? (
         <label className="flex min-h-8 items-start justify-between gap-3 rounded-lg px-1 text-ui text-ink">
           <span>
-            Required
-            <span className="block text-meta text-ink-3">Rows added through the API, AI or a form must fill it in</span>
+            {i18nT("required")}<span className="block text-meta text-ink-3">{i18nT("rowsAddedThroughTheAPI")}</span>
           </span>
-          <Switch className="mt-0.5" checked={!!field.required} aria-label="Required" onCheckedChange={(on) => onSave({ required: on })} />
+          <Switch className="mt-0.5" checked={!!field.required} aria-label={i18nT("required")} onCheckedChange={(on) => onSave({ required: on })} />
         </label>
       ) : null}
     </div>

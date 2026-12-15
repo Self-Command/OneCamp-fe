@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // ---------------------------------------------------------------------------
 // BoardMentionInput: a Textarea with @mention autocomplete for board comments.
@@ -56,6 +57,8 @@ export function BoardMentionInput({
   inputRef,
   findPeople,
 }: BoardMentionInputProps) {
+    const { t: i18nT } = useTranslation();
+  
   const own = React.useRef<HTMLTextAreaElement>(null)
   const ref = inputRef ?? own
 
@@ -190,7 +193,7 @@ export function BoardMentionInput({
         onChange={handleChange}
         data-escape-own={dropdownOpen ? "" : undefined}
         onKeyDown={handleKeyDown}
-        placeholder={placeholder && findPeople ? `${placeholder} (use @ to mention)` : placeholder}
+        placeholder={placeholder && findPeople ? i18nT("useToMention", { value0: (placeholder) }) : placeholder}
         className={className}
       />
       {dropdownOpen && (

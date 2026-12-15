@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A table's named versions (gsheets-collab-03 item 3, B15), the trash dialog's
 // Versions part: a name on a time of the Row Ledger, newest first, a page at a
@@ -86,6 +87,8 @@ export function TableVersions({
   /** What the eager table page hands over, through the trash (VersionParts). */
   parts: VersionParts
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   // The app's one connectivity state: no network, or a server that stopped answering.
   const online = !React.useSyncExternalStore(subscribeConnectivity, isAppOffline, notOffline)
@@ -116,7 +119,7 @@ export function TableVersions({
       const next = await readVersions(tableId, page.next)
       setPage((p) => (p ? { items: [...p.items, ...next.items], more: next.more, next: next.next } : next))
     } catch (e) {
-      toast({ title: "Couldn't read more versions", description: apiErrorMessage(e, "Try again in a moment."), variant: "destructive" })
+      toast({ title: i18nT("couldnTReadMoreVersions"), description: apiErrorMessage(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
     } finally {
       setMore(false)
     }
@@ -128,17 +131,17 @@ export function TableVersions({
   const name = async (text: string) => {
     await nameVersion(tableId, text)
     onNamingDone()
-    toast({ title: `Named "${text}"` })
+    toast({ title: i18nT("named2", { value0: (text) }) })
     readAgain()
   }
   const rename = (v: TableVersion) => async (text: string) => {
     try {
       const was = await renameVersion(tableId, v.id, text)
       setPage((p) => (p ? { ...p, items: p.items.map((x) => (x.id === v.id ? { ...x, name: was?.name ?? text } : x)) } : p))
-      toast({ title: "Renamed" })
+      toast({ title: i18nT("renamed") })
     } catch (e) {
       if (!gone(e)) throw e
-      toast({ title: "That version was deleted." })
+      toast({ title: i18nT("thatVersionWasDeleted") })
       readAgain()
     }
     setRenaming(null)
@@ -146,9 +149,9 @@ export function TableVersions({
   const remove = (v: TableVersion) => {
     setOpen(null)
     confirm({
-      title: `Delete version "${v.name}"?`,
-      description: "Only the name goes: every change stays in the table's history.",
-      confirmText: "Delete version",
+      title: i18nT("deleteVersion", { value0: (v.name) }),
+      description: i18nT("onlyTheNameGoesEvery"),
+      confirmText: i18nT("deleteVersion2"),
       destructive: true,
       onConfirm: async () => {
         try {
@@ -157,7 +160,7 @@ export function TableVersions({
           if (!gone(e)) throw e
         }
         without(v.id)
-        toast({ title: "Version deleted" })
+        toast({ title: i18nT("versionDeleted") })
       },
     })
   }
@@ -169,9 +172,9 @@ export function TableVersions({
       {failed && !page ? (
         renderFailed({ detail: refusalReason(failed), retry: readAgain })
       ) : !page ? (
-        <ResourceListSkeleton label="Loading versions" />
+        <ResourceListSkeleton label={i18nT("loadingVersions")} />
       ) : items.length === 0 ? (
-        <ResourceListEmpty icon={History} title="No named versions yet" description="Every change is kept, on every plan: name a moment to find it again." />
+        <ResourceListEmpty icon={History} title={i18nT("noNamedVersionsYet")} description={i18nT("everyChangeIsKeptOn")} />
       ) : (
         <>
           <ul className="space-y-0.5">
@@ -185,7 +188,7 @@ export function TableVersions({
                   </p>
                 </div>
                 {changes(v) || onPutBack ? (
-                  <Button variant="ghost" size="icon-sm" data-touch-target="" aria-label={`More for ${v.name}`} onClick={() => setOpen(v)}>
+                  <Button variant="ghost" size="icon-sm" data-touch-target="" aria-label={i18nT("moreFor", { value0: (v.name) })} onClick={() => setOpen(v)}>
                     {moreIcon}
                   </Button>
                 ) : null}
@@ -195,8 +198,7 @@ export function TableVersions({
           {page.more && page.next ? (
             <div className="flex justify-center pt-2">
               <Button variant="ghost" size="sm" busy={more} onClick={() => void showMore()}>
-                Show more
-              </Button>
+                {i18nT("showMore2")}</Button>
             </div>
           ) : null}
         </>
@@ -205,26 +207,24 @@ export function TableVersions({
       {open ? (
         <ResponsiveDialog
           title={open.name}
-          description={`${whoNamed(open)} named it for ${fullDateTime(new Date(open.at))}.`}
+          description={i18nT("namedItFor", { value0: (whoNamed(open)), value1: (fullDateTime(new Date(open.at))) })}
           onClose={() => setOpen(null)}
           footer={
             <>
               {changes(open) ? (
                 <>
                   <Button variant="ghost" className="text-danger-ink" disabled={!online} onClick={() => remove(open)}>
-                    Delete
-                  </Button>
+                    {i18nT("delete")}</Button>
                   <Button variant="secondary" disabled={!online} onClick={() => (setRenaming(open), setOpen(null))}>
-                    Rename
-                  </Button>
+                    {i18nT("rename")}</Button>
                 </>
               ) : null}
-              {onPutBack ? <Button onClick={() => onPutBack({ at: open.at, name: open.name })}>Put the table back to this version</Button> : null}
+              {onPutBack ? <Button onClick={() => onPutBack({ at: open.at, name: open.name })}>{i18nT("putTheTableBackTo")}</Button> : null}
             </>
           }
         >
           <p className="text-ui-sm text-ink-2">
-            {onPutBack ? "Putting the table back to it changes every row edited since to how it was then. The history after it is kept, and one Undo takes it back." : "A name on a moment of this table's history: every change since is kept."}
+            {onPutBack ? i18nT("puttingTheTableBackTo") : i18nT("aNameOnAMoment")}
           </p>
           {!online ? <p className="pt-2 text-meta text-ink-3">{OFFLINE}</p> : null}
         </ResponsiveDialog>
@@ -233,8 +233,8 @@ export function TableVersions({
       {naming || renaming ? (
         <VersionName
           key={renaming?.id ?? "new"}
-          title={renaming ? "Rename version" : "Name this moment"}
-          description={renaming ? "A new name for the same moment." : "The table as it is now, to find and put back later."}
+          title={renaming ? i18nT("renameVersion") : i18nT("nameThisMoment")}
+          description={renaming ? i18nT("aNewNameForThe") : i18nT("theTableAsItIs")}
           initial={renaming?.name ?? ""}
           online={online}
           onSave={renaming ? rename(renaming) : name}
@@ -261,6 +261,8 @@ function VersionName({
   onSave: (name: string) => Promise<unknown>
   onClose: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const id = React.useId()
   const [text, setText] = React.useState(initial)
   const [busy, setBusy] = React.useState(false)
@@ -290,11 +292,9 @@ function VersionName({
       footer={
         <>
           <Button variant="secondary" disabled={busy} onClick={close}>
-            Cancel
-          </Button>
+            {i18nT("cancel")}</Button>
           <Button busy={busy} disabled={!trimmed || !online} onClick={() => void save()}>
-            Save
-          </Button>
+            {i18nT("save")}</Button>
         </>
       }
     >
@@ -305,7 +305,7 @@ function VersionName({
           void save()
         }}
       >
-        <Label htmlFor={id}>Name</Label>
+        <Label htmlFor={id}>{i18nT("name")}</Label>
         <Input id={id} value={text} maxLength={NAME_MAX} autoFocus autoComplete="off" onChange={(e) => setText(e.target.value)} />
       </form>
       {!online ? <p className="pt-2 text-meta text-ink-3">{OFFLINE}</p> : null}

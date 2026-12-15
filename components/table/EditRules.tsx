@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * A table's edit rules (gsheets-collab-05, airtable-15's write side), in its
@@ -55,6 +56,8 @@ const personOf = (id: string, known: Map<string, UserProfileDataInterface>): Use
   known.get(id) ?? { user_uuid: id, user_name: "", user_email_id: "", user_profile_object_key: "" }
 
 export function EditRules({ tableId, fields, isPrivate }: { tableId: string; fields: TableField[]; isPrivate: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   const read = useFetch<{ data: TableEditRules }>(isPrivate ? "" : editRulesKey(tableId), undefined, undefined, OWN_ERRORS)
   const users = useFetch<UserListInterfaceResp>(isPrivate ? "" : GetEndpointUrl.GetAllUser)
   const offline = React.useSyncExternalStore(subscribeConnectivity, isAppOffline, notOffline)
@@ -67,15 +70,15 @@ export function EditRules({ tableId, fields, isPrivate }: { tableId: string; fie
   if (isPrivate) {
     return (
       <section className="mb-4 space-y-2" data-edit-rules="private">
-        <ShareHeading>Rows and columns</ShareHeading>
+        <ShareHeading>{i18nT("rowsAndColumns")}</ShareHeading>
         <AccessCard
           tile={
             <AccessTile>
               <Lock aria-hidden="true" />
             </AccessTile>
           }
-          label="Only its owner and admins"
-          description="Share it with the workspace to lock columns or leave rows to their own people."
+          label={i18nT("onlyItsOwnerAndAdmins")}
+          description={i18nT("shareItWithTheWorkspace")}
         />
       </section>
     )
@@ -113,8 +116,8 @@ export function EditRules({ tableId, fields, isPrivate }: { tableId: string; fie
   const assignee = rules.assignee_field ?? NONE
   return (
     <section className="mb-4 space-y-2" data-edit-rules="">
-      <ShareHeading>Rows and columns</ShareHeading>
-      {offline ? <p className="text-ui-sm text-ink-3">You&apos;re offline. Changes wait until you&apos;re back.</p> : null}
+      <ShareHeading>{i18nT("rowsAndColumns")}</ShareHeading>
+      {offline ? <p className="text-ui-sm text-ink-3">{i18nT("youReOfflineChangesWait")}</p> : null}
       <AccessCard
         tile={
           <AccessTile>
@@ -134,19 +137,19 @@ export function EditRules({ tableId, fields, isPrivate }: { tableId: string; fie
             <AccessCard
               className="p-0"
               tile={null}
-              label={assignee === NONE ? "No people column" : `People in “${name(assignee)}”`}
+              label={assignee === NONE ? i18nT("noPeopleColumn") : i18nT("peopleIn", { value0: (name(assignee)) })}
               description={
                 people.length === 0
-                  ? "Add a People column so the people in it edit their rows too."
+                  ? i18nT("addAPeopleColumnSo")
                   : assignee === NONE
-                    ? "Only the person who added a row edits it."
-                    : "They edit their rows, as the person who added each does."
+                    ? i18nT("onlyThePersonWhoAdded")
+                    : i18nT("theyEditTheirRowsAs")
               }
               options={
                 people.length
                   ? [
-                      { value: NONE, label: "No people column", description: "Only the person who added a row edits it." },
-                      ...people.map((f) => ({ value: f.id, label: f.name, description: `The people in “${f.name}” edit their rows too.` })),
+                      { value: NONE, label: i18nT("noPeopleColumn"), description: i18nT("onlyThePersonWhoAdded") },
+                      ...people.map((f) => ({ value: f.id, label: f.name, description: i18nT("thePeopleInEditTheir", { value0: (f.name) }) })),
                     ]
                   : undefined
               }
@@ -168,12 +171,11 @@ export function EditRules({ tableId, fields, isPrivate }: { tableId: string; fie
                 <Lock aria-hidden="true" />
               </AccessTile>
             }
-            label={`“${f.name}” is locked`}
-            description={named.length ? "Only these people, its owner and admins edit it." : "Only its owner and admins edit it. Add people who may."}
+            label={i18nT("isLocked", { value0: (f.name) })}
+            description={named.length ? i18nT("onlyThesePeopleItsOwner") : i18nT("onlyItsOwnerAndAdmins2")}
             aside={
-              <Button variant="ghost" size="sm" disabled={off} aria-label={`Unlock ${f.name}`} onClick={() => void send(withColumn(f.id, null))}>
-                Unlock
-              </Button>
+              <Button variant="ghost" size="sm" disabled={off} aria-label={i18nT("unlock", { value0: (f.name) })} onClick={() => void send(withColumn(f.id, null))}>
+                {i18nT("unlock2")}</Button>
             }
           >
             <div className="mt-3 space-y-1">
@@ -214,9 +216,9 @@ export function EditRules({ tableId, fields, isPrivate }: { tableId: string; fie
               <Columns3 aria-hidden="true" />
             </AccessTile>
           }
-          label="Lock a column"
-          description={locked.length ? "Only the people you choose will edit it." : "No column is locked. Lock one so only the people you choose edit it."}
-          options={lockable.map((f) => ({ value: f.id, label: f.name, description: `Only the people you choose edit “${f.name}”.` }))}
+          label={i18nT("lockAColumn")}
+          description={locked.length ? i18nT("onlyThePeopleYouChoose") : i18nT("noColumnIsLockedLock")}
+          options={lockable.map((f) => ({ value: f.id, label: f.name, description: i18nT("onlyThePeopleYouChoose2", { value0: (f.name) }) }))}
           disabled={off}
           onChange={(id) => void send(withColumn(id, []))}
         />

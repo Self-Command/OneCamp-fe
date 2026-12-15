@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useMemo } from "react"
 import { useTableRules } from "@/hooks/useTableRules"
@@ -32,6 +33,8 @@ export function TableRulesDialog({ tableId, fields, optionsOf, canManage, onClos
   canManage: boolean
   onClose: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const { rules, error, isLoading, save, setActive, remove, refresh, url } = useTableRules(tableId)
   const catalogue = useMemo(() => ruleCatalogue(fields, optionsOf), [fields, optionsOf])
   const names: RuleNames = useMemo(() => {
@@ -72,9 +75,9 @@ export function TableRulesDialog({ tableId, fields, optionsOf, canManage, onClos
       // A run is about a row: it opens in the table's record.
       runs={{ use: useRuleRuns, url, canUndo: false, subjectHref: (row) => `/app/tables/${tableId}?row=${encodeURIComponent(row)}` }}
       words={{
-        title: "Automations",
+        title: i18nT("automations"),
         home: "Automations",
-        description: "Rules that keep the table up to date: when a row is added or changes, and its cells say so, the table fills in the rest.",
+        description: i18nT("rulesThatKeepTheTable"),
         subject: "this table's automations",
         emptyTitle: "No automations yet",
         emptyReader: "The table's owner and admins make its automations. They'll show here, with what each did.",

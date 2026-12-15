@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * Whether others see when you're busy (gcal-14): each person's own choice,
@@ -23,6 +24,8 @@ interface FreeBusy {
 const URL = "/calendar/freebusy"
 
 export function FreeBusySection() {
+    const { t: i18nT } = useTranslation();
+  
   const res = useFetch<{ data?: FreeBusy }>(URL, undefined, undefined, OWN_ERRORS)
   const save = useSaveStatus()
   // The switch moves at once and goes back if the save doesn't hold.
@@ -46,12 +49,12 @@ export function FreeBusySection() {
     return held
   }
   return (
-    <SettingsSection id="profile-freebusy" title="Busy times" description="Whether teammates see when you're busy, on their calendars and when they find a time.">
+    <SettingsSection id="profile-freebusy" title={i18nT("busyTimes")} description={i18nT("whetherTeammatesSeeWhenYou")}>
       {got ? (
         <SettingsList>
           <SwitchRow
-            label="Show when you're busy"
-            description={workspace ? "Off keeps your busy times to yourself. Events you share stay shared." : "Your workspace keeps everyone's busy times private."}
+            label={i18nT("showWhenYouReBusy")}
+            description={workspace ? i18nT("offKeepsYourBusyTimes") : i18nT("yourWorkspaceKeepsEveryoneS")}
             checked={workspace && shown}
             disabled={!workspace || save.status.state === "saving"}
             onChange={(on) => void change(on)}

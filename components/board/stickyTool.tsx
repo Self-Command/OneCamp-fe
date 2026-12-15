@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The sticky tool (miro-07) and frames' sizes (miro-11), beside Excalidraw's
 // tool bar:
@@ -74,6 +75,8 @@ export function NoteGlyph({ colour, className }: { colour: NoteColourId; classNa
 
 /** Swatches for the sixteen note colours, the camp six first. */
 export function NoteSwatches({ value, onPick, keyed }: { value: NoteColourId | null; onPick: (c: NoteColourId) => void; keyed?: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   // The notes bar's swatches say their keys (Alt+1 to Alt+6, components/board/boardKeys).
   const chord = (c: NoteColourId) => (keyed && CAMP_NOTE_COLOURS.includes(c) ? `Alt-${CAMP_NOTE_COLOURS.indexOf(c) + 1}` : null)
   const swatch = (c: NoteColourId) => (
@@ -96,10 +99,10 @@ export function NoteSwatches({ value, onPick, keyed }: { value: NoteColourId | n
   )
   return (
     <div className="grid gap-2">
-      <div className="flex flex-wrap gap-1.5" role="group" aria-label="Colours">
+      <div className="flex flex-wrap gap-1.5" role="group" aria-label={i18nT("colours")}>
         {CAMP_NOTE_COLOURS.map(swatch)}
       </div>
-      <div className="flex flex-wrap gap-1.5" role="group" aria-label="More colours">
+      <div className="flex flex-wrap gap-1.5" role="group" aria-label={i18nT("moreColours")}>
         {ALL_NOTE_COLOURS.filter((c) => !CAMP_NOTE_COLOURS.includes(c)).map(swatch)}
       </div>
     </div>
@@ -120,6 +123,8 @@ export default function StickyTool({
   noteNow: number
   onFrames: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const { isMobile } = useMedia()
   const [armed, setArmed] = React.useState(false)
   const [colour, setColour] = React.useState<NoteColourId>("yellow")
@@ -285,8 +290,7 @@ export default function StickyTool({
           style={{ background: NOTE_COLOURS[colour].fill, boxShadow: `inset 0 0 0 1.5px ${NOTE_COLOURS[colour].edge}` }}
         >
           <span className="absolute inset-x-0 bottom-2 text-center text-meta" style={{ color: NOTE_COLOURS[colour].ink }}>
-            Click to place · Esc
-          </span>
+            {i18nT("clickToPlaceEsc")}</span>
         </div>
       )}
       {!isMobile && (
@@ -294,40 +298,40 @@ export default function StickyTool({
         // (components/board/bottomRow.ts), and hidden until it is (excalidrawTheme.css).
         <div
           role="toolbar"
-          aria-label="Notes and frames"
+          aria-label={i18nT("notesAndFrames")}
           data-board-create=""
           data-board-chrome=""
           className="content-float pointer-events-auto absolute z-20 flex h-10 items-center gap-0.5 rounded-xl bg-pop p-1 shadow-e3"
           style={{ left: "var(--board-pill-x, 0px)", top: "var(--board-pill-y, 0px)" }}
         >
-          <ClusterButton label={armed ? "Click the board to place a note (Esc)" : "Note (N)"} active={armed} onClick={() => setArmed((a) => !a)} data-note-tool="">
+          <ClusterButton label={armed ? i18nT("clickTheBoardToPlace2") : i18nT("noteN")} active={armed} onClick={() => setArmed((a) => !a)} data-note-tool="">
             <NoteGlyph colour={colour} />
           </ClusterButton>
           <Popover>
             <PopoverTrigger asChild>
               <button
                 type="button"
-                aria-label="Note colour"
-                title="Note colour"
+                aria-label={i18nT("noteColour")}
+                title={i18nT("noteColour")}
                 className="inline-flex h-8 w-4 shrink-0 items-center justify-center rounded-md text-ink-3 outline-none hover:bg-hover hover:text-ink focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand [&_svg]:size-3"
               >
                 <ChevronDown />
               </button>
             </PopoverTrigger>
             <PopoverContent side="top" align="start" sideOffset={10} className="content-float w-auto rounded-xl bg-pop p-3 shadow-e3">
-              <p className="mb-2 text-meta font-medium text-ink-3">New notes</p>
+              <p className="mb-2 text-meta font-medium text-ink-3">{i18nT("newNotes")}</p>
               <NoteSwatches value={colour} onPick={pickColour} />
             </PopoverContent>
           </Popover>
           <ClusterDivider />
           <Popover open={sizesOpen} onOpenChange={setSizesOpen}>
             <PopoverTrigger asChild>
-              <ClusterButton label="Frame">
+              <ClusterButton label={i18nT("frame")}>
                 <FrameGlyph />
               </ClusterButton>
             </PopoverTrigger>
             <PopoverContent side="top" align="start" sideOffset={10} className="content-float w-64 rounded-xl bg-pop p-1.5 shadow-e3" data-frame-presets="">
-              <p className="px-2 pb-1 pt-1.5 text-meta font-medium text-ink-3">Add a frame</p>
+              <p className="px-2 pb-1 pt-1.5 text-meta font-medium text-ink-3">{i18nT("addAFrame")}</p>
               <FramePresetList onPick={(id) => pick(() => void addPresetFrame(api, id))} />
               <div className="mt-1 border-t border-line pt-1">
                 <button
@@ -338,7 +342,7 @@ export default function StickyTool({
                   <span aria-hidden="true" className="flex w-6 justify-center text-ink-3">
                     <FrameGlyph />
                   </span>
-                  <span className="flex-1">Draw a frame</span>
+                  <span className="flex-1">{i18nT("drawAFrame")}</span>
                   <kbd className="text-meta text-ink-3">F</kbd>
                 </button>
                 <button
@@ -347,7 +351,7 @@ export default function StickyTool({
                   className="flex h-9 w-full items-center gap-2.5 rounded-lg px-2 text-left text-ui text-ink-2 outline-none hover:bg-hover hover:text-ink focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand"
                 >
                   <span aria-hidden="true" className="w-6" />
-                  <span className="flex-1">All frames…</span>
+                  <span className="flex-1">{i18nT("allFrames")}</span>
                 </button>
               </div>
             </PopoverContent>

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * GitHubIntegrationCard: connect GitHub, link repositories to projects, and
@@ -138,6 +139,8 @@ const safeParseAutomationRules = (rules?: AutomationRules | string): AutomationR
 }
 
 const GitHubIntegrationCard = () => {
+    const { t: i18nT } = useTranslation();
+  
   const dispatch = useDispatch()
   const { data: statusData, isLoading, isError, mutate } = useFetch<GitHubStatusResp>(AdminGet.GetGitHubStatus)
   const { data: rateLimitData } = useFetch<{ connected: boolean; remaining?: number; limit?: number; percent?: number }>(
@@ -264,7 +267,7 @@ const GitHubIntegrationCard = () => {
         payload: { project_id: selectedProjectId, repo_owner: repo.owner, repo_name: repo.name, sync_issues: syncIssues, sync_prs: syncPRs, auto_create_tasks: autoCreateTasks },
         showToast: true,
       })
-      toast({ title: "Repository linked", description: `GitHub now sends ${repo.full_name}'s events here.` })
+      toast({ title: i18nT("repositoryLinked"), description: i18nT("gitHubNowSendsSEvents", { value0: (repo.full_name) }) })
       setShowRepoDialog(false)
       mutate()
     } catch {} finally { setLinkingRepo(null) }
@@ -289,12 +292,12 @@ const GitHubIntegrationCard = () => {
           const parts = [`${imported} ${kind} imported`]
           if (skipped > 0) parts.push(`${skipped} skipped`)
           if (failed > 0) parts.push(`${failed} failed`)
-          toast({ title: "Import finished", description: parts.join(" · ") })
+          toast({ title: i18nT("importFinished"), description: parts.join(" · ") })
           return
         }
         if (job?.Status === "failed" || job?.status === "failed") {
           const errMsg = job.ErrorMessage ?? job.error_message ?? "Try again in a moment."
-          toast({ title: `Couldn't import the ${kind}`, description: errMsg, variant: "destructive" })
+          toast({ title: i18nT("couldnTImportThe", { value0: (kind) }), description: errMsg, variant: "destructive" })
           return
         }
       } catch {
@@ -304,8 +307,8 @@ const GitHubIntegrationCard = () => {
     }
     if (!alive.current) return
     toast({
-      title: "Import still running",
-      description: "It is taking longer than usual and carries on in the background.",
+      title: i18nT("importStillRunning"),
+      description: i18nT("itIsTakingLongerThan"),
     })
   }
 
@@ -320,8 +323,8 @@ const GitHubIntegrationCard = () => {
       })
       const jobId = res?.job_id
       toast({
-        title: `Importing ${kind} from ${link.repo_owner}/${link.repo_name}`,
-        description: jobId ? "This can take a moment." : "It runs in the background.",
+        title: i18nT("importingFrom", { value0: (kind), value1: (link.repo_owner), value2: (link.repo_name) }),
+        description: jobId ? i18nT("thisCanTakeAMoment") : i18nT("itRunsInTheBackground"),
       })
       if (jobId) await pollImportJob(jobId, kind)
     } catch {} finally {
@@ -342,8 +345,7 @@ const GitHubIntegrationCard = () => {
 
   const linkRepoButton = (
     <Button variant="secondary" size="sm" className="h-11 gap-1.5 md:h-8" onClick={handleFetchRepos}>
-      <Link2 className="h-3.5 w-3.5" aria-hidden="true" />Link a repository
-    </Button>
+      <Link2 className="h-3.5 w-3.5" aria-hidden="true" />{i18nT("linkARepository")}</Button>
   )
 
   const settingsLink = linkedRepos.find(l => l.id === showSettingsLinkId)
@@ -353,20 +355,18 @@ const GitHubIntegrationCard = () => {
   const action = isLoading || isError ? null : !isConnected ? (
     <>
       <Button variant="ghost" size="sm" className="h-11 gap-1.5 md:h-7" onClick={() => openCredentials()}>
-        <Settings2 className="h-3.5 w-3.5" aria-hidden="true" />Credentials
-      </Button>
-      <Button size="sm" className="h-11 gap-1.5 md:h-7" onClick={() => void handleConnect()} aria-label="Connect GitHub">
-        Connect
-      </Button>
+        <Settings2 className="h-3.5 w-3.5" aria-hidden="true" />{i18nT("credentials")}</Button>
+      <Button size="sm" className="h-11 gap-1.5 md:h-7" onClick={() => void handleConnect()} aria-label={i18nT("connectGitHub")}>
+        {i18nT("connect")}</Button>
     </>
   ) : (
     <RowMenu
-      label="GitHub actions"
+      label={i18nT("gitHubActions")}
       items={[
-        { label: "Link a repository", icon: Link2, onSelect: handleFetchRepos },
-        { label: "Credentials", icon: Settings2, onSelect: () => openCredentials() },
+        { label: i18nT("linkARepository"), icon: Link2, onSelect: handleFetchRepos },
+        { label: i18nT("credentials"), icon: Settings2, onSelect: () => openCredentials() },
         {
-          label: "Disconnect GitHub",
+          label: i18nT("disconnectGitHub2"),
           icon: Unlink,
           destructive: true,
           separated: true,
@@ -387,14 +387,14 @@ const GitHubIntegrationCard = () => {
       state={
         isLoading || isError ? null : (
           <StateWord tone={morph.tone} className={morph.morphing ? "cx-int-morph" : undefined}>
-            {isConnected ? "Connected" : "Not connected"}
+            {isConnected ? i18nT("connected") : i18nT("notConnected")}
           </StateWord>
         )
       }
       action={action}
     >
       {isLoading ? (
-        <ConnectionSkeleton label="Loading the GitHub connection" />
+        <ConnectionSkeleton label={i18nT("loadingTheGitHubConnection")} />
       ) : isError ? (
         <div className="cx-int-note">
           <ErrorState compact subject="the GitHub connection status" detail={apiErrorMessage(isError) || undefined} onRetry={() => void mutate()} />
@@ -404,28 +404,25 @@ const GitHubIntegrationCard = () => {
         // so a failed fetch would otherwise read as "not connected" and offer a
         // Connect that starts a redundant OAuth flow.
         <ConnectionNote>
-          Link repositories to projects, so issues and pull requests stay in step with their tasks and branches, both ways.
-        </ConnectionNote>
+          {i18nT("linkRepositoriesToProjectsSo")}</ConnectionNote>
       ) : (
         <>
           {rateLimitData?.connected && (rateLimitData.percent || 100) < 20 && (
             <ConnectionBanner>
-              <span className="font-medium">GitHub&apos;s request limit is nearly used up:</span>{" "}
-              {rateLimitData.remaining} of {rateLimitData.limit} left. Syncing may fail until it resets.
-            </ConnectionBanner>
+              <span className="font-medium">{i18nT("gitHubSRequestLimitIs")}</span>{" "}
+              {rateLimitData.remaining} {i18nT("of")}{" "}{rateLimitData.limit} {i18nT("leftSyncingMayFailUntil")}</ConnectionBanner>
           )}
 
           {linkedRepos.length === 0 ? (
             <div className="cx-int-empty">
               <p className="min-w-0 flex-1 text-sm text-muted-foreground text-pretty">
-                No repositories linked yet. Link one to a project to start syncing its issues and pull requests.
-              </p>
+                {i18nT("noRepositoriesLinkedYetLink")}</p>
               {linkRepoButton}
             </div>
           ) : (
             <>
               <div>
-                <h3 id="github-linked-repos" className="cx-int-subhead">Linked repositories</h3>
+                <h3 id="github-linked-repos" className="cx-int-subhead">{i18nT("linkedRepositories")}</h3>
                 <ul aria-labelledby="github-linked-repos">
                   {linkedRepos.map(link => {
                     const full = `${link.repo_owner}/${link.repo_name}`
@@ -441,23 +438,23 @@ const GitHubIntegrationCard = () => {
                               className="hover:underline"
                             >
                               {full}
-                              <span className="sr-only"> (opens GitHub)</span>
+                              <span className="sr-only"> {i18nT("opensGitHub")}</span>
                             </a>
                           }
                           to={getProjectName(link.project_id)}
                           meta={linkSummary(link, "")}
                           action={
                             <>
-                              <Button variant="ghost" size="icon" className="size-11 md:size-8" aria-label={`Import issues from ${full}`} title="Import issues" onClick={() => void handleImport(link, "issues")} disabled={importing}>
+                              <Button variant="ghost" size="icon" className="size-11 md:size-8" aria-label={i18nT("importIssuesFrom", { value0: (full) })} title={i18nT("importIssues")} onClick={() => void handleImport(link, "issues")} disabled={importing}>
                                 {importingIssuesLink === link.id ? <RefreshCw className="animate-spin" aria-hidden="true" /> : <Download aria-hidden="true" />}
                               </Button>
-                              <Button variant="ghost" size="icon" className="size-11 md:size-8" aria-label={`Import PRs from ${full}`} title="Import pull requests" onClick={() => void handleImport(link, "PRs")} disabled={importing}>
+                              <Button variant="ghost" size="icon" className="size-11 md:size-8" aria-label={i18nT("importPRsFrom", { value0: (full) })} title={i18nT("importPullRequests")} onClick={() => void handleImport(link, "PRs")} disabled={importing}>
                                 {importingPRsLink === link.id ? <RefreshCw className="animate-spin" aria-hidden="true" /> : <GitPullRequest aria-hidden="true" />}
                               </Button>
-                              <Button aria-label={`Automation rules for ${full}`} title="Automation rules" variant="ghost" size="icon" className="size-11 md:size-8" onClick={() => setShowSettingsLinkId(link.id)}>
+                              <Button aria-label={i18nT("automationRulesFor", { value0: (full) })} title={i18nT("automationRules")} variant="ghost" size="icon" className="size-11 md:size-8" onClick={() => setShowSettingsLinkId(link.id)}>
                                 <Settings2 aria-hidden="true" />
                               </Button>
-                              <Button aria-label={`Unlink ${full}`} title="Unlink" variant="ghost" size="icon" className="size-11 text-danger-ink hover:text-danger-ink md:size-8"
+                              <Button aria-label={i18nT("unlink3", { value0: (full) })} title={i18nT("unlink")} variant="ghost" size="icon" className="size-11 text-danger-ink hover:text-danger-ink md:size-8"
                                 onClick={() => dispatch(openUI({ key: "githubUnlink", data: { id: link.id, repo_owner: link.repo_owner, repo_name: link.repo_name } }))}>
                                 <Unlink aria-hidden="true" />
                               </Button>
@@ -481,12 +478,12 @@ const GitHubIntegrationCard = () => {
       <Dialog open={showRepoDialog} onOpenChange={setShowRepoDialog}>
         <DialogContent className="sm:max-w-lg max-h-[85vh] flex flex-col overflow-hidden p-0 bg-background">
           <DialogHeader className="px-6 pt-6 pb-2 shrink-0">
-            <DialogTitle>Link a repository</DialogTitle>
-            <DialogDescription>Its issues and pull requests stay in step with tasks in the project you choose.</DialogDescription>
+            <DialogTitle>{i18nT("linkARepository")}</DialogTitle>
+            <DialogDescription>{i18nT("itsIssuesAndPullRequests")}</DialogDescription>
           </DialogHeader>
           <div className="flex-1 overflow-y-auto px-6 pb-6 space-y-4 custom-scrollbar">
             <div className="space-y-1.5">
-              <Label htmlFor="github-link-project" className="text-sm font-medium">Project</Label>
+              <Label htmlFor="github-link-project" className="text-sm font-medium">{i18nT("project")}</Label>
               {projectsFailed ? (
                 <ErrorState compact subject="your projects" onRetry={() => void readProjects()} />
               ) : (
@@ -501,11 +498,11 @@ const GitHubIntegrationCard = () => {
                     aria-invalid={projectError ? true : undefined}
                     aria-describedby={projectError ? "github-link-project-error" : "github-link-project-help"}
                   >
-                    <SelectValue placeholder={projectsLoading ? "Loading projects…" : "Choose a project"} />
+                    <SelectValue placeholder={projectsLoading ? i18nT("loadingProjects") : i18nT("chooseAProject")} />
                   </SelectTrigger>
                   <SelectContent>
                     {projects.length === 0 && !projectsLoading ? (
-                      <div className="text-sm text-muted-foreground px-2 py-4 text-center">No projects yet</div>
+                      <div className="text-sm text-muted-foreground px-2 py-4 text-center">{i18nT("noProjectsYet")}</div>
                     ) : (
                       projects.map(p => <SelectItem key={p.project_uuid} value={p.project_uuid}>{p.project_name}</SelectItem>)
                     )}
@@ -515,13 +512,13 @@ const GitHubIntegrationCard = () => {
               {projectError ? (
                 <p id="github-link-project-error" role="alert" className="text-xs text-danger-ink">{projectError}</p>
               ) : (
-                <p id="github-link-project-help" className="text-xs text-muted-foreground">Issues and pull requests from GitHub become tasks in this project.</p>
+                <p id="github-link-project-help" className="text-xs text-muted-foreground">{i18nT("issuesAndPullRequestsFrom")}</p>
               )}
             </div>
             <SettingsList>
               <SwitchRow
-                label="Sync issue updates"
-                description="Keep linked tasks up to date with changes to issues: status, assignees and labels."
+                label={i18nT("syncIssueUpdates")}
+                description={i18nT("keepLinkedTasksUpTo")}
                 checked={syncIssues}
                 onChange={(checked) => {
                   setSyncIssues(checked)
@@ -529,8 +526,8 @@ const GitHubIntegrationCard = () => {
                 }}
               />
               <SwitchRow
-                label="Sync pull request updates"
-                description="Keep linked tasks up to date with merges and closures."
+                label={i18nT("syncPullRequestUpdates")}
+                description={i18nT("keepLinkedTasksUpTo2")}
                 checked={syncPRs}
                 onChange={(checked) => {
                   setSyncPRs(checked)
@@ -538,8 +535,8 @@ const GitHubIntegrationCard = () => {
                 }}
               />
               <SwitchRow
-                label="Create tasks automatically"
-                description="A new issue or pull request in GitHub becomes a new task."
+                label={i18nT("createTasksAutomatically")}
+                description={i18nT("aNewIssueOrPull")}
                 checked={autoCreateTasks}
                 disabled={!syncIssues && !syncPRs}
                 onChange={setAutoCreateTasks}
@@ -548,25 +545,25 @@ const GitHubIntegrationCard = () => {
             <div className="space-y-3">
               <SearchInput
                 id="github-repo-search"
-                aria-label="Search repositories"
-                placeholder="Search repositories…"
+                aria-label={i18nT("searchRepositories")}
+                placeholder={i18nT("searchRepositories2")}
                 value={repoSearch}
                 onValueChange={setRepoSearch}
                 disabled={reposLoading || repos.length === 0}
               />
               {reposLoading ? (
-                <div role="status" aria-label="Loading your repositories" className="rounded-lg bg-raised px-3 py-2 shadow-e1">
+                <div role="status" aria-label={i18nT("loadingYourRepositories")} className="rounded-lg bg-raised px-3 py-2 shadow-e1">
                   <SkeletonRows rows={3} avatar={false} />
                 </div>
               ) : reposFailed ? (
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-raised px-3 py-2.5 shadow-e1">
-                  <p className="text-sm text-muted-foreground">Couldn&apos;t load your repositories.<SaysLoadFailure /></p>
-                  <Button variant="outline" size="sm" className="h-8" onClick={() => void loadRepos()}>Try again</Button>
+                  <p className="text-sm text-muted-foreground">{i18nT("couldnTLoadYourRepositories")}<SaysLoadFailure /></p>
+                  <Button variant="outline" size="sm" className="h-8" onClick={() => void loadRepos()}>{i18nT("tryAgain")}</Button>
                 </div>
               ) : repos.length === 0 ? (
-                <p className="py-6 text-center text-sm text-muted-foreground">GitHub has no repositories for this account.</p>
+                <p className="py-6 text-center text-sm text-muted-foreground">{i18nT("gitHubHasNoRepositoriesFor")}</p>
               ) : filteredRepos.length === 0 ? (
-                <p className="py-6 text-center text-sm text-muted-foreground">No repositories match “{repoSearch.trim()}”.</p>
+                <p className="py-6 text-center text-sm text-muted-foreground">{i18nT("noRepositoriesMatch")}{repoSearch.trim()}”.</p>
               ) : (
                 <ul className="divide-y divide-border overflow-clip rounded-lg bg-raised shadow-e1">
                   {filteredRepos.map(repo => {
@@ -576,7 +573,7 @@ const GitHubIntegrationCard = () => {
                         <div className={cn("min-w-0 flex-1", alreadyLinked && "opacity-60")}>
                           <p className="flex items-center gap-2 text-sm">
                             <span className="truncate font-medium">{repo.full_name}</span>
-                            {repo.private && <span className="shrink-0 text-xs text-muted-foreground">Private</span>}
+                            {repo.private && <span className="shrink-0 text-xs text-muted-foreground">{i18nT("private")}</span>}
                           </p>
                           {repo.description && <p className="mt-0.5 truncate text-xs text-muted-foreground">{repo.description}</p>}
                         </div>
@@ -584,12 +581,12 @@ const GitHubIntegrationCard = () => {
                           variant="outline"
                           size="sm"
                           className="h-8 shrink-0 gap-1.5"
-                          aria-label={alreadyLinked ? `${repo.full_name} is already linked` : `Link ${repo.full_name}`}
+                          aria-label={alreadyLinked ? i18nT("isAlreadyLinked", { value0: (repo.full_name) }) : i18nT("link", { value0: (repo.full_name) })}
                           onClick={() => void handleLinkRepo(repo)}
                           disabled={alreadyLinked || linkingRepo === repo.full_name}
                         >
                           {linkingRepo === repo.full_name ? <RefreshCw className="h-3 w-3 animate-spin" aria-hidden="true" /> : <Link2 className="h-3 w-3" aria-hidden="true" />}
-                          {alreadyLinked ? "Linked" : "Link"}
+                          {alreadyLinked ? i18nT("linked") : i18nT("link2")}
                         </Button>
                       </li>
                     )
@@ -636,6 +633,8 @@ function AutomationRulesBody({
   ruleStatusOptions: { value: string; label: string; custom?: boolean }[]
   onSaved: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const post = usePost()
   const currentRules = safeParseAutomationRules(link.automation_rules) || {}
   const savedFormat = link.branch_format || DEFAULT_BRANCH_FORMAT
@@ -673,11 +672,10 @@ function AutomationRulesBody({
     <>
       <DialogHeader className="px-6 pt-6 pb-3 shrink-0">
         {/* No tinted tile: a category is never a hue (§1.5). */}
-        <DialogTitle>Automation rules</DialogTitle>
+        <DialogTitle>{i18nT("automationRules")}</DialogTitle>
         <DialogDescription>
-          What GitHub events do to tasks linked from{" "}
-          <span className="font-medium text-foreground">{link.repo_owner}/{link.repo_name}</span>. Changes save as you make them.
-        </DialogDescription>
+          {i18nT("whatGitHubEventsDoTo")}{" "}
+          <span className="font-medium text-foreground">{link.repo_owner}/{link.repo_name}</span>{i18nT("changesSaveAsYouMake")}</DialogDescription>
       </DialogHeader>
       <div className="flex-1 overflow-y-auto px-6 pb-2 space-y-4 custom-scrollbar">
         {RULE_GROUPS.map((group, gIdx) => (
@@ -696,17 +694,17 @@ function AutomationRulesBody({
                     <Select value={v || ""} onValueChange={(val) => void saveRule(rule.key, val)}>
                       {/* 44px on a phone, as the branch format's field below is. */}
                       <SelectTrigger id={id} aria-describedby={`${id}-desc`} className="h-11 w-40 shrink-0 text-xs md:h-8">
-                        <SelectValue placeholder="No change" />
+                        <SelectValue placeholder={i18nT("noChange")} />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="_none">No change</SelectItem>
+                        <SelectItem value="_none">{i18nT("noChange")}</SelectItem>
                         {ruleStatusOptions.map(s => (
                           <SelectItem key={s.value} value={s.value} className={cn(s.custom && "pl-6")}>{s.label}</SelectItem>
                         ))}
                         {/* A value saved before statuses were checked, which this
                             project no longer has: shown, so the rule is not silently blank. */}
                         {v && v !== "_none" && !ruleStatusOptions.some(o => o.value === v) ? (
-                          <SelectItem value={v}>{v} (not a status here)</SelectItem>
+                          <SelectItem value={v}>{v} {i18nT("notAStatusHere")}</SelectItem>
                         ) : null}
                       </SelectContent>
                     </Select>
@@ -720,10 +718,9 @@ function AutomationRulesBody({
       </div>
       <div className="px-6 pb-6 pt-3 border-t space-y-1.5 shrink-0">
         <Label htmlFor="github-branch-format" className="text-sm font-medium flex items-center gap-2">
-          <GitBranch className="h-3.5 w-3.5" aria-hidden="true" /> Branch name format
-        </Label>
+          <GitBranch className="h-3.5 w-3.5" aria-hidden="true" /> {i18nT("branchNameFormat")}</Label>
         <p id="github-branch-format-help" className="text-xs text-muted-foreground">
-          Used when someone copies a branch name from a task. You can use {"{taskId}"}, {"{slug}"} and {"{user}"}.
+          {i18nT("usedWhenSomeoneCopiesA")}{" "}{i18nT("taskId")}, {i18nT("slug")} {i18nT("and")}{" "}{i18nT("user2")}.
         </p>
         <Input
           id="github-branch-format"

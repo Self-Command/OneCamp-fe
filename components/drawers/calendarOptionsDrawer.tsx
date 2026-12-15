@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { ArrowDownToLine, ArrowUpDown, Bell, CalendarDays, Globe, Link2, ListTodo, Plug, Plus, Share2, Trash2, Unlink, UserPlus } from "@/lib/icons"
@@ -70,6 +71,8 @@ interface CalendarOptionsDrawerProps {
 }
 
 export function CalendarOptionsDrawer({ drawerOpenState, setOpenState }: CalendarOptionsDrawerProps) {
+      const { t: i18nT } = useTranslation();
+    
     const post = usePost()
     const dispatch = useDispatch()
     const { mutate: globalMutate } = useSWRConfig()
@@ -113,17 +116,17 @@ export function CalendarOptionsDrawer({ drawerOpenState, setOpenState }: Calenda
     // Disconnecting loses Google's events here, so it asks first, as the computer's does.
     const askDisconnect = () =>
         confirm({
-            title: "Disconnect Google Calendar?",
-            description: "Its events leave your calendar here. What you moved from Google stays.",
-            confirmText: "Disconnect Google Calendar",
+            title: i18nT("disconnectGoogleCalendar"),
+            description: i18nT("itsEventsLeaveYourCalendar"),
+            confirmText: i18nT("disconnectGoogleCalendar2"),
             destructive: true,
             onConfirm: () => handleGCalToggle(false),
         })
     const askDisconnectOutlook = () =>
         confirm({
-            title: "Disconnect Outlook Calendar?",
-            description: "OneCamp and Outlook stop keeping in step. What you moved from Outlook stays here.",
-            confirmText: "Disconnect Outlook Calendar",
+            title: i18nT("disconnectOutlookCalendar"),
+            description: i18nT("oneCampAndOutlookStopKeeping"),
+            confirmText: i18nT("disconnectOutlookCalendar2"),
             destructive: true,
             onConfirm: outlookLink.disconnect,
         })
@@ -212,7 +215,7 @@ export function CalendarOptionsDrawer({ drawerOpenState, setOpenState }: Calenda
                 {...mark}
                 label={name}
                 onClick={() => rows.toggle(id)}
-                trailing={<Switch checked={!rows.hidden.includes(id)} onCheckedChange={() => rows.toggle(id)} onClick={(e) => e.stopPropagation()} aria-label={`Show ${name}`} />}
+                trailing={<Switch checked={!rows.hidden.includes(id)} onCheckedChange={() => rows.toggle(id)} onClick={(e) => e.stopPropagation()} aria-label={i18nT("show2", { value0: (name) })} />}
             />
         )
         if (!linkable) return row
@@ -222,7 +225,7 @@ export function CalendarOptionsDrawer({ drawerOpenState, setOpenState }: Calenda
                 <button
                     type="button"
                     data-press="row"
-                    aria-label={`Show ${name} in another app`}
+                    aria-label={i18nT("showInAnotherApp3", { value0: (name) })}
                     onClick={() => elsewhere({ id, name })}
                     className="inline-flex size-11 shrink-0 items-center justify-center rounded-[10px] text-ink-2 transition-colors hover:bg-hover focus-visible:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70 [&>svg]:size-[18px]"
                 >
@@ -285,22 +288,22 @@ export function CalendarOptionsDrawer({ drawerOpenState, setOpenState }: Calenda
         <Drawer detent="menu" onOpenChange={(open) => !open && !moving && closeDrawer()} open={drawerOpenState && !moving}>
             <DrawerContent>
                 <DrawerHeader className="sr-only">
-                    <DrawerTitle>Calendar options</DrawerTitle>
-                    <DrawerDescription>Calendar event and integration controls.</DrawerDescription>
+                    <DrawerTitle>{i18nT("calendarOptions")}</DrawerTitle>
+                    <DrawerDescription>{i18nT("calendarEventAndIntegrationControls")}</DrawerDescription>
                 </DrawerHeader>
                 <div className="pb-2">
-                    <SheetGroup label="Calendar">
-                    <DrawerItem icon={Plus} label="Create event" onClick={handleCreateEvent} />
-                    <DrawerItem icon={ArrowUpDown} label="Import and export" onClick={openImportExport} />
-                    <DrawerItem icon={Share2} label="Share my calendar" onClick={() => { void ShareCalendar.warm(); setDialog("share") }} />
-                    <DrawerItem icon={Link2} label="Show my calendar in another app" onClick={() => elsewhere()} />
-                    <DrawerItem icon={Bell} label="Default reminders" onClick={() => { void warmDefaultReminders(); setDialog("defaults") }} />
-                    <DrawerItem icon={Trash2} label="Trash" onClick={() => { void warmCalendarTrash(); setDialog("trash") }} />
+                    <SheetGroup label={i18nT("calendar")}>
+                    <DrawerItem icon={Plus} label={i18nT("createEvent")} onClick={handleCreateEvent} />
+                    <DrawerItem icon={ArrowUpDown} label={i18nT("importAndExport")} onClick={openImportExport} />
+                    <DrawerItem icon={Share2} label={i18nT("shareMyCalendar")} onClick={() => { void ShareCalendar.warm(); setDialog("share") }} />
+                    <DrawerItem icon={Link2} label={i18nT("showMyCalendarInAnother")} onClick={() => elsewhere()} />
+                    <DrawerItem icon={Bell} label={i18nT("defaultReminders")} onClick={() => { void warmDefaultReminders(); setDialog("defaults") }} />
+                    <DrawerItem icon={Trash2} label={i18nT("trash")} onClick={() => { void warmCalendarTrash(); setDialog("trash") }} />
                 </SheetGroup>
                     {/* Google Calendar as the computer's panel has it (B6): its mark, name and how it
                         stands (in danger ink once Google stopped answering, C9), then the move or
                         connecting it again; Disconnect, which loses something, last and alone. */}
-                    <SheetGroup label="Google Calendar" data-drawer-google="">
+                    <SheetGroup label={i18nT("googleCalendar")} data-drawer-google="">
                         {isConnected ? (
                             <>
                                 <div className="flex min-h-14 items-center gap-3 px-3 py-2" data-google-sync={google.sync?.state ?? "none"}>
@@ -308,9 +311,9 @@ export function CalendarOptionsDrawer({ drawerOpenState, setOpenState }: Calenda
                                         <GoogleMark className="size-5 shrink-0" />
                                     </span>
                                     <span className="min-w-0 flex-1">
-                                        <span className="block text-body leading-5 text-foreground">Google Calendar</span>
+                                        <span className="block text-body leading-5 text-foreground">{i18nT("googleCalendar")}</span>
                                         <span className={cn("mt-0.5 line-clamp-2 break-words text-xs", google.sync?.state === "broken" ? "text-danger-ink" : "text-muted-foreground")} role="status" data-google-account="">
-                                            {syncLine("google", gcalStatus?.data?.accountEmail, google.sync) || "Connected"}
+                                            {syncLine("google", gcalStatus?.data?.accountEmail, google.sync) || i18nT("connected")}
                                         </span>
                                     </span>
                                 </div>
@@ -322,25 +325,25 @@ export function CalendarOptionsDrawer({ drawerOpenState, setOpenState }: Calenda
                                 <ConflictsItem provider="google" sync={google.sync} onOpen={openConflicts} />
                             </>
                         ) : (
-                            <DrawerItem leading={<GoogleMark className="size-5 shrink-0" />} label="Connect Google Calendar" onClick={() => void handleGCalToggle(true)} disabled={isToggling}
+                            <DrawerItem leading={<GoogleMark className="size-5 shrink-0" />} label={i18nT("connectGoogleCalendar")} onClick={() => void handleGCalToggle(true)} disabled={isToggling}
                                 trailing={<Plus className="size-4 text-muted-foreground" aria-hidden="true" />} />
                         )}
                     </SheetGroup>
                     {outlookShown ? (
-                        <SheetGroup label="Outlook Calendar" data-drawer-outlook="">
+                        <SheetGroup label={i18nT("outlookCalendar")} data-drawer-outlook="">
                             <OutlookRows outlook={outlook} link={outlookLink} onConflicts={openConflicts} />
                         </SheetGroup>
                     ) : null}
                     {/* The same calendars as the computer's panel, under the same names (A6): yours, then others'. */}
-                    <SheetCaption>My calendars</SheetCaption>
-                    <SheetGroup label="My calendars" data-drawer-calendars="">
+                    <SheetCaption>{i18nT("myCalendars")}</SheetCaption>
+                    <SheetGroup label={i18nT("myCalendars")} data-drawer-calendars="">
                         {shownRow("onecamp", "Personal", { icon: CalendarDays, hue: OWN_HUE })}
                         {rows.mine.filter((c) => c.kind !== "subscribed").map((c) => shownRow(c.id, c.name, { icon: CalendarDays, hue: rows.hueOf(c) }))}
                         {isConnected ? shownRow("google", "Google Calendar", { leading: <GoogleMark className="size-5 shrink-0" /> }) : null}
                         {shownRow("tasks", "Assigned tasks", { icon: ListTodo, neutralTile: true })}
                     </SheetGroup>
-                    <SheetCaption>Other calendars</SheetCaption>
-                    <SheetGroup label="Other calendars" data-drawer-other-calendars="">
+                    <SheetCaption>{i18nT("otherCalendars")}</SheetCaption>
+                    <SheetGroup label={i18nT("otherCalendars")} data-drawer-other-calendars="">
                         {others.map((c) => {
                             // A project's, a channel's or a team's own (gcal-14): its container's mark, the level, and who it is
                             // shared with, or, while the shown week has nothing on it, what fills it (as the panel says).
@@ -351,27 +354,27 @@ export function CalendarOptionsDrawer({ drawerOpenState, setOpenState }: Calenda
                         })}
                         {adding ? (
                             <div className="grid gap-1 px-3 py-1">
-                                <PeoplePicker value={[]} onChange={(v) => void addTeammate(v)} placeholder="Add a teammate's calendar" showChosen={false} />
-                                {addError ? <p role="alert" className="text-meta text-danger-ink">{addError}</p> : <p className="text-meta text-ink-3">You see when they&apos;re busy, and more if they share it.</p>}
+                                <PeoplePicker value={[]} onChange={(v) => void addTeammate(v)} placeholder={i18nT("addATeammateSCalendar")} showChosen={false} />
+                                {addError ? <p role="alert" className="text-meta text-danger-ink">{addError}</p> : <p className="text-meta text-ink-3">{i18nT("youSeeWhenTheyRe")}</p>}
                             </div>
                         ) : (
-                            <DrawerItem icon={UserPlus} label="Add a teammate's calendar" onClick={() => setAdding(true)} />
+                            <DrawerItem icon={UserPlus} label={i18nT("addATeammateSCalendar")} onClick={() => setAdding(true)} />
                         )}
-                        <DrawerItem icon={Globe} label="Subscribe to a calendar" onClick={() => { void Subscribe.warm(); setDialog("subscribe") }} />
+                        <DrawerItem icon={Globe} label={i18nT("subscribeToACalendar")} onClick={() => { void Subscribe.warm(); setDialog("subscribe") }} />
                     </SheetGroup>
                     {/* How the views are laid out, the same choices as the computer's View options. */}
-                    <SheetCaption>View</SheetCaption>
-                    <SheetGroup label="View" data-drawer-view-options="">
+                    <SheetCaption>{i18nT("view")}</SheetCaption>
+                    <SheetGroup label={i18nT("view")} data-drawer-view-options="">
                         <ViewOptionRows phone />
                     </SheetGroup>
                     {isConnected || outlookLinked ? (
-                        <SheetGroup label="Disconnect">
-                            {isConnected ? <DrawerItem icon={Unlink} label="Disconnect Google Calendar" destructive disabled={isToggling} onClick={askDisconnect} /> : null}
-                            {outlookLinked ? <DrawerItem icon={Unlink} label="Disconnect Outlook Calendar" destructive disabled={outlookLink.busy} onClick={askDisconnectOutlook} /> : null}
+                        <SheetGroup label={i18nT("disconnect")}>
+                            {isConnected ? <DrawerItem icon={Unlink} label={i18nT("disconnectGoogleCalendar2")} destructive disabled={isToggling} onClick={askDisconnect} /> : null}
+                            {outlookLinked ? <DrawerItem icon={Unlink} label={i18nT("disconnectOutlookCalendar2")} destructive disabled={outlookLink.busy} onClick={askDisconnectOutlook} /> : null}
                         </SheetGroup>
                     ) : null}
                     {/* The switches apply as they're flipped: nothing to undo, so the footer closes. */}
-                    <SheetCancel label="Done" />
+                    <SheetCancel label={i18nT("done")} />
                 </div>
             </DrawerContent>
         </Drawer>
@@ -387,6 +390,8 @@ export function CalendarOptionsDrawer({ drawerOpenState, setOpenState }: Calenda
  * group, are the drawer's.
  */
 function OutlookRows({ outlook, link, onConflicts }: { outlook: ReturnType<typeof useCalendarSync>; link: ReturnType<typeof useConnectorLink>; onConflicts: (provider: SyncProvider) => void }) {
+      const { t: i18nT } = useTranslation();
+    
     const off = outlook.sync?.available === false
     const profile = useFetchOnlyOnce<UserProfileInterface>(off ? GetEndpointUrl.SelfProfile : "")
     const next = syncNext("microsoft", outlook.sync)
@@ -407,22 +412,22 @@ function OutlookRows({ outlook, link, onConflicts }: { outlook: ReturnType<typeo
         <div className="flex min-h-14 items-start gap-3 px-3 py-2" data-sync-tile="microsoft">
             <span className="flex size-8 shrink-0 items-center justify-center">{mark}</span>
             <span className="min-w-0 flex-1">
-                <span className="block text-body leading-5 text-foreground">Outlook Calendar</span>
+                <span className="block text-body leading-5 text-foreground">{i18nT("outlookCalendar")}</span>
                 <span className="mt-0.5 block text-xs text-muted-foreground text-pretty">
                     <OutlookOff admin={admin} />
                 </span>
             </span>
         </div>
     ) : !link.connected ? (
-        <DrawerItem leading={mark} label="Connect Outlook Calendar" onClick={() => void link.connect()} disabled={link.busy} trailing={<Plus className="size-4 text-muted-foreground" aria-hidden="true" />} />
+        <DrawerItem leading={mark} label={i18nT("connectOutlookCalendar")} onClick={() => void link.connect()} disabled={link.busy} trailing={<Plus className="size-4 text-muted-foreground" aria-hidden="true" />} />
     ) : (
         <>
             <div className="flex min-h-14 items-center gap-3 px-3 py-2" data-sync-tile="microsoft" data-microsoft-sync={outlook.sync.state}>
                 <span className="flex size-8 shrink-0 items-center justify-center">{mark}</span>
                 <span className="min-w-0 flex-1">
-                    <span className="block text-body leading-5 text-foreground">Outlook Calendar</span>
+                    <span className="block text-body leading-5 text-foreground">{i18nT("outlookCalendar")}</span>
                     <span className={cn("mt-0.5 line-clamp-2 break-words text-xs", outlook.sync.state === "broken" ? "text-danger-ink" : "text-muted-foreground")} role="status" data-microsoft-account="">
-                        {syncLine("microsoft", outlook.sync.account, outlook.sync) || "Connected"}
+                        {syncLine("microsoft", outlook.sync.account, outlook.sync) || i18nT("connected")}
                     </span>
                 </span>
             </div>

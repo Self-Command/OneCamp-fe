@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useEffect, useState } from "react"
 
@@ -16,6 +17,8 @@ import { paceGap, paceLine, percent, type GoalSummary } from "@/lib/goals"
  * words and the threshold are lib/goals paceLine's, the goal page's too.
  */
 export function PaceWords({ goal, long = false, className }: { goal: Pick<GoalSummary, "progress" | "expected" | "status">; long?: boolean; className?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const gap = paceGap(goal)
   const text = paceLine(gap, { short: !long })
   if (gap === undefined || !text) return null
@@ -23,7 +26,7 @@ export function PaceWords({ goal, long = false, className }: { goal: Pick<GoalSu
   return (
     <span
       data-pace={tone}
-      title="How far it has got, against how much of its time has gone"
+      title={i18nT("howFarItHasGot")}
       className={cn("whitespace-nowrap text-xs font-[510]", tone === "ahead" ? "text-camp-moss-ink" : tone === "behind" ? "text-danger-ink" : "text-ink-2", className)}
     >
       {text}
@@ -45,8 +48,10 @@ export function GoalProgress({
   showLabel?: boolean
   className?: string
 }) {
+    const { t: i18nT } = useTranslation();
+  
   if (goal.progress === null) {
-    return <span className={cn("text-xs text-ink-3", className)}>Nothing to measure yet</span>
+    return <span className={cn("text-xs text-ink-3", className)}>{i18nT("nothingToMeasureYet")}</span>
   }
   const pct = Math.round(Math.min(1, Math.max(0, goal.progress)) * 100)
   const tick = goal.status === "open" && goal.expected !== undefined ? Math.round(goal.expected * 100) : undefined
@@ -56,7 +61,7 @@ export function GoalProgress({
         value={pct}
         size={6}
         pace={tick !== undefined && tick > 0 && tick < 100 ? tick : undefined}
-        label={`${goal.title}: ${pct}% of the way${tick !== undefined ? `, with ${tick}% of its time gone` : ""}`}
+        label={i18nT("ofTheWay3", { value0: (goal.title), value1: (pct), value2: ((tick !== undefined ? i18nT("ofTheWay3WithOfItsTime", { value0: (tick) }) : "")) })}
         doneAtFull={goal.status === "open" || goal.status === "achieved"}
         className={cn("min-w-16", goal.status !== "open" && goal.status !== "achieved" && "opacity-60")}
       />
@@ -86,6 +91,8 @@ export function GoalRing({
   duration?: number
   children?: React.ReactNode
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const pct = goal.progress === null ? 0 : Math.round(Math.min(1, Math.max(0, goal.progress)) * 100)
   const [shown, setShown] = useState(() => (grow && !prefersReducedMotion() ? 0 : pct))
   useEffect(() => {
@@ -93,7 +100,7 @@ export function GoalRing({
     const raf = requestAnimationFrame(() => setShown(pct))
     return () => cancelAnimationFrame(raf)
   }, [pct, shown])
-  if (goal.status === "achieved") return <StatusGlyph status="done" size={size} label={`${goal.title}: achieved`} />
+  if (goal.status === "achieved") return <StatusGlyph status="done" size={size} label={i18nT("achieved", { value0: (goal.title) })} />
   if (goal.status === "missed" || goal.status === "dropped") return <StatusGlyph status="cancelled" size={size} label={`${goal.title}: ${goal.status}`} />
   if (goal.progress === null) return <span aria-hidden="true" className="shrink-0 rounded-full border border-dashed border-ink-4" style={{ width: size, height: size }} />
   return (

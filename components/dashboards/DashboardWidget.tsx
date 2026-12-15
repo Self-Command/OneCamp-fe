@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // One widget on a dashboard (B9-b3): its frame, its name, the saved view it
 // reads (B9-b4), and its menu: a chart's CSV for every reader (linear-32), and
@@ -50,35 +51,32 @@ export interface WidgetActions {
 const FRAME = "flex h-full min-w-0 flex-col rounded-lg bg-raised px-5 pb-4 pt-3.5 shadow-e1"
 
 function Menu({ title, actions, onCSV }: { title: string; actions?: WidgetActions; onCSV?: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon-sm" className="-mr-2 shrink-0 text-ink-2" aria-label={`${title}: more`}>
+        <Button variant="ghost" size="icon-sm" className="-mr-2 shrink-0 text-ink-2" aria-label={i18nT("more8", { value0: (title) })}>
           <Ellipsis className="size-4" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         {onCSV && (
           <DropdownMenuItem onSelect={onCSV}>
-            <Download /> Download CSV
-          </DropdownMenuItem>
+            <Download /> {i18nT("downloadCSV")}</DropdownMenuItem>
         )}
         {onCSV && actions && <DropdownMenuSeparator />}
         {actions && (
           <>
             <DropdownMenuItem onSelect={actions.onEdit}>
-              <Pencil /> Edit
-            </DropdownMenuItem>
+              <Pencil /> {i18nT("edit")}</DropdownMenuItem>
             <DropdownMenuItem disabled={actions.first} onSelect={() => actions.onMove(-1)}>
-              <ArrowUp /> Move earlier
-            </DropdownMenuItem>
+              <ArrowUp /> {i18nT("moveEarlier")}</DropdownMenuItem>
             <DropdownMenuItem disabled={actions.last} onSelect={() => actions.onMove(1)}>
-              <ArrowDown /> Move later
-            </DropdownMenuItem>
+              <ArrowDown /> {i18nT("moveLater")}</DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem variant="destructive" onSelect={actions.onRemove}>
-              <Trash2 /> Remove
-            </DropdownMenuItem>
+              <Trash2 /> {i18nT("remove")}</DropdownMenuItem>
           </>
         )}
       </DropdownMenuContent>
@@ -152,13 +150,15 @@ function rowsOf(d: BreakdownData): Row[] {
 }
 
 function Breakdown({ data }: { data: BreakdownData }) {
+    const { t: i18nT } = useTranslation();
+  
   const rows = rowsOf(data)
   const effort = !!data.slices && data.measure === "effort"
   const done = rows.some((r) => r.done !== undefined)
   // By SLA, the server sends nothing for a project whose SLA state its viewer doesn't read: SLAs off and a
   // reader who can't read them (a guest) look the same (business/Project/insights.go), so the line claims neither (V-1180).
   if (rows.length === 0)
-    return <p className="py-4 text-sm text-ink-2">{data.by === "sla" ? "No SLA state to count." : "Nothing open or done to count."}</p>
+    return <p className="py-4 text-sm text-ink-2">{data.by === "sla" ? i18nT("noSLAStateToCount") : i18nT("nothingOpenOrDoneTo")}</p>
   const head = (label: string, w: string) => (
     <th scope="col" className={cn(w, "pb-1.5 text-right font-[510]")}>
       {label}
@@ -170,7 +170,7 @@ function Breakdown({ data }: { data: BreakdownData }) {
         <thead className="text-left text-ink-3">
           <tr>
             <th scope="col" className="pb-1.5 font-[510]">
-              {data.field?.name ?? sliceChoices(data).find((s) => s.by === data.by)?.label ?? "Name"}
+              {data.field?.name ?? sliceChoices(data).find((s) => s.by === data.by)?.label ?? i18nT("name")}
             </th>
             {head(effort ? "Effort open" : "Open", effort ? "w-24" : "w-14")}
             {!effort && head("Overdue", "w-16")}
@@ -195,6 +195,8 @@ function Breakdown({ data }: { data: BreakdownData }) {
 }
 
 function Goal({ goal }: { goal: GoalSummary }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <div className="grid gap-2">
       <Link href={`/app/goals/${goal.id}`} className="truncate text-sm font-[510] text-foreground hover:underline">
@@ -203,13 +205,15 @@ function Goal({ goal }: { goal: GoalSummary }) {
       <GoalProgress goal={goal} />
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-2">
         <PaceWords goal={goal} />
-        {goal.due_date && <span>Due {new Date(`${goal.due_date}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short" })}</span>}
+        {goal.due_date && <span>{i18nT("due")}{" "}{new Date(`${goal.due_date}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short" })}</span>}
       </div>
     </div>
   )
 }
 
 function Control({ widget, data, now, compact }: { widget: Widget; data: Pick<Insights, "points" | "points_capped" | "cycle" | "lead">; now: number; compact?: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   const [measure, setMeasure] = React.useState<Measure>("cycle")
   return (
     <>
@@ -223,23 +227,25 @@ function Control({ widget, data, now, compact }: { widget: Widget; data: Pick<In
         now={now}
         className="rounded-none bg-transparent px-0 pb-0 pt-0 shadow-none"
       />
-      {data.points_capped && <p className="mt-1 text-xs text-ink-3">The chart draws the latest {data.points.length} tasks done; the numbers count them all.</p>}
+      {data.points_capped && <p className="mt-1 text-xs text-ink-3">{i18nT("theChartDrawsTheLatest")}{" "}{data.points.length} {i18nT("tasksDoneTheNumbersCount")}</p>}
     </>
   )
 }
 
 function Body({ widget, result, now, compact }: { widget: Widget; result: WidgetData; now: number; compact?: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   const d = result.data as never
   const weeks = widget.query.weeks || 12
   switch (widget.kind) {
     case "throughput": {
       const t = d as { weeks: string[]; done: number[]; added: number[] }
-      return <SvgChartPart chart={{ ...throughputChart({ weeks: t.weeks ?? [], done: t.done ?? [], added: t.added ?? [] }), title: "" }} empty={`Nothing done or added in these ${weeks} weeks.`} className="my-0" />
+      return <SvgChartPart chart={{ ...throughputChart({ weeks: t.weeks ?? [], done: t.done ?? [], added: t.added ?? [] }), title: "" }} empty={i18nT("nothingDoneOrAddedIn", { value0: (weeks) })} className="my-0" />
     }
     case "flow": {
       const f = d as { weeks: string[]; flow?: FlowWeek[] }
       const chart = flowChart({ weeks: f.weeks ?? [], flow: f.flow })
-      return chart ? <SvgChartPart chart={{ ...chart, title: "" }} className="my-0" /> : <p className="py-4 text-sm text-ink-2">No work stood open or got done in these {weeks} weeks.</p>
+      return chart ? <SvgChartPart chart={{ ...chart, title: "" }} className="my-0" /> : <p className="py-4 text-sm text-ink-2">{i18nT("noWorkStoodOpenOr")}{" "}{weeks} {i18nT("weeks")}</p>
     }
     case "control_chart":
       return <Control widget={widget} data={d} now={now} compact={compact} />
@@ -272,12 +278,14 @@ export function DashboardWidget({
   compact?: boolean
   now: number
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const title = widgetTitle(widget)
   const small = widget.kind === "metric" || widget.kind === "goal"
   const style = compact ? undefined : { gridColumn: `${widget.x + 1} / span ${widget.w}`, gridRow: `${widget.y + 1} / span ${widget.h}` }
   let body: React.ReactNode
   if (!result) {
-    body = loading ? <Skeleton className={small ? "h-12 w-2/3" : "h-40 w-full"} /> : <p className="text-sm text-ink-2">This widget couldn&apos;t load just now.</p>
+    body = loading ? <Skeleton className={small ? "h-12 w-2/3" : "h-40 w-full"} /> : <p className="text-sm text-ink-2">{i18nT("thisWidgetCouldnTLoad")}</p>
   } else if (result.error) {
     body = (
       <p role="status" className="text-sm text-ink-2">
@@ -306,7 +314,7 @@ export function DashboardWidget({
             <h3 className="truncate text-sm font-[590]">{title}</h3>
             {result?.view && (
               <p className="truncate text-xs text-ink-3" data-widget-view="">
-                From {result.view}
+                {i18nT("from")}{" "}{result.view}
               </p>
             )}
           </div>

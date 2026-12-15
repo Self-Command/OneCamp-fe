@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The pieces every guest page shares: the name a guest is known by, how a
 // message reads, the box they write in, the page a dead link shows, and what a
@@ -117,6 +118,8 @@ export function useGuestName(token: string) {
  * came to read, so there it waits for a tap.
  */
 export function GuestNameForm({ onName }: { onName: (name: string) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [draft, setDraft] = useState("")
   const box = useRef<HTMLInputElement>(null)
   const id = useId()
@@ -133,10 +136,10 @@ export function GuestNameForm({ onName }: { onName: (name: string) => void }) {
     >
       {/* Design v3 (admin §7 G3): the floating composer card, r12 at e2. */}
       <div className="mx-auto grid w-full max-w-3xl gap-1.5 rounded-lg bg-raised p-3 shadow-e2">
-        <label htmlFor={id} className="text-xs font-medium text-foreground">Your name, as the team will see it</label>
+        <label htmlFor={id} className="text-xs font-medium text-foreground">{i18nT("yourNameAsTheTeam")}</label>
         <div className="flex gap-2">
           <Input ref={box} id={id} name="name" value={draft} onChange={(e) => setDraft(e.target.value)} autoComplete="name" maxLength={GUEST_NAME_MAX} />
-          <Button type="submit" size="sm" className="h-8 max-sm:h-11" disabled={!draft.trim()}>Continue</Button>
+          <Button type="submit" size="sm" className="h-8 max-sm:h-11" disabled={!draft.trim()}>{i18nT("continue")}</Button>
         </div>
       </div>
     </form>
@@ -163,6 +166,8 @@ export function GuestMessageView({ m }: { m: Pick<GuestChannelMessage, "author" 
  * filled button is something else (a client's verdict on a task).
  */
 export function GuestComposer({ placeholder, onSend, name, onRename, quiet = false }: { placeholder: string; onSend: (text: string) => Promise<string | null>; name?: string; onRename?: () => void; quiet?: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   const [text, setText] = useState("")
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
@@ -195,15 +200,15 @@ export function GuestComposer({ placeholder, onSend, name, onRename, quiet = fal
           maxLength={4000}
           className="max-h-40 min-h-10 resize-none"
         />
-        <Button size="icon-sm" variant={quiet ? "outline" : "default"} onClick={send} disabled={!text.trim()} busy={busy} aria-label="Send" className="shrink-0">
+        <Button size="icon-sm" variant={quiet ? "outline" : "default"} onClick={send} disabled={!text.trim()} busy={busy} aria-label={i18nT("send")} className="shrink-0">
           <Send />
         </Button>
       </div>
       {error && <p role="alert" className="mx-auto mt-1 max-w-3xl text-xs text-danger-ink">{error}</p>}
       {name && onRename && (
         <p className="mx-auto mt-1 max-w-3xl text-xs text-muted-foreground">
-          Posting as {name} (guest).{" "}
-          <button type="button" className="rounded-sm underline underline-offset-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70" onClick={onRename}>Change</button>
+          {i18nT("postingAs")}{" "}{name} {i18nT("guest2")}{" "}
+          <button type="button" className="rounded-sm underline underline-offset-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70" onClick={onRename}>{i18nT("change2")}</button>
         </p>
       )}
     </div>
@@ -318,12 +323,14 @@ export function GuestNotYet({
  * spinner here used to turn for as long as the server was down.
  */
 export function GuestPanelPending({ trouble }: { trouble: PublicTrouble | null }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <div aria-busy="true" className="grid gap-3">
       {trouble && trouble !== "gone" ? (
         <p role="status" className="text-sm text-muted-foreground">{retryingText[trouble]}</p>
       ) : (
-        <p role="status" className="sr-only">Loading…</p>
+        <p role="status" className="sr-only">{i18nT("loading")}</p>
       )}
       <div aria-hidden="true" className="grid gap-2.5">
         <Skeleton className="h-4 w-2/3" />

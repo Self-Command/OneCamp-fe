@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * A member's profile card (design v3, hub.md P1): a non-modal popover
@@ -51,6 +52,8 @@ interface OtherProfileDialogProps {
 }
 
 const OtherProfileDialog: React.FC<OtherProfileDialogProps> = ({ dialogOpenState, setOpenState, userUUID }) => {
+      const { t: i18nT } = useTranslation();
+    
     const router = useRouter()
     const dispatch = useDispatch()
     const profileInfo = useFetch<UserProfileInterface>(userUUID && dialogOpenState ? GetEndpointUrl.SelfProfile + "/" + userUUID : "")
@@ -129,7 +132,7 @@ const OtherProfileDialog: React.FC<OtherProfileDialogProps> = ({ dialogOpenState
 
     const tags = (
         <>
-            {p?.user_is_admin && !isBot ? <span className="inline-flex h-[18px] shrink-0 items-center rounded-[5px] bg-sunken px-1.5 text-micro font-medium text-ink-2">Admin</span> : null}
+            {p?.user_is_admin && !isBot ? <span className="inline-flex h-[18px] shrink-0 items-center rounded-[5px] bg-sunken px-1.5 text-micro font-medium text-ink-2">{i18nT("admin")}</span> : null}
             {isExternal && !isBot ? <PrincipalTag kind="guest" /> : null}
             {isBot ? <BotTag userUUID={userUUID} /> : null}
         </>
@@ -141,11 +144,9 @@ const OtherProfileDialog: React.FC<OtherProfileDialogProps> = ({ dialogOpenState
             actions = (
                 <>
                     <Button variant="secondary" size="sm" className="flex-1" onClick={() => { close(); dispatch(openUI({ key: "selfUserProfile" })) }}>
-                        <Pencil className="size-3.5" /> Edit profile
-                    </Button>
+                        <Pencil className="size-3.5" /> {i18nT("editProfile")}</Button>
                     <Button variant="secondary" size="sm" className="flex-1" onClick={() => { close(); dispatch(openUI({ key: "userStatusUpdate", data: { userUUID } })) }}>
-                        <Smile className="size-3.5" /> Set a status
-                    </Button>
+                        <Smile className="size-3.5" /> {i18nT("setAStatus")}</Button>
                 </>
             )
         } else if (kind === "agent" || kind === "person") {
@@ -156,7 +157,7 @@ const OtherProfileDialog: React.FC<OtherProfileDialogProps> = ({ dialogOpenState
                     // is no place for the one primary of a screen.
                     <>
                         <Button variant="secondary" size="sm" className="flex-1" onClick={() => go(`/app/chat/${userUUID}`)}>
-                            <MessageSquare className="size-3.5" /> {isBot ? botCopy.action : "Message"}
+                            <MessageSquare className="size-3.5" /> {isBot ? botCopy.action : i18nT("message2")}
                         </Button>
                         <ConnectedTrigger kind="person" id={userUUID} title={name} showLabel onNavigate={close} className="flex-1 bg-secondary text-ink" />
                     </>
@@ -174,7 +175,7 @@ const OtherProfileDialog: React.FC<OtherProfileDialogProps> = ({ dialogOpenState
     } else if (p && isExternal) {
         body = (
             <>
-                <p className="text-ui-sm text-ink-2">External contacts can&apos;t be messaged directly. Mention them in a task or comment to work together.</p>
+                <p className="text-ui-sm text-ink-2">{i18nT("externalContactsCanTBe")}</p>
                 <InvitePlaceholder userUUID={userUUID} email={p.user_email_id} name={displayNameOf(p)} />
             </>
         )
@@ -208,7 +209,7 @@ const OtherProfileDialog: React.FC<OtherProfileDialogProps> = ({ dialogOpenState
                 {/* No padding of its own: "p-0" here took the sheet's
                     home-indicator strip (components/ui/drawer) with it. */}
                 <DrawerContent data-profile-sheet="">
-                    <DrawerTitle className="sr-only">{name || "Profile"}</DrawerTitle>
+                    <DrawerTitle className="sr-only">{name || i18nT("profile")}</DrawerTitle>
                     {card}
                 </DrawerContent>
             </Drawer>
@@ -232,7 +233,7 @@ const OtherProfileDialog: React.FC<OtherProfileDialogProps> = ({ dialogOpenState
                 align="start"
                 sideOffset={8}
                 collisionPadding={12}
-                aria-label={name ? `${name}'s profile` : "Profile"}
+                aria-label={name ? i18nT("sProfile", { value0: (name) }) : i18nT("profile")}
                 // Never taller than the room on its side: an agent's card is
                 // long, and from a name mid-screen it ran off the top (1440x900)
                 // or the bottom (1024x768) with its name or its actions cut. The

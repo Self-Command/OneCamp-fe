@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A question that takes files (package 9 R4b), on a public form's page and in
 // its builder's preview: a place to drop files or pick them, and each file
@@ -63,6 +64,8 @@ export function FileQuestion({
   onPick: (files: File[]) => void
   onRemove: (key: string) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const uid = useId()
   const input = useRef<HTMLInputElement>(null)
   const [over, setOver] = useState(false)
@@ -97,13 +100,12 @@ export function FileQuestion({
         >
           <Tile hue={hue} size="md" className={cn("transition-transform duration-200", over && "scale-110")}><Upload /></Tile>
           <p className="text-ui-sm text-ink-2">
-            <span className="max-sm:hidden">Drop files here, or </span>
+            <span className="max-sm:hidden">{i18nT("dropFilesHereOr")}{" "}</span>
             <Button type="button" variant="secondary" id={id} aria-describedby={limits} data-touch-target="" className="mt-1 h-11 gap-1.5 sm:mt-0 sm:h-8"
               onClick={() => input.current?.click()}>
-              Add files
-            </Button>
+              {i18nT("addFiles")}</Button>
           </p>
-          <p id={limits} className="text-meta tabular-nums text-ink-3">Up to {max} files, {mb} MB each</p>
+          <p id={limits} className="text-meta tabular-nums text-ink-3">{i18nT("upTo2")}{" "}{max} {i18nT("files3")}{" "}{mb} {i18nT("mBEach")}</p>
           <input ref={input} type="file" multiple data-form-file-input="" className="sr-only" tabIndex={-1} aria-hidden="true"
             onChange={(e) => {
               take(e.target.files)
@@ -112,7 +114,7 @@ export function FileQuestion({
         </div>
       )}
       {files.length > 0 && (
-        <ul aria-label="Files" className="grid grid-cols-1 gap-1.5">
+        <ul aria-label={i18nT("files2")} className="grid grid-cols-1 gap-1.5">
           {files.map((f) => (
             <li key={f.key} aria-label={f.name} data-form-file={f.error ? "refused" : f.id ? "kept" : "sending"}
               className="flex items-center gap-3 rounded-lg bg-raised px-2.5 py-2 shadow-e1 animate-in fade-in-0 duration-200 motion-reduce:animate-none">
@@ -127,10 +129,10 @@ export function FileQuestion({
                     {formatFileSizeForAttachment(f.size)}
                   </span>
                 ) : (
-                  <Bar className="mt-1.5" size={4} value={f.progress} label={`Sending ${f.name}`} doneAtFull={false} />
+                  <Bar className="mt-1.5" size={4} value={f.progress} label={i18nT("sending4", { value0: (f.name) })} doneAtFull={false} />
                 )}
               </span>
-              <Button type="button" variant="ghost" size="icon" className="size-11 shrink-0 text-ink-3 md:size-8" aria-label={`Remove ${f.name}`} onClick={() => onRemove(f.key)}>
+              <Button type="button" variant="ghost" size="icon" className="size-11 shrink-0 text-ink-3 md:size-8" aria-label={i18nT("remove2", { value0: (f.name) })} onClick={() => onRemove(f.key)}>
                 <X />
               </Button>
             </li>

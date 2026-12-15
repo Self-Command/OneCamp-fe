@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The task panel's Cycle row: which of the project's cycles the task is in.
 // Only cycles not yet complete are offered; the project's admins change it.
@@ -63,6 +64,8 @@ export function pickCycleFor(mutate: ScopedMutator, taskUUID: string, projectId:
 }
 
 export function TaskCycleField({ taskUUID, projectId, isAdmin }: { taskUUID: string; projectId?: string; isAdmin: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   const { cycles, refresh } = useProjectCycles(projectId)
   const { data, mutate } = useFetch<{ data: Cycle | null }>(taskUUID ? taskCycleKey(taskUUID) : "")
   const [busy, setBusy] = React.useState(false)
@@ -78,13 +81,13 @@ export function TaskCycleField({ taskUUID, projectId, isAdmin }: { taskUUID: str
   }
 
   const options = [
-    ...(current?.completed_at ? [{ id: current.id, label: `${cycleLabel(current)} (complete)`, disabled: true }] : []),
+    ...(current?.completed_at ? [{ id: current.id, label: i18nT("complete4", { value0: (cycleLabel(current)) }), disabled: true }] : []),
     ...cycleOptions(cycles),
   ]
 
   return (
     <TaskPickRow
-      label="Cycle"
+      label={i18nT("cycle")}
       none="No cycle"
       current={current ? { id: current.id, label: cycleLabel(current) } : null}
       options={options}

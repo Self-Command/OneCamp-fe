@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * GuestDocViewer — a read-only, LIVE view of a shared document for an external
@@ -45,6 +46,8 @@ interface GuestDocViewerProps {
 }
 
 export function GuestDocViewer({ documentName, tokenFetcher, labelledBy }: GuestDocViewerProps) {
+    const { t: i18nT } = useTranslation();
+  
   const { provider, synced } = useCollaborationProvider({
     enabled: true,
     documentId: documentName,
@@ -89,7 +92,7 @@ export function GuestDocViewer({ documentName, tokenFetcher, labelledBy }: Guest
     return (
       <div aria-busy="true" className="mt-6 grid min-h-[40vh] w-full content-start gap-3">
         <p role="status" className={slow ? "text-ui-sm text-ink-3" : "sr-only"}>
-          {slow ? "Can't reach the document right now; still trying." : "Opening the document…"}
+          {slow ? i18nT("canTReachTheDocument") : i18nT("openingTheDocument")}
         </p>
         <div aria-hidden="true" className="grid gap-3">
           <Skeleton className="h-6 w-1/2" />

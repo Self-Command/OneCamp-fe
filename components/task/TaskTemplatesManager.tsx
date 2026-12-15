@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The task templates' manager (linear-09): a project's admins keep its templates from the project's tools, and
 // the workspace's admins keep the workspace's from Admin › Permissions. Each template presets a task's name,
@@ -169,6 +170,8 @@ type Templates = ReturnType<typeof useTemplates>
 
 /** The templates, the project's own and then the workspace's, each with its type's default named. */
 function TemplateRows({ at, inProject }: { at: Templates; inProject: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   const list = at.list
   if (!list) return null
   const groups = inProject ? groupTemplates(list.templates) : { project: [], workspace: list.templates }
@@ -187,13 +190,13 @@ function TemplateRows({ at, inProject }: { at: Templates; inProject: boolean }) 
               <p className="truncate text-sm font-medium text-ink">{t.name}</p>
               {t.description && <p className="truncate text-meta text-ink-2">{t.description}</p>}
             </div>
-            {type && <span className="col-start-2 row-start-2 shrink-0 justify-self-start rounded-sm bg-muted px-2 py-0.5 text-meta text-ink-2">Default for {type.name}</span>}
+            {type && <span className="col-start-2 row-start-2 shrink-0 justify-self-start rounded-sm bg-muted px-2 py-0.5 text-meta text-ink-2">{i18nT("defaultFor")}{" "}{type.name}</span>}
             {at.canKeep(t) && (
               <div className={cn("flex shrink-0 gap-1", type && "row-span-2")}>
-                <Button type="button" variant="ghost" size="icon" className="size-11 md:size-8" aria-label={`Edit ${t.name}`} disabled={at.busy} onClick={() => at.open(t)}>
+                <Button type="button" variant="ghost" size="icon" className="size-11 md:size-8" aria-label={i18nT("edit2", { value0: (t.name) })} disabled={at.busy} onClick={() => at.open(t)}>
                   <Pencil className="size-4" />
                 </Button>
-                <Button type="button" variant="ghost" size="icon" className="size-11 md:size-8" aria-label={`Delete ${t.name}`} disabled={at.busy} onClick={() => void at.remove(t)}>
+                <Button type="button" variant="ghost" size="icon" className="size-11 md:size-8" aria-label={i18nT("delete2", { value0: (t.name) })} disabled={at.busy} onClick={() => void at.remove(t)}>
                   <Trash2 className="size-4" />
                 </Button>
               </div>
@@ -205,13 +208,13 @@ function TemplateRows({ at, inProject }: { at: Templates; inProject: boolean }) 
   )
   return (
     <div className="space-y-4">
-      {inProject && <Group title="This project's">{groups.project.length ? rows(groups.project, "This project's templates") : <Empty>No templates of its own yet.</Empty>}</Group>}
+      {inProject && <Group title={i18nT("thisProjectS")}>{groups.project.length ? rows(groups.project, "This project's templates") : <Empty>{i18nT("noTemplatesOfItsOwn")}</Empty>}</Group>}
       {(groups.workspace.length > 0 || !inProject) && (
-        <Group title={inProject ? "The workspace's" : undefined} note={inProject && !list.can_manage_workspace ? "Kept by workspace admins in Admin › Permissions." : undefined}>
-          {groups.workspace.length ? rows(groups.workspace, "The workspace's templates") : <Empty>No templates yet. Make one for the tasks your teams start most.</Empty>}
+        <Group title={inProject ? i18nT("theWorkspaceS") : undefined} note={inProject && !list.can_manage_workspace ? "Kept by workspace admins in Admin › Permissions." : undefined}>
+          {groups.workspace.length ? rows(groups.workspace, "The workspace's templates") : <Empty>{i18nT("noTemplatesYetMakeOne")}</Empty>}
         </Group>
       )}
-      {!list.can_manage && !inProject && <Empty>Only workspace admins keep the workspace&apos;s templates.</Empty>}
+      {!list.can_manage && !inProject && <Empty>{i18nT("onlyWorkspaceAdminsKeepThe")}</Empty>}
     </div>
   )
 }
@@ -257,6 +260,8 @@ const Face = ({ who }: { who: UserProfileDataInterface }) => <IdentityMark varia
  * don't lead), not by a filter.
  */
 function AssigneeField({ id, people, teammates, who, onPick }: { id: string; people: UserProfileDataInterface[]; teammates: UserProfileDataInterface[]; who?: UserProfileDataInterface; onPick: (uuid: string) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const listed = !who || [...people, ...teammates].some((u) => u.user_uuid === who.user_uuid)
   const row = (u: UserProfileDataInterface, ai: boolean) => (
     <SelectItem key={u.user_uuid} value={u.user_uuid} textValue={displayNameOf(u)}>
@@ -284,13 +289,12 @@ function AssigneeField({ id, people, teammates, who, onPick }: { id: string; peo
         <SelectItem value={NOBODY} textValue="No one">
           <span className="flex items-center gap-2 text-muted-foreground">
             <NobodyMark className="size-5" />
-            No one
-          </span>
+            {i18nT("noOne")}</span>
         </SelectItem>
         {who && !listed && row(who, !!who.is_bot)}
         {people.length > 0 && (
           <SelectGroup>
-            <SelectLabel>People</SelectLabel>
+            <SelectLabel>{i18nT("people")}</SelectLabel>
             {people.map((u) => row(u, false))}
           </SelectGroup>
         )}
@@ -310,19 +314,20 @@ function AssigneeField({ id, people, teammates, who, onPick }: { id: string; peo
  * HTML (lib/codec/htmlMarkdown), which is what the template keeps, drawn through the app's sanitiser.
  */
 function BodyField({ id, value, onChange }: { id: string; value: string; onChange: (markdown: string) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const html = useMemo(() => htmlOfMarkdown(value), [value])
   return (
     <div className="grid gap-1.5">
-      <Label htmlFor={id}>Description</Label>
-      <Textarea id={id} value={value} onChange={(v) => onChange(v.target.value)} aria-describedby={`${id}-hint`} placeholder="What its tasks' description starts with: steps, a checklist, headings…" className="min-h-[120px] max-h-80 overflow-auto" />
+      <Label htmlFor={id}>{i18nT("description")}</Label>
+      <Textarea id={id} value={value} onChange={(v) => onChange(v.target.value)} aria-describedby={`${id}-hint`} placeholder={i18nT("whatItsTasksDescriptionStarts")} className="min-h-[120px] max-h-80 overflow-auto" />
       <p id={`${id}-hint`} className="text-meta text-ink-3">
-        In Markdown: <code>###</code> a heading, <code>1.</code> a step, <code>- [ ]</code> a checklist item, <code>**bold**</code>.
+        {i18nT("inMarkdown")}{" "}<code>###</code> {i18nT("aHeading")}{" "}<code>1.</code> {i18nT("aStep")}{" "}<code>- [ ]</code> {i18nT("aChecklistItem")}{" "}<code>**bold**</code>.
       </p>
       {html && (
         <section aria-labelledby={`${id}-preview`} className="grid gap-1 rounded-md bg-sunken px-3 py-2">
           <p id={`${id}-preview`} className="text-meta font-medium text-ink-3">
-            Preview
-          </p>
+            {i18nT("preview")}</p>
           <SafeHtml
             html={html}
             sanitizer={sanitizeRichHtml}
@@ -346,6 +351,8 @@ function BodyField({ id, value, onChange }: { id: string; value: string; onChang
 
 /** The editor's boxes: what the template is, the task it makes, and what it asks for. */
 function TemplateEditor({ at }: { at: Templates }) {
+    const { t: i18nT } = useTranslation();
+  
   const id = useId()
   const e = at.editing
   if (!e) return null
@@ -363,27 +370,27 @@ function TemplateEditor({ at }: { at: Templates }) {
   // A preset status the place no longer has stays listed, so the template keeps it until it's changed.
   const statuses = at.statusesOf(e.workspace)
   const status = statuses.find((s) => s.value.toLowerCase() === d.status.toLowerCase())
-  const statusItems = !d.status || status ? statuses : [...statuses, { value: d.status, label: `${d.status} (not a status here)` }]
+  const statusItems = !d.status || status ? statuses : [...statuses, { value: d.status, label: i18nT("notAStatusHere2", { value0: (d.status) }) }]
   return (
     <div className="grid gap-4">
-      {at.place?.partial && <p role="status" className="text-sm text-ink-2">{"Some of this place's lists didn't load. What the template has stays as it is."}</p>}
-      <Row id={`${id}-name`} label="Template name">
-        <Input id={`${id}-name`} value={d.name} maxLength={MOST.name} onChange={(v) => set({ name: v.target.value })} placeholder="Bug report" />
+      {at.place?.partial && <p role="status" className="text-sm text-ink-2">{i18nT("someOfThisPlaceS")}</p>}
+      <Row id={`${id}-name`} label={i18nT("templateName")}>
+        <Input id={`${id}-name`} value={d.name} maxLength={MOST.name} onChange={(v) => set({ name: v.target.value })} placeholder={i18nT("bugReport")} />
       </Row>
-      <Row id={`${id}-about`} label="What it's for">
-        <Input id={`${id}-about`} value={d.about} maxLength={MOST.about} onChange={(v) => set({ about: v.target.value })} placeholder="What broke, and how to see it" />
+      <Row id={`${id}-about`} label={i18nT("whatItSFor")}>
+        <Input id={`${id}-about`} value={d.about} maxLength={MOST.about} onChange={(v) => set({ about: v.target.value })} placeholder={i18nT("whatBrokeAndHowTo")} />
       </Row>
-      <Row id={`${id}-title`} label="Task name" hint="Left for whoever makes the task when empty.">
+      <Row id={`${id}-title`} label={i18nT("taskName")} hint={i18nT("leftForWhoeverMakesThe")}>
         <Input id={`${id}-title`} value={d.title} onChange={(v) => set({ title: v.target.value })} />
       </Row>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Row id={`${id}-type`} label="Type">
+        <Row id={`${id}-type`} label={i18nT("type3")}>
           <Select value={d.type || NONE} onValueChange={(v) => set({ type: v === NONE ? "" : v, isDefault: v === NONE ? false : d.isDefault })}>
             <SelectTrigger id={`${id}-type`}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={NONE}>No type</SelectItem>
+              <SelectItem value={NONE}>{i18nT("noType")}</SelectItem>
               {types.map((t) => (
                 <SelectItem key={t.id} value={t.id}>
                   <span className="flex items-center gap-2">
@@ -398,7 +405,7 @@ function TemplateEditor({ at }: { at: Templates }) {
             </SelectContent>
           </Select>
         </Row>
-        <Row id={`${id}-priority`} label="Priority">
+        <Row id={`${id}-priority`} label={i18nT("priority")}>
           <Select value={d.priority || NONE} onValueChange={(v) => set({ priority: v === NONE ? "" : v })}>
             <SelectTrigger id={`${id}-priority`}>
               <SelectValue />
@@ -414,13 +421,13 @@ function TemplateEditor({ at }: { at: Templates }) {
         </Row>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Row id={`${id}-status`} label="Status">
+        <Row id={`${id}-status`} label={i18nT("status")}>
           <Select value={status?.value ?? (d.status || NONE)} onValueChange={(v) => set({ status: v === NONE ? "" : v })}>
             <SelectTrigger id={`${id}-status`}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={NONE}>{"The project's first"}</SelectItem>
+              <SelectItem value={NONE}>{i18nT("theProjectSFirst")}</SelectItem>
               {statusItems.map((s) => (
                 <SelectItem key={s.value} value={s.value}>
                   {s.label}
@@ -429,44 +436,43 @@ function TemplateEditor({ at }: { at: Templates }) {
             </SelectContent>
           </Select>
         </Row>
-        <Row id={`${id}-assignee`} label="Assignee">
+        <Row id={`${id}-assignee`} label={i18nT("assignee")}>
           <AssigneeField id={`${id}-assignee`} people={members} teammates={teammates} who={who} onPick={(assignee) => set({ assignee })} />
         </Row>
       </div>
       <label className="flex items-center justify-between gap-3 text-sm text-ink">
-        <span>{typeName ? `New ${typeName} tasks start from this template` : "Pick a type to make this its tasks' default"}</span>
-        <Switch checked={d.isDefault && !!d.type} disabled={!d.type} onCheckedChange={(on) => set({ isDefault: on })} aria-label="The default for its type" />
+        <span>{typeName ? i18nT("newTasksStartFromThis", { value0: (typeName) }) : i18nT("pickATypeToMake")}</span>
+        <Switch checked={d.isDefault && !!d.type} disabled={!d.type} onCheckedChange={(on) => set({ isDefault: on })} aria-label={i18nT("theDefaultForItsType")} />
       </label>
-      <Row id={`${id}-labels`} label="Labels" hint="Separated by commas.">
-        <Input id={`${id}-labels`} value={d.labels} onChange={(v) => set({ labels: v.target.value })} placeholder="bug, customer" />
+      <Row id={`${id}-labels`} label={i18nT("labels")} hint={i18nT("separatedByCommas")}>
+        <Input id={`${id}-labels`} value={d.labels} onChange={(v) => set({ labels: v.target.value })} placeholder={i18nT("bugCustomer")} />
       </Row>
       <div className="grid grid-cols-2 gap-4">
-        <Row id={`${id}-start`} label="Starts, days after it's made">
-          <Input id={`${id}-start`} inputMode="numeric" value={d.startDay} maxLength={3} onChange={(v) => set({ startDay: v.target.value })} placeholder={`0 to ${MOST_DAYS}`} />
+        <Row id={`${id}-start`} label={i18nT("startsDaysAfterItS")}>
+          <Input id={`${id}-start`} inputMode="numeric" value={d.startDay} maxLength={3} onChange={(v) => set({ startDay: v.target.value })} placeholder={i18nT("t0To", { value0: (MOST_DAYS) })} />
         </Row>
-        <Row id={`${id}-due`} label="Due, days after it's made">
-          <Input id={`${id}-due`} inputMode="numeric" value={d.dueDay} maxLength={3} onChange={(v) => set({ dueDay: v.target.value })} placeholder={`0 to ${MOST_DAYS}`} />
+        <Row id={`${id}-due`} label={i18nT("dueDaysAfterItS")}>
+          <Input id={`${id}-due`} inputMode="numeric" value={d.dueDay} maxLength={3} onChange={(v) => set({ dueDay: v.target.value })} placeholder={i18nT("t0To", { value0: (MOST_DAYS) })} />
         </Row>
       </div>
       <BodyField id={`${id}-body`} value={d.body} onChange={(body) => set({ body })} />
       <fieldset className="grid gap-2">
-        <legend className="mb-1 text-sm font-medium text-ink">Sub-tasks</legend>
+        <legend className="mb-1 text-sm font-medium text-ink">{i18nT("subTasks2")}</legend>
         {d.subtasks.map((s, i) => (
           <div key={i} className="flex gap-2">
             <Input aria-label={`Sub-task ${i + 1}`} value={s} onChange={(v) => set({ subtasks: d.subtasks.map((x, j) => (j === i ? v.target.value : x)) })} />
-            <Button type="button" variant="ghost" size="icon" className="size-11 shrink-0 md:size-9" aria-label={`Remove sub-task ${i + 1}`} onClick={() => set({ subtasks: d.subtasks.filter((_, j) => j !== i) })}>
+            <Button type="button" variant="ghost" size="icon" className="size-11 shrink-0 md:size-9" aria-label={i18nT("removeSubTask", { value0: (i + 1) })} onClick={() => set({ subtasks: d.subtasks.filter((_, j) => j !== i) })}>
               <X className="size-4" />
             </Button>
           </div>
         ))}
         <Button type="button" variant="outline" size="sm" className="h-11 w-fit gap-1 md:h-8" disabled={d.subtasks.length >= MOST.subtasks} onClick={() => set({ subtasks: [...d.subtasks, ""] })}>
           <Plus className="size-4" />
-          Add a sub-task
-        </Button>
+          {i18nT("addASubTask")}</Button>
       </fieldset>
       {fields.length > 0 && (
         <fieldset className="grid gap-3">
-          <legend className="mb-1 text-sm font-medium text-ink">Fields</legend>
+          <legend className="mb-1 text-sm font-medium text-ink">{i18nT("fields")}</legend>
           {fields.map((f) => (
             <div key={f.id} className="grid gap-1.5">
               <span id={`${id}-f-${f.id}`} className="text-sm text-ink">
@@ -478,11 +484,11 @@ function TemplateEditor({ at }: { at: Templates }) {
         </fieldset>
       )}
       <fieldset className="grid gap-2">
-        <legend className="mb-1 text-sm font-medium text-ink">Ask before the task is made</legend>
+        <legend className="mb-1 text-sm font-medium text-ink">{i18nT("askBeforeTheTaskIs")}</legend>
         {askable(fields).map((prop) => (
           <label key={prop} className="flex min-h-11 items-center justify-between gap-3 text-sm text-ink md:min-h-8">
             <span>{askLabel(prop, fields)}</span>
-            <Switch checked={d.asks.includes(prop)} onCheckedChange={(on) => set({ asks: on ? [...d.asks, prop] : d.asks.filter((a) => a !== prop) })} aria-label={`Ask for ${askLabel(prop, fields)}`} />
+            <Switch checked={d.asks.includes(prop)} onCheckedChange={(on) => set({ asks: on ? [...d.asks, prop] : d.asks.filter((a) => a !== prop) })} aria-label={i18nT("askFor", { value0: (askLabel(prop, fields)) })} />
           </label>
         ))}
       </fieldset>
@@ -492,6 +498,8 @@ function TemplateEditor({ at }: { at: Templates }) {
 
 /** The editor's footer: what went wrong, then Cancel and Save. */
 function EditorFooter({ at }: { at: Templates }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <div className="grid w-full gap-1.5">
       {at.error && (
@@ -501,11 +509,9 @@ function EditorFooter({ at }: { at: Templates }) {
       )}
       <div className="flex justify-end gap-2">
         <Button type="button" variant="outline" className="h-11 md:h-9" onClick={at.close} disabled={at.busy}>
-          Cancel
-        </Button>
+          {i18nT("cancel")}</Button>
         <Button type="button" className="h-11 md:h-9" onClick={() => void at.save()} busy={at.busy}>
-          Save template
-        </Button>
+          {i18nT("saveTemplate")}</Button>
       </div>
     </div>
   )
@@ -515,12 +521,14 @@ const editorTitle = (e: Editing) => (e.template ? `Edit “${e.template.name}”
 
 /** A project's templates, from its tools: one dialog (a sheet on a phone) whose body is the list or the editor. */
 export function ProjectTaskTemplatesDialog({ http, projectId, onClose }: { http: KeepHttp; projectId: string; onClose(): void }) {
+    const { t: i18nT } = useTranslation();
+  
   const at = useTemplates(http, projectId)
   const e = at.editing
   return (
     <ResponsiveDialog
-      title={e ? editorTitle(e) : "Task templates"}
-      description={e ? undefined : "Start a task from a template: its fields, labels, sub-tasks and description filled in, and what it asks for."}
+      title={e ? editorTitle(e) : i18nT("taskTemplates")}
+      description={e ? undefined : i18nT("startATaskFromA")}
       onClose={e ? at.close : onClose}
       wide
       footer={
@@ -535,13 +543,11 @@ export function ProjectTaskTemplatesDialog({ http, projectId, onClose }: { http:
             )}
             <div className="flex justify-end gap-2">
               <Button type="button" variant="outline" className="h-11 md:h-9" onClick={onClose}>
-                Done
-              </Button>
+                {i18nT("done")}</Button>
               {at.list?.can_manage && (
                 <Button type="button" className="h-11 gap-1 md:h-9" onClick={at.start}>
                   <Plus className="size-4" />
-                  New template
-                </Button>
+                  {i18nT("newTemplate")}</Button>
               )}
             </div>
           </div>
@@ -563,22 +569,23 @@ export function ProjectTaskTemplatesDialog({ http, projectId, onClose }: { http:
 
 /** The workspace's templates, in Admin › Permissions: the list in its card, the editor in a dialog (a sheet on a phone). */
 export function WorkspaceTaskTemplatesCard({ http }: { http: KeepHttp }) {
+    const { t: i18nT } = useTranslation();
+  
   const at = useTemplates(http)
   return (
     <SettingsSection
       id="task-templates"
-      title="Task templates"
-      description="Templates every project can start a task from. A project's admins add its own in the project's tools."
+      title={i18nT("taskTemplates")}
+      description={i18nT("templatesEveryProjectCanStart")}
       action={
         at.list?.can_manage ? (
           <Button type="button" variant="outline" size="sm" className={cn(sectionActionClass, "gap-1")} onClick={at.start}>
             <Plus className="size-4" />
-            New template
-          </Button>
+            {i18nT("newTemplate")}</Button>
         ) : undefined
       }
     >
-      <SettingsCard aria-label={at.list ? undefined : "Loading the task templates"}>
+      <SettingsCard aria-label={at.list ? undefined : i18nT("loadingTheTaskTemplates")}>
         {at.failed ? (
           <SettingsCardError what="the task templates" onRetry={() => void at.read()} />
         ) : at.list ? (

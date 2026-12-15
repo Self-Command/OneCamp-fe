@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { Waypoints } from "@/lib/icons"
@@ -13,6 +14,8 @@ const warm = () => void import("./ConnectedOverlay")
 
 /** "Connected" (DG5): opens what this is connected to, as a popover or a phone sheet. */
 export function ConnectedTrigger(p: { kind: GraphRootKind; id: string; title?: string; className?: string; label?: string; showLabel?: boolean; tip?: string; onNavigate?: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [open, setOpen] = React.useState(false)
   const ref = React.useRef<HTMLButtonElement>(null)
   if (!p.id) return null
@@ -21,7 +24,7 @@ export function ConnectedTrigger(p: { kind: GraphRootKind; id: string; title?: s
     <button
       ref={ref}
       type="button"
-      aria-label={p.showLabel ? undefined : `${label}: what this connects to`}
+      aria-label={p.showLabel ? undefined : i18nT("whatThisConnectsTo", { value0: (label) })}
       aria-haspopup="dialog"
       aria-expanded={open}
       data-connected-trigger={p.kind}

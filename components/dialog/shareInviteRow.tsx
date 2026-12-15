@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { IdentityMark } from "@/components/ui/graphics/IdentityMark"
@@ -47,6 +48,8 @@ const linkCardOf = (from: Element | null) => from?.closest('[role="dialog"]')?.q
  * invite option is offered, with its send, for Enter and the combobox's aria.
  */
 export function ShareInviteRow({ shown, text, listId, frame, onOffer, onLinkCard, CopyLink }: ShareInviteRowProps) {
+    const { t: i18nT } = useTranslation();
+  
   const [asked, setAsked] = React.useState<{ email: string; sending?: boolean; done?: boolean; said?: string; answer?: InvitationAnswer } | null>(null)
   const [linkCard, setLinkCard] = React.useState(false)
   const lineRef = React.useRef<HTMLParagraphElement>(null)
@@ -81,7 +84,7 @@ export function ShareInviteRow({ shown, text, listId, frame, onOffer, onLinkCard
   if (!shown) return null
   return frame(
     offer ? (
-      <ul id={listId} role="listbox" aria-label="Invite to the workspace">
+      <ul id={listId} role="listbox" aria-label={i18nT("inviteToTheWorkspace")}>
         <li
           id={`${listId}-invite`}
           role="option"
@@ -102,8 +105,7 @@ export function ShareInviteRow({ shown, text, listId, frame, onOffer, onLinkCard
           />
           <span className="min-w-0 flex-1">
             <span id={`${listId}-invite-name`} className="block text-ui-sm font-medium text-ink [overflow-wrap:anywhere]">
-              Invite {address} to the workspace
-            </span>
+              {i18nT("invite3")}{" "}{address} {i18nT("toTheWorkspace")}</span>
             {ask?.said ? (
               <p role="alert" className="text-meta text-danger-ink">
                 {ask.said}
@@ -115,19 +117,16 @@ export function ShareInviteRow({ shown, text, listId, frame, onOffer, onLinkCard
     ) : mayInvite && ask?.answer?.email_sent === true ? (
       <p role="status" className="flex items-start gap-2 px-2 py-1.5 text-ui-sm text-ink [overflow-wrap:anywhere]">
         <Check aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-ink-3" />
-        Invited {address}. Share with them once they join.
-      </p>
+        {i18nT("invited")}{" "}{address}{i18nT("shareWithThemOnceThey")}</p>
     ) : mayInvite ? (
       <NotEmailed answer={ask?.answer ?? {}} email={address} CopyLink={CopyLink} />
     ) : address ? (
       <p ref={lineRef} className="px-2 pb-1.5 text-meta text-ink-3 [overflow-wrap:anywhere]">
-        {address} isn&apos;t in your workspace: ask an admin
-        {linkCard ? (
+        {address} {i18nT("isnTInYourWorkspace")}{linkCard ? (
           <>
-            , or{" "}
+            {i18nT("or")}{" "}
             <button type="button" data-touch-target="" onClick={toLinkCard} className="rounded-xs text-ink underline decoration-ink-3 underline-offset-2 hover:decoration-ink">
-              share a link
-            </button>
+              {i18nT("shareALink")}</button>
           </>
         ) : null}
       </p>
@@ -142,11 +141,13 @@ export function ShareInviteRow({ shown, text, listId, frame, onOffer, onLinkCard
  * the link, as Invite people shows it. A warning, not a failure.
  */
 function NotEmailed({ answer, email, CopyLink }: { answer: InvitationAnswer; email: string; CopyLink: ShareInviteRowProps["CopyLink"] }) {
+    const { t: i18nT } = useTranslation();
+  
   const { title, message } = describeInvitation(answer, email)
   return (
     <div className="grid justify-items-start gap-1.5 px-2 py-1.5">
       <p role="alert" className="text-ui-sm text-warning-ink [overflow-wrap:anywhere]">{`${title}. ${message}`}</p>
-      {answer.invite_link ? <CopyLink href={answer.invite_link} label="Copy invitation link" /> : null}
+      {answer.invite_link ? <CopyLink href={answer.invite_link} label={i18nT("copyInvitationLink")} /> : null}
     </div>
   )
 }

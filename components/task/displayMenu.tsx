@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Display's body (WorkToolbar's DisplayMenu, work.md W11): saved views, the
 // layout, grouping, ordering, completed tasks and the row's properties. A
@@ -84,6 +85,8 @@ export function DisplayMenuBody<TData>({
   /** The app's confirm, for a saved view's Delete view, lent by the list's toolbar: Display's chunk never imports it (components/task/viewActions). */
   confirm: Confirm
 } & ListDisplay) {
+    const { t: i18nT } = useTranslation();
+  
   // The Work Commands this menu holds, with their keys (lib/work/workKeys, their words lib/work/workWords): Ctrl/⌘ + B, Alt + V.
   const LAYOUT = words.workCommand("layout")
   const SAVE_VIEW = words.workCommand("save-view")
@@ -127,7 +130,7 @@ export function DisplayMenuBody<TData>({
   // (a project's list, to its members), most first when picked.
   const orderings = [
     ...ORDERINGS,
-    ...(allProps.includes("customers") ? [{ value: "customers", label: "Customers" }] : []),
+    ...(allProps.includes("customers") ? [{ value: "customers", label: i18nT("customers") }] : []),
     ...(sla.shows ? [{ value: TASK_SLA, label: SLA_SORT.label }] : []),
   ]
   // The SLA sort runs one way only (the server reads no direction for it): no direction is offered or sent.
@@ -135,7 +138,7 @@ export function DisplayMenuBody<TData>({
   return (
     <>
       {views.length > 0 && (
-        <Section title="Views">
+        <Section title={i18nT("views")}>
           <ul className="-mx-1 grid gap-px">
             {views.slice(0, 9).map((v, i) => (
               <li key={v.id} className="group flex items-center gap-0.5">
@@ -148,8 +151,8 @@ export function DisplayMenuBody<TData>({
                     <Bookmark className="size-3.5 text-ink-3" aria-hidden="true" />
                   )}
                   <span className="min-w-0 flex-1 truncate">{v.name}</span>
-                  {v.is_default && <span className="rounded-sm bg-brand/10 px-1 text-xs font-[510] text-brand">Default</span>}
-                  {active?.id === v.id && <span aria-label="Showing" className="size-1.5 rounded-full bg-brand" />}
+                  {v.is_default && <span className="rounded-sm bg-brand/10 px-1 text-xs font-[510] text-brand">{i18nT("default2")}</span>}
+                  {active?.id === v.id && <span aria-label={i18nT("showing")} className="size-1.5 rounded-full bg-brand" />}
                   <span className="kbd">{i + 1}</span>
                 </button>
                 <AddViewToDashboard view={v} project={projectId} className="pointer-events-none opacity-0 group-hover:pointer-events-auto group-hover:opacity-100 focus-visible:pointer-events-auto focus-visible:opacity-100 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100" />
@@ -160,37 +163,37 @@ export function DisplayMenuBody<TData>({
         </Section>
       )}
       {onLayout && layout && (
-        <Section title="Layout" hint={{ label: LAYOUT.label, key: keyHint(LAYOUT) }}>
+        <Section title={i18nT("layout")} hint={{ label: LAYOUT.label, key: keyHint(LAYOUT) }}>
           <WorkSegmented
-            label="Layout"
+            label={i18nT("layout")}
             value={layout}
             onChange={onLayout}
             className="flex w-full"
             options={[
-              { value: "list", label: "List" },
-              { value: "kanban", label: "Board" },
-              ...(projectId ? [{ value: "timeline" as const, label: "Timeline" }] : []),
+              { value: "list", label: i18nT("list") },
+              { value: "kanban", label: i18nT("board") },
+              ...(projectId ? [{ value: "timeline" as const, label: i18nT("timeline") }] : []),
             ]}
           />
         </Section>
       )}
-      <Section title="Arrange">
-        <Row label="Grouping">
-          <MenuSelect value={grouping} onChange={(v) => onGrouping(v as Grouping)} options={groupings} label="Grouping" />
+      <Section title={i18nT("arrange")}>
+        <Row label={i18nT("grouping")}>
+          <MenuSelect value={grouping} onChange={(v) => onGrouping(v as Grouping)} options={groupings} label={i18nT("grouping")} />
         </Row>
         {onSubGrouping && grouping !== "none" && (
-          <Row label="Sub-grouping">
+          <Row label={i18nT("subGrouping")}>
             <MenuSelect
               value={subGrouping && subGrouping !== grouping ? subGrouping : ""}
               onChange={(v) => onSubGrouping((v || undefined) as Grouping | undefined)}
-              options={[{ value: "", label: "None" }, ...subGroupings]}
-              label="Sub-grouping"
+              options={[{ value: "", label: i18nT("noneValue") }, ...subGroupings]}
+              label={i18nT("subGrouping")}
             />
           </Row>
         )}
-        <Row label="Ordering">
+        <Row label={i18nT("ordering")}>
           <span className="flex items-center gap-1">
-            <MenuSelect value={sort?.id ?? ""} onChange={(v) => table.setSorting(v ? [{ id: v, desc: v === "customers" || (v !== TASK_SLA && !!sort?.desc) }] : [])} options={orderings} label="Ordering" />
+            <MenuSelect value={sort?.id ?? ""} onChange={(v) => table.setSorting(v ? [{ id: v, desc: v === "customers" || (v !== TASK_SLA && !!sort?.desc) }] : [])} options={orderings} label={i18nT("ordering")} />
             {sort && !oneWay && (
               <button type="button" aria-label={sort.desc ? "Descending" : "Ascending"} title={sort.desc ? "Descending" : "Ascending"} onClick={() => table.setSorting([{ id: sort.id, desc: !sort.desc }])} className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-raised text-ink-2 shadow-e1 hover:text-foreground">
                 {sort.desc ? <ArrowDown className="size-3.5" aria-hidden="true" /> : <ArrowUp className="size-3.5" aria-hidden="true" />}
@@ -198,20 +201,20 @@ export function DisplayMenuBody<TData>({
             )}
           </span>
         </Row>
-        <Row label="Completed">
+        <Row label={i18nT("completed")}>
           <WorkSegmented
-            label="Show completed"
+            label={i18nT("showCompleted")}
             value={showCompleted}
             onChange={onShowCompleted}
             options={[
-              { value: "all", label: "All" },
-              { value: "week", label: "7 days" },
-              { value: "none", label: "None" },
+              { value: "all", label: i18nT("all") },
+              { value: "week", label: i18nT("t7Days") },
+              { value: "none", label: i18nT("noneValue") },
             ]}
           />
         </Row>
       </Section>
-      <Section title="Properties">
+      <Section title={i18nT("properties")}>
         <div className="flex flex-wrap gap-1">
           {shownProps.map((p) => {
             const on = props.includes(p)
@@ -223,7 +226,7 @@ export function DisplayMenuBody<TData>({
                 onClick={() => onProps(on ? props.filter((x) => x !== p) : [...props, p])}
                 className={cn("h-7 rounded-md px-2 text-ui-sm font-[510] transition-colors", on ? "bg-raised text-foreground shadow-e1" : "text-ink-3 hover:text-ink-2")}
               >
-                {p.startsWith("field:") ? fieldNames[p.slice(6)] ?? "Field" : PROP_LABELS[p as keyof typeof PROP_LABELS]}
+                {p.startsWith("field:") ? fieldNames[p.slice(6)] ?? i18nT("field") : PROP_LABELS[p as keyof typeof PROP_LABELS]}
               </button>
             )
           })}
@@ -238,8 +241,8 @@ export function DisplayMenuBody<TData>({
         className="-mx-1 mt-3 flex min-h-[30px] items-center gap-2 rounded-md px-2 text-sm hover:bg-press"
       >
         <BarChart3 className="size-3.5 shrink-0 text-ink-3" aria-hidden="true" />
-        <span className="min-w-0 flex-1 truncate">Insights for this view</span>
-        {state.columnFilters.some((f) => f.id === DUE_WEEK) && <span className="shrink-0 text-xs text-ink-3">without due this week</span>}
+        <span className="min-w-0 flex-1 truncate">{i18nT("insightsForThisView")}</span>
+        {state.columnFilters.some((f) => f.id === DUE_WEEK) && <span className="shrink-0 text-xs text-ink-3">{i18nT("withoutDueThisWeek")}</span>}
       </Link>
       <div className="-mx-3 mt-3 flex items-center justify-between border-t border-line px-2 pt-2">
         {naming === null ? (
@@ -257,25 +260,23 @@ export function DisplayMenuBody<TData>({
               const name = naming.trim()
               if (!name) return
               const v = await save(name, current, sharing)
-              if (v) toast({ title: `Saved “${v.name}”` })
+              if (v) toast({ title: i18nT("saved4", { value0: (v.name) }) })
               setNaming(null)
             }}
           >
-            <input autoFocus value={naming} onChange={(e) => setNaming(e.target.value)} maxLength={60} aria-label="View name" placeholder="Name this view" className="field-surface h-7 min-w-0 flex-1 rounded-md px-2 text-ui-sm" />
+            <input autoFocus value={naming} onChange={(e) => setNaming(e.target.value)} maxLength={60} aria-label={i18nT("viewName")} placeholder={i18nT("nameThisView")} className="field-surface h-7 min-w-0 flex-1 rounded-md px-2 text-ui-sm" />
             {shares.length > 1 && (
-              <MenuSelect value={sharing} onChange={(v) => setSharing((v || "personal") as ViewVisibility)} options={shares.map((v) => ({ value: v, label: VISIBILITY_WORDS[v] }))} label="Who sees it" />
+              <MenuSelect value={sharing} onChange={(v) => setSharing((v || "personal") as ViewVisibility)} options={shares.map((v) => ({ value: v, label: VISIBILITY_WORDS[v] }))} label={i18nT("whoSeesIt")} />
             )}
             <Button type="submit" size="sm" variant="secondary" disabled={busy || !naming.trim()}>
-              Save
-            </Button>
+              {i18nT("save")}</Button>
           </form>
         )}
         {naming === null && (
           <span className="flex items-center">
             {onExport && <ExportCSVButton onExport={onExport} />}
             <Button variant="ghost" size="sm" className="text-ink-3" onClick={onReset}>
-              Reset
-            </Button>
+              {i18nT("reset")}</Button>
           </span>
         )}
       </div>

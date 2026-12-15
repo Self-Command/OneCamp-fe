@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * One import job in the import card: where it stands, and what can be done
@@ -122,6 +123,8 @@ export interface ImportJobRowProps {
 }
 
 export function ImportJobRow({ job: j, showProvider, onPlan, onDiscard, onCancel, onRollback, onRetryFailed, onInvite, onShowErrors }: ImportJobRowProps) {
+    const { t: i18nT } = useTranslation();
+  
   const totalChunks = j.chunks_total || 1
   const pct = j.status === "completed" ? 100 : Math.min(100, Math.round((j.chunks_done / totalChunks) * 100))
   const pause = j.status === "running" ? pauseLine(j) : null
@@ -134,11 +137,11 @@ export function ImportJobRow({ job: j, showProvider, onPlan, onDiscard, onCancel
   // Done: what's left behind ⋯, so a list of finished imports is quiet.
   const menu: RowMenuItem[] = []
   if (done) {
-    if (j.status === "completed") menu.push({ label: "Invite the people who came across", icon: Users, onSelect: onInvite })
+    if (j.status === "completed") menu.push({ label: i18nT("inviteThePeopleWhoCame"), icon: Users, onSelect: onInvite })
     if ((j.status === "failed" || j.status === "cancelled") && j.chunks_failed > 0)
-      menu.push({ label: "Retry the failed parts", icon: RefreshCw, onSelect: onRetryFailed })
-    if (j.errors_total > 0) menu.push({ label: `See ${count(j.errors_total, "error", "errors")}`, icon: AlertTriangle, onSelect: onShowErrors })
-    if (j.status !== "rolled_back") menu.push({ label: "Roll back", icon: RotateCcw, onSelect: onRollback, destructive: true, separated: menu.length > 0 })
+      menu.push({ label: i18nT("retryTheFailedParts"), icon: RefreshCw, onSelect: onRetryFailed })
+    if (j.errors_total > 0) menu.push({ label: i18nT("see2", { value0: (count(j.errors_total, i18nT("see2Error"), i18nT("see2Errors"))) }), icon: AlertTriangle, onSelect: onShowErrors })
+    if (j.status !== "rolled_back") menu.push({ label: i18nT("rollBack"), icon: RotateCcw, onSelect: onRollback, destructive: true, separated: menu.length > 0 })
   }
 
   return (
@@ -159,23 +162,19 @@ export function ImportJobRow({ job: j, showProvider, onPlan, onDiscard, onCancel
         <>
           {(j.status === "validating" || j.status === "planned") && (
             <Button size="sm" variant="secondary" className={ROW_ACTION} onClick={onPlan}>
-              <PlayCircle /> Plan
-            </Button>
+              <PlayCircle /> {i18nT("plan2")}</Button>
           )}
           {j.status === "failed" && (
             <Button size="sm" variant="secondary" className={ROW_ACTION} onClick={onPlan}>
-              <PlayCircle /> Plan again
-            </Button>
+              <PlayCircle /> {i18nT("planAgain")}</Button>
           )}
           {isWaiting(j.status) && (
             <Button size="sm" variant="ghost" className={ROW_ACTION} onClick={onDiscard}>
-              <Trash2 /> Discard
-            </Button>
+              <Trash2 /> {i18nT("discard")}</Button>
           )}
           {(j.status === "running" || j.status === "paused") && (
             <Button size="sm" variant="ghost" className={ROW_ACTION} onClick={onCancel}>
-              Cancel
-            </Button>
+              {i18nT("cancel")}</Button>
           )}
         </>
       }

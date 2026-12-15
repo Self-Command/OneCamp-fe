@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { Plus, Users } from "@/lib/icons"
 import { ClipboardList } from "lucide-react"
@@ -27,6 +28,8 @@ export function MyTaskOptionsDrawer({
     drawerOpenState,
     setOpenState,
 }: MyTaskOptionsDrawerProps) {
+      const { t: i18nT } = useTranslation();
+    
     const router = useRouter()
     const closeDrawer = () => setOpenState(false)
 
@@ -39,24 +42,24 @@ export function MyTaskOptionsDrawer({
         <Drawer detent="menu" onOpenChange={closeDrawer} open={drawerOpenState}>
             <DrawerContent>
                 <DrawerHeader className="sr-only">
-                    <DrawerTitle>My tasks</DrawerTitle>
-                    <DrawerDescription>Task and navigation actions.</DrawerDescription>
+                    <DrawerTitle>{i18nT("myTasks")}</DrawerTitle>
+                    <DrawerDescription>{i18nT("taskAndNavigationActions")}</DrawerDescription>
                 </DrawerHeader>
                 <div className="pb-2">
-                    <SheetGroup label="My tasks">
+                    <SheetGroup label={i18nT("myTasks")}>
                     <DrawerItem
                         icon={Plus}
-                        label="Create task"
+                        label={i18nT("createTask")}
                         onClick={() => handleNavigate(app_create_task_path)}
                     />
                     <DrawerItem
                         icon={Users}
-                        label="Teams"
+                        label={i18nT("teams")}
                         onClick={() => handleNavigate(app_team_path)}
                     />
                     <DrawerItem
                         icon={ClipboardList}
-                        label="Projects"
+                        label={i18nT("projects")}
                         onClick={() => handleNavigate(app_project_path)}
                     />
                 </SheetGroup>

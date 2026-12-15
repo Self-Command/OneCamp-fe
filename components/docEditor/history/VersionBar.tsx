@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * Above a version's preview (docs programme B8): what the version is called
@@ -36,6 +37,8 @@ export interface VersionBarProps {
 }
 
 export function VersionBar({ version, people, onName, showChanges, onShowChanges, onRestore, compact, replay }: VersionBarProps) {
+    const { t: i18nT } = useTranslation();
+  
   const credits = creditsOf(version, people)
   const reason = reasonOf(version, credits)
   const name = version.name?.trim() ?? ""
@@ -97,12 +100,12 @@ export function VersionBar({ version, people, onName, showChanges, onShowChanges
         </div>
         <div className="flex shrink-0 items-center gap-1">
           {!editing && (
-            <IconAction label={name ? "Rename this version" : "Name this version"} onClick={() => setEditing(true)} compact={compact} text="Name">
+            <IconAction label={name ? i18nT("renameThisVersion") : i18nT("nameThisVersion")} onClick={() => setEditing(true)} compact={compact} text="Name">
               <Pencil />
             </IconAction>
           )}
           <IconAction
-            label={version.pinned ? "Unpin this version" : "Pin this version, so it is always kept"}
+            label={version.pinned ? i18nT("unpinThisVersion") : i18nT("pinThisVersionSoIt")}
             pressed={version.pinned}
             busy={busy === "pin"}
             onClick={() => void save(name, !version.pinned, "pin")}
@@ -115,7 +118,7 @@ export function VersionBar({ version, people, onName, showChanges, onShowChanges
             <>
               {replay && (
                 <IconAction
-                  label={replay.playing ? "Stop the replay" : "Replay the changes, oldest first (← and → step through them)"}
+                  label={replay.playing ? i18nT("stopTheReplay") : i18nT("replayTheChangesOldestFirst")}
                   pressed={replay.playing}
                   onClick={replay.onToggle}
                   text="Replay"
@@ -126,12 +129,10 @@ export function VersionBar({ version, people, onName, showChanges, onShowChanges
               <span aria-hidden="true" className="mx-1.5 h-4 w-px bg-line-2" />
               <label htmlFor={switchId} className="flex cursor-pointer items-center gap-2 rounded-md px-1.5 py-1 text-ui text-ink-2 hover:text-ink">
                 <Switch id={switchId} checked={showChanges} onCheckedChange={onShowChanges} data-show-changes="" />
-                Show changes
-              </label>
+                {i18nT("showChanges")}</label>
               <Button size="sm" className="ml-2 gap-1.5" onClick={onRestore} data-restore-version="">
                 <RotateCcw className="!size-3.5" aria-hidden="true" />
-                Restore
-              </Button>
+                {i18nT("restore")}</Button>
             </>
           )}
         </div>
@@ -184,6 +185,8 @@ function IconAction({
 
 /** A version's name, typed in place: Enter keeps it, Esc leaves it as it was, an empty name unnames it. */
 function NameField({ initial, busy, onSave, onCancel }: { initial: string; busy: boolean; onSave(name: string): void; onCancel(): void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [value, setValue] = React.useState(initial)
   const ref = React.useRef<HTMLInputElement>(null)
   React.useEffect(() => {
@@ -212,18 +215,16 @@ function NameField({ initial, busy, onSave, onCancel }: { initial: string; busy:
             onCancel()
           }
         }}
-        aria-label="The version's name"
-        placeholder="Name this version"
+        aria-label={i18nT("theVersionSName")}
+        placeholder={i18nT("nameThisVersion")}
         disabled={busy}
         className="h-7 min-w-0 flex-1 rounded-md bg-sunken px-2 text-heading text-ink outline-none ring-1 ring-inset ring-line focus-visible:ring-2 focus-visible:ring-brand"
         data-escape-own=""
       />
       <Button type="submit" size="sm" busy={busy}>
-        Save
-      </Button>
+        {i18nT("save")}</Button>
       <Button type="button" variant="ghost" size="sm" onClick={onCancel} disabled={busy}>
-        Cancel
-      </Button>
+        {i18nT("cancel")}</Button>
     </form>
   )
 }
@@ -265,6 +266,8 @@ export function changeSummary(stats: DiffStats, compareWith: CompareWith): strin
 }
 
 export function DiffBar({ compareWith, onCompareWith, hasBefore, hasNow, busy, stats, targets, quiet, baseFailed, onRetryBase }: DiffBarProps) {
+    const { t: i18nT } = useTranslation();
+  
   const [at, setAt] = React.useState(-1)
   React.useEffect(() => setAt(-1), [targets])
 
@@ -279,41 +282,38 @@ export function DiffBar({ compareWith, onCompareWith, hasBefore, hasNow, busy, s
   }
 
   const options = [
-    { value: "before" as const, label: "Version before", disabled: !hasBefore, title: hasBefore ? undefined : "This is the oldest version kept" },
-    { value: "now" as const, label: "Doc now", disabled: !hasNow },
+    { value: "before" as const, label: i18nT("versionBefore"), disabled: !hasBefore, title: hasBefore ? undefined : "This is the oldest version kept" },
+    { value: "now" as const, label: i18nT("docNow"), disabled: !hasNow },
   ]
   const nothingBefore = compareWith === "before" && !hasBefore
   return (
     <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b border-line bg-sunken/60 px-5 py-2 md:px-8" data-diff-bar="">
-      <span className="text-meta text-ink-3 max-sm:sr-only">Compared with</span>
-      <SegmentedControl value={compareWith} onValueChange={onCompareWith} options={options} aria-label="Compare this version with" />
+      <span className="text-meta text-ink-3 max-sm:sr-only">{i18nT("comparedWith")}</span>
+      <SegmentedControl value={compareWith} onValueChange={onCompareWith} options={options} aria-label={i18nT("compareThisVersionWith")} />
       {/* On a phone the summary has a line of its own, under the choice. */}
       <span role="status" aria-live="polite" className="order-last min-w-0 basis-full text-meta text-ink-2 sm:order-none sm:basis-0 sm:flex-1 sm:truncate" data-diff-summary="">
         {quiet ? null : nothingBefore ? (
-          "This is the oldest version kept, so nothing comes before it"
+          i18nT("thisIsTheOldestVersion")
         ) : baseFailed ? (
           <span className="inline-flex items-center gap-1.5">
-            Couldn&apos;t read the version before. Nothing has been lost.
-            <Button variant="ghost" size="xs" onClick={onRetryBase}>
-              Try again
-            </Button>
+            {i18nT("couldnTReadTheVersion")}<Button variant="ghost" size="xs" onClick={onRetryBase}>
+              {i18nT("tryAgain")}</Button>
           </span>
         ) : busy || !stats ? (
           <span className="inline-flex items-center gap-1.5">
             <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
-            Comparing…
-          </span>
+            {i18nT("comparing")}</span>
         ) : (
           changeSummary(stats, compareWith)
         )}
       </span>
       {!quiet && !baseFailed && !busy && stats && targets.length > 0 && (
         <span className="ml-auto flex items-center gap-1 sm:ml-0" data-change-stepper="" data-touch-group="24">
-          <span className="text-meta tabular-nums text-ink-3">{at < 0 ? `${targets.length} ${targets.length === 1 ? "change" : "changes"}` : `${at + 1} of ${targets.length}`}</span>
-          <Button variant="ghost" size="icon-xs" aria-label="Previous change" disabled={at <= 0} onClick={() => go(at - 1)}>
+          <span className="text-meta tabular-nums text-ink-3">{at < 0 ? `${targets.length} ${targets.length === 1 ? "change" : "changes"}` : i18nT("of3", { value0: (at + 1), value1: (targets.length) })}</span>
+          <Button variant="ghost" size="icon-xs" aria-label={i18nT("previousChange")} disabled={at <= 0} onClick={() => go(at - 1)}>
             <ChevronUp />
           </Button>
-          <Button variant="ghost" size="icon-xs" aria-label="Next change" disabled={at >= targets.length - 1} onClick={() => go(at + 1)}>
+          <Button variant="ghost" size="icon-xs" aria-label={i18nT("nextChange")} disabled={at >= targets.length - 1} onClick={() => go(at + 1)}>
             <ChevronDown />
           </Button>
         </span>

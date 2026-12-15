@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { memo, useMemo } from "react"
 import type { TaskActivityInterface } from "@/types/task"
@@ -17,6 +18,8 @@ interface TaskActivitySectionProps {
 
 /** "Show earlier history" above a task's history while older lines exist (PROJ-BUG-8). */
 export function EarlierHistoryButton({ earlier }: { earlier?: Pick<EarlierHistory, "more" | "loading" | "loadEarlier"> }) {
+      const { t: i18nT } = useTranslation();
+    
     if (!earlier?.more) return null
     return (
         <button
@@ -26,7 +29,7 @@ export function EarlierHistoryButton({ earlier }: { earlier?: Pick<EarlierHistor
             onClick={() => void earlier.loadEarlier()}
             className="h-7 self-start rounded-sm px-2 text-xs font-[510] text-ink-2 transition-colors hover:bg-hover hover:text-foreground disabled:opacity-60"
         >
-            {earlier.loading ? "Loading earlier history…" : "Show earlier history"}
+            {earlier.loading ? i18nT("loadingEarlierHistory") : i18nT("showEarlierHistory")}
         </button>
     )
 }
@@ -43,6 +46,8 @@ export function HistoryLineView({ line }: { line: HistoryLine }) {
  * within five minutes fold into one line, oldest first.
  */
 function TaskActivitySection({ taskActivity, earlier }: TaskActivitySectionProps) {
+      const { t: i18nT } = useTranslation();
+    
     const lines = useMemo(() => collapseHistory(taskActivity), [taskActivity])
     return (
         <>
@@ -51,7 +56,7 @@ function TaskActivitySection({ taskActivity, earlier }: TaskActivitySectionProps
             items={lines}
             renderItem={(line) => <HistoryLineView line={line} />}
             getItemKey={(line) => line.first.activity_uuid || `${line.first.activity_type}-${line.at}`}
-            emptyState={<EmptyState icon={Activity} title="No changes yet" description="Changes to this task show here." className="py-8" />}
+            emptyState={<EmptyState icon={Activity} title={i18nT("noChangesYet")} description={i18nT("changesToThisTaskShow")} className="py-8" />}
             className="flex flex-col"
             initialCount={50}
             batchSize={50}

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // GuestAccessCard — admin governance for scoped guest access.
 //
@@ -79,6 +80,8 @@ const capabilityLabel = (c: string) => CAPABILITY[c] ?? `Can ${c}`
 
 
 export default function GuestAccessCard() {
+      const { t: i18nT } = useTranslation();
+    
     const { toast } = useToast()
     const confirm = useConfirm()
 
@@ -177,29 +180,29 @@ export default function GuestAccessCard() {
             return
         }
         confirm({
-            title: "Turn guest access back on?",
+            title: i18nT("turnGuestAccessBackOn"),
             description: grantsFailed
                 ? "Any guest links made before will work again."
                 : `${waking} guest ${waking === 1 ? "link" : "links"} made before will work again. Revoke any you no longer want first.`,
-            confirmText: "Turn on",
+            confirmText: i18nT("turnOn"),
             onConfirm: () => void apply(true),
         })
     }
 
     const revoke = (id: string) => {
         confirm({
-            title: "Revoke this guest link?",
-            description: "Anyone holding it loses access immediately. This can't be undone, but you can make a new link.",
-            confirmText: "Revoke link",
+            title: i18nT("revokeThisGuestLink"),
+            description: i18nT("anyoneHoldingItLosesAccess"),
+            confirmText: i18nT("revokeLink"),
             destructive: true,
             onConfirm: async () => {
                 setRevoking(id)
                 try {
                     await revokeGuestGrant(id)
                     setGrants((prev) => prev.filter((g) => g.id !== id))
-                    toast({ title: "Guest link revoked" })
+                    toast({ title: i18nT("guestLinkRevoked") })
                 } catch (e) {
-                    toast({ title: "Couldn't revoke the link", description: saidHere(e, "Try again in a moment."), variant: "destructive" })
+                    toast({ title: i18nT("couldnTRevokeTheLink"), description: saidHere(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
                 } finally {
                     setRevoking(null)
                 }
@@ -213,7 +216,7 @@ export default function GuestAccessCard() {
     let links: React.ReactNode
     if (grantsLoading && grants.length === 0) {
         links = (
-            <div aria-busy="true" aria-label="Loading the guest links" className="contents">
+            <div aria-busy="true" aria-label={i18nT("loadingTheGuestLinks")} className="contents">
                 {[0, 1].map((i) => (
                     <div key={i} aria-hidden="true" className="set-row flex items-center gap-3">
                         <Skeleton className="size-8 shrink-0 rounded-md" />
@@ -235,15 +238,15 @@ export default function GuestAccessCard() {
                         <Link2 className="size-4" />
                     </span>
                     <div className="min-w-0">
-                        <p className="text-sm font-medium text-foreground">{enabled ? "No active guest links" : "No guest links"}</p>
-                        <p className="text-xs text-muted-foreground text-pretty">A link a member shares shows here, with what it allows and when it ends.</p>
+                        <p className="text-sm font-medium text-foreground">{enabled ? i18nT("noActiveGuestLinks") : i18nT("noGuestLinks")}</p>
+                        <p className="text-xs text-muted-foreground text-pretty">{i18nT("aLinkAMemberShares")}</p>
                     </div>
                 </div>
             </div>
         )
     } else {
         links = (
-            <ul aria-label="Guest links" className="set-rows">
+            <ul aria-label={i18nT("guestLinks")} className="set-rows">
                 {grants.map((g, i) => {
                     const meta = resourceMeta(g)
                     const Icon = meta.Icon
@@ -275,8 +278,8 @@ export default function GuestAccessCard() {
                                                 <Clock className="size-3 shrink-0 text-ink-3" aria-hidden="true" />
                                                 <span className="truncate">
                                                     {g.expires_at
-                                                        ? `Expires ${formatDistanceToNow(new Date(g.expires_at), { addSuffix: true })}`
-                                                        : "Doesn't expire"}
+                                                        ? i18nT("expires", { value0: (formatDistanceToNow(new Date(g.expires_at), { addSuffix: true })) })
+                                                        : i18nT("doesnTExpire")}
                                                 </span>
                                             </>
                                         )}
@@ -286,14 +289,14 @@ export default function GuestAccessCard() {
                             <div className="flex shrink-0 items-center gap-1.5">
                                 {href && (
                                     <Button asChild variant="ghost" size="sm">
-                                        <a href={href} target="_blank" rel="noopener noreferrer" title={`Open this ${meta.label.toLowerCase()}`}>
+                                        <a href={href} target="_blank" rel="noopener noreferrer" title={i18nT("openThis", { value0: (meta.label.toLowerCase()) })}>
                                             {/* The glyph alone on a phone, so the row's words keep their room. */}
-                                            <ExternalLink aria-hidden="true" /> <span className="max-sm:sr-only">Open</span>
+                                            <ExternalLink aria-hidden="true" /> <span className="max-sm:sr-only">{i18nT("open")}</span>
                                         </a>
                                     </Button>
                                 )}
                                 <Button size="sm" variant="secondary" disabled={revoking === g.id} onClick={() => revoke(g.id)}>
-                                    {revoking === g.id ? "Revoking…" : "Revoke"}
+                                    {revoking === g.id ? i18nT("revoking") : i18nT("revoke")}
                                 </Button>
                             </div>
                         </li>
@@ -306,21 +309,21 @@ export default function GuestAccessCard() {
     return (
         <SettingsSection
             id="security-guests"
-            title="Guest access"
-            description="Members can share one doc, board, table, channel, project or meeting with people outside the workspace through a link. Guests get no account. Changes save as you make them."
+            title={i18nT("guestAccess")}
+            description={i18nT("membersCanShareOneDoc")}
         >
             <SettingsCard>
                 {failed ? (
                     <SettingsCardError what="the guest access setting" onRetry={() => void mutate()} />
                 ) : enabled === null ? (
-                    <div aria-label="Loading the guest access setting" className="contents">
+                    <div aria-label={i18nT("loadingTheGuestAccessSetting")} className="contents">
                         <SettingsRowsSkeleton rows={1} />
                     </div>
                 ) : (
                     <>
                         <SwitchRow
-                            label="Allow guest links"
-                            description="When off, no guest link, page or room works. Links already made are kept."
+                            label={i18nT("allowGuestLinks")}
+                            description={i18nT("whenOffNoGuestLink")}
                             checked={enabled}
                             disabled={status.state === "saving"}
                             status={status}
@@ -328,8 +331,8 @@ export default function GuestAccessCard() {
                         />
                         <SwitchRow
                             className="pl-6"
-                            label="Pages can be published to the web"
-                            description="A view-only doc can also get its own fast, read-only web address."
+                            label={i18nT("pagesCanBePublishedTo")}
+                            description={i18nT("aViewOnlyDocCan")}
                             checked={enabled && publishOn}
                             disabled={!enabled || publishSave.status.state === "saving"}
                             status={publishSave.status}
@@ -337,8 +340,8 @@ export default function GuestAccessCard() {
                         />
                         <SwitchRow
                             className="pl-6"
-                            label="Personal meeting rooms"
-                            description="One room per member, at their own address. Off stops every room at once."
+                            label={i18nT("personalMeetingRooms")}
+                            description={i18nT("oneRoomPerMemberAt")}
                             checked={enabled && roomsOn}
                             disabled={!enabled || roomsSave.status.state === "saving"}
                             status={roomsSave.status}
@@ -346,7 +349,7 @@ export default function GuestAccessCard() {
                         />
                         <div {...reveal(0)} className={`set-row flex min-h-0 items-center py-2.5 ${reveal(0).className}`}>
                             <h3 className="text-xs font-medium text-muted-foreground">
-                                {enabled ? "Active guest links" : "Guest links, paused while guest access is off"}
+                                {enabled ? i18nT("activeGuestLinks") : i18nT("guestLinksPausedWhileGuest")}
                             </h3>
                         </div>
                         {links}

@@ -4,6 +4,45 @@ This file records the project's existing i18n contract, extracted from the
 official implementation and its guard tests. It applies to every change under
 `OneCamp-fe/`. Follow it before touching any user-visible copy.
 
+## Previous mistakes: prohibited from being repeated
+
+These mistakes were made during earlier i18n work. They are hard prohibitions,
+not suggestions.
+
+- **No DOM translation bridge, ever.** Do not add or restore `domTranslator.ts`,
+  `LanguageRuntime.tsx`, `MutationObserver` translators, `textContent` or
+  attribute rewriting, global translation overlays, or any runtime mechanism
+  that translates already-rendered HTML. Earlier work did this; it is not the
+  official i18n implementation and risks UI hangs.
+- **No unofficial i18n helpers.** Do not add a `translate()` helper or any
+  second translation runtime to `lib/utils/i18n/`. Use only the official
+  `useTranslation()` / `t()` and `useWord()` APIs and keep the official i18n
+  core implementation unchanged.
+- **Do not edit other locales for this work.** Earlier work must not be
+  repeated by adding Chinese strings to English source or modifying other
+  language files. Add keys only to `locales/en/en.json` and
+  `locales/zh-CN/zh-CN.json`.
+- **Do not call a bulk codemod "strict" or "complete" by default.** A scripted
+  AST replacement is not proof of compliance. Its hook placement, imports, key
+  names, dynamic strings, server/client boundaries, and translations must be
+  reviewed and the full guards plus a production build must pass before making
+  that claim.
+- **Do not hide guard failures.** Never bypass `app/firstLoad.test.ts`,
+  `app/glossaryGuard.test.ts`, or other guards with a hidden import, lazy-load
+  trick, or DOM workaround. If an official guard truly requires a budget or
+  architecture change, make it explicit and measured.
+- **Never misrepresent this file as upstream documentation.** This `AGENTS.md`
+  was derived from the official code and tests; it is not an official OneCamp
+  repository file.
+- **Report facts separately from assumptions.** When giving a status update,
+  explicitly distinguish: (1) whether the official API is being used,
+  (2) whether coverage is complete, (3) which checks were actually run and
+  passed, and (4) whether changes were committed, pushed, built, released, and
+  deployed. Do not use "strict", "complete", "done", or "verified" for work
+  that is only partially implemented or partially tested.
+- **Do not commit, push, release, or deploy unverified translation work.** Do
+  not present local uncommitted changes as shipped code.
+
 ## Non-negotiable rules
 
 - Use the official module `lib/utils/i18n` for every translation. Do not add a

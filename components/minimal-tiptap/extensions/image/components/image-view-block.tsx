@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from 'react'
 import { drawnSelected } from "@/components/minimal-tiptap/utils"
@@ -110,6 +111,8 @@ export const ImageViewBlock: React.FC<NodeViewProps> = (props) =>
   isImagePlaceholder(props.node.attrs) ? <ImagePlaceholder {...props} /> : <ImageView {...props} />
 
 const ImageView: React.FC<NodeViewProps> = ({ editor, node, selected, updateAttributes, getPos }) => {
+    const { t: i18nT } = useTranslation();
+  
   const { src: storedSrc, width: initialWidth, height: initialHeight } = node.attrs
   const guest = useGuestReader()
   const online = useOnline()
@@ -379,7 +382,7 @@ const ImageView: React.FC<NodeViewProps> = ({ editor, node, selected, updateAttr
           {imageState.error ? (
             <div role="alert" className="absolute inset-0 flex min-h-[160px] flex-col items-center justify-center gap-2 p-4 text-center">
               {online ? <AlertCircle className="size-5 text-danger-ink" aria-hidden="true" /> : <WifiOff className="size-5 text-ink-3" aria-hidden="true" />}
-              <p className="text-ui-sm font-medium text-ink">{online ? "This picture couldn't load." : "You're offline. The picture shows when you're back online."}</p>
+              <p className="text-ui-sm font-medium text-ink">{online ? i18nT("thisPictureCouldnTLoad") : i18nT("youReOfflineThePicture")}</p>
               {node.attrs.alt ? <p className="max-w-[40ch] text-meta text-ink-3">{node.attrs.alt}</p> : null}
               {online ? (
                 <button
@@ -389,8 +392,7 @@ const ImageView: React.FC<NodeViewProps> = ({ editor, node, selected, updateAttr
                   className="inline-flex h-7 items-center gap-1.5 rounded-lg bg-raised px-2.5 text-ui-sm font-medium text-ink shadow-e1 outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-brand [&_svg]:size-3.5"
                 >
                   <RotateCcw aria-hidden="true" />
-                  Try again
-                </button>
+                  {i18nT("tryAgain")}</button>
               ) : null}
             </div>
           ) : null}
@@ -398,7 +400,7 @@ const ImageView: React.FC<NodeViewProps> = ({ editor, node, selected, updateAttr
           {replacing ? (
             upload!.status === 'failed' ? (
               <div role="alert" className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-sheet/80 p-4 text-center">
-                <p className="text-ui-sm font-medium text-ink">Couldn&apos;t upload the new picture.</p>
+                <p className="text-ui-sm font-medium text-ink">{i18nT("couldnTUploadTheNew")}</p>
                 <div className="flex gap-2">
                   <button
                     type="button"
@@ -410,23 +412,21 @@ const ImageView: React.FC<NodeViewProps> = ({ editor, node, selected, updateAttr
                     className="inline-flex h-7 items-center gap-1.5 rounded-lg bg-raised px-2.5 text-ui-sm font-medium text-ink shadow-e1 outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-brand [&_svg]:size-3.5"
                   >
                     <RotateCcw aria-hidden="true" />
-                    Try again
-                  </button>
+                    {i18nT("tryAgain")}</button>
                   <button
                     type="button"
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => uploads?.remove(uploadId)}
                     className="inline-flex h-7 items-center rounded-lg px-2.5 text-ui-sm font-medium text-ink-2 outline-none hover:bg-hover hover:text-ink focus-visible:ring-2 focus-visible:ring-brand"
                   >
-                    Keep this one
-                  </button>
+                    {i18nT("keepThisOne")}</button>
                 </div>
               </div>
             ) : (
               <div className="absolute inset-x-4 bottom-4 h-1 overflow-hidden rounded-xs bg-press">
                 <div
                   role="progressbar"
-                  aria-label="Uploading the new picture"
+                  aria-label={i18nT("uploadingTheNewPicture")}
                   aria-valuemin={0}
                   aria-valuemax={100}
                   aria-valuenow={Math.round(upload!.progress * 100)}
@@ -460,7 +460,7 @@ const ImageView: React.FC<NodeViewProps> = ({ editor, node, selected, updateAttr
         {!isResizing && imageState.imageLoaded && !imageState.error ? (
           <FloatingBar
             ref={bar}
-            label="Picture"
+            label={i18nT("picture")}
             style={barRight === undefined ? undefined : { right: barRight }}
             className={cn(
               'absolute right-2 top-2 opacity-0 transition-opacity duration-[140ms] focus-within:opacity-100 group-hover/node-image:opacity-100 [@media(hover:none)]:opacity-100 max-sm:hidden',
@@ -469,38 +469,38 @@ const ImageView: React.FC<NodeViewProps> = ({ editor, node, selected, updateAttr
           >
             {docEditing ? (
               <>
-                <FloatingBarButton label="Align left" active={align === 'left'} onClick={() => updateAttributes({ align: 'left' })}>
+                <FloatingBarButton label={i18nT("alignLeft")} active={align === 'left'} onClick={() => updateAttributes({ align: 'left' })}>
                   <AlignLeft />
                 </FloatingBarButton>
-                <FloatingBarButton label="Centre" active={align === 'center'} onClick={() => updateAttributes({ align: null })}>
+                <FloatingBarButton label={i18nT("centre")} active={align === 'center'} onClick={() => updateAttributes({ align: null })}>
                   <AlignCenter />
                 </FloatingBarButton>
-                <FloatingBarButton label="Full width" active={full} onClick={() => updateAttributes({ align: full ? null : 'full' })}>
+                <FloatingBarButton label={i18nT("fullWidth")} active={full} onClick={() => updateAttributes({ align: full ? null : 'full' })}>
                   <StretchHorizontal />
                 </FloatingBarButton>
                 <FloatingBarDivider />
-                <FloatingBarButton label="Crop" onClick={() => act('crop')}>
+                <FloatingBarButton label={i18nT("crop")} onClick={() => act('crop')}>
                   <Crop />
                 </FloatingBarButton>
-                <FloatingBarButton label="Alt text" active={!!node.attrs.alt} onClick={() => act('alt')}>
+                <FloatingBarButton label={i18nT("altText")} active={!!node.attrs.alt} onClick={() => act('alt')}>
                   <Type />
                 </FloatingBarButton>
-                <FloatingBarButton label={href ? 'Edit the link' : 'Link'} active={!!href} onClick={() => act('link')}>
+                <FloatingBarButton label={href ? i18nT("editTheLink") : i18nT("link2")} active={!!href} onClick={() => act('link')}>
                   <Link2 />
                 </FloatingBarButton>
-                <FloatingBarButton label="Replace" onClick={() => act('replace')}>
+                <FloatingBarButton label={i18nT("replace")} onClick={() => act('replace')}>
                   <Replace />
                 </FloatingBarButton>
                 <FloatingBarDivider />
               </>
             ) : null}
-            <FloatingBarButton label="Full view" onClick={() => setImageState((prev) => ({ ...prev, isZoomed: true }))}>
+            <FloatingBarButton label={i18nT("fullView")} onClick={() => setImageState((prev) => ({ ...prev, isZoomed: true }))}>
               <Maximize2 />
             </FloatingBarButton>
-            <FloatingBarButton label="Download" onClick={fileTools.download}>
+            <FloatingBarButton label={i18nT("download")} onClick={fileTools.download}>
               <Download />
             </FloatingBarButton>
-            <FloatingBarButton label="Copy the picture" onClick={() => void fileTools.copy()}>
+            <FloatingBarButton label={i18nT("copyThePicture")} onClick={() => void fileTools.copy()}>
               <Copy />
             </FloatingBarButton>
           </FloatingBar>
@@ -510,8 +510,8 @@ const ImageView: React.FC<NodeViewProps> = ({ editor, node, selected, updateAttr
         {editor.isEditable && imageState.imageLoaded && !imageState.error ? (
           <input
             type="text"
-            aria-label="Caption"
-            placeholder="Add a caption"
+            aria-label={i18nT("caption")}
+            placeholder={i18nT("addACaption")}
             defaultValue={node.attrs.caption || ''}
             onBlur={(e) => e.target.value !== (node.attrs.caption || '') && updateAttributes({ caption: e.target.value || null })}
             onKeyDown={(e) => {
@@ -534,7 +534,7 @@ const ImageView: React.FC<NodeViewProps> = ({ editor, node, selected, updateAttr
               role="dialog"
               aria-modal="true"
               data-escape-own=""
-              aria-label={node.attrs.alt || 'Picture'}
+              aria-label={node.attrs.alt || i18nT("picture")}
               onClick={closeZoom}
               style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' }}
               className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
@@ -542,7 +542,7 @@ const ImageView: React.FC<NodeViewProps> = ({ editor, node, selected, updateAttr
               <button
                 type="button"
                 onClick={closeZoom}
-                aria-label="Close"
+                aria-label={i18nT("closeAction")}
                 style={{ top: 'max(1rem, env(safe-area-inset-top))' }}
                 className="absolute right-4 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 active:bg-white/30"
               >

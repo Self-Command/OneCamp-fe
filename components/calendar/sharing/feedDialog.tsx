@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * A calendar in another app (calendar B8): a secret link of the person's own
@@ -37,6 +38,8 @@ export default function FeedDialog({
   calendar?: { id: string; name: string }
   onClose: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const own = useCalendarList().find((c) => c.kind === "personal")
   // Only a member has a calendar of their own; a guest's or a bot's session is refused the link to everything.
   const offersAll = !calendar && !!own
@@ -53,11 +56,11 @@ export default function FeedDialog({
   return (
     <FeedLinkDialog
       feed={feed}
-      title={calendar ? `Show “${name || "this calendar"}” in another app` : all ? "Show everything you can see in another app" : "Show your calendar in another app"}
+      title={calendar ? i18nT("showInAnotherApp2", { value0: (name || i18nT("showInAnotherApp2ThisCalendar")) }) : all ? i18nT("showEverythingYouCanSee") : i18nT("showYourCalendarInAnother")}
       description={
         all
-          ? "One link to your calendar, your projects' and every calendar shared with you, kept up to date in Google Calendar, Apple Calendar or Outlook. Anyone who has the link sees what it shows, so keep it to yourself."
-          : "Google Calendar, Apple Calendar and Outlook read this link and keep the calendar up to date. Anyone who has the link sees what it shows, so keep it to yourself."
+          ? i18nT("oneLinkToYourCalendar")
+          : i18nT("googleCalendarAppleCalendarAnd")
       }
       linkName={all ? "The link to everything you can see" : "The calendar's link"}
       subject={all ? "the link to everything you can see" : "the calendar's link"}
@@ -73,8 +76,7 @@ export default function FeedDialog({
       {offersAll ? (
         <div className="grid gap-1.5">
           <span className="text-ui-sm font-medium text-ink" id="feed-target-label">
-            A link to
-          </span>
+            {i18nT("aLinkTo")}</span>
           <SegmentedControl<Target>
             className="justify-self-start"
             aria-labelledby="feed-target-label"
@@ -82,16 +84,15 @@ export default function FeedDialog({
             onValueChange={setTarget}
             disabled={feed.running !== null}
             options={[
-              { value: "own", label: "Your calendar" },
-              { value: "workspace", label: "Everything you can see" },
+              { value: "own", label: i18nT("yourCalendar2") },
+              { value: "workspace", label: i18nT("everythingYouCanSee") },
             ]}
           />
         </div>
       ) : null}
       <div className="grid gap-1.5">
         <span className="text-ui-sm font-medium text-ink" id="feed-scope-label">
-          The link shows
-        </span>
+          {i18nT("theLinkShows")}</span>
         <SegmentedControl<Scope>
           className="justify-self-start"
           aria-labelledby="feed-scope-label"
@@ -99,11 +100,11 @@ export default function FeedDialog({
           onValueChange={setScope}
           disabled={feed.running !== null}
           options={[
-            { value: "busy", label: "When it's busy" },
-            { value: "full", label: "Everything", disabled: most === "busy" },
+            { value: "busy", label: i18nT("whenItSBusy") },
+            { value: "full", label: i18nT("everything"), disabled: most === "busy" },
           ]}
         />
-        {most === "busy" ? <p className="text-meta text-ink-3">You see only when they&apos;re busy, so the link can show only that.</p> : null}
+        {most === "busy" ? <p className="text-meta text-ink-3">{i18nT("youSeeOnlyWhenThey")}</p> : null}
       </div>
     </FeedLinkDialog>
   )

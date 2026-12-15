@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * How to get the Slack token a read through Slack's API takes (chat item 2):
@@ -89,6 +90,8 @@ export function slackReadManifest(app: SlackReadApp = WORKSPACE_READ_APP): strin
 }
 
 export function SlackTokenHelp({ app = WORKSPACE_READ_APP }: { app?: SlackReadApp }) {
+    const { t: i18nT } = useTranslation();
+  
   const [copied, setCopied] = useState(false)
   const manifest = slackReadManifest(app)
   const copy = async () => {
@@ -104,25 +107,22 @@ export function SlackTokenHelp({ app = WORKSPACE_READ_APP }: { app?: SlackReadAp
     <Disclosure className="cx-imp-note text-xs" summary="How to get a token" summaryClassName="font-medium text-foreground">
       <ol className="mt-2 list-decimal space-y-1.5 pl-4 text-muted-foreground">
         <li>
-          At{" "}
+          {i18nT("atLink")}{" "}
           <a href="https://api.slack.com/apps?new_app=1" target="_blank" rel="noreferrer" className="text-brand-text underline-offset-2 hover:underline">
             api.slack.com/apps
           </a>
-          , create an app <em>From a manifest</em>, choose your workspace, and paste this one. It asks only to read.
+          {i18nT("createAnApp")}{" "}<em>{i18nT("fromAManifest")}</em>{i18nT("chooseYourWorkspaceAndPaste")}</li>
+        <li>
+          {i18nT("installItToYourWorkspace")}{app.approval && <> {app.approval}</>}
         </li>
         <li>
-          Install it to your workspace.
-          {app.approval && <> {app.approval}</>}
-        </li>
-        <li>
-          Copy its <strong className="font-medium text-foreground">User OAuth Token</strong> (it starts xoxp-) and paste it above.
-        </li>
+          {i18nT("copyIts")}{" "}<strong className="font-medium text-foreground">{i18nT("userOAuthToken")}</strong> {i18nT("itStartsXoxpAndPaste")}</li>
       </ol>
       <div className="mt-2 flex items-center justify-between gap-2">
-        <span className="text-muted-foreground">The manifest</span>
+        <span className="text-muted-foreground">{i18nT("theManifest")}</span>
         <Button type="button" size="sm" variant="outline" className="h-7" onClick={copy}>
           {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-          {copied ? "Copied" : "Copy"}
+          {copied ? i18nT("copied") : i18nT("copy2")}
         </Button>
       </div>
       <pre className="mt-1.5 max-h-40 overflow-auto rounded-md bg-press p-2 font-mono text-3xs leading-4 text-ink-2">{manifest}</pre>

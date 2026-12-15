@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 
@@ -11,6 +12,8 @@ import { ix } from "@/lib/ui/interactive"
  * middle. Loaded with the first panel a sheet opens.
  */
 export default function PanelHeader({ id, title, onBack }: { id: string; title: string; onBack: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <div className="grid w-full grid-cols-[1fr_auto_1fr] items-center">
       <button
@@ -21,8 +24,7 @@ export default function PanelHeader({ id, title, onBack }: { id: string; title: 
         className="-ml-2 inline-flex h-11 items-center gap-0.5 justify-self-start rounded-md pl-1 pr-2 text-body font-[510] text-ink-2"
       >
         <ChevronLeft className="size-5" aria-hidden="true" />
-        Back
-      </button>
+        {i18nT("back")}</button>
       <h3 id={id} className="text-title-3 text-ink">
         {title}
       </h3>

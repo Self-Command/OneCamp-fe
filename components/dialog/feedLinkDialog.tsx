@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * A secret link of a person's own that Google Calendar, Apple Calendar or
@@ -126,6 +127,8 @@ export function FeedLinkDialog<L extends FeedLink>({
   /** A choice over what a new link shows, above it. */
   children?: React.ReactNode
 } & { [data: `data-${string}`]: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const confirm = useConfirm()
   const { read, link, known, running, error, off, run } = feed
   const live = !!link?.live
@@ -133,9 +136,9 @@ export function FeedLinkDialog<L extends FeedLink>({
   const makeNew = () =>
     live
       ? confirm({
-          title: "Make a new link?",
-          description: "The link you have stops at once: calendar apps stop updating from it until they're given the new one.",
-          confirmText: "Make a new link",
+          title: i18nT("makeANewLink"),
+          description: i18nT("theLinkYouHaveStops"),
+          confirmText: i18nT("makeANewLink2"),
           destructive: true,
           onConfirm: () => run("make", make),
         })
@@ -152,9 +155,7 @@ export function FeedLinkDialog<L extends FeedLink>({
           {off ? null : children}
           {off ? (
             <p className="text-ui-sm text-ink-2" data-feed-off="">
-              Links to other apps are off for this workspace: none can be made, and links made before show nothing. A workspace admin can turn them on
-              again.
-            </p>
+              {i18nT("linksToOtherAppsAre")}</p>
           ) : link?.url ? (
             <div className="grid gap-1.5" data-feed-link="">
               <div className="flex items-center gap-2">
@@ -173,32 +174,26 @@ export function FeedLinkDialog<L extends FeedLink>({
                   />
                 </span>
                 {/* A key, not the share chain: this is a secret, never a page to pass on. */}
-                <CopyLinkButton href={link.url} label="Copy" icon={Key} className="shrink-0" />
+                <CopyLinkButton href={link.url} label={i18nT("copy2")} icon={Key} className="shrink-0" />
               </div>
               <p className="text-meta text-ink-3">
-                <span className="font-medium text-ink-2">Keep it to yourself.</span> This is the only time it&apos;s shown: copy it
-                now. A new link stops this one at once.
-              </p>
+                <span className="font-medium text-ink-2">{i18nT("keepItToYourself")}</span> {i18nT("thisIsTheOnlyTime")}</p>
             </div>
           ) : live ? (
             <p className="text-ui-sm text-ink-2" data-feed-live="">
-              You have a link{link?.created_at ? ` from ${shortDate(new Date(link.created_at), new Date())}` : ""}
-              {showing ? `, showing ${showing}` : ""}. It was shown once; make a new one to copy it again.
-            </p>
+              {i18nT("youHaveALink")}{link?.created_at ? i18nT("from5", { value0: (shortDate(new Date(link.created_at), new Date())) }) : ""}
+              {showing ? i18nT("showing2", { value0: (showing) }) : ""}{i18nT("itWasShownOnceMake")}</p>
           ) : known && link?.stopped_by ? (
             <p className="text-ui-sm text-ink-2" data-feed-stopped="">
-              {displayNameOf(link.stopped_by) || "A workspace admin"} stopped this link
-              {link.stopped_at ? ` on ${shortDate(new Date(link.stopped_at), new Date())}` : ""}. Make a new one to show it again.
-            </p>
+              {displayNameOf(link.stopped_by) || i18nT("aWorkspaceAdmin")} {i18nT("stoppedThisLink")}{link.stopped_at ? i18nT("on3", { value0: (shortDate(new Date(link.stopped_at), new Date())) }) : ""}{i18nT("makeANewOneTo")}</p>
           ) : known ? (
             <p className="text-ui-sm text-ink-2" data-feed-none="">
-              No link yet.
-            </p>
+              {i18nT("noLinkYet")}</p>
           ) : read.isError ? (
             <ErrorState compact subject={subject} onRetry={() => void read.mutate()} />
           ) : (
             // The line "No link yet." or the live link's will take, so the body doesn't jump when the read lands.
-            <div role="status" aria-label="Reading your link" className="flex h-4.5 items-center" data-feed-reading="">
+            <div role="status" aria-label={i18nT("readingYourLink")} className="flex h-4.5 items-center" data-feed-reading="">
               <Skeleton className="h-3 w-56 max-w-full rounded" />
             </div>
           )}
@@ -212,26 +207,22 @@ export function FeedLinkDialog<L extends FeedLink>({
           {link?.url ? (
             // Just made: copied from the body, then done.
             <Button type="button" onClick={onClose}>
-              Done
-            </Button>
+              {i18nT("done")}</Button>
           ) : (
             <>
               {live ? (
                 <Button type="button" variant="ghost" className="text-danger-ink" onClick={() => void run("stop", stop)} {...busyWith(running, "stop")}>
-                  Stop the link
-                </Button>
+                  {i18nT("stopTheLink")}</Button>
               ) : off ? null : (
                 <Button type="button" variant="ghost" onClick={onClose}>
-                  Cancel
-                </Button>
+                  {i18nT("cancel")}</Button>
               )}
               {off ? (
                 <Button type="button" onClick={onClose}>
-                  Done
-                </Button>
+                  {i18nT("done")}</Button>
               ) : (
                 <Button type="button" onClick={makeNew} busy={making.busy} disabled={making.disabled || !known}>
-                  {live ? "Make a new link" : "Make a link"}
+                  {live ? i18nT("makeANewLink2") : i18nT("makeALink")}
                 </Button>
               )}
             </>

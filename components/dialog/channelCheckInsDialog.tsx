@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { ChannelCheckIns } from "@/components/checkins/ChannelCheckIns"
@@ -13,12 +14,14 @@ export default function ChannelCheckInsDialog({
   setOpenState: (state: boolean) => void
   channelId: string
 }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <Dialog onOpenChange={() => setOpenState(false)} open={dialogOpenState}>
       <DialogContent className="max-h-[85dvh] max-w-[95vw] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Check-ins</DialogTitle>
-          <DialogDescription>A question the channel is asked on a schedule. Everyone answers in its thread.</DialogDescription>
+          <DialogDescription>{i18nT("aQuestionTheChannelIs")}</DialogDescription>
         </DialogHeader>
         <ChannelCheckIns channelId={channelId} />
       </DialogContent>

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { drawnSelected } from "@/components/minimal-tiptap/utils"
@@ -29,6 +30,8 @@ const PER_COLUMN = 12
  * that they can't see it, never its name.
  */
 export function BoardEmbedView({ node, editor, selected }: NodeViewProps) {
+    const { t: i18nT } = useTranslation();
+  
   const projectId: string = node.attrs.projectId || ""
   const guest = useGuestReader()
   const read = useProjectBoard(projectId, { enabled: !guest && !!projectId })
@@ -48,12 +51,11 @@ export function BoardEmbedView({ node, editor, selected }: NodeViewProps) {
   const head = (
     <>
       <Kanban className="size-4 text-ink-3" aria-hidden="true" />
-      <span className="min-w-0 truncate font-[510] text-ink">{guest || project.state !== "ok" ? "Board" : `${name} · Board`}</span>
+      <span className="min-w-0 truncate font-[510] text-ink">{guest || project.state !== "ok" ? i18nT("board") : i18nT("board3", { value0: (name) })}</span>
       <span className="flex-1" />
       {project.state === "ok" ? (
         <a href={`/app/project/${projectId}`} onClick={go(`/app/project/${projectId}`)} className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-meta text-ink-2 hover:bg-hover hover:text-ink">
-          Open board
-          <ArrowUpRight className="size-3.5" aria-hidden="true" />
+          {i18nT("openBoard")}<ArrowUpRight className="size-3.5" aria-hidden="true" />
         </a>
       ) : null}
     </>
@@ -74,7 +76,7 @@ export function BoardEmbedView({ node, editor, selected }: NodeViewProps) {
       ),
     }) ??
     (board && (
-      <div className="flex gap-3 overflow-x-auto p-3" role="list" aria-label={`${name} board`}>
+      <div className="flex gap-3 overflow-x-auto p-3" role="list" aria-label={i18nT("board2", { value0: (name) })}>
         {COLUMNS.map((c) => {
           const tasks = tasksIn(board, c.key)
           const count = c.status === "done" ? Math.max(board.project_tasks_done_count ?? 0, tasks.length) : tasks.length
@@ -110,6 +112,8 @@ export function BoardEmbedView({ node, editor, selected }: NodeViewProps) {
 
 /** A task as a card: its name, who has it and when it's due. */
 function Card({ task, today, onOpen }: { task: TaskInfoInterface; today: string; onOpen(e: React.MouseEvent): void }) {
+    const { t: i18nT } = useTranslation();
+  
   const done = task.task_status === "done"
   const hasDue = !!dueDateOf(task.task_due_date)
   return (
@@ -118,7 +122,7 @@ function Card({ task, today, onOpen }: { task: TaskInfoInterface; today: string;
       onClick={onOpen}
       className="flex flex-col gap-1.5 rounded-lg bg-raised p-2 text-ui text-ink shadow-e1 transition-shadow duration-[140ms] hover:shadow-e2 focus-visible:outline-2 focus-visible:outline-brand motion-reduce:transition-none"
     >
-      <span className={cn("line-clamp-2", done && "text-ink-3")}>{task.task_name || "Untitled task"}</span>
+      <span className={cn("line-clamp-2", done && "text-ink-3")}>{task.task_name || i18nT("untitledTask")}</span>
       {task.task_assignee?.user_uuid || hasDue ? (
         <span className="flex items-center gap-1.5">
           {task.task_assignee?.user_uuid ? (

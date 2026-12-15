@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { WorkSegmented } from "@/components/task/WorkTabs"
 import { ZOOMS, type Zoom } from "@/lib/timeline"
@@ -10,5 +11,7 @@ import { ZOOMS, type Zoom } from "@/lib/timeline"
  * timeline itself answers − and +.
  */
 export function ZoomSwitch({ value, onChange }: { value: Zoom; onChange: (z: Zoom) => void }) {
-  return <WorkSegmented label="Zoom" value={value} onChange={onChange} options={ZOOMS} />
+    const { t: i18nT } = useTranslation();
+  
+  return <WorkSegmented label={i18nT("zoom")} value={value} onChange={onChange} options={ZOOMS} />
 }

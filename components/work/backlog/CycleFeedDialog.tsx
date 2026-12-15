@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * A project's cycles in another calendar (linear-12, part 4): a secret link of
@@ -12,13 +13,15 @@ import axiosInstance, { OWN_ERRORS } from "@/lib/axiosInstance"
 import { cycleFeedUrl } from "@/lib/work/backlog"
 
 export default function CycleFeedDialog({ projectId, onClose }: { projectId: string; onClose: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const url = cycleFeedUrl(projectId)
   const feed = useFeedLink(url)
   return (
     <FeedLinkDialog
       feed={feed}
-      title="Show cycles in your calendar"
-      description="Google Calendar, Apple Calendar and Outlook read this link and show each of this project's cycles as an all-day event, with how much of it is done. Anyone who has the link sees them, so keep it to yourself."
+      title={i18nT("showCyclesInYourCalendar")}
+      description={i18nT("googleCalendarAppleCalendarAnd2")}
       linkName="The cycles' calendar link"
       subject="the cycles' link"
       make={async () => (await axiosInstance.post(url, {}, OWN_ERRORS)).data.data as FeedLink}

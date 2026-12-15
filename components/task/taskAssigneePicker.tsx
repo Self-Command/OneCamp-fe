@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { displayNameOf, personKeywords } from "@/lib/personName"
 import React from "react"
@@ -39,6 +40,8 @@ type AssigneePickerProps = {
 }
 
 export function TaskAssigneePicker({ isAdmin, label, members, assignee, onChange, aiTeammates = [] }: AssigneePickerProps) {
+      const { t: i18nT } = useTranslation();
+    
 
     const resolve = (uuid: string): UserProfileDataInterface | undefined =>
         members.find((m) => m.user_uuid === uuid) || aiTeammates.find((m) => m.user_uuid === uuid)
@@ -74,23 +77,23 @@ export function TaskAssigneePicker({ isAdmin, label, members, assignee, onChange
                     <Combobox>
                         <ComboboxField
                             variant="inline"
-                            aria-label={assignee ? `${label}: ${displayNameOf(assignee)}` : `${label}: nobody`}
+                            aria-label={assignee ? `${label}: ${displayNameOf(assignee)}` : i18nT("nobody2", { value0: (label) })}
                             // The values' ink and weight: a ghost button's muted ink is a step lighter (DESIGN-BUILD-13).
                             className="max-w-[240px] font-[450] text-foreground"
                             icon={assignee ? <DesktopNavigationChatAvatar userInfo={assignee}/> : undefined}
-                            placeholder="Assign someone"
+                            placeholder={i18nT("assignSomeone")}
                         >
                             {assignee ? displayNameOf(assignee) : undefined}
                         </ComboboxField>
                         <ComboboxContent label={label} selected={assignee?.user_uuid ?? NOBODY}>
-                            <ComboboxInput placeholder="Find someone…" />
+                            <ComboboxInput placeholder={i18nT("findSomeone")} />
                             <ComboboxList>
-                                <ComboboxEmpty>Nobody by that name.</ComboboxEmpty>
+                                <ComboboxEmpty>{i18nT("nobodyByThatName")}</ComboboxEmpty>
                                 <ComboboxGroup>
                                     {/* Nobody, as a row to choose (W19's unassigned ghost), checked while no one is. */}
                                     <ComboboxItem value={NOBODY} keywords={["No one", "nobody", "unassign"]} checked={!assignee} onSelect={handleSelect} className="text-muted-foreground">
                                         <NobodyMark className="size-7 md:size-5" />
-                                        <span className="min-w-0 flex-1 truncate">No one</span>
+                                        <span className="min-w-0 flex-1 truncate">{i18nT("noOne")}</span>
                                     </ComboboxItem>
                                     {members.map((member) => row(member, false))}
                                 </ComboboxGroup>
@@ -105,7 +108,7 @@ export function TaskAssigneePicker({ isAdmin, label, members, assignee, onChange
                     // drawn at half strength (app/interaction.css).
                     <span className={cn(propertyValue, "max-w-[240px] hover:bg-transparent")}>
                         {assignee && <DesktopNavigationChatAvatar userInfo={assignee}/>}
-                        <span className={cn("truncate", !assignee && "text-muted-foreground")}>{assignee ? displayNameOf(assignee) : "Nobody"}</span>
+                        <span className={cn("truncate", !assignee && "text-muted-foreground")}>{assignee ? displayNameOf(assignee) : i18nT("nobody")}</span>
                     </span>
                 )}
             </div>

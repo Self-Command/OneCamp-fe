@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * InboxPage: the person's own Gmail inside OneCamp ("Mail" in design v3).
@@ -77,6 +78,8 @@ function typing(target: EventTarget | null): boolean {
 }
 
 export default function InboxPage() {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const dispatch = useDispatch()
   // The send hint's key: Ctrl off a Mac.
@@ -157,7 +160,7 @@ export default function InboxPage() {
       setThreads((cur) => [...(cur ?? []), ...page.threads])
       setNextToken(page.next_page_token)
     } catch (e) {
-      if (!handledAsConnection(e)) toast({ title: "Couldn't load more", description: apiErrorMessage(e, "Try again."), variant: "destructive" })
+      if (!handledAsConnection(e)) toast({ title: i18nT("couldnTLoadMore"), description: apiErrorMessage(e, i18nT("tryAgain2")), variant: "destructive" })
     } finally {
       setLoadingMore(false)
     }
@@ -196,7 +199,7 @@ export default function InboxPage() {
       const text = await summarizeThread(openId)
       if (seq === openSeq.current) setSummary(text)
     } catch (e) {
-      if (!handledAsConnection(e)) toast({ title: "No summary", description: apiErrorMessage(e, "Try again."), variant: "destructive" })
+      if (!handledAsConnection(e)) toast({ title: "No summary", description: apiErrorMessage(e, i18nT("tryAgain2")), variant: "destructive" })
     } finally {
       setSummarizing(false)
     }
@@ -303,7 +306,7 @@ export default function InboxPage() {
     return (
       <ConnectFrame
         spot={<SpotEnvelope />}
-        title="Your own inbox, in your own OneCamp"
+        title={i18nT("yourOwnInboxInYour")}
         body="This demo is shared by everyone who opens it, so it never connects anyone's Gmail: the next visitor would see your mail. On your own OneCamp, Mail reads your Gmail beside your work, and only you can see it."
         action={null}
       />
@@ -315,15 +318,15 @@ export default function InboxPage() {
     return (
       <ConnectFrame
         spot={<SpotEnvelope badge={reconnect ? "alert" : undefined} />}
-        title={reconnect ? "Reconnect Gmail" : "Bring your email into OneCamp"}
+        title={reconnect ? i18nT("reconnectGmail") : i18nT("bringYourEmailIntoOneCamp")}
         body={
           reconnect
             ? "Your Gmail connection expired or no longer has the access Mail needs. Connect it again to pick up where you left off."
             : "Read your inbox here, summarise long conversations, turn an email into a task, and reply without leaving the workspace."
         }
         action={
-          <Button onClick={() => void startConnect("gmail", "inbox").catch((e) => toast({ title: "Couldn't connect", description: apiErrorMessage(e, "Try again."), variant: "destructive" }))}>
-            {reconnect ? "Reconnect Gmail" : "Connect Gmail"}
+          <Button onClick={() => void startConnect("gmail", "inbox").catch((e) => toast({ title: i18nT("couldnTConnect"), description: apiErrorMessage(e, i18nT("tryAgain2")), variant: "destructive" }))}>
+            {reconnect ? i18nT("reconnectGmail") : i18nT("connectGmail")}
           </Button>
         }
         privacy
@@ -333,7 +336,7 @@ export default function InboxPage() {
 
   const header = (
     <div data-inbox-header="" className="flex h-[52px] shrink-0 items-center gap-3 border-b border-line pl-4 pr-3 md:pl-6">
-      <h1 className="text-title-3 font-semibold">Mail</h1>
+      <h1 className="text-title-3 font-semibold">{i18nT("mail")}</h1>
       <span className="grow" />
       <form
         role="search"
@@ -348,14 +351,14 @@ export default function InboxPage() {
           size="sm"
           value={query}
           onValueChange={setQuery}
-          placeholder="Search mail"
-          aria-label="Search mail"
+          placeholder={i18nT("searchMail")}
+          aria-label={i18nT("searchMail")}
           name="q"
           clearable={false}
           hint={<kbd className="kbd pointer-events-none">/</kbd>}
         />
       </form>
-      <Button variant="ghost" size="icon-sm" aria-label="Refresh" onClick={() => void load(applied)}>
+      <Button variant="ghost" size="icon-sm" aria-label={i18nT("refresh")} onClick={() => void load(applied)}>
         <RefreshCw className="size-4" />
       </Button>
     </div>
@@ -371,23 +374,23 @@ export default function InboxPage() {
           setApplied(query.trim())
         }}
       >
-        <SearchInput size="lg" value={query} onValueChange={setQuery} placeholder="Search mail" aria-label="Search mail (phone)" clearable={false} />
+        <SearchInput size="lg" value={query} onValueChange={setQuery} placeholder={i18nT("searchMail")} aria-label={i18nT("searchMailPhone")} clearable={false} />
       </form>
       {applied && threads && threads.length > 0 ? (
         <div className="flex h-10 shrink-0 items-center gap-2 px-4 text-meta text-ink-3">
           <span className="hub-chip-rest inline-flex h-[22px] items-center gap-1 rounded-sm pl-2 pr-1 text-meta font-medium text-ink-2">
             {applied}
-            <button type="button" aria-label="Clear search" onClick={() => { setQuery(""); setApplied("") }} className="grid size-4 place-items-center rounded-xs hover:bg-press">
+            <button type="button" aria-label={i18nT("clearSearch")} onClick={() => { setQuery(""); setApplied("") }} className="grid size-4 place-items-center rounded-xs hover:bg-press">
               <X className="size-3" />
             </button>
           </span>
-          <span className="tabular-nums">{threads.length === 1 ? "1 result" : `${threads.length} results`}</span>
+          <span className="tabular-nums">{threads.length === 1 ? i18nT("t1Result") : i18nT("results", { value0: (threads.length) })}</span>
         </div>
       ) : null}
       <div className="min-h-0 flex-1 overflow-y-auto py-1">
         {threads === null && (
           // The rows' own shape while the list loads, not a spinner.
-          <div role="status" aria-label="Loading your inbox">
+          <div role="status" aria-label={i18nT("loadingYourInbox")}>
             {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
               <HubRowSkeleton key={i} density="feed" />
             ))}
@@ -395,21 +398,19 @@ export default function InboxPage() {
         )}
         {listError && (
           <div data-inbox-state="error" className="mx-4 mt-4 flex items-center gap-3 rounded-lg bg-sunken px-4 py-3">
-            <p className="flex-1 text-ui text-ink-2">Gmail isn’t answering.<SaysLoadFailure /></p>
+            <p className="flex-1 text-ui text-ink-2">{i18nT("gmailIsnTAnswering")}<SaysLoadFailure /></p>
             <Button variant="ghost" size="sm" onClick={() => void load(applied)}>
-              Try again
-            </Button>
+              {i18nT("tryAgain")}</Button>
           </div>
         )}
         {threads && threads.length === 0 && !listError && (
           applied ? (
             <div data-inbox-state="search" className="flex flex-col items-start px-6 pt-16">
               <SpotSearchV3 className="mb-4" />
-              <p className="text-heading font-semibold text-foreground">Nothing matches “{applied}”</p>
-              <p className="mt-1 text-ui text-ink-2">Check the spelling, or try fewer words.</p>
+              <p className="text-heading font-semibold text-foreground">{i18nT("nothingMatches4")}{applied}”</p>
+              <p className="mt-1 text-ui text-ink-2">{i18nT("checkTheSpellingOrTry2")}</p>
               <Button variant="secondary" size="sm" className="mt-4" onClick={() => { setQuery(""); setApplied("") }}>
-                Show the whole inbox
-              </Button>
+                {i18nT("showTheWholeInbox")}</Button>
             </div>
           ) : (
             <InboxZero />
@@ -445,12 +446,12 @@ export default function InboxPage() {
                   {t.messages > 1 && <span className="ml-1.5 text-meta font-book tabular-nums text-ink-3">{t.messages}</span>}
                 </button>
               }
-              second={<span className="text-foreground">{t.subject || "(no subject)"}</span>}
+              second={<span className="text-foreground">{t.subject || i18nT("noSubject2")}</span>}
               meta={shortDate(t.date)}
               tools={
                 aiAvailable ? (
                   <HubToolButton
-                    label="Summarise"
+                    label={i18nT("summarise")}
                     shortcut="S"
                     onClick={() => {
                       wantSummary.current = true
@@ -471,8 +472,7 @@ export default function InboxPage() {
           <div className="p-3">
             <Button variant="ghost" size="sm" className="w-full" onClick={() => void loadMore()} disabled={loadingMore}>
               {loadingMore && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Load more
-            </Button>
+              {i18nT("loadMore")}</Button>
           </div>
         )}
       </div>
@@ -485,13 +485,13 @@ export default function InboxPage() {
         // The one centred empty state in the hub: the pane is the frame.
         <div className="m-auto flex flex-col items-center gap-3 text-center">
           <SpotEnvelope size={64} />
-          <p className="text-ui text-ink-2">Pick a conversation</p>
+          <p className="text-ui text-ink-2">{i18nT("pickAConversation")}</p>
         </div>
       )}
       {openId && (
         <>
           <div data-inbox-thread-bar="" className="flex min-h-14 shrink-0 items-start gap-2 border-b border-line px-3 py-3 md:px-6">
-            <Button variant="ghost" size="icon" className="size-11 shrink-0 md:hidden" onClick={() => setOpenId(null)} aria-label="Back to the inbox">
+            <Button variant="ghost" size="icon" className="size-11 shrink-0 md:hidden" onClick={() => setOpenId(null)} aria-label={i18nT("backToTheInbox")}>
               <ArrowLeft className="h-4 w-4" />
             </Button>
             <div className="mr-auto min-w-0 flex-1 self-center">
@@ -500,18 +500,16 @@ export default function InboxPage() {
             </div>
             <div className="flex shrink-0 items-center gap-1.5 self-center">
               {aiAvailable && (
-                <Button variant="secondary" size="sm" onClick={() => void summarize()} disabled={!thread || summarizing} title="Summarise (S)">
+                <Button variant="secondary" size="sm" onClick={() => void summarize()} disabled={!thread || summarizing} title={i18nT("summariseS")}>
                   <Sparkles className="size-3.5 text-agent" />
-                  Summarise
-                </Button>
+                  {i18nT("summarise")}</Button>
               )}
-              <Button variant="secondary" size="sm" onClick={makeTask} disabled={!thread} title="Make a task (T)">
-                <CircleCheck className="size-3.5" /> Make a task
-              </Button>
+              <Button variant="secondary" size="sm" onClick={makeTask} disabled={!thread} title={i18nT("makeATaskT")}>
+                <CircleCheck className="size-3.5" /> {i18nT("makeATask")}</Button>
               {thread && <requestButton.Part thread={thread.id} quote={requestQuote} />}
               {thread && (
                 <Button asChild variant="ghost" size="icon-sm">
-                  <a href={thread.gmail_url} target="_blank" rel="noopener noreferrer" aria-label="Open in Gmail" title="Open in Gmail (O)">
+                  <a href={thread.gmail_url} target="_blank" rel="noopener noreferrer" aria-label={i18nT("openInGmail")} title={i18nT("openInGmailO")}>
                     <ExternalLink className="size-4" />
                   </a>
                 </Button>
@@ -523,7 +521,7 @@ export default function InboxPage() {
               {threadError && <p className="text-ui-sm text-danger-ink">{threadError}</p>}
               {!thread && !threadError && (
                 // A message's own shape while the conversation opens, no box.
-                <div role="status" aria-label="Opening the conversation">
+                <div role="status" aria-label={i18nT("openingTheConversation")}>
                   <div className="mb-3 flex items-center gap-3">
                     <span className="size-7 animate-shimmer rounded-full bg-press" />
                     <span className="h-3.5 w-40 animate-shimmer rounded-sm bg-press" />
@@ -554,8 +552,7 @@ export default function InboxPage() {
                   <p role="alert" className="mb-2 flex items-center gap-2 text-meta text-danger-ink">
                     {sendError}
                     <button type="submit" className="font-medium underline-offset-2 hover:underline">
-                      Try again
-                    </button>
+                      {i18nT("tryAgain")}</button>
                   </p>
                 ) : null}
                 <div data-inbox-composer="" className="composer-card flex min-h-[76px] flex-col rounded-lg bg-raised p-3">
@@ -569,8 +566,8 @@ export default function InboxPage() {
                         void send()
                       }
                     }}
-                    placeholder={`Reply to ${senderName(thread.messages[thread.messages.length - 1]?.from || "") || "them"}…`}
-                    aria-label="Reply"
+                    placeholder={i18nT("replyTo", { value0: (senderName(thread.messages[thread.messages.length - 1]?.from || "") || i18nT("replyToThem")) })}
+                    aria-label={i18nT("reply")}
                     rows={2}
                     className="min-h-10 w-full flex-1 resize-none bg-transparent text-ui text-foreground outline-none placeholder:text-ink-3"
                   />
@@ -580,7 +577,7 @@ export default function InboxPage() {
                     </span>
                     <button
                       type="submit"
-                      aria-label="Send reply"
+                      aria-label={i18nT("sendReply")}
                       disabled={!reply.trim() || sending}
                       className={cn(
                         "grid size-7 place-items-center rounded-md transition-colors",
@@ -612,6 +609,8 @@ export default function InboxPage() {
 
 /** Connect, reconnect and the demo's explanation (I2): a 440px column at 18vh. */
 function ConnectFrame({ spot, title, body, action, privacy }: { spot: React.ReactNode; title: string; body: string; action?: React.ReactNode; privacy?: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <div data-inbox-connect="" className="mx-auto flex w-full max-w-[440px] flex-col items-center px-6 pt-[18vh] text-center">
       {spot}
@@ -620,8 +619,7 @@ function ConnectFrame({ spot, title, body, action, privacy }: { spot: React.Reac
       {action ? <div className="mt-5">{action}</div> : null}
       {privacy ? (
         <p className="mt-3 flex items-center gap-1.5 text-meta text-ink-3">
-          <Lock className="size-3" /> Only you can see your mail here.
-        </p>
+          <Lock className="size-3" /> {i18nT("onlyYouCanSeeYour")}</p>
       ) : null}
     </div>
   )
@@ -629,19 +627,20 @@ function ConnectFrame({ spot, title, body, action, privacy }: { spot: React.Reac
 
 /** The AI's summary (I7): sunken, the agent's 2px bar, Regenerate. */
 function SummaryBlock({ text, thinking, messages, onRegenerate }: { text: string; thinking: boolean; messages: number; onRegenerate: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <div data-inbox-summary="" className="hub-agent-bar hub-pop mb-5 rounded-lg bg-sunken px-3.5 py-3">
       <div className="flex items-center gap-1.5">
         <Sparkles className="size-3 text-agent-ink" />
-        <span className="text-meta font-semibold text-agent-ink">Summary</span>
+        <span className="text-meta font-semibold text-agent-ink">{i18nT("summary")}</span>
         {!thinking ? (
           <Button variant="ghost" size="xs" className="ml-auto" onClick={onRegenerate}>
-            Regenerate
-          </Button>
+            {i18nT("regenerate")}</Button>
         ) : null}
       </div>
       {thinking ? (
-        <p className="hub-shimmer mt-1.5 text-ui">Reading {messages} {messages === 1 ? "message" : "messages"}…</p>
+        <p className="hub-shimmer mt-1.5 text-ui">{i18nT("reading")}{" "}{messages} {messages === 1 ? "message" : "messages"}…</p>
       ) : (
         <p className="hub-stream-chunk mt-1.5 whitespace-pre-wrap text-ui text-foreground">{text}</p>
       )}
@@ -684,6 +683,8 @@ function Conversation({ messages, gmailUrl }: { messages: InboxMessage[]; gmailU
 }
 
 function Message({ m, gmailUrl }: { m: InboxMessage; gmailUrl: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const [showQuoted, setShowQuoted] = useState(false)
   const { body, quoted } = useMemo(() => splitQuoted(m.body), [m.body])
   return (
@@ -702,7 +703,7 @@ function Message({ m, gmailUrl }: { m: InboxMessage; gmailUrl: string }) {
           <>
             <button
               type="button"
-              aria-label={showQuoted ? "Hide the quoted text" : "Show the quoted text"}
+              aria-label={showQuoted ? i18nT("hideTheQuotedText") : i18nT("showTheQuotedText")}
               aria-expanded={showQuoted}
               onClick={() => setShowQuoted((s) => !s)}
               className="hub-chip-rest mt-2 grid h-4 w-8 place-items-center rounded-sm text-ink-3 hover:text-foreground"
@@ -714,11 +715,10 @@ function Message({ m, gmailUrl }: { m: InboxMessage; gmailUrl: string }) {
         ) : null}
         {(m.truncated || (m.attachments ?? 0) > 0) && (
           <p className="mt-3 text-meta text-ink-3">
-            {m.truncated ? "This email is long and was shortened here. " : ""}
-            {(m.attachments ?? 0) > 0 ? `${m.attachments} attachment${m.attachments === 1 ? "" : "s"}: ` : ""}
+            {m.truncated ? i18nT("thisEmailIsLongAnd") : ""}
+            {(m.attachments ?? 0) > 0 ? i18nT("attachment", { value0: (m.attachments), value1: ((m.attachments === 1 ? "" : i18nT("attachmentS"))) }) : ""}
             <a href={gmailUrl} target="_blank" rel="noopener noreferrer" className="underline">
-              open in Gmail
-            </a>
+              {i18nT("openInGmail2")}</a>
           </p>
         )}
       </div>
@@ -732,6 +732,8 @@ function Message({ m, gmailUrl }: { m: InboxMessage; gmailUrl: string }) {
  * (celebrateOnce); both stand still for reduced motion.
  */
 function InboxZero() {
+    const { t: i18nT } = useTranslation();
+  
   const ref = useRef<HTMLSpanElement>(null)
   useEffect(() => {
     springPop(ref.current)
@@ -742,8 +744,8 @@ function InboxZero() {
       <span ref={ref} data-inbox-zero="" className="inline-flex">
         <SpotEnvelope size={96} hue="moss" badge="done" />
       </span>
-      <p className="mt-4 text-heading font-semibold text-foreground">Inbox zero</p>
-      <p className="mt-1 text-ui text-ink-2">Nothing new in Gmail. Back to the work.</p>
+      <p className="mt-4 text-heading font-semibold text-foreground">{i18nT("inboxZero")}</p>
+      <p className="mt-1 text-ui text-ink-2">{i18nT("nothingNewInGmailBack")}</p>
     </div>
   )
 }

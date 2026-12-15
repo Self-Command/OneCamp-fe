@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { avatarSeed } from "@/lib/utils/getAvatarColor"
 import { isComposingKey } from "@/lib/keys/ime"
@@ -264,6 +265,8 @@ export function CopyLinkButton({
   className?: string
   icon?: LucideIcon
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [copied, setCopied] = React.useState(false)
   return (
     <Button
@@ -282,7 +285,7 @@ export function CopyLinkButton({
       ) : (
         <Icon key="link" className="size-3.5" aria-hidden="true" />
       )}
-      {copied ? "Copied" : label}
+      {copied ? i18nT("copied") : label}
     </Button>
   )
 }
@@ -296,12 +299,13 @@ export function CopyLinkButton({
  * sheet's footer stands Done off it (app/overlay.css 8b), never a foot of its own.
  */
 export function ShareFooter({ onDone, href, link = true }: { onDone: () => void; href?: string; /** false where there is no link to copy (a calendar). */ link?: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <div data-sheet-footer="" className={cn("sticky bottom-0 flex items-center border-t border-line bg-sheet px-5 py-3", link ? "justify-between" : "justify-end")}>
       {link ? <CopyLinkButton href={href} /> : null}
       <Button variant="ghost" size="sm" onClick={onDone}>
-        Done
-      </Button>
+        {i18nT("done")}</Button>
     </div>
   )
 }
@@ -333,11 +337,13 @@ export const untilIn = (days: number, now = Date.now()): string | null => (days 
 
 /** "Until 20 Oct" under a person's name. */
 export function UntilNote({ until }: { until?: string | null }) {
+    const { t: i18nT } = useTranslation();
+  
   if (!until) return null
   return (
     <span className="inline-flex items-center gap-1 text-meta text-ink-3" data-share-until="">
       <Clock aria-hidden="true" className="size-3" />
-      Until {shortDate(new Date(until))}
+      {i18nT("until")}{" "}{shortDate(new Date(until))}
     </span>
   )
 }
@@ -365,6 +371,8 @@ export function LevelMenu<L extends GrantLevel>({
   onRemove?: () => void
   canEdit: boolean
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const label = ACCESS_LEVEL_LABEL[value]
   if (!canEdit)
     return (
@@ -396,12 +404,11 @@ export function LevelMenu<L extends GrantLevel>({
             <DropdownMenuSub>
               <DropdownMenuSubTrigger className="gap-2">
                 <Clock className="size-3.5 text-ink-3" aria-hidden="true" />
-                Access ends
-              </DropdownMenuSubTrigger>
+                {i18nT("accessEnds")}</DropdownMenuSubTrigger>
               <DropdownMenuSubContent>
                 {UNTIL_CHOICES.map((c) => (
                   <DropdownMenuItem key={c.label} onSelect={() => onUntil(untilIn(c.days))}>
-                    {c.days ? `In ${c.label}` : c.label}
+                    {c.days ? i18nT("in5", { value0: (c.label) }) : c.label}
                   </DropdownMenuItem>
                 ))}
               </DropdownMenuSubContent>
@@ -412,8 +419,7 @@ export function LevelMenu<L extends GrantLevel>({
           <>
             <DropdownMenuSeparator />
             <DropdownMenuItem onSelect={onRemove} className="text-danger-ink focus:text-danger-ink">
-              Remove access
-            </DropdownMenuItem>
+              {i18nT("removeAccess")}</DropdownMenuItem>
           </>
         ) : null}
       </DropdownMenuContent>
@@ -423,6 +429,8 @@ export function LevelMenu<L extends GrantLevel>({
 
 /** A team with access: its tile, its name and how many are in it, and its level. */
 export function ShareTeamRow({ name, members, until, children }: { name: string; members: number; until?: string | null; children: React.ReactNode }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <div className="flex min-h-11 items-center gap-3 rounded-lg py-1" data-share-team="">
       <span className="inline-flex shrink-0">
@@ -433,7 +441,7 @@ export function ShareTeamRow({ name, members, until, children }: { name: string;
       <div className="min-w-0 flex-1">
         <span className="block truncate text-ui font-medium text-ink">{name}</span>
         <span className="flex items-center gap-2 text-meta text-ink-3">
-          {members === 1 ? "1 person" : `${members} people`}
+          {members === 1 ? i18nT("t1Person") : i18nT("people2", { value0: (members) })}
           <UntilNote until={until} />
         </span>
       </div>
@@ -518,6 +526,8 @@ export function ShareTokenInvite({
   /** Whose people the search finds: the workspace's, or a project's (a task's), which offers no workspace invite. */
   from?: "workspace" | "project"
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [query, setQuery] = React.useState("")
   const [found, setFound] = React.useState<{ q: string; people: UserProfileDataInterface[]; failed?: boolean } | null>(null)
   const [picked, setPicked] = React.useState<InvitePick[]>([])
@@ -594,14 +604,14 @@ export function ShareTokenInvite({
       setUntil(null)
     } catch (e) {
       // A refusal in the server's words (an editor's invite past their own level, say).
-      setError(saidHere(e, "Couldn't invite them. Try again."))
+      setError(saidHere(e, i18nT("couldnTInviteThemTry")))
     } finally {
       setBusy(false)
     }
   }
   const noneBox = (row?: React.ReactNode) => (
     <div className="content-float absolute inset-x-0 top-full z-10 mt-1 rounded-xl bg-raised p-1 shadow-e3" data-share-invite-none="">
-      <p className="px-2 py-1.5 text-ui-sm text-ink-2">{from === "project" ? "No one in the project matches" : "No one in your workspace matches"}</p>
+      <p className="px-2 py-1.5 text-ui-sm text-ink-2">{from === "project" ? i18nT("noOneInTheProject") : i18nT("noOneInYourWorkspace")}</p>
       {row}
     </div>
   )
@@ -620,7 +630,7 @@ export function ShareTokenInvite({
               <span className="truncate">{p.name}</span>
               <button
                 type="button"
-                aria-label={`Remove ${p.name}`}
+                aria-label={i18nT("remove2", { value0: (p.name) })}
                 onClick={(e) => {
                   e.stopPropagation()
                   setPicked((all) => all.filter((x) => x.id !== p.id))
@@ -653,8 +663,8 @@ export function ShareTokenInvite({
                 setPicked((p) => p.slice(0, -1))
               }
             }}
-            placeholder={picked.length ? "" : (placeholder ?? (ownsTeams ? "Add people or teams" : "Add people by name or email"))}
-            aria-label={ownsTeams ? "Add people or teams" : "Add people"}
+            placeholder={picked.length ? "" : (placeholder ?? (ownsTeams ? i18nT("addPeopleOrTeams") : i18nT("addPeopleByNameOr")))}
+            aria-label={ownsTeams ? i18nT("addPeopleOrTeams") : i18nT("addPeople")}
             role="combobox"
             aria-expanded={options.length > 0 || offer}
             aria-controls={listId}
@@ -668,7 +678,7 @@ export function ShareTokenInvite({
                   variant="ghost"
                   size="sm"
                   className="ml-auto h-6 shrink-0 gap-1 px-1.5 text-ui-sm font-medium text-ink-2 @max-[26.25rem]:ml-0"
-                  aria-label={`Role: ${roleLabel}${until ? `, until ${shortDate(new Date(until))}` : ""}`}
+                  aria-label={i18nT("role", { value0: (roleLabel), value1: ((until ? i18nT("roleUntil", { value0: (shortDate(new Date(until))) }) : "")) })}
                   data-share-invite-level=""
                 >
                   {roleLabel}
@@ -707,12 +717,12 @@ export function ShareTokenInvite({
                     <DropdownMenuSub>
                       <DropdownMenuSubTrigger className="gap-2">
                         <Clock className="size-3.5 text-ink-3" aria-hidden="true" />
-                        {until ? `Until ${shortDate(new Date(until))}` : "Access ends"}
+                        {until ? i18nT("until3", { value0: (shortDate(new Date(until))) }) : i18nT("accessEnds")}
                       </DropdownMenuSubTrigger>
                       <DropdownMenuSubContent>
                         {UNTIL_CHOICES.map((c) => (
                           <DropdownMenuItem key={c.label} onSelect={() => setUntil(untilIn(c.days))}>
-                            {c.days ? `In ${c.label}` : c.label}
+                            {c.days ? i18nT("in5", { value0: (c.label) }) : c.label}
                           </DropdownMenuItem>
                         ))}
                       </DropdownMenuSubContent>
@@ -725,8 +735,7 @@ export function ShareTokenInvite({
         </div>
         {picked.length > 0 ? (
           <Button size="sm" onClick={() => void invite()} busy={busy} className="shrink-0" data-share-invite="">
-            Invite
-          </Button>
+            {i18nT("invite3")}</Button>
         ) : (
           <kbd className="kbd mt-2 shrink-0 max-sm:hidden" aria-hidden="true">
             ⏎
@@ -734,7 +743,7 @@ export function ShareTokenInvite({
         )}
       </div>
       {options.length > 0 ? (
-        <ul id={listId} role="listbox" aria-label={ownsTeams ? "People and teams" : "People"} className="content-float absolute inset-x-0 top-full z-10 mt-1 max-h-56 overflow-y-auto rounded-xl bg-raised p-1 shadow-e3">
+        <ul id={listId} role="listbox" aria-label={ownsTeams ? i18nT("peopleAndTeams") : i18nT("people")} className="content-float absolute inset-x-0 top-full z-10 mt-1 max-h-56 overflow-y-auto rounded-xl bg-raised p-1 shadow-e3">
           {options.map((o, i) => {
             const has = existing.has(o.id)
             return (
@@ -759,12 +768,12 @@ export function ShareTokenInvite({
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-ui-sm font-medium text-ink">{o.name}</span>
                   {o.kind === "team" ? (
-                    <span className="block truncate text-meta text-ink-3">Team{o.members !== undefined ? ` · ${o.members === 1 ? "1 person" : `${o.members} people`}` : ""}</span>
+                    <span className="block truncate text-meta text-ink-3">{i18nT("team")}{o.members !== undefined ? ` · ${o.members === 1 ? "1 person" : `${o.members} people`}` : ""}</span>
                   ) : o.user.user_email_id ? (
                     <span className="block truncate text-meta text-ink-3">{o.user.user_email_id}</span>
                   ) : null}
                 </span>
-                {has ? <span className="shrink-0 text-meta text-ink-3">Already has access</span> : null}
+                {has ? <span className="shrink-0 text-meta text-ink-3">{i18nT("alreadyHasAccess")}</span> : null}
               </li>
             )
           })}
@@ -784,10 +793,11 @@ export function ShareTokenInvite({
 
 /** The dialog's foot line: every change to who can open a doc is recorded (A6's audit). */
 export function ShareRecordedNote() {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <span className="inline-flex items-center gap-1.5 text-meta text-ink-3" data-share-recorded="">
       <ShieldCheck aria-hidden="true" className="size-3.5" />
-      Sharing changes are recorded.
-    </span>
+      {i18nT("sharingChangesAreRecorded")}</span>
   )
 }

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useMemo, useState } from "react"
 import { ComboboxEmpty, ComboboxGroup, ComboboxInput, ComboboxItem, ComboboxList } from "@/components/ui/combobox"
@@ -43,6 +44,8 @@ export interface TaskFinderProps {
  * TaskFinderRow; a finished task is never offered.
  */
 export function TaskFinder({ onPick, dueBy }: TaskFinderProps) {
+    const { t: i18nT } = useTranslation();
+  
   const [text, setText] = useState("")
   const search = useDebounce(text, 200).trim()
   const { data, isLoading } = useFetch<UserInfoRawInterface>(taskFinderQuery(search, dueBy), undefined, { keepPreviousData: true, revalidateOnFocus: false })
@@ -51,13 +54,13 @@ export function TaskFinder({ onPick, dueBy }: TaskFinderProps) {
 
   return (
     <>
-      <ComboboxInput value={text} onValueChange={setText} placeholder="Find one of your tasks…" />
+      <ComboboxInput value={text} onValueChange={setText} placeholder={i18nT("findOneOfYourTasks")} />
       <ComboboxList>
         <ComboboxEmpty>
-          {isLoading && !data ? "Looking for your tasks…" : search ? `No open task of yours matches “${search}”.` : `Nothing of yours is due by ${by}. Type a task's name to find it.`}
+          {isLoading && !data ? i18nT("lookingForYourTasks") : search ? i18nT("noOpenTaskOfYours", { value0: (search) }) : i18nT("nothingOfYoursIsDue", { value0: (by) })}
         </ComboboxEmpty>
         {tasks.length ? (
-          <ComboboxGroup heading={search ? "Your tasks" : `Due by ${by}`}>
+          <ComboboxGroup heading={search ? i18nT("yourTasks") : i18nT("dueBy", { value0: (by) })}>
             {tasks.map((t) => (
               <ComboboxItem key={t.task_uuid} value={t.task_uuid} onSelect={() => onPick(t)} className="items-start gap-2.5 py-1.5">
                 <TaskFinderRow task={t} />

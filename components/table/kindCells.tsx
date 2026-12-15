@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Tables B1's cells (D-TB-3, STEP5 spec E) that aren't text or a select's
 // chips: people's faces, a long text's first lines, a rating's stars, and what
@@ -48,6 +49,8 @@ export function PeopleCell({
   readOnly?: boolean
   onCommit: (v: unknown) => Promise<boolean>
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const saved = React.useMemo<RelationRef[]>(() => (Array.isArray(value) ? (value as RelationRef[]) : []), [value])
   const [refs, setRefs] = React.useState(saved)
   React.useEffect(() => setRefs(saved), [saved])
@@ -71,8 +74,7 @@ export function PeopleCell({
       {body}
       {refs.length === 0 ? (
         <span className="text-ui text-ink-3 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 [@media(hover:none)]:pointer-events-auto">
-          Add someone
-        </span>
+          {i18nT("addSomeone")}</span>
       ) : null}
     </button>
   )
@@ -163,6 +165,8 @@ export function LongTextCell({
  * stands in while the sheet loads.
  */
 function LongTextSheet({ name, value, onSave, onClose }: { name: string; value: string; onSave: (text: string) => void; onClose: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const { text, setText, edited } = useLongTextDraft(value)
   return (
     <ResponsiveDialog
@@ -171,16 +175,14 @@ function LongTextSheet({ name, value, onSave, onClose }: { name: string; value: 
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
-            Cancel
-          </Button>
+            {i18nT("cancel")}</Button>
           <Button
             onClick={() => {
               if (edited) onSave(text)
               onClose()
             }}
           >
-            Save
-          </Button>
+            {i18nT("save")}</Button>
         </>
       }
     >
@@ -210,6 +212,8 @@ export function RatingCell({
   readOnly?: boolean
   onCommit: (v: unknown) => Promise<boolean>
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const max = ratingMax(field)
   const saved = typeof value === "number" && value >= 1 ? Math.min(Math.round(value), max) : 0
   const [shown, setShown] = React.useState(saved)
@@ -256,7 +260,7 @@ export function RatingCell({
             key={n}
             type="button"
             tabIndex={-1}
-            aria-label={n === shown ? `Clear the rating of ${n}` : `Rate ${n} of ${max}`}
+            aria-label={n === shown ? i18nT("clearTheRatingOf", { value0: (n) }) : i18nT("rateOf", { value0: (n), value1: (max) })}
             aria-pressed={n === shown}
             onPointerEnter={() => setPreview(n)}
             onClick={() => rate(n)}

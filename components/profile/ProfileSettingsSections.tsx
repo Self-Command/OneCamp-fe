@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The parts of "your profile" that save the moment they change: how the app
 // looks, the Google Calendar link, and the ways you sign in. One copy, used by
@@ -72,12 +73,14 @@ function ThemeMiniature({ mode }: { mode: "light" | "dark" | "system" }) {
  * keys move to the next theme and choose it.
  */
 export function ThemePicker({ value, onChoose }: { value: string; onChoose: (v: string) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <RadioGroupPrimitive.Root
       value={value}
       onValueChange={onChoose}
       orientation="horizontal"
-      aria-label="Theme"
+      aria-label={i18nT("theme")}
       data-theme-picker=""
       className="you-themes"
     >
@@ -105,8 +108,10 @@ const accentName = (key: string) => (key === "onecamp" ? "OneCamp" : key.charAt(
  * re-themes the app live, and the frame's glow crossfades to the new hue.
  */
 export function AccentSwatches({ value, onChoose }: { value: string; onChoose: (v: string) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
-    <div role="radiogroup" aria-label="Accent colour" data-accent-swatches="" className="you-swatches">
+    <div role="radiogroup" aria-label={i18nT("accentColour")} data-accent-swatches="" className="you-swatches">
       {VALID_COLOR_THEMES.map((color) => {
         const on = value === color
         return (
@@ -137,6 +142,8 @@ const themeName = (v: string) => THEMES.find((t) => t.value === v)?.label ?? v
  * on the toast (design-14: every change saved with a tick and undo).
  */
 export function AppearanceSection() {
+    const { t: i18nT } = useTranslation();
+  
   const { theme, setTheme } = useTheme()
   const { activeTheme, setActiveTheme } = useThemeConfig()
   const themeSave = useSaveStatus()
@@ -151,19 +158,17 @@ export function AppearanceSection() {
     return accentSave.run(async () => {}, { what: `Accent: ${accentName(to)}`, undo: () => chooseAccent(from) })
   }
   return (
-    <SettingsSection title="Appearance" description="Changes as you pick, on this device.">
+    <SettingsSection title={i18nT("appearance")} description={i18nT("changesAsYouPickOn")}>
       <SettingsList>
         <div className="set-row space-y-3">
           <p className="flex items-center gap-2 text-sm font-medium">
-            Theme
-            <SavedTick status={themeSave.status} />
+            {i18nT("theme")}<SavedTick status={themeSave.status} />
           </p>
           <ThemePicker value={mode} onChoose={(v) => void chooseTheme(v)} />
         </div>
         <div className="set-row space-y-3">
           <p className="flex items-center gap-2 text-sm font-medium">
-            Accent colour
-            <SavedTick status={accentSave.status} />
+            {i18nT("accentColour")}<SavedTick status={accentSave.status} />
           </p>
           <AccentSwatches value={activeTheme} onChoose={(v) => void chooseAccent(v)} />
         </div>
@@ -184,11 +189,13 @@ type CalendarStatus = { isConnected: boolean; taskSyncEnabled: boolean }
  * that was already linked.
  */
 export function CalendarSection() {
+    const { t: i18nT } = useTranslation();
+  
   // The demo connects nobody's own calendar (NoPersonalAccountsInDemo).
   const demoVisitor = useDemoVisitor()
   if (demoVisitor) {
     return (
-      <SettingsSection title="Calendar" description="Your OneCamp tasks on your own calendar.">
+      <SettingsSection title={i18nT("calendar")} description={i18nT("yourOneCampTasksOnYour")}>
         <p data-demo-keeps="accounts" className="text-ui-sm text-ink-2 text-pretty">{DEMO_ACCOUNTS_LINE}</p>
       </SettingsSection>
     )
@@ -198,6 +205,8 @@ export function CalendarSection() {
 
 /** Google Calendar's card, for anyone the server lets connect one. */
 function ConnectedCalendarSection() {
+    const { t: i18nT } = useTranslation();
+  
   const confirm = useConfirm()
   // null while it loads, "failed" when it couldn't be read.
   const [status, setStatus] = useState<CalendarStatus | null | "failed">(null)
@@ -216,7 +225,7 @@ function ConnectedCalendarSection() {
     load()
   }, [load])
 
-  const say = (what: string, e: unknown) => setProblem(`${what} ${apiErrorMessage(e, "Try again in a moment.")}`)
+  const say = (what: string, e: unknown) => setProblem(`${what} ${apiErrorMessage(e, i18nT("tryAgainInAMoment"))}`)
 
   const connect = async () => {
     setProblem("")
@@ -230,9 +239,9 @@ function ConnectedCalendarSection() {
 
   const disconnect = () =>
     confirm({
-      title: "Disconnect Google Calendar?",
-      description: "OneCamp stops putting your task due dates on your calendar. You can connect it again any time.",
-      confirmText: "Disconnect calendar",
+      title: i18nT("disconnectGoogleCalendar"),
+      description: i18nT("oneCampStopsPuttingYourTask"),
+      confirmText: i18nT("disconnectCalendar"),
       destructive: true,
       onConfirm: async () => {
         setProblem("")
@@ -259,10 +268,10 @@ function ConnectedCalendarSection() {
   const loaded = status !== null && status !== "failed" ? status : null
   const connected = !!loaded?.isConnected
   return (
-    <SettingsSection title="Calendar" description="Your OneCamp tasks on your own calendar.">
+    <SettingsSection title={i18nT("calendar")} description={i18nT("yourOneCampTasksOnYour")}>
       <SettingsList>
         {status === null ? (
-          <div role="status" aria-label="Checking your Google Calendar connection" className="contents">
+          <div role="status" aria-label={i18nT("checkingYourGoogleCalendarConnection")} className="contents">
             <SettingsRowsSkeleton rows={1} control="button" />
           </div>
         ) : status === "failed" ? (
@@ -273,10 +282,10 @@ function ConnectedCalendarSection() {
               <Calendar className="size-4" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium">Google Calendar</p>
+              <p className="text-sm font-medium">{i18nT("googleCalendar")}</p>
               <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
                 <span aria-hidden="true" className={cn("size-1.5 rounded-full", connected ? "bg-success" : "bg-ink-3")} />
-                {connected ? "Connected" : "Not connected"}
+                {connected ? i18nT("connected") : i18nT("notConnected")}
               </p>
             </div>
             {/* Named for what it does, which the row's label is not. */}
@@ -284,16 +293,16 @@ function ConnectedCalendarSection() {
               variant="secondary"
               size="sm"
               type="button"
-              aria-label={connected ? "Disconnect Google Calendar" : "Connect Google Calendar"}
+              aria-label={connected ? i18nT("disconnectGoogleCalendar2") : i18nT("connectGoogleCalendar")}
               onClick={connected ? disconnect : () => void connect()}
             >
-              {connected ? "Disconnect" : "Connect"}
+              {connected ? i18nT("disconnect") : i18nT("connect")}
             </Button>
           </div>
         )}
         {connected && (
           <SwitchRow
-            label="Put task due dates on my calendar"
+            label={i18nT("putTaskDueDatesOn")}
             checked={!!loaded?.taskSyncEnabled}
             status={sync.status}
             onChange={(v) => void toggleSync(v)}
@@ -315,16 +324,18 @@ function ConnectedCalendarSection() {
  * instead (useDemoVisitor).
  */
 export function SigningInSection() {
+    const { t: i18nT } = useTranslation();
+  
   const demoVisitor = useDemoVisitor()
   if (demoVisitor) {
     return (
-      <SettingsSection title="Sign-in and security">
+      <SettingsSection title={i18nT("signInAndSecurity")}>
         <p data-demo-keeps="sign-in" className="text-ui-sm text-ink-2 text-pretty">{DEMO_SIGN_IN_LINE}</p>
       </SettingsSection>
     )
   }
   return (
-    <SettingsSection title="Sign-in and security" description="Each of these saves as soon as you finish it.">
+    <SettingsSection title={i18nT("signInAndSecurity")} description={i18nT("eachOfTheseSavesAs")}>
       <SettingsList>
         <ChangePasswordSection />
         <TwoFactorSection />

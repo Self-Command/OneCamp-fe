@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * WorkspaceMemoryPanel — the "what does my workspace know" surface.
@@ -192,6 +193,8 @@ function WorkspaceMemoryPanel({
   channelUUID,
   channelName,
 }: WorkspaceMemoryPanelProps = {}) {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const router = useRouter()
   const channels = useSelector((s: RootState) => s.users.userSidebar.userChannels)
@@ -388,7 +391,7 @@ function WorkspaceMemoryPanel({
           setItems((cur) =>
             cur.some((i) => i.id === id) ? cur : [...cur, item],
           )
-          toast({ title: "Action failed", description: apiErrorMessage(e, "Try again in a moment."), variant: "destructive" })
+          toast({ title: i18nT("actionFailed"), description: apiErrorMessage(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
         }
       }
 
@@ -410,8 +413,7 @@ function WorkspaceMemoryPanel({
         action: (
           <ToastAction altText="Undo" onClick={undo}>
             <RotateCcw className="h-3.5 w-3.5 mr-1" />
-            Undo
-          </ToastAction>
+            {i18nT("undo")}</ToastAction>
         ),
       })
     },
@@ -431,11 +433,11 @@ function WorkspaceMemoryPanel({
     setItems((cur) => cur.filter((i) => i.id !== item.id))
     try {
       await updateMemoryStatus(item.id, "open")
-      toast({ title: "Reopened" })
+      toast({ title: i18nT("reopened") })
     } catch (e: unknown) {
       setItems((cur) => (cur.some((i) => i.id === item.id) ? cur : [...cur, item]))
       saysWriteFailure(e)
-      toast({ title: "Couldn't reopen", description: apiErrorMessage(e, "Try again in a moment."), variant: "destructive" })
+      toast({ title: i18nT("couldnTReopen"), description: apiErrorMessage(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
     } finally {
       setBusyId(null)
     }
@@ -449,13 +451,13 @@ function WorkspaceMemoryPanel({
       const res = await createTaskFromMemory(id, { project_uuid: projectUUID })
       if (res?.success) {
         setItems((cur) => cur.filter((i) => i.id !== id))
-        toast({ title: "Task created", description: res.message })
+        toast({ title: i18nT("taskCreated"), description: res.message })
       } else {
-        toast({ title: "Couldn't create task", description: res?.message, variant: "destructive" })
+        toast({ title: i18nT("couldnTCreateTask"), description: res?.message, variant: "destructive" })
       }
     } catch (e: unknown) {
       saysWriteFailure(e)
-      toast({ title: "Couldn't create task", description: apiErrorMessage(e, "Try again in a moment."), variant: "destructive" })
+      toast({ title: i18nT("couldnTCreateTask"), description: apiErrorMessage(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
     } finally {
       setBusyId(null)
     }
@@ -470,13 +472,13 @@ function WorkspaceMemoryPanel({
       d.setHours(9, 0, 0, 0)
       const res = await remindAboutMemory(id, d.toISOString())
       if (res?.success) {
-        toast({ title: "Reminder set", description: res.message })
+        toast({ title: i18nT("reminderSet"), description: res.message })
       } else {
-        toast({ title: "Couldn't set reminder", description: res?.message, variant: "destructive" })
+        toast({ title: i18nT("couldnTSetReminder"), description: res?.message, variant: "destructive" })
       }
     } catch (e: unknown) {
       saysWriteFailure(e)
-      toast({ title: "Couldn't set reminder", description: apiErrorMessage(e, "Try again in a moment."), variant: "destructive" })
+      toast({ title: i18nT("couldnTSetReminder"), description: apiErrorMessage(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
     } finally {
       setBusyId(null)
     }
@@ -496,12 +498,12 @@ function WorkspaceMemoryPanel({
     setItems((cur) => cur.map((i) => (i.id === id ? { ...i, due_at: due || undefined, stale: !!due && due < localDay() && i.stale } : i)))
     try {
       await updateMemoryDue(id, due)
-      toast({ title: due ? "Due date set" : "Due date cleared" })
+      toast({ title: due ? i18nT("dueDateSet") : i18nT("dueDateCleared") })
     } catch (e: unknown) {
       // Roll back on failure.
       setItems((cur) => cur.map((i) => (i.id === id ? { ...i, due_at: prevDue, stale: prevStale } : i)))
       saysWriteFailure(e)
-      toast({ title: "Couldn't update due date", description: apiErrorMessage(e, "Try again in a moment."), variant: "destructive" })
+      toast({ title: i18nT("couldnTUpdateDueDate"), description: apiErrorMessage(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
     } finally {
       setBusyId(null)
     }
@@ -534,9 +536,9 @@ function WorkspaceMemoryPanel({
   // Status views the user can switch between. Only meaningful labels —
   // "Open" is the working set; Resolved/Dismissed are the review archives.
   const STATUS_VIEWS: { value: MemoryStatus; label: string }[] = [
-    { value: "open", label: "Open" },
-    { value: "resolved", label: "Resolved" },
-    { value: "dismissed", label: "Dismissed" },
+    { value: "open", label: i18nT("open") },
+    { value: "resolved", label: i18nT("resolved") },
+    { value: "dismissed", label: i18nT("dismissed") },
   ]
 
   return (
@@ -548,14 +550,14 @@ function WorkspaceMemoryPanel({
           {/* On a phone the top bar names the page; the tile and title show from sm. */}
           <Tile hue="dusk" className="hidden sm:inline-flex"><Sparkles /></Tile>
           <h1 className="hidden sm:block text-lg sm:text-xl font-semibold truncate min-w-0">
-            {channelName ? `Memory in #${channelName}` : "Workspace memory"}
+            {channelName ? i18nT("memoryIn", { value0: (channelName) }) : i18nT("workspaceMemory")}
           </h1>
           <Button
             variant="ghost"
             size="icon"
             onClick={load}
-            title="Refresh"
-            aria-label="Refresh"
+            title={i18nT("refresh")}
+            aria-label={i18nT("refresh")}
             className="ml-auto flex-shrink-0 h-8 w-8 text-muted-foreground hover:text-foreground"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
@@ -563,8 +565,8 @@ function WorkspaceMemoryPanel({
         </div>
         <p className="text-sm text-muted-foreground mt-2 max-w-2xl leading-relaxed">
           {channelName
-            ? `Decisions, commitments, and open questions the AI captured in #${channelName}.`
-            : "Decisions, commitments, and open questions the AI captured from your meetings, channels, DMs, and projects. Resolve them as they close out."}
+            ? i18nT("decisionsCommitmentsAndOpenQuestions", { value0: (channelName) })
+            : i18nT("decisionsCommitmentsAndOpenQuestions2")}
         </p>
         {channelUUID && excluded !== null && (
           <button
@@ -576,10 +578,10 @@ function WorkspaceMemoryPanel({
                 ? "border-warning/40 text-warning-ink bg-warning/5"
                 : "border-border text-muted-foreground hover:text-foreground"
             }`}
-            title={excluded ? "AI memory is paused for this channel" : "Pause AI memory capture for this channel"}
+            title={excluded ? i18nT("aIMemoryIsPausedFor") : i18nT("pauseAIMemoryCaptureFor")}
           >
             <span className={`h-1.5 w-1.5 rounded-full ${excluded ? "bg-warning" : "bg-success"}`} />
-            {excluded ? "Memory paused for this channel" : "Capturing memory · click to pause"}
+            {excluded ? i18nT("memoryPausedForThisChannel") : i18nT("capturingMemoryClickToPause")}
           </button>
         )}
 
@@ -588,7 +590,7 @@ function WorkspaceMemoryPanel({
         <div
           className="mt-4 inline-flex items-center gap-0.5 rounded-lg bg-muted/60 p-0.5"
           role="tablist"
-          aria-label="Memory status"
+          aria-label={i18nT("memoryStatus")}
         >
           {STATUS_VIEWS.map((s) => {
             const active = statusView === s.value
@@ -620,7 +622,7 @@ function WorkspaceMemoryPanel({
           className="flex gap-1 -mb-px overflow-x-auto no-scrollbar"
           data-edge-fade=""
           role="tablist"
-          aria-label="Filter memory by kind"
+          aria-label={i18nT("filterMemoryByKind")}
         >
           {KIND_TABS.map((t) => {
             const n = t.value === "all" ? total : counts[t.value] || 0
@@ -726,6 +728,8 @@ function MemoryRow({
   onRemind: () => void
   onSetDue: (due: string) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const meta = KIND_META[item.kind] ?? KIND_META.glossary
   const due = item.kind === "commitment" ? dueState(item.due_at) : null
   const isClosed = statusView !== "open"
@@ -793,7 +797,7 @@ function MemoryRow({
               }`}
             >
               <Clock className="h-3 w-3" />
-              {due.overdue ? `overdue · ${due.label}` : `due ${due.label}`}
+              {due.overdue ? i18nT("overdue2", { value0: (due.label) }) : i18nT("due2", { value0: (due.label) })}
             </span>
           )}
           {/* Full muted ink, upright: at 50 to 70% the line fell under AA. */}
@@ -806,7 +810,7 @@ function MemoryRow({
                 type="button"
                 onClick={() => onOpen(backlink.href)}
                 className="inline-flex items-center gap-1 text-muted-foreground hover:text-primary transition-colors"
-                title={`Open ${backlink.prefix ?? ""}${backlink.label}`}
+                title={i18nT("open3", { value0: (backlink.prefix ?? ""), value1: (backlink.label) })}
               >
                 <BacklinkIcon className="h-3 w-3" />
                 <span className="max-w-[160px] truncate">
@@ -850,7 +854,7 @@ function MemoryRow({
           <DateProperty
             isAdmin
             compact
-            label={item.due_at ? "Due" : "Set due"}
+            label={item.due_at ? i18nT("due") : i18nT("setDue")}
             value={dueDateObj}
             onSelect={handlePickDue}
             onClear={() => onSetDue("")}
@@ -867,11 +871,11 @@ function MemoryRow({
             className="h-7 gap-1 px-2 text-muted-foreground hover:text-foreground"
             disabled={busy}
             onClick={onReopen}
-            title="Reopen"
-            aria-label="Reopen"
+            title={i18nT("reopen")}
+            aria-label={i18nT("reopen")}
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            <span className="text-xs hidden sm:inline">Reopen</span>
+            <span className="text-xs hidden sm:inline">{i18nT("reopen")}</span>
           </Button>
         ) : (
           // Open view: the primary action is Resolve.
@@ -882,11 +886,11 @@ function MemoryRow({
             className="h-7 gap-1 px-2 text-success-ink hover:text-success-ink"
             disabled={busy}
             onClick={onResolve}
-            title="Resolve"
-            aria-label="Resolve"
+            title={i18nT("resolve")}
+            aria-label={i18nT("resolve")}
           >
             <Check className="h-3.5 w-3.5" />
-            <span className="text-xs hidden sm:inline">Resolve</span>
+            <span className="text-xs hidden sm:inline">{i18nT("resolve")}</span>
           </Button>
         )}
         <DropdownMenu onOpenChange={setActionsPinned}>
@@ -896,7 +900,7 @@ function MemoryRow({
               variant="ghost"
               className="h-7 w-7 text-muted-foreground"
               disabled={busy}
-              aria-label="More actions"
+              aria-label={i18nT("moreActions")}
             >
               <MoreHorizontal className="h-4 w-4" />
             </Button>
@@ -910,14 +914,13 @@ function MemoryRow({
                 {projects.length === 1 ? (
                   <DropdownMenuItem onClick={() => onCreateTask(projects[0].uuid)}>
                     <CheckSquare className="h-4 w-4" />
-                    <span className="truncate">Create task in {projects[0].name}</span>
+                    <span className="truncate">{i18nT("createTaskIn")}{" "}{projects[0].name}</span>
                   </DropdownMenuItem>
                 ) : projects.length > 1 ? (
                   <DropdownMenuSub>
                     <DropdownMenuSubTrigger>
                       <CheckSquare className="h-4 w-4" />
-                      Create task in…
-                    </DropdownMenuSubTrigger>
+                      {i18nT("createTaskIn2")}</DropdownMenuSubTrigger>
                     <DropdownMenuSubContent className="max-h-64 overflow-y-auto min-w-[11rem]">
                       {projects.map((p) => (
                         <DropdownMenuItem key={p.uuid} onClick={() => onCreateTask(p.uuid)}>
@@ -929,7 +932,7 @@ function MemoryRow({
                 ) : (
                   <DropdownMenuItem disabled>
                     <CheckSquare className="h-4 w-4" />
-                    <span className="text-muted-foreground">No projects available</span>
+                    <span className="text-muted-foreground">{i18nT("noProjectsAvailable")}</span>
                   </DropdownMenuItem>
                 )}
                 {/* Set due date — commitments only. Rendered as a DateProperty
@@ -938,13 +941,11 @@ function MemoryRow({
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={onRemind}>
                   <Bell className="h-4 w-4" />
-                  Remind me tomorrow
-                </DropdownMenuItem>
+                  {i18nT("remindMeTomorrow")}</DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={onDismiss}>
                   <X className="h-4 w-4" />
-                  Dismiss
-                </DropdownMenuItem>
+                  {i18nT("dismiss")}</DropdownMenuItem>
                 <DropdownMenuSeparator />
               </>
             )}
@@ -952,15 +953,13 @@ function MemoryRow({
               <>
                 <DropdownMenuItem onClick={onReopen}>
                   <RotateCcw className="h-4 w-4" />
-                  Reopen
-                </DropdownMenuItem>
+                  {i18nT("reopen")}</DropdownMenuItem>
                 <DropdownMenuSeparator />
               </>
             )}
             <DropdownMenuItem variant="destructive" onClick={onDelete} className="text-danger-ink">
               <Trash2 className="h-4 w-4" />
-              Delete
-            </DropdownMenuItem>
+              {i18nT("delete")}</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
@@ -972,18 +971,15 @@ function MemoryRow({
           to one line at 390, where the words' column held two. */}
       {item.stale && !isClosed ? (
         <div className="flex basis-full flex-wrap items-center gap-x-2 gap-y-3 pl-5 text-xs">
-          <span className="font-medium text-foreground">Still relevant?</span>
+          <span className="font-medium text-foreground">{i18nT("stillRelevant")}</span>
           {/* The answers wrap together, under the question, never apart. */}
           <span className="flex items-center gap-2 pointer-coarse:gap-5">
             <Button size="xs" variant="secondary" disabled={busy} onClick={onResolve}>
-              Done
-            </Button>
+              {i18nT("done")}</Button>
             <Button size="xs" variant="ghost" disabled={busy} onClick={() => openDue(true)}>
-              New date
-            </Button>
+              {i18nT("newDate")}</Button>
             <Button size="xs" variant="ghost" disabled={busy} onClick={onDelete}>
-              Drop
-            </Button>
+              {i18nT("drop")}</Button>
           </span>
         </div>
       ) : null}
@@ -1019,6 +1015,8 @@ function EmptyState({
   hasAny: boolean
   statusView: MemoryStatus
 }) {
+    const { t: i18nT } = useTranslation();
+  
   // Distinguish "nothing at all yet" from "nothing in this filter".
   const filtered = hasAny && tab !== "all"
 
@@ -1029,10 +1027,9 @@ function EmptyState({
     return (
       <div className="flex flex-col items-center justify-center text-center py-16 px-6">
         <Tile hue="dusk" className="mb-4"><CheckCircle2 /></Tile>
-        <p className="text-sm font-medium">Nothing {word} yet</p>
+        <p className="text-sm font-medium">{i18nT("nothing")}{" "}{word} yet</p>
         <p className="text-xs text-muted-foreground mt-1 max-w-xs leading-relaxed">
-          Items you {word === "resolved" ? "resolve" : "dismiss"} will show up here, so you can review or reopen them.
-        </p>
+          {i18nT("itemsYou")}{" "}{word === "resolved" ? "resolve" : "dismiss"} {i18nT("willShowUpHereSo")}</p>
       </div>
     )
   }
@@ -1042,18 +1039,15 @@ function EmptyState({
       <Tile hue="dusk" className="mb-4"><Sparkles /></Tile>
       {filtered ? (
         <>
-          <p className="text-sm font-medium">All clear here</p>
+          <p className="text-sm font-medium">{i18nT("allClearHere")}</p>
           <p className="text-xs text-muted-foreground mt-1 max-w-xs">
-            No {statusView} items of this kind right now.
-          </p>
+            {i18nT("no")}{" "}{statusView} {i18nT("itemsOfThisKindRight")}</p>
         </>
       ) : (
         <>
-          <p className="text-sm font-medium">Nothing captured yet</p>
+          <p className="text-sm font-medium">{i18nT("nothingCapturedYet")}</p>
           <p className="text-xs text-muted-foreground mt-1 max-w-sm leading-relaxed">
-            As your team makes decisions and commitments in meetings, channels, DMs, and projects,
-            the AI will capture them here automatically.
-          </p>
+            {i18nT("asYourTeamMakesDecisions")}</p>
         </>
       )}
     </div>

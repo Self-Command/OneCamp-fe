@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A project's plan on its home (linear-15), the row's eager part: it reads and
 // saves the plan and holds the row's height from the first paint. The chips are
@@ -17,6 +18,8 @@ import type { PlanField, PlanPick } from "@/lib/work/projectPlan"
 const PlanChips = dynamic(() => import("@/components/project/ProjectPlanChips").then((m) => m.PlanChips), { ssr: false })
 
 export function ProjectPlanStrip({ projectId, className }: { projectId: string; className?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const { plan, canEdit, canLead, save, failed: readFailed, retry: readAgain } = useProjectPlan(projectId)
   const [open, setOpen] = useState<PlanField | null>(null)
   const { registry, failed, retry } = usePlanRegistry(open === "status" || open === "labels")
@@ -34,11 +37,11 @@ export function ProjectPlanStrip({ projectId, className }: { projectId: string; 
 
   const pick: PlanPick = (change, shown, keepOpen = false) => {
     if (!keepOpen) setOpen(null)
-    save(change, shown).catch((e) => toast({ title: "The plan wasn't changed", description: apiErrorMessage(e, "Try again in a moment."), variant: "destructive" }))
+    save(change, shown).catch((e) => toast({ title: i18nT("thePlanWasnTChanged"), description: apiErrorMessage(e, i18nT("tryAgainInAMoment")), variant: "destructive" }))
   }
 
   return (
-    <div data-project-plan="" role="group" aria-label="Project plan" className={row}>
+    <div data-project-plan="" role="group" aria-label={i18nT("projectPlan")} className={row}>
       <PlanChips
         plan={plan}
         canEdit={canEdit}

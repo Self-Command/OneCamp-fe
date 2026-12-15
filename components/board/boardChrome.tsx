@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The board's chrome (content.md B03): the board has no top bar row. The
 // canvas runs the full height of the sheet, and the board's own controls
@@ -39,6 +40,8 @@ export function BoardName({
   editable: boolean
   onRename: (title: string) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [editing, setEditing] = React.useState(false)
   const [draft, setDraft] = React.useState(title)
   const input = React.useRef<HTMLInputElement>(null)
@@ -56,14 +59,14 @@ export function BoardName({
   }
 
   if (!editable) {
-    return <span className="max-w-[240px] truncate px-1.5 text-ui font-medium">{title || "Untitled board"}</span>
+    return <span className="max-w-[240px] truncate px-1.5 text-ui font-medium">{title || i18nT("untitledBoard")}</span>
   }
   if (editing) {
     return (
       <input
         ref={input}
         value={draft}
-        aria-label="Board name"
+        aria-label={i18nT("boardName")}
         onChange={(e) => setDraft(e.target.value)}
         onBlur={commit}
         data-escape-own=""
@@ -82,11 +85,11 @@ export function BoardName({
     <button
       type="button"
       onClick={() => setEditing(true)}
-      title="Rename"
-      aria-label={`${title || "Untitled board"}, rename`}
+      title={i18nT("rename")}
+      aria-label={i18nT("rename2", { value0: (title || i18nT("rename2UntitledBoard")) })}
       className="h-7 max-w-[240px] truncate rounded-lg px-1.5 text-ui font-medium text-ink outline-none transition-colors hover:bg-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand"
     >
-      {title || "Untitled board"}
+      {title || i18nT("untitledBoard")}
     </button>
   )
 }
@@ -114,12 +117,14 @@ export function BoardTitleCluster({
   /** Its label's chip (miro-44 L). */
   label?: React.ReactNode
 }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
-    <ChromeCluster label="Board" className="min-w-0 pr-1">
+    <ChromeCluster label={i18nT("board")} className="min-w-0 pr-1">
       <Link
         href={backHref}
-        aria-label="All boards"
-        title="All boards"
+        aria-label={i18nT("allBoards")}
+        title={i18nT("allBoards")}
         className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-ink-3 outline-none transition-colors hover:bg-hover hover:text-ink focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand [&_svg]:size-4"
       >
         <ChevronLeft />
@@ -127,13 +132,13 @@ export function BoardTitleCluster({
       <BoardName title={title} editable={editable} onRename={onRename} />
       {!editable ? (
         <span className="tag mx-1 bg-hover text-ink-2" data-view-only="">
-          {commenter ? "Can comment" : "View only"}
+          {commenter ? i18nT("canComment") : i18nT("viewOnly")}
         </span>
       ) : null}
       {label}
       <SaveDot state={saveState} live thing="board" className="mr-0.5" />
       {menu(
-        <ClusterButton label="More">
+        <ClusterButton label={i18nT("more")}>
           <Ellipsis />
         </ClusterButton>,
       )}

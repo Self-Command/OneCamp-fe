@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * A table's clean-ups (tables G2b; gsheets-grid-01 item 5): remove duplicate
@@ -68,6 +69,8 @@ function done(step: CleanStep, r: TransformResult): string {
 type Named = Awaited<ReturnType<typeof viewNamed>>
 
 export function CleanupDialog({ step, field, tableId, shown, view, commit, onChanged, onClose }: CleanupDialogProps) {
+    const { t: i18nT } = useTranslation();
+  
   const texts = stepFields(shown)
   const [source, setSource] = React.useState(() => field ?? texts[0]?.id ?? "")
   const [separator, setSeparator] = React.useState(",")
@@ -151,10 +154,9 @@ export function CleanupDialog({ step, field, tableId, shown, view, commit, onCha
   const footer = (
     <>
       <Button type="button" variant="ghost" onClick={onClose}>
-        Cancel
-      </Button>
+        {i18nT("cancel")}</Button>
       <Button type="button" busy={busy} disabled={counting || !some} onClick={() => void apply()}>
-        {words?.apply ?? (step === "dedupe" ? "Remove rows" : step === "trim" ? "Trim spaces" : "Split")}
+        {words?.apply ?? (step === "dedupe" ? i18nT("removeRows") : step === "trim" ? i18nT("trimSpaces") : i18nT("split"))}
       </Button>
     </>
   )
@@ -165,7 +167,7 @@ export function CleanupDialog({ step, field, tableId, shown, view, commit, onCha
           <>
             {field ? null : texts.length ? (
               <label className="flex flex-col gap-1.5">
-                <span className="text-meta font-medium text-ink-2">Column to split</span>
+                <span className="text-meta font-medium text-ink-2">{i18nT("columnToSplit")}</span>
                 <Select
                   value={source}
                   onValueChange={(id) => {
@@ -173,7 +175,7 @@ export function CleanupDialog({ step, field, tableId, shown, view, commit, onCha
                     setPicked((p) => new Set([...p].filter((x) => x !== id)))
                   }}
                 >
-                  <SelectTrigger aria-label="Column to split" className="h-9">
+                  <SelectTrigger aria-label={i18nT("columnToSplit")} className="h-9">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -186,14 +188,14 @@ export function CleanupDialog({ step, field, tableId, shown, view, commit, onCha
                 </Select>
               </label>
             ) : (
-              <p className="text-ink-2">This view shows no text column to split.</p>
+              <p className="text-ink-2">{i18nT("thisViewShowsNoText")}</p>
             )}
             <label className="flex flex-col gap-1.5">
-              <span className="text-meta font-medium text-ink-2">Separator</span>
-              <Input value={separator} onChange={(e) => setSeparator(e.target.value)} aria-label="Separator" maxLength={20} className="h-9 w-24 font-mono" />
+              <span className="text-meta font-medium text-ink-2">{i18nT("separator")}</span>
+              <Input value={separator} onChange={(e) => setSeparator(e.target.value)} aria-label={i18nT("separator")} maxLength={20} className="h-9 w-24 font-mono" />
             </label>
             <fieldset className="flex min-w-0 flex-col gap-1">
-              <legend className="mb-1.5 text-meta font-medium text-ink-2">Into</legend>
+              <legend className="mb-1.5 text-meta font-medium text-ink-2">{i18nT("into")}</legend>
               {targets.length ? (
                 targets.map((f) => (
                   <label key={f.id} className="flex min-h-8 items-center gap-2 text-ink">
@@ -206,14 +208,14 @@ export function CleanupDialog({ step, field, tableId, shown, view, commit, onCha
                   </label>
                 ))
               ) : (
-                <p className="text-ink-2">Add a text column for the parts to go to first.</p>
+                <p className="text-ink-2">{i18nT("addATextColumnFor")}</p>
               )}
             </fieldset>
           </>
         ) : null}
         <div className="flex min-h-10 flex-col justify-center gap-0.5">
           <p role="status" className="font-medium text-ink">
-            {words?.count ?? (ready ? (note ? "" : "Counting…") : hint)}
+            {words?.count ?? (ready ? (note ? "" : i18nT("counting")) : hint)}
           </p>
           {words?.more ? <p className="text-meta text-warning-ink">{words.more}</p> : null}
         </div>

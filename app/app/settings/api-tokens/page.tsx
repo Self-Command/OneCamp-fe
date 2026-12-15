@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useState } from "react"
 import ApiTokensCard from "@/components/admin/ApiTokensCard"
@@ -8,6 +9,8 @@ import { Plus } from "@/lib/icons"
 import { SectionHeader } from "../SectionHeader"
 
 export default function ApiTokensSettingsPage() {
+    const { t: i18nT } = useTranslation();
+  
   // The page's one primary action sits in its header and opens the card's dialog.
   const [creating, setCreating] = useState(false)
   return (
@@ -17,11 +20,10 @@ export default function ApiTokensSettingsPage() {
         actions={
           <Button size="sm" onClick={() => setCreating(true)} className={sectionActionClass}>
             <Plus aria-hidden="true" />
-            New token
-          </Button>
+            {i18nT("newToken")}</Button>
         }
       >
-        A token acts as you with a member&apos;s powers, never an admin&apos;s, limited to the scopes you grant, for scripts and outside tools. Send it as{" "}
+        {i18nT("aTokenActsAsYou")}{" "}
         {/* nowrap: a phone broke the header in two at the space. */}
         <code className="whitespace-nowrap rounded-sm bg-sunken px-1 font-mono text-xs" translate="no">Authorization: Bearer …</code>.
       </SectionHeader>

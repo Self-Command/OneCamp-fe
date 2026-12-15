@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import React, { useRef, useEffect } from "react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -56,6 +57,8 @@ export const ExternalUserList: React.FC<ExternalUserListProps> = ({
   isLoading,
   onUnlink,
 }) => {
+    const { t: i18nT } = useTranslation();
+  
   const sentinelRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -77,7 +80,7 @@ export const ExternalUserList: React.FC<ExternalUserListProps> = ({
   // No scroller of its own: the admin page's tab region scrolls.
   return (
     <>
-      <PeopleRows label="External users">
+      <PeopleRows label={i18nT("externalUsers")}>
         {users.map((user) => (
           <ExternalUserRow key={user.user_uuid} user={user} isSubmitting={isSubmitting} onUnlink={onUnlink} />
         ))}
@@ -94,6 +97,8 @@ interface ExternalUserRowProps {
 }
 
 function ExternalUserRow({ user, isSubmitting, onUnlink }: ExternalUserRowProps) {
+    const { t: i18nT } = useTranslation();
+  
   const displayName = user.display_name || user.user_name || user.user_email_id
 
   return (
@@ -109,7 +114,7 @@ function ExternalUserRow({ user, isSubmitting, onUnlink }: ExternalUserRowProps)
       title={displayName}
       // Someone outside the company: the guest tag beside a person avatar
       // (never a different shape).
-      tags={<PersonTag tone="guest">Guest</PersonTag>}
+      tags={<PersonTag tone="guest">{i18nT("guest")}</PersonTag>}
       // Two lines like every people row: the GitHub login folds into the
       // second, beside the address.
       meta={
@@ -131,16 +136,15 @@ function ExternalUserRow({ user, isSubmitting, onUnlink }: ExternalUserRowProps)
         </>
       }
       menu={
-        <RowMenu label={`Actions for ${displayName}`}>
+        <RowMenu label={i18nT("actionsFor", { value0: (displayName) })}>
           <DropdownMenuItem
             variant="destructive"
             disabled={isSubmitting}
             onSelect={() => onUnlink(user.user_uuid)}
-            aria-label={`End access: unlink GitHub account for ${displayName}`}
+            aria-label={i18nT("endAccessUnlinkGitHubAccount", { value0: (displayName) })}
           >
             <Unlink aria-hidden="true" />
-            End access…
-          </DropdownMenuItem>
+            {i18nT("endAccess")}</DropdownMenuItem>
         </RowMenu>
       }
     />

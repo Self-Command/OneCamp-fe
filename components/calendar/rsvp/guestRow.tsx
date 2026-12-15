@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useDeferredValue, useState } from "react"
 import { PrincipalTag } from "@/components/ui/principalTag"
@@ -19,6 +20,8 @@ const NO_FACES: FaceGuest[] = []
  * meanwhile; drawn for one event, keyed by it.
  */
 export function GuestFaces({ guests, summary, className }: { guests: FaceGuest[]; summary: string; className?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const [open, setOpen] = useState(false)
   const faces = useDeferredValue(guests, NO_FACES)
   // Above four guests, the organiser not counted (eventGuests' guestsFold).
@@ -46,7 +49,7 @@ export function GuestFaces({ guests, summary, className }: { guests: FaceGuest[]
         <p className="mt-1 text-meta tabular-nums text-ink-3">{summary}</p>
       )}
       {folds && open ? (
-        <ul className="mt-2 grid grid-cols-1 gap-1" aria-label="Guests and their answers" data-guest-list="">
+        <ul className="mt-2 grid grid-cols-1 gap-1" aria-label={i18nT("guestsAndTheirAnswers")} data-guest-list="">
           {guests.map((g) => (
             <li key={g.key} className="flex min-h-7 min-w-0 items-center gap-2 text-ui-sm">
               <GuestFace g={g} size={24} />

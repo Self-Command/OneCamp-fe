@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * A doc's comments, in its editor (docs programme B7): an 'editorOverlay'
@@ -184,6 +185,8 @@ function Overlay({ docId, editor }: { docId: string; editor: Editor }) {
 
 /** Comment over a selection in a doc the reader may comment on but not edit. */
 function ReaderComment({ editor, onComment }: { editor: Editor; onComment(): void }) {
+      const { t: i18nT } = useTranslation();
+    
     const shouldShow = React.useCallback(
         ({ editor: e, from, to }: { editor: Editor; from: number; to: number }) => !e.isEditable && from !== to && !e.view.composing,
         [],
@@ -195,10 +198,10 @@ function ReaderComment({ editor, onComment }: { editor: Editor; onComment(): voi
             updateDelay={120}
             tippyOptions={{ duration: 0, placement: "top", offset: [0, 8], zIndex: 60, maxWidth: "none" }}
         >
-            <FloatingBar label="Comment on the selection" data-reader-comment="">
-                <FloatingBarButton label="Comment" onMouseDown={(e) => e.preventDefault()} onClick={onComment}>
+            <FloatingBar label={i18nT("commentOnTheSelection")} data-reader-comment="">
+                <FloatingBarButton label={i18nT("comment")} onMouseDown={(e) => e.preventDefault()} onClick={onComment}>
                     <MessageSquarePlus aria-hidden="true" />
-                    <span>Comment</span>
+                    <span>{i18nT("comment")}</span>
                 </FloatingBarButton>
             </FloatingBar>
         </BubbleMenu>

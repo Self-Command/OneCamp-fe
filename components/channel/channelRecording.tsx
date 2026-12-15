@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useFetch } from "@/hooks/useFetch"
 import { usePost } from "@/hooks/usePost"
@@ -18,6 +19,8 @@ const fromChannel = (res: RecordingPaginationResRaw) => res.channel_info
  * server's inChannel() allows.
  */
 export const ChannelRecording = ({ channelId }: { channelId: string }) => {
+      const { t: i18nT } = useTranslation();
+    
     const post = usePost()
     const { data: info } = useFetch<ChannelInfoInterfaceResp>(`${GetEndpointUrl.ChannelBasicInfo}/${channelId}`)
     // ch_is_admin is the channel's moderator count; a workspace admin may too.
@@ -30,7 +33,7 @@ export const ChannelRecording = ({ channelId }: { channelId: string }) => {
             listUrl={`${ChatGet.ChannelRecordingList}/${channelId}`}
             pick={fromChannel}
             call={{ kind: "channel", id: channelId }}
-            subtitle={name ? `Calls recorded in #${name}.` : "Calls recorded in this channel."}
+            subtitle={name ? i18nT("callsRecordedIn", { value0: (name) }) : i18nT("callsRecordedInThisChannel")}
             onRestore={(egressId) => post.makeRequest({ apiEndpoint: ChatRecordingPost.RestoreChannelRecording, appendToUrl: `/${egressId}`, quiet: true })}
             onDelete={
                 isAdmin

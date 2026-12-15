@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Mail's "Add as a request" (linear-25), in a chunk of its own: Mail's first
 // load carries only the part's loader (components/inbox/InboxPage), and this
@@ -23,13 +24,15 @@ export interface MailRequestProps {
 }
 
 export default function MailRequestButton({ thread, quote }: MailRequestProps) {
+    const { t: i18nT } = useTranslation();
+  
   const me = useMemberId()
   const dispatch = useDispatch()
   if (!me) return null
   const add = () => dispatch(openUI({ key: "customerRequest", data: { quote: quote().slice(0, 4000), source: mailSource(me, thread) } }))
   return (
-    <Button variant="secondary" size="sm" onClick={add} title="Add as a request" aria-label="Add as a request">
-      <Quote className="size-3.5" aria-hidden /> <span className="hidden sm:inline">Add as a request</span>
+    <Button variant="secondary" size="sm" onClick={add} title={i18nT("addAsARequest")} aria-label={i18nT("addAsARequest")}>
+      <Quote className="size-3.5" aria-hidden /> <span className="hidden sm:inline">{i18nT("addAsARequest")}</span>
     </Button>
   )
 }

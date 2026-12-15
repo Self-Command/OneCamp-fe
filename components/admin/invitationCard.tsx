@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
@@ -71,6 +72,8 @@ function writeFlag() {
 }
 
 const InvitationCard = () => {
+    const { t: i18nT } = useTranslation();
+  
   const dispatch = useDispatch()
   const [resendingEmail, setResendingEmail] = useState<string | null>(null)
   const [search, setSearch] = useState("")
@@ -132,19 +135,19 @@ const InvitationCard = () => {
     confirm(
       live
         ? {
-            title: `Revoke the invitation to ${inv.email}?`,
-            description: "Their invite link stops working. You can invite them again, which sends a new email.",
-            confirmText: "Revoke invitation",
+            title: i18nT("revokeTheInvitationTo", { value0: (inv.email) }),
+            description: i18nT("theirInviteLinkStopsWorking"),
+            confirmText: i18nT("revokeInvitation"),
             destructive: true,
             onConfirm: () => void revokeInvitation(inv.email),
           }
         : {
-            title: `Clear ${inv.email}'s invitation from the list?`,
+            title: i18nT("clearSInvitationFromThe", { value0: (inv.email) }),
             description:
               inv.status === "joined"
                 ? "They have joined, so nothing changes for them. Only this record goes."
                 : "Its link had already run out. Only this record goes.",
-            confirmText: "Clear",
+            confirmText: i18nT("clear2"),
             onConfirm: () => void revokeInvitation(inv.email),
           },
     )
@@ -184,28 +187,28 @@ const InvitationCard = () => {
     try {
       const outcome = await resendInvitation(email)
       if (!outcome.ok) {
-        toast({ title: "Couldn't send it again", description: outcome.msg, variant: "destructive" })
+        toast({ title: i18nT("couldnTSendItAgain"), description: outcome.msg, variant: "destructive" })
         return
       }
       const answer = outcome.answer
       mutate()
       if (answer?.email_sent) {
-        toast({ title: "Email sent", description: `A new link is on its way to ${email}. The old one no longer works.` })
+        toast({ title: i18nT("emailSent"), description: i18nT("aNewLinkIsOn", { value0: (email) }) })
       } else if (answer?.invite_link) {
         const ok = await copy(answer.invite_link)
         toast({
-          title: "Invitation link ready",
+          title: i18nT("invitationLinkReady"),
           description: ok
-            ? `${couldntEmail(answer)}. The new link is on your clipboard to send yourself.`
-            : `${couldntEmail(answer)}. Send this link yourself: ${answer.invite_link}`,
+            ? i18nT("theNewLinkIsOn", { value0: (couldntEmail(answer)) })
+            : i18nT("sendThisLinkYourself", { value0: (couldntEmail(answer)), value1: (answer.invite_link) }),
         })
       }
     } catch (error) {
       // A request that never got an answer used to end here in the console,
       // with the spinner stopping and nothing said at all.
       toast({
-        title: "Couldn't send it again",
-        description: apiErrorMessage(error, "Try again in a moment."),
+        title: i18nT("couldnTSendItAgain"),
+        description: apiErrorMessage(error, i18nT("tryAgainInAMoment")),
         variant: "destructive",
       })
     } finally {
@@ -217,7 +220,7 @@ const InvitationCard = () => {
   // link its email carries, which keeps working until it expires.
   const handleCopyLink = async (link: string) => {
     const ok = await copy(link, "Invitation link copied")
-    if (!ok) toast({ title: "Couldn't copy the link", description: link, tone: "error" })
+    if (!ok) toast({ title: i18nT("couldnTCopyTheLink"), description: link, tone: "error" })
   }
 
   const normalisedSearch = search.trim().toLowerCase()
@@ -244,46 +247,44 @@ const InvitationCard = () => {
     state = (
       <PeopleFirstRun
         illustration={<SpotInbox hue={ADMIN_GROUP_HUE.people} />}
-        title="Bring your team in"
-        description="Invite by email. They land in #general, ready to say hello."
+        title={i18nT("bringYourTeamIn")}
+        description={i18nT("inviteByEmailTheyLand")}
         action={
           <Button size="sm" onClick={openInvite}>
             <UserPlus aria-hidden="true" />
-            Invite people
-          </Button>
+            {i18nT("invitePeople")}</Button>
         }
       />
     )
   } else if (loaded && filteredInvitations.length === 0) {
     state = normalisedSearch ? (
       <PeopleNoMatch
-        title={`No one matches ${quoted(search)}.`}
-        hint="Search by email address."
+        title={i18nT("noOneMatches", { value0: (quoted(search)) })}
+        hint={i18nT("searchByEmailAddress")}
         onClear={() => setSearch("")}
       />
     ) : (
       <p role="status" className="py-12 text-center text-sm text-muted-foreground">
-        {show === "pending" ? "No invitations are waiting." : show === "accepted" ? "No one has joined by invitation yet." : "No invitations have run out."}
+        {show === "pending" ? i18nT("noInvitationsAreWaiting") : show === "accepted" ? i18nT("noOneHasJoinedBy") : i18nT("noInvitationsHaveRunOut")}
       </p>
     )
   }
 
   return (
     <PeopleFrame
-      label="Invitations"
+      label={i18nT("invitations")}
       count={peopleCount({ shown: filteredInvitations.length, total: invitations.length, filtering: true, loaded })}
-      filter={<SegmentedControl aria-label="Show invitations" value={show} onValueChange={setShow} options={SHOW} />}
+      filter={<SegmentedControl aria-label={i18nT("showInvitations")} value={show} onValueChange={setShow} options={SHOW} />}
       columns={["Expires"]}
       cols="150px"
-      fab={<PeopleFab icon={UserPlus} label="Invite people" onClick={openInvite} />}
-      search={{ value: search, onChange: setSearch, placeholder: "Search invitations…", label: "Search invitations", name: "invitation-search" }}
+      fab={<PeopleFab icon={UserPlus} label={i18nT("invitePeople")} onClick={openInvite} />}
+      search={{ value: search, onChange: setSearch, placeholder: i18nT("searchInvitations"), label: i18nT("searchInvitations2"), name: "invitation-search" }}
       // Words at every width: the label hid below an xs: breakpoint that does
       // not exist, so a phone showed a bare "+". The icon is Members' for the
       // same words.
       action={
         <PeopleAction icon={UserPlus} kbd="i" onClick={openInvite}>
-          Invite people
-        </PeopleAction>
+          {i18nT("invitePeople")}</PeopleAction>
       }
       loading={invitations.length === 0 && !!isLoading && !isError}
       loadingLabel="Loading invitations"

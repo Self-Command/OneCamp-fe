@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Choosing a template, for any kind of thing a template starts: a doc
 // (components/docTemplates/TemplatePicker) or a board (components/board/
@@ -69,6 +70,8 @@ export function TemplateGallery<T extends GalleryItem>({
   onChoose: (t: T) => void
   onClose: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   // A sheet on a phone, held either way (components/ui/overlayMode).
   const sheet = useSheetMode()
   const [text, setText] = React.useState("")
@@ -100,8 +103,8 @@ export function TemplateGallery<T extends GalleryItem>({
         value={text}
         onChange={(e) => setText(e.target.value)}
         onKeyDown={onKeyDown}
-        placeholder="Find a template"
-        aria-label="Find a template"
+        placeholder={i18nT("findATemplate2")}
+        aria-label={i18nT("findATemplate2")}
         role="combobox"
         aria-expanded="true"
         aria-autocomplete="list"
@@ -113,7 +116,7 @@ export function TemplateGallery<T extends GalleryItem>({
   )
 
   const kinds = (
-    <div className="flex flex-wrap gap-1" role="group" aria-label="Kinds of template" data-touch-group="">
+    <div className="flex flex-wrap gap-1" role="group" aria-label={i18nT("kindsOfTemplate")} data-touch-group="">
       {[null, ...categories].map((c) => (
         <button
           key={c ?? "all"}
@@ -126,14 +129,14 @@ export function TemplateGallery<T extends GalleryItem>({
             category === c ? "bg-press font-medium text-ink" : "text-ink-2 hover:bg-hover hover:text-ink",
           )}
         >
-          {c ?? "All"}
+          {c ?? i18nT("all")}
         </button>
       ))}
     </div>
   )
 
   const list = (
-    <div ref={listRef} id="template-options" role="listbox" aria-label="Templates" className="flex flex-col gap-px">
+    <div ref={listRef} id="template-options" role="listbox" aria-label={i18nT("templates")} className="flex flex-col gap-px">
       {shown.map((t) => (
         <div
           key={t.id}
@@ -156,7 +159,7 @@ export function TemplateGallery<T extends GalleryItem>({
           </span>
         </div>
       ))}
-      {shown.length === 0 && <p className="px-2 py-6 text-center text-ui-sm text-ink-3">No templates match “{text.trim()}”.</p>}
+      {shown.length === 0 && <p className="px-2 py-6 text-center text-ui-sm text-ink-3">{i18nT("noTemplatesMatch")}{text.trim()}”.</p>}
     </div>
   )
 
@@ -195,7 +198,7 @@ export function TemplateGallery<T extends GalleryItem>({
             {chosen ? (
               <div className="min-h-0 flex-1">{preview(chosen)}</div>
             ) : (
-              <div className="flex flex-1 items-center justify-center text-ui-sm text-ink-3">Choose a template to see how it starts.</div>
+              <div className="flex flex-1 items-center justify-center text-ui-sm text-ink-3">{i18nT("chooseATemplateToSee")}</div>
             )}
           </div>
         </div>
@@ -209,11 +212,10 @@ export function TemplateGallery<T extends GalleryItem>({
                 <span className="block truncate text-ui-sm text-ink-3">{chosen.description}</span>
               </span>
               <Button onClick={() => void onChoose(chosen)} {...busyWith(busy, chosen.id)} className="shrink-0 gap-1.5">
-                Use this template
-              </Button>
+                {i18nT("useThisTemplate")}</Button>
             </>
           ) : (
-            <span className="flex-1 text-ui-sm text-ink-3">No template chosen.</span>
+            <span className="flex-1 text-ui-sm text-ink-3">{i18nT("noTemplateChosen")}</span>
           )}
         </DialogFooter>
       </DialogContent>

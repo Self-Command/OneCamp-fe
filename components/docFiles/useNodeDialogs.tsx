@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 
@@ -13,13 +14,21 @@ import { OverlayUnavailable } from "@/lib/lazy/overlayUnavailable"
 // or ahead of it. When a chunk can't come, opening says so and closes, and
 // the next open tries again: React.lazy threw to the app's error page, and
 // kept the failure for the rest of the visit.
+function NodeDialogsFailed({ onClose }: { onClose: () => void }) {
+  const { t: i18nT } = useTranslation()
+  return <OverlayUnavailable title={i18nT("couldnTOpenThat")} onClose={onClose} />
+}
+function FilePreviewFailed({ onClose }: { onClose: () => void }) {
+  const { t: i18nT } = useTranslation()
+  return <OverlayUnavailable title={i18nT("couldnTOpenTheFile")} onClose={onClose} />
+}
 const nodeDialogs = lazyPart<React.ComponentProps<typeof NodeDialogs>>(() => import("./NodeDialogs").then((m) => m.default), {
   placeholder: () => null,
-  failed: ({ onClose }) => <OverlayUnavailable title="Couldn't open that" onClose={onClose} />,
+  failed: NodeDialogsFailed,
 })
 const filePreview = lazyPart<React.ComponentProps<typeof FilePreview>>(() => import("./FilePreview").then((m) => m.default), {
   placeholder: () => null,
-  failed: ({ onClose }) => <OverlayUnavailable title="Couldn't open the file" onClose={onClose} />,
+  failed: FilePreviewFailed,
 })
 
 /** Fetches the dialogs' code ahead of a press that may open one: a row's menu, as it opens. */

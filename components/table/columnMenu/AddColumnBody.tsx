@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * The "+" at the end of the header (T19), its menu: a CommandList of the
@@ -34,6 +35,8 @@ export function AddColumnBody({
   onCreate: (input: ColumnCreateInput) => Promise<unknown>
   onClose: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [step, setStep] = React.useState<FieldType | null>(null)
   const [name, setName] = React.useState("")
   const [formula, setFormula] = React.useState("")
@@ -83,7 +86,7 @@ export function AddColumnBody({
   return (
     <PopoverContent align="end" sideOffset={4} className={cn("content-float rounded-xl p-1 shadow-e3", step === "formula" ? "w-[400px]" : "w-80")} data-add-column="">
       {step === null ? (
-        <CommandList label="New column type" header="New column" className="w-full animate-none bg-transparent shadow-none" items={items} maxHeight={380} onSelect={(i) => pickType(i.id as FieldType)} />
+        <CommandList label={i18nT("newColumnType")} header="New column" className="w-full animate-none bg-transparent shadow-none" items={items} maxHeight={380} onSelect={(i) => pickType(i.id as FieldType)} />
       ) : (
         <form
           className="table-sub-in flex flex-col p-1"
@@ -108,8 +111,8 @@ export function AddColumnBody({
                 autoFocus
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Column name"
-                aria-label="Column name"
+                placeholder={i18nT("columnName")}
+                aria-label={i18nT("columnName")}
                 className="h-8 w-full rounded-lg bg-raised px-2.5 text-ui text-ink shadow-e1 outline-none focus:focus-halo"
               />
               {step === "formula" && <FormulaEditor tableId={tableId} fields={fields} value={formula} onChange={setFormula} />}
@@ -119,11 +122,9 @@ export function AddColumnBody({
           </OverlayBody>
           <OverlayFooter className="flex justify-end gap-1.5 pt-2">
             <Button type="button" size="sm" variant="ghost" onClick={onClose}>
-              Cancel
-            </Button>
+              {i18nT("cancel")}</Button>
             <Button type="submit" size="sm" disabled={!name.trim() || !ready} busy={busy}>
-              Add column
-            </Button>
+              {i18nT("addColumn")}</Button>
           </OverlayFooter>
         </form>
       )}

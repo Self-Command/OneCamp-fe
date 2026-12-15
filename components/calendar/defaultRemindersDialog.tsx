@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
@@ -33,6 +34,8 @@ export default function DefaultRemindersDialog({
   onSave: (next: ReminderDefaults) => Promise<string | null>
   onClose: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const start = (all: unknown, allDay: boolean): ReminderSet => {
     const d = defaultRemindersFor(all, calendar.id, allDay)
     return { minutes: d.minutes, email: d.email }
@@ -71,17 +74,15 @@ export default function DefaultRemindersDialog({
   )
   return (
     <ResponsiveDialog
-      title="Default reminders"
-      description={`For events in ${calendar.name} that have no reminders of their own. Only you get them.`}
+      title={i18nT("defaultReminders")}
+      description={i18nT("forEventsInThatHave", { value0: (calendar.name) })}
       onClose={onClose}
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
-            Cancel
-          </Button>
+            {i18nT("cancel")}</Button>
           <Button onClick={() => void save()} busy={busy} disabled={!sets}>
-            Save
-          </Button>
+            {i18nT("save")}</Button>
         </>
       }
     >
@@ -89,11 +90,9 @@ export default function DefaultRemindersDialog({
         {read === "failed" && !sets ? (
           <div className="flex flex-wrap items-center gap-2">
             <p className="text-meta text-danger-ink" role="alert">
-              Your reminders couldn&apos;t be read.
-            </p>
+              {i18nT("yourRemindersCouldnTBe")}</p>
             <Button variant="ghost" size="sm" onClick={onRetry}>
-              Try again
-            </Button>
+              {i18nT("tryAgain")}</Button>
           </div>
         ) : (
           <>

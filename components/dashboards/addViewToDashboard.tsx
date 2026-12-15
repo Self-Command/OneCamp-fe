@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A saved view's Add to dashboard (B9-b4), in the Display menu's view rows and
 // the phone's saved views: a button that opens the one shared dialog
@@ -14,6 +15,8 @@ import type { SavedTaskView } from "@/lib/tasks/views"
 
 /** A saved view's Add to dashboard: its button in the view's row, and the dialog it opens. `project` is the list's (none for My Tasks). */
 export function AddViewToDashboard({ view, project, className }: { view: Pick<SavedTaskView, "id" | "name">; project?: string; className?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const [open, setOpen] = React.useState(false)
   return (
     <>
@@ -22,8 +25,8 @@ export function AddViewToDashboard({ view, project, className }: { view: Pick<Sa
         variant="ghost"
         size="icon"
         className={cn("h-7 w-7 shrink-0 text-muted-foreground", className)}
-        aria-label={`Add ${view.name} to a dashboard`}
-        title="Add to a dashboard"
+        aria-label={i18nT("addToADashboard2", { value0: (view.name) })}
+        title={i18nT("addToADashboard")}
         onPointerEnter={warmAddToDashboard}
         onFocus={warmAddToDashboard}
         onClick={() => setOpen(true)}

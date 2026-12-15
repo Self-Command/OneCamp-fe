@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import type { LucideIcon } from "lucide-react"
@@ -48,6 +49,8 @@ export function EmbedCard({
   bodyClassName?: string
   children?: React.ReactNode
 }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <div
       data-embed-card={kind}
@@ -74,8 +77,7 @@ export function EmbedCard({
             rel="noopener noreferrer"
             className="inline-flex h-6 shrink-0 items-center gap-1 rounded-md px-2 text-meta font-medium text-ink-2 outline-none transition-colors hover:bg-hover hover:text-ink focus-visible:ring-2 focus-visible:ring-brand"
           >
-            Open
-            <ArrowUpRight className="size-3" aria-hidden="true" />
+            {i18nT("open")}<ArrowUpRight className="size-3" aria-hidden="true" />
           </a>
         ) : null}
       </div>

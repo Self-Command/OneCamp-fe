@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A booking page's free times, picked (content.md K03, K04): the month, a
 // day's times, the zone. One picker for booking a time and for moving a
@@ -258,6 +259,8 @@ export function DayAndTimes({
 
 /** The zone, from the shared picker (components/ui/zonePicker), with a 24-hour switch under its list. */
 export function TimeZoneButton({ tz, onTz, h24, onH24, className }: { tz: string; onTz: (tz: string) => void; h24: boolean; onH24: (v: boolean) => void; className?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <ZonePicker
       tz={tz}
@@ -265,8 +268,7 @@ export function TimeZoneButton({ tz, onTz, h24, onH24, className }: { tz: string
       className={className}
       footer={
         <label className="flex items-center justify-between border-t border-line px-3 py-2 text-ui-sm text-ink-2">
-          Use 24-hour time
-          <Switch checked={h24} onCheckedChange={onH24} aria-label="Use 24-hour time" />
+          {i18nT("use24HourTime")}<Switch checked={h24} onCheckedChange={onH24} aria-label={i18nT("use24HourTime")} />
         </label>
       }
     />
@@ -305,6 +307,8 @@ function MonthGrid({
   /** Why the month's times are still coming (busy, out of reach). */
   note?: string
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const lead = (new Date(Date.UTC(y, m, 1)).getUTCDay() + 6) % 7
   const count = new Date(Date.UTC(y, m + 1, 0)).getUTCDate()
   const keys = Array.from({ length: count }, (_, i) => `${monthKey(y, m)}-${String(i + 1).padStart(2, "0")}`)
@@ -345,7 +349,7 @@ function MonthGrid({
   }
 
   return (
-    <section className="min-w-0 px-5 pb-5 pt-2 sm:px-6 sm:pb-7 sm:pt-7 min-[65.5rem]:w-[30rem] min-[65.5rem]:shrink-0" aria-label="Pick a day">
+    <section className="min-w-0 px-5 pb-5 pt-2 sm:px-6 sm:pb-7 sm:pt-7 min-[65.5rem]:w-[30rem] min-[65.5rem]:shrink-0" aria-label={i18nT("pickADay")}>
       <div className="flex items-center justify-between">
         <h2 className="text-heading font-semibold text-ink tabular-nums" aria-live="polite">
           {monthName(y, m)} {y}
@@ -353,10 +357,10 @@ function MonthGrid({
         {/* A touch group (app/phone.css F3b): under a finger the arrows stand
             apart, or a tap on Previous's edge went to Next. */}
         <div className="flex items-center gap-0.5" data-touch-group="">
-          <Button variant="ghost" size="icon" className="size-7" onClick={() => onMonth(-1)} disabled={!canPrev} aria-label="Previous month">
+          <Button variant="ghost" size="icon" className="size-7" onClick={() => onMonth(-1)} disabled={!canPrev} aria-label={i18nT("previousMonth")}>
             <ChevronLeft className="size-4" />
           </Button>
-          <Button variant="ghost" size="icon" className="size-7" onClick={() => onMonth(1)} disabled={!canNext} aria-label="Next month">
+          <Button variant="ghost" size="icon" className="size-7" onClick={() => onMonth(1)} disabled={!canNext} aria-label={i18nT("nextMonth")}>
             <ChevronRight className="size-4" />
           </Button>
         </div>
@@ -429,16 +433,15 @@ function MonthGrid({
         {fewLeft ? (
           <p className="mt-2 flex items-center gap-1.5 text-meta text-ink-3" data-few-left="">
             <span aria-hidden="true" className="size-[5px] rounded-[2.5px] bg-[var(--camp-sun-a2)]" />
-            Only a few times left
-          </p>
+            {i18nT("onlyAFewTimesLeft")}</p>
         ) : null}
         {!loading && available.length === 0 ? (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
             <div className="content-pop-in pointer-events-auto inline-flex items-center gap-2 rounded-[18px] bg-raised py-1.5 pl-3.5 pr-1.5 text-ui-sm text-ink-2 shadow-e1">
-              No free times in {monthName(y, m)}
+              {i18nT("noFreeTimesIn")}{" "}{monthName(y, m)}
               {canNext ? (
                 <Button variant="ghost" size="sm" className="h-7 gap-1 px-2 text-ink" onClick={() => onMonth(1)}>
-                  Next month <ArrowRight className="size-3.5" aria-hidden="true" />
+                  {i18nT("nextMonth")}{" "}<ArrowRight className="size-3.5" aria-hidden="true" />
                 </Button>
               ) : null}
             </div>
@@ -481,6 +484,8 @@ function SlotColumn({
   onNext: (s: Slot) => void
   next: string
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const at = new Date(key + "T12:00:00Z")
   const weekday = formatFor("en-GB", "UTC", { weekday: "long" }).format(at)
   const monthWord = formatFor("en-GB", "UTC", { month: "long" }).format(at)
@@ -488,12 +493,12 @@ function SlotColumn({
   let lastGroup = ""
   const takenSlot = taken ? slots.find((s) => s.start === taken) : undefined
   return (
-    <section className="content-slide-in flex min-w-0 flex-col border-line px-5 pb-6 pt-2 sm:max-[65.5rem]:border-t sm:px-6 sm:pb-7 sm:pt-6 min-[65.5rem]:w-[16.25rem] min-[65.5rem]:shrink-0 min-[65.5rem]:border-l min-[65.5rem]:px-5 min-[65.5rem]:pt-8" aria-label="Pick a time" data-slot-column="">
+    <section className="content-slide-in flex min-w-0 flex-col border-line px-5 pb-6 pt-2 sm:max-[65.5rem]:border-t sm:px-6 sm:pb-7 sm:pt-6 min-[65.5rem]:w-[16.25rem] min-[65.5rem]:shrink-0 min-[65.5rem]:border-l min-[65.5rem]:px-5 min-[65.5rem]:pt-8" aria-label={i18nT("pickATime")} data-slot-column="">
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-heading font-semibold text-ink">
           {weekday} {Number(key.slice(8))} <span className="text-ui-sm font-normal text-ink-3 min-[65.5rem]:block">{monthWord}</span>
         </h2>
-        <div role="radiogroup" aria-label="Clock" className="inline-flex h-6 shrink-0 items-center rounded-md bg-sunken p-0.5 text-micro font-medium">
+        <div role="radiogroup" aria-label={i18nT("clock")} className="inline-flex h-6 shrink-0 items-center rounded-md bg-sunken p-0.5 text-micro font-medium">
           {(["12h", "24h"] as const).map((v) => {
             const on = (v === "24h") === h24
             return (
@@ -514,8 +519,7 @@ function SlotColumn({
       </div>
       {takenSlot ? (
         <p role="alert" className="mt-3 text-meta text-danger-ink">
-          Someone just booked {slotTime(takenSlot.start, tz, h24)}. Pick another time.
-        </p>
+          {i18nT("someoneJustBooked")}{" "}{slotTime(takenSlot.start, tz, h24)}{i18nT("pickAnotherTime2")}</p>
       ) : null}
       {/* Beside the month the list fills what the column has left and
           scrolls inside it, so the month sets the card's height and a busy
@@ -545,7 +549,7 @@ function SlotColumn({
                           type="button"
                           onClick={() => onSplit(null)}
                           className="flex h-full basis-[45%] items-center justify-center rounded-lg bg-press text-ui font-medium text-ink-2 tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-brand"
-                          aria-label={`${time}, chosen`}
+                          aria-label={i18nT("chosen2", { value0: (time) })}
                         >
                           {time}
                         </button>

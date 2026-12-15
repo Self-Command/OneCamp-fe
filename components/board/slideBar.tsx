@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * A deck's bar, one for a call's stage (components/livekit/stageSlides, meet-14)
@@ -93,13 +94,15 @@ export function slideWords(deck: readonly Slide[], slide: string): string {
  * finger F3b would stand them 12 px apart whatever the caller's classes say, and a phone's bar has no pixels to spare.
  */
 export function SlideBar({ deck, slide, step, arrow, fingerSized = false, className, children }: { deck: readonly Slide[]; slide: string; step: (by: 1 | -1) => void; arrow: string; fingerSized?: boolean; className?: string; children: React.ReactNode }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
-    <div role="group" aria-label="Slides" data-touch-group={fingerSized ? undefined : "32"} className={className ?? "flex shrink-0 items-center gap-1"}>
-      <button type="button" data-touch-target className={arrow} aria-label="Previous slide" disabled={stepSlide(deck, slide, -1) === null} onClick={() => step(-1)}>
+    <div role="group" aria-label={i18nT("slides")} data-touch-group={fingerSized ? undefined : "32"} className={className ?? "flex shrink-0 items-center gap-1"}>
+      <button type="button" data-touch-target className={arrow} aria-label={i18nT("previousSlide")} disabled={stepSlide(deck, slide, -1) === null} onClick={() => step(-1)}>
         <ChevronLeft aria-hidden />
       </button>
       {children}
-      <button type="button" data-touch-target className={arrow} aria-label="Next slide" disabled={stepSlide(deck, slide, 1) === null} onClick={() => step(1)}>
+      <button type="button" data-touch-target className={arrow} aria-label={i18nT("nextSlide")} disabled={stepSlide(deck, slide, 1) === null} onClick={() => step(1)}>
         <ChevronRight aria-hidden />
       </button>
     </div>

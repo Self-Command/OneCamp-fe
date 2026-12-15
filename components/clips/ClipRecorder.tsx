@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Record a clip: a voice note, a video of yourself, or your screen with your
 // voice over it, up to five minutes (or the workspace's upload limit), then
@@ -55,6 +56,8 @@ async function streamFor(kind: ClipKind): Promise<MediaStream> {
 }
 
 export function ClipRecorder({ open, onOpenChange, onAttach }: { open: boolean; onOpenChange: (open: boolean) => void; onAttach: (file: File) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const { upload_limit_bytes: limit, upload_limit_mb: limitMb } = useClientConfig()
   const [kind, setKind] = React.useState<ClipKind>("voice")
   const [phase, setPhase] = React.useState<Phase>("ready")
@@ -173,7 +176,7 @@ export function ClipRecorder({ open, onOpenChange, onAttach }: { open: boolean; 
     } catch {
       // The device started; recording it didn't.
       release()
-      setProblem("Recording couldn't start in this browser.")
+      setProblem(i18nT("recordingCouldnTStartIn"))
       setPhase("error")
     }
   }
@@ -238,9 +241,9 @@ export function ClipRecorder({ open, onOpenChange, onAttach }: { open: boolean; 
   }, [phase, kind])
 
   const kinds: { value: ClipKind; label: string; Icon: typeof Mic }[] = [
-    { value: "voice", label: "Voice", Icon: Mic },
-    { value: "video", label: "Video", Icon: Video },
-    ...(canShareScreen() ? [{ value: "screen" as const, label: "Screen", Icon: MonitorUp }] : []),
+    { value: "voice", label: i18nT("voice"), Icon: Mic },
+    { value: "video", label: i18nT("video"), Icon: Video },
+    ...(canShareScreen() ? [{ value: "screen" as const, label: i18nT("screen2"), Icon: MonitorUp }] : []),
   ]
   const at = Math.max(0, kinds.findIndex((k) => k.value === kind))
   const locked = phase !== "ready" && phase !== "error"
@@ -261,21 +264,20 @@ export function ClipRecorder({ open, onOpenChange, onAttach }: { open: boolean; 
         onOpenAutoFocus={focusDialogItself}
       >
         <DialogHeader>
-          <DialogTitle className="text-heading text-ink">Record a clip</DialogTitle>
+          <DialogTitle className="text-heading text-ink">{i18nT("recordAClip")}</DialogTitle>
           <DialogDescription className="text-ui-sm text-ink-2">
-            Up to {CLIP_MAX_SECONDS / 60} minutes, or {limitMb} MB, your workspace&apos;s limit for a file. It&apos;s attached to your message; nothing is sent until you send it.
-          </DialogDescription>
+            {i18nT("upTo2")}{" "}{CLIP_MAX_SECONDS / 60} {i18nT("minutesOr")}{" "}{limitMb} {i18nT("mBYourWorkspaceSLimit")}</DialogDescription>
         </DialogHeader>
 
         {!supported ? (
-          <p className="text-ui-sm text-ink-2">This browser can&apos;t record clips. Try a current Chrome, Edge, Firefox or Safari.</p>
+          <p className="text-ui-sm text-ink-2">{i18nT("thisBrowserCanTRecord")}</p>
         ) : (
           <div className="grid gap-3">
             {/* What to record (C56): a segmented control whose raised chip
                 slides under the choice by transform, never by width. */}
             <div
               role="radiogroup"
-              aria-label="What to record"
+              aria-label={i18nT("whatToRecord")}
               data-clip-kinds=""
               className="relative grid h-9 w-fit rounded-[10px] bg-sunken p-0.5"
               style={{ gridTemplateColumns: `repeat(${kinds.length}, 6.5rem)` }}
@@ -337,7 +339,7 @@ export function ClipRecorder({ open, onOpenChange, onAttach }: { open: boolean; 
               {recordingNow && (
                 <span data-clip-timer="" className="absolute left-2.5 top-2.5 flex h-6 items-center gap-1.5 rounded-md bg-black/60 px-2 text-micro font-medium tabular-nums text-white" aria-live="polite">
                   <span className={cn("size-1.5 rounded-full", phase === "recording" ? "bg-camp-berry" : "bg-white/60")} />
-                  {phase === "paused" ? "Paused" : "Recording"} {formatDuration(elapsed)}
+                  {phase === "paused" ? i18nT("paused") : i18nT("recording")} {formatDuration(elapsed)}
                 </span>
               )}
               {/* How much of the clip's room is used: a 2px berry line. */}
@@ -352,17 +354,17 @@ export function ClipRecorder({ open, onOpenChange, onAttach }: { open: boolean; 
                 ? problem
                 : phase === "done"
                   ? stopped === "size"
-                    ? `Stopped at ${formatDuration(elapsed)}: the clip reached the ${limitMb} MB limit for a file.`
+                    ? i18nT("stoppedAtTheClipReached", { value0: (formatDuration(elapsed)), value1: (limitMb) })
                     : stopped === "time"
-                      ? `Stopped at ${CLIP_MAX_SECONDS / 60} minutes, the longest a clip runs.`
+                      ? i18nT("stoppedAtMinutesTheLongest", { value0: (CLIP_MAX_SECONDS / 60) })
                       : clipDoneLine(elapsed, bytes)
                   : recordingNow
-                    ? `About ${formatDuration(left)} left`
+                    ? i18nT("aboutLeft", { value0: (formatDuration(left)) })
                     : kind === "screen"
-                      ? "You'll choose a screen, window or tab; your microphone records over it."
+                      ? i18nT("youLlChooseAScreen")
                       : kind === "video"
-                        ? "Your camera and microphone record."
-                        : "Your microphone records."}
+                        ? i18nT("yourCameraAndMicrophoneRecord")
+                        : i18nT("yourMicrophoneRecords")}
             </p>
           </div>
         )}
@@ -372,31 +374,26 @@ export function ClipRecorder({ open, onOpenChange, onAttach }: { open: boolean; 
             {phase === "ready" || phase === "error" || phase === "starting" ? (
               <Button onClick={() => void start()} disabled={phase === "starting"} className="gap-1.5">
                 <span className="size-2 rounded-full bg-current" aria-hidden />
-                {phase === "starting" ? "Starting…" : "Start recording"}
+                {phase === "starting" ? i18nT("starting") : i18nT("startRecording")}
               </Button>
             ) : recordingNow ? (
               <>
                 {phase === "recording" ? (
                   <Button variant="outline" onClick={pause} className="gap-1.5">
-                    <Pause className="size-4" /> Pause
-                  </Button>
+                    <Pause className="size-4" /> {i18nT("pause2")}</Button>
                 ) : (
                   <Button variant="outline" onClick={resume} className="gap-1.5">
-                    <Play className="size-4" /> Resume
-                  </Button>
+                    <Play className="size-4" /> {i18nT("resume2")}</Button>
                 )}
                 <Button variant="destructive" onClick={() => finish(null)} className="gap-1.5">
-                  <CircleStop className="size-4" /> Stop
-                </Button>
+                  <CircleStop className="size-4" /> {i18nT("stop")}</Button>
               </>
             ) : (
               <>
                 <Button variant="ghost" onClick={again} className="gap-1.5">
-                  <RotateCcw className="size-4" /> Record again
-                </Button>
+                  <RotateCcw className="size-4" /> {i18nT("recordAgain")}</Button>
                 <Button onClick={attach} disabled={!clip}>
-                  Attach clip
-                </Button>
+                  {i18nT("attachClip")}</Button>
               </>
             )}
           </DialogFooter>

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * One thread (docs programme B7; content.md D16): a sunken r12 card with the
@@ -141,6 +142,8 @@ function IconAction({ label, onClick, children, busy }: { label: string; onClick
 }
 
 export const ThreadCard = React.memo(function ThreadCard({ docId, thread, actions: t, place, matches = 0, page, placeOf, uploads = true, tableId }: ThreadCardProps) {
+      const { t: i18nT } = useTranslation();
+    
     const { toast } = useToast()
     const card = React.useRef<HTMLElement>(null)
     const id = thread.id
@@ -178,7 +181,7 @@ export const ThreadCard = React.memo(function ThreadCard({ docId, thread, action
     const reattach = async () => {
         const anchor = reattachAnchor(docId, thread.anchor.quote)
         if (!anchor) {
-            toast({ title: "Couldn't reattach the thread", description: "Those words aren't in the doc any more.", variant: "destructive" })
+            toast({ title: i18nT("couldnTReattachTheThread"), description: i18nT("thoseWordsArenTIn"), variant: "destructive" })
             return
         }
         setBusy(true)
@@ -224,9 +227,9 @@ export const ThreadCard = React.memo(function ThreadCard({ docId, thread, action
             openUI({
                 key: "confirmAlert",
                 data: {
-                    title: "Delete this comment?",
-                    description: "It's removed from the doc for everyone. This can't be undone.",
-                    confirmText: "Delete comment",
+                    title: i18nT("deleteThisComment2"),
+                    description: i18nT("itSRemovedFromThe"),
+                    confirmText: i18nT("deleteComment"),
                     destructive: true,
                     onConfirm: () => void t.remove(commentId).catch(fail("Couldn't delete the comment")),
                 },
@@ -318,22 +321,22 @@ export const ThreadCard = React.memo(function ThreadCard({ docId, thread, action
                             e.stopPropagation()
                             show()
                         }}
-                        title={inDoc ? "Show in the doc" : undefined}
+                        title={inDoc ? i18nT("showInTheDoc") : undefined}
                         className={cn(
                             "mt-1 min-w-0 flex-1 rounded-[4px] border-l-2 pl-2 text-left text-ui-sm transition-colors duration-[140ms] ease-out focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
                             detached ? "border-ink-4 text-ink-3" : "border-camp-sun text-ink-2 enabled:hover:text-ink",
                         )}
                     >
-                        <span className="line-clamp-2">{quote || "This block"}</span>
+                        <span className="line-clamp-2">{quote || i18nT("thisBlock")}</span>
                     </button>
                 ) : (
-                    <span className="mt-1.5 min-w-0 flex-1 truncate text-meta text-ink-3">{where ?? "On the page"}</span>
+                    <span className="mt-1.5 min-w-0 flex-1 truncate text-meta text-ink-3">{where ?? i18nT("onThePage")}</span>
                 )}
                 {thread.task_uuid || (thread.can_resolve && open && tasks) ? (
                     <ThreadTaskAction thread={thread} tableId={tableId} onLinked={() => void t.refresh()}>
                         {(start) => (
                             <span className="flex shrink-0">
-                                <IconAction label="Make a task" onClick={start}>
+                                <IconAction label={i18nT("makeATask")} onClick={start}>
                                     <ListTodo aria-hidden="true" />
                                 </IconAction>
                             </span>
@@ -343,11 +346,11 @@ export const ThreadCard = React.memo(function ThreadCard({ docId, thread, action
                 {thread.can_resolve && (
                     <span className="flex shrink-0">
                         {open ? (
-                            <IconAction label="Resolve" onClick={() => void settle(true)} busy={busy}>
+                            <IconAction label={i18nT("resolve")} onClick={() => void settle(true)} busy={busy}>
                                 <Check aria-hidden="true" />
                             </IconAction>
                         ) : (
-                            <IconAction label="Reopen" onClick={() => void settle(false)} busy={busy}>
+                            <IconAction label={i18nT("reopen")} onClick={() => void settle(false)} busy={busy}>
                                 <RotateCcw aria-hidden="true" />
                             </IconAction>
                         )}
@@ -371,7 +374,7 @@ export const ThreadCard = React.memo(function ThreadCard({ docId, thread, action
                             }}
                             className="rounded-[4px] font-medium text-ink-2 underline decoration-ink-4 underline-offset-2 transition-colors duration-[140ms] ease-out hover:text-ink hover:decoration-ink-3 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
                         >
-                            {matches === 1 ? "Reattach here" : "Reattach to the first match"}
+                            {matches === 1 ? i18nT("reattachHere") : i18nT("reattachToTheFirstMatch")}
                         </button>
                     )}
                 </p>
@@ -388,7 +391,7 @@ export const ThreadCard = React.memo(function ThreadCard({ docId, thread, action
                         }}
                         className="mx-4 my-0.5 self-start rounded-[4px] text-meta font-medium text-ink-2 transition-colors duration-[140ms] ease-out hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
                     >
-                        {hidden === 1 ? "Show 1 more reply" : `Show ${hidden} more replies`}
+                        {hidden === 1 ? i18nT("show1MoreReply") : i18nT("showMoreReplies", { value0: (hidden) })}
                     </button>
                 )}
                 {shown.slice(at).map(row)}
@@ -399,8 +402,8 @@ export const ThreadCard = React.memo(function ThreadCard({ docId, thread, action
                     {replying || active ? (
                         <CommentComposer
                             docId={docId}
-                            placeholder="Reply…"
-                            label="Reply in this thread"
+                            placeholder={i18nT("reply2")}
+                            label={i18nT("replyInThisThread")}
                             sendLabel="Reply"
                             uploads={uploads}
                             autoFocus={replying}
@@ -424,8 +427,7 @@ export const ThreadCard = React.memo(function ThreadCard({ docId, thread, action
                             }}
                             className="flex h-9 w-full items-center rounded-xl bg-raised px-3 text-left text-body text-ink-3 shadow-e1 transition-shadow duration-[140ms] ease-out hover:shadow-e2 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
                         >
-                            Reply…
-                        </button>
+                            {i18nT("reply2")}</button>
                     )}
                 </div>
             )}

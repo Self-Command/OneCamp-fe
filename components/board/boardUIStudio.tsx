@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // BoardUIStudio: a clean, Notion-like full-screen studio for AI UI design.
 // The backend returns a complete, Tailwind-styled HTML screen; we render it in
@@ -102,6 +103,8 @@ function dataUrlToDownload(name: string, dataUrl: string) {
 }
 
 function BoardUIStudio({ boardId, hands, open, onClose, initialPrompt, initialDevice }: BoardUIStudioProps) {
+    const { t: i18nT } = useTranslation();
+  
   const { makeRequest, isSubmitting } = hands.post
   const { toast } = hands
 
@@ -258,13 +261,12 @@ function BoardUIStudio({ boardId, hands, open, onClose, initialPrompt, initialDe
             <Sparkles className="h-4 w-4" />
           </span>
           <div className="leading-tight">
-            <div className="text-sm font-semibold text-foreground">AI UI Designer</div>
+            <div className="text-sm font-semibold text-foreground">{i18nT("aIUIDesigner")}</div>
             <div className="hidden text-2xs text-muted-foreground sm:block">
-              Describe a screen, get a production-grade design you can export
-            </div>
+              {i18nT("describeAScreenGetA")}</div>
           </div>
         </div>
-        <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close">
+        <Button variant="ghost" size="icon" onClick={onClose} aria-label={i18nT("closeAction")}>
           <X className="h-4 w-4" />
         </Button>
       </header>
@@ -301,7 +303,7 @@ function BoardUIStudio({ boardId, hands, open, onClose, initialPrompt, initialDe
                 generate(prompt, device)
               }
             }}
-            placeholder="Describe the screen you want to design…"
+            placeholder={i18nT("describeTheScreenYouWant")}
             className="min-h-[96px] resize-none text-sm"
             maxLength={2000}
             disabled={busy}
@@ -314,7 +316,7 @@ function BoardUIStudio({ boardId, hands, open, onClose, initialPrompt, initialDe
           )}
 
           <Button onClick={() => generate(prompt, device)} busy={busy} className="w-full gap-1.5">
-            <Sparkles className="h-4 w-4" /> {busy ? "Designing…" : html ? "Regenerate" : "Generate design"}
+            <Sparkles className="h-4 w-4" /> {busy ? i18nT("designing") : html ? i18nT("regenerate") : i18nT("generateDesign")}
           </Button>
 
           <div className="flex items-center justify-between gap-2">
@@ -324,7 +326,7 @@ function BoardUIStudio({ boardId, hands, open, onClose, initialPrompt, initialDe
 
           {html && (
             <div className="mt-1 space-y-2 rounded-lg border bg-muted/30 p-2.5">
-              <p className="text-2xs font-medium uppercase tracking-wide text-muted-foreground">Refine</p>
+              <p className="text-2xs font-medium uppercase tracking-wide text-muted-foreground">{i18nT("refine")}</p>
               <Textarea
                 value={refinePrompt}
                 onChange={(e) => setRefinePrompt(e.target.value)}
@@ -334,7 +336,7 @@ function BoardUIStudio({ boardId, hands, open, onClose, initialPrompt, initialDe
                     refine(refinePrompt)
                   }
                 }}
-                placeholder="Describe a change (e.g. use a green accent, make the header sticky)…"
+                placeholder={i18nT("describeAChangeEG")}
                 className="min-h-[60px] resize-none bg-background text-sm"
                 maxLength={2000}
                 disabled={busy || refining}
@@ -348,26 +350,24 @@ function BoardUIStudio({ boardId, hands, open, onClose, initialPrompt, initialDe
                   className="flex-1 gap-1.5"
                 >
                   {refining ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Pencil className="h-3.5 w-3.5" />}
-                  Apply
-                </Button>
+                  {i18nT("apply")}</Button>
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => refine("")}
                   disabled={busy || refining}
                   className="flex-1 gap-1.5"
-                  title="Let AI review the design and fix visual issues"
+                  title={i18nT("letAIReviewTheDesign")}
                 >
                   {refining ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Wrench className="h-3.5 w-3.5" />}
-                  Auto-fix
-                </Button>
+                  {i18nT("autoFix")}</Button>
               </div>
             </div>
           )}
 
           {!html && !busy && (
             <div className="mt-1 space-y-1.5">
-              <p className="text-2xs font-medium uppercase tracking-wide text-muted-foreground">Try</p>
+              <p className="text-2xs font-medium uppercase tracking-wide text-muted-foreground">{i18nT("try")}</p>
               {EXAMPLES[device].map((ex) => (
                 <button
                   key={ex}
@@ -391,7 +391,7 @@ function BoardUIStudio({ boardId, hands, open, onClose, initialPrompt, initialDe
           <div className="flex h-12 shrink-0 items-center justify-end gap-2 border-b px-4">
             <Button variant="outline" size="sm" onClick={handleCopy} disabled={!html} className="gap-1.5">
               {copied ? <Check className="h-3.5 w-3.5 text-success-ink" /> : <Code className="h-3.5 w-3.5" />}
-              {copied ? "Copied" : "Copy HTML"}
+              {copied ? i18nT("copied") : i18nT("copyHTML")}
             </Button>
             <Button variant="outline" size="sm" onClick={handleDownloadHtml} disabled={!html} className="gap-1.5">
               <Download className="h-3.5 w-3.5" /> HTML
@@ -409,7 +409,7 @@ function BoardUIStudio({ boardId, hands, open, onClose, initialPrompt, initialDe
             {busy && (
               <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-background">
                 <Loader2 className="h-6 w-6 animate-spin text-primary" />
-                <p className="text-sm text-muted-foreground">Designing your {device} screen…</p>
+                <p className="text-sm text-muted-foreground">{i18nT("designingYour")}{" "}{device} {i18nT("screen")}</p>
               </div>
             )}
 
@@ -420,8 +420,7 @@ function BoardUIStudio({ boardId, hands, open, onClose, initialPrompt, initialDe
                   <Sparkles className="h-6 w-6" />
                 </span>
                 <p className="max-w-xs text-sm text-muted-foreground">
-                  Describe a screen on the left and OneCamp will design a polished, exportable UI.
-                </p>
+                  {i18nT("describeAScreenOnThe")}</p>
               </div>
             )}
 
@@ -434,7 +433,7 @@ function BoardUIStudio({ boardId, hands, open, onClose, initialPrompt, initialDe
                       <div className="relative overflow-hidden rounded-[2.3rem] bg-white" style={{ width: dims.w, height: dims.h }}>
                         <iframe
                           ref={iframeRef}
-                          title="UI preview"
+                          title={i18nT("uIPreview")}
                           srcDoc={srcDoc}
                           sandbox={PREVIEW_SANDBOX}
                           style={{ width: dims.w, height: dims.h, border: 0, display: "block" }}
@@ -451,7 +450,7 @@ function BoardUIStudio({ boardId, hands, open, onClose, initialPrompt, initialDe
                       </div>
                       <iframe
                         ref={iframeRef}
-                        title="UI preview"
+                        title={i18nT("uIPreview")}
                         srcDoc={srcDoc}
                         sandbox={PREVIEW_SANDBOX}
                         style={{ width: dims.w, height: dims.h, border: 0, display: "block" }}

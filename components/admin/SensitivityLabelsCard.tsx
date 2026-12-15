@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Settings › Security › Sensitivity labels (miro-44 L): the labels a board or a
 // doc can carry, each with rules that hold on the server for everyone. Only a
@@ -44,6 +45,8 @@ type Load = "loading" | "ready" | "failed"
 const FRESH: LabelDraft = { name: "", colour: "rose", rank: 1, rules: [] }
 
 export default function SensitivityLabelsCard({ http }: { http: LabelHttp }) {
+    const { t: i18nT } = useTranslation();
+  
   const { status, run } = useSaveStatus()
   const [catalogue, setCatalogue] = React.useState<LabelCatalogue | null>(null)
   const [state, setState] = React.useState<Load>("loading")
@@ -75,22 +78,21 @@ export default function SensitivityLabelsCard({ http }: { http: LabelHttp }) {
   return (
     <SettingsSection
       id="security-labels"
-      title="Sensitivity labels"
-      description="Labels a board or a doc can carry. Their rules hold on the server, for everyone. Anyone who can edit a board or a doc labels it; only its owner or an admin lowers or takes off its label."
+      title={i18nT("sensitivityLabels")}
+      description={i18nT("labelsABoardOrA")}
     >
       <div className="grid gap-2">
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2">
-            <h3 className="text-sm font-semibold text-foreground">Labels</h3>
+            <h3 className="text-sm font-semibold text-foreground">{i18nT("labels")}</h3>
             <SavedTick status={status} />
           </div>
           <Button type="button" variant="outline" size="sm" className={sectionActionClass} disabled={state !== "ready"} onClick={() => setOpen({ to: "add" })}>
             <Plus className="h-4 w-4" aria-hidden />
-            Add a label
-          </Button>
+            {i18nT("addALabel")}</Button>
         </div>
         {state === "loading" && (
-          <SettingsCard aria-label="Loading the labels">
+          <SettingsCard aria-label={i18nT("loadingTheLabels")}>
             <SettingsRowsSkeleton rows={2} control="button" />
           </SettingsCard>
         )}
@@ -99,13 +101,13 @@ export default function SensitivityLabelsCard({ http }: { http: LabelHttp }) {
           <EmptyState
             icon={ShieldCheck}
             headingLevel={4}
-            title="No labels yet"
-            description="Add one, such as Confidential with no guest links and no exports. People who can edit a board or a doc then put it on."
+            title={i18nT("noLabelsYet")}
+            description={i18nT("addOneSuchAsConfidential")}
           />
         )}
         {state === "ready" && labels.length > 0 && (
           <SettingsCard>
-            <ul aria-label="Sensitivity labels" className="divide-y divide-border">
+            <ul aria-label={i18nT("sensitivityLabels")} className="divide-y divide-border">
               {labels.map((l) => (
                 <LabelRow key={l.id} label={l} rules={catalogue?.rules} onOpen={(to) => setOpen({ to, label: l })} />
               ))}
@@ -121,6 +123,8 @@ export default function SensitivityLabelsCard({ http }: { http: LabelHttp }) {
 }
 
 function LabelRow({ label, rules, onOpen }: { label: SensitivityLabel; rules?: LabelCatalogue["rules"]; onOpen: (to: "change" | "remove") => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const hue = campHueOf(label.colour)
   return (
     <li aria-label={label.name} data-label-row={label.name} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
@@ -130,16 +134,14 @@ function LabelRow({ label, rules, onOpen }: { label: SensitivityLabel; rules?: L
           <span className="[overflow-wrap:anywhere]">{label.name}</span>
         </p>
         <p className="pl-5 text-sm text-ink-2">
-          {ruleLine(label.rules, rules)} · Level {label.rank}
+          {ruleLine(label.rules, rules)} {i18nT("level")}{" "}{label.rank}
         </p>
       </div>
       <div className="flex gap-2 pl-5 sm:pl-0">
-        <Button type="button" variant="outline" size="sm" className={sectionActionClass} aria-label={`Change ${label.name}`} onClick={() => onOpen("change")}>
-          Change
-        </Button>
-        <Button type="button" variant="destructive" size="sm" className={sectionActionClass} aria-label={`Remove ${label.name}`} onClick={() => onOpen("remove")}>
-          Remove
-        </Button>
+        <Button type="button" variant="outline" size="sm" className={sectionActionClass} aria-label={i18nT("change", { value0: (label.name) })} onClick={() => onOpen("change")}>
+          {i18nT("change2")}</Button>
+        <Button type="button" variant="destructive" size="sm" className={sectionActionClass} aria-label={i18nT("remove2", { value0: (label.name) })} onClick={() => onOpen("remove")}>
+          {i18nT("remove")}</Button>
       </div>
     </li>
   )
@@ -149,6 +151,8 @@ function LabelRow({ label, rules, onOpen }: { label: SensitivityLabel; rules?: L
 const draftOf = (l: SensitivityLabel): LabelDraft => ({ name: l.name, colour: l.colour, rank: l.rank, rules: l.rules ?? [] })
 
 function LabelDialog({ http, catalogue, label, onClose, onDone }: { http: LabelHttp; catalogue: LabelCatalogue; label?: SensitivityLabel; onClose: () => void; onDone: (what: string, back: () => Promise<unknown>) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [draft, setDraft] = React.useState<LabelDraft>(label ? draftOf(label) : FRESH)
   const [level, setLevel] = React.useState(String(draft.rank))
   const [error, setError] = React.useState("")
@@ -165,7 +169,7 @@ function LabelDialog({ http, catalogue, label, onClose, onDone }: { http: LabelH
       const saved = await (label ? changeLabel(http, label.id, d) : defineLabel(http, d))
       onDone(`${saved.name}: ${label ? "changed" : "added"}`, label ? () => changeLabel(http, label.id, draftOf(label)) : () => removeLabel(http, saved.id))
     } catch (err) {
-      setError(apiErrorMessage(err, label ? "The label didn't change. Try again." : "The label wasn't added. Try again."))
+      setError(apiErrorMessage(err, label ? i18nT("theLabelDidnTChange") : i18nT("theLabelWasnTAdded")))
       setSaving(false)
     }
   }
@@ -175,21 +179,21 @@ function LabelDialog({ http, catalogue, label, onClose, onDone }: { http: LabelH
       <DialogContent size="md">
         <form onSubmit={(e) => void submit(e)} className="contents" data-label-form="">
           <DialogHeader>
-            <DialogTitle>{label ? `Change ${label.name}` : "Add a label"}</DialogTitle>
+            <DialogTitle>{label ? i18nT("change", { value0: (label.name) }) : i18nT("addALabel")}</DialogTitle>
             <DialogDescription>
-              {label ? "Every board and doc that carries it follows the change at once." : "People who can edit a board or a doc put it on. Its rules then hold there for everyone."}
+              {label ? i18nT("everyBoardAndDocThat") : i18nT("peopleWhoCanEditA")}
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 px-6 py-4">
             <div className="grid gap-1.5">
-              <Label htmlFor="label-name">Name</Label>
+              <Label htmlFor="label-name">{i18nT("name")}</Label>
               <div className="flex items-center gap-2">
-                <ColorPicker value={draft.colour} onChange={(colour) => set({ colour })} label={draft.name.trim() || "the label"} />
-                <Input id="label-name" value={draft.name} maxLength={60} autoComplete="off" placeholder="Confidential" onChange={(e) => set({ name: e.target.value })} />
+                <ColorPicker value={draft.colour} onChange={(colour) => set({ colour })} label={draft.name.trim() || i18nT("theLabel")} />
+                <Input id="label-name" value={draft.name} maxLength={60} autoComplete="off" placeholder={i18nT("confidential")} onChange={(e) => set({ name: e.target.value })} />
               </div>
             </div>
             <div className="grid gap-1.5">
-              <Label htmlFor="label-level">Level</Label>
+              <Label htmlFor="label-level">{i18nT("level2")}</Label>
               <Input
                 id="label-level"
                 inputMode="numeric"
@@ -199,11 +203,10 @@ function LabelDialog({ http, catalogue, label, onClose, onDone }: { http: LabelH
                 onChange={(e) => (setLevel(e.target.value.replace(/[^0-9]/g, "").slice(0, 3)), setError(""))}
               />
               <p id="label-level-help" className="text-meta text-ink-3">
-                From 0 to 100. Moving an item to a lower level, or to a label with fewer rules, is for its owner or an admin.
-              </p>
+                {i18nT("from0To100Moving")}</p>
             </div>
             <fieldset className="grid gap-1">
-              <legend className="mb-1 text-sm font-medium text-foreground">Rules</legend>
+              <legend className="mb-1 text-sm font-medium text-foreground">{i18nT("rules")}</legend>
               {catalogue.rules.map((r) => {
                 const on = draft.rules.includes(r.key)
                 const id = `label-rule-${r.key}`
@@ -225,10 +228,9 @@ function LabelDialog({ http, catalogue, label, onClose, onDone }: { http: LabelH
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
-              Cancel
-            </Button>
+              {i18nT("cancel")}</Button>
             <Button type="submit" busy={saving}>
-              {label ? "Save the label" : "Add the label"}
+              {label ? i18nT("saveTheLabel") : i18nT("addTheLabel")}
             </Button>
           </DialogFooter>
         </form>
@@ -238,6 +240,8 @@ function LabelDialog({ http, catalogue, label, onClose, onDone }: { http: LabelH
 }
 
 function RemoveDialog({ http, label, onClose, onDone }: { http: LabelHttp; label: SensitivityLabel; onClose: () => void; onDone: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [error, setError] = React.useState("")
   const [saving, setSaving] = React.useState(false)
   const remove = async () => {
@@ -246,7 +250,7 @@ function RemoveDialog({ http, label, onClose, onDone }: { http: LabelHttp; label
       await removeLabel(http, label.id)
       onDone()
     } catch (e) {
-      setError(apiErrorMessage(e, "The label wasn't removed. Try again."))
+      setError(apiErrorMessage(e, i18nT("theLabelWasnTRemoved")))
       setSaving(false)
     }
   }
@@ -254,8 +258,8 @@ function RemoveDialog({ http, label, onClose, onDone }: { http: LabelHttp; label
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent size="sm">
         <DialogHeader>
-          <DialogTitle>Remove {label.name}?</DialogTitle>
-          <DialogDescription>Its rules stop holding on every board and doc that carries it. The audit log keeps who removed it.</DialogDescription>
+          <DialogTitle>{i18nT("remove")}{" "}{label.name}?</DialogTitle>
+          <DialogDescription>{i18nT("itsRulesStopHoldingOn")}</DialogDescription>
         </DialogHeader>
         {error && (
           <p role="alert" className="px-6 pb-2 text-sm text-danger-ink">
@@ -264,11 +268,9 @@ function RemoveDialog({ http, label, onClose, onDone }: { http: LabelHttp; label
         )}
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onClose}>
-            Keep it
-          </Button>
+            {i18nT("keepIt")}</Button>
           <Button type="button" variant="destructive" busy={saving} onClick={() => void remove()}>
-            Remove the label
-          </Button>
+            {i18nT("removeTheLabel")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

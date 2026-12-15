@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useSecretReentry } from "@/hooks/useSecretReentry"
 import * as React from "react"
@@ -63,6 +64,8 @@ const selectCls =
 type FieldErrors = { name?: string; host?: string; database?: string }
 
 export function DataSourceEditDialog({ source, open, onClose, onSaved }: DataSourceEditDialogProps) {
+    const { t: i18nT } = useTranslation();
+  
   // Each missing field said under it, the cursor on the first; one line at the
   // foot ("Name, host and database are required.") was tied to none of them.
   const [fieldErrors, setFieldErrors] = React.useState<FieldErrors>({})
@@ -214,10 +217,10 @@ export function DataSourceEditDialog({ source, open, onClose, onSaved }: DataSou
       } else {
         await createDataSource(input)
       }
-      toast({ title: editing ? `${name.trim()} saved` : `${name.trim()} added` })
+      toast({ title: editing ? i18nT("saved", { value0: (name.trim()) }) : i18nT("added3", { value0: (name.trim()) }) })
       onSaved()
     } catch (e: unknown) {
-      setError(`Couldn't save the data source. ${saidHere(e, "Try again in a moment.")}`)
+      setError(i18nT("couldnTSaveTheData", { value0: (saidHere(e, i18nT("tryAgainInAMoment"))) }))
     } finally {
       setSaving(false)
     }
@@ -232,18 +235,16 @@ export function DataSourceEditDialog({ source, open, onClose, onSaved }: DataSou
             <Tile hue={ADMIN_GROUP_HUE.ai} size="sm">
               <Database />
             </Tile>
-            {editing ? "Edit the data source" : "Add a data source"}
+            {editing ? i18nT("editTheDataSource") : i18nT("addADataSource")}
           </DialogTitle>
           <DialogDescription>
-            A read-only connection to an outside SQL database. Connections are opened read-only, but an account that
-            can only read is safest.
-          </DialogDescription>
+            {i18nT("aReadOnlyConnectionTo")}</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-3">
           <div className="grid grid-cols-3 gap-2">
             <div className="col-span-2 space-y-1.5">
-              <Label htmlFor="ds-name">Name</Label>
+              <Label htmlFor="ds-name">{i18nT("name")}</Label>
               <Input
                 ref={nameRef}
                 id="ds-name"
@@ -254,13 +255,13 @@ export function DataSourceEditDialog({ source, open, onClose, onSaved }: DataSou
                   setName(e.target.value)
                   if (fieldErrors.name) setFieldErrors((f) => ({ ...f, name: undefined }))
                 }}
-                placeholder="Analytics warehouse…"
+                placeholder={i18nT("analyticsWarehouse")}
                 autoComplete="off"
               />
               {fieldErrors.name && <p id="ds-name-error" className="text-xs font-medium text-danger-ink">{fieldErrors.name}</p>}
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="ds-engine">Engine</Label>
+              <Label htmlFor="ds-engine">{i18nT("engine")}</Label>
               <select
                 id="ds-engine"
                 className={selectCls}
@@ -276,7 +277,7 @@ export function DataSourceEditDialog({ source, open, onClose, onSaved }: DataSou
 
           <div className="grid grid-cols-3 gap-2">
             <div className="col-span-2 space-y-1.5">
-              <Label htmlFor="ds-host">Host</Label>
+              <Label htmlFor="ds-host">{i18nT("host")}</Label>
               <Input
                 ref={hostRef}
                 id="ds-host"
@@ -287,21 +288,21 @@ export function DataSourceEditDialog({ source, open, onClose, onSaved }: DataSou
                   setHost(e.target.value)
                   if (fieldErrors.host) setFieldErrors((f) => ({ ...f, host: undefined }))
                 }}
-                placeholder="db.internal…"
+                placeholder={i18nT("dbInternal")}
                 spellCheck={false}
                 autoComplete="off"
               />
               {fieldErrors.host && <p id="ds-host-error" className="text-xs font-medium text-danger-ink">{fieldErrors.host}</p>}
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="ds-port">Port</Label>
+              <Label htmlFor="ds-port">{i18nT("port")}</Label>
               <Input id="ds-port" inputMode="numeric" value={port} onChange={(e) => setPort(e.target.value.replace(/[^0-9]/g, ""))} placeholder="5432" autoComplete="off" />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-2">
             <div className="space-y-1.5">
-              <Label htmlFor="ds-db">Database</Label>
+              <Label htmlFor="ds-db">{i18nT("database")}</Label>
               <Input
                 ref={dbRef}
                 id="ds-db"
@@ -312,22 +313,21 @@ export function DataSourceEditDialog({ source, open, onClose, onSaved }: DataSou
                   setDatabase(e.target.value)
                   if (fieldErrors.database) setFieldErrors((f) => ({ ...f, database: undefined }))
                 }}
-                placeholder="analytics…"
+                placeholder={i18nT("analytics")}
                 spellCheck={false}
                 autoComplete="off"
               />
               {fieldErrors.database && <p id="ds-db-error" className="text-xs font-medium text-danger-ink">{fieldErrors.database}</p>}
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="ds-user">Username</Label>
-              <Input id="ds-user" value={username} onChange={(e) => setUsername(e.target.value)} placeholder="readonly…" spellCheck={false} autoComplete="off" />
+              <Label htmlFor="ds-user">{i18nT("username")}</Label>
+              <Input id="ds-user" value={username} onChange={(e) => setUsername(e.target.value)} placeholder={i18nT("readonly")} spellCheck={false} autoComplete="off" />
             </div>
           </div>
 
           <div className="space-y-1.5">
             <Label htmlFor="ds-pass" className="flex items-center gap-1.5">
-              <Lock className="h-3.5 w-3.5" /> Password
-            </Label>
+              <Lock className="h-3.5 w-3.5" /> {i18nT("password")}</Label>
             <Input
               ref={passwordReentry.inputProps.ref}
               required={passwordReentry.required}
@@ -339,7 +339,7 @@ export function DataSourceEditDialog({ source, open, onClose, onSaved }: DataSou
                 setPassword(e.target.value)
                 setPasswordTouched(true)
               }}
-              placeholder={passwordReentry.placeholder ?? (editing ? "Saved: leave empty to keep it" : "")}
+              placeholder={passwordReentry.placeholder ?? (editing ? i18nT("savedLeaveEmptyToKeep") : "")}
               autoComplete="new-password"
               aria-describedby={
                 [needsPasswordForInlineTest ? "ds-test-guidance" : "", passwordReentry.inputProps["aria-describedby"] || ""]
@@ -356,16 +356,14 @@ export function DataSourceEditDialog({ source, open, onClose, onSaved }: DataSou
               >
                 <Lock className="mt-px h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" />
                 <span>
-                  Stored passwords can&apos;t be used with unsaved connection changes. Save first and
-                  test the saved source, or re-enter the password to test before saving.
-                </span>
+                  {i18nT("storedPasswordsCanTBe")}</span>
               </div>
             )}
           </div>
 
           <div className="grid grid-cols-2 gap-2">
             <div className="space-y-1.5">
-              <Label htmlFor="ds-ssl">SSL mode</Label>
+              <Label htmlFor="ds-ssl">{i18nT("sSLMode")}</Label>
               <select id="ds-ssl" className={selectCls} value={sslMode} onChange={(e) => setSslMode(e.target.value as DataSourceSSLMode)}>
                 {SSL_MODES.map((m) => (
                   <option key={m.value} value={m.value}>{m.label}</option>
@@ -373,10 +371,10 @@ export function DataSourceEditDialog({ source, open, onClose, onSaved }: DataSou
               </select>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="ds-vis">Who can query</Label>
+              <Label htmlFor="ds-vis">{i18nT("whoCanQuery")}</Label>
               <select id="ds-vis" className={selectCls} value={visibility} onChange={(e) => setVisibility(e.target.value as DataSourceVisibility)}>
-                <option value="private">Only me and admins</option>
-                <option value="workspace">Everyone here</option>
+                <option value="private">{i18nT("onlyMeAndAdmins")}</option>
+                <option value="workspace">{i18nT("everyoneHere")}</option>
               </select>
             </div>
           </div>
@@ -385,16 +383,14 @@ export function DataSourceEditDialog({ source, open, onClose, onSaved }: DataSou
             <div className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/5 p-2 text-xs text-warning-ink">
               <AlertTriangle className="mt-px h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" />
               <span>
-                Everyone here, and their agents, can query it with this one saved account: the outside database
-                can&apos;t tell people apart. Use an account that can only read.
-              </span>
+                {i18nT("everyoneHereAndTheirAgents")}</span>
             </div>
           )}
 
           <div className="flex items-center justify-between rounded-lg border border-border/60 p-3">
             <div className="space-y-0.5">
-              <Label htmlFor="ds-enabled">Use this source</Label>
-              <p id="ds-enabled-help" className="text-xs text-muted-foreground">Agents can query it only while this is on.</p>
+              <Label htmlFor="ds-enabled">{i18nT("useThisSource")}</Label>
+              <p id="ds-enabled-help" className="text-xs text-muted-foreground">{i18nT("agentsCanQueryItOnly")}</p>
             </div>
             <Switch id="ds-enabled" aria-describedby="ds-enabled-help" checked={enabled} onCheckedChange={setEnabled} />
           </div>
@@ -422,21 +418,19 @@ export function DataSourceEditDialog({ source, open, onClose, onSaved }: DataSou
             ) : (
               <AlertTriangle className="mt-px h-3.5 w-3.5 flex-shrink-0" />
             )}
-            <span>{testResult.ok ? "It connects." : testResult.message}</span>
+            <span>{testResult.ok ? i18nT("itConnects") : testResult.message}</span>
           </div>
         )}
 
         <div className="flex items-center justify-between gap-2 pt-1">
           <Button variant="outline" onClick={handleTest} disabled={testing || saving}>
             {testing ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Play className="mr-1.5 h-4 w-4" />}
-            Test connection
-          </Button>
+            {i18nT("testConnection")}</Button>
           <div className="flex gap-2">
             <Button variant="outline" onClick={onClose} disabled={saving}>
-              Cancel
-            </Button>
+              {i18nT("cancel")}</Button>
             <Button onClick={handleSave} busy={saving}>
-              {editing ? "Save changes" : "Add source"}
+              {editing ? i18nT("saveChanges") : i18nT("addSource")}
             </Button>
           </div>
         </div>

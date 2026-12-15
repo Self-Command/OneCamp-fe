@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
@@ -119,6 +120,8 @@ const UpdateUserStatusDialog: React.FC<updateUserStatusDialogProps> = ({
   dialogOpenState,
   setOpenState,
 }) => {
+    const { t: i18nT } = useTranslation();
+  
 
   const defaultState = {
     emoji: 'speech_balloon',
@@ -265,7 +268,7 @@ const UpdateUserStatusDialog: React.FC<updateUserStatusDialogProps> = ({
               }}
               showCustomReactions={false}
           >
-            <Button aria-label="Choose a status emoji" variant="ghost" size="icon-sm" className="shrink-0">
+            <Button aria-label={i18nT("chooseAStatusEmoji")} variant="ghost" size="icon-sm" className="shrink-0">
               <span ref={emojiRef} className="inline-block text-ui">{selectedEmoji}</span>
             </Button>
           </ReactionPicker>
@@ -273,8 +276,8 @@ const UpdateUserStatusDialog: React.FC<updateUserStatusDialogProps> = ({
               autoFocus={!sheet && finePointer}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              placeholder="What’s your status?"
-              aria-label="Status"
+              placeholder={i18nT("whatSYourStatus")}
+              aria-label={i18nT("status")}
               aria-invalid={tooLong || undefined}
               aria-describedby={tooLong ? "status-too-long" : undefined}
               autoComplete="off"
@@ -295,8 +298,8 @@ const UpdateUserStatusDialog: React.FC<updateUserStatusDialogProps> = ({
         {focusUntil ? (
             <div data-status-automatic="" className="flex h-9 items-center gap-2.5 rounded-md px-2 text-ui">
               <span className="relative size-4 shrink-0"><PresenceDot presence="focus" className="!static !size-2.5 !min-h-2.5 !min-w-2.5 m-[3px]" /></span>
-              <span className="min-w-0 flex-1 truncate">In focus until {shortDateTime(focusUntil)}</span>
-              <span className="shrink-0 rounded-[5px] bg-sunken px-1.5 text-micro font-medium text-ink-3">Automatic</span>
+              <span className="min-w-0 flex-1 truncate">{i18nT("inFocusUntil")}{" "}{shortDateTime(focusUntil)}</span>
+              <span className="shrink-0 rounded-[5px] bg-sunken px-1.5 text-micro font-medium text-ink-3">{i18nT("automatic")}</span>
             </div>
         ) : null}
 
@@ -305,7 +308,7 @@ const UpdateUserStatusDialog: React.FC<updateUserStatusDialogProps> = ({
             scroller there, squeezed its rows under 44px on a short phone, and
             its -4px sides ran past the sheet, which then scrolled sideways
             ("both scroll bars"). */}
-        <div className="flex flex-col" role="group" aria-label="Suggestions">
+        <div className="flex flex-col" role="group" aria-label={i18nT("suggestions")}>
           {suggestedStatuses?.map((preset) => {
             const emojiFound = findEmojiMartEmojiByEmojiID(emojiData.data, preset.status_user_emoji_id)
             return (
@@ -333,7 +336,7 @@ const UpdateUserStatusDialog: React.FC<updateUserStatusDialogProps> = ({
         </div>
 
         <div>
-          <p id="status-clears-label" className="mb-1.5 text-meta font-medium text-ink-3">Clear after</p>
+          <p id="status-clears-label" className="mb-1.5 text-meta font-medium text-ink-3">{i18nT("clearAfter")}</p>
           {/* One row in the 360px popover; three by two in a sheet, a finger's
               44px each, where one row can't fit and "Custom" wrapped onto a
               line of its own (and did in the popover too, by 7px). */}
@@ -384,7 +387,7 @@ const UpdateUserStatusDialog: React.FC<updateUserStatusDialogProps> = ({
               </div>
           ) : null}
           {customPassed ? (
-              <p id="status-custom-passed" className="mt-1.5 px-1 text-meta text-danger-ink">That time has passed. Pick a later one.</p>
+              <p id="status-custom-passed" className="mt-1.5 px-1 text-meta text-danger-ink">{i18nT("thatTimeHasPassedPick")}</p>
           ) : null}
         </div>
 
@@ -401,11 +404,10 @@ const UpdateUserStatusDialog: React.FC<updateUserStatusDialogProps> = ({
       <div data-status-actions="" className="flex w-full items-center gap-2">
         {hasStatus ? (
             <Button variant={sheet ? "secondary" : "ghost"} size={sheet ? "lg" : "sm"} className={sheet ? "h-11 flex-1" : undefined} onClick={clearStatus}>
-              Clear status
-            </Button>
+              {i18nT("clearStatus")}</Button>
         ) : null}
         <Button size={sheet ? "lg" : "sm"} className={sheet ? "h-11 flex-1" : "ml-auto"} onClick={onSave} disabled={!!textProblem || customPassed}>
-          {hasStatus ? 'Save' : 'Set status'}
+          {hasStatus ? i18nT("save") : i18nT("setStatus")}
         </Button>
       </div>
   )
@@ -423,7 +425,7 @@ const UpdateUserStatusDialog: React.FC<updateUserStatusDialogProps> = ({
             // body's very sides the field's halo was cut off. A custom end's
             // day and time open as panels of this sheet (components/ui/drawer).
             <Drawer open={dialogOpenState} onOpenChange={onOpenChange}>
-              <DrawerContent header={<DrawerTitle className="text-title-3 text-ink">Set a status</DrawerTitle>} footer={actions}>
+              <DrawerContent header={<DrawerTitle className="text-title-3 text-ink">{i18nT("setAStatus")}</DrawerTitle>} footer={actions}>
                 <div className="px-4 pb-2">{contents}</div>
               </DrawerContent>
             </Drawer>
@@ -442,10 +444,10 @@ const UpdateUserStatusDialog: React.FC<updateUserStatusDialogProps> = ({
                   align="start"
                   sideOffset={8}
                   collisionPadding={12}
-                  aria-label="Set a status"
+                  aria-label={i18nT("setAStatus")}
                   className="hub-pop w-[360px] rounded-2xl bg-pop p-3 shadow-e3"
               >
-                <h2 className="sr-only">Set a status</h2>
+                <h2 className="sr-only">{i18nT("setAStatus")}</h2>
                 <OverlayBody>{contents}</OverlayBody>
                 <OverlayFooter className="pt-3">{actions}</OverlayFooter>
               </PopoverContent>

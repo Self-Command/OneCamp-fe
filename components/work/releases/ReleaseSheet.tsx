@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // One release, opened from the Releases tab (./ProjectReleases, where the
 // why is): its tasks, its builds and deploys (each linked to its run), its
@@ -71,6 +72,8 @@ export function ReleaseSheet({
   onChanged: () => Promise<unknown>
   onClose: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const load = React.useCallback(() => calls.get(id), [calls, id])
   const read = useKeptRead<Release>(releasePath(projectId, id), load)
   const r = read.data
@@ -102,7 +105,7 @@ export function ReleaseSheet({
       after?.()
       await Promise.all([read.again(), onChanged()])
     } catch (e) {
-      setError(apiErrorMessage(e, "Nothing changed. Try again."))
+      setError(apiErrorMessage(e, i18nT("nothingChangedTryAgain")))
     }
     setUnderWay(null)
   }
@@ -123,7 +126,7 @@ export function ReleaseSheet({
     try {
       await calls.remove(id)
     } catch (e) {
-      setError(apiErrorMessage(e, `“${r.name}” couldn't be deleted. Try again.`))
+      setError(apiErrorMessage(e, i18nT("couldnTBeDeletedTry", { value0: (r.name) })))
       setUnderWay(null)
       return
     }
@@ -136,43 +139,39 @@ export function ReleaseSheet({
     <div className="flex w-full flex-wrap items-center gap-2">
       <Button variant="ghost" size="sm" className="text-danger-ink" {...busyWith(underWay, "delete")} onClick={() => void remove()}>
         <Trash2 aria-hidden />
-        Delete
-      </Button>
+        {i18nT("delete")}</Button>
       <span className="flex-1" />
       {dirty && (
         <Button variant="outline" size="sm" {...busyWith(underWay, "save")} disabled={busyWith(underWay, "save").disabled || (name !== null && !name.trim())} onClick={() => void save()}>
-          Save
-        </Button>
+          {i18nT("save")}</Button>
       )}
       {r?.state === "planned" && (
         <Button size="sm" {...busyWith(underWay, "ship")} onClick={() => setShipping(true)}>
           <Check aria-hidden />
-          Mark released
-        </Button>
+          {i18nT("markReleased")}</Button>
       )}
     </div>
   ) : (
     <Button variant="ghost" size="sm" onClick={onClose}>
-      Close
-    </Button>
+      {i18nT("closeAction")}</Button>
   )
 
   const body = !r ? (
     read.failed ? (
       failed(() => void read.again())
     ) : (
-      <div role="status" aria-label="Loading the release">
+      <div role="status" aria-label={i18nT("loadingTheRelease")}>
         <SkeletonRows rows={5} />
       </div>
     )
   ) : (
     <div data-release-sheet={r.id} className="flex flex-col gap-5 pb-2">
       <Facts release={r} canEdit={canEdit} name={name ?? r.name} day={day ?? r.target_date ?? ""} onName={setName} onDay={setDay} />
-      <SegmentedControl value={view} onValueChange={setView} options={VIEWS} aria-label="Show" className="self-start" />
+      <SegmentedControl value={view} onValueChange={setView} options={VIEWS} aria-label={i18nT("show")} className="self-start" />
       {view === "burndown" ? (
         <BurndownView.View
           fallback={
-            <div role="status" aria-label="Loading the burndown">
+            <div role="status" aria-label={i18nT("loadingTheBurndown")}>
               <SkeletonRows rows={4} />
             </div>
           }
@@ -217,7 +216,7 @@ export function ReleaseSheet({
       <SheetContent wide data-release-panel="" className="flex w-full flex-col">
         <SheetHeader>
           <SheetTitle>{title}</SheetTitle>
-          <SheetDescription>{r ? sheetLine(r) : "Reading the release…"}</SheetDescription>
+          <SheetDescription>{r ? sheetLine(r) : i18nT("readingTheRelease")}</SheetDescription>
         </SheetHeader>
         <OverlayBody className="flex-1">{body}</OverlayBody>
         <OverlayFooter className="pt-3">{footer}</OverlayFooter>
@@ -236,6 +235,8 @@ function sheetLine(r: Release): string {
 const sectionTitle = "text-ui-sm font-semibold text-ink"
 
 function Facts({ release: r, canEdit, name, day, onName, onDay }: { release: Release; canEdit: boolean; name: string; day: string; onName: (v: string) => void; onDay: (v: string) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const id = React.useId()
   return (
     <section className="flex flex-col gap-3">
@@ -252,11 +253,11 @@ function Facts({ release: r, canEdit, name, day, onName, onDay }: { release: Rel
       {canEdit && (
         <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
           <div className="grid gap-1.5">
-            <Label htmlFor={`${id}-name`}>Name</Label>
+            <Label htmlFor={`${id}-name`}>{i18nT("name")}</Label>
             <Input id={`${id}-name`} value={name} maxLength={NAME_MOST} onChange={(e) => onName(e.target.value)} />
           </div>
           <div className="grid gap-1.5">
-            <Label htmlFor={`${id}-day`}>Target date</Label>
+            <Label htmlFor={`${id}-day`}>{i18nT("targetDate")}</Label>
             <DateField id={`${id}-day`} value={day} onChange={onDay} className="w-auto" />
           </div>
         </div>
@@ -286,6 +287,8 @@ function Tasks({
   act: Act
   failed: (retry: () => void, part: string) => React.ReactNode
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [picking, setPicking] = React.useState(false)
   const [refused, setRefused] = React.useState<string[]>([])
   const tasks = React.useMemo(() => r.tasks ?? [], [r.tasks])
@@ -293,9 +296,9 @@ function Tasks({
   // A read that failed with nothing kept says so, with Try again; one with tasks kept shows those.
   const pick = useKeptTaskChoices(http, projectId, picking, taken, (retry) => failed(retry, "this project's tasks"))
   return (
-    <section className="flex flex-col gap-2" aria-label="Tasks">
+    <section className="flex flex-col gap-2" aria-label={i18nT("tasks")}>
       <div className="flex items-center justify-between gap-2">
-        <h3 className={sectionTitle}>Tasks</h3>
+        <h3 className={sectionTitle}>{i18nT("tasks")}</h3>
         {canEdit && (
           <ProjectTaskPick
             open={picking}
@@ -311,8 +314,7 @@ function Tasks({
           >
             <Button variant="ghost" size="sm" disabled={busy}>
               <Plus aria-hidden />
-              Add tasks
-            </Button>
+              {i18nT("addTasks")}</Button>
           </ProjectTaskPick>
         )}
       </div>
@@ -322,19 +324,19 @@ function Tasks({
         </p>
       ))}
       {tasks.length === 0 ? (
-        <p className="text-ui-sm text-ink-3">{canEdit ? "No tasks yet. Add the tasks this release ships." : "No tasks yet."}</p>
+        <p className="text-ui-sm text-ink-3">{canEdit ? i18nT("noTasksYetAddThe") : i18nT("noTasksYet2")}</p>
       ) : (
         <ul className="flex flex-col divide-y divide-line rounded-lg border border-line">
           {tasks.map((t) => (
             <li key={t.task_uuid} data-release-task={t.task_uuid} className="flex min-h-10 items-center gap-2 px-2.5 py-1.5">
               <ReleaseTaskWords task={t} />
-              {t.source === "git" && <Chip className="shrink-0">From Git</Chip>}
+              {t.source === "git" && <Chip className="shrink-0">{i18nT("fromGit")}</Chip>}
               {canEdit && (
                 <Button
                   variant="ghost"
                   size="icon"
                   className="size-8 shrink-0"
-                  aria-label={`Take “${t.task_name}” out`}
+                  aria-label={i18nT("takeOut", { value0: (t.task_name) })}
                   disabled={busy}
                   onClick={() => void act(`remove-${t.task_uuid}`, () => calls.removeTask(r.id, t.task_uuid))}
                 >
@@ -350,11 +352,13 @@ function Tasks({
 }
 
 function Stages({ stages }: { stages: ReleaseStage[] }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
-    <section className="flex flex-col gap-2" aria-label="Builds and deploys">
-      <h3 className={sectionTitle}>Builds and deploys</h3>
+    <section className="flex flex-col gap-2" aria-label={i18nT("buildsAndDeploys")}>
+      <h3 className={sectionTitle}>{i18nT("buildsAndDeploys")}</h3>
       {stages.length === 0 ? (
-        <p className="text-ui-sm text-ink-3">No build or deploy has reported on it yet.</p>
+        <p className="text-ui-sm text-ink-3">{i18nT("noBuildOrDeployHas")}</p>
       ) : (
         <ul className="flex flex-col gap-1.5">
           {stages.map((s) => (
@@ -366,8 +370,7 @@ function Stages({ stages }: { stages: ReleaseStage[] }) {
               </span>
               {s.url && (
                 <a href={s.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-meta text-info-ink underline-offset-2 hover:underline">
-                  Open the run
-                  <ExternalLink className="size-3" aria-hidden />
+                  {i18nT("openTheRun")}<ExternalLink className="size-3" aria-hidden />
                 </a>
               )}
             </li>
@@ -379,14 +382,16 @@ function Stages({ stages }: { stages: ReleaseStage[] }) {
 }
 
 function Notes({ release: r, canEdit, ai, value, onChange, calls, busy }: { release: Release; canEdit: boolean; ai: boolean; value: string; onChange: (v: string) => void; calls: ReleaseCalls; busy: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   const id = React.useId()
   const [drafting, setDrafting] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
   if (!canEdit) {
     return (
-      <section className="flex flex-col gap-2" aria-label="Notes">
-        <h3 className={sectionTitle}>Notes</h3>
-        {r.notes ? <p className="whitespace-pre-wrap text-ui-sm text-ink">{r.notes}</p> : <p className="text-ui-sm text-ink-3">No notes yet.</p>}
+      <section className="flex flex-col gap-2" aria-label={i18nT("notes")}>
+        <h3 className={sectionTitle}>{i18nT("notes")}</h3>
+        {r.notes ? <p className="whitespace-pre-wrap text-ui-sm text-ink">{r.notes}</p> : <p className="text-ui-sm text-ink-3">{i18nT("noNotesYet")}</p>}
       </section>
     )
   }
@@ -396,7 +401,7 @@ function Notes({ release: r, canEdit, ai, value, onChange, calls, busy }: { rele
     try {
       onChange(await calls.draftNotes(r.id))
     } catch (e) {
-      setError(apiErrorMessage(e, "The notes couldn't be drafted. Try again."))
+      setError(apiErrorMessage(e, i18nT("theNotesCouldnTBe")))
     }
     setDrafting(false)
   }
@@ -404,16 +409,14 @@ function Notes({ release: r, canEdit, ai, value, onChange, calls, busy }: { rele
     <section className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
         <Label htmlFor={`${id}-notes`} className={sectionTitle}>
-          Notes
-        </Label>
+          {i18nT("notes")}</Label>
         {ai && (
           <Button variant="ghost" size="sm" busy={drafting} disabled={busy} onClick={() => void draft()}>
             <Sparkles aria-hidden />
-            Draft notes
-          </Button>
+            {i18nT("draftNotes")}</Button>
         )}
       </div>
-      <Textarea id={`${id}-notes`} value={value} maxLength={NOTES_MOST} rows={6} placeholder="What's in it, for the people it ships to." onChange={(e) => onChange(e.target.value)} />
+      <Textarea id={`${id}-notes`} value={value} maxLength={NOTES_MOST} rows={6} placeholder={i18nT("whatSInItFor")} onChange={(e) => onChange(e.target.value)} />
       {error && (
         <p role="alert" className="text-meta text-danger-ink">
           {error}

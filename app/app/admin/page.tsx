@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import React, { useEffect, useRef } from "react"
 import { Tabs, TabsContent } from "@/components/ui/tabs"
@@ -129,6 +130,8 @@ function jumpsFor(tab: string): Jump[] | null {
 }
 
 const AdminPage = () => {
+    const { t: i18nT } = useTranslation();
+  
   const searchParams = useSearchParams()
   const { isMobile } = useMedia()
   const { toast } = useToast()
@@ -194,7 +197,7 @@ const AdminPage = () => {
         unauthorized: "Only a workspace admin can connect GitHub.",
         exchange_failed: "GitHub didn't accept the authorisation code. Try connecting again.",
       }
-      toast({ title: "Couldn't connect GitHub", description: messages[error] || "Something went wrong on the way back from GitHub.", variant: "destructive" })
+      toast({ title: i18nT("couldnTConnectGitHub"), description: messages[error] || "Something went wrong on the way back from GitHub.", variant: "destructive" })
     }
     if (processed.current && typeof window !== "undefined") {
       const cleanUrl = window.location.pathname + `?tab=${shownTab}` + window.location.hash

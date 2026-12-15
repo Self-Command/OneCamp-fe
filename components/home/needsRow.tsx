@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * A needs row's lead and second line (hub.md H8): one anatomy for Home's
@@ -35,14 +36,15 @@ export function NeedsLead({ item }: { item: NeedsItem }) {
 
 /** A mention's words, with the reader's own mention as the brand-muted "@You" chip. */
 function Quote({ text }: { text: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const parts = text.split(/(@You)/)
   return (
     <span className="text-ui-sm text-ink-2">
       {parts.map((p, i) =>
         p === "@You" ? (
           <span key={i} className="hub-me mr-0.5 text-meta leading-4">
-            @You
-          </span>
+            {i18nT("you4")}</span>
         ) : (
           <span key={i}>{p}</span>
         ),
@@ -53,6 +55,8 @@ function Quote({ text }: { text: string }) {
 
 /** The row's second line: what it's about, by kind. */
 export function NeedsSecond({ item }: { item: NeedsItem }): ReactNode {
+    const { t: i18nT } = useTranslation();
+  
   if (item.kind === "agent") {
     // One line: the place cuts, "acts for you" never breaks (V-939).
     return (
@@ -60,8 +64,7 @@ export function NeedsSecond({ item }: { item: NeedsItem }): ReactNode {
         {item.context ? <span className="min-w-0 truncate">{item.context}</span> : null}
         {item.context ? <span className="text-ink-4">·</span> : null}
         <Shield className="size-3 shrink-0 text-agent" aria-hidden />
-        acts for you
-      </span>
+        {i18nT("actsForYou")}</span>
     )
   }
   // A task due, and an approval asked by a date: the due chip, then (an

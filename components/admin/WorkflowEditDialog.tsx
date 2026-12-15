@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from "@/lib/utils/i18n";
 
 import React, { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -131,6 +132,8 @@ const TRIGGER_HELP: Record<WorkflowTriggerType, string> = {
 };
 
 export function WorkflowEditDialog({ open, workflow, onClose, onSaved }: Props) {
+      const { t: i18nT } = useTranslation();
+    
     const { toast } = useToast();
     const isEdit = !!workflow;
     // What stops a save, said where it is: the name under the name (with the
@@ -250,7 +253,7 @@ export function WorkflowEditDialog({ open, workflow, onClose, onSaved }: Props) 
                 setLoadedActions(acts.length);
             }
             setDraftNote(d.notes || "Draft ready. Review the fields and pick any channels or projects before saving.");
-            toast({ title: "Draft ready", description: "Review and adjust before saving." });
+            toast({ title: i18nT("draftReady"), description: i18nT("reviewAndAdjustBeforeSaving") });
         } catch {
             // interceptor surfaces the error
         } finally {
@@ -316,10 +319,10 @@ export function WorkflowEditDialog({ open, workflow, onClose, onSaved }: Props) 
         try {
             if (isEdit && workflow) {
                 await updateWorkflow(workflow.id, values);
-                toast({ title: `${name.trim()} saved` });
+                toast({ title: i18nT("saved", { value0: (name.trim()) }) });
             } else {
                 await createWorkflow(values);
-                toast({ title: `${name.trim()} created` });
+                toast({ title: i18nT("created2", { value0: (name.trim()) }) });
             }
             onSaved();
         } catch {
@@ -333,10 +336,9 @@ export function WorkflowEditDialog({ open, workflow, onClose, onSaved }: Props) 
         <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
             <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
-                    <DialogTitle>{isEdit ? "Edit workflow" : "New workflow"}</DialogTitle>
+                    <DialogTitle>{isEdit ? i18nT("editWorkflow") : i18nT("newWorkflow")}</DialogTitle>
                     <DialogDescription>
-                        Run actions automatically when something happens in your workspace.
-                    </DialogDescription>
+                        {i18nT("runActionsAutomaticallyWhenSomething")}</DialogDescription>
                 </DialogHeader>
 
                 <div className="space-y-5 py-2">
@@ -347,24 +349,21 @@ export function WorkflowEditDialog({ open, workflow, onClose, onSaved }: Props) 
                         // orange, the colour of the one action a view asks for.
                         <div className="cx-wf-draft space-y-2">
                             <Label htmlFor="wf-describe" className="flex items-center gap-1.5 text-sm text-foreground">
-                                <Sparkles className="h-4 w-4 text-ink-3" aria-hidden="true" /> Describe it in plain English
-                            </Label>
+                                <Sparkles className="h-4 w-4 text-ink-3" aria-hidden="true" /> {i18nT("describeItInPlainEnglish")}</Label>
                             <Textarea
                                 id="wf-describe"
                                 value={draftPrompt}
                                 onChange={(e) => setDraftPrompt(e.target.value)}
-                                placeholder="When someone posts “help” in a channel, reply that support will follow up and create a high-priority task…"
+                                placeholder={i18nT("whenSomeonePostsHelpIn")}
                                 className="min-h-[64px] resize-none bg-background text-sm"
                                 maxLength={2000}
                             />
                             <div className="flex items-center justify-between gap-2">
                                 <p className="text-xs text-muted-foreground">
-                                    The AI fills in the form below. You check it and pick the channels and projects before saving.
-                                </p>
+                                    {i18nT("theAIFillsInThe")}</p>
                                 <Button type="button" size="sm" variant="outline" onClick={handleDraft} disabled={drafting || !draftPrompt.trim()} className="shrink-0 gap-1.5">
                                     {drafting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
-                                    Generate
-                                </Button>
+                                    {i18nT("generate")}</Button>
                             </div>
                             {draftNote && <p className="text-xs text-muted-foreground">{draftNote}</p>}
                         </div>
@@ -372,7 +371,7 @@ export function WorkflowEditDialog({ open, workflow, onClose, onSaved }: Props) 
 
                     {/* Name */}
                     <div className="space-y-1.5">
-                        <Label htmlFor="wf-name">Name</Label>
+                        <Label htmlFor="wf-name">{i18nT("name")}</Label>
                         <Input
                             ref={nameRef}
                             id="wf-name"
@@ -383,7 +382,7 @@ export function WorkflowEditDialog({ open, workflow, onClose, onSaved }: Props) 
                                 setName(e.target.value);
                                 if (nameError) setNameError(null);
                             }}
-                            placeholder="Support auto-reply…"
+                            placeholder={i18nT("supportAutoReply")}
                             maxLength={120}
                             autoComplete="off"
                         />
@@ -392,12 +391,12 @@ export function WorkflowEditDialog({ open, workflow, onClose, onSaved }: Props) 
 
                     {/* Bot label */}
                     <div className="space-y-1.5">
-                        <Label htmlFor="wf-bot" className="flex items-center gap-1.5">Sender name <span className="text-xs font-normal text-muted-foreground">(optional)</span></Label>
+                        <Label htmlFor="wf-bot" className="flex items-center gap-1.5">{i18nT("senderName")}{" "}<span className="text-xs font-normal text-muted-foreground">{i18nT("optional2")}</span></Label>
                         <Input
                             id="wf-bot"
                             value={botName}
                             onChange={(e) => setBotName(e.target.value)}
-                            placeholder="Its messages come from this name; it's the workflow's name if empty…"
+                            placeholder={i18nT("itsMessagesComeFromThis")}
                             maxLength={80}
                             autoComplete="off"
                         />
@@ -407,7 +406,7 @@ export function WorkflowEditDialog({ open, workflow, onClose, onSaved }: Props) 
                         Then card, joined by a dashed connector with an arrow. */}
                     <div data-workflow-builder="">
                     <div data-builder-block="when" className="cx-wf-block space-y-3">
-                        <h3 id="wf-when" className="text-sm font-medium">When</h3>
+                        <h3 id="wf-when" className="text-sm font-medium">{i18nT("when")}</h3>
 
                         <Select value={triggerType} onValueChange={(v) => setTriggerType(v as WorkflowTriggerType)}>
                             <SelectTrigger aria-labelledby="wf-when">
@@ -415,16 +414,16 @@ export function WorkflowEditDialog({ open, workflow, onClose, onSaved }: Props) 
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectItem value="message_posted">
-                                    <span className="inline-flex items-center gap-2"><MessageCircle className="h-4 w-4" /> A message is posted</span>
+                                    <span className="inline-flex items-center gap-2"><MessageCircle className="h-4 w-4" /> {i18nT("aMessageIsPosted")}</span>
                                 </SelectItem>
                                 <SelectItem value="user_joined_channel">
-                                    <span className="inline-flex items-center gap-2"><UserPlus className="h-4 w-4" /> Someone joins a channel</span>
+                                    <span className="inline-flex items-center gap-2"><UserPlus className="h-4 w-4" /> {i18nT("someoneJoinsAChannel")}</span>
                                 </SelectItem>
                                 <SelectItem value="meeting_ended">
-                                    <span className="inline-flex items-center gap-2"><PhoneOff className="h-4 w-4" /> A call in this channel ends</span>
+                                    <span className="inline-flex items-center gap-2"><PhoneOff className="h-4 w-4" /> {i18nT("aCallInThisChannel")}</span>
                                 </SelectItem>
                                 <SelectItem value="task_status_changed">
-                                    <span className="inline-flex items-center gap-2"><ListTodo className="h-4 w-4" /> A task changes status</span>
+                                    <span className="inline-flex items-center gap-2"><ListTodo className="h-4 w-4" /> {i18nT("aTaskChangesStatus")}</span>
                                 </SelectItem>
                             </SelectContent>
                         </Select>
@@ -435,14 +434,14 @@ export function WorkflowEditDialog({ open, workflow, onClose, onSaved }: Props) 
 
                         <div className="space-y-1.5">
                             <Label htmlFor="wf-channel" className="text-sm font-normal">
-                                {isMessageTrigger ? "In channel" : isTaskTrigger ? "Reply in" : "Channel"}
+                                {isMessageTrigger ? i18nT("inChannel") : isTaskTrigger ? i18nT("replyIn") : i18nT("channel")}
                             </Label>
                             <Select value={channelId} onValueChange={setChannelId}>
                                 <SelectTrigger id="wf-channel">
-                                    <SelectValue placeholder="Any channel" />
+                                    <SelectValue placeholder={i18nT("anyChannel")} />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value={NO_CHANNEL}>{isTaskTrigger ? "No channel" : "Any channel"}</SelectItem>
+                                    <SelectItem value={NO_CHANNEL}>{isTaskTrigger ? i18nT("noChannel") : i18nT("anyChannel")}</SelectItem>
                                     {channels.map((c) => (
                                         <SelectItem key={c.ch_uuid} value={c.ch_uuid}>
                                             #{c.ch_name}
@@ -454,33 +453,31 @@ export function WorkflowEditDialog({ open, workflow, onClose, onSaved }: Props) 
 
                         {isMessageTrigger && (
                             <div className="space-y-1.5">
-                                <Label htmlFor="wf-keyword" className="text-sm font-normal">Containing keywords (optional)</Label>
+                                <Label htmlFor="wf-keyword" className="text-sm font-normal">{i18nT("containingKeywordsOptional")}</Label>
                                 <KeywordsInput id="wf-keyword" value={keywords} onChange={setKeywords} />
                                 {keywords.length > 1 && (
                                     <div className="flex items-center gap-2 pt-1">
-                                        <Label htmlFor="wf-match" className="text-xs font-normal text-muted-foreground">Match</Label>
+                                        <Label htmlFor="wf-match" className="text-xs font-normal text-muted-foreground">{i18nT("match")}</Label>
                                         <Select value={matchType} onValueChange={(v) => setMatchType(v as "any" | "all")}>
                                             <SelectTrigger dense id="wf-match" className="h-8 w-auto gap-1">
                                                 <SelectValue />
                                             </SelectTrigger>
                                             <SelectContent>
-                                                <SelectItem value="any">any keyword</SelectItem>
-                                                <SelectItem value="all">all keywords</SelectItem>
+                                                <SelectItem value="any">{i18nT("anyKeyword")}</SelectItem>
+                                                <SelectItem value="all">{i18nT("allKeywords")}</SelectItem>
                                             </SelectContent>
                                         </Select>
                                     </div>
                                 )}
                                 {keywords.length === 0 && (
                                     <p className="text-xs text-muted-foreground">
-                                        With no keywords, it runs on every message in that channel.
-                                    </p>
+                                        {i18nT("withNoKeywordsItRuns")}</p>
                                 )}
                             </div>
                         )}
                         {!isMessageTrigger && (
                             <p className="text-xs text-muted-foreground">
-                                Write <code className="rounded bg-muted px-1">{"{user}"}</code> in a message to greet the person who joined.
-                            </p>
+                                {i18nT("write")}{" "}<code className="rounded bg-muted px-1">{i18nT("user2")}</code> {i18nT("inAMessageToGreet")}</p>
                         )}
                     </div>
 
@@ -493,8 +490,8 @@ export function WorkflowEditDialog({ open, workflow, onClose, onSaved }: Props) 
 
                     <div ref={actionsRef} data-builder-block="then" className="cx-wf-block space-y-3">
                         <div className="flex items-center justify-between">
-                            <h3 className="text-sm font-medium">Then</h3>
-                            <span className="text-xs text-muted-foreground">{actions.length} of {MAX_ACTIONS}</span>
+                            <h3 className="text-sm font-medium">{i18nT("then")}</h3>
+                            <span className="text-xs text-muted-foreground">{actions.length} {i18nT("of")}{" "}{MAX_ACTIONS}</span>
                         </div>
                         {actionsError && (
                             <p role="alert" className="text-xs font-medium text-danger-ink">{actionsError}</p>
@@ -515,14 +512,14 @@ export function WorkflowEditDialog({ open, workflow, onClose, onSaved }: Props) 
                                         <span className="inline-flex items-center gap-1.5 text-sm font-medium">
                                             <Icon className="h-4 w-4 text-muted-foreground" /> {meta.label}
                                         </span>
-                                        <Button aria-label={`Remove ${meta.label.toLowerCase()} (action ${idx + 1})`} variant="ghost" size="icon" className="h-8 w-8 text-danger-ink hover:text-danger-ink" onClick={() => removeAction(idx)}>
+                                        <Button aria-label={i18nT("removeAction", { value0: (meta.label.toLowerCase()), value1: (idx + 1) })} variant="ghost" size="icon" className="h-8 w-8 text-danger-ink hover:text-danger-ink" onClick={() => removeAction(idx)}>
                                             <Trash2 className="h-3.5 w-3.5" />
                                         </Button>
                                     </div>
 
                                     {(a.type === "reply" || a.type === "reply_ephemeral" || a.type === "warn_user") && (
                                         <Input
-                                            aria-label={`Message for action ${idx + 1}`}
+                                            aria-label={i18nT("messageForAction", { value0: (idx + 1) })}
                                             value={a.text || ""}
                                             onChange={(e) => updateAction(idx, { text: e.target.value })}
                                             placeholder={
@@ -530,10 +527,10 @@ export function WorkflowEditDialog({ open, workflow, onClose, onSaved }: Props) 
                                                 // exclamation marks, and "…" like every other
                                                 // placeholder here.
                                                 a.type === "warn_user"
-                                                    ? "Keep this channel respectful…"
+                                                    ? i18nT("keepThisChannelRespectful")
                                                     : a.type === "reply_ephemeral"
-                                                        ? "Only you can see this…"
-                                                        : "Thanks, we’ll get back to you soon…"
+                                                        ? i18nT("onlyYouCanSeeThis")
+                                                        : i18nT("thanksWeLlGetBack")
                                             }
                                             maxLength={4000}
                                         />
@@ -542,8 +539,8 @@ export function WorkflowEditDialog({ open, workflow, onClose, onSaved }: Props) 
                                     {a.type === "create_task" && (
                                         <div className="space-y-2">
                                             <Select value={a.project_id || ""} onValueChange={(v) => updateAction(idx, { project_id: v })}>
-                                                <SelectTrigger aria-label={`Project for action ${idx + 1}`}>
-                                                    <SelectValue placeholder="Choose a project" />
+                                                <SelectTrigger aria-label={i18nT("projectForAction", { value0: (idx + 1) })}>
+                                                    <SelectValue placeholder={i18nT("chooseAProject")} />
                                                 </SelectTrigger>
                                                 <SelectContent>
                                                     {projects.map((p) => (
@@ -555,24 +552,23 @@ export function WorkflowEditDialog({ open, workflow, onClose, onSaved }: Props) 
                                             </Select>
                                             {projects.length === 0 && (
                                                 <p className="text-xs text-warning-ink">
-                                                    You can only create tasks in projects you administer.
-                                                </p>
+                                                    {i18nT("youCanOnlyCreateTasks")}</p>
                                             )}
                                             <Input
-                                                aria-label={`Task name for action ${idx + 1}`}
+                                                aria-label={i18nT("taskNameForAction", { value0: (idx + 1) })}
                                                 value={a.task_name || ""}
                                                 onChange={(e) => updateAction(idx, { task_name: e.target.value })}
-                                                placeholder={isMessageTrigger ? "Task name (defaults to the message text)" : "Task name"}
+                                                placeholder={isMessageTrigger ? i18nT("taskNameDefaultsToThe") : i18nT("taskName")}
                                                 maxLength={200}
                                             />
                                             <Select value={a.priority || "medium"} onValueChange={(v) => updateAction(idx, { priority: v as WorkflowAction["priority"] })}>
-                                                <SelectTrigger aria-label={`Priority for action ${idx + 1}`} className="h-9">
+                                                <SelectTrigger aria-label={i18nT("priorityForAction", { value0: (idx + 1) })} className="h-9">
                                                     <SelectValue />
                                                 </SelectTrigger>
                                                 <SelectContent>
-                                                    <SelectItem value="low">Low priority</SelectItem>
-                                                    <SelectItem value="medium">Medium priority</SelectItem>
-                                                    <SelectItem value="high">High priority</SelectItem>
+                                                    <SelectItem value="low">{i18nT("lowPriority")}</SelectItem>
+                                                    <SelectItem value="medium">{i18nT("mediumPriority")}</SelectItem>
+                                                    <SelectItem value="high">{i18nT("highPriority")}</SelectItem>
                                                 </SelectContent>
                                             </Select>
                                         </div>
@@ -580,8 +576,8 @@ export function WorkflowEditDialog({ open, workflow, onClose, onSaved }: Props) 
 
                                     {a.type === "flag_to_channel" && (
                                         <Select value={a.target_channel_id || ""} onValueChange={(v) => updateAction(idx, { target_channel_id: v })}>
-                                            <SelectTrigger aria-label={`Review channel for action ${idx + 1}`}>
-                                                <SelectValue placeholder="Choose a review channel" />
+                                            <SelectTrigger aria-label={i18nT("reviewChannelForAction", { value0: (idx + 1) })}>
+                                                <SelectValue placeholder={i18nT("chooseAReviewChannel")} />
                                             </SelectTrigger>
                                             <SelectContent>
                                                 {channels.map((c) => (
@@ -595,8 +591,7 @@ export function WorkflowEditDialog({ open, workflow, onClose, onSaved }: Props) 
 
                                     {a.type === "delete_message" && (
                                         <p className="text-xs text-muted-foreground">
-                                            Removes the matching message. Only works if you’re a moderator of the channel.
-                                        </p>
+                                            {i18nT("removesTheMatchingMessageOnly")}</p>
                                     )}
                                 </div>
                             );
@@ -606,8 +601,7 @@ export function WorkflowEditDialog({ open, workflow, onClose, onSaved }: Props) 
                             <Select value="" onValueChange={(v) => addAction(v as WorkflowActionType)}>
                                 <SelectTrigger className="h-9 text-muted-foreground">
                                     <span className="!flex items-center gap-1.5 text-sm">
-                                        <Plus className="h-3.5 w-3.5 shrink-0" /> Add an action
-                                    </span>
+                                        <Plus className="h-3.5 w-3.5 shrink-0" /> {i18nT("addAnAction")}</span>
                                 </SelectTrigger>
                                 <SelectContent>
                                     {availableActions.map((t) => {
@@ -631,17 +625,17 @@ export function WorkflowEditDialog({ open, workflow, onClose, onSaved }: Props) 
                     {/* Active toggle */}
                     <div className="flex items-center justify-between">
                         <div className="space-y-0.5">
-                            <Label htmlFor="wf-active" className="text-sm">Turned on</Label>
-                            <p id="wf-active-help" className="text-xs text-muted-foreground">While it’s off it keeps its settings but doesn’t run.</p>
+                            <Label htmlFor="wf-active" className="text-sm">{i18nT("turnedOn")}</Label>
+                            <p id="wf-active-help" className="text-xs text-muted-foreground">{i18nT("whileItSOffIt")}</p>
                         </div>
                         <Switch id="wf-active" aria-describedby="wf-active-help" checked={isActive} onCheckedChange={setIsActive} />
                     </div>
                 </div>
 
                 <DialogFooter>
-                    <Button variant="outline" onClick={onClose} disabled={saving}>Cancel</Button>
+                    <Button variant="outline" onClick={onClose} disabled={saving}>{i18nT("cancel")}</Button>
                     <Button onClick={handleSave} busy={saving}>
-                        {isEdit ? "Save changes" : "Create workflow"}
+                        {isEdit ? i18nT("saveChanges") : i18nT("createWorkflow")}
                     </Button>
                 </DialogFooter>
             </DialogContent>

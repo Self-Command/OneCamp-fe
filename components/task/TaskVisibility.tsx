@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Who can see a task (WA2b, design/projects-vs-asana-jira/WA2_PLAN.md): the
 // task panel's "Who can see" row and the dialog it opens. A task is seen by
@@ -40,20 +41,22 @@ export interface TaskVisibilityProps {
  * task the whole project sees goes unsaid, as before.
  */
 export function TaskVisibilityRow(props: TaskVisibilityProps) {
+    const { t: i18nT } = useTranslation();
+  
   const { restricted, canChange } = props
   const [open, setOpen] = useState(false)
   if (!restricted && !canChange) return null
   const words = restricted ? "Only some people" : "Everyone in the project"
   return (
     <div className={propertyRow()} data-property="visibility">
-      <span className={propertyLabel}>Who can see</span>
+      <span className={propertyLabel}>{i18nT("whoCanSee")}</span>
       <div className="min-w-0">
         <button
           type="button"
           className={cn(propertyValue, restricted ? "text-foreground" : "text-ink-2")}
           onClick={() => setOpen(true)}
           aria-haspopup="dialog"
-          aria-label={`Who can see this task: ${words}.${canChange ? " Change who can see it" : " See who can"}`}
+          aria-label={i18nT("whoCanSeeThisTask", { value0: (words), value1: ((canChange ? i18nT("whoCanSeeThisTaskChangeWhoCanSee") : i18nT("whoCanSeeThisTaskSeeWhoCan"))) })}
           data-restricted={restricted || undefined}
         >
           {restricted ? <Lock aria-hidden className="size-3.5 shrink-0 text-ink-2" /> : <Users aria-hidden className="size-3.5 shrink-0 text-ink-3" />}

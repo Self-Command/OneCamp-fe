@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A reminder in the open app (calendar A5): the live notice the server
 // raises for a reminder becomes a toast, "Design review in 10 minutes", with
@@ -79,6 +80,8 @@ export function snoozeChoices(data: Record<string, string>, now: number): Snooze
  * the snoozes wait behind a word (DESIGN-BUILD-2's review of A5).
  */
 function ReminderBody({ when, where, choices, onSnooze }: { when?: string; where?: string; choices: SnoozeChoice[]; onSnooze: (c: SnoozeChoice) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [open, setOpen] = React.useState(false)
   const line = [when, where].filter(Boolean).join(" · ")
   return (
@@ -86,7 +89,7 @@ function ReminderBody({ when, where, choices, onSnooze }: { when?: string; where
       {line ? <span className="block">{line}</span> : null}
       {choices.length ? (
         open ? (
-          <span role="group" aria-label="Snooze until" className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5" data-reminder-snooze="">
+          <span role="group" aria-label={i18nT("snoozeUntil")} className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5" data-reminder-snooze="">
             {choices.map((c) => (
               <button
                 key={c.until}
@@ -107,8 +110,7 @@ function ReminderBody({ when, where, choices, onSnooze }: { when?: string; where
             className="mt-1 rounded-sm text-ink-3 outline-none hover:text-ink-2 focus-visible:ring-2 focus-visible:ring-brand"
             data-reminder-snooze-open=""
           >
-            Snooze
-          </button>
+            {i18nT("snooze")}</button>
         )
       ) : null}
     </>

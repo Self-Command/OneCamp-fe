@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * A simple table's menu (docs programme B3): a row's from its handle, a
@@ -78,6 +79,8 @@ function groupsFor(editor: Editor, kind: TableMenuOptions["kind"]): Item[][] {
 }
 
 function Menu({ editor, kind, close, keyboard }: { editor: Editor; kind: TableMenuOptions["kind"]; close: () => void; keyboard?: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   const ref = React.useRef<HTMLDivElement>(null)
   const groups = React.useMemo(() => groupsFor(editor, kind), [editor, kind])
 
@@ -121,15 +124,14 @@ function Menu({ editor, kind, close, keyboard }: { editor: Editor; kind: TableMe
   const colourAt = kind === "table" ? 2 : 1
 
   return (
-    <div ref={ref} role="menu" aria-label={kind === "row" ? "Row" : kind === "column" ? "Column" : "Table"} tabIndex={-1} onKeyDown={onKeyDown} className="flex w-[244px] flex-col p-1 outline-none max-sm:w-full max-sm:p-2">
+    <div ref={ref} role="menu" aria-label={kind === "row" ? "Row" : kind === "column" ? i18nT("column") : i18nT("table")} tabIndex={-1} onKeyDown={onKeyDown} className="flex w-[244px] flex-col p-1 outline-none max-sm:w-full max-sm:p-2">
       {groups.map((group, g) => (
         <React.Fragment key={g}>
           {g > 0 && <div role="separator" className="shell-menu-sep" />}
           {g === colourAt && (
             <>
               <div className="px-2 pb-1 pt-1.5 text-meta font-[510] text-ink-3" id="doc-table-colour-label">
-                Colour
-              </div>
+                {i18nT("colour")}</div>
               {/* Under a finger a swatch is 36px and keeps its square (a menu row's 44px height isn't its own), takes the shared 44px tap, and stands 8px from the next. */}
               <div role="group" aria-labelledby="doc-table-colour-label" className="flex flex-wrap gap-1 px-2 pb-1 pointer-coarse:gap-2">
                 {([null, ...DOC_COLOURS] as Array<CellColour | null>).map((c) => (
@@ -138,8 +140,8 @@ function Menu({ editor, kind, close, keyboard }: { editor: Editor; kind: TableMe
                     type="button"
                     role="menuitemradio"
                     aria-checked={cellColour === c}
-                    aria-label={c ? `${COLOUR_LABEL[c]} background` : "Default background"}
-                    title={c ? COLOUR_LABEL[c] : "Default"}
+                    aria-label={c ? i18nT("background2", { value0: (COLOUR_LABEL[c]) }) : i18nT("defaultBackground")}
+                    title={c ? COLOUR_LABEL[c] : i18nT("default2")}
                     data-swatch=""
                     data-touch-target=""
                     onClick={() => pick(() => colourCells(editor, c))}

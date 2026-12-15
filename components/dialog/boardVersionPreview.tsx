@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // One version of a board, drawn read-only before it is restored (miro-35): the
 // server reads the version's drawing (only for the board's editors), and
@@ -36,6 +37,8 @@ const CALM_LINE = "rounded-lg border border-dashed p-6 text-center text-sm text-
 
 /** The version's drawing, fitted whole into its frame; nothing on it can be changed. */
 export function BoardVersionPreview({ boardId, snapshotId }: { boardId: string; snapshotId: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const endpoint = `${BoardsGet.GetBoardSnapshot}?board_uuid=${boardId}&snapshot_id=${snapshotId}`
   const { data, isLoading, isError, mutate } = useFetch<BoardSnapshotSceneResponse>(endpoint, undefined, undefined, OWN_ERRORS)
   const theme = useBoardTheme()
@@ -79,7 +82,7 @@ export function BoardVersionPreview({ boardId, snapshotId }: { boardId: string; 
     }
   }, [version, boardId, theme, attempt])
 
-  if (isLoading) return <Skeleton className="aspect-[4/3] w-full rounded-lg" aria-label="Loading this version" />
+  if (isLoading) return <Skeleton className="aspect-[4/3] w-full rounded-lg" aria-label={i18nT("loadingThisVersion")} />
   // A server without the preview's route yet (a web deployed before its server): news, not a failure, and
   // trying again won't add the route.
   const notHere = isError && !version ? notOnThisServerYet(apiErrorStatus(isError), isError, "Previewing a version") : undefined
@@ -88,11 +91,11 @@ export function BoardVersionPreview({ boardId, snapshotId }: { boardId: string; 
     return <ErrorState compact subject="this version" detail={drawn === "failed" ? undefined : refusalReason(isError)} onRetry={() => (drawn === "failed" ? setAttempt((n) => n + 1) : void mutate())} />
   }
   if (version && version.elements.length === 0) {
-    return <p className={CALM_LINE}>Nothing was on the board in this version.</p>
+    return <p className={CALM_LINE}>{i18nT("nothingWasOnTheBoard")}</p>
   }
   return (
     <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg border bg-background" data-testid="board-version-preview">
-      {drawn === "drawing" && <Skeleton className="absolute inset-2 rounded-md" aria-label="Drawing this version" />}
+      {drawn === "drawing" && <Skeleton className="absolute inset-2 rounded-md" aria-label={i18nT("drawingThisVersion")} />}
       <div ref={host} />
     </div>
   )

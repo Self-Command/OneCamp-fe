@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Sort and filter above a table's grid, board and calendar (content.md T05):
 // the rules this reader keeps for the table (lib/tables/viewRules), shown as
@@ -32,10 +33,11 @@ export const loadRuleMenus = () => Promise.all([ruleMenus.warm(), loadPopover()]
 
 /** A menu while its chunk is on its way: a moment, the first time. */
 function MenuWait() {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <p className="flex items-center gap-1.5 text-ui-sm text-ink-3" role="status">
-      <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> Opening…
-    </p>
+      <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> {i18nT("opening2")}</p>
   )
 }
 
@@ -148,6 +150,8 @@ export function ViewRulesBar({
   /** A menu the table's keys asked for (⌘⇧F, ⌘⇧S: lib/tables/tableKeys), opened each time its count moves. */
   asked?: { menu: "filter" | "sort"; n: number } | null
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [sortOpen, setSortOpen] = React.useState(false)
   const [filterOpen, setFilterOpen] = React.useState(false)
   React.useEffect(() => {
@@ -163,11 +167,10 @@ export function ViewRulesBar({
   const rest = loading ? (
     loading.failed ? (
       <>
-        {count ? " · Couldn't load the rest. " : "Couldn't load the rows. "}
+        {count ? i18nT("couldnTLoadTheRest") : i18nT("couldnTLoadTheRows")}
         <SaysLoadFailure />
         <button type="button" onClick={loading.onRetry} className={link}>
-          Try again
-        </button>
+          {i18nT("tryAgain")}</button>
       </>
     ) : loading.reading ? (
       " · Loading…"
@@ -175,8 +178,7 @@ export function ViewRulesBar({
       <>
         {" · "}
         <button type="button" onClick={loading.onLoadAll} className={link}>
-          Load all
-        </button>
+          {i18nT("loadAll")}</button>
       </>
     ) : null
   ) : null
@@ -186,7 +188,7 @@ export function ViewRulesBar({
       <SortMenu fields={fields} rules={rules} onChange={onChange} open={sortOpen} onOpenChange={setSortOpen} />
       {rules.groups && (
         <RuleChip wide onOpen={() => setSortOpen(true)} removeLabel="Remove the grouping" onRemove={() => onChange(withGroups(rules, []))}>
-          {`Grouped by ${rules.groups.map((g) => byId(g.field)?.name).join(" › ")}`}
+          {i18nT("groupedBy", { value0: (rules.groups.map((g) => byId(g.field)?.name).join(" › ")) })}
         </RuleChip>
       )}
       {rules.filters.map((entry, i) => {
@@ -200,7 +202,7 @@ export function ViewRulesBar({
             removeLabel={isGroup(r) ? `Remove the group of ${count}` : `Remove the filter ${ruleText(r, byId(r.field))}`}
             onRemove={() => onChange({ ...rules, filters: rules.filters.filter((_, j) => j !== i) })}
           >
-            {isGroup(r) ? `${r.match === "any" ? "Any" : "All"} of ${count}` : ruleText(r, byId(r.field))}
+            {isGroup(r) ? i18nT("of3", { value0: ((r.match === "any" ? i18nT("of3Any") : i18nT("of3All"))), value1: (count) }) : ruleText(r, byId(r.field))}
           </RuleChip>
         )
       })}
@@ -224,8 +226,7 @@ export function ViewRulesBar({
           data-touch-target=""
           className="h-6 rounded-md px-1.5 text-ui-sm text-ink-3 hover:bg-hover hover:text-ink"
         >
-          Clear
-        </button>
+          {i18nT("clear2")}</button>
       )}
       {/* One element from the place held to the count, so the count is read out as it lands. */}
       {count || placeholder || loading?.failed ? (
@@ -258,11 +259,10 @@ export function ViewRulesBar({
             <>
               {" "}
               {noticeRetry.busy ? (
-                "Counting…"
+                i18nT("counting")
               ) : (
                 <button type="button" onClick={noticeRetry.onRetry} className={link}>
-                  Try again
-                </button>
+                  {i18nT("tryAgain")}</button>
               )}
             </>
           ) : null}
@@ -288,19 +288,20 @@ function SortMenu({
   open: boolean
   onOpenChange: (o: boolean) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>
         <Button
           variant="ghost"
           size="sm"
-          aria-label="Sort and group"
+          aria-label={i18nT("sortAndGroup")}
           className={toolbarButton(rules.sort.length > 0 || !!rules.groups)}
           onPointerEnter={warmRuleMenus}
           onFocus={warmRuleMenus}
         >
-          <ArrowUpDown className="size-3.5" /> Sort
-        </Button>
+          <ArrowUpDown className="size-3.5" /> {i18nT("sort")}</Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="content-float w-96 max-w-[calc(100vw-2rem)] space-y-2 rounded-xl p-3 shadow-e3">
         <ruleMenus.View fallback={<MenuWait />} render={(m) => <m.SortMenuBody fields={fields} rules={rules} onChange={onChange} />} />
@@ -322,6 +323,8 @@ function FilterMenu({
   open: boolean
   onOpenChange: (o: boolean) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const { filters } = rules
   // A group insets its filters by 1rem: the menu widens 2rem for each level of
   // groups, so a filter two groups in keeps its field, condition and value on
@@ -332,8 +335,7 @@ function FilterMenu({
     <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>
         <Button variant="ghost" size="sm" className={toolbarButton(filters.length > 0)} onPointerEnter={warmRuleMenus} onFocus={warmRuleMenus}>
-          <Filter className="size-3.5" /> Filter
-        </Button>
+          <Filter className="size-3.5" /> {i18nT("filter")}</Button>
       </PopoverTrigger>
       <PopoverContent align="start" style={room} className="content-float w-[calc(28rem+var(--filter-room))] max-w-[calc(100vw-2rem)] space-y-2 rounded-xl p-3 shadow-e3 max-sm:space-y-2.5">
         <ruleMenus.View fallback={<MenuWait />} render={(m) => <m.FilterMenuBody fields={fields} rules={rules} onChange={onChange} />} />

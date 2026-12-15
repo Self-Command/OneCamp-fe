@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useId, useRef, useState, type ComponentType } from "react"
 import {
@@ -83,6 +84,8 @@ export function ConfirmAlertDialog({
     icon,
     requireText,
 }: ConfirmAlertDialogProps) {
+      const { t: i18nT } = useTranslation();
+    
     const [busy, setBusy] = useState(false)
     const [error, setError] = useState("")
     const [shake, setShake] = useState(false)
@@ -162,8 +165,7 @@ export function ConfirmAlertDialog({
                 {requireText && (
                     <div className="grid gap-1.5">
                         <label htmlFor={fieldId} className="text-xs text-foreground">
-                            Type <code className="rounded-sm bg-sunken px-1.5 py-0.5 font-mono text-xs ring-1 ring-inset ring-line">{requireText}</code> to confirm
-                        </label>
+                            {i18nT("type3")}{" "}<code className="rounded-sm bg-sunken px-1.5 py-0.5 font-mono text-xs ring-1 ring-inset ring-line">{requireText}</code> {i18nT("toConfirm")}</label>
                         <div className="v3-require-field relative" data-shake={fieldShake ? "true" : undefined}>
                             <Input
                                 id={fieldId}

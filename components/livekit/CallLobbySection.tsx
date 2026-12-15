@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * Who is waiting to join, at the top of the People panel, for whoever may let
@@ -27,6 +28,8 @@ export function CallLobbySection({
   onDecide: (ticket: string, name: string, admit: boolean) => Promise<unknown> | void
   onAdmitAll: () => Promise<unknown> | void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const headingId = React.useId()
   // A clock for the waited times, ticking each 30 s while anyone waits.
   const now = useNow(waiting.length > 0, 30_000)
@@ -62,13 +65,11 @@ export function CallLobbySection({
     <section aria-labelledby={headingId} data-call-lobby="" className="shrink-0 border-b border-white/[0.06] px-3 pt-2 pb-2.5">
       <div className="mb-1 flex min-h-8 items-center justify-between gap-2">
         <h3 id={headingId} className="flex items-baseline gap-2 text-micro text-ink-3">
-          Waiting to join
-          <span className="tabular-nums">{waiting.length}</span>
+          {i18nT("waitingToJoin")}<span className="tabular-nums">{waiting.length}</span>
         </h3>
         {waiting.length > 1 ? (
           <button type="button" className={LOBBY_PRIMARY} onClick={admitAll} disabled={allPending} data-lobby-admit-all="">
-            Admit all
-          </button>
+            {i18nT("admitAll")}</button>
         ) : null}
       </div>
       <ul className="max-h-[40vh] space-y-0.5 overflow-y-auto">
@@ -80,16 +81,14 @@ export function CallLobbySection({
               <IdentityMark variant="avatar" size={28} id={avatarSeed(k.name)} label={k.name} />
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate text-ui-sm font-medium text-[#EEEEF0]">{k.name}</span>
-                {waited ? <span className="text-meta text-ink-3">{waited === "Just now" ? "Knocked just now" : `Waiting ${waited}`}</span> : null}
+                {waited ? <span className="text-meta text-ink-3">{waited === "Just now" ? i18nT("knockedJustNow") : i18nT("waiting2", { value0: (waited) })}</span> : null}
               </span>
               <span className="flex shrink-0 gap-1.5">
-                <button type="button" className={LOBBY_GHOST} disabled={busy} aria-label={`Deny ${k.name}`} onClick={() => decide(k, false)}>
-                  Deny
-                </button>
+                <button type="button" className={LOBBY_GHOST} disabled={busy} aria-label={i18nT("deny", { value0: (k.name) })} onClick={() => decide(k, false)}>
+                  {i18nT("deny2")}</button>
                 {/* The one orange action: Admit all when others wait too, else this Admit. */}
-                <button type="button" className={waiting.length > 1 ? LOBBY_SECONDARY : LOBBY_PRIMARY} disabled={busy} aria-label={`Admit ${k.name}`} onClick={() => decide(k, true)}>
-                  Admit
-                </button>
+                <button type="button" className={waiting.length > 1 ? LOBBY_SECONDARY : LOBBY_PRIMARY} disabled={busy} aria-label={i18nT("admit", { value0: (k.name) })} onClick={() => decide(k, true)}>
+                  {i18nT("admit2")}</button>
               </span>
             </li>
           )

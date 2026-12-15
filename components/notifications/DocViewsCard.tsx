@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * A person's choice to be left out of docs' "Viewed by" and Insights. Off,
@@ -10,19 +11,21 @@ import { SettingsList, SettingsSection, SwitchRow } from "@/components/ui/settin
 import { usePreferenceSwitch } from "./usePreferenceSwitch"
 
 export function DocViewsCard() {
+    const { t: i18nT } = useTranslation();
+  
   const { data, value, status, change } = usePreferenceSwitch("record_views", "Record my views")
   if (!data || value === undefined) return null
   return (
     <SettingsSection
       id="notifications-doc-views"
-      title="Doc views"
-      description="What a doc's owner and editors see of your reading."
+      title={i18nT("docViews")}
+      description={i18nT("whatADocSOwner")}
     >
       <SettingsList>
         <SwitchRow
           id="record-views"
-          label="Record my views"
-          description="Your name appears in a doc's “Viewed by”, and your visit in its daily count. Off, your views aren't recorded at all."
+          label={i18nT("recordMyViews")}
+          description={i18nT("yourNameAppearsInA")}
           checked={!!value}
           status={status}
           onChange={(v) => void change(v)}

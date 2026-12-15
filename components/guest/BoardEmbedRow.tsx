@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * A board's embed code in its share card (miro-34): another site may frame a
@@ -19,27 +20,27 @@ import { Check, Code } from "@/lib/icons"
  * page says so too, for a password added after the code was copied), so the row says why instead.
  */
 export function BoardEmbedRow({ link, name, password = false }: { link: string; name?: string; password?: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   if (password) {
     return (
       <>
         <p className="basis-full text-meta text-ink-3" data-embed-note="">
-          A board with a password can&apos;t be embedded. Share the link instead.
-        </p>
-        {link ? <p className="text-meta text-ink-3">Copy it now: it won&apos;t be shown again.</p> : null}
+          {i18nT("aBoardWithAPassword")}</p>
+        {link ? <p className="text-meta text-ink-3">{i18nT("copyItNowItWon3")}</p> : null}
       </>
     )
   }
   if (!link) {
     return (
       <p className="basis-full text-meta text-ink-3" data-embed-note="">
-        A new link also gives the code to embed this board in a website.
-      </p>
+        {i18nT("aNewLinkAlsoGives")}</p>
     )
   }
   return (
     <>
       <EmbedCodeCopy code={embedCode(link, name?.trim() || "Shared board")} />
-      <p className="text-meta text-ink-3">Copy the link or the embed code now: neither is shown again.</p>
+      <p className="text-meta text-ink-3">{i18nT("copyTheLinkOrThe")}</p>
     </>
   )
 }
@@ -49,6 +50,8 @@ export function BoardEmbedRow({ link, name, password = false }: { link: string; 
  * code shows in a field to select and copy by hand.
  */
 function EmbedCodeCopy({ code }: { code: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const [copied, setCopied] = React.useState(false)
   const [shown, setShown] = React.useState(false)
   return (
@@ -68,14 +71,14 @@ function EmbedCodeCopy({ code }: { code: string }) {
         }}
       >
         {copied ? <Check className="size-3.5 text-[var(--camp-moss-ink)]" aria-hidden="true" /> : <Code className="size-3.5" aria-hidden="true" />}
-        {copied ? "Copied" : "Copy embed code"}
+        {copied ? i18nT("copied") : i18nT("copyEmbedCode")}
       </Button>
       {shown ? (
         <textarea
           value={code}
           readOnly
           rows={3}
-          aria-label="Embed code"
+          aria-label={i18nT("embedCode")}
           onFocus={(e) => e.currentTarget.select()}
           className="w-full resize-none rounded-lg bg-raised px-2.5 py-2 font-mono text-meta text-ink-2 shadow-e1 outline-none focus-visible:focus-halo"
         />

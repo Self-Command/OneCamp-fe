@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { OWN_ERRORS } from "@/lib/axiosInstance"
@@ -42,6 +43,8 @@ export function NoAccessPage({ docId, onGranted, canRequest = true, admin = fals
   /** An admin is told being one opens no doc. */
   admin?: boolean
 }) {
+    const { t: i18nT } = useTranslation();
+  
   // Looked at again only while a request of theirs is waiting for an answer.
   const requests = useFetch<{ data?: DocAccessRequests }>(
     accessRequestsKey(docId),
@@ -72,7 +75,7 @@ export function NoAccessPage({ docId, onGranted, canRequest = true, admin = fals
     } catch (e) {
       const status = (e as { response?: { status?: number } })?.response?.status
       if (status === 409) onGranted()
-      else setError(saidHere(e, "The request wasn't sent. Try again in a moment."))
+      else setError(saidHere(e, i18nT("theRequestWasnTSent")))
     } finally {
       setAsking(false)
     }
@@ -93,11 +96,11 @@ export function NoAccessPage({ docId, onGranted, canRequest = true, admin = fals
       <LoadFailureState
         kind="no-access"
         noun="doc"
-        back={{ label: "Back to docs", href: "/app/doc" }}
+        back={{ label: i18nT("backToDocs"), href: "/app/doc" }}
         noAccessDetail={
           <>
             {said}
-            {admin && " Being an admin doesn't open docs: only the people it's shared with can."}
+            {admin && i18nT("beingAnAdminDoesnT2")}
           </>
         }
         requestAccess={
@@ -107,37 +110,36 @@ export function NoAccessPage({ docId, onGranted, canRequest = true, admin = fals
           <div className="flex flex-col items-center gap-3">
             <span className="inline-flex items-center gap-1.5 rounded-sm bg-[var(--camp-moss-tint)] px-2.5 py-1 text-ui-sm font-medium text-[var(--camp-moss-ink)]" data-doc-request-sent="">
               <Check aria-hidden="true" className="size-3.5" />
-              Request sent{asked ? ` · ${asked}` : ""}
+              {i18nT("requestSent")}{asked ? ` · ${asked}` : ""}
             </span>
             <Button variant="ghost" size="sm" onClick={() => setEditing(true)}>
-              Change the request
-            </Button>
+              {i18nT("changeTheRequest")}</Button>
           </div>
         ) : (
           <div className="flex flex-col gap-3">
             <ChoiceCards
-              label="Access to ask for"
+              label={i18nT("accessToAskFor")}
               value={level}
               onChange={setLevel}
               choices={[
-                { value: "view", label: ACCESS_LEVEL_LABEL.view, description: "Read it." },
-                { value: "comment", label: ACCESS_LEVEL_LABEL.comment, description: "Read it and leave comments." },
-                { value: "edit", label: ACCESS_LEVEL_LABEL.edit, description: "Read it and change it." },
+                { value: "view", label: ACCESS_LEVEL_LABEL.view, description: i18nT("readIt") },
+                { value: "comment", label: ACCESS_LEVEL_LABEL.comment, description: i18nT("readItAndLeaveComments") },
+                { value: "edit", label: ACCESS_LEVEL_LABEL.edit, description: i18nT("readItAndChangeIt") },
               ]}
             />
             <label className="flex flex-col gap-1.5">
-              <span className="text-meta font-medium text-ink-2">A note, if it helps (optional)</span>
-              <Textarea value={note} onChange={(e) => setNote(e.target.value.slice(0, 500))} rows={2} placeholder="What you need it for" className="resize-none" />
+              <span className="text-meta font-medium text-ink-2">{i18nT("aNoteIfItHelps")}</span>
+              <Textarea value={note} onChange={(e) => setNote(e.target.value.slice(0, 500))} rows={2} placeholder={i18nT("whatYouNeedItFor")} className="resize-none" />
             </label>
             <InlineError>{error}</InlineError>
             <Button onClick={() => void ask()} disabled={asking} className="w-full" data-doc-request-access="">
-              {asking ? "Sending…" : "Request access"}
+              {asking ? i18nT("sending") : i18nT("requestAccess")}
             </Button>
           </div>
         )}
 
               <Button variant="link" size="sm" asChild className="self-center">
-                <NodeLink href="/app/doc">Back to docs</NodeLink>
+                <NodeLink href="/app/doc">{i18nT("backToDocs")}</NodeLink>
               </Button>
             </div>
           ) : undefined

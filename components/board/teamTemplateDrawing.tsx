@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A team's board template drawn small, from the server's drawing of it
 // (lib/board/teamTemplates), and, asked, how much is on it. The Templates page
@@ -23,6 +24,8 @@ export default function TeamTemplateDrawing({
   /** Say how many things are on it, under the drawing. */
   count?: boolean
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const listed = React.useMemo(() => listedBoard(template), [template])
   const shapes = React.useMemo(() => listedShapes(listed.preview), [listed])
   return (
@@ -30,8 +33,7 @@ export default function TeamTemplateDrawing({
       <ShapesPreview shapes={shapes} id={template.id} height={height} pad={pad} className={className} />
       {count && (
         <p className="mt-2 text-ui-sm tabular-nums text-ink-3">
-          {listed.count.toLocaleString()} {listed.count === 1 ? "thing" : "things"} on it
-        </p>
+          {listed.count.toLocaleString()} {listed.count === 1 ? "thing" : "things"} {i18nT("onIt")}</p>
       )}
     </>
   )

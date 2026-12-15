@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * "Start a call in..." at the head of a board's Call (miro-27, calls with the board), for whoever is signed in on the
@@ -61,6 +62,8 @@ function placeRow(item: SearchPlace) {
 }
 
 export function BoardCallStart({ board, selfUUID, http, calls, hasEditAccess, offline, onStarted }: BoardCallStartProps) {
+    const { t: i18nT } = useTranslation();
+  
   const router = useRouter()
   const [expanded, setExpanded] = React.useState(false)
   const [picked, setPicked] = React.useState<SearchPlace[]>([])
@@ -118,19 +121,18 @@ export function BoardCallStart({ board, selfUUID, http, calls, hasEditAccess, of
   }
 
   return (
-    <section aria-label="Start a call" data-board-call-start="" className="flex flex-col gap-2.5">
+    <section aria-label={i18nT("startACall")} data-board-call-start="" className="flex flex-col gap-2.5">
       {!expanded ? (
         <Button type="button" variant="secondary" aria-expanded={false} className="h-9 w-full justify-start gap-2 [@media(pointer:coarse)]:h-11" onClick={() => setExpanded(true)}>
           <Video className="size-4" aria-hidden />
-          Start a call in…
-        </Button>
+          {i18nT("startACallIn")}</Button>
       ) : (
         <>
-          <h3 className={sectionTitle}>Start a call in…</h3>
+          <h3 className={sectionTitle}>{i18nT("startACallIn")}</h3>
           {offline ? (
             <p role="status" data-board-call-start-offline="" className="flex items-center gap-2 rounded-lg bg-sunken px-3 py-2 text-xs text-ink-2">
               <WifiOff className="size-3.5 shrink-0" aria-hidden />
-              {"You're offline: a call starts once you're back."}
+              {i18nT("youReOfflineACall")}
             </p>
           ) : (
             <>
@@ -138,11 +140,10 @@ export function BoardCallStart({ board, selfUUID, http, calls, hasEditAccess, of
                 // The app's own box, its whole row the press (44 px under a finger), as the board's other ticked rows are.
                 <label className="flex min-h-8 cursor-pointer items-center gap-2.5 text-sm text-foreground [@media(pointer:coarse)]:min-h-11">
                   <Checkbox checked={putUp} onCheckedChange={(v) => setPutUp(v === true)} />
-                  Put this board up when the call starts
-                </label>
+                  {i18nT("putThisBoardUpWhen")}</label>
               )}
               {past.length > 0 && (
-                <ul aria-label="Called with this board before" className="flex flex-col gap-1.5">
+                <ul aria-label={i18nT("calledWithThisBoardBefore")} className="flex flex-col gap-1.5">
                   {past.map((p) => (
                     <li key={`${p.ref.kind}:${p.ref.id}`}>
                       <button
@@ -154,7 +155,7 @@ export function BoardCallStart({ board, selfUUID, http, calls, hasEditAccess, of
                       >
                         <span className="flex min-w-0 flex-1 flex-col">
                           <span className="truncate text-sm text-foreground">{whereOf(p.ref)}</span>
-                          <span className="truncate text-xs text-muted-foreground">{`Last called ${shortDateTime(new Date(p.at))}`}</span>
+                          <span className="truncate text-xs text-muted-foreground">{i18nT("lastCalled", { value0: (shortDateTime(new Date(p.at))) })}</span>
                         </span>
                         <Video className="size-4 shrink-0 text-muted-foreground" aria-hidden />
                       </button>
@@ -165,18 +166,17 @@ export function BoardCallStart({ board, selfUUID, http, calls, hasEditAccess, of
               <MultiSelectSearch onSearch={search} onSelect={setPicked} renderItem={placeRow} placeholder={`${LABEL}…`} inputLabel={LABEL} />
               {searchFailed && (
                 <p role="alert" className="text-xs text-danger-ink">
-                  {"Search didn't answer. Check your connection and try again."}
+                  {i18nT("searchDidnTAnswerCheck")}
                 </p>
               )}
-              {picked.length > 1 && !target && <p className="text-xs text-muted-foreground">Pick one channel or group, or people.</p>}
+              {picked.length > 1 && !target && <p className="text-xs text-muted-foreground">{i18nT("pickOneChannelOrGroup")}</p>}
               {failure && (
                 <p role="alert" className="text-xs text-danger-ink">
                   {failure}
                 </p>
               )}
               <Button type="button" className="h-9 w-full [@media(pointer:coarse)]:h-11" disabled={!target} busy={busy} onClick={() => void start()}>
-                Start the call
-              </Button>
+                {i18nT("startTheCall")}</Button>
             </>
           )}
         </>

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 import { displayNameOf } from "@/lib/personName"
 
 /**
@@ -76,12 +77,14 @@ export function Greeting({
   phone?: boolean
   className?: string
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const people = useMemo(() => orbitPeople(events, chats, selfId), [events, chats, selfId])
   const dots = useMemo(() => orbitEvents(events), [events])
   const focus = focusClause(events, now)
   const r = (i: number) => riseProps(rise, i)
   return (
-    <section aria-label="Your day" data-greeting="" className={cn("flex items-center gap-5", phone ? "min-h-24 items-start" : "h-[168px]", className)}>
+    <section aria-label={i18nT("yourDay")} data-greeting="" className={cn("flex items-center gap-5", phone ? "min-h-24 items-start" : "h-[168px]", className)}>
       <div className="min-w-0 flex-1">
         <p {...r(0)} className={cn("flex items-center gap-1.5 text-meta font-medium leading-4 text-ink-3", r(0).className)}>
           {eyebrow}

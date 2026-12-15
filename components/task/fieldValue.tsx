@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A custom field's value, to read: options as pills in their colours, a tick
 // for a checkbox, a link for a URL, text for the rest. The list, the board's
@@ -52,6 +53,8 @@ export function FieldValueView({
   className?: string
   compact?: boolean
 }) {
+    const { t: i18nT } = useTranslation();
+  
   if (fieldHidden(field)) return <HiddenFieldValue compact={compact} className={className} />
   if (value === undefined || value === null || value === "" || (Array.isArray(value) && value.length === 0)) return null
   switch (field.type) {
@@ -73,7 +76,7 @@ export function FieldValueView({
       return value === true ? (
         <span className={cn("inline-flex items-center text-foreground", className)}>
           <Check className="h-4 w-4" aria-hidden />
-          <span className="sr-only">Yes</span>
+          <span className="sr-only">{i18nT("yes")}</span>
         </span>
       ) : null
     case "formula": {

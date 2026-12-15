@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A guest's own booking, from the link they were given (content.md K06,
 // manage): the ticket in the public frame, and ways to move or cancel it.
@@ -20,6 +21,8 @@ import { CalendarLinks, MovePicker } from "@/components/booking/MoveBooking"
 import { BookingAnswers, STEP_WIDTH } from "@/components/booking/BookingFlow"
 
 export default function ManageBooking({ params }: { params: Promise<{ token: string }> }) {
+    const { t: i18nT } = useTranslation();
+  
   const { token } = use(params)
   const [booking, setBooking] = useState<BookingView | null>(null)
   const [state, setState] = useState<"loading" | "ready" | "missing">("loading")
@@ -80,7 +83,7 @@ export default function ManageBooking({ params }: { params: Promise<{ token: str
       setBooking(res.data)
       setCancelledHere(true)
       setAsking(false)
-    } else setError(res.msg || "Couldn't cancel. Try again.")
+    } else setError(res.msg || i18nT("couldnTCancelTryAgain"))
   }
 
   const startMove = () => {
@@ -108,7 +111,7 @@ export default function ManageBooking({ params }: { params: Promise<{ token: str
     <PublicFrame surface="booked" header={false} mainClassName="flex-none px-4 pt-6 sm:pt-[72px]">
       <PaperCard className={cn("rounded-[16px] px-5 pb-8 pt-8 shadow-e1 sm:px-9", moving ? STEP_WIDTH[1] : STEP_WIDTH[4])} data-manage-booking="">
         {state === "loading" || !booking ? (
-          <div role="status" aria-label="Loading your booking" className="flex flex-col items-center gap-3">
+          <div role="status" aria-label={i18nT("loadingYourBooking")} className="flex flex-col items-center gap-3">
             {trouble ? (
               <p className="text-ui-sm text-ink-2" data-booking-retrying="">
                 {retryingText[trouble]}
@@ -124,18 +127,18 @@ export default function ManageBooking({ params }: { params: Promise<{ token: str
             <h1 className="mt-4 text-title-2 text-ink">{booking.title}</h1>
             {/* Who it is with, on a line of its own: the title often names them
                 already, and "Intro call with Sam with Sam Rivera" read twice. */}
-            <p className="mt-0.5 text-ui text-ink-2">With {booking.owner_name}</p>
+            <p className="mt-0.5 text-ui text-ink-2">{i18nT("with")}{" "}{booking.owner_name}</p>
             <div className={cn("mt-5 w-full rounded-xl bg-sunken p-4 text-left", booking.cancelled && "opacity-55")} data-ticket="">
               <div className="flex items-center gap-2">
                 <p className={cn("text-heading font-semibold text-ink", booking.cancelled && "line-through")}>{longDay(booking.start, tz)}</p>
-                {booking.cancelled ? <span className="rounded-[5px] bg-press px-1.5 text-micro font-medium leading-[18px] text-ink-2">Cancelled</span> : null}
-                {movedHere && !booking.cancelled ? <span className="rounded-[5px] bg-[var(--camp-moss-tint)] px-1.5 text-micro font-medium leading-[18px] text-ink-2">Moved</span> : null}
+                {booking.cancelled ? <span className="rounded-[5px] bg-press px-1.5 text-micro font-medium leading-[18px] text-ink-2">{i18nT("canceled")}</span> : null}
+                {movedHere && !booking.cancelled ? <span className="rounded-[5px] bg-[var(--camp-moss-tint)] px-1.5 text-micro font-medium leading-[18px] text-ink-2">{i18nT("moved")}</span> : null}
               </div>
               <p className={cn("mt-0.5 text-ui text-ink-2 tabular-nums", booking.cancelled && "line-through")}>
                 {slotTime(booking.start, tz, false)} – {slotTime(booking.end, tz, false)} · {zoneLabel(tz)}
               </p>
               {movedHere && !booking.cancelled ? (
-                <CalendarLinks id={booking.booking_id} title={`${booking.title} with ${booking.owner_name}`} start={booking.start} end={booking.end} />
+                <CalendarLinks id={booking.booking_id} title={i18nT("with2", { value0: (booking.title), value1: (booking.owner_name) })} start={booking.start} end={booking.end} />
               ) : null}
             </div>
             {/* What they answered when they booked (gcal-7 H3), from the questions' chunk: only a booking with answers loads it. */}
@@ -146,8 +149,7 @@ export default function ManageBooking({ params }: { params: Promise<{ token: str
             ) : null}
             {movedHere && booking.owner_told && !booking.cancelled ? (
               <p className="mt-4 text-ui-sm text-ink-2" data-moved-line="">
-                {owner} has been told.
-              </p>
+                {owner} {i18nT("hasBeenTold")}</p>
             ) : null}
             {moveNote ? (
               <p role="alert" className="mt-4 max-w-sm text-ui-sm text-danger-ink">
@@ -160,16 +162,16 @@ export default function ManageBooking({ params }: { params: Promise<{ token: str
                 <p className="mt-4 max-w-sm text-ui-sm text-ink-2" data-cancelled-line="">{cancelledLine}</p>
                 {pageLive && booking.slug ? (
                   <Button asChild size="sm" className="mt-4">
-                    <a href={`/book/${booking.slug}`}>Book another time</a>
+                    <a href={`/book/${booking.slug}`}>{i18nT("bookAnotherTime")}</a>
                   </Button>
                 ) : null}
               </>
             ) : past ? (
               <>
-                <p className="mt-4 text-ui-sm text-ink-2">This meeting has happened.</p>
+                <p className="mt-4 text-ui-sm text-ink-2">{i18nT("thisMeetingHasHappened")}</p>
                 {pageLive && booking.slug ? (
                   <Button asChild size="sm" variant="secondary" className="mt-4">
-                    <a href={`/book/${booking.slug}`}>Book again</a>
+                    <a href={`/book/${booking.slug}`}>{i18nT("bookAgain")}</a>
                   </Button>
                 ) : null}
               </>
@@ -192,16 +194,15 @@ export default function ManageBooking({ params }: { params: Promise<{ token: str
               />
             ) : asking ? (
               <div className="content-rise mt-5 w-full rounded-xl bg-raised p-4 text-left shadow-e1">
-                <p className="text-ui font-medium text-ink">Cancel this meeting?</p>
-                <p className="mt-0.5 text-ui-sm text-ink-2">It comes off {first ? `${first}'s` : "their"} calendar, and the time is free again.</p>
+                <p className="text-ui font-medium text-ink">{i18nT("cancelThisMeeting")}</p>
+                <p className="mt-0.5 text-ui-sm text-ink-2">{i18nT("itComesOff")}{" "}{first ? `${first}'s` : "their"} {i18nT("calendarAndTheTimeIs")}</p>
                 {error ? <p role="alert" className="mt-2 text-meta text-danger-ink">{error}</p> : null}
                 <div className="mt-3 flex justify-end gap-2">
                   <Button variant="ghost" size="sm" onClick={() => setAsking(false)} disabled={busy}>
-                    Keep it
-                  </Button>
+                    {i18nT("keepIt")}</Button>
                   <Button variant="destructive" size="sm" onClick={() => void cancel()} disabled={busy} className="relative">
-                    <span className={cn(busy && "invisible")}>Cancel booking</span>
-                    {busy ? <Loader2 className="absolute size-3.5 animate-spin" aria-label="Cancelling" /> : null}
+                    <span className={cn(busy && "invisible")}>{i18nT("cancelBooking")}</span>
+                    {busy ? <Loader2 className="absolute size-3.5 animate-spin" aria-label={i18nT("cancelling")} /> : null}
                   </Button>
                 </div>
               </div>
@@ -210,12 +211,10 @@ export default function ManageBooking({ params }: { params: Promise<{ token: str
                 {/* A page switched off or gone has no times to move to. */}
                 {pageLive && booking.slug ? (
                   <Button variant="secondary" size="sm" className="max-sm:h-11" onClick={startMove}>
-                    Change time
-                  </Button>
+                    {i18nT("changeTime")}</Button>
                 ) : null}
                 <Button variant="ghost" size="sm" className="text-danger-ink hover:text-danger-ink max-sm:h-11" onClick={() => setAsking(true)}>
-                  Cancel booking
-                </Button>
+                  {i18nT("cancelBooking")}</Button>
               </div>
             )}
           </div>

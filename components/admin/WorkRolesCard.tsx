@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Settings › Permissions › Project roles (jira-14): the workspace's own roles
 // for its projects, beside Admin, Member, Commenter and Viewer. Each is a name
@@ -50,6 +51,8 @@ export interface WorkRolesState {
 const FLOOR_WORD = { commenter: "Commenter", viewer: "Viewer" } as const
 
 export default function WorkRolesCard({ roles: read, http }: { roles: WorkRolesState; http: WorkRolesHttp }) {
+    const { t: i18nT } = useTranslation();
+  
   const { status, run } = useSaveStatus()
   const confirm = useConfirm()
   const [open, setOpen] = React.useState<{ role?: WorkRole } | null>(null)
@@ -66,9 +69,9 @@ export default function WorkRolesCard({ roles: read, http }: { roles: WorkRolesS
   // floors at once), so it ticks nothing: the role leaves the list.
   const remove = (role: WorkRole) =>
     confirm({
-      title: `Remove the ${role.name} role?`,
-      description: `Everyone who holds it falls back to ${FLOOR_WORD[floorOf(role.adds)]}, in every project.`,
-      confirmText: "Remove role",
+      title: i18nT("removeTheRole", { value0: (role.name) }),
+      description: i18nT("everyoneWhoHoldsItFalls", { value0: (FLOOR_WORD[floorOf(role.adds)]) }),
+      confirmText: i18nT("removeRole"),
       destructive: true,
       onConfirm: async () => {
         await removeWorkRole(http, role.id)
@@ -79,13 +82,13 @@ export default function WorkRolesCard({ roles: read, http }: { roles: WorkRolesS
   return (
     <SettingsSection
       id="permissions-project-roles"
-      title="Project roles"
-      description="Roles of your own beside Admin, Member, Commenter and Viewer. Each can see a project and do the things you pick. A project's admins give them out from its members."
+      title={i18nT("projectRoles")}
+      description={i18nT("rolesOfYourOwnBeside")}
     >
       <div className="grid gap-2">
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2">
-            <h3 className="text-sm font-semibold text-foreground">Roles</h3>
+            <h3 className="text-sm font-semibold text-foreground">{i18nT("roles")}</h3>
             <SavedTick status={status} />
           </div>
           <Button
@@ -94,15 +97,14 @@ export default function WorkRolesCard({ roles: read, http }: { roles: WorkRolesS
             size="sm"
             className={sectionActionClass}
             disabled={!payload || roles.length >= most}
-            title={roles.length >= most ? `A workspace keeps ${most} roles of its own. Remove one first.` : undefined}
+            title={roles.length >= most ? i18nT("aWorkspaceKeepsRolesOf", { value0: (most) }) : undefined}
             onClick={() => setOpen({})}
           >
             <Plus className="h-4 w-4" aria-hidden />
-            Make a role
-          </Button>
+            {i18nT("makeARole")}</Button>
         </div>
         {!payload && !read.isError && (
-          <SettingsCard aria-label="Loading the project roles">
+          <SettingsCard aria-label={i18nT("loadingTheProjectRoles")}>
             <SettingsRowsSkeleton rows={2} control="button" />
           </SettingsCard>
         )}
@@ -111,18 +113,18 @@ export default function WorkRolesCard({ roles: read, http }: { roles: WorkRolesS
           <EmptyState
             icon={Users}
             headingLevel={4}
-            title="No roles of your own yet"
-            description="Make one, such as QA: reads, comments and moves tasks along, and changes nothing else."
+            title={i18nT("noRolesOfYourOwn")}
+            description={i18nT("makeOneSuchAsQA")}
           />
         )}
         {roles.length > 0 && (
           <SettingsCard>
-            <ul aria-label="Project roles" className="divide-y divide-border">
+            <ul aria-label={i18nT("projectRoles")} className="divide-y divide-border">
               {roles.map((r) => (
                 <li key={r.id} aria-label={r.name} data-work-role={r.name} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
                   <div className="grid min-w-0 flex-1 gap-1.5">
                     <p className="font-medium text-foreground [overflow-wrap:anywhere]">{r.name}</p>
-                    <ul aria-label={`What ${r.name} can do`} className="flex flex-wrap gap-1">
+                    <ul aria-label={i18nT("whatCanDo", { value0: (r.name) })} className="flex flex-wrap gap-1">
                       {r.adds.map((c) => (
                         <li key={c} className="chip h-[22px] px-2 text-meta text-ink-2">
                           {capabilityLabel(c)}
@@ -131,12 +133,10 @@ export default function WorkRolesCard({ roles: read, http }: { roles: WorkRolesS
                     </ul>
                   </div>
                   <div className="flex gap-2">
-                    <Button type="button" variant="outline" size="sm" className={sectionActionClass} aria-label={`Change ${r.name}`} onClick={() => setOpen({ role: r })}>
-                      Change
-                    </Button>
-                    <Button type="button" variant="destructive" size="sm" className={sectionActionClass} aria-label={`Remove ${r.name}`} onClick={() => remove(r)}>
-                      Remove
-                    </Button>
+                    <Button type="button" variant="outline" size="sm" className={sectionActionClass} aria-label={i18nT("change", { value0: (r.name) })} onClick={() => setOpen({ role: r })}>
+                      {i18nT("change2")}</Button>
+                    <Button type="button" variant="destructive" size="sm" className={sectionActionClass} aria-label={i18nT("remove2", { value0: (r.name) })} onClick={() => remove(r)}>
+                      {i18nT("remove")}</Button>
                   </div>
                 </li>
               ))}
@@ -163,6 +163,8 @@ function RoleDialog({
   onClose: () => void
   onDone: (what: string, back?: () => Promise<unknown>) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [name, setName] = React.useState(role?.name ?? "")
   const [adds, setAdds] = React.useState<string[]>(role?.adds ?? [])
   const [error, setError] = React.useState("")
@@ -181,23 +183,22 @@ function RoleDialog({
       const saved = role ? await changeWorkRole(http, role.id, name, sent) : await makeWorkRole(http, name, sent)
       onDone(`${saved.name}: ${role ? "changed" : "made"}`, role ? () => changeWorkRole(http, role.id, role.name, role.adds) : () => removeWorkRole(http, saved.id))
     } catch (err) {
-      setError(apiErrorMessage(err, role ? "The role didn't change. Try again." : "The role wasn't made. Try again."))
+      setError(apiErrorMessage(err, role ? i18nT("theRoleDidnTChange") : i18nT("theRoleWasnTMade")))
       setSaving(false)
     }
   }
 
   return (
     <ResponsiveDialog
-      title={role ? `Change ${role.name}` : "Make a role"}
-      description={role ? "Everyone who holds it, in every project, follows the change at once." : "Holders can see each project they have it in, and do the things you pick."}
+      title={role ? i18nT("change", { value0: (role.name) }) : i18nT("makeARole")}
+      description={role ? i18nT("everyoneWhoHoldsItIn") : i18nT("holdersCanSeeEachProject")}
       onClose={onClose}
       footer={
         <>
           <Button type="button" variant="ghost" onClick={onClose}>
-            Cancel
-          </Button>
+            {i18nT("cancel")}</Button>
           <Button type="submit" form={formId} busy={saving}>
-            {role ? "Save the role" : "Make the role"}
+            {role ? i18nT("saveTheRole") : i18nT("makeTheRole")}
           </Button>
         </>
       }
@@ -213,7 +214,7 @@ function RoleDialog({
         }}
       >
         <div className="grid gap-1.5">
-          <Label htmlFor={`${formId}-name`}>Name</Label>
+          <Label htmlFor={`${formId}-name`}>{i18nT("name")}</Label>
           <Input
             id={`${formId}-name`}
             value={name}
@@ -229,7 +230,7 @@ function RoleDialog({
               {g.title}
             </p>
             {whole && g.items.some((i) => TASK_PARTS.includes(i.value)) ? (
-              <p className="text-meta text-ink-3">Every part comes with Change any task.</p>
+              <p className="text-meta text-ink-3">{i18nT("everyPartComesWithChange")}</p>
             ) : (
               <div className="flex flex-wrap gap-1.5" role="group" aria-labelledby={`${formId}-${g.title}`}>
                 {g.items.map((i) => (
@@ -242,7 +243,7 @@ function RoleDialog({
           </div>
         ))}
         <p className="text-meta text-ink-3" aria-live="polite">
-          {sent.length ? `Reads, and: ${addsLine(sent).toLowerCase()}.` : "Reads only, so far."}
+          {sent.length ? i18nT("readsAnd", { value0: (addsLine(sent).toLowerCase()) }) : i18nT("readsOnlySoFar")}
         </p>
         {error && (
           <p role="alert" className="text-sm text-danger-ink text-pretty">

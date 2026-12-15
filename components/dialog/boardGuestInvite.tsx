@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * A board's guests, invited by email to this board alone (claude-boards-08 + miro-33): the share
@@ -70,9 +71,11 @@ interface GuestInviteProps {
  * draw stay under this heading, and never take the dialog's people, roles or link with them.
  */
 export function BoardGuestInvite(props: GuestInviteProps) {
+    const { t: i18nT } = useTranslation();
+  
   return (
-    <section aria-label="Guests" data-guest-invites="" className="flex min-w-0 flex-col gap-2">
-      <ShareHeading>Guests</ShareHeading>
+    <section aria-label={i18nT("guests")} data-guest-invites="" className="flex min-w-0 flex-col gap-2">
+      <ShareHeading>{i18nT("guests")}</ShareHeading>
       <GuestsBoundary>
         <GuestInvites {...props} />
       </GuestsBoundary>
@@ -104,6 +107,8 @@ class GuestsBoundary extends React.Component<{ children: React.ReactNode }, { fa
 }
 
 function GuestInvites({ boardId, canManage }: GuestInviteProps) {
+    const { t: i18nT } = useTranslation();
+  
   // The card's own key with kind=invite: a second read, its invites alone (the card's plain list is links).
   const invites = useFetch<{ data?: GuestInvite[]; max_days?: number }>(`${resourceGuestLinksKey("board", boardId)}&kind=invite`, undefined, undefined, OWN_ERRORS)
   // A label that holds guest links back holds invites too (miro-44 L): said before anyone tries, as the card says it.
@@ -199,9 +204,9 @@ function GuestInvites({ boardId, canManage }: GuestInviteProps) {
 
   const askTurnOff = (r: GuestInvite) =>
     confirm({
-      title: `Turn off ${r.invitee_email}'s invite?`,
-      description: "They lose this board at once, and the invite's link stops working for good.",
-      confirmText: "Turn off invite",
+      title: i18nT("turnOffSInvite", { value0: (r.invitee_email) }),
+      description: i18nT("theyLoseThisBoardAt"),
+      confirmText: i18nT("turnOffInvite"),
       destructive: true,
       onConfirm: () => void turnOff(r.id),
     })
@@ -215,7 +220,7 @@ function GuestInvites({ boardId, canManage }: GuestInviteProps) {
         <div className="grid min-w-0 gap-2" data-guest-invite-form="">
           <Input
             type="email"
-            aria-label="Guest's email"
+            aria-label={i18nT("guestSEmail")}
             placeholder="name@company.com"
             value={email}
             onChange={(e) => typeEmail(e.target.value)}
@@ -232,7 +237,7 @@ function GuestInvites({ boardId, canManage }: GuestInviteProps) {
             ) : null}
           </div>
           <PasswordField value={password} onChange={typePassword} problem={problem} />
-          {password !== null ? <p className="text-meta text-ink-3">The password isn&apos;t in the email: tell them another way.</p> : null}
+          {password !== null ? <p className="text-meta text-ink-3">{i18nT("thePasswordIsnTIn")}</p> : null}
           {capLine(maxDays) ? (
             <p className="text-meta text-ink-3" data-link-cap="">
               {capLine(maxDays)}
@@ -240,8 +245,7 @@ function GuestInvites({ boardId, canManage }: GuestInviteProps) {
           ) : null}
           <Button variant="secondary" size="sm" className={`h-8 w-full gap-1.5 sm:w-auto sm:justify-self-end ${TOUCH}`} onClick={() => void invite()} disabled={sending || !email.trim() || !end}>
             {sending ? <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> : null}
-            Invite guest
-          </Button>
+            {i18nT("inviteGuest")}</Button>
           {said ? (
             <p role="alert" className="text-meta text-danger-ink">
               {said}
@@ -257,15 +261,14 @@ function GuestInvites({ boardId, canManage }: GuestInviteProps) {
 
       {!invites.data && invites.isError ? (
         <p className="text-meta text-ink-3" data-guest-invites-failed="">
-          Couldn&apos;t load the guests.{" "}
+          {i18nT("couldnTLoadTheGuests")}{" "}
           <button type="button" className="extend-touch-target font-medium text-ink-2 underline" onClick={reread}>
-            Try again
-          </button>
+            {i18nT("tryAgain")}</button>
         </p>
       ) : !invites.data ? (
-        <Loader2 className="ml-2 size-3.5 animate-spin text-ink-3" aria-label="Loading the guests" />
+        <Loader2 className="ml-2 size-3.5 animate-spin text-ink-3" aria-label={i18nT("loadingTheGuests")} />
       ) : rows.length === 0 ? (
-        <p className="text-meta text-ink-3">No guests yet. A guest opens this board alone, with no account.</p>
+        <p className="text-meta text-ink-3">{i18nT("noGuestsYetAGuest")}</p>
       ) : (
         <ul className="grid min-w-0">
           {rows.map((r) => (
@@ -279,11 +282,11 @@ function GuestInvites({ boardId, canManage }: GuestInviteProps) {
                       variant="ghost"
                       size="sm"
                       className={`h-7 shrink-0 px-2 text-danger-ink hover:text-danger-ink ${TOUCH}`}
-                      aria-label={`Turn off ${r.invitee_email}'s invite`}
+                      aria-label={i18nT("turnOffSInvite2", { value0: (r.invitee_email) })}
                       disabled={turningOff === r.id}
                       onClick={() => askTurnOff(r)}
                     >
-                      {turningOff === r.id ? "Turning off…" : "Turn off"}
+                      {turningOff === r.id ? i18nT("turningOff") : i18nT("turnOff2")}
                     </Button>
                   ) : null}
                   {canManage ? (
@@ -292,11 +295,10 @@ function GuestInvites({ boardId, canManage }: GuestInviteProps) {
                       size="sm"
                       className={`h-7 shrink-0 px-2 ${TOUCH}`}
                       aria-expanded={changing === r.id}
-                      aria-label={`Change ${r.invitee_email}'s invite`}
+                      aria-label={i18nT("changeSInvite", { value0: (r.invitee_email) })}
                       onClick={() => setChanging(changing === r.id ? null : r.id)}
                     >
-                      Change
-                    </Button>
+                      {i18nT("change2")}</Button>
                   ) : null}
                 </div>
                 <p className="text-meta text-ink-3" data-link-facts="">
@@ -321,6 +323,8 @@ function GuestInvites({ boardId, canManage }: GuestInviteProps) {
 
 /** The board's link history (its owner's and co-owners'): read only once opened, and never for anyone else. */
 function LinkHistory({ boardId }: { boardId: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const [open, setOpen] = React.useState(false)
   const history = useFetch<{ data?: InsightEvent[] }>(open ? `${HISTORY_PATH}?board_uuid=${encodeURIComponent(boardId)}` : "", undefined, undefined, OWN_ERRORS)
   // Once answered, an answer that isn't a list (null, say) has no changes.
@@ -335,8 +339,7 @@ function LinkHistory({ boardId }: { boardId: string }) {
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
       >
-        Link history
-        <ChevronDown className={`size-3.5 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true" />
+        {i18nT("linkHistory")}<ChevronDown className={`size-3.5 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true" />
       </Button>
       {!open ? null : events ? (
         events.length ? (
@@ -347,17 +350,16 @@ function LinkHistory({ boardId }: { boardId: string }) {
             ))}
           </ul>
         ) : (
-          <p className="px-2 text-meta text-ink-3">No changes to its links yet.</p>
+          <p className="px-2 text-meta text-ink-3">{i18nT("noChangesToItsLinks")}</p>
         )
       ) : history.isError ? (
         <p className="px-2 text-meta text-ink-3">
-          Couldn&apos;t load the history.{" "}
+          {i18nT("couldnTLoadTheHistory")}{" "}
           <button type="button" className="extend-touch-target font-medium text-ink-2 underline" onClick={() => void history.mutate()}>
-            Try again
-          </button>
+            {i18nT("tryAgain")}</button>
         </p>
       ) : (
-        <Loader2 className="ml-2 size-3.5 animate-spin text-ink-3" aria-label="Loading the history" />
+        <Loader2 className="ml-2 size-3.5 animate-spin text-ink-3" aria-label={i18nT("loadingTheHistory")} />
       )}
     </div>
   )

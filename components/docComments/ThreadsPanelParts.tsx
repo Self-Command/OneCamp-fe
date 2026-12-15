@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * The parts a doc's comment list is made of, beside the doc and on a phone
@@ -88,17 +89,19 @@ export function ThreadsToolbar({
     onPerson(p: string): void
     me?: string
 }) {
+      const { t: i18nT } = useTranslation();
+    
     const chosen = people.find((p) => p.user_uuid === person)
     const label = chosen ? (chosen.user_uuid === me ? "You" : nameOf(chosen)) : "Anyone"
     return (
         <div data-threads-toolbar="" className="flex shrink-0 items-center justify-between gap-2 px-3 pb-1 pt-2.5">
             <SegmentedControl<Tab>
-                aria-label="Which threads"
+                aria-label={i18nT("whichThreads")}
                 value={tab}
                 onValueChange={onTab}
                 options={[
-                    { value: "open", label: <span className="tabular-nums">Open{counts.open ? ` ${counts.open}` : ""}</span> },
-                    { value: "resolved", label: <span className="tabular-nums">Resolved{counts.resolved ? ` ${counts.resolved}` : ""}</span> },
+                    { value: "open", label: <span className="tabular-nums">{i18nT("open")}{counts.open ? ` ${counts.open}` : ""}</span> },
+                    { value: "resolved", label: <span className="tabular-nums">{i18nT("resolved")}{counts.resolved ? ` ${counts.resolved}` : ""}</span> },
                 ]}
             />
             {people.length > 1 && (
@@ -106,7 +109,7 @@ export function ThreadsToolbar({
                     <DropdownMenuTrigger asChild>
                         <button
                             type="button"
-                            aria-label={`Whose threads: ${label}`}
+                            aria-label={i18nT("whoseThreads", { value0: (label) })}
                             className={cn(
                                 "inline-flex h-7 min-w-0 items-center gap-1 rounded-md px-2 text-ui-sm transition-colors duration-[140ms] ease-out hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring data-[state=open]:bg-press",
                                 person ? "font-medium text-ink" : "text-ink-2",
@@ -119,13 +122,12 @@ export function ThreadsToolbar({
                     <DropdownMenuContent align="end" className="max-h-72 min-w-44 overflow-y-auto">
                         <DropdownMenuItem onSelect={() => onPerson("")} aria-current={!person ? "true" : undefined} className="gap-2">
                             <MenuCheck checked={!person} />
-                            Anyone
-                        </DropdownMenuItem>
+                            {i18nT("anyone")}</DropdownMenuItem>
                         <DropdownMenuSeparator />
                         {people.map((p) => (
                             <DropdownMenuItem key={p.user_uuid} onSelect={() => onPerson(p.user_uuid)} aria-current={person === p.user_uuid ? "true" : undefined} className="gap-2">
                                 <MenuCheck checked={person === p.user_uuid} />
-                                <span className="truncate">{p.user_uuid === me ? "You" : nameOf(p)}</span>
+                                <span className="truncate">{p.user_uuid === me ? i18nT("you") : nameOf(p)}</span>
                             </DropdownMenuItem>
                         ))}
                     </DropdownMenuContent>
@@ -137,17 +139,19 @@ export function ThreadsToolbar({
 
 /** A new thread being written on the words chosen (Comment, ⌘⇧M, a block's Comment). */
 export function NewThreadCard({ docId, anchor, t }: { docId: string; anchor: Anchor; t: Pick<DocThreads, "start"> }) {
+      const { t: i18nT } = useTranslation();
+    
     const quote = quoteLine(anchor.quote)
     return (
-        <article data-thread-card="" data-new-thread="" aria-label="New comment" className="content-rise flex flex-col gap-1.5 rounded-xl bg-raised px-1.5 py-1.5 shadow-e2">
+        <article data-thread-card="" data-new-thread="" aria-label={i18nT("newComment")} className="content-rise flex flex-col gap-1.5 rounded-xl bg-raised px-1.5 py-1.5 shadow-e2">
             <header className="pl-2.5 pr-1 pt-1">
-                <span className="line-clamp-2 border-l-2 border-camp-sun pl-2 text-ui-sm text-ink-2">{quote || "This block"}</span>
+                <span className="line-clamp-2 border-l-2 border-camp-sun pl-2 text-ui-sm text-ink-2">{quote || i18nT("thisBlock")}</span>
             </header>
             <CommentComposer
                 docId={docId}
                 autoFocus
-                placeholder="Add a comment…"
-                label="Comment on the selected text"
+                placeholder={i18nT("addAComment2")}
+                label={i18nT("commentOnTheSelectedText")}
                 sendLabel="Comment"
                 onSend={async (b) => {
                     const thread = await t.start(anchor, b)

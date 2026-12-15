@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 import { shortDate } from "@/lib/utils/date/shortDate"
 import { Button } from "@/components/ui/button"
 import { Calendar as CalIcon } from "lucide-react";
@@ -37,6 +38,8 @@ type DatePropertyProps = {
  * form's DateField opens.
  */
 export function DateProperty({ isAdmin, label, value, onSelect, onClear, className, compact = false, bare = false, emptyText, onOpenChange, open: heldOpen }: DatePropertyProps) {
+      const { t: i18nT } = useTranslation();
+    
     const [ownOpen, setOpenState] = useState(false)
     const open = heldOpen ?? ownOpen
     // Wrap setOpen so the parent is always notified of open/close transitions.
@@ -77,7 +80,7 @@ export function DateProperty({ isAdmin, label, value, onSelect, onClear, classNa
             )}
             disabled={!isAdmin}
         >
-            {value ? shortDate(value) : <span>{compact ? label : isAdmin ? `Add ${label.toLowerCase()}` : "None"}</span>}
+            {value ? shortDate(value) : <span>{compact ? label : isAdmin ? i18nT("add2", { value0: (label.toLowerCase()) }) : i18nT("noneValue")}</span>}
             <CalIcon aria-hidden className={compact ? "ml-1 h-3 w-3" : cn(inlineAffordance, "h-3.5 w-3.5")} />
         </Button>
     )

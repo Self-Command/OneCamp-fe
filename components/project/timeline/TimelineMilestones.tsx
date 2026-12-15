@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { memo, type ReactNode } from "react"
 
@@ -56,6 +57,8 @@ export const TimelineMilestones = memo(function TimelineMilestones({
   backdrop: ReactNode
   retry?: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   if (shown.length === 0 && !retry) return null
   const width = nameWidth + gridWidth
   return (
@@ -63,11 +66,11 @@ export const TimelineMilestones = memo(function TimelineMilestones({
       {backdrop}
       <div className="relative flex bg-sunken" style={{ height: GROUP_HEIGHT, width }}>
         <div data-sticky-lead="" className="sticky left-0 z-10 flex shrink-0 items-center gap-2 border-r border-line bg-sunken px-5" style={{ minWidth: nameWidth }}>
-          <span className="whitespace-nowrap text-xs font-[510]">Milestones</span>
+          <span className="whitespace-nowrap text-xs font-[510]">{i18nT("milestones")}</span>
           {retry ? <PartRetry what="the milestones" retry={retry} /> : <span className="text-xs tabular-nums text-ink-3">{shown.length}</span>}
         </div>
       </div>
-      <ul aria-label="Milestones" className="relative">
+      <ul aria-label={i18nT("milestones")} className="relative">
         {shown.map(({ milestone: m, days }) => {
           const target = targetWords(m, today)
           const bar = days.tasks ? barBox(days.tasks, range, dayWidth) : null
@@ -88,7 +91,7 @@ export const TimelineMilestones = memo(function TimelineMilestones({
                 {target && (
                   <span className={cn("hidden shrink-0 text-xs tabular-nums md:inline", target.late ? "text-danger-ink" : "text-ink-3")}>
                     {target.text}
-                    {target.late && <span className="sr-only">, late</span>}
+                    {target.late && <span className="sr-only">{i18nT("late2")}</span>}
                   </span>
                 )}
               </div>

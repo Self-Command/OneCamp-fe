@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
@@ -41,6 +42,8 @@ export function AppPlacePicker({
   onPick: (p: AppPlace) => void
   onClose: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [kind, setKind] = useState<AddableKind>(ADDABLE_KINDS[0])
   const [query, setQuery] = useState("")
   const { items: docs, searching, failed, retry } = useSearchPicks(query, pickDoc, { enabled: kind === "doc" })
@@ -64,7 +67,7 @@ export function AppPlacePicker({
       ),
       disabled: saving || isAdded(kind, s.id),
       disabledReason: isAdded(kind, s.id) ? "Already added" : "Wait for the change under way",
-      trailing: isAdded(kind, s.id) ? <span className="text-2xs text-muted-foreground">Added</span> : undefined,
+      trailing: isAdded(kind, s.id) ? <span className="text-2xs text-muted-foreground">{i18nT("added2")}</span> : undefined,
     }))
   const empty =
     kind === "doc"
@@ -80,18 +83,17 @@ export function AppPlacePicker({
 
   return (
     <ResponsiveDialog
-      title={`Add a doc or table to ${appName}`}
-      description="Only what you may open is offered. Its tokens open it only where its user may too."
+      title={i18nT("addADocOrTable", { value0: (appName) })}
+      description={i18nT("onlyWhatYouMayOpen")}
       onClose={onClose}
       footer={
         <Button variant="ghost" onClick={onClose}>
-          Cancel
-        </Button>
+          {i18nT("cancel")}</Button>
       }
     >
       <div data-place-picker={kind} className="flex flex-col gap-2 pb-2">
         <SegmentedControl
-          aria-label="What to add"
+          aria-label={i18nT("whatToAdd")}
           value={kind}
           onValueChange={(v) => {
             setKind(v)
@@ -108,15 +110,15 @@ export function AppPlacePicker({
           onKeyDown={(e) => {
             if (list.current?.onKeyDown(e)) e.preventDefault()
           }}
-          placeholder={kind === "doc" ? "Find a doc" : "Find a table"}
-          aria-label={kind === "doc" ? "Find a doc" : "Find a table"}
+          placeholder={kind === "doc" ? i18nT("findADoc") : i18nT("findATable")}
+          aria-label={kind === "doc" ? i18nT("findADoc") : i18nT("findATable")}
           disabled={saving}
         />
         <CommandList
           ref={list}
           comboboxFor={input}
           items={items}
-          label={kind === "doc" ? "Docs" : "Tables"}
+          label={kind === "doc" ? i18nT("docs") : i18nT("tables")}
           query={query}
           empty={searchFailed ? <ErrorState compact subject="the docs" onRetry={retry} /> : <span className="px-2 py-3 text-sm text-muted-foreground">{empty}</span>}
           onSelect={(item) => {

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 // A project's triage settings (linear-21 H3 c): its admins turn triage on and off and ask for a
 // priority before work leaves it, through the policies call the SLA dialog and ProjectAccessDialog
 // make (hooks/useProjectPolicy, handed the page's calls: app/triageLazy.test). A chunk of its own,
@@ -72,45 +73,46 @@ function useRota(projectId: string, calls: ProjectCalls, open: boolean) {
 }
 
 function RotaSection({ rota, names, people, offline }: { rota: ReturnType<typeof useRota>; names: Map<string, string>; people: RotaMember[]; offline: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   const { read, view, shown } = rota
   const manage = !!read.data?.can_manage
   const turns = view ? rotaTurns(view, names) : []
   const humans = React.useMemo(() => people.filter((m) => m.user_uuid && !m.is_bot).map((m) => ({ id: m.user_uuid!, name: nameOf(m.user_uuid!, names) })), [people, names])
   return (
     <section data-testid="triage-rota" aria-labelledby="triage-rota-title" className="space-y-3 border-t border-line pt-4">
-      <h3 id="triage-rota-title" className="text-sm font-medium">On duty</h3>
+      <h3 id="triage-rota-title" className="text-sm font-medium">{i18nT("onDuty2")}</h3>
       {!view ? (
         read.failed ? (
           <p className="text-sm text-ink-2" role="alert">
-            The rota couldn&apos;t be read. <Button size="sm" variant="ghost" onClick={() => void read.again()}>Try again</Button>
+            {i18nT("theRotaCouldnTBe2")}{" "}<Button size="sm" variant="ghost" onClick={() => void read.again()}>{i18nT("tryAgain")}</Button>
           </p>
         ) : (
-          <p className="text-sm text-ink-3" aria-busy="true">Reading the rota…</p>
+          <p className="text-sm text-ink-3" aria-busy="true">{i18nT("readingTheRota")}</p>
         )
       ) : (
         <>
           <p className="text-sm">
             <span className="font-medium">{dutyWords(view, names)}</span>
-            {!view.on_duty && <span className="block text-xs text-ink-2">Arriving work waits for whoever decides it, and rules that give it to whoever is on duty find nobody.</span>}
+            {!view.on_duty && <span className="block text-xs text-ink-2">{i18nT("arrivingWorkWaitsForWhoever")}</span>}
           </p>
           {turns.length > 0 && (
-            <ol aria-label="Turns" className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-ink-2">
+            <ol aria-label={i18nT("turns")} className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-ink-2">
               {turns.map((t, i) => <li key={t.id} className={t.now ? "font-medium text-ink" : undefined}>{i + 1}. {t.name}{t.now ? " (now)" : ""}</li>)}
             </ol>
           )}
           {manage && (
             <div className="space-y-3">
-              <PeopleChips label="On the rota" lead="Turns" people={humans} picked={listOf<string>(shown.people)} onChange={(people) => rota.edit({ people })} none="nobody yet: pick people in the order they take turns" />
+              <PeopleChips label={i18nT("onTheRota")} lead="Turns" people={humans} picked={listOf<string>(shown.people)} onChange={(people) => rota.edit({ people })} none="nobody yet: pick people in the order they take turns" />
               <div className="flex flex-wrap items-center gap-2">
-                <Pick label="Turn length" value={String(shown.weeks)} onChange={(v) => rota.edit({ weeks: Number(v) })} options={TURNS} className="w-full sm:w-32" />
+                <Pick label={i18nT("turnLength")} value={String(shown.weeks)} onChange={(v) => rota.edit({ weeks: Number(v) })} options={TURNS} className="w-full sm:w-32" />
                 <label className="flex w-full min-w-0 items-center gap-2 text-xs text-ink-2 sm:w-auto">
-                  First turn starts
-                  <span className="min-w-0 flex-1 sm:flex-none">
-                    <DateField aria-label="First turn starts" pickerTitle="First turn starts" value={shown.start} onChange={(day) => day && rota.edit({ start: day })} className="h-11 md:h-8" />
+                  {i18nT("firstTurnStarts")}<span className="min-w-0 flex-1 sm:flex-none">
+                    <DateField aria-label={i18nT("firstTurnStarts")} pickerTitle="First turn starts" value={shown.start} onChange={(day) => day && rota.edit({ start: day })} className="h-11 md:h-8" />
                   </span>
                 </label>
               </div>
-              <p className="text-xs text-ink-3">Turns change at midnight UTC, in the order picked.{offline ? " You're offline: save once you're back." : ""}</p>
+              <p className="text-xs text-ink-3">{i18nT("turnsChangeAtMidnightUTC")}{offline ? i18nT("youReOfflineSaveOnce") : ""}</p>
             </div>
           )}
           {rota.error && <p className="text-sm text-danger-ink" role="alert">{rota.error}</p>}
@@ -132,6 +134,8 @@ export function TriageSettings({ projectId, calls, open, onOpenChange, members, 
   /** The demo's build: the practice mailbox, with no server or password fields (TriageMailbox). */
   demo?: boolean
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const people = React.useMemo(() => listOf<RotaMember>(members), [members])
   const names = React.useMemo(() => memberNames(people), [people])
   const rota = useRota(projectId, calls, open)
@@ -147,35 +151,32 @@ export function TriageSettings({ projectId, calls, open, onOpenChange, members, 
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">Triage <SavedTick status={failed ?? (triage.policy.status.state !== "idle" ? triage.policy.status : priority.policy.status)} /></DialogTitle>
+          <DialogTitle className="flex items-center gap-2">{i18nT("triage")}{" "}<SavedTick status={failed ?? (triage.policy.status.state !== "idle" ? triage.policy.status : priority.policy.status)} /></DialogTitle>
           <DialogDescription>
-            While triage is on, work from outside the board (a form&apos;s answers, the API, agents, GitHub issues, chats, mail) waits here until someone
-            accepts, declines, marks a duplicate or snoozes it.
-          </DialogDescription>
+            {i18nT("whileTriageIsOnWork")}</DialogDescription>
         </DialogHeader>
         <OverlayBody className="space-y-4">
         {!read ? (
           triage.policy.isError || priority.policy.isError ? (
             <p className="text-sm text-ink-2" role="alert">
-              Triage&apos;s settings couldn&apos;t be read. Only the project&apos;s admins change them.{" "}
-              <Button size="sm" variant="ghost" onClick={() => (triage.policy.retry(), priority.policy.retry())}>Try again</Button>
+              {i18nT("triageSSettingsCouldnT")}{" "}
+              <Button size="sm" variant="ghost" onClick={() => (triage.policy.retry(), priority.policy.retry())}>{i18nT("tryAgain")}</Button>
             </p>
           ) : (
-            <p className="text-sm text-ink-3" aria-busy="true">Reading triage&apos;s settings…</p>
+            <p className="text-sm text-ink-3" aria-busy="true">{i18nT("readingTriageSSettings")}</p>
           )
         ) : (
           <>
-            {failed && <p className="text-sm text-danger-ink" role="alert">{failed.error || "That couldn't be saved."}</p>}
+            {failed && <p className="text-sm text-danger-ink" role="alert">{failed.error || i18nT("thatCouldnTBeSaved2")}</p>}
             <label className="flex items-center justify-between gap-3 text-sm font-medium">
-              Triage on
-              <Switch aria-label="Triage on" checked={triage.on} disabled={saving} onCheckedChange={(v) => turn(triage, v === true, "Triage on", "Triage off")} />
+              {i18nT("triageOn")}<Switch aria-label={i18nT("triageOn")} checked={triage.on} disabled={saving} onCheckedChange={(v) => turn(triage, v === true, "Triage on", "Triage off")} />
             </label>
             <label className="flex items-start justify-between gap-3 text-sm">
               <span className="min-w-0">
-                <span className="block font-medium">Needs a priority to leave</span>
-                <span className="block text-xs text-ink-2">A task is accepted only once someone gives it a priority.</span>
+                <span className="block font-medium">{i18nT("needsAPriorityToLeave")}</span>
+                <span className="block text-xs text-ink-2">{i18nT("aTaskIsAcceptedOnly")}</span>
               </span>
-              <Switch aria-label="Needs a priority to leave" checked={priority.on} disabled={saving} onCheckedChange={(v) => turn(priority, v === true, "Priority asked for", "Priority not asked for")} />
+              <Switch aria-label={i18nT("needsAPriorityToLeave")} checked={priority.on} disabled={saving} onCheckedChange={(v) => turn(priority, v === true, "Priority asked for", "Priority not asked for")} />
             </label>
           </>
         )}
@@ -184,10 +185,10 @@ export function TriageSettings({ projectId, calls, open, onOpenChange, members, 
           {onArrivalRules && (
             <div className="flex items-start justify-between gap-3 border-t border-line pt-4 text-sm">
               <span className="min-w-0">
-                <span className="block font-medium">Rules on arrival</span>
-                <span className="block text-xs text-ink-2">Accept or decline work as it arrives, by the door it came in by, and give it to whoever is on duty.</span>
+                <span className="block font-medium">{i18nT("rulesOnArrival")}</span>
+                <span className="block text-xs text-ink-2">{i18nT("acceptOrDeclineWorkAs")}</span>
               </span>
-              <Button size="sm" variant="outline" aria-label="Set rules on arrival" onClick={onArrivalRules}>Set rules</Button>
+              <Button size="sm" variant="outline" aria-label={i18nT("setRulesOnArrival")} onClick={onArrivalRules}>{i18nT("setRules")}</Button>
             </div>
           )}
         </OverlayBody>
@@ -195,8 +196,8 @@ export function TriageSettings({ projectId, calls, open, onOpenChange, members, 
           <OverlayFooter data-testid="triage-actions-footer">
             {rota.dirty && (
               <>
-                <Button type="button" variant="ghost" onClick={rota.cancel} disabled={rota.saving}>Cancel</Button>
-                <Button type="button" onClick={() => void rota.save(rota.shown)} busy={rota.saving} disabled={offline}>{rota.saving ? "Saving…" : "Save rota"}</Button>
+                <Button type="button" variant="ghost" onClick={rota.cancel} disabled={rota.saving}>{i18nT("cancel")}</Button>
+                <Button type="button" onClick={() => void rota.save(rota.shown)} busy={rota.saving} disabled={offline}>{rota.saving ? i18nT("saving") : i18nT("saveRota")}</Button>
               </>
             )}
             <MailActions mail={mail} offline={offline} />

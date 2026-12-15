@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // One list of a table's comments (gsheets-collab-02): every thread on its rows
 // and cells, open or resolved, newest first, each saying its row, its cell,
@@ -65,6 +66,8 @@ interface ListProps {
 
 /** The list itself: loading, none, couldn't load (with Try again), or the threads and Show more. */
 export function TableCommentsList({ tableId, fields, status, onOpenThread }: ListProps) {
+    const { t: i18nT } = useTranslation();
+  
   const { data, isError, mutate } = useFetch<{ msg: string; data: CommentsPage }>(tableCommentsUrl(tableId, status))
   const first = isError ? undefined : data?.data
   // Pages after the first, kept while the first is the one they followed.
@@ -88,12 +91,10 @@ export function TableCommentsList({ tableId, fields, status, onOpenThread }: Lis
     return (
       <div className="flex flex-col items-center gap-3 px-2 py-8 text-center">
         <p role="alert" className="text-ui text-danger-ink">
-          Couldn&apos;t load this table&apos;s comments.
-        </p>
+          {i18nT("couldnTLoadThisTable")}</p>
         <SaysLoadFailure />
         <Button size="sm" variant="secondary" onClick={() => void mutate()}>
-          Try again
-        </Button>
+          {i18nT("tryAgain")}</Button>
       </div>
     )
   }
@@ -101,8 +102,7 @@ export function TableCommentsList({ tableId, fields, status, onOpenThread }: Lis
     return (
       <div role="status" className="flex items-center justify-center gap-2 py-8 text-ui-sm text-ink-3">
         <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-        Loading comments
-      </div>
+        {i18nT("loadingComments2")}</div>
     )
   }
   const items = [...first.items, ...own.items]
@@ -110,8 +110,8 @@ export function TableCommentsList({ tableId, fields, status, onOpenThread }: Lis
     return (
       <EmptyState
         icon={MessageCircle}
-        title={`No ${status} comments`}
-        description={status === "open" ? "Comments on this table's rows and cells come here, newest first." : "Threads resolved on this table's rows and cells wait here."}
+        title={i18nT("noComments", { value0: (status) })}
+        description={status === "open" ? i18nT("commentsOnThisTableS") : i18nT("threadsResolvedOnThisTable")}
       />
     )
   }
@@ -126,11 +126,10 @@ export function TableCommentsList({ tableId, fields, status, onOpenThread }: Lis
       </ul>
       {own.next ? (
         <div className="flex flex-col items-center gap-1 py-2">
-          {more === "failed" ? <p className="text-meta text-danger-ink">Couldn&apos;t load more. Try again.</p> : null}
+          {more === "failed" ? <p className="text-meta text-danger-ink">{i18nT("couldnTLoadMoreTry")}</p> : null}
           <Button size="sm" variant="ghost" onClick={() => void showMore()} disabled={more === "busy"}>
             {more === "busy" ? <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> : null}
-            Show more
-          </Button>
+            {i18nT("showMore2")}</Button>
         </div>
       ) : null}
     </>
@@ -139,6 +138,8 @@ export function TableCommentsList({ tableId, fields, status, onOpenThread }: Lis
 
 /** One thread: its row and place, its first words, who and when, its count. A cell's place wears the sun its grid mark does. */
 function CommentLine({ comment: c, place, onOpen }: { comment: TableComment; place: string; onOpen: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const onCell = !!c.field
   return (
     <button
@@ -148,7 +149,7 @@ function CommentLine({ comment: c, place, onOpen }: { comment: TableComment; pla
       className="flex min-h-11 w-full flex-col gap-1 rounded-lg px-2.5 py-2 text-left outline-none transition-colors duration-[140ms] ease-out hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring"
     >
       <span className="flex w-full min-w-0 items-center gap-2">
-        <span className="min-w-0 truncate text-ui font-medium text-ink">{c.row || "Untitled row"}</span>
+        <span className="min-w-0 truncate text-ui font-medium text-ink">{c.row || i18nT("untitledRow")}</span>
         <span
           className={cn(
             "shrink-0 rounded-sm px-1.5 py-px text-meta",
@@ -157,19 +158,18 @@ function CommentLine({ comment: c, place, onOpen }: { comment: TableComment; pla
         >
           {place}
         </span>
-        {c.status === "resolved" ? <span className="shrink-0 text-meta text-ink-3">Resolved</span> : null}
+        {c.status === "resolved" ? <span className="shrink-0 text-meta text-ink-3">{i18nT("resolved")}</span> : null}
       </span>
       <span className="line-clamp-2 text-ui-sm text-ink-2">{c.text}</span>
       <span className="flex items-center gap-1.5 text-meta text-ink-3">
-        <span className="truncate">{c.author_name || "Someone"}</span>
+        <span className="truncate">{c.author_name || i18nT("someone")}</span>
         <span aria-hidden="true">·</span>
         <time dateTime={c.at}>{relativeTime(c.at)}</time>
         <span aria-hidden="true">·</span>
         <span className="shrink-0">{commentsLabel(c.comments)}</span>
         {c.task_uuid ? (
           <span className="inline-flex shrink-0 items-center gap-0.5">
-            <ClipboardList className="size-3" aria-hidden="true" /> Task
-          </span>
+            <ClipboardList className="size-3" aria-hidden="true" /> {i18nT("task")}</span>
         ) : null}
       </span>
     </button>
@@ -178,27 +178,28 @@ function CommentLine({ comment: c, place, onOpen }: { comment: TableComment; pla
 
 /** The table's comments: Open and Resolved, a dialog beside the grid and a sheet on a phone. */
 export default function TableComments({ tableId, fields, onOpenThread, onClose }: Omit<ListProps, "status"> & { onClose: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [status, setStatus] = React.useState<CommentsStatus>("open")
   return (
     <ResponsiveDialog
-      title="Comments"
-      description="Every thread on this table's rows and cells, newest first."
+      title={i18nT("comments")}
+      description={i18nT("everyThreadOnThisTable")}
       onClose={onClose}
       wide
       footer={
         <Button variant="secondary" onClick={onClose}>
-          Done
-        </Button>
+          {i18nT("done")}</Button>
       }
     >
       <div className="flex flex-col gap-2" data-table-comments="">
         <SegmentedControl
-          aria-label="Which comments"
+          aria-label={i18nT("whichComments")}
           value={status}
           onValueChange={setStatus}
           options={[
-            { value: "open", label: "Open" },
-            { value: "resolved", label: "Resolved" },
+            { value: "open", label: i18nT("open") },
+            { value: "resolved", label: i18nT("resolved") },
           ]}
         />
         <div className="max-h-[60vh] min-h-24 overflow-y-auto">

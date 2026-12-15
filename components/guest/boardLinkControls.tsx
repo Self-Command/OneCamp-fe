@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * A board link's own controls in its share card (miro-33): the link's
@@ -19,16 +20,17 @@ import type { GuestLinkChange } from "@/services/guestBoardLinks"
 
 /** A board link's password (miro-33): asked for only when wanted, by the docs' rule (lib/publish/secret); never shown back. */
 export function PasswordField({ value, onChange, problem, has = false }: { value: string | null; onChange: (v: string | null) => void; problem: string; has?: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   if (value === null) {
     return (
       <div className="flex basis-full flex-wrap gap-1" data-touch-group="">
         <Button variant="ghost" size="sm" className="extend-touch-target h-7 px-2" onClick={() => onChange("")}>
-          {has ? "New password" : "Add a password"}
+          {has ? i18nT("newPassword") : i18nT("addAPassword")}
         </Button>
         {has ? (
           <Button variant="ghost" size="sm" className="extend-touch-target h-7 px-2 text-danger-ink hover:text-danger-ink" onClick={() => onChange(REMOVE)}>
-            Remove the password
-          </Button>
+            {i18nT("removeThePassword")}</Button>
         ) : null}
       </div>
     )
@@ -36,8 +38,8 @@ export function PasswordField({ value, onChange, problem, has = false }: { value
   if (value === REMOVE) {
     return (
       <p className="basis-full text-meta text-ink-3">
-        The password comes off when you save.{" "}
-        <button type="button" className="font-medium text-ink-2 underline" onClick={() => onChange(null)}>Keep it</button>
+        {i18nT("thePasswordComesOffWhen")}{" "}
+        <button type="button" className="font-medium text-ink-2 underline" onClick={() => onChange(null)}>{i18nT("keepIt")}</button>
       </p>
     )
   }
@@ -45,7 +47,7 @@ export function PasswordField({ value, onChange, problem, has = false }: { value
     <div className="grid basis-full gap-1">
       <Input
         type="password"
-        aria-label="Link password"
+        aria-label={i18nT("linkPassword")}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={SECRET_HINT}
@@ -55,7 +57,7 @@ export function PasswordField({ value, onChange, problem, has = false }: { value
         // An input draws no ::after (extend-touch-target's reach), so its own box grows under a finger.
         className="h-8 pointer-coarse:h-11"
       />
-      {problem ? <p role="alert" className="text-meta text-danger-ink">{problem}</p> : <p className="text-meta text-ink-3">Guests type it once on each device. It&apos;s never shown again.</p>}
+      {problem ? <p role="alert" className="text-meta text-danger-ink">{problem}</p> : <p className="text-meta text-ink-3">{i18nT("guestsTypeItOnceOn")}</p>}
     </div>
   )
 }
@@ -75,6 +77,8 @@ export function LinkChange({ link, roles, options, onSave, onCancel }: {
   onSave: (change: GuestLinkChange) => Promise<void>
   onCancel: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [role, setRole] = React.useState<GuestCapability>(link.capability)
   const [ttl, setTtl] = React.useState<number | null>(null)
   const [password, setPassword] = React.useState<string | null>(null)
@@ -106,18 +110,17 @@ export function LinkChange({ link, roles, options, onSave, onCancel }: {
     <div data-link-change="" className="content-rise mb-1 flex flex-wrap items-center gap-1 rounded-lg bg-sunken p-2">
       <GhostMenu label={roles.find((r) => r.value === role)?.label ?? ""} name="Permission" options={roles} onSelect={(v) => setRole(v as GuestCapability)} />
       <GhostMenu
-        label={!ends ? "Keeps its end" : ends.hours === NEVER ? ends.label : `Expires in ${ends.label}`}
+        label={!ends ? i18nT("keepsItsEnd") : ends.hours === NEVER ? ends.label : i18nT("expiresIn", { value0: (ends.label) })}
         name="Link expires"
         options={options.map((o) => ({ value: String(o.hours), label: o.hours === NEVER ? o.label : `Expires in ${o.label}` }))}
         onSelect={(v) => setTtl(Number(v))}
       />
       <PasswordField value={password} onChange={typePassword} problem={problem} has={!!link.has_password} />
       <div className="ml-auto flex gap-1" data-touch-group="">
-        <Button variant="ghost" size="sm" className="extend-touch-target h-7" onClick={onCancel}>Cancel</Button>
+        <Button variant="ghost" size="sm" className="extend-touch-target h-7" onClick={onCancel}>{i18nT("cancel")}</Button>
         <Button variant="secondary" size="sm" className="extend-touch-target h-7" onClick={() => void save()} disabled={saving || Object.keys(change).length === 0}>
           {saving ? <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> : null}
-          Save changes
-        </Button>
+          {i18nT("saveChanges")}</Button>
       </div>
     </div>
   )

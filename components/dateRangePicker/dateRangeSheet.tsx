@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from "@/lib/utils/i18n";
 
 import type { RefObject } from "react";
 import type { DateRange } from "react-day-picker";
@@ -25,6 +26,8 @@ export function DateRangeSheet({
   dateRange?: DateRange;
   setDateRange: (range: DateRange | undefined) => void;
 }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <Drawer detent="medium" open={open} onOpenChange={onOpenChange}>
       <DrawerContent
@@ -33,7 +36,7 @@ export function DateRangeSheet({
           opener.current?.focus();
         }}
       >
-        <DrawerTitle className="sr-only">Pick dates</DrawerTitle>
+        <DrawerTitle className="sr-only">{i18nT("pickDates")}</DrawerTitle>
         <div className="mt-4 border-t pt-4 pb-4">
           <Calendar
             initialFocus

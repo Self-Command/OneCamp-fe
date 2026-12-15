@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
@@ -64,6 +65,8 @@ export function WelcomeCard({
   sent?: boolean
   onSuggest: (text: string) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [shown, setShown] = useState(false)
   const [leaving, setLeaving] = useState(false)
 
@@ -91,7 +94,7 @@ export function WelcomeCard({
       : `${named.join(named.length === 2 && rest <= 0 ? " and " : ", ")}${rest > 0 ? ` and ${rest} ${rest === 1 ? "other" : "others"}` : ""} ${count === 1 ? "is" : "are"} here.`
   const first = me.split(" ")[0]
   return (
-    <section className="welcome-card" data-leaving={leaving ? "" : undefined} aria-label="Welcome" data-welcome-card="">
+    <section className="welcome-card" data-leaving={leaving ? "" : undefined} aria-label={i18nT("welcome")} data-welcome-card="">
       {others.length > 0 && (
         <div className="welcome-stack mb-3" aria-hidden="true">
           {others.slice(0, 5).map((p) => (
@@ -100,10 +103,10 @@ export function WelcomeCard({
         </div>
       )}
       <h2 className="text-heading">
-        Welcome to #{channelName}
+        {i18nT("welcomeTo")}{channelName}
         {first ? `, ${first}` : ""}
       </h2>
-      <p className="mt-0.5 text-xs text-muted-foreground">Say hello. {who}</p>
+      <p className="mt-0.5 text-xs text-muted-foreground">{i18nT("sayHello2")}{" "}{who}</p>
       <div className="mt-3 flex flex-wrap gap-2">
         {WELCOME_SUGGESTIONS.map((s) => (
           <Button key={s.label} variant="secondary" size="sm" onClick={() => onSuggest(s.text)}>

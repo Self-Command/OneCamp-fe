@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import {useEffect, useMemo, useState} from "react";
 import {
@@ -45,6 +46,8 @@ const safeJsonParse = <T,>(value: string | null, fallback: T): T => {
 };
 
 export const MyTaskTable = ({ onLayout }: { onLayout?: (layout: Layout) => void } = {}) => {
+      const { t: i18nT } = useTranslation();
+    
     const searchParams = useSearchParams();
     const toAddress = useTabInAddress();
 
@@ -189,8 +192,7 @@ export const MyTaskTable = ({ onLayout }: { onLayout?: (layout: Layout) => void 
                     onClick={pages.showMore}
                     className="flex h-9 w-full items-center pl-[66px] text-left text-ui-sm text-ink-3 hover:bg-hover hover:text-ink-2"
                 >
-                    Show more tasks
-                </button>
+                    {i18nT("showMoreTasks")}</button>
             )}
         </KeyboardList>
     );

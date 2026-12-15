@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * RetentionCard: how long this workspace keeps its detailed records before it
@@ -32,6 +33,8 @@ import { Disclosure } from "@/components/ui/disclosure"
 const asDraft = (p: RetentionPolicy) => (p.window_days > 0 ? String(p.window_days) : "")
 
 const RetentionCard: React.FC = () => {
+      const { t: i18nT } = useTranslation();
+    
     const [policy, setPolicy] = useState<RetentionPolicy | null>(null)
     const [state, setState] = useState<"loading" | "failed" | "ready">("loading")
     const [failure, setFailure] = useState<string | undefined>(undefined)
@@ -66,7 +69,7 @@ const RetentionCard: React.FC = () => {
     const save = async () => {
         const parsed = draft.trim() === "" ? 0 : Number(draft)
         if (!Number.isInteger(parsed) || parsed < 0) {
-            setError("Enter a whole number of days, or leave it empty to keep everything.")
+            setError(i18nT("enterAWholeNumberOf"))
             daysRef.current?.focus()
             return
         }
@@ -79,14 +82,14 @@ const RetentionCard: React.FC = () => {
             // change under them with no explanation.
             if (parsed > 0 && applied.window_days !== parsed) {
                 toast({
-                    title: `Saved as ${applied.window_days} days`,
+                    title: i18nT("savedAsDays", { value0: (applied.window_days) }),
                     description: `The minimum is ${applied.minimum_days_floor} days, so a shorter window is raised rather than accepted.`,
                 })
             } else {
-                toast({ title: applied.keeps_everything ? "Keeping everything" : `Keeping ${applied.window_days} days`, tone: "success" })
+                toast({ title: applied.keeps_everything ? i18nT("keepingEverything") : i18nT("keepingDays", { value0: (applied.window_days) }), tone: "success" })
             }
         } catch (e) {
-            toast({ title: "Couldn't save the redaction window", description: saidHere(e, "Try again in a moment."), tone: "error" })
+            toast({ title: i18nT("couldnTSaveTheRedaction"), description: saidHere(e, i18nT("tryAgainInAMoment")), tone: "error" })
         } finally {
             setSaving(false)
         }
@@ -95,7 +98,7 @@ const RetentionCard: React.FC = () => {
     let body: React.ReactNode
     if (state === "loading") {
         body = (
-            <SettingsCard aria-label="Loading the redaction window">
+            <SettingsCard aria-label={i18nT("loadingTheRedactionWindow")}>
                 <SettingsRowsSkeleton rows={1} control="field" />
             </SettingsCard>
         )
@@ -107,7 +110,7 @@ const RetentionCard: React.FC = () => {
                 dirty={dirty}
                 footer={
                     <SettingsCardFooter
-                        hint="Applies from the next nightly sweep."
+                        hint={i18nT("appliesFromTheNextNightly")}
                         dirty={dirty}
                         saving={saving}
                         onSave={() => void save()}
@@ -119,13 +122,12 @@ const RetentionCard: React.FC = () => {
                 }
             >
                 <SettingRow
-                    label="Days to keep"
+                    label={i18nT("daysToKeep")}
                     controlId="retention-days"
                     description={
                         <>
                             {/* The floor, inline, in the server's own number. */}
-                            <span data-retention-floor="">Minimum {policy.minimum_days_floor} days.</span> Empty keeps everything.
-                        </>
+                            <span data-retention-floor="">{i18nT("minimum")}{" "}{policy.minimum_days_floor} {i18nT("days2")}</span> {i18nT("emptyKeepsEverything")}</>
                     }
                 >
                     <NumberUnitInput
@@ -140,7 +142,7 @@ const RetentionCard: React.FC = () => {
                             setDraft(e.target.value)
                             setError("")
                         }}
-                        placeholder="All"
+                        placeholder={i18nT("all")}
                         className="w-28"
                         invalid={!!error}
                         aria-describedby={error ? "retention-days-error retention-days-desc" : "retention-days-desc"}
@@ -153,10 +155,7 @@ const RetentionCard: React.FC = () => {
                 )}
                 <Disclosure data-retention-how="" className="set-row !min-h-0 text-xs text-ink-2" summary="How it works" summaryClassName="font-medium hover:text-foreground">
                     <p className="mt-1.5 max-w-[60ch] text-pretty">
-                        A shorter window is raised to the minimum rather than accepted, so this setting cannot be used to fall below
-                        the six-month statutory minimum by accident. Records are redacted, not deleted: the row and its hashes stay,
-                        so an erasure request does not break the audit chain and counts do not change.
-                        {policy.swept_stores && policy.swept_stores.length > 0 && <> Applies to: {policy.swept_stores.join(", ")}.</>}
+                        {i18nT("aShorterWindowIsRaised")}{policy.swept_stores && policy.swept_stores.length > 0 && <> {i18nT("appliesTo")}{" "}{policy.swept_stores.join(", ")}.</>}
                     </p>
                 </Disclosure>
             </SettingsCard>
@@ -166,8 +165,8 @@ const RetentionCard: React.FC = () => {
     return (
         <SettingsSection
             id="audit-retention"
-            title="Redaction window"
-            description="How long detailed records are kept before they are redacted."
+            title={i18nT("redactionWindow")}
+            description={i18nT("howLongDetailedRecordsAre")}
         >
             {body}
         </SettingsSection>

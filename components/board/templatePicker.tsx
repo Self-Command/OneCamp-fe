@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Choosing a board template (miro-19): the workspace's own (Your team's) and
 // the whole library, found by name, by what it's for, by who saved it or by
@@ -36,6 +37,8 @@ export default function TemplatePicker({
   description?: string
   onClose: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [busy, setBusy] = React.useState<string | null>(null)
   const [error, setError] = React.useState("")
   // The workspace's own come first; the library is there at once, and they join it when they arrive.
@@ -50,7 +53,7 @@ export default function TemplatePicker({
       await onUse(t)
       onClose()
     } catch {
-      setError("The template couldn't be used just now. Try again in a moment.")
+      setError(i18nT("theTemplateCouldnTBe2"))
     } finally {
       setBusy(null)
     }
@@ -59,7 +62,7 @@ export default function TemplatePicker({
   return (
     <TemplateGallery
       items={items}
-      title="Start from a template"
+      title={i18nT("startFromATemplate")}
       description={description}
       tile={(t, o) => (
         <span className="relative block h-9 w-12 shrink-0 overflow-hidden rounded-md bg-sunken shadow-e1" aria-hidden="true">

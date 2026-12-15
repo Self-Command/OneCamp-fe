@@ -78,7 +78,7 @@ describe("the Recent card's empty state", () => {
   })
 
   it("says what will fill it", () => {
-    expect(dashboard).toContain("appear here")
+    expect(dashboard).toContain('i18nT("nothingOpenedYetChannelsDocs")')
   })
 })
 

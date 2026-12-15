@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * ChannelMemoryIndicator — a calm trust signal in the channel header.
@@ -35,6 +36,8 @@ const ChannelMemoryIndicatorUngated: React.FC<{ channelUUID: string; isMember?: 
   channelUUID,
   isMember,
 }) => {
+    const { t: i18nT } = useTranslation();
+  
   // Reuse the canonical endpoint URL the memory service uses, so SWR shares
   // a cache key with any other reader of this channel's exclusion state.
   // Only fire for members — see the note above; passing "" to useFetch makes
@@ -54,11 +57,10 @@ const ChannelMemoryIndicatorUngated: React.FC<{ channelUUID: string; isMember?: 
   return (
     <span
       className="inline-flex items-center gap-1 rounded-full border border-warning/40 bg-warning/5 px-2 py-0.5 text-2xs font-medium text-warning-ink"
-      title="An admin has paused AI memory capture for this channel, nothing here is added to workspace memory."
+      title={i18nT("anAdminHasPausedAI")}
     >
       <Sparkles className="h-3 w-3" />
-      AI memory paused
-    </span>
+      {i18nT("aIMemoryPaused")}</span>
   )
 }
 // Gated on the AI subsystem: hidden entirely on the AI-free v1 edition, whose backend

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The backlog tab (projects B3, STEP4_PLAN §4 #9 with STEP5 spec F; the bar
 // is Jira's backlog): the project's open cycles as containers, the current
@@ -87,6 +88,8 @@ const LOAD_TONE = { under: "bg-success", at: "bg-warning", over: "bg-destructive
 const LOAD_WORDS = { under: "under capacity", at: "at capacity", over: "over capacity" } as const
 
 export default function ProjectBacklog({ projectId }: { projectId: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const key = backlogPath(projectId)
   const read = useFetch<BacklogAnswer>(key)
   const { options } = useProjectStatuses(projectId)
@@ -109,7 +112,7 @@ export default function ProjectBacklog({ projectId }: { projectId: string }) {
   const parallel = !!read.data?.data.parallel
 
   const failed = useCallback(
-    (title: string) => (e: unknown) => toast({ title, description: apiErrorMessage(e, "Nothing changed. Try again."), tone: "error" }),
+    (title: string) => (e: unknown) => toast({ title, description: apiErrorMessage(e, i18nT("nothingChangedTryAgain")), tone: "error" }),
     [toast],
   )
 
@@ -224,7 +227,7 @@ export default function ProjectBacklog({ projectId }: { projectId: string }) {
           {canEdit ? (
             <label className="flex min-h-9 cursor-pointer items-center gap-2 text-meta text-ink-2">
               <Switch
-                aria-label="Run cycles side by side"
+                aria-label={i18nT("runCyclesSideBySide")}
                 checked={parallel}
                 disabled={busy || !!schedule}
                 disabledReason={schedule ? "A schedule runs these cycles one after another. Stop it to run them side by side." : undefined}
@@ -232,13 +235,11 @@ export default function ProjectBacklog({ projectId }: { projectId: string }) {
                   void act("parallel", on ? "Couldn't run the cycles side by side" : "Couldn't run the cycles one after another", () => setParallelCycles(projectId, on))
                 }
               />
-              Run cycles side by side
-            </label>
+              {i18nT("runCyclesSideBySide")}</label>
           ) : parallel ? (
             <p data-parallel="" className="flex min-w-0 items-center gap-2 text-meta text-ink-2">
               <Columns2 aria-hidden className="size-3.5 shrink-0 text-ink-3" />
-              Cycles run side by side
-            </p>
+              {i18nT("cyclesRunSideBySide")}</p>
           ) : null}
           <span className="flex-1" />
           <InsightsButton href={insightsHref(projectId, [], "", "")} />
@@ -246,14 +247,12 @@ export default function ProjectBacklog({ projectId }: { projectId: string }) {
           {data.cycles.length > 0 ? (
             <Button size="sm" variant="ghost" onClick={() => setFeeding(true)}>
               <CalendarPlus aria-hidden className="!size-3.5" />
-              Add to calendar
-            </Button>
+              {i18nT("addToCalendar")}</Button>
           ) : null}
           {canEdit ? (
             <>
               <Button size="sm" variant="ghost" onClick={() => setEstimating(true)}>
-                Estimates
-              </Button>
+                {i18nT("estimates")}</Button>
               <Button
                 size="sm"
                 variant="secondary"
@@ -261,7 +260,7 @@ export default function ProjectBacklog({ projectId }: { projectId: string }) {
                 disabledReason={parallel ? "These cycles run side by side, and a schedule runs them one after another. Turn side by side off to set one." : undefined}
                 onClick={() => setScheduling(true)}
               >
-                {schedule ? "Change schedule" : "Run cycles automatically"}
+                {schedule ? i18nT("changeSchedule") : i18nT("runCyclesAutomatically")}
               </Button>
             </>
           ) : null}
@@ -278,13 +277,12 @@ export default function ProjectBacklog({ projectId }: { projectId: string }) {
           {data.cycles.length === 0 ? (
             <EmptyState
               illustration={<Orbit size={96} />}
-              title="Plan in cycles"
-              description="A cycle is a week or more of work. Pull tasks into it from the backlog below."
+              title={i18nT("planInCycles")}
+              description={i18nT("aCycleIsAWeek")}
               action={
                 canEdit ? (
                   <Button size="sm" {...busyWith(underWay, "make")} onClick={() => void act("make", "Couldn't make a cycle", () => createCycle(projectId, nextStart([])))}>
-                    Make a cycle
-                  </Button>
+                    {i18nT("makeACycle")}</Button>
                 ) : undefined
               }
               className="rounded-xl bg-raised py-8 shadow-e1"
@@ -304,27 +302,26 @@ export default function ProjectBacklog({ projectId }: { projectId: string }) {
                   onComplete={() => setCompleting(c)}
                   onCapacity={(amount) => void setCapacity(c.id, amount)}
                 />
-                <Rows tasks={c.tasks} empty="Drag tasks here from the backlog." {...{ options, draggable, drag, open, isMobile, canPlan, setMoving, rowScale }} />
+                <Rows tasks={c.tasks} empty={i18nT("dragTasksHereFromThe")} {...{ options, draggable, drag, open, isMobile, canPlan, setMoving, rowScale }} />
               </Container>
             ))
           )}
 
           <Container id={BACKLOG} drop={drag.dropState(BACKLOG)} disabled={!draggable} plain>
             <header className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 px-3 pt-2">
-              <h2 className="text-ui font-[590] text-foreground">Backlog</h2>
+              <h2 className="text-ui font-[590] text-foreground">{i18nT("backlog")}</h2>
               <span className="text-meta tabular-nums text-ink-3" data-backlog-totals="">
                 {totalsLine(data.count, measure.backlog(data), undefined, measure.text)}
               </span>
             </header>
             {data.count === 0 ? (
-              <p className="px-3 pb-4 pt-1 text-ui-sm text-ink-3">Everything is planned.</p>
+              <p className="px-3 pb-4 pt-1 text-ui-sm text-ink-3">{i18nT("everythingIsPlanned")}</p>
             ) : (
               <>
                 <Rows tasks={data.tasks} empty="" {...{ options, draggable, drag, open, isMobile, canPlan, setMoving, rowScale }} />
                 {data.count > data.tasks.length && (
                   <p className="px-3 pb-3 text-meta text-ink-3">
-                    The oldest {data.tasks.length} of {data.count} are shown. Find the rest in the list.
-                  </p>
+                    {i18nT("theOldest")}{" "}{data.tasks.length} {i18nT("of")}{" "}{data.count} {i18nT("areShownFindTheRest")}</p>
                 )}
               </>
             )}
@@ -387,13 +384,15 @@ export default function ProjectBacklog({ projectId }: { projectId: string }) {
 
 /** A container: a cycle, or the backlog. A drop target is a dashed tint well (INTERACTION_SPEC §5.2). */
 function Container({ id, drop, disabled, plain, children }: { id: string; drop?: "valid" | "invalid"; disabled: boolean; plain?: boolean; children: React.ReactNode }) {
+    const { t: i18nT } = useTranslation();
+  
   const { setNodeRef } = useDroppable({ id, disabled })
   return (
     <section
       ref={setNodeRef}
       data-container={id}
       data-drop={drop}
-      aria-label={id === BACKLOG ? "Backlog" : undefined}
+      aria-label={id === BACKLOG ? i18nT("backlog") : undefined}
       className={cn("min-w-0 rounded-xl pb-1 transition-colors", plain ? "bg-sunken/60" : "bg-raised shadow-e1")}
     >
       {children}
@@ -427,6 +426,8 @@ function CycleHeader({
   onComplete: () => void
   onCapacity: (amount: number | null) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const name = cycleLabel(c)
   const work = m.cycle(c)
   const load = loadOf(work, capacity)
@@ -434,7 +435,7 @@ function CycleHeader({
   const totals = totalsLine(c.tasks.length, work, capacity, m.text)
   return (
     <header className="flex min-h-12 flex-wrap items-center gap-x-3 gap-y-1 px-3 pt-2" data-cycle-header="">
-      <ProgressRing value={percentDone(c.progress)} size={16} weight={2} label={`${name}, ${c.progress.done} of ${c.progress.total} done`} />
+      <ProgressRing value={percentDone(c.progress)} size={16} weight={2} label={i18nT("ofDone2", { value0: (name), value1: (c.progress.done), value2: (c.progress.total) })} />
       <h2 className="text-ui font-[590] text-foreground">{name}</h2>
       <span className="text-meta text-ink-3">{cycleDates(c)}</span>
       {canEdit ? (
@@ -442,7 +443,7 @@ function CycleHeader({
           <button
             type="button"
             data-cycle-totals=""
-            aria-label={`${totals}. Set ${name}'s capacity`}
+            aria-label={i18nT("setSCapacity", { value0: (totals), value1: (name) })}
             className="-mx-1 rounded-sm px-1 text-meta tabular-nums text-ink-2 underline decoration-line decoration-dotted underline-offset-4 transition-colors hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             {totals}
@@ -454,7 +455,7 @@ function CycleHeader({
         </span>
       )}
       {load && capacity ? (
-        <span className="relative h-1 w-16 overflow-hidden rounded-sm bg-press" role="img" aria-label={`${name} is ${LOAD_WORDS[load]}`} data-load={load}>
+        <span className="relative h-1 w-16 overflow-hidden rounded-sm bg-press" role="img" aria-label={i18nT("is2", { value0: (name), value1: (LOAD_WORDS[load]) })} data-load={load}>
           <span className={cn("absolute inset-y-0 left-0 rounded-sm", LOAD_TONE[load])} style={{ width: `${Math.min(100, (work / capacity) * 100)}%` }} />
         </span>
       ) : null}
@@ -462,12 +463,10 @@ function CycleHeader({
       {canEdit &&
         (running ? (
           <Button size="sm" variant={primary ? "default" : "secondary"} {...busyWith(underWay, `complete ${c.id}`)} onClick={onComplete}>
-            Complete cycle
-          </Button>
+            {i18nT("completeCycle")}</Button>
         ) : (
           <Button size="sm" variant={primary ? "default" : "secondary"} {...busyWith(underWay, `start ${c.id}`)} onClick={onStart}>
-            Start cycle
-          </Button>
+            {i18nT("startCycle")}</Button>
         ))}
     </header>
   )
@@ -494,6 +493,8 @@ function CapacityPopover({
   onSave: (amount: number | null) => void
   children: React.ReactElement
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [open, setOpen] = useState(false)
   const [text, setText] = useState("")
   const [wrong, setWrong] = useState(false)
@@ -524,7 +525,7 @@ function CapacityPopover({
         <form onSubmit={save} className="flex flex-col">
           <OverlayBody>
             <Field
-              label={`Capacity for ${name}`}
+              label={i18nT("capacityFor", { value0: (name) })}
               help={`${m.points ? "How many points" : "How many hours"} the team can do in it.${project ? ` Its project's is ${m.text(project)}, from its recent cycles.` : ""}`}
               error={wrong ? (m.points ? "Write it in points, a whole number like 20." : "Write it in hours, like 40, 37.5 or 2h 30m.") : undefined}
             >
@@ -533,7 +534,7 @@ function CapacityPopover({
                 inputMode={m.points ? "numeric" : "decimal"}
                 autoComplete="off"
                 value={text}
-                placeholder={project ? m.text(project) : m.points ? "20 points" : "40 h"}
+                placeholder={project ? m.text(project) : m.points ? i18nT("t20Points") : "40 h"}
                 onChange={(e) => {
                   setText(e.target.value)
                   setWrong(false)
@@ -552,12 +553,11 @@ function CapacityPopover({
                   onSave(null)
                 }}
               >
-                {project ? `Use the project's (${m.text(project)})` : "Clear"}
+                {project ? i18nT("useTheProjectS", { value0: (m.text(project)) }) : i18nT("clear2")}
               </Button>
             )}
             <Button type="submit" size="sm">
-              Save
-            </Button>
+              {i18nT("save")}</Button>
           </OverlayFooter>
         </form>
       </PopoverContent>
@@ -627,6 +627,8 @@ function DraggableRow({
   onOpen: () => void
   onMove?: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const { setNodeRef, setActivatorNodeRef, attributes, listeners, isDragging } = useDraggable({ id: task.task_uuid, disabled })
   // The keys' place is painted on the row (data-highlighted, hooks/useListKeyboard): J draws no row.
   const selected = useRowSelected(task.task_uuid)
@@ -643,7 +645,7 @@ function DraggableRow({
       ref={ref}
       {...(disabled ? { tabIndex: -1 } : attributes)}
       {...(disabled ? {} : listeners)}
-      aria-roledescription={disabled ? undefined : "draggable task"}
+      aria-roledescription={disabled ? undefined : i18nT("draggableTask")}
       data-drag-state={state ?? (isDragging ? "lifted" : undefined)}
       data-task-id={task.task_uuid}
       data-state={selected ? "selected" : undefined}

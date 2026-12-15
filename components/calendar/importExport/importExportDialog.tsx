@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * Moving a calendar in and out (calendar A4): import a calendar file, or the
@@ -55,6 +56,8 @@ export default function ImportExportDialog({
   /** Show them: the calendar goes to this day, with these calendars shown. */
   onShow?: (day: Date, calendars: string[]) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [caps, setCaps] = React.useState<ContentIOCapabilities | null>(null)
   const [exporting, setExporting] = React.useState(false)
   const [exportError, setExportError] = React.useState("")
@@ -110,16 +113,15 @@ export default function ImportExportDialog({
   const footer = (
     <>
       <Button type="button" variant={showThem ? "secondary" : "ghost"} onClick={onClose}>
-        {jobs.allOver ? "Close" : "Cancel"}
+        {jobs.allOver ? i18nT("closeAction") : i18nT("cancel")}
       </Button>
       {!jobs.allOver ? (
         <Button type="button" onClick={jobs.run} disabled={!jobs.ready} busy={jobs.busy}>
-          {jobs.busy ? "Importing…" : "Import"}
+          {jobs.busy ? i18nT("importing") : i18nT("import")}
         </Button>
       ) : showThem ? (
         <Button type="button" onClick={showThem}>
-          Show them
-        </Button>
+          {i18nT("showThem")}</Button>
       ) : null}
     </>
   )
@@ -128,18 +130,16 @@ export default function ImportExportDialog({
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-lg" data-calendar-import-export="">
         <DialogHeader>
-          <DialogTitle>Import and export</DialogTitle>
+          <DialogTitle>{i18nT("importAndExport")}</DialogTitle>
           <DialogDescription>
-            Bring in a calendar file, or the zip Google Calendar exports: every calendar in it comes across with its
-            repeating events, guests and their answers, reminders and call links. Nobody is invited or told.
-          </DialogDescription>
+            {i18nT("bringInACalendarFile")}</DialogDescription>
         </DialogHeader>
         <OverlayBody className="grid gap-3">
-          <ImportDropZone accept={CALENDAR_FILES} onFiles={jobs.add} label="Choose a file" />
-          <p className="text-meta text-ink-3">In Google Calendar: Settings, then Import and export, then Export.</p>
+          <ImportDropZone accept={CALENDAR_FILES} onFiles={jobs.add} label={i18nT("chooseAFile")} />
+          <p className="text-meta text-ink-3">{i18nT("inGoogleCalendarSettingsThen")}</p>
 
           {jobs.rows.length > 0 && (
-            <ul className="space-y-2" aria-label="Files to import">
+            <ul className="space-y-2" aria-label={i18nT("filesToImport")}>
               {jobs.rows.map((r) => (
                 <ImportRowFrame key={r.key} row={r} onRemove={() => jobs.remove(r.key)}>
                   <EventsMade row={r} />
@@ -150,12 +150,12 @@ export default function ImportExportDialog({
 
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3" data-calendar-export="">
             <div className="grid gap-0.5">
-              <span className="text-ui-sm font-medium text-ink">Export</span>
-              <span className="text-meta text-ink-3">Every event you&apos;re on, as one .ics any calendar app imports.</span>
+              <span className="text-ui-sm font-medium text-ink">{i18nT("export2")}</span>
+              <span className="text-meta text-ink-3">{i18nT("everyEventYouReOn")}</span>
             </div>
             <Button type="button" variant="secondary" size="sm" onClick={exportAll} busy={exporting}>
               <Download aria-hidden="true" />
-              {exporting ? "Exporting…" : "Download .ics"}
+              {exporting ? i18nT("exporting") : i18nT("downloadIcs")}
             </Button>
             {exportError ? (
               <p role="alert" className="w-full text-meta text-danger-ink">
@@ -179,6 +179,8 @@ const asClause = (why: string) => why.replace(/\.$/, "").replace(/^\p{Lu}(?!\p{L
  * colour and its count; and, folded away, what it left out, one row each.
  */
 export function EventsMade({ row }: { row: ImportRow }) {
+    const { t: i18nT } = useTranslation();
+  
   // Each calendar in the colour the Calendars panel and the week draw it.
   const calendars = useCalendarList()
   const { hues } = useCalendarChoices()
@@ -195,7 +197,7 @@ export function EventsMade({ row }: { row: ImportRow }) {
     <div className="mt-1.5 grid gap-1.5" data-events-made="">
       <p className="text-meta text-ink-2">{head}</p>
       {job.into?.length ? (
-        <ul className="grid gap-1" aria-label="Calendars they came into">
+        <ul className="grid gap-1" aria-label={i18nT("calendarsTheyCameInto")}>
           {job.into.map((c) => (
             <li key={c.uuid} className="flex items-center gap-2 text-ui-sm" data-into={c.uuid}>
               <span aria-hidden="true" className={cn(HUE_CLASS[calendarHue(calendars.find((v) => v.id === c.uuid) ?? { id: c.uuid, kind: c.kind, mine: true }, hues)], "size-2 shrink-0 rounded-full bg-hue")} />
@@ -209,7 +211,7 @@ export function EventsMade({ row }: { row: ImportRow }) {
         <details className="group" data-left-out="">
           <summary className="flex w-fit cursor-pointer list-none items-center gap-1 rounded-sm text-meta text-ink-3 outline-none hover:text-ink-2 focus-visible:ring-2 focus-visible:ring-brand [&::-webkit-details-marker]:hidden">
             <ChevronRight className="size-3.5 transition-transform group-open:rotate-90" aria-hidden="true" />
-            Left out ({skipped.length})
+            {i18nT("leftOut")}{skipped.length})
           </summary>
           <ul className="mt-1 grid gap-0.5 pl-[18px]">
             {skipped.slice(0, SKIPS_SHOWN).map((s, i) => (
@@ -217,7 +219,7 @@ export function EventsMade({ row }: { row: ImportRow }) {
                 <span className="text-ink-2">{s.what}</span> · {asClause(s.why)}
               </li>
             ))}
-            {skipped.length > SKIPS_SHOWN ? <li className="text-meta text-ink-3">and {skipped.length - SKIPS_SHOWN} more</li> : null}
+            {skipped.length > SKIPS_SHOWN ? <li className="text-meta text-ink-3">{i18nT("and")}{" "}{skipped.length - SKIPS_SHOWN} more</li> : null}
           </ul>
         </details>
       )}

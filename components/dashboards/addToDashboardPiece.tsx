@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Add to dashboard's one way in (B9-b4): Reports, the Display menu's saved
 // views and the phone's saved views (addViewToDashboard) open the same
@@ -13,18 +14,19 @@ import type { AddToDashboardProps } from "@/components/dashboards/AddToDashboard
 import { lazyPiece } from "@/lib/lazy/lazyPiece"
 
 function Failed({ onClose, retry }: AddToDashboardProps & { retry: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
-          <DialogTitle>Add to a dashboard</DialogTitle>
-          <DialogDescription>It couldn&apos;t load. Check the connection and try again.</DialogDescription>
+          <DialogTitle>{i18nT("addToADashboard")}</DialogTitle>
+          <DialogDescription>{i18nT("itCouldnTLoadCheck")}</DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <Button type="button" variant="ghost" onClick={onClose}>
-            Close
-          </Button>
-          <Button type="button" onClick={retry}>Try again</Button>
+            {i18nT("closeAction")}</Button>
+          <Button type="button" onClick={retry}>{i18nT("tryAgain")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

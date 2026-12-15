@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useEffect, useRef, type ComponentType, type ReactNode } from "react"
 import { Button } from "@/components/ui/button"
@@ -44,6 +45,8 @@ export function CallNotice({
   busy?: boolean
   data: Record<`data-${string}`, string>
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const gotIt = useRef<HTMLButtonElement>(null)
   useEffect(() => {
     const at = document.activeElement
@@ -72,12 +75,10 @@ export function CallNotice({
         {actions}
         {onLeave && (
           <Button size="sm" variant="ghost" onClick={onLeave} className="text-danger-ink hover:text-danger-ink">
-            Leave call
-          </Button>
+            {i18nT("leaveCall")}</Button>
         )}
         <Button ref={gotIt} size="sm" variant="secondary" onClick={onDismiss}>
-          Got it
-        </Button>
+          {i18nT("gotIt")}</Button>
       </div>
     </div>
   )
@@ -108,11 +109,13 @@ export function CaptionsNotice({
   failed?: boolean
   busy?: boolean
 }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <CallNotice
       data={{ "data-captions-notice": "" }}
       mark={<Captions className="size-4 shrink-0 text-[#A8ABB1]" aria-hidden />}
-      title={transcription.by ? `${transcription.by} turned on captions` : "Captions are on"}
+      title={transcription.by ? i18nT("turnedOnCaptions", { value0: (transcription.by) }) : i18nT("captionsAreOn")}
       body={captionsWhereText(transcription)}
       onDismiss={onDismiss}
       onLeave={onLeave}
@@ -122,8 +125,7 @@ export function CaptionsNotice({
       actions={
         onToggleMe && captioningMe !== false ? (
           <Button size="sm" variant="ghost" onClick={onToggleMe}>
-            Stop captioning me
-          </Button>
+            {i18nT("stopCaptioningMe")}</Button>
         ) : null
       }
     />

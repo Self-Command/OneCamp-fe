@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The effects' chooser (EffectsChooser.tsx: the picker, the backdrops' and
 // one's own pictures) as ONE lazy entry that every call surface shares: the
@@ -26,11 +27,12 @@ export const CHOOSER_FAILED = "Backgrounds and sound couldn't load. Check your c
 export const MADE_FAILED = "Making a background couldn't load. Check your connection, then try again."
 
 function ChooserLoading() {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <div aria-busy="true" data-effects-loading="" className="min-h-[240px]">
       <span role="status" className="sr-only">
-        Loading…
-      </span>
+        {i18nT("loading")}</span>
       <div aria-hidden className="h-32 animate-shimmer rounded-[10px] bg-white/[0.06]" />
     </div>
   )

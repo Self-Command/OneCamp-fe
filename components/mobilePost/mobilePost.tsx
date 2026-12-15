@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 
 import { displayNameOf } from "@/lib/personName"
@@ -46,6 +47,8 @@ import { PhoneBarActions } from "@/components/navigationBar/mobile/phoneBarActio
 const NO_ITEMS: never[] = []
 
 export const MobilePost = ({ channelId, postUUID }: { channelId: string, postUUID: string }) => {
+      const { t: i18nT } = useTranslation();
+    
 
     const postInfo = useFetch<PostsResRaw>(
         channelId && postUUID ? `${ChatGet.GetPostWithAllComments}/${postUUID}` : "",
@@ -81,7 +84,7 @@ export const MobilePost = ({ channelId, postUUID }: { channelId: string, postUUI
     }
 
     if (postInfo.isLoading || !postState || !postInfo.data?.data) {
-        return <div role="status" aria-label="Loading comments"><SkeletonRows rows={4} lines={2} /></div>
+        return <div role="status" aria-label={i18nT("loadingComments2")}><SkeletonRows rows={4} lines={2} /></div>
     }
 
 

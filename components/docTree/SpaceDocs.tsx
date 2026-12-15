@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A project's or a team's docs (docs programme B5, structure.md P1.9): the
 // pages made in its space, as a tree, with New doc and From a template…
@@ -58,14 +59,16 @@ function Empty({
   create: ReturnType<typeof useCreateDoc>["create"]
   busy: string | null
 }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <div data-space-docs-empty="" className="flex flex-col items-center px-6 py-10 text-center">
       <span data-empty-illustration="">
         <SpotDocs size={96} hue={areaHue("docs")} />
       </span>
-      <h3 className="mt-4 text-heading text-ink">No docs or files in this {spaceWord(space)} yet</h3>
+      <h3 className="mt-4 text-heading text-ink">{i18nT("noDocsOrFilesIn")}{" "}{spaceWord(space)} yet</h3>
       <p className="mt-1 max-w-[45ch] text-ui text-ink-2">
-        {`Plans, specs, files and links for ${name ?? `this ${spaceWord(space)}`} go here. Drop files here to upload them.`}
+        {i18nT("plansSpecsFilesAndLinks", { value0: (name ?? i18nT("plansSpecsFilesAndLinksThis", { value0: (spaceWord(space)) })) })}
       </p>
       <div className="mt-5 flex flex-wrap justify-center gap-2">
         {QUICK_DOC_TEMPLATES.map((t) => {
@@ -92,6 +95,8 @@ function Empty({
 }
 
 export default function SpaceDocs({ space, name, variant = "tab" }: { space: DocSpace; name?: string; variant?: "tab" | "card" }) {
+    const { t: i18nT } = useTranslation();
+  
   const { create, busy } = useCreateDoc()
   const dialogs = useNodeDialogs()
   const picker = useFilePicker()
@@ -113,11 +118,11 @@ export default function SpaceDocs({ space, name, variant = "tab" }: { space: Doc
       variant="secondary"
       onClick={() => setTemplates(true)}
       disabled={!!busy}
-      aria-label="From a template"
+      aria-label={i18nT("fromATemplate2")}
       className={card ? undefined : "gap-1.5"}
     >
       <LayoutTemplate className="size-3.5" aria-hidden="true" />
-      {card ? null : <span className="max-sm:sr-only">From a template</span>}
+      {card ? null : <span className="max-sm:sr-only">{i18nT("fromATemplate2")}</span>}
     </Button>
   )
   const actions = (
@@ -125,7 +130,7 @@ export default function SpaceDocs({ space, name, variant = "tab" }: { space: Doc
       {card ? (
         <Tooltip>
           <TooltipTrigger asChild>{template}</TooltipTrigger>
-          <TooltipContent>From a template</TooltipContent>
+          <TooltipContent>{i18nT("fromATemplate2")}</TooltipContent>
         </Tooltip>
       ) : (
         template
@@ -152,7 +157,7 @@ export default function SpaceDocs({ space, name, variant = "tab" }: { space: Doc
   ) : (
     <DocTree
       space={space}
-      label={name ? `${name}'s docs` : "Docs"}
+      label={name ? i18nT("sDocs", { value0: (name) }) : i18nT("docs")}
       dense={false}
       cap={PAGE_CAP}
       selectable

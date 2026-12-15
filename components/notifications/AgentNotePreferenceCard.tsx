@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * The member's switch for the daily note OneCamp AI leaves in their DM, with
@@ -18,6 +19,8 @@ const TITLE = "Daily note from OneCamp AI"
 const LINE = "The first time you open OneCamp each day."
 
 export function AgentNotePreferenceCard() {
+    const { t: i18nT } = useTranslation();
+  
   const ai = useAIAvailable()
   // null while it loads; "failed" when it couldn't be read. A setting that
   // can't be read used to make the whole section vanish, so the person never
@@ -41,7 +44,7 @@ export function AgentNotePreferenceCard() {
   if (enabled === null) {
     return (
       <SettingsSection id="notifications-daily-note" title={TITLE} description={LINE}>
-        <div role="status" aria-label="Loading the daily note setting">
+        <div role="status" aria-label={i18nT("loadingTheDailyNoteSetting")}>
           <SettingsList>
             <SettingsRowsSkeleton rows={1} />
           </SettingsList>
@@ -72,8 +75,8 @@ export function AgentNotePreferenceCard() {
       <SettingsList>
         <SwitchRow
           id="daily-note"
-          label="Send me the daily note"
-          description="A DM listing what needs you: approvals, overdue tasks, commitments and today's meetings. Nothing is sent on a day with nothing to say."
+          label={i18nT("sendMeTheDailyNote")}
+          description={i18nT("aDMListingWhatNeeds")}
           checked={enabled}
           status={status}
           onChange={(v) => void change(v)}
@@ -84,7 +87,7 @@ export function AgentNotePreferenceCard() {
             <span className="size-4 shrink-0">
               <AgentAvatar />
             </span>
-            <span className="truncate">For example: “Your day: 2 approvals, 1 overdue task…”</span>
+            <span className="truncate">{i18nT("forExampleYourDay2")}</span>
           </span>
         </div>
       </SettingsList>

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { PartLater, PartRetry } from "@/components/ui/part-retry"
 import { NO_PROJECT_FOR_TASKS } from "@/hooks/useProjectsForNewTask"
@@ -13,8 +14,10 @@ import { cn } from "@/lib/utils/helpers/cn"
  * so a phone shows the reason whole.
  */
 export function ProjectsForNewTaskNote({ status, none, retry, className }: { status: OwnListStatus; none: boolean; retry: () => void; className?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   if (status === "failed") return <PartRetry what="your projects" retry={retry} className={className} />
-  if (status === "offline") return <PartLater className={className}>Your projects load when you&apos;re back online</PartLater>
+  if (status === "offline") return <PartLater className={className}>{i18nT("yourProjectsLoadWhenYou")}</PartLater>
   if (status === "ready" && none) return <p className={cn("text-meta text-ink-2", className)}>{NO_PROJECT_FOR_TASKS}</p>
   return null
 }

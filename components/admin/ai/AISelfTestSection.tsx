@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * The AI self-test, run from the admin page with real model calls (it answers
@@ -99,6 +100,8 @@ export type SelfTest = ReturnType<typeof useSelfTest>
 
 /** The checks, resolving one by one. Nothing until a run has started or finished. */
 export function SelfTestRows({ test, config }: { test: SelfTest; config: AIConfig }) {
+    const { t: i18nT } = useTranslation();
+  
   const { status, running, models, target, setTarget } = test
   const checks = status?.checks ?? []
   const resolved = useStagger(checks.length, SELF_TEST_STAGGER_MS)
@@ -110,13 +113,13 @@ export function SelfTestRows({ test, config }: { test: SelfTest; config: AIConfi
   return (
     <div id="ai-models-selftest" data-settings-card="" data-self-test="" className="set-card scroll-mt-5" aria-live="polite">
       <div className="flex min-h-11 items-center justify-between gap-3 px-4 py-2">
-        <h3 className="text-sm font-medium text-foreground">Self-test</h3>
+        <h3 className="text-sm font-medium text-foreground">{i18nT("selfTest")}</h3>
         <Select value={target} onValueChange={setTarget} disabled={running}>
-          <SelectTrigger className="h-8 w-auto max-w-[240px] text-xs" aria-label="Model to test">
+          <SelectTrigger className="h-8 w-auto max-w-[240px] text-xs" aria-label={i18nT("modelToTest")}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={DEFAULT_VALUE}>Workspace default ({config.chat_model || "unset"})</SelectItem>
+            <SelectItem value={DEFAULT_VALUE}>{i18nT("workspaceDefault2")}{config.chat_model || "unset"})</SelectItem>
             {models.map((m) => (
               <SelectItem key={m.id} value={m.id}>
                 {m.label || m.model}
@@ -150,7 +153,7 @@ export function SelfTestRows({ test, config }: { test: SelfTest; config: AIConfi
               </span>
               <span className="min-w-0 flex-1">
                 <span className={done && !c.passed ? "text-sm text-danger-ink" : "text-sm text-foreground"}>{c.name}</span>
-                <span className="sr-only">{done ? (c.passed ? ", passed" : ", failed") : ", checking"}</span>
+                <span className="sr-only">{done ? (c.passed ? i18nT("passed") : i18nT("failed2")) : i18nT("checking2")}</span>
                 {done && !c.passed && c.detail && <span className="block text-xs text-muted-foreground">{c.detail}</span>}
               </span>
             </li>
@@ -161,7 +164,7 @@ export function SelfTestRows({ test, config }: { test: SelfTest; config: AIConfi
             <span className="ai-check-glyph" aria-hidden="true">
               <Loader2 className="size-4 animate-spin text-ink-3" />
             </span>
-            <span className="text-sm">{checks.length === 0 ? "Starting…" : "Running the next check…"}</span>
+            <span className="text-sm">{checks.length === 0 ? i18nT("starting") : i18nT("runningTheNextCheck")}</span>
           </li>
         )}
       </ul>
@@ -170,7 +173,7 @@ export function SelfTestRows({ test, config }: { test: SelfTest; config: AIConfi
         <div data-self-test-result="" className="ai-check-result">
           <BadgeCheck aria-hidden="true" className={allPassed ? "ai-glyph-pop size-5 text-success-ink" : "size-5 text-ink-3"} />
           <span className="text-sm font-medium text-foreground">
-            {passed} of {checks.length} passed
+            {passed} {i18nT("of")}{" "}{checks.length} passed
           </span>
         </div>
       )}

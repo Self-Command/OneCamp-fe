@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import {Button} from "@/components/ui/button";
 import {Controller, useForm} from "react-hook-form";
@@ -41,6 +42,8 @@ const CreateTeamDialog: React.FC<CreateTeamDialogProps> = ({
                                                              dialogOpenState,
                                                              setOpenState,
                                                            }) => {
+    const { t: i18nT } = useTranslation();
+  
 
   const {
     control,
@@ -91,27 +94,27 @@ const CreateTeamDialog: React.FC<CreateTeamDialogProps> = ({
       <Dialog onOpenChange={closeModal} open={dialogOpenState}>
         <DialogContent className="max-w-[95vw] sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="text-start">New team</DialogTitle>
-            <DialogDescription>A team holds its own projects and people.</DialogDescription>
+            <DialogTitle className="text-start">{i18nT("newTeam")}</DialogTitle>
+            <DialogDescription>{i18nT("aTeamHoldsItsOwn")}</DialogDescription>
           </DialogHeader>
           <form onSubmit={handleSubmit(onSubmit)}>
             <div className="grid gap-2 py-4">
-              <Label htmlFor="team-name">Team name</Label>
+              <Label htmlFor="team-name">{i18nT("teamName2")}</Label>
               <Controller
                   name="team_name"
                   control={control}
                   render={({ field, fieldState: { error } }) => (
                       <>
-                        <Input {...field} id="team-name" placeholder="Design" autoFocus aria-describedby="team-name-status" />
+                        <Input {...field} id="team-name" placeholder={i18nT("design")} autoFocus aria-describedby="team-name-status" />
                         <TeamNameStatus id="team-name-status" error={error?.message} {...name} />
                       </>
                   )}
               />
             </div>
             <DialogFooter>
-              <Button type="button" variant="ghost" onClick={closeModal}>Cancel</Button>
+              <Button type="button" variant="ghost" onClick={closeModal}>{i18nT("cancel")}</Button>
               <Button type="submit" disabled={!isValid || !name.available} busy={isSubmitting}>
-                {isSubmitting ? "Creating…" : "Create team"}
+                {isSubmitting ? i18nT("creating") : i18nT("createTeam")}
               </Button>
             </DialogFooter>
           </form>

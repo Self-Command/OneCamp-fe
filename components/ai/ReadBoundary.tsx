@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * ReadBoundary — the line a recap prints about how far it was allowed to look.
@@ -56,6 +57,8 @@ export const ReadBoundary: React.FC<{
     scopesAllowed?: number
     className?: string
 }> = ({ scope, scopesAllowed, className }) => {
+      const { t: i18nT } = useTranslation();
+    
     const text = boundaryText(scope, scopesAllowed)
     if (!text) return null
 
@@ -67,13 +70,12 @@ export const ReadBoundary: React.FC<{
             )}
         >
             <ShieldCheck aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-            <span>{text} Nothing outside that was opened.</span>
+            <span>{text} {i18nT("nothingOutsideThatWasOpened")}</span>
             <Link
                 href={GOVERNANCE_HREF}
                 className="underline underline-offset-2 hover:text-foreground focus-visible:text-foreground"
             >
-                See how that is enforced
-            </Link>
+                {i18nT("seeHowThatIsEnforced")}</Link>
         </p>
     )
 }

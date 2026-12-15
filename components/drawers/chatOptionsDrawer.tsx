@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { Clapperboard, UserPlus, Video } from "@/lib/icons"
 import {
@@ -36,6 +37,8 @@ export function ChatOptionsDrawer({
     setOpenState,
     chatId,
 }: ChatOptionsDrawerProps) {
+      const { t: i18nT } = useTranslation();
+    
     const router = useRouter()
     const dispatch = useDispatch()
 
@@ -59,10 +62,10 @@ export function ChatOptionsDrawer({
                     <DrawerTitle>
                         <WorkspaceName />
                     </DrawerTitle>
-                    <DrawerDescription>Chat options</DrawerDescription>
+                    <DrawerDescription>{i18nT("chatOptions")}</DrawerDescription>
                 </DrawerHeader>
                 <div className="pb-2">
-                    <SheetGroup label="Chat">
+                    <SheetGroup label={i18nT("chat")}>
 
                     {/* Calls need a LiveKit server, which the shipped stack does not include.
                         Hidden rather than shown-and-failing when the operator has not run one. */}
@@ -70,7 +73,7 @@ export function ChatOptionsDrawer({
                     <FeatureGate feature={FEATURE_CALLS}>
                     <DrawerItem
                         icon={Video}
-                        label="Join call"
+                        label={i18nT("joinCall")}
                         onClick={() => {
                             closeDrawer()
                             router.push(app_chat_call + "/" + chatId)
@@ -81,7 +84,7 @@ export function ChatOptionsDrawer({
 
                     <DrawerItem
                         icon={Clapperboard}
-                        label="Call recordings"
+                        label={i18nT("callRecordings")}
                         onClick={() => {
                             closeDrawer()
                             router.push(`/app/chat/${chatId}/recording`)
@@ -92,7 +95,7 @@ export function ChatOptionsDrawer({
                     {selfUUID && !isAgentPeer(otherUserInfo.data?.data) && (
                         <DrawerItem
                             icon={UserPlus}
-                            label="Add people"
+                            label={i18nT("addPeople")}
                             onClick={() => {
                                 closeDrawer()
                                 dispatch(openUI({ key: "editDmMember", data: { grpId: getGroupingId(selfUUID, chatId), kind: "dm", adding: true } }))

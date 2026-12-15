@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A row's history in its record (tables A2): who changed what, newest first,
 // one line a change ("Maya changed Status from Open to Won · 2h ago"), read
@@ -42,6 +43,8 @@ export function RowHistory({
   /** A field the table's edit rules lock for the reader: its cells offer no put back of their own, a write the server refuses. */
   cellRests?: (fieldId: string) => boolean
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [open, setOpen] = React.useState(false)
   const [items, setItems] = React.useState<HistoryItem[] | null>(null)
   const [more, setMore] = React.useState(false)
@@ -109,7 +112,7 @@ export function RowHistory({
 
   const Chevron = open ? ChevronDown : ChevronRight
   return (
-    <section data-row-history="" className="mt-6" aria-label="History">
+    <section data-row-history="" className="mt-6" aria-label={i18nT("history")}>
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
@@ -118,12 +121,11 @@ export function RowHistory({
         className="-mx-1 flex h-8 items-center gap-1.5 rounded-md px-1 text-ui-sm font-medium text-ink-2 outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-brand"
       >
         <History className="size-3.5 text-ink-3" aria-hidden="true" />
-        History
-        <Chevron className="size-3.5 text-ink-3" aria-hidden="true" />
+        {i18nT("history")}<Chevron className="size-3.5 text-ink-3" aria-hidden="true" />
       </button>
       {open ? (
         <div className="mt-1">
-          {onPutBack && !online ? <p className="mb-1 text-meta text-ink-3">You&apos;re offline: putting back waits for the connection.</p> : null}
+          {onPutBack && !online ? <p className="mb-1 text-meta text-ink-3">{i18nT("youReOfflinePuttingBack")}</p> : null}
           {refused ? (
             <p role="alert" className="mb-1 text-meta text-danger-ink">
               {refused}
@@ -133,9 +135,9 @@ export function RowHistory({
             // Try again reads it once more (clearing the failure lets the read above run): it stuck until the row changed.
             <ErrorState compact subject="the row's history" detail={failed} onRetry={() => setFailed(null)} />
           ) : items === null ? (
-            <Loader2 className="size-3.5 animate-spin text-ink-3" aria-label="Reading the history" />
+            <Loader2 className="size-3.5 animate-spin text-ink-3" aria-label={i18nT("readingTheHistory")} />
           ) : items.length === 0 ? (
-            <p className="text-meta text-ink-3">Nothing has changed in this row since history was kept.</p>
+            <p className="text-meta text-ink-3">{i18nT("nothingHasChangedInThis")}</p>
           ) : (
             <ol className="space-y-1.5">
               {items.map((item, n) => {
@@ -160,8 +162,8 @@ export function RowHistory({
                           data-touch-target=""
                           disabled={off}
                           onClick={() => void putBack(item.change_set, [cell.id])}
-                          aria-label={`Put ${cell.name} back to ${cell.value}`}
-                          title={`Put ${cell.name} back to ${cell.value}`}
+                          aria-label={i18nT("putBackTo", { value0: (cell.name), value1: (cell.value) })}
+                          title={i18nT("putBackTo", { value0: (cell.name), value1: (cell.value) })}
                           className="ml-1 inline-flex size-6 items-center justify-center rounded-md align-middle text-ink-3 outline-none hover:bg-hover hover:text-ink focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-50"
                         >
                           <History className="size-3" aria-hidden="true" />
@@ -175,10 +177,9 @@ export function RowHistory({
                           className="ml-1 h-6 px-1.5 text-meta"
                           disabled={off}
                           onClick={() => void putBack(item.change_set)}
-                          aria-label="Put the row back to how it was after this change"
+                          aria-label={i18nT("putTheRowBackTo")}
                         >
-                          Put back to here
-                        </Button>
+                          {i18nT("putBackToHere")}</Button>
                       ) : null}
                     </li>
                   )
@@ -189,8 +190,7 @@ export function RowHistory({
           {more && items?.length ? (
             <Button size="sm" variant="ghost" className="-mx-2 mt-1" disabled={reading} onClick={() => void read(items[items.length - 1].change_set)}>
               {reading ? <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> : null}
-              Show more
-            </Button>
+              {i18nT("showMore2")}</Button>
           ) : null}
         </div>
       ) : null}

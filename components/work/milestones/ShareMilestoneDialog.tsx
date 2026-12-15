@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
@@ -33,6 +34,8 @@ export function ShareMilestoneDialog({
   onShare: (project: string) => Promise<void>
   onTakeOff: (project: string) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const { projects, isError, mutate } = useProjectsOverview()
   const [to, setTo] = useState("")
   const [running, setRunning] = useState<string | null>(null)
@@ -50,7 +53,7 @@ export function ShareMilestoneDialog({
       await onShare(to)
       setTo("")
     } catch (e) {
-      setError(apiErrorMessage(e, "It couldn't be shared. Try again."))
+      setError(apiErrorMessage(e, i18nT("itCouldnTBeShared")))
     } finally {
       setRunning(null)
     }
@@ -58,18 +61,16 @@ export function ShareMilestoneDialog({
 
   return (
     <ResponsiveDialog
-      title={`Share ${milestone.name}`}
-      description="Tasks in a project it's shared with can join it too, and its progress counts them."
+      title={i18nT("share4", { value0: (milestone.name) })}
+      description={i18nT("tasksInAProjectIt")}
       onClose={onClose}
       footer={
         <>
           <Button variant="ghost" size="sm" onClick={onClose}>
-            Done
-          </Button>
+            {i18nT("done")}</Button>
           {!none && (
             <Button size="sm" onClick={() => void share()} {...busyWith(running, "share")} disabled={!to}>
-              Share
-            </Button>
+              {i18nT("share")}</Button>
           )}
         </>
       }
@@ -77,27 +78,25 @@ export function ShareMilestoneDialog({
       <div className="grid gap-4" data-share-milestone="">
         {(others.length > 0 || milestone.hidden_projects > 0) && (
           <div className="grid gap-1">
-            <p className="text-meta font-medium text-ink-3">Shared with</p>
+            <p className="text-meta font-medium text-ink-3">{i18nT("sharedWith")}</p>
             {others.map((p) => (
               <div key={p.project_uuid} className="flex min-h-9 items-center justify-between gap-2">
                 <span className="truncate text-ui-sm text-ink">{p.project_name}</span>
                 <Button variant="ghost" size="sm" className="text-danger-ink" onClick={() => onTakeOff(p.project_uuid)} {...busyWith(running, p.project_uuid)}>
-                  Take off
-                </Button>
+                  {i18nT("takeOff2")}</Button>
               </div>
             ))}
             {milestone.hidden_projects > 0 && (
               <p className="text-meta text-ink-3">
-                And {milestone.hidden_projects} {milestone.hidden_projects === 1 ? "project" : "projects"} you can&apos;t open.
-              </p>
+                {i18nT("and3")}{" "}{milestone.hidden_projects} {milestone.hidden_projects === 1 ? "project" : "projects"} {i18nT("youCanTOpen")}</p>
             )}
           </div>
         )}
         {none ? (
-          <p className="text-ui-sm text-ink-3">There&apos;s no other project you run to share it with.</p>
+          <p className="text-ui-sm text-ink-3">{i18nT("thereSNoOtherProject")}</p>
         ) : (
           <div className="grid gap-1">
-            <p className="text-meta font-medium text-ink-3">Share with</p>
+            <p className="text-meta font-medium text-ink-3">{i18nT("shareWith")}</p>
             {projects === undefined ? (
               isError ? (
                 <ErrorState compact subject="your projects" onRetry={() => void mutate()} />
@@ -105,7 +104,7 @@ export function ShareMilestoneDialog({
                 <ChoiceRowsLoading />
               )
             ) : (
-              <RadioGroup value={to} onValueChange={setTo} aria-label="A project to share it with" disabled={running !== null}>
+              <RadioGroup value={to} onValueChange={setTo} aria-label={i18nT("aProjectToShareIt")} disabled={running !== null}>
                 {choices.map((p) => (
                   <Label key={p.project_uuid} className={cn(CHOICE_ROW, "cursor-pointer text-sm font-normal hover:bg-hover")}>
                     <RadioGroupItem value={p.project_uuid} aria-label={p.project_name} />
@@ -131,8 +130,10 @@ export function ShareMilestoneDialog({
  * pitch (a circle, a name), so the first choice lands where the first stood.
  */
 function ChoiceRowsLoading() {
+    const { t: i18nT } = useTranslation();
+  
   return (
-    <div role="status" aria-label="Loading your projects" className="grid gap-2">
+    <div role="status" aria-label={i18nT("loadingYourProjects")} className="grid gap-2">
       {[0, 1].map((i) => (
         <div key={i} aria-hidden data-share-loading="" className={CHOICE_ROW}>
           <Skeleton variant="circle" className="size-4 shrink-0" />

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 
 import {
@@ -22,6 +23,8 @@ const EditProjectMemberDialog: React.FC<EditTeamDialogProps> = ({
                                                               setOpenState,
                                                               projectId
                                                           }) => {
+      const { t: i18nT } = useTranslation();
+    
 
 
     const closeModal = () => {
@@ -35,10 +38,9 @@ const EditProjectMemberDialog: React.FC<EditTeamDialogProps> = ({
             {/* As tall as its people, up to 80% of the window: it was 720px for three (PTC-18). */}
             <DialogContent className="max-w-[95vw] md:max-w-[35vw] max-h-[80vh] flex flex-col p-0 overflow-hidden">
                 <DialogHeader className="p-5 pb-3 border-b border-border/60 space-y-1">
-                    <DialogTitle className="text-start text-base font-semibold">Project members</DialogTitle>
+                    <DialogTitle className="text-start text-base font-semibold">{i18nT("projectMembers")}</DialogTitle>
                     <DialogDescription className="sr-only">
-                        Manage project members.
-                    </DialogDescription>
+                        {i18nT("manageProjectMembers")}</DialogDescription>
                 </DialogHeader>
                 <div className="flex-1 min-h-0 overflow-hidden p-5 pt-3 flex flex-col">
                     <ProjectMemberContent projectId={projectId} />

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useDispatch, useSelector } from "react-redux"
 import { selectSplit } from "@/hooks/useSplitView"
@@ -14,10 +15,12 @@ type Tucked = { id: string; n: number; onShow: (key: string) => void }
 
 /** The first view tucked away: a raised tab with its name and its number. */
 function TuckedChip({ id, n, onShow }: Tucked) {
+    const { t: i18nT } = useTranslation();
+  
   const { name, icon: Icon } = useViewLook(id)
   return (
-    <WithTooltip label={`Bring back ${name}`}>
-      <button type="button" onClick={() => onShow(id)} aria-label={`Bring back ${name}`} className="split-tucked-chip">
+    <WithTooltip label={i18nT("bringBack", { value0: (name) })}>
+      <button type="button" onClick={() => onShow(id)} aria-label={i18nT("bringBack", { value0: (name) })} className="split-tucked-chip">
         <Icon className="h-3.5 w-3.5 shrink-0 text-ink-3" aria-hidden="true" />
         <span className="truncate">{name}</span>
         <kbd className="kbd pointer-events-none">{n}</kbd>
@@ -28,11 +31,13 @@ function TuckedChip({ id, n, onShow }: Tucked) {
 
 /** One more, in the "+N" menu. */
 function TuckedItem({ id, n, onShow }: Tucked) {
+    const { t: i18nT } = useTranslation();
+  
   const { name, icon: Icon } = useViewLook(id)
   return (
     <DropdownMenuItem onClick={() => onShow(id)}>
       <Icon className="text-ink-3" aria-hidden="true" />
-      <span className="truncate">Bring back {name}</span>
+      <span className="truncate">{i18nT("bringBack2")}{" "}{name}</span>
       <DropdownMenuShortcut>{n}</DropdownMenuShortcut>
     </DropdownMenuItem>
   )
@@ -49,6 +54,8 @@ function TuckedItem({ id, n, onShow }: Tucked) {
  * call in it carry on.
  */
 export function TuckedViews({ keys }: { keys: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const dispatch = useDispatch()
   const { panes, order } = useSelector(selectSplit)
   const viewOf = (key: string) => (key === MAIN_KEY ? MAIN : panes.findIndex((p) => paneKey(p) === key))
@@ -61,12 +68,12 @@ export function TuckedViews({ keys }: { keys: string }) {
   const [first, ...rest] = keys.split(",")
   const count = rest.length + 1
   return (
-    <div role="group" aria-label={`${count} more ${count === 1 ? "view" : "views"}, tucked away`} data-split-tucked="" className="relative ml-1 flex min-w-0 items-center gap-1.5">
+    <div role="group" aria-label={i18nT("moreTuckedAway", { value0: (count), value1: ((count === 1 ? i18nT("moreTuckedAwayView") : i18nT("moreTuckedAwayViews"))) })} data-split-tucked="" className="relative ml-1 flex min-w-0 items-center gap-1.5">
       <TuckedChip id={first} n={row.indexOf(viewOf(first)) + 1} onShow={show} />
       {rest.length > 0 && (
         <DropdownMenu modal={false}>
           <DropdownMenuTrigger asChild>
-            <button type="button" aria-label={`${rest.length} more tucked away`} className="split-tucked-chip tabular-nums">
+            <button type="button" aria-label={i18nT("moreTuckedAway2", { value0: (rest.length) })} className="split-tucked-chip tabular-nums">
               +{rest.length}
             </button>
           </DropdownMenuTrigger>

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // How a call ended, said the one way on every page (calls audit): left, with
 // how long and the way back in; removed, with why and no Rejoin (CALL-BUG-11);
@@ -30,6 +31,8 @@ export function CallEndScreen({
   backLabel?: string
   embedded?: boolean
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const { phase, end } = call
   if (phase === "failed") {
     const title = `Couldn't connect to the ${noun}`
@@ -40,11 +43,11 @@ export function CallEndScreen({
           <Tile hue="sun" size="lg"><WifiOff /></Tile>
           <h1 className="text-base font-semibold text-foreground">{title}</h1>
           <p className="text-sm text-muted-foreground" role="status">{detail}</p>
-          <Button onClick={call.reset}>Try again</Button>
+          <Button onClick={call.reset}>{i18nT("tryAgain")}</Button>
         </GuestCentered>
       )
     }
-    return <CallRemoved kind="failed" title={title} detail={detail} primary={{ label: "Try again", onClick: call.retry }} onBack={onBack} backLabel={backLabel} embedded={embedded} />
+    return <CallRemoved kind="failed" title={title} detail={detail} primary={{ label: i18nT("tryAgain"), onClick: call.retry }} onBack={onBack} backLabel={backLabel} embedded={embedded} />
   }
   if (phase === "removed") {
     const { title, detail } = removedText(end?.removed ?? null, guest)
@@ -56,8 +59,8 @@ export function CallEndScreen({
         <GuestCentered>
           <Tile hue="berry" size="lg"><UserMinus /></Tile>
           <h1 className="text-base font-semibold text-foreground">{title}</h1>
-          <p className="text-sm text-muted-foreground" role="status">{again ? detail : `${detail} You can close this tab.`}</p>
-          {again ? <Button onClick={call.reset}>Join again</Button> : null}
+          <p className="text-sm text-muted-foreground" role="status">{again ? detail : i18nT("youCanCloseThisTab", { value0: (detail) })}</p>
+          {again ? <Button onClick={call.reset}>{i18nT("joinAgain")}</Button> : null}
         </GuestCentered>
       )
     }
@@ -65,7 +68,7 @@ export function CallEndScreen({
       <CallRemoved
         title={title}
         detail={detail}
-        primary={again ? { label: "Join again", onClick: call.reset } : undefined}
+        primary={again ? { label: i18nT("joinAgain"), onClick: call.reset } : undefined}
         onBack={onBack}
         backLabel={backLabel}
         embedded={embedded}
@@ -79,9 +82,9 @@ export function CallEndScreen({
       return (
         <GuestCentered>
           <Tile hue="sky" size="lg"><Video /></Tile>
-          <h1 className="text-base font-semibold text-foreground">You left the {noun}</h1>
-          <p className="text-sm text-muted-foreground">If you dropped out by mistake, join again under the same name. Otherwise you can close this tab.</p>
-          <Button onClick={call.reset}>Join again</Button>
+          <h1 className="text-base font-semibold text-foreground">{i18nT("youLeftThe")}{" "}{noun}</h1>
+          <p className="text-sm text-muted-foreground">{i18nT("ifYouDroppedOutBy")}</p>
+          <Button onClick={call.reset}>{i18nT("joinAgain")}</Button>
         </GuestCentered>
       )
     }

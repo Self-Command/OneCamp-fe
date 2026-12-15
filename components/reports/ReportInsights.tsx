@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // How long work takes (B9-a: jira-08, asana-08, linear-32): the report's
 // Insights section. Cycle, lead and triage time and the age of open work,
@@ -40,30 +41,32 @@ function Slices({
   focus: InsightFocus | null
   onFocus: (f: InsightFocus | null) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const rows = slicesBy(slices, by)
   const pair = (s: Spread) => (s.n ? `${durationLabel(s.p50)} · ${durationLabel(s.p85)}` : "None")
   return (
-    <section className="rounded-lg bg-raised px-5 py-4 shadow-e1" aria-label="By slice">
+    <section className="rounded-lg bg-raised px-5 py-4 shadow-e1" aria-label={i18nT("bySlice")}>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h4 className="text-sm font-[590]">By {choices.find((b) => b.by === by)?.label.toLowerCase()}</h4>
-          <p className="mt-0.5 text-xs text-ink-2">Medians and 85th percentiles; effort done · open, in {unit}. Pick one to see its numbers and dots.</p>
+          <h4 className="text-sm font-[590]">{i18nT("by8")}{" "}{choices.find((b) => b.by === by)?.label.toLowerCase()}</h4>
+          <p className="mt-0.5 text-xs text-ink-2">{i18nT("mediansAnd85thPercentilesEffort")}{" "}{unit}{i18nT("pickOneToSeeIts")}</p>
         </div>
         <Select value={by} onValueChange={(v) => onBy(v as SliceBy)}>
-          <SelectTrigger dense className="h-7 w-auto gap-1.5 text-xs" aria-label="Slice by">
+          <SelectTrigger dense className="h-7 w-auto gap-1.5 text-xs" aria-label={i18nT("sliceBy")}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             {choices.map((b) => (
               <SelectItem key={b.by} value={b.by} className="text-xs">
-                By {b.label.toLowerCase()}
+                {i18nT("by8")}{" "}{b.label.toLowerCase()}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
       </div>
       {rows.length === 0 ? (
-        <p className="py-4 text-sm text-ink-2">Nothing done or open to slice in these weeks.</p>
+        <p className="py-4 text-sm text-ink-2">{i18nT("nothingDoneOrOpenTo")}</p>
       ) : (
         // Eight columns: on a phone the table scrolls sideways inside its card, never the page,
         // and the edge with more columns past it fades (data-edge-fade, every sideways strip's one rule).
@@ -75,29 +78,21 @@ function Slices({
                   its figures at 360, its end at 414): a column cut by the fade reads as more past it, where a cut between
                   columns read as the table's end (DESIGN-BUILD-119 F1b). A long name truncates; picking it names it in full. */}
               <th scope="col" className="w-24 pb-1.5 font-[510] sm:w-auto">
-                Name
-              </th>
+                {i18nT("name")}</th>
               <th scope="col" className="w-12 pb-1.5 text-right font-[510]">
-                Done
-              </th>
+                {i18nT("done")}</th>
               <th scope="col" className="w-12 pb-1.5 text-right font-[510]">
-                Open
-              </th>
+                {i18nT("open")}</th>
               <th scope="col" className="w-16 pb-1.5 text-right font-[510]">
-                Overdue
-              </th>
+                {i18nT("overdue")}</th>
               <th scope="col" className="w-24 pb-1.5 text-right font-[510]">
-                Effort
-              </th>
+                {i18nT("effort")}</th>
               <th scope="col" className="w-24 pb-1.5 text-right font-[510]">
-                Cycle
-              </th>
+                {i18nT("cycle")}</th>
               <th scope="col" className="w-24 pb-1.5 text-right font-[510]">
-                Lead
-              </th>
+                {i18nT("lead")}</th>
               <th scope="col" className="w-20 pb-1.5 text-right font-[510]">
-                Open age
-              </th>
+                {i18nT("openAge")}</th>
             </tr>
           </thead>
           <tbody className="tabular-nums">
@@ -121,10 +116,10 @@ function Slices({
                   <td className="text-right text-ink-2">{s.done ?? s.lead.n}</td>
                   <td className="text-right text-ink-2">{s.open ?? s.age.n}</td>
                   <td className={cn("text-right", s.overdue ? "font-[510] text-danger-ink" : "text-ink-2")}>{s.overdue ?? 0}</td>
-                  <td className="text-right text-ink-2">{s.effort ? `${effortLabel(s.effort.done, unit)} · ${effortLabel(s.effort.open, unit)}` : "None"}</td>
+                  <td className="text-right text-ink-2">{s.effort ? `${effortLabel(s.effort.done, unit)} · ${effortLabel(s.effort.open, unit)}` : i18nT("noneValue")}</td>
                   <td className="text-right text-ink-2">{pair(s.cycle)}</td>
                   <td className="text-right text-ink-2">{pair(s.lead)}</td>
-                  <td className="text-right text-ink-2">{s.age.n ? durationLabel(s.age.p50) : "None"}</td>
+                  <td className="text-right text-ink-2">{s.age.n ? durationLabel(s.age.p50) : i18nT("noneValue")}</td>
                 </tr>
               )
             })}
@@ -137,6 +132,8 @@ function Slices({
 }
 
 export function ReportInsights({ insights, weeks, compact, now = Date.now() }: { insights: Insights; weeks: string[]; compact?: boolean; now?: number }) {
+    const { t: i18nT } = useTranslation();
+  
   const [measure, setMeasure] = React.useState<Measure>("cycle")
   const [picked, setBy] = React.useState<SliceBy>("project")
   // A field's slices (B9-b1) go with a report that no longer has the field: back to by project.
@@ -151,26 +148,25 @@ export function ReportInsights({ insights, weeks, compact, now = Date.now() }: {
     // One column, never wider than the report (minmax(0,1fr)): an implicit column grows to its widest
     // card's content, so the slices' 600px table took the card past a phone's screen, where the page
     // cut it off (DESIGN-BUILD-118 F1). Held to the column, the table scrolls inside its card.
-    <section aria-label="How long work takes" data-report-insights="" className="grid grid-cols-[minmax(0,1fr)] gap-4">
+    <section aria-label={i18nT("howLongWorkTakes")} data-report-insights="" className="grid grid-cols-[minmax(0,1fr)] gap-4">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div className="min-w-0">
-          <h3 className="text-sm font-[590]">How long work takes</h3>
+          <h3 className="text-sm font-[590]">{i18nT("howLongWorkTakes")}</h3>
           <p className="mt-0.5 text-xs text-ink-2">
-            The tasks done in these {weeks.length} weeks, and the work open now{slice ? `: ${sliceName(slice)} alone` : ""}.
+            {i18nT("theTasksDoneInThese")}{" "}{weeks.length} {i18nT("weeksAndTheWorkOpen")}{slice ? i18nT("alone", { value0: (sliceName(slice)) }) : ""}.
           </p>
         </div>
         {slice && (
           <Button variant="ghost" size="sm" className="text-xs" onClick={() => setFocus(null)}>
-            Show all work
-          </Button>
+            {i18nT("showAllWork")}</Button>
         )}
       </div>
       <dl data-kpi-strip="" className="grid grid-cols-2 gap-x-6 gap-y-5 rounded-lg bg-sunken px-5 py-4 lg:grid-cols-4">
-        <SpreadTile label="Cycle time" spread={spreads.cycle} none="No task started and done in these weeks" />
-        <SpreadTile label="Lead time" spread={spreads.lead} none="No task done in these weeks" />
+        <SpreadTile label={i18nT("cycleTime")} spread={spreads.cycle} none="No task started and done in these weeks" />
+        <SpreadTile label={i18nT("leadTime")} spread={spreads.lead} none="No task done in these weeks" />
         {/* Triage isn't sliced: it is the whole report's, slice or not. */}
-        <SpreadTile label="Triage time" spread={insights.triage} none="No task left the backlog in these weeks" />
-        <SpreadTile label="Age of open work" spread={spreads.age} none="Nothing open with a start date" />
+        <SpreadTile label={i18nT("triageTime")} spread={insights.triage} none="No task left the backlog in these weeks" />
+        <SpreadTile label={i18nT("ageOfOpenWork")} spread={spreads.age} none="Nothing open with a start date" />
       </dl>
       <div className={cn("grid gap-4", !compact && "lg:grid-cols-2")}>
         <ControlChart
@@ -186,7 +182,7 @@ export function ReportInsights({ insights, weeks, compact, now = Date.now() }: {
         />
         <InStatus rows={insights.in_status} />
       </div>
-      {insights.points_capped && <p className="text-xs text-ink-3">The chart draws the latest {insights.points.length} tasks done; the numbers count them all.</p>}
+      {insights.points_capped && <p className="text-xs text-ink-3">{i18nT("theChartDrawsTheLatest")}{" "}{insights.points.length} {i18nT("tasksDoneTheNumbersCount")}</p>}
       <Slices
         slices={insights.slices}
         choices={choices}

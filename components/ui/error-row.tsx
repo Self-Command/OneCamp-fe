@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 import type * as React from "react"
 import { tryAgain } from "@/components/ui/error-state"
 import { SpotError } from "@/components/ui/graphics/spots"
@@ -25,13 +26,15 @@ export function ErrorRow({
   className?: string
   detail?: React.ReactNode
 }) {
+    const { t: i18nT } = useTranslation();
+  
   // Said here, so the request's toast stays quiet (lib/http/loadFailure).
   useSaysLoadFailure()
   return (
     <div className={cn("flex min-w-0 items-center gap-3 [&>button]:shrink-0", className)}>
       <SpotError size={32} className="shrink-0" />
       <p className="min-w-0 flex-1 text-pretty text-meta font-medium text-ink-2">
-        {`Couldn't load ${subject}`}
+        {i18nT("couldnTLoad2", { value0: (subject) })}
         {detail ? <span className="block font-normal text-ink-3">{detail}</span> : null}
       </p>
       {tryAgain(onRetry, retrying)}

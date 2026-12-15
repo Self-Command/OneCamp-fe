@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The Resource Directory (gcal-6): the workspace's meeting rooms, kept by its
 // admins and booked by members with an event. A room is added and changed in
@@ -39,6 +40,8 @@ import {
 type Open = { to: "add" } | { to: "change" | "retire" | "bookings"; room: Room } | null
 
 export default function RoomsCard({ http }: { http: RoomsHttp }) {
+    const { t: i18nT } = useTranslation();
+  
   const [rooms, setRooms] = React.useState<Room[] | null>(null)
   const [failed, setFailed] = React.useState(false)
   const [open, setOpen] = React.useState<Open>(null)
@@ -69,8 +72,7 @@ export default function RoomsCard({ http }: { http: RoomsHttp }) {
   const add = (
     <Button type="button" variant="outline" size="sm" className={sectionActionClass} onClick={() => setOpen({ to: "add" })}>
       <Plus aria-hidden className="size-4" />
-      Add a room
-    </Button>
+      {i18nT("addARoom")}</Button>
   )
 
   let body: React.ReactNode
@@ -82,7 +84,7 @@ export default function RoomsCard({ http }: { http: RoomsHttp }) {
     )
   } else if (!rooms) {
     body = (
-      <SettingsCard aria-label="Loading the rooms">
+      <SettingsCard aria-label={i18nT("loadingTheRooms")}>
         <SettingsRowsSkeleton rows={2} />
       </SettingsCard>
     )
@@ -93,8 +95,8 @@ export default function RoomsCard({ http }: { http: RoomsHttp }) {
           <span className="grid size-10 place-items-center rounded-full bg-[color-mix(in_oklab,var(--theme-glow,var(--primary))_14%,transparent)] text-primary">
             <DoorOpen aria-hidden className="size-5" />
           </span>
-          <p className="text-sm font-medium text-foreground">No rooms yet</p>
-          <p className="max-w-xs text-meta text-ink-3">Add the rooms people meet in, and they can book one with an event.</p>
+          <p className="text-sm font-medium text-foreground">{i18nT("noRoomsYet")}</p>
+          <p className="max-w-xs text-meta text-ink-3">{i18nT("addTheRoomsPeopleMeet")}</p>
           {add}
         </div>
       </SettingsCard>
@@ -113,8 +115,8 @@ export default function RoomsCard({ http }: { http: RoomsHttp }) {
 
   return (
     <SettingsSection
-      title="Rooms"
-      description="The rooms people book with an event, on every plan. Retiring one keeps its bookings."
+      title={i18nT("rooms")}
+      description={i18nT("theRoomsPeopleBookWith")}
       action={rooms?.length ? add : undefined}
     >
       <p role="status" className={said ? "px-1 text-meta text-ink-2" : "sr-only"}>
@@ -133,9 +135,9 @@ export default function RoomsCard({ http }: { http: RoomsHttp }) {
       <ConfirmAlertDialog
         open={open?.to === "retire"}
         onOpenChange={(on) => !on && setOpen(null)}
-        title={open?.to === "retire" ? `Retire the room ${open.room.name}?` : "Retire the room?"}
-        description="No one can book it from now on. Its bookings stay on their events, and the room stays in their history."
-        confirmText="Retire room"
+        title={open?.to === "retire" ? i18nT("retireTheRoom", { value0: (open.room.name) }) : i18nT("retireTheRoom2")}
+        description={i18nT("noOneCanBookIt")}
+        confirmText={i18nT("retireRoom")}
         destructive
         onConfirm={async () => {
           if (open?.to === "retire") await retire(open.room)
@@ -146,6 +148,8 @@ export default function RoomsCard({ http }: { http: RoomsHttp }) {
 }
 
 function RoomRow({ room, onOpen }: { room: Room; onOpen: (to: "change" | "retire" | "bookings") => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const where = roomWhere(room)
   return (
     <li aria-label={room.name} className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2 px-4 py-3">
@@ -161,17 +165,14 @@ function RoomRow({ room, onOpen }: { room: Room; onOpen: (to: "change" | "retire
         ) : null}
       </div>
       <div className="flex shrink-0 items-center gap-1">
-        <Button type="button" variant="ghost" size="sm" aria-label={`Bookings for ${room.name}`} onClick={() => onOpen("bookings")}>
+        <Button type="button" variant="ghost" size="sm" aria-label={i18nT("bookingsFor", { value0: (room.name) })} onClick={() => onOpen("bookings")}>
           <CalendarClock aria-hidden className="size-4" />
-          Bookings
-        </Button>
-        <Button type="button" variant="ghost" size="sm" aria-label={`Change ${room.name}`} onClick={() => onOpen("change")}>
+          {i18nT("bookings")}</Button>
+        <Button type="button" variant="ghost" size="sm" aria-label={i18nT("change", { value0: (room.name) })} onClick={() => onOpen("change")}>
           <Pencil aria-hidden className="size-4" />
-          Change
-        </Button>
-        <Button type="button" variant="ghost" size="sm" className="text-danger-ink" aria-label={`Retire ${room.name}`} onClick={() => onOpen("retire")}>
-          Retire
-        </Button>
+          {i18nT("change2")}</Button>
+        <Button type="button" variant="ghost" size="sm" className="text-danger-ink" aria-label={i18nT("retire", { value0: (room.name) })} onClick={() => onOpen("retire")}>
+          {i18nT("retire2")}</Button>
       </div>
     </li>
   )
@@ -186,6 +187,8 @@ const FIELDS: { key: keyof RoomDraft; label: string; placeholder: string; inputM
 ]
 
 function RoomDialog({ http, room, onClose, onSaved }: { http: RoomsHttp; room?: Room; onClose: () => void; onSaved: (room: Room) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const id = React.useId()
   const [draft, setDraft] = React.useState<RoomDraft>(() => draftOf(room))
   const [problem, setProblem] = React.useState("")
@@ -216,7 +219,7 @@ function RoomDialog({ http, room, onClose, onSaved }: { http: RoomsHttp; room?: 
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>Where it is, how many it seats and what it has, so people pick the right one.</DialogDescription>
+          <DialogDescription>{i18nT("whereItIsHowMany")}</DialogDescription>
         </DialogHeader>
         <form
           id={`${id}-form`}
@@ -246,10 +249,9 @@ function RoomDialog({ http, room, onClose, onSaved }: { http: RoomsHttp; room?: 
         </form>
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onClose}>
-            Cancel
-          </Button>
+            {i18nT("cancel")}</Button>
           <Button type="submit" form={`${id}-form`} busy={busy}>
-            {room ? "Save room" : "Add room"}
+            {room ? i18nT("saveRoom") : i18nT("addRoom")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -258,6 +260,8 @@ function RoomDialog({ http, room, onClose, onSaved }: { http: RoomsHttp; room?: 
 }
 
 function BookingsDialog({ http, room, onClose }: { http: RoomsHttp; room: Room; onClose: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [bookings, setBookings] = React.useState<RoomBooking[] | null>(null)
   const [failed, setFailed] = React.useState(false)
   const load = React.useCallback(async () => {
@@ -276,15 +280,15 @@ function BookingsDialog({ http, room, onClose }: { http: RoomsHttp; room: Room; 
     <Dialog open onOpenChange={(on) => !on && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{`${room.name} bookings`}</DialogTitle>
-          <DialogDescription>The next two weeks. An event shows its title only where you may read it.</DialogDescription>
+          <DialogTitle>{i18nT("bookings2", { value0: (room.name) })}</DialogTitle>
+          <DialogDescription>{i18nT("theNextTwoWeeksAn")}</DialogDescription>
         </DialogHeader>
         {failed ? (
           <SettingsCardError what="the bookings" onRetry={() => void load()} />
         ) : !bookings ? (
           <SettingsRowsSkeleton rows={2} />
         ) : bookings.length === 0 ? (
-          <p className="py-4 text-center text-meta text-ink-3">Free all of the next two weeks.</p>
+          <p className="py-4 text-center text-meta text-ink-3">{i18nT("freeAllOfTheNext")}</p>
         ) : (
           <ul className="grid gap-1.5">
             {bookings.map((b) => {
@@ -293,7 +297,7 @@ function BookingsDialog({ http, room, onClose }: { http: RoomsHttp; room: Room; 
                 <li key={`${b.start}-${b.end}-${b.event_id ?? ""}`} className="flex items-center gap-3 rounded-lg border border-border px-3 py-2">
                   <span className="w-24 shrink-0 text-meta text-ink-3">{format(start, "EEE d MMM")}</span>
                   <span className="shrink-0 text-meta tabular-nums text-ink-2">{clockRange(start, new Date(b.end))}</span>
-                  <span className="min-w-0 truncate text-sm text-foreground">{b.title || "Busy"}</span>
+                  <span className="min-w-0 truncate text-sm text-foreground">{b.title || i18nT("busy")}</span>
                 </li>
               )
             })}
@@ -301,8 +305,7 @@ function BookingsDialog({ http, room, onClose }: { http: RoomsHttp; room: Room; 
         )}
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onClose}>
-            Close
-          </Button>
+            {i18nT("closeAction")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

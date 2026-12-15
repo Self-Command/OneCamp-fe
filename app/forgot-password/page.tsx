@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Forgot password (design v3, admin.md F6): the centred shell with the soft
 // canvas glow. The sent state shows the envelope, the address masked, and
@@ -29,6 +30,8 @@ function maskEmail(email: string): string {
 }
 
 export default function ForgotPasswordPage() {
+    const { t: i18nT } = useTranslation();
+  
   const [email, setEmail] = useState("")
   const [isLoading, setIsLoading] = useState(false)
   const [isSent, setIsSent] = useState(false)
@@ -56,7 +59,7 @@ export default function ForgotPasswordPage() {
         setError(result.msg)
       }
     } catch {
-      setError("The link wasn't sent. Try again.")
+      setError(i18nT("theLinkWasnTSent"))
     } finally {
       setIsLoading(false)
     }
@@ -64,33 +67,30 @@ export default function ForgotPasswordPage() {
 
   const back = (
     <Link href="/" className={cn(authLink, "rounded-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline")}>
-      <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" /> Back to sign in
-    </Link>
+      <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" /> {i18nT("backToSignIn")}</Link>
   )
 
   return (
     <AuthShell>
       {emailOff ? (
         <>
-          <AuthHeading title="Reset your password" art={<SpotPlug size={96} />}>
+          <AuthHeading title={i18nT("resetYourPassword")} art={<SpotPlug size={96} />}>
             <p role="note">{demo ? RESET_EMAIL_DEMO : RESET_EMAIL_OFF}</p>
           </AuthHeading>
           <p className="text-sm">{back}</p>
         </>
       ) : isSent ? (
         <div role="status">
-          <AuthHeading title="Check your email" art={<SpotInbox size={96} />}>
-            If <span className="font-medium text-foreground" translate="no">{maskEmail(email)}</span> has an account here, a
-            link to set a new password is on its way. It works for 1 hour.
-          </AuthHeading>
+          <AuthHeading title={i18nT("checkYourEmail")} art={<SpotInbox size={96} />}>
+            {i18nT("if")}{" "}<span className="font-medium text-foreground" translate="no">{maskEmail(email)}</span> {i18nT("hasAnAccountHereA")}</AuthHeading>
           <div className="space-y-2">
             <Button variant="ghost" size="lg" className={authControl} disabled={wait > 0} busy={isLoading} onClick={() => void send()}>
               {wait > 0 ? (
                 <>
-                  Send again in <span className="auth-countdown">0:{String(wait).padStart(2, "0")}</span>
+                  {i18nT("sendAgainIn")}{" "}<span className="auth-countdown">0:{String(wait).padStart(2, "0")}</span>
                 </>
               ) : (
-                "Send again"
+                i18nT("sendAgain")
               )}
             </Button>
             {error && <p role="alert" className="auth-field-error">{error}</p>}
@@ -99,9 +99,8 @@ export default function ForgotPasswordPage() {
         </div>
       ) : (
         <>
-          <AuthHeading title="Reset your password">
-            Enter the email you sign in with and we&apos;ll send you a link to set a new one.
-          </AuthHeading>
+          <AuthHeading title={i18nT("resetYourPassword")}>
+            {i18nT("enterTheEmailYouSign")}</AuthHeading>
 
           <form
             onSubmit={(e) => {
@@ -113,7 +112,7 @@ export default function ForgotPasswordPage() {
             <AuthField
               id="email"
               name="email"
-              label="Email address"
+              label={i18nT("emailAddress")}
               type="email"
               placeholder="you@company.com"
               value={email}
@@ -128,7 +127,7 @@ export default function ForgotPasswordPage() {
             />
 
             <Button type="submit" size="lg" className={authControl} busy={isLoading}>
-              {isLoading ? "Sending…" : "Send reset link"}
+              {isLoading ? i18nT("sending") : i18nT("sendResetLink")}
             </Button>
           </form>
 

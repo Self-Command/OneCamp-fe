@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A project's tools that open in a dialog: its time, its links, its intake
 // forms, sharing it with a client and saving it as a template. One hook for
@@ -229,6 +230,8 @@ export function ProjectActionsMenu({
    */
   extra?: ProjectMenuExtra[]
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const manage = access?.manage ?? isAdmin
   const people = access?.manage_people ?? isAdmin
   const calendar = useContainerCalendar("project", projectId)
@@ -274,8 +277,7 @@ export function ProjectActionsMenu({
       {share && (
         <Button size="sm" variant="ghost" className="text-ui-sm" onClick={share.open}>
           <Link2 className="size-3.5" />
-          Share
-        </Button>
+          {i18nT("share")}</Button>
       )}
       {first && (
         <Button size="icon-sm" variant="ghost" aria-label={first.label} title={first.label} onClick={first.open} onPointerEnter={warmTime} onFocus={warmTime}>
@@ -287,7 +289,7 @@ export function ProjectActionsMenu({
           can leave the page unclickable. */}
       <DropdownMenu modal={false} onOpenChange={(o) => o && look()}>
         <DropdownMenuTrigger asChild>
-          <Button size="icon-sm" variant="ghost" aria-label="Project actions" title="Project actions" onPointerEnter={warm} onFocus={warm}>
+          <Button size="icon-sm" variant="ghost" aria-label={i18nT("projectActions")} title={i18nT("projectActions")} onPointerEnter={warm} onFocus={warm}>
             <MoreHorizontal className="h-4 w-4" />
           </Button>
         </DropdownMenuTrigger>
@@ -300,19 +302,16 @@ export function ProjectActionsMenu({
           ))}
           <DropdownMenuItem onSelect={() => void calendar.open()} disabled={calendar.busy}>
             <Calendar className="h-4 w-4 text-muted-foreground" />
-            Project calendar
-          </DropdownMenuItem>
+            {i18nT("projectCalendar")}</DropdownMenuItem>
           {(manage || people) && onRename && onMembers && (
             <>
               {rest.length > 0 && <DropdownMenuSeparator />}
               {manage && <DropdownMenuItem onSelect={onRename}>
                 <Pencil className="h-4 w-4 text-muted-foreground" />
-                Edit project name
-              </DropdownMenuItem>}
+                {i18nT("editProjectName")}</DropdownMenuItem>}
               {people && <DropdownMenuItem onSelect={onMembers}>
                 <Users className="h-4 w-4 text-muted-foreground" />
-                Manage project members
-              </DropdownMenuItem>}
+                {i18nT("manageProjectMembers2")}</DropdownMenuItem>}
             </>
           )}
           {mine && (
@@ -320,12 +319,11 @@ export function ProjectActionsMenu({
               {rest.length > 0 && <DropdownMenuSeparator />}
               <DropdownMenuItem onSelect={later.toggle}>
                 <Bookmark className="h-4 w-4 text-muted-foreground" />
-                {later.saved ? "Saved for later" : "Save for later"}
+                {later.saved ? i18nT("savedForLater") : i18nT("saveForLater")}
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={later.remindMe}>
                 <CalendarClock className="h-4 w-4 text-muted-foreground" />
-                Remind me…
-              </DropdownMenuItem>
+                {i18nT("remindMe2")}</DropdownMenuItem>
             </>
           )}
           {notifications && (
@@ -334,7 +332,7 @@ export function ProjectActionsMenu({
               <DropdownMenuSub>
                 <DropdownMenuSubTrigger>
                   <Bell className="h-4 w-4 text-muted-foreground" />
-                  <span className="min-w-0 flex-1 truncate">Notifications</span>
+                  <span className="min-w-0 flex-1 truncate">{i18nT("notifications")}</span>
                   <span className="shrink-0 text-meta text-ink-3">{notificationLevelLabel(notifications.level)}</span>
                 </DropdownMenuSubTrigger>
                 <DropdownMenuSubContent className="w-64">
@@ -362,13 +360,11 @@ export function ProjectActionsMenu({
               {archived ? (
                 <DropdownMenuItem onSelect={restoreIt}>
                   <RotateCcw className="h-4 w-4 text-muted-foreground" />
-                  Restore project
-                </DropdownMenuItem>
+                  {i18nT("restoreProject")}</DropdownMenuItem>
               ) : (
                 <DropdownMenuItem onSelect={archiveIt} variant="destructive">
                   <Archive className="h-4 w-4" />
-                  Archive project…
-                </DropdownMenuItem>
+                  {i18nT("archiveProject2")}</DropdownMenuItem>
               )}
             </>
           )}

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useDraggable } from "@dnd-kit/core"
 import { Button } from "@/components/ui/button"
@@ -39,24 +40,26 @@ export function UnscheduledPanel({
   /** The task being dragged out: its row is the slot it left. */
   away?: string | null
 }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <aside
-      aria-label="Tasks with no dates"
+      aria-label={i18nT("tasksWithNoDates")}
       data-unscheduled=""
       className="absolute bottom-2 right-2 top-2 z-40 flex w-[280px] max-w-[calc(100%-1rem)] flex-col overflow-hidden rounded-xl bg-raised shadow-e3"
       style={{ animation: "work-panel-in 240ms var(--ease-in-out) both" }}
     >
       <div className="flex h-10 shrink-0 items-center justify-between gap-2 pl-4 pr-1.5">
         <p className="text-xs font-[510]">
-          Unscheduled <span className="text-ink-3">·</span> <CountTick value={tasks.length} className="text-ink-3" />
+          {i18nT("unscheduled")}{" "}<span className="text-ink-3">·</span> <CountTick value={tasks.length} className="text-ink-3" />
         </p>
-        <Button variant="ghost" size="icon" className="size-7 shrink-0" aria-label="Close Unscheduled" onClick={onClose}>
+        <Button variant="ghost" size="icon" className="size-7 shrink-0" aria-label={i18nT("closeUnscheduled")} onClick={onClose}>
           <X className="size-4" />
         </Button>
       </div>
-      {tasks.some(canMove) && <p className="px-4 pb-2 text-xs text-ink-3">Drag a task onto a day to make it due then.</p>}
+      {tasks.some(canMove) && <p className="px-4 pb-2 text-xs text-ink-3">{i18nT("dragATaskOntoA")}</p>}
       {tasks.length === 0 ? (
-        <p className="p-4 text-sm text-ink-2">Every open task has a date.</p>
+        <p className="p-4 text-sm text-ink-2">{i18nT("everyOpenTaskHasA2")}</p>
       ) : (
         <ul className="flex-1 overflow-y-auto px-1.5 pb-1.5">
           {tasks.map((t) => (
@@ -88,6 +91,8 @@ function UnscheduledRow({
   away: boolean
   onOpenTask: (taskUUID: string) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const ready = !isPending(t)
   const movable = canEdit && ready
   const { attributes, listeners, setNodeRef } = useDraggable({ id: t.task_uuid, data: { type: UNSCHEDULED_DRAG }, disabled: !movable })
@@ -100,7 +105,7 @@ function UnscheduledRow({
         role="button"
         tabIndex={ready ? 0 : -1}
         aria-disabled={!ready || undefined}
-        aria-roledescription={movable ? "draggable task" : undefined}
+        aria-roledescription={movable ? i18nT("draggableTask") : undefined}
         aria-describedby={movable ? attributes["aria-describedby"] : undefined}
         data-drag-state={away ? "placeholder" : undefined}
         {...listeners}

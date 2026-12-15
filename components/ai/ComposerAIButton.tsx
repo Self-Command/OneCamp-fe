@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * ComposerAIButton — inline "write / improve with AI" in any message
@@ -84,6 +85,8 @@ const ComposerAIButtonUngated: React.FC<ComposerAIButtonProps> = ({
   open: openProp,
   onOpenChange,
 }) => {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const { complete } = useDocAI()
   // "⌘ ⏎" on a Mac, "Ctrl ⏎" elsewhere.
@@ -165,20 +168,19 @@ const ComposerAIButtonUngated: React.FC<ComposerAIButtonProps> = ({
                 variant="ghost"
                 size="icon"
                 disabled={disabled}
-                aria-label="Write with AI"
+                aria-label={i18nT("writeWithAI")}
                 className={"h-8 w-8 text-muted-foreground hover:text-foreground " + (className || "")}
               >
                 <Spark size={16} className="text-agent" />
               </Button>
             </PopoverTrigger>
           </TooltipTrigger>
-          <TooltipContent>Write with AI</TooltipContent>
+          <TooltipContent>{i18nT("writeWithAI")}</TooltipContent>
         </Tooltip>
       )}
       <PopoverContent align="end" side="top" sideOffset={8} collisionPadding={12} className="pop-surface w-80 p-3">
         <p className="mb-2 flex items-center gap-1.5 text-ui-sm font-medium text-ink">
-          <Spark size={14} className="text-agent" /> Draft with AI
-        </p>
+          <Spark size={14} className="text-agent" /> {i18nT("draftWithAI")}</p>
         <Textarea
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
@@ -188,8 +190,8 @@ const ComposerAIButtonUngated: React.FC<ComposerAIButtonProps> = ({
               onWrite()
             }
           }}
-          placeholder="Tell it what to write"
-          aria-label="Tell it what to write"
+          placeholder={i18nT("tellItWhatToWrite")}
+          aria-label={i18nT("tellItWhatToWrite")}
           rows={2}
           className="h-16 min-h-16 resize-none text-ui-sm"
         />
@@ -214,8 +216,7 @@ const ComposerAIButtonUngated: React.FC<ComposerAIButtonProps> = ({
           <span className="flex items-center gap-1 text-meta text-ink-3 pointer-coarse:hidden"><kbd className="kbd">{mod}</kbd><kbd className="kbd">⏎</kbd></span>
           <Button type="button" size="sm" disabled={anyBusy || !prompt.trim()} onClick={onWrite} className="ml-auto">
             {busy === "write" && <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />}
-            Write
-          </Button>
+            {i18nT("write")}</Button>
         </div>
       </PopoverContent>
     </Popover>

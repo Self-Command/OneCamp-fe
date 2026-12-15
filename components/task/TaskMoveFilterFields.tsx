@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -31,22 +32,24 @@ export function TaskMoveFilterFields({
   onChange: (v: TaskMoveFilter) => void
   projects: { project_uuid: string; project_name: string }[]
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const { options } = useProjectStatuses(value.projectId || undefined)
   const unknown = value.toStatus && !options.some((o) => o.value === value.toStatus)
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       <div className="space-y-1.5">
-        <Label className="text-sm font-normal">In project</Label>
+        <Label className="text-sm font-normal">{i18nT("inProject")}</Label>
         <Select
           value={value.projectId || ANY}
           // A project's own status belongs to that project only.
           onValueChange={(v) => onChange({ projectId: v === ANY ? "" : v, toStatus: "" })}
         >
-          <SelectTrigger aria-label="In project">
+          <SelectTrigger aria-label={i18nT("inProject")}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ANY}>Any project</SelectItem>
+            <SelectItem value={ANY}>{i18nT("anyProject")}</SelectItem>
             {projects.map((p) => (
               <SelectItem key={p.project_uuid} value={p.project_uuid}>
                 {p.project_name}
@@ -56,13 +59,13 @@ export function TaskMoveFilterFields({
         </Select>
       </div>
       <div className="space-y-1.5">
-        <Label className="text-sm font-normal">Moves into</Label>
+        <Label className="text-sm font-normal">{i18nT("movesInto")}</Label>
         <Select value={value.toStatus || ANY} onValueChange={(v) => onChange({ ...value, toStatus: v === ANY ? "" : v })}>
-          <SelectTrigger aria-label="Moves into">
+          <SelectTrigger aria-label={i18nT("movesInto")}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ANY}>Any status</SelectItem>
+            <SelectItem value={ANY}>{i18nT("anyStatus")}</SelectItem>
             {options.map((o) => (
               <SelectItem key={o.value} value={o.value} className={cn(o.custom && "pl-6")}>
                 {o.label}

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { Bell, BellOff, LoaderCircle } from "@/lib/icons"
 import { Button } from "@/components/ui/button"
@@ -46,11 +47,13 @@ export function NotificationLevelItems({ level, onChoose }: { level: string; onC
 
 /** The bell in a header: it shows the level, and opens the levels to choose from. */
 export function NotificationLevelMenu({ level, onChoose, busy = false }: { level: string; onChoose: (level: string) => void; busy?: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   const label = notificationLevelLabel(level)
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon-sm" aria-label={`Notifications: ${label}`} title={`Notifications: ${label}`} disabled={busy}>
+        <Button variant="ghost" size="icon-sm" aria-label={i18nT("notifications2", { value0: (label) })} title={i18nT("notifications2", { value0: (label) })} disabled={busy}>
           {busy ? (
             <LoaderCircle className="size-4 animate-spin" aria-hidden />
           ) : level === NotificationType.NotificationBlock ? (
@@ -68,7 +71,7 @@ export function NotificationLevelMenu({ level, onChoose, busy = false }: { level
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64">
-        <DropdownMenuLabel className="text-meta text-ink-3">Notify me about</DropdownMenuLabel>
+        <DropdownMenuLabel className="text-meta text-ink-3">{i18nT("notifyMeAbout")}</DropdownMenuLabel>
         <NotificationLevelItems level={level} onChoose={onChoose} />
       </DropdownMenuContent>
     </DropdownMenu>

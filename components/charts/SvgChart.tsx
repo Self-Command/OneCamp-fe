@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from "@/lib/utils/i18n";
 
 import React from "react";
 import { cn } from "@/lib/utils/helpers/cn";
@@ -196,6 +197,8 @@ function axisTicks(chart: NormalizedChart): number[] {
  * one scatter, fetched the first time one shows (components/charts/scatterPart).
  */
 const ScatterOf: React.FC<{ chart: NormalizedChart; className?: string; empty?: React.ReactNode }> = ({ chart, className, empty }) => {
+      const { t: i18nT } = useTranslation();
+    
     const pts = chart.points ?? [];
     const xs = pts.map((p) => p.x);
     const ticks = niceTicks(Math.min(...xs), Math.max(...xs), 4, xs.every((x) => Number.isInteger(x)));
@@ -205,13 +208,13 @@ const ScatterOf: React.FC<{ chart: NormalizedChart; className?: string; empty?: 
         <ScatterPart
             className={className}
             title={chart.title}
-            subtitle={chart.xLabel && chart.yLabel ? `${up} up, ${across} across` : undefined}
+            subtitle={chart.xLabel && chart.yLabel ? i18nT("upAcross", { value0: (up), value1: (across) }) : undefined}
             points={pts.map((p, i) => ({ id: String(i), x: p.x, y: p.y, label: p.label || `${fmtNumber(p.x)}, ${fmtNumber(p.y)}`, detail: `${across} ${fmtNumber(p.x)} · ${up} ${fmtNumber(p.y)}` }))}
             xDomain={[ticks[0], ticks[ticks.length - 1]]}
             xTicks={ticks.map((t) => ({ at: t, label: fmtNumber(t) }))}
             yFormat={fmtNumber}
             summary={`${chart.title || "Scatter"}: ${pts.length} points`}
-            empty={typeof empty === "string" ? empty : "Nothing to plot"}
+            empty={typeof empty === "string" ? empty : i18nT("nothingToPlot")}
         />
     );
 };
@@ -255,6 +258,8 @@ const SvgChart: React.FC<SvgChartProps> = (props) =>
     );
 
 const PlotChart: React.FC<SvgChartProps> = ({ chart, className, palette, subtitle, empty, variant = "sheet" }) => {
+      const { t: i18nT } = useTranslation();
+    
     const isPie = chart.type === "pie";
     const box = React.useRef<HTMLDivElement>(null);
     const g = geoFor(useWidth(box));
@@ -300,7 +305,7 @@ const PlotChart: React.FC<SvgChartProps> = ({ chart, className, palette, subtitl
 
             {allZero ? (
                 <p data-chart-empty="" className="py-6 text-sm text-ink-2">
-                    {empty ?? "Nothing to chart yet."}
+                    {empty ?? i18nT("nothingToChartYet")}
                 </p>
             ) : (
                 <div ref={box} className="relative">
@@ -308,7 +313,7 @@ const PlotChart: React.FC<SvgChartProps> = ({ chart, className, palette, subtitl
                         viewBox={`0 0 ${g.w} ${g.h}`}
                         className="h-auto w-full overflow-visible"
                         role="img"
-                        aria-label={chart.title || `${chart.type} chart`}
+                        aria-label={chart.title || i18nT("chart", { value0: (chart.type) })}
                         preserveAspectRatio="xMidYMid meet"
                     >
                         {isPie ? <PieChart chart={chart} g={g} /> : <CartesianChart chart={chart} g={g} />}
@@ -346,6 +351,8 @@ const PlotChart: React.FC<SvgChartProps> = ({ chart, className, palette, subtitl
  * when there are two.
  */
 const Tip: React.FC<{ chart: NormalizedChart; g: Geo; i: number }> = ({ chart, g, i }) => {
+      const { t: i18nT } = useTranslation();
+    
     const palette = React.useContext(PaletteContext);
     const slotW = g.plotW / Math.max(chart.labels.length, 1);
     const x = PAD.left + slotW * (i + 0.5);
@@ -370,7 +377,7 @@ const Tip: React.FC<{ chart: NormalizedChart; g: Geo; i: number }> = ({ chart, g
             ))}
             {data.length === 2 && (
                 <p className="mt-1 flex justify-between gap-4 border-t border-line pt-1 text-ink-3">
-                    <span>Difference</span>
+                    <span>{i18nT("difference")}</span>
                     <span className="tabular-nums">{fmtNumber(data[0].s.values[i] - data[1].s.values[i])}</span>
                 </p>
             )}
@@ -729,6 +736,8 @@ const Slice: React.FC<{ d: string; fill: string; label: string; title: string; t
 // Only positive values contribute a slice; a fully non-positive series renders
 // nothing (the legend still lists the categories).
 const PieChart: React.FC<{ chart: NormalizedChart; g: Geo }> = ({ chart, g }) => {
+      const { t: i18nT } = useTranslation();
+    
     const palette = React.useContext(PaletteContext);
     const { grow } = React.useContext(ChartStateContext);
     const PLOT_W = g.plotW;
@@ -745,8 +754,7 @@ const PieChart: React.FC<{ chart: NormalizedChart; g: Geo }> = ({ chart, g }) =>
     if (total <= 0) {
         return (
             <text x={cx} y={cy} textAnchor="middle" dominantBaseline="middle" className="fill-ink-3" fontSize={12}>
-                No positive values to chart
-            </text>
+                {i18nT("noPositiveValuesToChart")}</text>
         );
     }
 

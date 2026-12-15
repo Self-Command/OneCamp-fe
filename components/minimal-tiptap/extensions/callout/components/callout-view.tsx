@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from 'react'
 import { NodeViewWrapper, NodeViewContent } from '@tiptap/react'
@@ -76,6 +77,8 @@ const cell =
   'inline-flex items-center justify-center rounded-md outline-none transition-colors duration-[140ms] ease-[var(--ease-out)] hover:bg-hover focus-visible:ring-2 focus-visible:ring-brand'
 
 export const CalloutView: React.FC<NodeViewProps> = ({ node, updateAttributes, editor }) => {
+    const { t: i18nT } = useTranslation();
+  
   const color: string = node.attrs.color in TONES ? node.attrs.color : 'blue'
   const tone = TONES[color]
   const chosen = typeof node.attrs.icon === 'string' ? CALLOUT_ICONS[node.attrs.icon] : undefined
@@ -97,14 +100,14 @@ export const CalloutView: React.FC<NodeViewProps> = ({ node, updateAttributes, e
               contentEditable={false}
               disabled={!editable}
               data-callout-icon=""
-              aria-label={`${tone.label} callout. Change its kind or icon`}
+              aria-label={i18nT("calloutChangeItsKindOr", { value0: (tone.label) })}
               className="mt-[3px] inline-flex size-5 shrink-0 select-none items-center justify-center rounded-md text-[var(--callout-ink)] outline-none transition-colors hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-default disabled:hover:bg-transparent dark:hover:bg-white/10"
             >
               <Icon className="size-[18px]" aria-hidden="true" />
             </button>
           </PopoverTrigger>
           <PopoverContent align="start" sideOffset={6} className="content-float w-[264px] rounded-xl p-2 shadow-e3" contentEditable={false}>
-            <div role="group" aria-label="Kind" className="grid grid-cols-3 gap-1" onKeyDown={(e) => moveInGrid(e, 3)}>
+            <div role="group" aria-label={i18nT("kind")} className="grid grid-cols-3 gap-1" onKeyDown={(e) => moveInGrid(e, 3)}>
               {(color === 'agent' ? [...PICKED_TONES, 'agent' as const] : PICKED_TONES).map((key) => {
                 const t = TONES[key]
                 const TIcon = t.icon
@@ -125,9 +128,8 @@ export const CalloutView: React.FC<NodeViewProps> = ({ node, updateAttributes, e
               })}
             </div>
             <div aria-hidden="true" className="mt-2 px-1 pb-1 text-meta font-[510] text-ink-3">
-              Icon
-            </div>
-            <div role="group" aria-label="Icon" className="grid grid-cols-8 gap-0.5" onKeyDown={(e) => moveInGrid(e, 8)}>
+              {i18nT("icon")}</div>
+            <div role="group" aria-label={i18nT("icon")} className="grid grid-cols-8 gap-0.5" onKeyDown={(e) => moveInGrid(e, 8)}>
               {Object.entries(CALLOUT_ICONS).map(([name, { icon: I, label }]) => (
                 <button
                   key={name}
@@ -154,7 +156,7 @@ export const CalloutView: React.FC<NodeViewProps> = ({ node, updateAttributes, e
                 }}
                 className={cn(cell, 'mt-1 h-8 w-full justify-start px-1.5 text-ui-sm text-ink-2 hover:text-ink')}
               >
-                {`Use the ${tone.label.toLowerCase()} icon`}
+                {i18nT("useTheIcon", { value0: (tone.label.toLowerCase()) })}
               </button>
             )}
           </PopoverContent>
@@ -171,7 +173,7 @@ export const CalloutView: React.FC<NodeViewProps> = ({ node, updateAttributes, e
         <div
           contentEditable={false}
           role="group"
-          aria-label="Kind"
+          aria-label={i18nT("kind")}
           data-callout-tones=""
           className="pointer-events-none absolute -top-3 right-2 flex gap-0.5 rounded-[10px] bg-pop p-1 opacity-0 shadow-e3 transition-opacity duration-[140ms] ease-[var(--ease-out)] [@media(hover:hover)]:group-hover/callout:pointer-events-auto [@media(hover:hover)]:group-hover/callout:opacity-100"
         >

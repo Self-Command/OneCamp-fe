@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import {Button} from "@/components/ui/button";
 import {Controller, useForm} from "react-hook-form";
@@ -69,6 +70,8 @@ const CreateProjectDialog: React.FC<CreateProjectDialogProps> = ({
                                                              setOpenState,
                                                              initialTemplateId,
                                                            }) => {
+    const { t: i18nT } = useTranslation();
+  
 
   const {
     control,
@@ -157,15 +160,14 @@ const CreateProjectDialog: React.FC<CreateProjectDialogProps> = ({
       <Dialog onOpenChange={closeModal} open={dialogOpenState}>
         <DialogContent id="create-project-dialog" className="max-w-[95vw] sm:max-w-xl">
           <DialogHeader>
-            <DialogTitle className="text-start">New project</DialogTitle>
+            <DialogTitle className="text-start">{i18nT("newProject")}</DialogTitle>
             <DialogDescription>
-              A project holds tasks, boards, forms and the time spent on them, for one team.
-            </DialogDescription>
+              {i18nT("aProjectHoldsTasksBoards")}</DialogDescription>
           </DialogHeader>
           <form onSubmit={handleSubmit(onSubmit)}>
             <div className="grid gap-5 py-4">
               <div className="grid gap-2 ">
-                <Label htmlFor="projectName">Name</Label>
+                <Label htmlFor="projectName">{i18nT("name")}</Label>
                 <Controller
                     name="project_name"
                     control={control}
@@ -174,7 +176,7 @@ const CreateProjectDialog: React.FC<CreateProjectDialogProps> = ({
                           <Input
                               {...field}
                               id="projectName"
-                              placeholder="Website redesign"
+                              placeholder={i18nT("websiteRedesign")}
                               autoFocus
                           />
 
@@ -200,27 +202,26 @@ const CreateProjectDialog: React.FC<CreateProjectDialogProps> = ({
                             dispatch(openUI({ key: "createTeam", data: { then: "createProject" } }))
                           }}
                       >
-                        Create a team first
-                      </Button>
+                        {i18nT("createATeamFirst")}</Button>
                     ) : (
-                      <p className="mt-1 text-ink-2">Projects belong to a team. Ask a team&apos;s admin to make it for you.</p>
+                      <p className="mt-1 text-ink-2">{i18nT("projectsBelongToATeam")}</p>
                     )}
                   </div>
               )}
               {/* A read not answered yet, failed, or waiting for the network says so in the Team row: never "no team", and nothing moves when the picker comes. */}
               {teamsStatus !== "ready" && (
                   <div className="flex items-center gap-4">
-                    <Label>Team</Label>
+                    <Label>{i18nT("team")}</Label>
                     {teamsStatus === "failed"
                       ? <PartRetry what="your teams" retry={retryTeams} />
                       : teamsStatus === "offline"
-                        ? <PartLater>Your teams load when you&apos;re back online</PartLater>
-                        : <span role="status" className="inline-flex min-h-8 items-center text-meta text-ink-3">Loading your teams…</span>}
+                        ? <PartLater>{i18nT("yourTeamsLoadWhenYou")}</PartLater>
+                        : <span role="status" className="inline-flex min-h-8 items-center text-meta text-ink-3">{i18nT("loadingYourTeams")}</span>}
                   </div>
               )}
               { teams.length > 0 && (
                   <div className="flex items-center space-x-4">
-                    <Label>Team</Label>
+                    <Label>{i18nT("team")}</Label>
                     <Controller
                         name="project_team_uuid"
                         control={control}
@@ -233,10 +234,10 @@ const CreateProjectDialog: React.FC<CreateProjectDialogProps> = ({
                                       <>
                                         {teams.find(
                                             (team) => team.team_uuid === field.value
-                                        )?.team_name || "Unknown Team"}
+                                        )?.team_name || i18nT("unknownTeam")}
                                       </>
                                   ) : (
-                                      <>{'Select team'}</>
+                                      <>{i18nT("selectTeam2")}</>
                                   )}
                                 </Button>
                               </PopoverTrigger>
@@ -247,9 +248,9 @@ const CreateProjectDialog: React.FC<CreateProjectDialogProps> = ({
                                 align="start"
                               >
                                 <Command>
-                                  <CommandInput placeholder="Change team…" />
+                                  <CommandInput placeholder={i18nT("changeTeam")} />
                                   <CommandList>
-                                    <CommandEmpty>No results found.</CommandEmpty>
+                                    <CommandEmpty>{i18nT("noResultFound")}</CommandEmpty>
                                     <CommandGroup>
                                       {teams.map((team) => (
                                           <CommandItem
@@ -290,20 +291,19 @@ const CreateProjectDialog: React.FC<CreateProjectDialogProps> = ({
               {templateId !== BLANK && (
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                     <div className="flex items-center gap-2">
-                      <Label htmlFor="projectStart">Starts on</Label>
+                      <Label htmlFor="projectStart">{i18nT("startsOn")}</Label>
                       <DateField id="projectStart" value={startDate} onChange={setStartDate} className="h-8 w-auto" required />
                     </div>
                     <label className="flex items-center gap-2 text-sm">
                       <Checkbox checked={skipWeekends} onCheckedChange={(v) => setSkipWeekends(v === true)} />
-                      Nothing due on a weekend
-                    </label>
+                      {i18nT("nothingDueOnAWeekend")}</label>
                   </div>
               )}
             </div>
             {/* The dialog scrolls when the window is short; Create stays in view. */}
             <DialogFooter>
               <Button variant="default" type="submit" disabled={!isValid} busy={isSubmitting}>
-                {isSubmitting ? "Creating…" : chosen ? `Create with ${taskCount(chosen.task_count)}` : "Create project"}
+                {isSubmitting ? i18nT("creating") : chosen ? i18nT("createWith", { value0: (taskCount(chosen.task_count)) }) : i18nT("createProject")}
               </Button>
             </DialogFooter>
           </form>

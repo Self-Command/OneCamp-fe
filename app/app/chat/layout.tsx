@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useMedia } from "@/context/MediaQueryContext"
 import { Button } from "@/components/ui/button"
@@ -15,6 +16,8 @@ export default function ChatLayout({
 }: Readonly<{
     children: React.ReactNode
 }>) {
+      const { t: i18nT } = useTranslation();
+    
     const { isMobile, isDesktop } = useMedia()
     const dispatch = useDispatch()
     const pathname = usePathname()
@@ -40,7 +43,7 @@ export default function ChatLayout({
                         <MessageCircle aria-hidden="true" className="h-4 w-4 text-muted-foreground" />
                         {/* The sidebar calls this DMs; "Messages" here read as a
                             different place, since channels hold messages too. */}
-                        <h1 className="text-sm font-semibold text-foreground">Direct messages</h1>
+                        <h1 className="text-sm font-semibold text-foreground">{i18nT("directMessages")}</h1>
                     </div>
                     <Tooltip>
                         <TooltipTrigger asChild>
@@ -48,13 +51,13 @@ export default function ChatLayout({
                                 variant="ghost"
                                 size="icon"
                                 className="h-8 w-8"
-                                aria-label="New message"
+                                aria-label={i18nT("newMessage")}
                                 onClick={() => dispatch(openUI({ key: "createChatMessage" }))}
                             >
                                 <Plus className="h-4 w-4" />
                             </Button>
                         </TooltipTrigger>
-                        <TooltipContent>New message</TooltipContent>
+                        <TooltipContent>{i18nT("newMessage")}</TooltipContent>
                     </Tooltip>
                 </header>
                 <div className="flex-1 overflow-hidden">

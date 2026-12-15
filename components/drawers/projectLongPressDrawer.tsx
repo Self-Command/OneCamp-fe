@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { RotateCcw, Trash, Users } from "@/lib/icons"
 import {
@@ -36,6 +37,8 @@ export function ProjectLongPressDrawer({
     projectId,
     teamId,
 }: ProjectLongPressDrawerProps) {
+      const { t: i18nT } = useTranslation();
+    
     const teamProjectList = useFetch<TeamInfoRawInterface>(
         teamId ? GetEndpointUrl.GetTeamProjectList + "/" + teamId : "",
     )
@@ -68,32 +71,32 @@ export function ProjectLongPressDrawer({
         <Drawer detent="menu" onOpenChange={closeDrawer} open={drawerOpenState}>
             <DrawerContent>
                 <DrawerHeader className="sr-only">
-                    <DrawerTitle>Project actions</DrawerTitle>
-                    <DrawerDescription>Quick actions for this project.</DrawerDescription>
+                    <DrawerTitle>{i18nT("projectActions")}</DrawerTitle>
+                    <DrawerDescription>{i18nT("quickActionsForThisProject")}</DrawerDescription>
                 </DrawerHeader>
                 <div className="pb-2">
-                    <SheetGroup label="Project">
+                    <SheetGroup label={i18nT("project")}>
                     {(isAdmin || isMember) && (
                         <DrawerItem
                             icon={Users}
-                            label="Project members"
+                            label={i18nT("projectMembers")}
                             onClick={handleProjectMembers}
                         />
                     )}
                     {isAdmin && isDeleted && (
                         <DrawerItem
                             icon={RotateCcw}
-                            label="Restore project"
+                            label={i18nT("restoreProject")}
                             onClick={handleArchiveAction}
                         />
                     )}
                 </SheetGroup>
                     {/* What destroys is alone, and last (design v3, mobile C7). */}
                     {isAdmin && !isDeleted && (
-                        <SheetGroup label="Archive">
+                        <SheetGroup label={i18nT("archive")}>
                             <DrawerItem
                                 icon={Trash}
-                                label="Archive project"
+                                label={i18nT("archiveProject")}
                                 onClick={handleArchiveAction}
                                 destructive
                             />

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // GlobalCommandHost surfaces async, conversation-independent slash-command
 // results — chiefly fired /remind reminders and external app callbacks that
@@ -35,14 +36,13 @@ const answerText = lazyPart<{ content: string }>(() => import("@/components/ai/M
     failed: PlainAnswer,
 })
 const NoCardYet = () => null
-const CardUnavailable = ({ retry }: { retry: () => void }) => (
+const CardUnavailable = ({ retry }: { retry: () => void }) => { const { t: i18nT } = useTranslation(); return ((
     <div className="flex flex-col items-start gap-2">
-        <p className="text-sm text-ink-2">{"Couldn't show this answer. Check your connection, then try again."}</p>
+        <p className="text-sm text-ink-2">{i18nT("couldnTShowThisAnswer")}</p>
         <Button type="button" variant="outline" size="sm" onClick={retry}>
-            Try again
-        </Button>
+            {i18nT("tryAgain")}</Button>
     </div>
-)
+)); }
 // The card and its press (HostedCard: POST /cards/act with the card's token) come together, with the first card.
 const answerCard = lazyPart<HostedCardProps>(() => import("./HostedCard").then((m) => m.default), {
     placeholder: NoCardYet,
@@ -72,6 +72,8 @@ function answerWords(resp: CommandResponse): string {
 }
 
 const GlobalCommandHost: React.FC = () => {
+      const { t: i18nT } = useTranslation();
+    
     const [cards, setCards] = useState<HostedCard[]>([])
     const [inviteOpen, setInviteOpen] = useState(false)
 
@@ -163,7 +165,7 @@ const GlobalCommandHost: React.FC = () => {
                                     size="icon"
                                     className="h-6 w-6 shrink-0 text-muted-foreground hover:text-foreground"
                                     onClick={() => dismiss(card.id)}
-                                    aria-label="Dismiss"
+                                    aria-label={i18nT("dismiss")}
                                 >
                                     <X className="h-3.5 w-3.5" />
                                 </Button>

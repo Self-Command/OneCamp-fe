@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { memo, useEffect, useRef, useState } from "react"
 import { springPop } from "@/lib/spring"
@@ -43,6 +44,8 @@ const SaveForLaterControl = memo(function LaterControl({
   onOpenChange,
   className,
 }: SaveForLaterProps & { saved: LaterItem | undefined }) {
+    const { t: i18nT } = useTranslation();
+  
   const { saveWith: saveNow, remind, done, remove, picking, remindMe, picker } = useRemindMeWith(target, saved)
   const [menuOpen, setMenuOpen] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -89,19 +92,18 @@ const SaveForLaterControl = memo(function LaterControl({
                 <DropdownMenuLabel className="text-xs font-medium text-muted-foreground">
                   {saved
                     ? saved.remind_at
-                      ? `Saved. Reminder: ${reminderLabel(new Date(saved.remind_at), now).text}`
-                      : "Saved for later"
-                    : "Save for later"}
+                      ? i18nT("savedReminder", { value0: (reminderLabel(new Date(saved.remind_at), now).text) })
+                      : i18nT("savedForLater")
+                    : i18nT("saveForLater")}
                 </DropdownMenuLabel>
                 {!saved && (
                   <DropdownMenuItem onSelect={() => saveWith(null)}>
                     <Bookmark className="h-4 w-4" />
-                    Save, no reminder
-                  </DropdownMenuItem>
+                    {i18nT("saveNoReminder")}</DropdownMenuItem>
                 )}
                 <DropdownMenuSeparator />
                 <DropdownMenuLabel className="text-xs font-medium text-muted-foreground">
-                  {saved ? "Change the reminder" : "Save and remind me"}
+                  {saved ? i18nT("changeTheReminder") : i18nT("saveAndRemindMe")}
                 </DropdownMenuLabel>
                 {reminderChoices(now).map((c) => (
                   <DropdownMenuItem key={c.key} onSelect={() => saveWith(c.at)}>
@@ -112,25 +114,21 @@ const SaveForLaterControl = memo(function LaterControl({
                 ))}
                 <DropdownMenuItem onSelect={remindMe}>
                   <CalendarClock className="h-4 w-4" />
-                  Pick a date and time…
-                </DropdownMenuItem>
+                  {i18nT("pickADateAndTime2")}</DropdownMenuItem>
                 {saved && (
                   <>
                     {saved.remind_at && (
                       <DropdownMenuItem onSelect={() => run(() => remind(saved.id, null))}>
                         <Clock className="h-4 w-4" />
-                        Remove the reminder
-                      </DropdownMenuItem>
+                        {i18nT("removeTheReminder")}</DropdownMenuItem>
                     )}
                     <DropdownMenuSeparator />
                     <DropdownMenuItem onSelect={() => run(() => done(saved.id, true))}>
                       <Check className="h-4 w-4" />
-                      Mark done
-                    </DropdownMenuItem>
+                      {i18nT("markDone3")}</DropdownMenuItem>
                     <DropdownMenuItem onSelect={() => run(() => remove(saved.id))}>
                       <Trash2 className="h-4 w-4" />
-                      Remove from Later
-                    </DropdownMenuItem>
+                      {i18nT("removeFromLater")}</DropdownMenuItem>
                   </>
                 )}
               </DropdownMenuContent>

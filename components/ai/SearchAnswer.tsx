@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * SearchAnswer — the grounded "AI answer with verified sources" block at the
@@ -84,6 +85,8 @@ export function splitByCitations(answer: string, validIndexes: Set<number>): Seg
  * fabrication; a failure is one line too, and the keyword results carry on.
  */
 const SearchAnswer: React.FC<{ query: string; selfUUID?: string; resultCount?: number }> = ({ query, selfUUID = "", resultCount }) => {
+    const { t: i18nT } = useTranslation();
+  
   const router = useRouter()
   const [loading, setLoading] = React.useState(false)
   // The answer, with the query it answers: an answer is only ever shown under
@@ -163,10 +166,8 @@ const SearchAnswer: React.FC<{ query: string; selfUUID?: string; resultCount?: n
         <span className="size-4 shrink-0">
           <AgentAvatar />
         </span>
-        Couldn&apos;t write an answer just now.
-        <Button variant="ghost" size="xs" onClick={() => setAttempt((n) => n + 1)}>
-          Try again
-        </Button>
+        {i18nT("couldnTWriteAnAnswer")}<Button variant="ghost" size="xs" onClick={() => setAttempt((n) => n + 1)}>
+          {i18nT("tryAgain")}</Button>
       </div>
     )
   }
@@ -192,8 +193,7 @@ const SearchAnswer: React.FC<{ query: string; selfUUID?: string; resultCount?: n
         <span className="size-4 shrink-0">
           <AgentAvatar />
         </span>
-        No clear answer in what you can see.
-      </div>
+        {i18nT("noClearAnswerInWhat")}</div>
     )
   }
 
@@ -201,34 +201,31 @@ const SearchAnswer: React.FC<{ query: string; selfUUID?: string; resultCount?: n
   return (
     <section
       data-search-answer="card"
-      aria-label="Answer"
+      aria-label={i18nT("answer")}
       className="hub-agent-edge hub-pop rounded-lg bg-raised px-[18px] py-4 shadow-e1"
     >
       <div className="flex items-center gap-2">
         <span className={cn("size-5 shrink-0", loading && !hasAnswer && "hub-breathe")}>
           <AgentAvatar />
         </span>
-        <h2 className="text-heading font-semibold">Answer</h2>
+        <h2 className="text-heading font-semibold">{i18nT("answer")}</h2>
         {hasAnswer && sourceCount ? (
           <span className="truncate text-meta text-ink-3">
-            from {sourceCount} {sourceCount === 1 ? "result" : "results"} you can open
-          </span>
+            from {sourceCount} {sourceCount === 1 ? "result" : "results"} {i18nT("youCanOpen")}</span>
         ) : null}
         <span className="ml-auto flex shrink-0 items-center gap-1">
           {loading ? (
-            <Button variant="ghost" size="xs" onClick={stop} aria-label="Stop generating this answer">
+            <Button variant="ghost" size="xs" onClick={stop} aria-label={i18nT("stopGeneratingThisAnswer")}>
               <CircleStop className="size-3.5" />
-              Stop
-            </Button>
+              {i18nT("stop")}</Button>
           ) : (
             <>
               <Button variant="ghost" size="xs" onClick={() => router.push(askAIHref(query))}>
-                Ask a follow-up
-              </Button>
+                {i18nT("askAFollowUp")}</Button>
               <Button
                 variant="ghost"
                 size="icon-xs"
-                aria-label="Copy the answer"
+                aria-label={i18nT("copyTheAnswer")}
                 onClick={() => void navigator.clipboard?.writeText(answerText.replace(/\[(\d+)\]/g, ""))}
               >
                 <Copy className="size-3.5" />
@@ -241,7 +238,7 @@ const SearchAnswer: React.FC<{ query: string; selfUUID?: string; resultCount?: n
       {loading && !hasAnswer ? (
         <div className="mt-3 space-y-2" role="status">
           <p className="hub-shimmer text-ui-sm">
-            Reading {resultCount ? `${resultCount} ${resultCount === 1 ? "result" : "results"}` : "what you can open"}…
+            {i18nT("reading")}{" "}{resultCount ? `${resultCount} ${resultCount === 1 ? "result" : "results"}` : i18nT("whatYouCanOpen")}…
           </p>
           <div className="h-3 w-full animate-shimmer rounded-sm bg-press" />
           <div className="h-3 w-2/3 animate-shimmer rounded-sm bg-press" />
@@ -277,7 +274,7 @@ const SearchAnswer: React.FC<{ query: string; selfUUID?: string; resultCount?: n
           </p>
           {tall || expanded ? (
             <button type="button" onClick={() => setExpanded((e) => !e)} className="mt-1 text-meta font-medium text-ink-2 hover:text-foreground">
-              {expanded ? "Show less" : "Show more"}
+              {expanded ? i18nT("showLess") : i18nT("showMore2")}
             </button>
           ) : null}
 

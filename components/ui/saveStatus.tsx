@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Saving a setting the moment it changes (design v3, admin §1.3 "Instant"):
 // the row says "Saved" with a moss tick that springs in beside its label,
@@ -104,17 +105,18 @@ export function useSaveStatus() {
  * label never moves for it (it sits after the label, inline).
  */
 export function SavedTick({ status, className }: { status?: SaveStatus; className?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const state = status?.state ?? "idle"
   return (
     <>
       {state === "saved" && (
         <span data-saved-tick="" aria-hidden="true" className={cn("saved-tick text-2xs font-medium", className)}>
           <Check className="size-3.5" />
-          Saved
-        </span>
+          {i18nT("saved2")}</span>
       )}
       <span className="sr-only" role="status" aria-live="polite">
-        {state === "saved" ? "Saved" : state === "error" ? `Not saved. ${status?.error ?? ""}` : ""}
+        {state === "saved" ? i18nT("saved2") : state === "error" ? i18nT("notSaved4", { value0: (status?.error ?? "") }) : ""}
       </span>
     </>
   )

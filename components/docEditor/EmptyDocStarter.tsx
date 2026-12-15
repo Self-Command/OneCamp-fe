@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // What an empty doc offers under its first line (docs programme B5; the shell's
 // 'emptyStarter' slot, drawn by DocBodyLayer while the doc is blank and the
@@ -144,6 +145,8 @@ function useArrowIn(editor: Editor | null | undefined, root: React.RefObject<HTM
 
 /** The templates: three to start from, and the rest in the picker. */
 export function StarterTemplates({ docId, editor }: SlotProps) {
+    const { t: i18nT } = useTranslation();
+  
   const root = React.useRef<HTMLDivElement>(null)
   const [busy, setBusy] = React.useState<string | null>(null)
   const [picker, setPicker] = React.useState(false)
@@ -159,7 +162,7 @@ export function StarterTemplates({ docId, editor }: SlotProps) {
       await applyTemplate(docId, templateId)
       done()
     } catch (err) {
-      toast({ variant: "destructive", title: "The template wasn't added", description: apiErrorMessage(err, "Try again in a moment.") })
+      toast({ variant: "destructive", title: i18nT("theTemplateWasnTAdded"), description: apiErrorMessage(err, i18nT("tryAgainInAMoment")) })
     } finally {
       setBusy(null)
     }
@@ -168,10 +171,8 @@ export function StarterTemplates({ docId, editor }: SlotProps) {
   return (
     <div ref={root} data-starter="templates" className="flex flex-col items-start gap-0.5">
       <p className="mb-1 flex items-center gap-2 pl-1.5 text-meta font-medium text-ink-3">
-        Start with
-        <span className="font-normal max-sm:hidden" aria-hidden="true">
-          <kbd className="kbd">↓</kbd> to choose
-        </span>
+        {i18nT("startWith")}<span className="font-normal max-sm:hidden" aria-hidden="true">
+          <kbd className="kbd">↓</kbd> {i18nT("toChoose")}</span>
       </p>
       {QUICK_DOC_TEMPLATES.map((t) => {
         const Glyph = templateGlyph(t.glyph)
@@ -196,7 +197,7 @@ export function StarterTemplates({ docId, editor }: SlotProps) {
         editor={editor}
         disabled={!!busy}
         onPick={() => setPicker(true)}
-        label="More templates…"
+        label={i18nT("moreTemplates")}
         icon={
           <PlainTile>
             <LayoutTemplate />
@@ -231,6 +232,8 @@ export const STARTER_IMPORT_TYPES = ".md,.markdown,.txt,.html,.htm"
 
 /** A file to start from: its contents become this doc's, as the person's own edit. */
 export function StarterImport({ editor }: SlotProps) {
+    const { t: i18nT } = useTranslation();
+  
   const input = React.useRef<HTMLInputElement>(null)
   const [busy, setBusy] = React.useState(false)
 
@@ -241,12 +244,12 @@ export function StarterImport({ editor }: SlotProps) {
       const content = await fileToContent(file)
       // Only into a doc still blank: someone may have typed while it was read.
       if (!editor.isEditable || !isBlankDoc(editor.state.doc)) {
-        toast({ title: "The doc isn't empty any more", description: "Nothing was added from the file." })
+        toast({ title: i18nT("theDocIsnTEmpty"), description: i18nT("nothingWasAddedFromThe") })
         return
       }
       editor.chain().setContent(content, true).focus("start").run()
     } catch {
-      toast({ variant: "destructive", title: "That file couldn't be read", description: "Try a Markdown, HTML or text file." })
+      toast({ variant: "destructive", title: i18nT("thatFileCouldnTBe2"), description: i18nT("tryAMarkdownHTMLOr") })
     } finally {
       setBusy(false)
       if (input.current) input.current.value = ""
@@ -259,8 +262,8 @@ export function StarterImport({ editor }: SlotProps) {
         editor={editor}
         busy={busy}
         onPick={() => input.current?.click()}
-        label="Import a file…"
-        hint="Markdown, HTML or text"
+        label={i18nT("importAFile")}
+        hint={i18nT("markdownHTMLOrText")}
         icon={
           <PlainTile>
             <Upload />

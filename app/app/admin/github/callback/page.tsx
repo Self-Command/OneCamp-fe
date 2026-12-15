@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * Where GitHub sends an admin back after they approve the app: it hands the
@@ -33,6 +34,8 @@ const INTEGRATIONS = "/app/admin?tab=integrations"
 const START_AGAIN = "Start again from Admin, Integrations."
 
 const GitHubCallbackPage = () => {
+    const { t: i18nT } = useTranslation();
+  
   const searchParams = useSearchParams()
   const router = useRouter()
   const [status, setStatus] = useState<"loading" | "success" | "error">("loading")
@@ -100,8 +103,8 @@ const GitHubCallbackPage = () => {
                 </span>
               </span>
             }
-            title="Connecting GitHub…"
-            description="Finishing the sign-in GitHub started. This takes a moment."
+            title={i18nT("connectingGitHub")}
+            description={i18nT("finishingTheSignInGitHub")}
           />
         </div>
       )}
@@ -111,11 +114,11 @@ const GitHubCallbackPage = () => {
           tone="accent"
           headingLevel={1}
           illustration={<SpotPlug size={64} hue={ADMIN_GROUP_HUE.connections} />}
-          title="GitHub is connected"
-          description={takenOn ? "Taking you back to Admin, Integrations, to link a repository." : "Link a repository in Admin, Integrations."}
+          title={i18nT("gitHubIsConnected")}
+          description={takenOn ? i18nT("takingYouBackToAdmin") : i18nT("linkARepositoryInAdmin")}
           action={
             <Button asChild variant={takenOn ? "outline" : "default"} size="sm">
-              <Link href={INTEGRATIONS}>{takenOn ? "Go back now" : "Open Integrations"}</Link>
+              <Link href={INTEGRATIONS}>{takenOn ? i18nT("goBackNow") : i18nT("openIntegrations")}</Link>
             </Button>
           }
         />
@@ -126,11 +129,11 @@ const GitHubCallbackPage = () => {
           tone="accent"
           headingLevel={1}
           illustration={<SpotError size={64} />}
-          title="Couldn't connect GitHub"
+          title={i18nT("couldnTConnectGitHub")}
           description={errorMsg}
           action={
             <Button asChild size="sm">
-              <Link href={INTEGRATIONS}>Back to Integrations</Link>
+              <Link href={INTEGRATIONS}>{i18nT("backToIntegrations")}</Link>
             </Button>
           }
         />

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // EmailProviderCard: the sending key every workspace email depends on.
 //
@@ -28,6 +29,8 @@ import { AdminGet } from "@/services/endpoints/admin"
 import { updateWorkspaceSettings, useWorkspaceSettings } from "@/services/settingsService"
 
 export default function EmailProviderCard() {
+      const { t: i18nT } = useTranslation();
+    
     const { toast } = useToast()
     // The workspace's settings, read once for every card that shows a part of
     // them. A failed read used to show "Email is off", and an admin acts on that
@@ -47,9 +50,9 @@ export default function EmailProviderCard() {
             if (s) await mutate({ data: s }, { revalidate: false })
             setKey("")
             setReplacing(false)
-            toast({ title: "Email key saved", tone: "success" })
+            toast({ title: i18nT("emailKeySaved"), tone: "success" })
         } catch (e) {
-            toast({ title: "Couldn't save the email key", description: apiErrorMessage(e, "Try again in a moment."), variant: "destructive" })
+            toast({ title: i18nT("couldnTSaveTheEmail"), description: apiErrorMessage(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
         } finally {
             setSaving(false)
         }
@@ -72,17 +75,16 @@ export default function EmailProviderCard() {
                 autoFocus={replacing}
                 value={key}
                 onChange={(e) => setKey(e.target.value)}
-                placeholder="re_…"
+                placeholder={i18nT("re")}
                 aria-describedby="resend-key-desc"
                 className="min-w-0 flex-1 font-mono"
             />
             {replacing && (
                 <Button type="button" variant="ghost" size="sm" onClick={() => { setReplacing(false); setKey("") }} disabled={saving}>
-                    Cancel
-                </Button>
+                    {i18nT("cancel")}</Button>
             )}
             <Button type="button" variant="secondary" size="sm" onClick={() => void save()} disabled={saving || !key} busy={saving}>
-                {saving ? "Saving…" : "Save key"}
+                {saving ? i18nT("saving") : i18nT("saveKey")}
             </Button>
         </div>
     )
@@ -92,7 +94,7 @@ export default function EmailProviderCard() {
         body = <SettingsCardError what="the email settings" onRetry={() => void mutate()} />
     } else if (!settings) {
         body = (
-            <div aria-label="Loading the email settings" className="contents">
+            <div aria-label={i18nT("loadingTheEmailSettings")} className="contents">
                 <SettingsRowsSkeleton rows={2} control="button" />
             </div>
         )
@@ -104,34 +106,33 @@ export default function EmailProviderCard() {
                         <Mail className="size-[18px]" />
                     </span>
                     <div className="min-w-0 flex-1">
-                        <p className="text-sm font-medium text-foreground">{configured ? "Sending through Resend" : "Not sending yet"}</p>
+                        <p className="text-sm font-medium text-foreground">{configured ? i18nT("sendingThroughResend") : i18nT("notSendingYet")}</p>
                         <p className="truncate text-xs text-muted-foreground">
                             {configured
                                 ? [sender, fromEnv ? "key from the server's environment" : "key saved here"].filter(Boolean).join(" · ")
-                                : "Invitations still make a link you can share."}
+                                : i18nT("invitationsStillMakeALink")}
                         </p>
                     </div>
                     <StatusWord tone={configured ? "success" : "neutral"} className="shrink-0 text-xs font-medium">
-                        {configured ? "On" : "Off"}
+                        {configured ? i18nT("onEnabled") : i18nT("offStatus")}
                     </StatusWord>
                 </div>
                 <SettingRow
                     layout="stacked"
-                    label="Resend API key"
+                    label={i18nT("resendAPIKey")}
                     description={
                         configured
                             ? fromEnv
-                                ? "A key saved here takes the environment's place. It's never shown again."
-                                : "It's never shown again. Replace it with a new one."
-                            : "Verify your domain in Resend, then paste its API key here."
+                                ? i18nT("aKeySavedHereTakes")
+                                : i18nT("itSNeverShownAgain")
+                            : i18nT("verifyYourDomainInResend")
                     }
                     controlId="resend-key"
                 >
                     {configured && !replacing ? (
-                        <CodeRow value="re_••••••••••••••••" label="Resend API key" copy={false}>
+                        <CodeRow value="re_••••••••••••••••" label={i18nT("resendAPIKey")} copy={false}>
                             <Button type="button" variant="ghost" size="sm" onClick={() => setReplacing(true)}>
-                                Replace
-                            </Button>
+                                {i18nT("replace")}</Button>
                         </CodeRow>
                     ) : (
                         keyField
@@ -144,8 +145,8 @@ export default function EmailProviderCard() {
     return (
         <SettingsSection
             id="email-provider"
-            title="Sending"
-            description="Invitations, password resets and notifications are sent through Resend."
+            title={i18nT("sending2")}
+            description={i18nT("invitationsPasswordResetsAndNotifications")}
         >
             <SettingsCard>{body}</SettingsCard>
         </SettingsSection>

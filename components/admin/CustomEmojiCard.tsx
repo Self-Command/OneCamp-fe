@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The workspace's own emoji (chat B25b, PROGRAM.md D-M8): the list, each
 // with Delete where the reader may, and Add emoji for a reader who may add
@@ -49,6 +50,8 @@ const load = (http: EmojiHttp, fresh = false) =>
 
 /** The add form, in a dialog (a sheet on a phone, its actions pinned at its foot). */
 function AddEmojiDialog({ http, open, onOpenChange, onAdded }: { http: EmojiHttp; open: boolean; onOpenChange: (open: boolean) => void; onAdded: () => Promise<unknown> }) {
+    const { t: i18nT } = useTranslation();
+  
   const [name, setName] = useState("")
   const [aliases, setAliases] = useState("")
   const [file, setFile] = useState<File | null>(null)
@@ -76,7 +79,7 @@ function AddEmojiDialog({ http, open, onOpenChange, onAdded }: { http: EmojiHttp
     setError(null)
     if (f && f.size > MAX_BYTES) {
       setFile(null)
-      setError("The picture has to be under 256 KB.")
+      setError(i18nT("thePictureHasToBe"))
       return
     }
     setFile(f)
@@ -99,7 +102,7 @@ function AddEmojiDialog({ http, open, onOpenChange, onAdded }: { http: EmojiHttp
       onOpenChange(false)
       await onAdded()
     } catch (err) {
-      setError(saidHere(err, "Couldn't add the emoji. Try again."))
+      setError(saidHere(err, i18nT("couldnTAddTheEmoji")))
     } finally {
       setBusy(false)
     }
@@ -116,31 +119,31 @@ function AddEmojiDialog({ http, open, onOpenChange, onAdded }: { http: EmojiHttp
     >
       <DialogContent size="md">
         <DialogHeader>
-          <DialogTitle>Add a custom emoji</DialogTitle>
-          <DialogDescription>Everyone here can use it: type :name: in a message, or find it in the picker&apos;s Custom group.</DialogDescription>
+          <DialogTitle>{i18nT("addACustomEmoji")}</DialogTitle>
+          <DialogDescription>{i18nT("everyoneHereCanUseIt")}</DialogDescription>
         </DialogHeader>
         <OverlayBody>
-          <form id={`${ids}-form`} onSubmit={add} aria-label="Add a custom emoji" className="flex flex-col gap-4">
+          <form id={`${ids}-form`} onSubmit={add} aria-label={i18nT("addACustomEmoji")} className="flex flex-col gap-4">
             <div className="flex items-center gap-3">
               <input id={`${ids}-file`} type="file" accept="image/png,image/jpeg,image/gif" className="peer sr-only" onChange={(e) => choose(e.target.files?.[0] ?? null)} />
               <label
                 htmlFor={`${ids}-file`}
                 className="flex size-14 shrink-0 cursor-pointer items-center justify-center rounded-[12px] border border-dashed border-line-3 bg-hover text-ink-3 transition-colors hover:bg-press peer-focus-visible:outline-2 peer-focus-visible:outline-ring"
-                title="Choose a picture"
+                title={i18nT("chooseAPicture")}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element -- a local preview (an object URL) the image optimiser can't fetch */}
                 {preview ? <img src={preview} alt="" className="size-10 object-contain" /> : <ImagePlus className="size-6" aria-hidden="true" />}
-                <span className="sr-only">{file ? `Picture: ${file.name}. Choose another` : "Choose a picture"}</span>
+                <span className="sr-only">{file ? i18nT("pictureChooseAnother", { value0: (file.name) }) : i18nT("chooseAPicture")}</span>
               </label>
-              <p className="text-meta text-ink-3">PNG, JPG or GIF (up to 50 frames), under 256 KB. Square works best.</p>
+              <p className="text-meta text-ink-3">{i18nT("pNGJPGOrGIFUp")}</p>
             </div>
             <div className="flex flex-col gap-1">
-              <label htmlFor={`${ids}-name`} className="text-meta font-medium text-ink-2">Name</label>
+              <label htmlFor={`${ids}-name`} className="text-meta font-medium text-ink-2">{i18nT("name")}</label>
               <Input id={`${ids}-name`} name="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="partyparrot" autoComplete="off" maxLength={66} className="h-11 md:h-9" />
             </div>
             <div className="flex flex-col gap-1">
-              <label htmlFor={`${ids}-aliases`} className="text-meta font-medium text-ink-2">Other names</label>
-              <Input id={`${ids}-aliases`} name="aliases" value={aliases} onChange={(e) => setAliases(e.target.value)} placeholder="parrot_party, birb" autoComplete="off" className="h-11 md:h-9" />
+              <label htmlFor={`${ids}-aliases`} className="text-meta font-medium text-ink-2">{i18nT("otherNames")}</label>
+              <Input id={`${ids}-aliases`} name="aliases" value={aliases} onChange={(e) => setAliases(e.target.value)} placeholder={i18nT("parrotPartyBirb")} autoComplete="off" className="h-11 md:h-9" />
             </div>
             {error && (
               <p role="alert" className="text-meta text-danger-ink">
@@ -151,10 +154,9 @@ function AddEmojiDialog({ http, open, onOpenChange, onAdded }: { http: EmojiHttp
         </OverlayBody>
         <DialogFooter>
           <Button type="button" variant="ghost" disabled={busy} onClick={() => onOpenChange(false)}>
-            Cancel
-          </Button>
+            {i18nT("cancel")}</Button>
           <Button type="submit" form={`${ids}-form`} busy={busy} disabled={!file || !name.trim()}>
-            {busy ? "Adding…" : "Add emoji"}
+            {busy ? i18nT("adding") : i18nT("addEmoji")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -167,6 +169,8 @@ function AddEmojiDialog({ http, open, onOpenChange, onAdded }: { http: EmojiHttp
  * emoji (anyone else, only those they added).
  */
 export default function CustomEmojiCard({ http, admin }: { http: EmojiHttp; admin: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   const [state, setState] = useState<{ c: Catalogue; pictureOf: (n: string) => string } | null>(null)
   const [failed, setFailed] = useState(false)
   const [adding, setAdding] = useState(false)
@@ -188,9 +192,9 @@ export default function CustomEmojiCard({ http, admin }: { http: EmojiHttp; admi
 
   const remove = (emoji: CustomEmoji) =>
     confirm({
-      title: `Delete the :${emoji.name}: emoji?`,
-      description: `:${emoji.name}: turns back into text in every message and reaction that uses it.`,
-      confirmText: "Delete emoji",
+      title: i18nT("deleteTheEmoji", { value0: (emoji.name) }),
+      description: i18nT("turnsBackIntoTextIn", { value0: (emoji.name) }),
+      confirmText: i18nT("deleteEmoji"),
       destructive: true,
       // Held open until the server answers; a refusal is said in the dialog.
       onConfirm: () =>
@@ -206,14 +210,13 @@ export default function CustomEmojiCard({ http, admin }: { http: EmojiHttp; admi
   return (
     <SettingsSection
       id="custom-emoji"
-      title="All custom emoji"
-      description="Type :name: in a message, or find them in the picker's Custom group."
+      title={i18nT("allCustomEmoji")}
+      description={i18nT("typeNameInAMessage")}
       action={
         mayAdd && (
           <Button size="sm" onClick={() => setAdding(true)} className={sectionActionClass}>
             <Plus aria-hidden="true" />
-            Add emoji
-          </Button>
+            {i18nT("addEmoji")}</Button>
         )
       }
     >
@@ -221,15 +224,15 @@ export default function CustomEmojiCard({ http, admin }: { http: EmojiHttp; admi
         {failed && !state ? (
           <SettingsCardError what="the custom emoji" onRetry={() => void refresh(true)} />
         ) : !state ? (
-          <div aria-label="Loading the custom emoji" className="contents">
+          <div aria-label={i18nT("loadingTheCustomEmoji")} className="contents">
             <SettingsRowsSkeleton rows={2} control="button" />
           </div>
         ) : state.c.list.length === 0 ? (
-          <p className="set-row text-meta text-ink-3">{mayAdd ? "No custom emoji yet. Add the first one." : "No custom emoji yet."}</p>
+          <p className="set-row text-meta text-ink-3">{mayAdd ? i18nT("noCustomEmojiYetAdd") : i18nT("noCustomEmojiYet")}</p>
         ) : (
           // One line a row at every width (picture, :name: and its other
           // names, Delete): a workspace may hold 1,000.
-          <ul aria-label="Custom emoji" className="set-rows [&:not(:first-child)]:border-t [&:not(:first-child)]:border-line">
+          <ul aria-label={i18nT("customEmoji")} className="set-rows [&:not(:first-child)]:border-t [&:not(:first-child)]:border-line">
             {state.c.list.map((e) => (
               <li key={e.id} className="set-row flex items-center gap-3 py-2">
                 {/* eslint-disable-next-line @next/next/no-img-element -- served by this workspace's server, behind its session */}
@@ -243,7 +246,7 @@ export default function CustomEmojiCard({ http, admin }: { http: EmojiHttp; admi
                     type="button"
                     variant="ghost"
                     size="icon"
-                    aria-label={`Delete :${e.name}:`}
+                    aria-label={i18nT("delete3", { value0: (e.name) })}
                     onClick={() => remove(e)}
                     className="size-11 shrink-0 text-ink-3 hover:text-danger-ink md:size-8"
                   >

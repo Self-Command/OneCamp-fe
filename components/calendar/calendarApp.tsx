@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { memo, startTransition, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent as ReactMouseEvent, type ReactNode, type RefObject } from "react";
 import { addDays, addMonths, format, isSameDay, isSameMonth, parseISO, startOfWeek } from "date-fns";
@@ -180,6 +181,8 @@ export function periodTitle(view: CalendarView, anchor: Date): string {
 }
 
 export function CalendarApp() {
+      const { t: i18nT } = useTranslation();
+    
     const dispatch = useDispatch();
     const { isMobile } = useMedia();
     // Whether an overlay is a sheet: the one rule (components/ui/overlayMode),
@@ -512,7 +515,7 @@ export function CalendarApp() {
         }
         void import("@/components/calendar/calendarTrash").then(
             (m) => setDialog({ open: (close) => <m.CalendarTrash onClose={close} /> }),
-            () => toast({ title: "Couldn't open your Trash", description: "Check your connection and try again.", variant: "destructive" }),
+            () => toast({ title: "Couldn't open your Trash", description: i18nT("checkYourConnectionAndTry"), variant: "destructive" }),
         );
     }, [toast]);
     // A link to a day or an event while the calendar is open, or Back: the
@@ -602,7 +605,7 @@ export function CalendarApp() {
         const draw = (s: string, en: string, readAgain = false) => void mutateEvents(timesIn(uuid, s, en), { revalidate: readAgain });
         const m = await Series.warm().catch((err: unknown) => {
             if (how.from) draw(how.from.start, how.from.end);
-            toast({ title: `Couldn't move “${e.event_title}”`, description: apiErrorMessage(err, "Nothing moved."), variant: "destructive" });
+            toast({ title: i18nT("couldnTMove", { value0: (e.event_title) }), description: apiErrorMessage(err, i18nT("nothingMoved")), variant: "destructive" });
         });
         if (!m) return;
         const deps = { post, toast, confirm, askScope, askTell, draw, reread: () => void mutateEvents(), again: (h: MoveHow) => changeTimes(uuid, start, end, h), full };
@@ -676,7 +679,7 @@ export function CalendarApp() {
             return;
         }
         const parts = await Promise.all([Deleting.warm(), Undo.warm()]).catch(() => null);
-        if (!parts) return void toast({ title: `Couldn't delete “${ev.event_title}”`, description: "Check your connection and try again.", variant: "destructive" });
+        if (!parts) return void toast({ title: i18nT("couldnTDelete", { value0: (ev.event_title) }), description: i18nT("checkYourConnectionAndTry"), variant: "destructive" });
         const [{ deleteEvent }, { toastAction }] = parts;
         await deleteEvent({ makeRequest: post.makeRequest, askScope, askTell, confirm, toast, action: toastAction, gone, back: () => mutateEvents(), openTrash, full }, ev);
     }, [canMove, toast, post, askScope, askTell, confirm, gone, mutateEvents, openTrash, full]);
@@ -693,7 +696,7 @@ export function CalendarApp() {
                 openDialog({ ...duplicateOf(ev, joinLinkOf(ev), selfId), files });
                 if (note) toast(note);
             },
-            () => toast({ title: `Couldn't copy “${ev.event_title}”`, description: "Check your connection and try again.", variant: "destructive" }),
+            () => toast({ title: `Couldn't copy “${ev.event_title}”`, description: i18nT("checkYourConnectionAndTry"), variant: "destructive" }),
         );
     }, [selfId, openDialog, toast, post]);
 
@@ -718,9 +721,9 @@ export function CalendarApp() {
     const menuItems = (ev: CalendarEventInterface, copy: (text: string, message: string) => unknown) => [
         { label: ev.event_source?.open ?? "Open", onSelect: () => openFull(ev.event_uuid) },
         // gcal-14: no copy; the source's link.
-        ...(ev.event_source ? [] : [{ label: "Duplicate", onSelect: () => duplicate(ev) }]),
-        { label: "Copy link", onSelect: () => void copy(new URL(ev.event_source?.href ?? calendarRoute({ event: ev.event_uuid }), window.location.origin).toString(), "Link copied") },
-        ...(canMove(ev.event_uuid) ? [{ label: "Delete", destructive: true, onSelect: () => askDelete(ev) }] : []),
+        ...(ev.event_source ? [] : [{ label: i18nT("duplicate"), onSelect: () => duplicate(ev) }]),
+        { label: i18nT("copyLink"), onSelect: () => void copy(new URL(ev.event_source?.href ?? calendarRoute({ event: ev.event_uuid }), window.location.origin).toString(), "Link copied") },
+        ...(canMove(ev.event_uuid) ? [{ label: i18nT("delete"), destructive: true, onSelect: () => askDelete(ev) }] : []),
     ];
 
     // ---- keys ---------------------------------------------------------------
@@ -798,7 +801,7 @@ export function CalendarApp() {
 
     const panel = (
         <Calendars.View
-            fallback={<div role="status" aria-label="Loading your calendars" className="h-[420px]" />}
+            fallback={<div role="status" aria-label={i18nT("loadingYourCalendars")} className="h-[420px]" />}
             render={(m) => (
                 <m.CalendarsPanel
                     anchor={anchor}
@@ -857,7 +860,7 @@ export function CalendarApp() {
                 />
                 <div>
                     <h2 className="pb-1.5 text-meta font-medium text-ink-2">
-                        {isSameDay(anchor, now) ? "Today" : format(anchor, "EEEE")} · {dayItems.length} {dayItems.length === 1 ? "item" : "items"}
+                        {isSameDay(anchor, now) ? i18nT("today") : format(anchor, "EEEE")} · {dayItems.length} {dayItems.length === 1 ? "item" : "items"}
                     </h2>
                     <div className="grid gap-0.5">
                         {dayItems.map((it) => (
@@ -870,7 +873,7 @@ export function CalendarApp() {
                                 ) : null}
                             </HueBlock>
                         ))}
-                        {dayItems.length === 0 ? <p className="text-ui-sm text-ink-3">A clear day.</p> : null}
+                        {dayItems.length === 0 ? <p className="text-ui-sm text-ink-3">{i18nT("aClearDay")}</p> : null}
                     </div>
                 </div>
             </div>
@@ -883,16 +886,15 @@ export function CalendarApp() {
         () => (
             <>
                 <div className="ml-1 flex shrink-0 items-center" data-touch-group="">
-                    <Button variant="ghost" size="icon-sm" onClick={() => stepBy(-1)} aria-label={`Previous ${unit}`} title={`Previous ${unit} · ${calendarKeyHint("previous")}`}>
+                    <Button variant="ghost" size="icon-sm" onClick={() => stepBy(-1)} aria-label={i18nT("previous", { value0: (unit) })} title={i18nT("previous2", { value0: (unit), value1: (calendarKeyHint("previous")) })}>
                         <ChevronLeft />
                     </Button>
-                    <Button variant="ghost" size="icon-sm" onClick={() => stepBy(1)} aria-label={`Next ${unit}`} title={`Next ${unit} · ${calendarKeyHint("next")}`}>
+                    <Button variant="ghost" size="icon-sm" onClick={() => stepBy(1)} aria-label={i18nT("next2", { value0: (unit) })} title={i18nT("next3", { value0: (unit), value1: (calendarKeyHint("next")) })}>
                         <ChevronRight />
                     </Button>
                 </div>
-                <Button variant="secondary" size="xs" onClick={toToday} title={`Today · ${calendarKeyHint("today")}`}>
-                    Today
-                </Button>
+                <Button variant="secondary" size="xs" onClick={toToday} title={i18nT("today2", { value0: (calendarKeyHint("today")) })}>
+                    {i18nT("today")}</Button>
             </>
         ),
         [unit, stepBy, toToday],
@@ -914,14 +916,14 @@ export function CalendarApp() {
             !railShown ? (
             <Popover open={calendarsOpen} onOpenChange={setCalendarsOpen}>
                 <PopoverTrigger asChild>
-                    <Button variant="ghost" size="sm" data-calendars-trigger="" aria-label={syncNote ? `Calendars, ${syncNote}` : "Calendars"} onPointerEnter={ahead(Calendars)} onFocus={ahead(Calendars)}>
+                    <Button variant="ghost" size="sm" data-calendars-trigger="" aria-label={syncNote ? `Calendars, ${syncNote}` : i18nT("calendars")} onPointerEnter={ahead(Calendars)} onFocus={ahead(Calendars)}>
                         {/* Google or Outlook stopped answering (C9, B7): a danger dot; one that can't be read (gcal-18): amber. */}
                         <span className="relative flex">
                             <CalendarDays />
                             {syncTone ? <span aria-hidden="true" {...{ [syncTone === "danger" ? "data-sync-broken" : "data-sync-stale"]: "" }} className={cn("absolute -right-0.5 -top-0.5 size-1.5 rounded-full ring-2 ring-sheet", syncTone === "danger" ? "bg-destructive" : "bg-warning")} /> : null}
                         </span>
                         {/* On a narrow sheet the icon and its colours carry it, so the period keeps its room. */}
-                        <span className="hidden @[61rem]/calhead:inline">Calendars</span>
+                        <span className="hidden @[61rem]/calhead:inline">{i18nT("calendars")}</span>
                         {/* The calendars on show, as the grid draws them: yours, and Google's events in Google's
                             (Outlook's move brings calendars of your own, each in its own hue: DESIGN-BUILD-118 F2). */}
                         <span className="flex items-center gap-0.5" aria-hidden="true" data-calendar-dots="">
@@ -946,9 +948,9 @@ export function CalendarApp() {
                     <Button
                         variant="ghost"
                         size="sm"
-                        aria-label="View options"
+                        aria-label={i18nT("viewOptions")}
                         aria-pressed={customShown}
-                        title="View options"
+                        title={i18nT("viewOptions")}
                         data-view-options-trigger=""
                         // Chosen (a custom view) and open are states, not actions: icon and words in ink, never the accent.
                         data-tone="neutral"
@@ -988,13 +990,13 @@ export function CalendarApp() {
                                     setSearchOpen(false);
                                 }
                             }}
-                            placeholder="Search events"
-                            aria-label="Search events"
+                            placeholder={i18nT("searchEvents")}
+                            aria-label={i18nT("searchEvents")}
                             className="min-w-0 flex-1 bg-transparent text-ui-sm text-ink outline-none placeholder:text-ink-3"
                         />
                         <button
                             type="button"
-                            aria-label="Close search"
+                            aria-label={i18nT("closeSearch")}
                             data-touch-target=""
                             onClick={() => {
                                 setSearchQuery("");
@@ -1006,7 +1008,7 @@ export function CalendarApp() {
                         </button>
                     </div>
                 ) : (
-                    <Button variant="ghost" size="icon-sm" className="@max-[52rem]/calhead:hidden" aria-label="Search events" title={`Search · ${calendarKeyHint("search")}`} onClick={() => setSearchOpen(true)}>
+                    <Button variant="ghost" size="icon-sm" className="@max-[52rem]/calhead:hidden" aria-label={i18nT("searchEvents")} title={i18nT("search3", { value0: (calendarKeyHint("search")) })} onClick={() => setSearchOpen(true)}>
                         <Search />
                     </Button>
                 )}
@@ -1022,9 +1024,9 @@ export function CalendarApp() {
                     <Button
                         variant="ghost"
                         size="sm"
-                        aria-label="Tasks"
+                        aria-label={i18nT("tasks")}
                         aria-pressed={tasksShown}
-                        title="Your open tasks, to drag onto the calendar"
+                        title={i18nT("yourOpenTasksToDrag")}
                         data-tone="neutral"
                         className="aria-pressed:text-ink"
                         onClick={() => flip("tasks")}
@@ -1032,19 +1034,19 @@ export function CalendarApp() {
                         onFocus={ahead(Tasks)}
                     >
                         <ListTodo />
-                        <span className="hidden @[64rem]/calhead:inline">Tasks</span>
+                        <span className="hidden @[64rem]/calhead:inline">{i18nT("tasks")}</span>
                     </Button>
-                    <Button ref={planButton} variant="ghost" size="sm" aria-label="Plan my week" aria-pressed={planShown} title="A plan for your open tasks, to confirm" data-tone="neutral" className="aria-pressed:text-ink" onClick={() => flip("plan")} onPointerEnter={ahead(Plan)} onFocus={ahead(Plan)}>
+                    <Button ref={planButton} variant="ghost" size="sm" aria-label={i18nT("planMyWeek")} aria-pressed={planShown} title={i18nT("aPlanForYourOpen")} data-tone="neutral" className="aria-pressed:text-ink" onClick={() => flip("plan")} onPointerEnter={ahead(Plan)} onFocus={ahead(Plan)}>
                         <Sparkles />
-                        <span className="hidden @[64rem]/calhead:inline">Plan my week</span>
+                        <span className="hidden @[64rem]/calhead:inline">{i18nT("planMyWeek")}</span>
                     </Button>
                     </>
                 ) : null}
                 <Button
                     size="sm"
                     onClick={newEvent}
-                    title={`New event · ${calendarKeyHint("newEvent")}`}
-                    aria-label="New event"
+                    title={i18nT("newEvent", { value0: (calendarKeyHint("newEvent")) })}
+                    aria-label={i18nT("newEvent2")}
                     data-new-event=""
                     onPointerEnter={ahead(EventDialog)}
                     onFocus={ahead(EventDialog)}
@@ -1054,7 +1056,7 @@ export function CalendarApp() {
                     {/* Under 57rem of header (a tablet's 768 beside the rail) the words go
                         and the plus stays, so the period's title keeps "12–18 Oct": it
                         was cut to "12–18 …" there. */}
-                    <span className="hidden @[57rem]/calhead:inline">New event</span>
+                    <span className="hidden @[57rem]/calhead:inline">{i18nT("newEvent2")}</span>
                     {/* The hint goes first when the sheet narrows (kbd sets its own display, so a wrapper hides it). */}
                     <span className="hidden @[60rem]/calhead:contents">
                         <kbd className="kbd" aria-hidden="true">
@@ -1085,7 +1087,7 @@ export function CalendarApp() {
     return (
         <div ref={printRoot} className="relative flex h-full w-full overflow-hidden bg-sheet" data-calendar="" data-print-root="" onContextMenu={onContextMenu}>
             <div className="flex h-full min-w-0 flex-1 flex-col overflow-hidden">
-                <h1 className="sr-only">Calendar</h1>
+                <h1 className="sr-only">{i18nT("calendar")}</h1>
                 {isMobile ? (
                     <PhoneBar
                         titles={titles}
@@ -1341,10 +1343,12 @@ function usePress(shown: CalendarView, onPick: (v: CalendarView) => void, wanted
 }
 
 const ViewSwitch = memo(function ViewSwitch({ shown, onPick, wanted }: { shown: CalendarView; onPick: (v: CalendarView) => void; wanted: Wanted }) {
+      const { t: i18nT } = useTranslation();
+    
     const [pressed, press] = usePress(shown, onPick, wanted);
     const at = VIEWS.findIndex((v) => v.id === pressed);
     return (
-        <div role="group" aria-label="View" data-calendar-views="" className="relative flex rounded-lg bg-sunken p-0.5 [--seg:64px] @max-[52rem]/calhead:[--seg:52px]">
+        <div role="group" aria-label={i18nT("view")} data-calendar-views="" className="relative flex rounded-lg bg-sunken p-0.5 [--seg:64px] @max-[52rem]/calhead:[--seg:52px]">
             <span
                 aria-hidden="true"
                 data-thumb=""
@@ -1424,6 +1428,8 @@ const PhoneBar = memo(function PhoneBar({
     onPlan?: () => void;
     loading: boolean;
 }) {
+      const { t: i18nT } = useTranslation();
+    
     const days = Array.from({ length: 7 }, (_, i) => addDays(start, i));
     const [pressed, press] = usePress(view, onView, wanted);
     // Year too: reached by Y or 6, it is a view the switch shows as the one on.
@@ -1438,37 +1444,36 @@ const PhoneBar = memo(function PhoneBar({
                 {view === "month" ? (
                     // A month's arrows on a phone: a touch group 16 px apart (app/phone.css F3b), so a tap lands on its own arrow.
                     <div className="flex shrink-0 items-center" data-month-step="" data-touch-group="">
-                        <Button variant="ghost" size="icon-sm" aria-label="Previous month" onClick={() => goTo(addMonths(anchor, -1))}>
+                        <Button variant="ghost" size="icon-sm" aria-label={i18nT("previousMonth")} onClick={() => goTo(addMonths(anchor, -1))}>
                             <ChevronLeft />
                         </Button>
-                        <Button variant="ghost" size="icon-sm" aria-label="Next month" onClick={() => goTo(addMonths(anchor, 1))}>
+                        <Button variant="ghost" size="icon-sm" aria-label={i18nT("nextMonth")} onClick={() => goTo(addMonths(anchor, 1))}>
                             <ChevronRight />
                         </Button>
                     </div>
                 ) : null}
                 <div data-page-actions="" className="flex items-center gap-1.5">
                     <Button variant="secondary" size="sm" onClick={() => goTo(new Date())}>
-                        Today
-                    </Button>
+                        {i18nT("today")}</Button>
                     <Week.View fallback={<i className="w-8" />} render={(m) => <m.WeekButton week={{ current: start }} />} />
                     {onTasks ? (
-                        <Button variant="ghost" size="icon-sm" aria-label="Tasks" onClick={onTasks}>
+                        <Button variant="ghost" size="icon-sm" aria-label={i18nT("tasks")} onClick={onTasks}>
                             <ListTodo />
                         </Button>
                     ) : null}
                     {onPlan ? (
-                        <Button variant="ghost" size="icon-sm" aria-label="Plan my week" onClick={onPlan}>
+                        <Button variant="ghost" size="icon-sm" aria-label={i18nT("planMyWeek")} onClick={onPlan}>
                             <Sparkles />
                         </Button>
                     ) : null}
-                    <Button size="icon" aria-label="New event" onClick={onNew}>
+                    <Button size="icon" aria-label={i18nT("newEvent2")} onClick={onNew}>
                         <Plus />
                     </Button>
                 </div>
             </div>
             {view !== "month" ? (
                 <div className="flex items-center px-1 pb-2">
-                    <Button variant="ghost" size="icon-sm" aria-label="Previous week" onClick={() => goTo(addDays(anchor, -7))}>
+                    <Button variant="ghost" size="icon-sm" aria-label={i18nT("previousWeek")} onClick={() => goTo(addDays(anchor, -7))}>
                         <ChevronLeft />
                     </Button>
                     <div className="grid flex-1 grid-cols-7" data-week-strip="">
@@ -1479,12 +1484,12 @@ const PhoneBar = memo(function PhoneBar({
                             </div>
                         ))}
                     </div>
-                    <Button variant="ghost" size="icon-sm" aria-label="Next week" onClick={() => goTo(addDays(anchor, 7))}>
+                    <Button variant="ghost" size="icon-sm" aria-label={i18nT("nextWeek")} onClick={() => goTo(addDays(anchor, 7))}>
                         <ChevronRight />
                     </Button>
                 </div>
             ) : null}
-            <div role="group" aria-label="View" data-calendar-views="" className="mx-3 mb-2 grid grid-cols-4 rounded-lg bg-sunken p-0.5">
+            <div role="group" aria-label={i18nT("view")} data-calendar-views="" className="mx-3 mb-2 grid grid-cols-4 rounded-lg bg-sunken p-0.5">
                 {phoneViews.map((v) => (
                     <button
                         key={v}
@@ -1504,9 +1509,11 @@ const PhoneBar = memo(function PhoneBar({
 
 /** Loading, said as a breathing dot beside the period (content.md C02), never a bar. */
 function LoadingDot({ className }: { className?: string }) {
+      const { t: i18nT } = useTranslation();
+    
     return (
         <span role="status" className={cn("flex items-center", className)} data-calendar-loading="">
-            <span className="sr-only">Loading…</span>
+            <span className="sr-only">{i18nT("loading")}</span>
             <span aria-hidden="true" className="calendar-loading-dot size-1.5 rounded-full bg-ink-3" />
         </span>
     );
@@ -1514,8 +1521,10 @@ function LoadingDot({ className }: { className?: string }) {
 
 /** The agenda's shape while it loads: a day heading and rows the size of its own. */
 function AgendaSkeleton() {
+      const { t: i18nT } = useTranslation();
+    
     return (
-        <div role="status" aria-label="Loading the agenda" data-agenda-skeleton="" className="mx-auto w-full max-w-[720px]">
+        <div role="status" aria-label={i18nT("loadingTheAgenda")} data-agenda-skeleton="" className="mx-auto w-full max-w-[720px]">
             {[3, 2].map((rows, d) => (
                 <div key={d} aria-hidden="true">
                     <div className="px-4 pb-1.5 pt-4">

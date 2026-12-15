@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { MentionOptions } from "@tiptap/extension-mention"
 import { PluginKey } from "@tiptap/pm/state"
@@ -106,6 +107,8 @@ type ReferenceListRef = {
  * no Tab and the old tokens.
  */
 const ReferenceList = forwardRef<ReferenceListRef, ReferenceListProps>((props, ref) => {
+    const { t: i18nT } = useTranslation();
+  
   const listRef = useRef<CommandListHandle>(null)
   const rows: CommandListItem[] = useMemo(
     () =>
@@ -146,7 +149,7 @@ const ReferenceList = forwardRef<ReferenceListRef, ReferenceListProps>((props, r
         items={rows}
         query={props.query}
         onSelect={selectItem}
-        empty={<span className="text-ink-3">{props.query?.trim() ? `Nothing called “${props.query}”` : props.emptyHint}</span>}
+        empty={<span className="text-ink-3">{props.query?.trim() ? i18nT("nothingCalled", { value0: (props.query) }) : props.emptyHint}</span>}
       />
     </div>
   )

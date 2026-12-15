@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A public intake form (work.md W46): anyone with the link answers it, page
 // by page, and what they send becomes a task for the team that shared it. No
@@ -76,5 +77,7 @@ export default function IntakeForm({ params }: { params: Promise<{ token: string
 }
 
 function Waiting() {
-  return <Loader2 className="mx-auto my-16 block size-7 animate-spin text-ink-3" aria-label="Opening the form" />
+    const { t: i18nT } = useTranslation();
+  
+  return <Loader2 className="mx-auto my-16 block size-7 animate-spin text-ink-3" aria-label={i18nT("openingTheForm")} />
 }

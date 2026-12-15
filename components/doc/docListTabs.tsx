@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react";
 import { NodeLink } from "@/components/docFiles/NodeLink";
@@ -39,9 +40,13 @@ import { lazyPiece } from "@/lib/lazy/lazyPiece";
  * the tap even with the code in (its reveal throttle), and the sheet opened
  * in 434 ms on a 4x phone.
  */
+function PagesSheetFailed({ onClose }: { onClose: () => void }) {
+    const { t: i18nT } = useTranslation();
+    return <OverlayUnavailable title={i18nT("pagesDidnTOpen")} onClose={onClose} />;
+}
 const pagesSheet = lazyPart<{ onClose: () => void }>(() => import("@/components/docTree/PagesSheet").then((m) => m.default), {
     placeholder: () => null,
-    failed: ({ onClose }) => <OverlayUnavailable title="Pages didn't open" onClose={onClose} />,
+    failed: PagesSheetFailed,
 });
 // Search's results load with the first search (I20): the page opens without them.
 const DocSearchResults = lazyPiece(() => import("@/components/doc/DocSearchResults").then((m) => ({ default: m.DocSearchResults })));
@@ -88,6 +93,8 @@ function useTabCounts(enabled: boolean) {
  * the sidebar's page tree, in a sheet.
  */
 export function DocListTabs() {
+      const { t: i18nT } = useTranslation();
+    
     const pathname = usePathname();
     const searchParams = useSearchParams();
     const router = useRouter();
@@ -206,7 +213,7 @@ export function DocListTabs() {
                 {/* The title row: on a phone the app bar carries the title. */}
                 <div className="flex min-h-14 items-center gap-3 max-sm:hidden">
                     <div className="min-w-0 flex-1">
-                        <h1 className="text-title-1 text-ink">Docs</h1>
+                        <h1 className="text-title-1 text-ink">{i18nT("docs")}</h1>
                         <p className="mt-0.5 text-ui text-ink-2 tabular-nums" aria-live="polite">
                             {heading || " "}
                         </p>
@@ -215,13 +222,13 @@ export function DocListTabs() {
                     <NewDocButton space={newDocSpace} />
                 </div>
                 <div className="flex items-end gap-2">
-                    <UnderlineTabs tabs={tabs} value={searching ? "" : tab} onValueChange={onTab} label="Docs" className="mt-4 min-w-0 flex-1 gap-4 max-sm:mt-0" />
+                    <UnderlineTabs tabs={tabs} value={searching ? "" : tab} onValueChange={onTab} label={i18nT("docs")} className="mt-4 min-w-0 flex-1 gap-4 max-sm:mt-0" />
                     <NodeLink
                         href="/app/doc/trash"
                         className="mb-1.5 inline-flex h-7 shrink-0 items-center gap-1.5 rounded-lg px-2 text-ui-sm text-ink-2 outline-none hover:bg-hover hover:text-ink focus-visible:ring-2 focus-visible:ring-brand"
                     >
                         <Trash2 className="size-3.5" aria-hidden="true" />
-                        <span className="max-sm:sr-only">Trash</span>
+                        <span className="max-sm:sr-only">{i18nT("trash")}</span>
                         {trash !== undefined && trash > 0 && <span className="text-meta tabular-nums text-ink-3">{trash}</span>}
                     </NodeLink>
                 </div>
@@ -267,12 +274,14 @@ export function DocListTabs() {
  * the tap (fluid-06: a hundred of the 545 renders the open cost).
  */
 function PagesButton() {
+      const { t: i18nT } = useTranslation();
+    
     const [open, setOpen] = React.useState(false);
     const close = React.useCallback(() => setOpen(false), []);
     return (
         <>
             <PhoneBarActions>
-                <button type="button" data-touch-target="" onClick={() => setOpen(true)} aria-label="Pages">
+                <button type="button" data-touch-target="" onClick={() => setOpen(true)} aria-label={i18nT("pages")}>
                     <PanelLeft aria-hidden="true" />
                 </button>
             </PhoneBarActions>
@@ -295,6 +304,8 @@ function SearchPill({
     className?: string;
     inputRef?: React.Ref<HTMLInputElement>;
 }) {
+      const { t: i18nT } = useTranslation();
+    
     return (
         <label className={cn("group/search relative flex h-8 items-center gap-2 rounded-lg bg-raised px-2.5 text-ink-3 shadow-e1 focus-within:focus-halo", className)}>
             <Search className="size-3.5 shrink-0" aria-hidden="true" />
@@ -311,13 +322,13 @@ function SearchPill({
                         (e.target as HTMLInputElement).blur();
                     }
                 }}
-                placeholder="Search docs"
-                aria-label="Search docs"
+                placeholder={i18nT("searchDocs")}
+                aria-label={i18nT("searchDocs")}
                 maxLength={200}
                 className="min-w-0 flex-1 bg-transparent text-ui text-ink outline-none placeholder:text-ink-3 max-sm:text-base [&::-webkit-search-cancel-button]:appearance-none"
             />
             {value ? (
-                <button type="button" onClick={onClear} aria-label="Clear search" className="inline-flex size-5 items-center justify-center rounded-sm text-ink-3 hover:bg-hover hover:text-ink max-sm:size-8">
+                <button type="button" onClick={onClear} aria-label={i18nT("clearSearch")} className="inline-flex size-5 items-center justify-center rounded-sm text-ink-3 hover:bg-hover hover:text-ink max-sm:size-8">
                     <X className="size-3.5" />
                 </button>
             ) : (

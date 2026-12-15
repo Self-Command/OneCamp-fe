@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * THE LIST'S DRAG (L-1): a project's tasks moved into the project's one
@@ -179,6 +180,8 @@ const rowOf = (box: HTMLElement | null, id: string) => rowsIn(box).find((r) => r
 
 /** Memoised: it reads the rows from the page when a drag needs them, so a step of the list's window (components/task/listWindow) doesn't draw it again. */
 export const ReorderLayer = React.memo(function ReorderLayer(props: ReorderLayerProps) {
+    const { t: i18nT } = useTranslation();
+  
   const { projectId, manual, options, tasks, box } = props
   const connected = React.useContext(MqttContext) !== null
   const store = React.useContext(ListSelectionContext)
@@ -220,15 +223,14 @@ export const ReorderLayer = React.memo(function ReorderLayer(props: ReorderLayer
   // One function for the list's life: every grip reads it through the layer's context.
   const ask = useStableCallback(() => {
     toast({
-      title: `Sorted by ${live.current.sortedBy ?? "another order"}`,
-      description: "Tasks move by hand in manual order.",
+      title: i18nT("sortedBy2", { value0: (live.current.sortedBy ?? i18nT("anotherOrder")) }),
+      description: i18nT("tasksMoveByHandIn"),
       // A question, not a result: the grip's own mark, in the info tone.
       tone: "info",
       icon: <GripVertical className="size-3.5" aria-hidden="true" />,
       action: (
         <ToastAction altText="Use manual order" onClick={() => live.current.onManual()}>
-          Use manual order
-        </ToastAction>
+          {i18nT("useManualOrder")}</ToastAction>
       ),
     })
   })
@@ -275,7 +277,7 @@ export const ReorderLayer = React.memo(function ReorderLayer(props: ReorderLayer
   const putBack = async (flat: string[], ids: string[], status: Record<string, string>) => {
     flip.current = { rects: measureFlip(box.current) }
     for (const run of undoRuns(flat, ids, status)) if (!(await move(run, live.current.tasks))) return
-    announce(`${called(ids)} put back.`)
+    announce(i18nT("putBack2", { value0: (called(ids)) }))
   }
 
   /** Moves tasks: at once on screen (sliding from `from`, or from where the rows are now), then on the server, with Undo. */
@@ -296,13 +298,12 @@ export const ReorderLayer = React.memo(function ReorderLayer(props: ReorderLayer
     }
     if (!(await move(plan, tasks))) return
     toast({
-      title: plan.ids.length > 1 ? `${plan.ids.length} tasks moved` : "Task moved",
+      title: plan.ids.length > 1 ? i18nT("tasksMoved", { value0: (plan.ids.length) }) : i18nT("taskMoved"),
       description: plan.ids.length > 1 ? undefined : words,
       duration: 5000,
       action: (
         <ToastAction altText="Undo" onClick={() => void putBack(flat, plan.ids, was)}>
-          Undo
-        </ToastAction>
+          {i18nT("undo")}</ToastAction>
       ),
     })
   }
@@ -314,16 +315,16 @@ export const ReorderLayer = React.memo(function ReorderLayer(props: ReorderLayer
     const flat = flatIds()
     const selected = store?.get().selected
     const moving = (selected?.has(anchor) ? flat.filter((id) => selected.has(id)) : [anchor]).filter(editable)
-    if (!moving.length) return announce(`${nameOf(anchor)} can't be moved.`)
+    if (!moving.length) return announce(i18nT("canTBeMoved", { value0: (nameOf(anchor)) }))
     const words = called(moving)
     const ids = idsOf(g)
     const index = stepPlace({ group: ids, moving, by })
-    if (index === null) return announce(`${words} ${moving.length > 1 ? "are" : "is"} already ${by < 0 ? "first" : "last"} in ${g.label}.`)
+    if (index === null) return announce(`${words} ${moving.length > 1 ? "are" : i18nT(i18nT(i18nT("is")))} already ${by < 0 ? "first" : "last"} in ${g.label}.`)
     const { before, after } = dropPlace({ flat, group: ids, index, moving })
     const count = ids.filter((id) => !moving.includes(id)).length + moving.length
     if (rowOf(box.current, anchor)?.contains(document.activeElement)) refocus.current = anchor
     void run({ ids: moving, before, after, status: statusFor(moving, g) })
-    announce(`${words} moved to position ${index + 1} of ${count} in ${g.label}.`)
+    announce(i18nT("movedToPositionOfIn", { value0: (words), value1: (index + 1), value2: (count), value3: (g.label) }))
   }
   const keyMoveRef = React.useRef(keyMove)
   keyMoveRef.current = keyMove
@@ -590,7 +591,7 @@ export const ReorderLayer = React.memo(function ReorderLayer(props: ReorderLayer
     stale.current = false
     measure(true)
     setLift({ task, ids, width: r.width, height: r.height })
-    announce(`Picked up ${called(ids)}. ${whereIs(id)}.`)
+    announce(i18nT("pickedUp", { value0: (called(ids)), value1: (whereIs(id)) }))
     schedule()
   }
 
@@ -620,7 +621,7 @@ export const ReorderLayer = React.memo(function ReorderLayer(props: ReorderLayer
     const t = targetRef.current
     const g = t ? groupByKey(t.group) : undefined
     if (!t || !g) {
-      announce(`Cancelled. ${called(h.ids)} is back in ${whereIs(h.id)}.`)
+      announce(i18nT("cancelledIsBackIn", { value0: (called(h.ids)), value1: (whereIs(h.id)) }))
       return end(true)
     }
     // The rows as they are drawn now, the room open, and the copy where it
@@ -631,7 +632,7 @@ export const ReorderLayer = React.memo(function ReorderLayer(props: ReorderLayer
     const tall = window.innerHeight
     const only = new Set([...rects].filter(([, r]) => r.bottom > -r.height && r.top < tall + r.height).map(([id]) => id))
     const count = idsOf(g).filter((x) => !h.moving.has(x)).length + h.ids.length
-    announce(`Dropped ${called(h.ids)} in ${g.label}, position ${t.index + 1} of ${count}.`)
+    announce(i18nT("droppedInPositionOf", { value0: (called(h.ids)), value1: (g.label), value2: (t.index + 1), value3: (count) }))
     const ghost = keepCopy()
     const ids = h.ids
     end(false)
@@ -642,7 +643,7 @@ export const ReorderLayer = React.memo(function ReorderLayer(props: ReorderLayer
   const onDragCancel = (e: DragCancelEvent) => {
     drag.handlers.onDragCancel(e)
     const h = held.current
-    if (h && !h.asked) announce(`Cancelled. ${called(h.ids)} is back in ${whereIs(h.id)}.`)
+    if (h && !h.asked) announce(i18nT("cancelledIsBackIn", { value0: (called(h.ids)), value1: (whereIs(h.id)) }))
     end(true)
   }
 
@@ -746,6 +747,8 @@ function ProjectTopic({ projectId }: { projectId: string }) {
  * and with the keys' focus on its row, never for a mouse's highlight.
  */
 function Grip({ task, editable }: { task: TaskInfoInterface; editable: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   const layer = React.useContext(ReorderActions) as LayerActions | null
   if (!editable || !layer) return null
   const on = layer.manual
@@ -769,10 +772,10 @@ function Grip({ task, editable }: { task: TaskInfoInterface; editable: boolean }
         if (!on) layer.ask()
       }}
       onClick={on ? undefined : (e) => e.detail === 0 && layer.ask()}
-      aria-label={`Move ${task.task_name}`}
+      aria-label={i18nT("move2", { value0: (task.task_name) })}
       aria-roledescription={on ? "draggable" : undefined}
       aria-describedby={on ? layer.describedBy : undefined}
-      title={on ? "Drag to move" : "Moves in manual order"}
+      title={on ? i18nT("dragToMove") : i18nT("movesInManualOrder")}
       data-reorder-grip=""
       data-drag-handle=""
       className="absolute left-0.5 top-1/2 inline-flex h-6 w-4 -translate-y-1/2 items-center justify-center rounded-sm text-ink-3 opacity-0 outline-none transition-[opacity,color,background-color] duration-[140ms] row-hover:bg-hover row-hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring row-hover-in:opacity-100 kbd:opacity-100 [@media(hover:none)]:opacity-100"

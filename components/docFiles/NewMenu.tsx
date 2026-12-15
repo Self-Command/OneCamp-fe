@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 
@@ -37,18 +38,20 @@ export function NewSplitButton({
   own: string
   className?: string
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const phone = useSheetMode()
   const [open, setOpen] = React.useState(false)
   const items = [
-    { id: "page", label: "Page", icon: FileText, run: onPage },
-    { id: "folder", label: "Folder", icon: Folder, run: onFolder },
-    { id: "upload", label: "Upload files", icon: Upload, run: onUpload },
-    { id: "link", label: "Link", icon: Link2, run: onLink },
+    { id: "page", label: i18nT("page"), icon: FileText, run: onPage },
+    { id: "folder", label: i18nT("folder"), icon: Folder, run: onFolder },
+    { id: "upload", label: i18nT("uploadFiles"), icon: Upload, run: onUpload },
+    { id: "link", label: i18nT("link2"), icon: Link2, run: onLink },
   ]
   const more = (
     <Button
       size="sm"
-      aria-label="More to add"
+      aria-label={i18nT("moreToAdd")}
       disabled={running != null}
       data-new-more=""
       onClick={phone ? () => setOpen(true) : undefined}
@@ -58,17 +61,16 @@ export function NewSplitButton({
     </Button>
   )
   return (
-    <div role="group" aria-label="New" className={cn("inline-flex items-center", className)} data-new-split="">
+    <div role="group" aria-label={i18nT("new")} className={cn("inline-flex items-center", className)} data-new-split="">
       <Button size="sm" onClick={onPage} {...busyWith(running, own)} className="gap-1.5 rounded-r-none">
         <Plus className="size-3.5" aria-hidden="true" />
-        New doc
-      </Button>
+        {i18nT("newDoc")}</Button>
       {phone ? (
         <>
           {more}
           <Drawer detent="menu" open={open} onOpenChange={setOpen}>
             <DrawerContent data-new-sheet="">
-              <DrawerTitle className="px-4 pb-1 pt-3 text-ui-sm font-medium text-ink-2">Add</DrawerTitle>
+              <DrawerTitle className="px-4 pb-1 pt-3 text-ui-sm font-medium text-ink-2">{i18nT("add")}</DrawerTitle>
               <div className="flex flex-col px-2 pb-3">
                 {items.map((i) => (
                   <button

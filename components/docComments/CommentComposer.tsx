@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * The comment composer (docs programme B7; collaboration.md, design gaps):
@@ -71,6 +72,8 @@ export const NO_FILES_HERE = "Files can't be attached to a comment here yet."
 const attributesFor = (label: string) => ({ "aria-label": label, "aria-multiline": "true", role: "textbox" }) as const
 
 export function CommentComposer({ docId, placeholder, label, onSend, onCancel, autoFocus, waitForUse, sendLabel = "Send", uploads = true, className }: CommentComposerProps) {
+      const { t: i18nT } = useTranslation();
+    
     const draft = useCommentDraft(docId)
     const [sending, setSending] = React.useState(false)
     const [error, setError] = React.useState<string | null>(null)
@@ -225,7 +228,7 @@ export function CommentComposer({ docId, placeholder, label, onSend, onCancel, a
                         type="button"
                         variant="ghost"
                         size="icon"
-                        aria-label="Attach files"
+                        aria-label={i18nT("attachFiles")}
                         className={COMPOSER_TOOL}
                         onMouseDown={(e) => e.preventDefault()}
                         onClick={() => fileInput.current?.click()}
@@ -254,12 +257,10 @@ export function CommentComposer({ docId, placeholder, label, onSend, onCancel, a
             ) : (
                 <p className="hidden pt-0.5 text-meta text-ink-3 group-focus-within/composer:block">
                     <kbd className="kbd">{mod}</kbd>
-                    <kbd className="kbd ml-0.5">⏎</kbd> to send
-                    {onCancel && (
+                    <kbd className="kbd ml-0.5">⏎</kbd> {i18nT("toSend")}{onCancel && (
                         <>
                             {" · "}
-                            <kbd className="kbd">esc</kbd> to cancel
-                        </>
+                            <kbd className="kbd">esc</kbd> {i18nT("toCancel")}</>
                     )}
                 </p>
             )}

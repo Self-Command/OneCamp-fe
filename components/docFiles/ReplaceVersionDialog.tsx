@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 
@@ -20,6 +21,8 @@ import { uploadDocFileVersion } from "@/services/docFilesService"
  * (a transform, not a width), and a failure is said in place.
  */
 export function ReplaceVersionDialog({ file, onClose }: { file: { id: string; title: string }; onClose: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [chosen, setChosen] = React.useState<File | null>(null)
   const [note, setNote] = React.useState("")
   const [pct, setPct] = React.useState<number | null>(null)
@@ -49,28 +52,27 @@ export function ReplaceVersionDialog({ file, onClose }: { file: { id: string; ti
     try {
       const version = await uploadDocFileVersion(file.id, chosen, note, { onProgress: setPct, signal: request.signal })
       if (request.signal.aborted) return
-      toast({ title: `“${name}” is now version ${version.n}`, description: note.trim() || undefined })
+      toast({ title: i18nT("isNowVersion", { value0: (name), value1: (version.n) }), description: note.trim() || undefined })
       onClose()
     } catch (e) {
       if (request.signal.aborted) return
       setPct(null)
-      setError(apiErrorMessage(e, "The new version didn't upload. Try again in a moment."))
+      setError(apiErrorMessage(e, i18nT("theNewVersionDidnT")))
     }
   }
 
   return (
     <ChromeSheet
       onClose={close}
-      title="Replace with a new version"
-      description={`Everyone sees the new version of “${name}”. The earlier ones stay in See all versions.`}
+      title={i18nT("replaceWithANewVersion")}
+      description={i18nT("everyoneSeesTheNewVersion", { value0: (name) })}
       data-replace-version-dialog=""
       footer={
         <>
           <Button variant="ghost" size="sm" onClick={close}>
-            Cancel
-          </Button>
-          <Button size="sm" busy={busy} disabled={!chosen} onClick={() => void upload()} aria-label="Upload new version" className="tabular-nums">
-            {busy ? `Uploading… ${pct}%` : "Upload new version"}
+            {i18nT("cancel")}</Button>
+          <Button size="sm" busy={busy} disabled={!chosen} onClick={() => void upload()} aria-label={i18nT("uploadNewVersion")} className="tabular-nums">
+            {busy ? i18nT("uploading8", { value0: (pct) }) : i18nT("uploadNewVersion")}
           </Button>
         </>
       }
@@ -85,7 +87,7 @@ export function ReplaceVersionDialog({ file, onClose }: { file: { id: string; ti
             setChosen(f)
             setError("")
           }}
-          label="Choose the new version"
+          label={i18nT("chooseTheNewVersion")}
         />
         {busy ? (
           <span aria-hidden="true" className="block h-1 overflow-hidden rounded-sm bg-press">
@@ -93,8 +95,8 @@ export function ReplaceVersionDialog({ file, onClose }: { file: { id: string; ti
           </span>
         ) : null}
       </div>
-      <Field label="What changed (optional)" help="Shown with this version in See all versions.">
-        <Textarea rows={2} maxLength={280} value={note} placeholder="Signed by the client" onChange={(e) => setNote(e.target.value)} />
+      <Field label={i18nT("whatChangedOptional")} help="Shown with this version in See all versions.">
+        <Textarea rows={2} maxLength={280} value={note} placeholder={i18nT("signedByTheClient")} onChange={(e) => setNote(e.target.value)} />
       </Field>
       <InlineError>{error}</InlineError>
     </ChromeSheet>

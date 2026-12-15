@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useAppRouter } from "@/lib/navigation/appRouter";
 import { useDispatch } from "react-redux";
@@ -14,6 +15,8 @@ import { app_board_path } from "@/types/paths";
 // InlineBoardCreator flow without the inline title input (kept minimal for the
 // compact mobile top bar; the title is editable on the board itself).
 export function MobileBoardCreateButton() {
+      const { t: i18nT } = useTranslation();
+    
     const router = useAppRouter();
     const dispatch = useDispatch();
     const { makeRequest, isSubmitting } = usePost();
@@ -32,7 +35,7 @@ export function MobileBoardCreateButton() {
     };
 
     return (
-        <Button variant="ghost" size="icon" className="h-11 w-11" onClick={createBoard} disabled={isSubmitting} aria-label="New board">
+        <Button variant="ghost" size="icon" className="h-11 w-11" onClick={createBoard} disabled={isSubmitting} aria-label={i18nT("newBoard")}>
             {isSubmitting ? <Loader2 className="h-5 animate-spin" /> : <Plus className="h-5" />}
         </Button>
     );

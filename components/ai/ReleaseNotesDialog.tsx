@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * ReleaseNotesDialog — draft user-facing release notes from the pull requests
@@ -27,6 +28,8 @@ const ReleaseNotesDialog: React.FC<{
   onOpenChange: (v: boolean) => void
   onDraftSocial?: (notes: string) => void
 }> = ({ open, onOpenChange, onDraftSocial }) => {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const [owner, setOwner] = useState("")
   const [repo, setRepo] = useState("")
@@ -37,7 +40,7 @@ const ReleaseNotesDialog: React.FC<{
 
   const generate = async () => {
     if (!owner.trim() || !repo.trim()) {
-      toast({ title: "Enter the repository owner and name", variant: "destructive" })
+      toast({ title: i18nT("enterTheRepositoryOwnerAnd"), variant: "destructive" })
       return
     }
     setLoading(true)
@@ -48,7 +51,7 @@ const ReleaseNotesDialog: React.FC<{
     } catch (e) {
       const msg = e instanceof Error ? e.message : "Failed to draft release notes"
       saysWriteFailure(e)
-      toast({ title: "Couldn't draft", description: msg, variant: "destructive" })
+      toast({ title: i18nT("couldnTDraft"), description: msg, variant: "destructive" })
     } finally {
       setLoading(false)
     }
@@ -61,7 +64,7 @@ const ReleaseNotesDialog: React.FC<{
       setCopied(true)
       setTimeout(() => setCopied(false), 1500)
     } catch {
-      toast({ title: "Couldn't copy", variant: "destructive" })
+      toast({ title: i18nT("couldnTCopy"), variant: "destructive" })
     }
   }
 
@@ -70,34 +73,32 @@ const ReleaseNotesDialog: React.FC<{
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-primary" /> Draft release notes
-          </DialogTitle>
+            <Sparkles className="h-4 w-4 text-primary" /> {i18nT("draftReleaseNotes")}</DialogTitle>
           <DialogDescription>
-            Summarise what shipped from a repo&apos;s merged pull requests into a draft you can edit and publish.
-          </DialogDescription>
+            {i18nT("summariseWhatShippedFromA")}</DialogDescription>
         </DialogHeader>
 
         <div className="flex flex-col gap-3">
           <div className="flex flex-col gap-3 sm:flex-row">
             <div className="flex-1 space-y-1">
-              <Label htmlFor="rn-owner" className="text-xs">Owner</Label>
+              <Label htmlFor="rn-owner" className="text-xs">{i18nT("owner")}</Label>
               <Input id="rn-owner" value={owner} onChange={(e) => setOwner(e.target.value)} placeholder="acme" />
             </div>
             <div className="flex-1 space-y-1">
-              <Label htmlFor="rn-repo" className="text-xs">Repository</Label>
+              <Label htmlFor="rn-repo" className="text-xs">{i18nT("repository")}</Label>
               <Input id="rn-repo" value={repo} onChange={(e) => setRepo(e.target.value)} placeholder="webapp" />
             </div>
             <div className="space-y-1">
-              <Label className="text-xs">Window</Label>
+              <Label className="text-xs">{i18nT("window")}</Label>
               <Select value={days} onValueChange={setDays}>
                 <SelectTrigger className="w-full sm:w-28">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="7">Last 7 days</SelectItem>
-                  <SelectItem value="14">Last 14 days</SelectItem>
-                  <SelectItem value="30">Last 30 days</SelectItem>
-                  <SelectItem value="90">Last 90 days</SelectItem>
+                  <SelectItem value="7">{i18nT("last7Days")}</SelectItem>
+                  <SelectItem value="14">{i18nT("last14Days")}</SelectItem>
+                  <SelectItem value="30">{i18nT("last30Days")}</SelectItem>
+                  <SelectItem value="90">{i18nT("last90Days")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -105,7 +106,7 @@ const ReleaseNotesDialog: React.FC<{
 
           <Button onClick={generate} disabled={loading} className="self-start">
             {loading ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Sparkles className="mr-1 h-4 w-4" />}
-            {loading ? "Drafting…" : "Generate"}
+            {loading ? i18nT("drafting") : i18nT("generate")}
           </Button>
 
           {result && (
@@ -113,13 +114,13 @@ const ReleaseNotesDialog: React.FC<{
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs text-muted-foreground">
                   {result.pr_count > 0
-                    ? `Based on ${result.pr_count} merged PR${result.pr_count === 1 ? "" : "s"} in the last ${result.days} days`
-                    : "No merged PRs found in this window"}
+                    ? i18nT("basedOnMergedPRIn", { value0: (result.pr_count), value1: ((result.pr_count === 1 ? "" : i18nT("basedOnMergedPRInS"))), value2: (result.days) })
+                    : i18nT("noMergedPRsFoundIn")}
                 </span>
                 {result.pr_count > 0 && (
                   <Button size="sm" variant="ghost" className="h-7 text-xs gap-1 shrink-0" onClick={copy}>
                     {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-                    {copied ? "Copied" : "Copy"}
+                    {copied ? i18nT("copied") : i18nT("copy2")}
                   </Button>
                 )}
               </div>
@@ -133,8 +134,7 @@ const ReleaseNotesDialog: React.FC<{
                   className="h-7 text-xs gap-1"
                   onClick={() => onDraftSocial(result.notes)}
                 >
-                  <Megaphone className="h-3 w-3" /> Draft social posts from this
-                </Button>
+                  <Megaphone className="h-3 w-3" /> {i18nT("draftSocialPostsFromThis")}</Button>
               )}
             </div>
           )}

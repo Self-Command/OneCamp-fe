@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * The list of who is in the call, in the stage's side column where the
@@ -51,6 +52,8 @@ const TOOL_ICONS: Partial<Record<PersonAction["action"], React.ReactNode>> = {
  * (DESIGN-BUILD-18, 26 Oct).
  */
 function LetEveryone({ switches, onHold }: { switches: HoldSwitch[]; onHold: (what: CallHold, held: boolean) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const titleId = React.useId()
   const summaryId = React.useId()
   const summary = heldSummary(switches.filter((s) => !s.on).map((s) => s.what))
@@ -59,7 +62,7 @@ function LetEveryone({ switches, onHold }: { switches: HoldSwitch[]; onHold: (wh
       <PopoverTrigger asChild>
         <button
           type="button"
-          aria-label="Let everyone"
+          aria-label={i18nT("letEveryone")}
           aria-describedby={summaryId}
           // A step out on each side, so its hover is a row's and its words stay in line with the switches'.
           className="-mx-1.5 mt-2 flex min-h-8 w-[calc(100%+0.75rem)] items-center justify-between gap-3 rounded-[8px] px-1.5 text-left [@media(pointer:coarse)]:min-h-11"
@@ -67,7 +70,7 @@ function LetEveryone({ switches, onHold }: { switches: HoldSwitch[]; onHold: (wh
           {...ix("row")}
         >
           <span className="flex min-w-0 flex-col">
-            <span className="text-ui-sm text-ink-2">Let everyone</span>
+            <span className="text-ui-sm text-ink-2">{i18nT("letEveryone")}</span>
             {/* The line wraps to two rather than cutting a word, at every width (DESIGN-BUILD-19, 26 Oct). */}
             <span id={summaryId} className="line-clamp-2 text-meta text-ink-3">
               {summary}
@@ -79,8 +82,7 @@ function LetEveryone({ switches, onHold }: { switches: HoldSwitch[]; onHold: (wh
       <PopoverContent side="left" align="start" aria-labelledby={titleId} className={cn(CALL_SURFACE, "w-72 max-w-[calc(100vw-24px)] p-3")} data-call-holds-switches="">
         {/* A phone's sheet is headed as a person's is; beside the panel it's a group label. */}
         <p id={titleId} className="text-micro text-ink-3 max-sm:pt-1 max-sm:text-ui-sm max-sm:font-medium max-sm:text-[#EEEEF0]">
-          Let everyone
-        </p>
+          {i18nT("letEveryone")}</p>
         {switches.map((h) => (
           <ToolSwitch key={h.what} label={h.label} checked={h.on} onChange={(on) => onHold(h.what, !on)} />
         ))}
@@ -131,6 +133,8 @@ export default function CallPeoplePanel({
   /** Whether the call has a chat to hold: a conversation's call (its thread). */
   hasChat?: boolean
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const titleId = React.useId()
   // The panel takes focus as it opens, on its heading with no ring, as a dialog does (focusSelf).
   const headingRef = React.useRef<HTMLHeadingElement>(null)
@@ -153,18 +157,17 @@ export default function CallPeoplePanel({
     ) : null
   return (
     <aside
-      aria-label="People"
+      aria-label={i18nT("people")}
       data-call-people=""
       className={CALL_SIDE_PANEL}
     >
       <div className="flex shrink-0 items-center justify-between border-b border-white/[0.06] px-4 py-3">
         <h2 ref={headingRef} tabIndex={-1} id={titleId} className="flex items-baseline gap-2 text-heading leading-tight outline-none">
-          People
-          <span className="text-ui-sm font-medium tabular-nums text-ink-3">{people.length}</span>
+          {i18nT("people")}<span className="text-ui-sm font-medium tabular-nums text-ink-3">{people.length}</span>
         </h2>
         <div className="flex shrink-0 items-center gap-1.5">
           {invite ? <InviteWordShown.Provider value>{invite}</InviteWordShown.Provider> : null}
-          <Button data-tone="light" aria-label="Close People" variant="ghost" size="icon" onClick={onClose} className="h-8 w-8 rounded-lg text-ink-3 hover:text-foreground">
+          <Button data-tone="light" aria-label={i18nT("closePeople")} variant="ghost" size="icon" onClick={onClose} className="h-8 w-8 rounded-lg text-ink-3 hover:text-foreground">
             <X className="h-4 w-4" />
           </Button>
         </div>
@@ -173,8 +176,7 @@ export default function CallPeoplePanel({
       {buttons.length > 0 || lockable || muteOnEntry || letEveryone.length > 0 ? (
         <div className="shrink-0 border-b border-white/[0.06] px-3 pt-2 pb-2.5" role="group" aria-labelledby={toolsId} data-call-tools="">
           <p id={toolsId} className="mb-1.5 text-micro text-ink-3">
-            Run the call
-          </p>
+            {i18nT("runTheCall")}</p>
           {buttons.length > 0 ? (
             <div className="flex flex-wrap gap-1.5">
               {buttons.map((t) => (
@@ -188,13 +190,13 @@ export default function CallPeoplePanel({
           {/* Lasting states are switches: a lock is on until someone turns it off. */}
           {lockable ? (
             <ToolSwitch
-              label="Lock the call"
+              label={i18nT("lockTheCall")}
               help="Nobody new can join"
               checked={!!settings?.locked}
               onChange={(on) => onAction?.({ action: on ? "lock" : "unlock", label: on ? "Lock call" : "Unlock call" })}
             />
           ) : null}
-          {muteOnEntry && onMuteOnEntry ? <ToolSwitch label="People join muted" checked={!!settings?.muteOnEntry} onChange={(on) => onMuteOnEntry(on)} /> : null}
+          {muteOnEntry && onMuteOnEntry ? <ToolSwitch label={i18nT("peopleJoinMuted")} checked={!!settings?.muteOnEntry} onChange={(on) => onMuteOnEntry(on)} /> : null}
           {letEveryone.length > 0 && onHold ? <LetEveryone switches={letEveryone} onHold={onHold} /> : null}
         </div>
       ) : null}
@@ -233,13 +235,13 @@ export default function CallPeoplePanel({
                 {!p.micOn ? (
                   <span className="text-[#FF8086]">
                     <MicOff aria-hidden />
-                    <span className="sr-only">Microphone off</span>
+                    <span className="sr-only">{i18nT("microphoneOff")}</span>
                   </span>
                 ) : null}
                 {!p.cameraOn ? (
                   <span>
                     <VideoOff aria-hidden />
-                    <span className="sr-only">Camera off</span>
+                    <span className="sr-only">{i18nT("cameraOff")}</span>
                   </span>
                 ) : null}
               </span>

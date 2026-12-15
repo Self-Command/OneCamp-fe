@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { OWN_ERRORS } from "@/lib/axiosInstance"
@@ -43,6 +44,8 @@ function RowsLoading() {
 // take the panel's height rather than a block's) draw it. onRemove takes a
 // table that's gone out of where it's shown, when the reader may.
 export function TableEmbed({ tableId, selected = false, onRemove, fill = false }: { tableId: string; selected?: boolean; onRemove?: () => void; fill?: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   // A guest reading a shared doc has no session, and the link shares the doc,
   // not its tables: nothing is fetched for them (a 401 would sign the page out).
   const guest = useGuestReader()
@@ -84,7 +87,7 @@ export function TableEmbed({ tableId, selected = false, onRemove, fill = false }
   const rowCount = bundle?.row_count ?? bundle?.rows?.length ?? 0
   if (guest) {
     return (
-      <EmbedCard kind="table" tile={<TableGlyph size="sm" icon={null} id={tableId} />} title="Table" bodyClassName="relative">
+      <EmbedCard kind="table" tile={<TableGlyph size="sm" icon={null} id={tableId} />} title={i18nT("table")} bodyClassName="relative">
         <EmbedGone message="This table isn't shared through this link." />
       </EmbedCard>
     )
@@ -94,7 +97,7 @@ export function TableEmbed({ tableId, selected = false, onRemove, fill = false }
       kind="table"
       selected={selected}
       tile={<TableGlyph size="sm" icon={gone ? null : bundle?.table?.icon} id={tableId} />}
-      title={gone ? "Table unavailable" : bundle?.table?.name || (isLoading ? "Loading table…" : "Table")}
+      title={gone ? i18nT("tableUnavailable") : bundle?.table?.name || (isLoading ? i18nT("loadingTable2") : i18nT("table"))}
       meta={showGrid ? `${rowCount} ${rowCount === 1 ? "row" : "rows"}` : undefined}
       // Only offer "Open" when the table is reachable: a dead link would error in the new tab.
       openHref={tableId && showGrid ? tablePath(tableId) : undefined}

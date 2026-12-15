@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import type { SlotProps } from "@/components/docEditor/registry/types"
@@ -11,7 +12,9 @@ import { OverlayUnavailable } from "@/lib/lazy/overlayUnavailable"
 // The menu and the sheet load on first use; the host only listens.
 // The menu's code can't come (no network): it says so, as every lazy overlay does, and closes; the next open asks again.
 function MenuUnavailable({ onClose }: { onClose(refocus: boolean): void }) {
-  return <OverlayUnavailable title="Couldn't open block options" onClose={() => onClose(true)} />
+    const { t: i18nT } = useTranslation();
+  
+  return <OverlayUnavailable title={i18nT("couldnTOpenBlockOptions")} onClose={() => onClose(true)} />
 }
 const BlockMenuPopover = lazyPiece(() => import("./BlockMenuPopover"), { failed: MenuUnavailable })
 const BlockSheet = lazyPiece(() => import("./BlockSheet"), { failed: MenuUnavailable })

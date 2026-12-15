@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * AgentWorkRow — one live agent job, rendered identically wherever it appears.
@@ -84,6 +85,8 @@ const AgentWorkRowUngated: React.FC<{
   hideWhere?: boolean
   className?: string
 }> = ({ item, onChanged, onError, hideWhere, className }) => {
+    const { t: i18nT } = useTranslation();
+  
   const [stopping, setStopping] = useState(false)
   // Optimistic: the moment a stop is accepted the row reads "Stopping…", even
   // before the poll comes back with the server's state.
@@ -119,7 +122,7 @@ const AgentWorkRowUngated: React.FC<{
         <span className="flex flex-wrap items-baseline gap-x-1.5">
           <span className="truncate text-sm font-medium">{item.agent_name}</span>
           <span className={cn("text-2xs", meta.attention ? "font-medium text-warning-ink" : "text-muted-foreground")}>
-            · {stale ? "No progress for a while" : meta.label}
+            · {stale ? i18nT("noProgressForAWhile") : meta.label}
           </span>
           {!hideWhere && <span className="text-2xs text-ink-3">· {item.where}</span>}
           {/* Who asked. Placed before the timestamp because attribution answers
@@ -128,7 +131,7 @@ const AgentWorkRowUngated: React.FC<{
               row. Omitted entirely when nobody asked (a scheduled routine), since
               "for nobody" is worse than silence. */}
           {item.requested_by && (
-            <span className="text-2xs text-ink-3">· for {item.requested_by}</span>
+            <span className="text-2xs text-ink-3">{i18nT("for3")}{" "}{item.requested_by}</span>
           )}
           <span className="text-2xs text-ink-3">· {formatTimeForReplyCount(item.updated_at)}</span>
         </span>
@@ -157,7 +160,7 @@ const AgentWorkRowUngated: React.FC<{
                 {o}
               </span>
             ))}
-            <span className="self-center text-2xs text-ink-3">· reply with one of these</span>
+            <span className="self-center text-2xs text-ink-3">{i18nT("replyWithOneOfThese")}</span>
           </span>
         )}
       </span>
@@ -166,8 +169,8 @@ const AgentWorkRowUngated: React.FC<{
           type="button"
           onClick={stop}
           disabled={stopping}
-          title={`Stop ${item.agent_name}`}
-          aria-label={`Stop ${item.agent_name}'s current work`}
+          title={i18nT("stop2", { value0: (item.agent_name) })}
+          aria-label={i18nT("stopSCurrentWork", { value0: (item.agent_name) })}
           className={cn(
             // Touch-first sizing: a comfortable tap target by default, trimmed
             // only where a fine pointer makes a smaller one usable.
@@ -184,8 +187,7 @@ const AgentWorkRowUngated: React.FC<{
           )}
         >
           <CircleStop className="h-3.5 w-3.5" />
-          Stop
-        </button>
+          {i18nT("stop")}</button>
       )}
     </li>
   )

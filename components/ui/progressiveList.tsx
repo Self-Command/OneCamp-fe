@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { memo, type ReactNode } from "react"
 import {LoadingStateCircle} from "@/components/loading/loadingStateCircle";
@@ -46,6 +47,8 @@ function ProgressiveListInner<T>({
                                      itemClassName,
                                      ...options
                                  }: ProgressiveListProps<T>) {
+      const { t: i18nT } = useTranslation();
+    
     const { visibleItems, hasMore, loadMoreRef } = useProgressiveList(items, options)
 
     // Empty state
@@ -66,7 +69,7 @@ function ProgressiveListInner<T>({
                     {loadingIndicator ?? (
                         <div className="flex items-center text-xs text-muted-foreground">
                             <LoadingStateCircle />
-                            <span>Loading more…</span>
+                            <span>{i18nT("loadingMore")}</span>
                         </div>
                     )}
                 </div>

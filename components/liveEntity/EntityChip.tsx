@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { useAppRouter } from "@/lib/navigation/appRouter"
@@ -24,6 +25,8 @@ const CardPopover = lazyPiece(() => import("./EntityCardPopover"))
  * the line was written with.
  */
 export function EntityChip({ kind, id, selected, className }: { kind: string; id: string; selected?: boolean; className?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const spec = entityKind(kind)
   const live = useLiveEntity(kind, id)
   const today = useToday()
@@ -74,7 +77,7 @@ export function EntityChip({ kind, id, selected, className }: { kind: string; id
       body = (
         <>
           <Lock className="size-3.5" aria-hidden="true" />
-          <span>No access</span>
+          <span>{i18nT("noAccess")}</span>
         </>
       )
       break
@@ -83,7 +86,7 @@ export function EntityChip({ kind, id, selected, className }: { kind: string; id
       body = (
         <>
           <Icon className="size-3.5" aria-hidden="true" />
-          <span>Deleted {spec.noun}</span>
+          <span>{i18nT("deleted2")}{" "}{spec.noun}</span>
         </>
       )
       break
@@ -92,7 +95,7 @@ export function EntityChip({ kind, id, selected, className }: { kind: string; id
       body = (
         <>
           <Icon className="size-3.5" aria-hidden="true" />
-          <span>Couldn&apos;t load</span>
+          <span>{i18nT("couldnTLoad")}</span>
           <SaysLoadFailure />
         </>
       )

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * Bring your Slack DMs (chat item 2, the move from Slack). A team on Slack's
@@ -126,6 +127,8 @@ function dayOf(iso?: string): string {
 
 /** What a read noted (a kind Slack didn't give, a file it couldn't), read when opened. */
 function ReadNotes({ job }: { job: SlackImportJob }) {
+    const { t: i18nT } = useTranslation();
+  
   const [open, setOpen] = useState(false)
   const { data, error } = useSWR(open ? [MY_SLACK_DMS_KEY, job.id, "notes"] : null, () => getMySlackReadNotes(job.id), {
     revalidateOnFocus: false,
@@ -141,10 +144,10 @@ function ReadNotes({ job }: { job: SlackImportJob }) {
       {error ? (
         <>
           <SaysLoadFailure />
-          <p className="mt-1.5 text-danger-ink">Couldn&apos;t load them. Close this and open it again.</p>
+          <p className="mt-1.5 text-danger-ink">{i18nT("couldnTLoadThemClose")}</p>
         </>
       ) : !data ? (
-        <p className="mt-1.5 text-muted-foreground">Loading…</p>
+        <p className="mt-1.5 text-muted-foreground">{i18nT("loading")}</p>
       ) : (
         <ul className="mt-1.5 max-w-[65ch] list-disc space-y-1 pl-4 text-muted-foreground">
           {data.map((n) => (
@@ -164,6 +167,8 @@ export default function SlackDMsCard() {
 }
 
 function SlackDMs() {
+    const { t: i18nT } = useTranslation();
+  
   const { data, mutate } = useSWR<MySlackReads>(MY_SLACK_DMS_KEY, getMySlackReads, {
     revalidateOnFocus: false,
     refreshInterval: (d) => (d?.reads?.[0] && slackJobLive(d.reads[0]) ? POLL_MS : 0),
@@ -197,7 +202,7 @@ function SlackDMs() {
       await bringMySlackDMs(token.trim())
       setToken("")
       setOpen(false)
-      toast({ title: "Reading your DMs from Slack", description: "They come in by themselves when the read ends. You can leave this page." })
+      toast({ title: i18nT("readingYourDMsFromSlack"), description: i18nT("theyComeInByThemselves") })
       await mutate()
     } catch (e) {
       setTokenError(
@@ -212,18 +217,18 @@ function SlackDMs() {
 
   const stop = (job: SlackImportJob) =>
     confirm({
-      title: "Stop bringing your DMs?",
-      description: "What has come across so far stays. You can bring them again later.",
-      confirmText: "Stop bringing DMs",
+      title: i18nT("stopBringingYourDMs"),
+      description: i18nT("whatHasComeAcrossSo3"),
+      confirmText: i18nT("stopBringingDMs"),
       destructive: true,
       onConfirm: async () => {
         setStopping(true)
         try {
           await stopMySlackRead(job.id)
-          toast({ title: "Stopped", description: "What came across stays." })
+          toast({ title: i18nT("stopped2"), description: i18nT("whatCameAcrossStays") })
           await mutate()
         } catch (e) {
-          toast({ title: "Couldn't stop it", description: apiErrorMessage(e, "Try again in a moment."), variant: "destructive" })
+          toast({ title: i18nT("couldnTStopIt"), description: apiErrorMessage(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
         } finally {
           setStopping(false)
         }
@@ -233,8 +238,7 @@ function SlackDMs() {
   const action = live ? (
     <Button variant="ghost" size="sm" className="h-11 md:h-7" onClick={() => latest && stop(latest)} disabled={stopping}>
       {stopping ? <Loader2 className="animate-spin" aria-hidden="true" /> : <CircleStop aria-hidden="true" />}
-      Stop
-    </Button>
+      {i18nT("stop")}</Button>
   ) : open ? null : (
     <Button
       variant="secondary"
@@ -244,14 +248,14 @@ function SlackDMs() {
       aria-controls={formId}
       onClick={() => setOpen(true)}
     >
-      {latest?.status === "completed" ? "Bring again" : "Bring my DMs"}
+      {latest?.status === "completed" ? i18nT("bringAgain") : i18nT("bringMyDMs")}
     </Button>
   )
 
   return (
     <ConnectionCard
       level={2}
-      aria-label="Your Slack DMs"
+      aria-label={i18nT("yourSlackDMs")}
       mark={<SourceMark vendor="slack" name="Slack" />}
       name="Your Slack DMs"
       state={
@@ -264,7 +268,7 @@ function SlackDMs() {
       action={action}
     >
       {latest?.status === "failed" && (
-        <ConnectionBanner tone="danger">{latest.error_message || "Your DMs didn't finish coming across."}</ConnectionBanner>
+        <ConnectionBanner tone="danger">{latest.error_message || i18nT("yourDMsDidnTFinish")}</ConnectionBanner>
       )}
       <div data-slack-dms="" className="cx-int-note space-y-3">
         {/* Where it stands leads, once there is a read; then what it brings, in a line. */}
@@ -284,7 +288,7 @@ function SlackDMs() {
 
         {latest?.status === "completed" && (
           <p data-slack-dms-brought="" className="text-xs text-foreground">
-            Brought {conversationsLine(read ?? {})} on {dayOf(latest.completed_at ?? latest.updated_at)}.
+            {i18nT("brought")}{" "}{conversationsLine(read ?? {})} {i18nT("on2")}{" "}{dayOf(latest.completed_at ?? latest.updated_at)}.
           </p>
         )}
         {latest && !live && latest.errors_total > 0 && <ReadNotes key={latest.id} job={latest} />}
@@ -311,7 +315,7 @@ function SlackDMs() {
           >
             <p className="max-w-[65ch] text-xs text-muted-foreground text-pretty">{WHAT_COMES}</p>
             <Field
-              label="Your Slack user token"
+              label={i18nT("yourSlackUserToken")}
               help="It starts xoxp-. It's sent once, held in memory for this read alone, and never stored."
               error={tokenError}
             >
@@ -332,8 +336,7 @@ function SlackDMs() {
             <SlackTokenHelp app={DM_READ_APP} />
             <p className="flex items-start gap-1.5 text-xs text-muted-foreground text-pretty">
               <Lock className="mt-0.5 size-3.5 shrink-0 text-ink-3" aria-hidden="true" />
-              Your admins see that you brought your DMs, and how many conversations. Never what&apos;s in them.
-            </p>
+              {i18nT("yourAdminsSeeThatYou")}</p>
             <div className="flex flex-wrap items-center justify-end gap-2">
               <Button
                 type="button"
@@ -346,11 +349,9 @@ function SlackDMs() {
                 }}
                 disabled={starting}
               >
-                Cancel
-              </Button>
+                {i18nT("cancel")}</Button>
               <Button type="submit" className="h-11 md:h-8" disabled={!token.trim()} busy={starting}>
-                Start
-              </Button>
+                {i18nT("start")}</Button>
             </div>
           </form>
         )}

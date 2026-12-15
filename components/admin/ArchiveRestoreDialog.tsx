@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useState, useEffect, useCallback, useMemo } from "react"
 import { Button } from "@/components/ui/button"
@@ -36,6 +37,8 @@ const PAGE = 50
 const itemCount = (n: number) => `${n.toLocaleString("en")} ${n === 1 ? "item" : "items"}`
 
 export default function ArchiveRestoreDialog({ open, onOpenChange, onSuccess }: Props) {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const [entityType, setEntityType] = useState("posts")
   const [list, setList] = useState<ArchivedItem[]>([])
@@ -122,11 +125,11 @@ export default function ArchiveRestoreDialog({ open, onOpenChange, onSuccess }: 
         OWN_ERRORS,
       )
       const count = typeof res.data?.count === "number" ? res.data.count : ids.length
-      toast({ title: `Restored ${itemCount(count)}`, description: "They are back where they were." })
+      toast({ title: i18nT("restored", { value0: (itemCount(count)) }), description: i18nT("theyAreBackWhereThey") })
       onSuccess()
       onOpenChange(false)
     } catch (err) {
-      setProblem(archiveProblem(err, "Couldn't restore them. Try again in a moment."))
+      setProblem(archiveProblem(err, i18nT("couldnTRestoreThemTry")))
       // The whole batch was refused because one has left the archive since the list loaded: start the list over,
       // with nothing chosen, so the next try names only what is still there.
       if (leftTheArchive(err)) {
@@ -144,16 +147,14 @@ export default function ArchiveRestoreDialog({ open, onOpenChange, onSuccess }: 
     <Dialog open={open} onOpenChange={(o) => !restoring && onOpenChange(o)}>
       <DialogContent className="sm:max-w-lg max-h-[85vh]">
         <DialogHeader>
-          <DialogTitle>Restore archived items</DialogTitle>
+          <DialogTitle>{i18nT("restoreArchivedItems")}</DialogTitle>
           <DialogDescription>
-            Pick what to bring back. To bring back everything one archive run took, use Undo on that run in the
-            archive history.
-          </DialogDescription>
+            {i18nT("pickWhatToBringBack")}</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4 py-2">
           <div className="space-y-2">
-            <Label htmlFor="restore-kind">What to restore</Label>
+            <Label htmlFor="restore-kind">{i18nT("whatToRestore")}</Label>
             <Select value={entityType} onValueChange={setEntityType}>
               <SelectTrigger id="restore-kind">
                 <SelectValue />
@@ -168,17 +169,15 @@ export default function ArchiveRestoreDialog({ open, onOpenChange, onSuccess }: 
             </Select>
             {(entityType === "posts" || entityType === "chats") && (
               <p className="text-xs text-muted-foreground">
-                Restoring also brings back what OneCamp AI remembered from them, so it shows up again in AI search
-                and briefings.
-              </p>
+                {i18nT("restoringAlsoBringsBackWhat")}</p>
             )}
           </div>
 
           <div className="space-y-2">
             <div className="flex items-center gap-2">
               <SearchInput
-                aria-label="Search archived items"
-                placeholder="Search by name…"
+                aria-label={i18nT("searchArchivedItems")}
+                placeholder={i18nT("searchByName")}
                 className="flex-1"
                 value={searchQuery}
                 onValueChange={setSearchQuery}
@@ -186,15 +185,14 @@ export default function ArchiveRestoreDialog({ open, onOpenChange, onSuccess }: 
               {/* The search field's height beside it: 44px on a phone, 32px from md up. */}
               <Button variant="ghost" size="sm" className="h-11 gap-1.5 px-2 md:h-8" onClick={() => fetchItems(0, false)} disabled={loading}>
                 <RefreshCw className={cn(loading && "animate-spin")} />
-                Refresh
-              </Button>
+                {i18nT("refresh")}</Button>
             </div>
 
             {!loadFailed && filteredItems.length > 0 && (
               <div className="flex items-center gap-2 px-3">
-                <Checkbox id="restore-all" checked={allOn} onCheckedChange={(v) => setAll(v === true)} aria-label="Select all" />
+                <Checkbox id="restore-all" checked={allOn} onCheckedChange={(v) => setAll(v === true)} aria-label={i18nT("selectAll")} />
                 <Label htmlFor="restore-all" className="cursor-pointer text-sm font-normal text-muted-foreground">
-                  {selected.size === 0 ? "Select all" : `${selected.size.toLocaleString("en")} selected`}
+                  {selected.size === 0 ? i18nT("selectAll") : i18nT("selected2", { value0: (selected.size.toLocaleString("en")) })}
                 </Label>
               </div>
             )}
@@ -203,7 +201,7 @@ export default function ArchiveRestoreDialog({ open, onOpenChange, onSuccess }: 
               {loading && list.length === 0 ? (
                 // The rows' own shape (a box, a name, when it was archived) at
                 // their padding, where it was the generic skeleton rows.
-                <ul role="status" aria-label={`Loading archived ${label}`} className="divide-y divide-border">
+                <ul role="status" aria-label={i18nT("loadingArchived", { value0: (label) })} className="divide-y divide-border">
                   {Array.from({ length: 4 }).map((_, i) => (
                     <li key={i} aria-hidden="true" className="flex items-center gap-3 px-3 py-2">
                       <Skeleton className="size-4 shrink-0 rounded-sm" />
@@ -218,10 +216,10 @@ export default function ArchiveRestoreDialog({ open, onOpenChange, onSuccess }: 
                 <ErrorState compact subject={`the archived ${label}`} onRetry={() => fetchItems(0, false)} retrying={loading} />
               ) : filteredItems.length === 0 ? (
                 <p className="px-3 py-6 text-center text-sm text-muted-foreground">
-                  {searchQuery.trim() ? "Nothing archived matches that." : `No ${label} have been archived recently.`}
+                  {searchQuery.trim() ? i18nT("nothingArchivedMatchesThat") : i18nT("noHaveBeenArchivedRecently", { value0: (label) })}
                 </p>
               ) : (
-                <ul aria-label={`Archived ${label}`} className="divide-y divide-border">
+                <ul aria-label={i18nT("archived", { value0: (label) })} className="divide-y divide-border">
                   {filteredItems.map((item) => {
                     const on = selected.has(item.id)
                     return (
@@ -238,7 +236,7 @@ export default function ArchiveRestoreDialog({ open, onOpenChange, onSuccess }: 
                           <span className="min-w-0 flex-1">
                             <span className="block truncate text-sm">{item.name}</span>
                             <span className="block text-xs text-muted-foreground">
-                              Archived {shortDateTime(new Date(item.archived_at))}
+                              {i18nT("archived2")}{" "}{shortDateTime(new Date(item.archived_at))}
                             </span>
                           </span>
                         </label>
@@ -251,11 +249,10 @@ export default function ArchiveRestoreDialog({ open, onOpenChange, onSuccess }: 
                 <div className="flex flex-col items-center gap-1 border-t border-border p-2">
                   {moreFailed && (
                     <p role="alert" className="text-xs text-danger-ink">
-                      Couldn&apos;t load more. Try again.
-                    </p>
+                      {i18nT("couldnTLoadMoreTry")}</p>
                   )}
                   <Button variant="ghost" size="sm" className="h-8 text-xs" onClick={() => fetchItems(page + 1, true)} disabled={loading}>
-                    {loading ? "Loading…" : total !== null ? `Show more (${(total - list.length).toLocaleString("en")} left)` : "Show more"}
+                    {loading ? i18nT("loading") : total !== null ? i18nT("showMoreLeft", { value0: ((total - list.length).toLocaleString("en")) }) : i18nT("showMore2")}
                   </Button>
                 </div>
               )}
@@ -271,10 +268,9 @@ export default function ArchiveRestoreDialog({ open, onOpenChange, onSuccess }: 
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={restoring}>
-            Cancel
-          </Button>
+            {i18nT("cancel")}</Button>
           <Button onClick={handleSubmit} disabled={selected.size === 0} busy={restoring}>
-            {restoring ? "Restoring…" : selected.size === 0 ? "Restore" : `Restore ${itemCount(selected.size)}`}
+            {restoring ? i18nT("restoring2") : selected.size === 0 ? i18nT("restore") : i18nT("restore2", { value0: (itemCount(selected.size)) })}
           </Button>
         </DialogFooter>
       </DialogContent>

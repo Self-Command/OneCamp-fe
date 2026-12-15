@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Someone signed in to the workspace, at one of its guest links (calls HU13):
 // "Join as Kai Lin" leads, with their face, and goes in as them through the
@@ -19,6 +20,8 @@ export { activeMember } from "@/lib/auth/sessionMember"
 export { JoiningAs } from "./joiningAs"
 
 export function MemberWay({ member, href, choice, onGuest }: { member: SessionMember; href: string; choice: DoorChoice; onGuest(): void }) {
+    const { t: i18nT } = useTranslation();
+  
   const router = useRouter()
   return (
     <div className="mt-4 flex flex-col gap-1.5" data-member-way="">
@@ -31,11 +34,10 @@ export function MemberWay({ member, href, choice, onGuest }: { member: SessionMe
         }}
       >
         <IdentityMark variant="avatar" size={20} id={avatarSeed(member.name)} label={member.name} className="ring-2 ring-white/70" />
-        Join as {member.name}
+        {i18nT("joinAs")}{" "}{member.name}
       </Button>
       <Button variant="ghost" className="w-full" onClick={onGuest}>
-        Join as a guest instead
-      </Button>
+        {i18nT("joinAsAGuestInstead")}</Button>
     </div>
   )
 }

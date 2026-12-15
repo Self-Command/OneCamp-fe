@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useProfileHover } from "@/hooks/useProfileHover"
 import { displayNameOf } from "@/lib/personName"
@@ -279,6 +280,8 @@ export const BaseMessageCard = React.memo(({
   continued = false,
   arrived = false,
 }: BaseMessageCardProps) => {
+    const { t: i18nT } = useTranslation();
+  
   const [isDropdownOpen, setIsDropdownOpen] = useState(false)
   // On a tablet, which cannot hover, a tap on the message shows its toolbar.
   const touchReveal = useTouchReveal()
@@ -397,7 +400,7 @@ export const BaseMessageCard = React.memo(({
       output="html"
       // A save that failed opens the box again with what was typed.
       content={edit.draft ?? bodyText}
-      placeholder="Edit message…"
+      placeholder={i18nT("editMessage")}
       editable={isMessageEditEnabled}
       // Enter saves (the editor's submit); Save and Cancel are the words
       // under it (C29), not two icons. Escape cancels, after any menu
@@ -527,7 +530,7 @@ export const BaseMessageCard = React.memo(({
               {relayed ? (
                 <>
                   <PrincipalTag kind={relayed.kind} />
-                  {relayed.kind === "bridge" && <span className="shrink-0 text-meta text-ink-3">via Slack</span>}
+                  {relayed.kind === "bridge" && <span className="shrink-0 text-meta text-ink-3">{i18nT("viaSlack")}</span>}
                 </>
               ) : message.from.is_bot && (
                 <BotTag userUUID={message.from.user_uuid} />
@@ -573,18 +576,18 @@ export const BaseMessageCard = React.memo(({
               <div className="mt-3 flex items-center gap-2.5 border-t border-line pt-2.5">
                 {replyFaces.length > 0 && <ThreadParticipants participants={replyFaces} />}
                 <span className="text-meta tabular-nums text-ink-3">
-                  {(message.commentCount ?? 0) > 0 ? `${message.commentCount} answered` : "Nobody has answered yet"}
+                  {(message.commentCount ?? 0) > 0 ? i18nT("answered3", { value0: (message.commentCount) }) : i18nT("nobodyHasAnsweredYet")}
                 </span>
-                <Button type="button" size="sm" className="ml-auto" onClick={handleOpenThread}>Answer</Button>
+                <Button type="button" size="sm" className="ml-auto" onClick={handleOpenThread}>{i18nT("answer")}</Button>
               </div>
             )}
             {isMessageEditEnabled && (
               // Under the box (C29): how it ends, in kbd chips, then Cancel and Save.
               <div className="mb-1 mt-1.5 flex h-6 items-center gap-1.5 text-meta text-ink-3">
-                <kbd className="kbd">esc</kbd> cancel · <kbd className="kbd">⏎</kbd> save
+                <kbd className="kbd">esc</kbd> {i18nT("cancel2")}{" "}<kbd className="kbd">⏎</kbd> save
                 <span className="ml-auto flex items-center gap-1.5">
-                  <Button type="button" size="xs" variant="ghost" onClick={handleEditCancel}>Cancel</Button>
-                  <Button type="button" size="xs" onClick={handleEditComplete}>Save</Button>
+                  <Button type="button" size="xs" variant="ghost" onClick={handleEditCancel}>{i18nT("cancel")}</Button>
+                  <Button type="button" size="xs" onClick={handleEditComplete}>{i18nT("save")}</Button>
                 </span>
               </div>
             )}

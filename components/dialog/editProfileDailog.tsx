@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useEffect, useRef } from "react"
 import { useRouter } from "next/navigation"
@@ -28,6 +29,8 @@ interface editProfileDialogProps {
  * identity band, the batched fields card and the instant cards under it.
  */
 const EditProfileDialog: React.FC<editProfileDialogProps> = ({ dialogOpenState, setOpenState }) => {
+      const { t: i18nT } = useTranslation();
+    
     const { isDesktop } = useMedia()
     const router = useRouter()
     const confirm = useConfirm()
@@ -46,10 +49,10 @@ const EditProfileDialog: React.FC<editProfileDialogProps> = ({ dialogOpenState, 
     const requestClose = () => {
         if (!dirty.current) return setOpenState(false)
         confirm({
-            title: "Discard your profile changes?",
-            description: "Your changes to your name or details haven't been saved.",
-            confirmText: "Discard changes",
-            cancelText: "Keep editing",
+            title: i18nT("discardYourProfileChanges"),
+            description: i18nT("yourChangesToYourName"),
+            confirmText: i18nT("discardChanges"),
+            cancelText: i18nT("keepEditing"),
             destructive: true,
             onConfirm: () => setOpenState(false),
         })
@@ -59,12 +62,12 @@ const EditProfileDialog: React.FC<editProfileDialogProps> = ({ dialogOpenState, 
         <Dialog onOpenChange={(open) => { if (!open) requestClose() }} open={dialogOpenState}>
             <DialogContent className="flex max-h-[90dvh] flex-col gap-0 p-0 sm:max-w-2xl">
                 <DialogHeader className="px-5 pb-3 pt-5 text-left">
-                    <DialogTitle>Your profile</DialogTitle>
-                    <DialogDescription>How people here see you, how OneCamp looks to you, and how you sign in.</DialogDescription>
+                    <DialogTitle>{i18nT("yourProfile2")}</DialogTitle>
+                    <DialogDescription>{i18nT("howPeopleHereSeeYou")}</DialogDescription>
                 </DialogHeader>
                 <div className={`min-h-0 flex-1 overflow-y-auto px-5 pb-6 custom-scrollbar ${SETTINGS_STACK}`}>
                     <ProfileIdentityBand />
-                    <SettingsSection title="Details" description="How people here see you.">
+                    <SettingsSection title={i18nT("details")} description={i18nT("howPeopleHereSeeYou2")}>
                         <ProfileFieldsCard onDirtyChange={(d) => { dirty.current = d }} />
                     </SettingsSection>
                     <AppearOnlineCard />

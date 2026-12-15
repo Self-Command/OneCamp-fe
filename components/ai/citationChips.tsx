@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * Citations, as the hub draws them (hub.md S11 and AI8): an inline marker is a
@@ -25,12 +26,14 @@ export function CitationMarker({
   onHover?: (n: number | null) => void
   onOpen?: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <button
       type="button"
       data-citation-marker={n}
       title={title}
-      aria-label={title ? `Source ${n}: ${title}` : `Source ${n}`}
+      aria-label={title ? i18nT("source", { value0: (n), value1: (title) }) : i18nT("source2", { value0: (n) })}
       onMouseEnter={() => onHover?.(n)}
       onMouseLeave={() => onHover?.(null)}
       onFocus={() => onHover?.(n)}
@@ -79,6 +82,8 @@ export function CitationChip({
   onHover?: (n: number | null) => void
   onOpen?: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <button
       type="button"
@@ -101,8 +106,8 @@ export function CitationChip({
     >
       <span className="hub-cite-num grid size-4 shrink-0 place-items-center">{n}</span>
       <SourceGlyph kind={kind} source={source} />
-      <span className="min-w-0 truncate">{title || "Untitled"}</span>
-      {external ? <ArrowUpRight className="size-3 shrink-0 text-ink-3" aria-label="opens in a new tab" /> : null}
+      <span className="min-w-0 truncate">{title || i18nT("untitled")}</span>
+      {external ? <ArrowUpRight className="size-3 shrink-0 text-ink-3" aria-label={i18nT("opensInANewTab")} /> : null}
     </button>
   )
 }

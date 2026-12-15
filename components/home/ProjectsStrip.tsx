@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * Projects on Home (hub.md H14, H15): your two most pressing projects as cards
@@ -36,6 +37,8 @@ export function pickProjects(projects: ProjectOverview[]): ProjectOverview[] {
 
 /** The ring: a 3px press track and the arc in the project's hue, from 12 o'clock. Done is a moss disc with a check. */
 export function ProjectRing({ value, hue, size = 28, draw = false }: { value: number; hue: CampHue; size?: number; draw?: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   const pct = Math.round(Math.max(0, Math.min(1, value)) * 100)
   // Drawn from nothing to its value on the first visit (the rise rule), and
   // to a new value over 400ms after that.
@@ -47,14 +50,14 @@ export function ProjectRing({ value, hue, size = 28, draw = false }: { value: nu
   }, [drawn])
   if (pct >= 100) {
     return (
-      <span role="img" aria-label="Done" data-project-ring="done" className="grid shrink-0 place-items-center rounded-full bg-camp-moss text-white" style={{ width: size, height: size }}>
+      <span role="img" aria-label={i18nT("done")} data-project-ring="done" className="grid shrink-0 place-items-center rounded-full bg-camp-moss text-white" style={{ width: size, height: size }}>
         <Check className="size-3.5" />
       </span>
     )
   }
   const r = (size - 3) / 2
   return (
-    <span className="relative grid shrink-0 place-items-center" style={{ width: size, height: size }} data-project-ring={hue} role="img" aria-label={`${pct}% done`}>
+    <span className="relative grid shrink-0 place-items-center" style={{ width: size, height: size }} data-project-ring={hue} role="img" aria-label={i18nT("done3", { value0: (pct) })}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden>
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--press)" strokeWidth={3} />
         {pct > 0 ? (
@@ -84,6 +87,8 @@ export const STRIP_COLUMNS = "@min-[35rem]:grid-cols-2 @min-[53.75rem]:grid-cols
 const CARD = "group/card flex items-center gap-3 rounded-lg bg-sheet px-3.5 py-3 shadow-e1 transition-[box-shadow,translate] duration-[140ms] hover:-translate-y-px hover:shadow-e2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:bg-[#18191C]"
 
 function ProjectCard({ p, draw }: { p: ProjectOverview; draw: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   const hue = useProjectHue(p.project_uuid)
   return (
     <Link href={`${app_project_path}/${p.project_uuid}`} className={CARD} data-project-card="">
@@ -95,10 +100,10 @@ function ProjectCard({ p, draw }: { p: ProjectOverview; draw: boolean }) {
           {p.overdue > 0 ? (
             <>
               {" · "}
-              <span className="text-danger-ink">{p.overdue} overdue</span>
+              <span className="text-danger-ink">{p.overdue} {i18nT("overdue4")}</span>
             </>
           ) : p.due_soon > 0 ? (
-            ` · ${p.due_soon} due this week`
+            i18nT("dueThisWeek", { value0: (p.due_soon) })
           ) : null}
         </span>
       </span>
@@ -128,6 +133,8 @@ function TemplateCard({ title, sub, templateId }: { title: string; sub: string; 
 }
 
 export function ProjectsStrip({ draw = false, className }: { draw?: boolean; className?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const { projects, isLoading, isError } = useProjectsOverview()
   const { isMobile } = useMedia()
   if (isError) return null
@@ -135,7 +142,7 @@ export function ProjectsStrip({ draw = false, className }: { draw?: boolean; cla
   const none = !isLoading && (projects ?? []).length === 0
   return (
     <section aria-labelledby="projects-title" className={cn("@container", className)} data-projects-strip="">
-      <HubSectionHeader id="projects-title" title="Projects" action={<Link href={app_project_path}>All projects</Link>} />
+      <HubSectionHeader id="projects-title" title={i18nT("projects")} action={<Link href={app_project_path}>{i18nT("allProjects")}</Link>} />
       {/* Three across only where three fit: each card's words need about
           150px beside its tile and ring ("Customer onboarding", "6 open · 5
           due this week"), so three want 860px of strip. At 1024 beside the
@@ -147,16 +154,16 @@ export function ProjectsStrip({ draw = false, className }: { draw?: boolean; cla
           [0, 1, 2].map((i) => <div key={i} className="h-14 animate-shimmer rounded-lg bg-press" aria-hidden />)
         ) : none ? (
           <>
-            <TemplateCard title="Launch" sub="Plan, build, ship" templateId="launch" />
-            <TemplateCard title="Client project" sub="Brief to sign-off" templateId="client-project" />
-            <TemplateCard title="Onboarding" sub="A new person's first weeks" templateId="onboarding" />
+            <TemplateCard title={i18nT("launch")} sub="Plan, build, ship" templateId="launch" />
+            <TemplateCard title={i18nT("clientProject")} sub="Brief to sign-off" templateId="client-project" />
+            <TemplateCard title={i18nT("onboarding")} sub="A new person's first weeks" templateId="onboarding" />
           </>
         ) : (
           <>
             {picked.map((p) => (
               <ProjectCard key={p.project_uuid} p={p} draw={draw} />
             ))}
-            <TemplateCard title="Start from a template" sub="Launch, client project, onboarding" />
+            <TemplateCard title={i18nT("startFromATemplate")} sub="Launch, client project, onboarding" />
           </>
         )}
       </div>

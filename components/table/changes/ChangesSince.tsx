@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // What changed since you last looked (claude-sheets-02): the cells OneCamp's
 // AI, an agent or an automation changed in this table since the reader last
@@ -95,6 +96,8 @@ export default function ChangesSince({
   /** Goes to a row's cell on the grid (its record where the grid doesn't show it), as a face in the header does. */
   onGoTo: (rowId: string, fieldId: string) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [count, setCount] = React.useState<{ n: number; over?: boolean } | null>(null)
   const [marks, setMarks] = React.useState<ChangeMark[]>([])
   const [open, setOpen] = React.useState(false)
@@ -159,8 +162,8 @@ export default function ChangesSince({
           variant="ghost"
           size="sm"
           className="gap-1.5 text-ink-2"
-          aria-label={`Changes since you looked (${countText(count.n, count.over)})`}
-          title="What AI, agents and automations changed since you last looked"
+          aria-label={i18nT("changesSinceYouLooked", { value0: (countText(count.n, count.over)) })}
+          title={i18nT("whatAIAgentsAndAutomations")}
           data-changes-since=""
           onClick={() => {
             held.current = marks
@@ -168,7 +171,7 @@ export default function ChangesSince({
           }}
         >
           <span aria-hidden="true" className={DOT} />
-          <span className="max-sm:hidden">Changes since you looked</span>
+          <span className="max-sm:hidden">{i18nT("changesSinceYouLooked2")}</span>
           <span className="tabular-nums">{countText(count.n, count.over)}</span>
         </Button>
       ) : null}
@@ -233,6 +236,8 @@ function ChangesList({
   onSeenAll: (newest: UnseenItem) => void
   onGoTo: (rowId: string, fieldId?: string) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [page, setPage] = React.useState<Unseen | null>(null)
   const [failed, setFailed] = React.useState(false)
   const [more, setMore] = React.useState(false)
@@ -287,8 +292,7 @@ function ChangesList({
   const footer = (
     <>
       <Button variant="ghost" onClick={onClose}>
-        Close
-      </Button>
+        {i18nT("closeAction")}</Button>
       <Button
         onClick={() => {
           if (!page?.items[0]) return
@@ -298,32 +302,30 @@ function ChangesList({
         disabled={!page?.items.length}
         data-mark-seen=""
       >
-        Mark all seen
-      </Button>
+        {i18nT("markAllSeen")}</Button>
     </>
   )
   return (
-    <ResponsiveDialog title="Changes since you looked" description="What AI, agents and automations changed in this table since you last looked." footer={footer} onClose={onClose} wide>
+    <ResponsiveDialog title={i18nT("changesSinceYouLooked2")} description={i18nT("whatAIAgentsAndAutomations2")} footer={footer} onClose={onClose} wide>
       {failed ? (
         <div className="flex items-center justify-between gap-2 rounded-md px-2 py-3 text-ui text-ink-2" role="alert">
-          <span>Couldn&apos;t read what changed.</span>
+          <span>{i18nT("couldnTReadWhatChanged")}</span>
           <Button variant="secondary" size="sm" onClick={first}>
-            Try again
-          </Button>
+            {i18nT("tryAgain")}</Button>
         </div>
       ) : !page ? (
-        <ResourceListSkeleton label="Reading what changed" />
+        <ResourceListSkeleton label={i18nT("readingWhatChanged")} />
       ) : page.items.length === 0 ? (
-        <ResourceListEmpty icon={SparkIcon} title="Nothing new" description="AI, agents and automations haven't changed anything here since you last looked." />
+        <ResourceListEmpty icon={SparkIcon} title={i18nT("nothingNew")} description={i18nT("aIAgentsAndAutomationsHaven")} />
       ) : (
-        <ul className="flex flex-col gap-0.5" aria-label="Changes since you looked" data-changes-list="">
+        <ul className="flex flex-col gap-0.5" aria-label={i18nT("changesSinceYouLooked2")} data-changes-list="">
           {page.items.map((it) => (
             <ChangeLine key={`${it.change_set}:${it.seq}`} item={it} fields={fieldList} row={rowName(rows, fields, it.row_id)} onGoTo={onGoTo} />
           ))}
           {page.more ? (
             <li className="pt-1">
               <Button variant="ghost" size="sm" className="w-full" onClick={next} disabled={more}>
-                {more ? "Reading…" : "Show more"}
+                {more ? i18nT("reading2") : i18nT("showMore2")}
               </Button>
             </li>
           ) : null}
@@ -334,6 +336,8 @@ function ChangesList({
 }
 
 function ChangeLine({ item, fields, row, onGoTo }: { item: UnseenItem; fields: TableField[]; row: string; onGoTo: (rowId: string, fieldId?: string) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const field = item.change.field && fields.some((f) => f.id === item.change.field) ? item.change.field : undefined
   const gone = item.change.event === "deleted"
   return (
@@ -349,7 +353,7 @@ function ChangeLine({ item, fields, row, onGoTo }: { item: UnseenItem; fields: T
         </p>
       </div>
       {gone ? null : (
-        <Button variant="ghost" size="icon-sm" aria-label={`Go to ${row}`} title="Go to the cell" onClick={() => onGoTo(item.row_id, field)}>
+        <Button variant="ghost" size="icon-sm" aria-label={i18nT("goTo", { value0: (row) })} title={i18nT("goToTheCell")} onClick={() => onGoTo(item.row_id, field)}>
           <ArrowUpRight className="size-4" />
         </Button>
       )}

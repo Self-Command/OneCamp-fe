@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * SetupChecklist — what this workspace still needs, on the first screen an admin sees.
@@ -119,6 +120,8 @@ interface Props {
 }
 
 const SetupChecklist: React.FC<Props> = ({ isAdmin }) => {
+      const { t: i18nT } = useTranslation();
+    
     const [state, setState] = useState<OnboardingState | null>(null)
     // The state as last rendered, for putting a step back if setting it aside fails.
     const shown = useRef<OnboardingState | null>(null)
@@ -236,11 +239,9 @@ const SetupChecklist: React.FC<Props> = ({ isAdmin }) => {
     if (hide !== "no" && isAdmin) {
         return (
             <div role="status" className="flex min-h-10 items-center justify-between gap-3 rounded-lg bg-sunken px-4 text-ui text-ink-2">
-                Setup checklist hidden.
-                {hide === "pending" && (
+                {i18nT("setupChecklistHidden")}{hide === "pending" && (
                     <Button variant="ghost" size="sm" className="h-8" onClick={undoHide}>
-                        Undo
-                    </Button>
+                        {i18nT("undo")}</Button>
                 )}
             </div>
         )
@@ -270,21 +271,19 @@ const SetupChecklist: React.FC<Props> = ({ isAdmin }) => {
     return (
         <section role="region" aria-labelledby="setup-checklist-title" className={WELL} data-setup-checklist="">
             <div className="flex flex-wrap items-center gap-3 px-1 pb-3.5">
-                <h2 id="setup-checklist-title" className="text-heading font-semibold">Finish setting up your workspace</h2>
+                <h2 id="setup-checklist-title" className="text-heading font-semibold">{i18nT("finishSettingUpYourWorkspace")}</h2>
                 <SegmentedProgress done={state.done} total={state.total} />
                 <span className="text-meta tabular-nums text-ink-3">
-                    {state.done} of {state.total} done. This disappears on its own.
-                </span>
+                    {state.done} {i18nT("of")}{" "}{state.total} {i18nT("doneThisDisappearsOnIts")}</span>
                 <span className="flex-1" />
                 <Button variant="outline" size="sm" className="h-11 md:h-8" onClick={() => setRunning(true)} data-open-run="">
-                    Set up with a guide
-                </Button>
+                    {i18nT("setUpWithAGuide")}</Button>
                 <Button
                     variant="ghost"
                     size="icon-xs"
                     className="relative shrink-0 text-ink-3 after:absolute after:-inset-2 hover:text-foreground"
                     onClick={hideCard}
-                    aria-label="Hide the setup checklist"
+                    aria-label={i18nT("hideTheSetupChecklist")}
                 >
                     <X className="size-3.5" />
                 </Button>
@@ -305,8 +304,7 @@ const SetupChecklist: React.FC<Props> = ({ isAdmin }) => {
                             <StepTile id={step.id} quiet />
                             <span className="min-w-0 flex-1 text-ui text-ink-3">{step.title}</span>
                             <Button variant="ghost" size="xs" className="self-start" onClick={() => toggleSkipped(step.id, false)}>
-                                Put back
-                            </Button>
+                                {i18nT("putBack")}</Button>
                         </li>
                     ))}
             </ul>
@@ -315,15 +313,14 @@ const SetupChecklist: React.FC<Props> = ({ isAdmin }) => {
 
             {skipFailed && (
                 <p role="alert" className="mt-2 px-1 text-meta font-medium text-danger-ink">
-                    Couldn&apos;t set that step aside. Try again.
-                </p>
+                    {i18nT("couldnTSetThatStep")}</p>
             )}
 
             {(more > 0 || (skippedSteps.length > 0 && !showSkipped)) && (
                 <div className="mt-2 flex flex-wrap gap-x-2 px-1">
                     {more > 0 && (
                         <Button variant="ghost" size="xs" onClick={() => setShowAll(true)}>
-                            Show {more} more
+                            {i18nT("show")}{" "}{more} more
                         </Button>
                     )}
                     {/* The way back. A list you can hide things from has to be a
@@ -331,8 +328,7 @@ const SetupChecklist: React.FC<Props> = ({ isAdmin }) => {
                         indistinguishable from losing the feature. */}
                     {skippedSteps.length > 0 && !showSkipped && (
                         <Button variant="ghost" size="xs" onClick={() => setShowSkipped(true)}>
-                            Show {skippedSteps.length} set aside
-                        </Button>
+                            {i18nT("show")}{" "}{skippedSteps.length} {i18nT("setAside")}</Button>
                     )}
                 </div>
             )}
@@ -364,6 +360,8 @@ function StepTile({ id, quiet = false }: { id: string; quiet?: boolean }) {
 
 /** One open step as a card: the link to it, and beside it (not inside it) setting it aside. */
 function StepRow({ step, isNext, onSkip }: { step: OnboardingStep; isNext: boolean; onSkip: () => void }) {
+      const { t: i18nT } = useTranslation();
+    
     return (
         <li
             className={cn(
@@ -386,7 +384,7 @@ function StepRow({ step, isNext, onSkip }: { step: OnboardingStep; isNext: boole
                 <span className="mt-0.5 block text-meta text-ink-3">{step.detail}</span>
                 {isNext ? (
                     <span className="mt-2 block text-ui-sm font-medium text-brand-text">
-                        <span>Start</span> →
+                        <span>{i18nT("start")}</span> →
                     </span>
                 ) : null}
             </Link>
@@ -396,8 +394,7 @@ function StepRow({ step, isNext, onSkip }: { step: OnboardingStep; isNext: boole
                 asked a team arriving from Jira the wrong question. */}
             {step.skippable && (
                 <Button variant="ghost" size="xs" className="relative z-[1] mt-auto self-start" onClick={onSkip}>
-                    Nothing to import
-                </Button>
+                    {i18nT("nothingToImport")}</Button>
             )}
         </li>
     )
@@ -409,6 +406,8 @@ function StepRow({ step, isNext, onSkip }: { step: OnboardingStep; isNext: boole
  * visit, leaves Home without it.
  */
 function ChecklistDone({ onClose }: { onClose: () => void }) {
+      const { t: i18nT } = useTranslation();
+    
     const ringRef = useRef<HTMLSpanElement>(null)
     const fired = useRef(false)
     useEffect(() => {
@@ -420,15 +419,15 @@ function ChecklistDone({ onClose }: { onClose: () => void }) {
         <section role="region" aria-labelledby="setup-checklist-done" className={WELL}>
             <div className="flex items-start gap-3">
                 <span ref={ringRef} className="-mt-0.5 shrink-0">
-                    <ProgressRing value={100} label="Every step done" size={24}>
+                    <ProgressRing value={100} label={i18nT("everyStepDone")} size={24}>
                         <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                     </ProgressRing>
                 </span>
                 <div className="min-w-0 flex-1">
-                    <h2 id="setup-checklist-done" className="text-sm font-semibold">Your workspace is set up</h2>
-                    <p className="mt-0.5 text-xs text-muted-foreground">Everything on the checklist is done, so this card won&apos;t come back.</p>
+                    <h2 id="setup-checklist-done" className="text-sm font-semibold">{i18nT("yourWorkspaceIsSetUp")}</h2>
+                    <p className="mt-0.5 text-xs text-muted-foreground">{i18nT("everythingOnTheChecklistIs")}</p>
                 </div>
-                <Button variant="ghost" size="icon" className="relative h-8 w-8 shrink-0 text-muted-foreground after:absolute after:-inset-1.5 hover:text-foreground" onClick={onClose} aria-label="Close">
+                <Button variant="ghost" size="icon" className="relative h-8 w-8 shrink-0 text-muted-foreground after:absolute after:-inset-1.5 hover:text-foreground" onClick={onClose} aria-label={i18nT("closeAction")}>
                     <X className="h-4 w-4" />
                 </Button>
             </div>

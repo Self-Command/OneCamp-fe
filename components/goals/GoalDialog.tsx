@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { displayNameOf } from "@/lib/personName"
 import { useMemo, useState } from "react"
@@ -48,6 +49,8 @@ export function GoalDialog({
   onClose: () => void
   onSaved: (goal: GoalSummary) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const { create } = useGoals()
   const { edit } = useGoal(editing?.id)
   const self = useFetchOnlyOnce<UserProfileInterface>(GetEndpointUrl.SelfProfile)
@@ -127,8 +130,8 @@ export function GoalDialog({
     <Dialog open onOpenChange={(open) => !open && !busy && onClose()}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>{editing ? "Edit the goal" : parentId ? "New sub-goal" : "New goal"}</DialogTitle>
-          <DialogDescription>An outcome you&apos;re after by a date, with one person who owns it.</DialogDescription>
+          <DialogTitle>{editing ? i18nT("editTheGoal") : parentId ? i18nT("newSubGoal") : i18nT("newGoal")}</DialogTitle>
+          <DialogDescription>{i18nT("anOutcomeYouReAfter")}</DialogDescription>
         </DialogHeader>
         <form
           className="grid gap-5"
@@ -138,22 +141,22 @@ export function GoalDialog({
           }}
         >
           <div className="grid gap-1.5">
-            <Label htmlFor="goal-title">Goal</Label>
-            <Input id="goal-title" value={title} maxLength={200} autoFocus placeholder="Reach 500 paying teams" onChange={(e) => setTitle(e.target.value)} />
+            <Label htmlFor="goal-title">{i18nT("goal")}</Label>
+            <Input id="goal-title" value={title} maxLength={200} autoFocus placeholder={i18nT("reach500PayingTeams")} onChange={(e) => setTitle(e.target.value)} />
           </div>
 
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="grid gap-1.5">
-              <Label>Owner</Label>
+              <Label>{i18nT("owner")}</Label>
               <Combobox>
                 {/* As tall as Due and Under beside it. */}
-                <ComboboxField aria-label="Owner" placeholder="Choose…" className="h-9">
+                <ComboboxField aria-label={i18nT("owner")} placeholder={i18nT("choose")} className="h-9">
                   {ownerUser ? <GoalOwner owner={ownerUser} /> : undefined}
                 </ComboboxField>
-                <ComboboxContent label="Owner" portalled={false} selected={ownerId || undefined}>
-                  <ComboboxInput placeholder="Find someone…" />
+                <ComboboxContent label={i18nT("owner")} portalled={false} selected={ownerId || undefined}>
+                  <ComboboxInput placeholder={i18nT("findSomeone")} />
                   <ComboboxList>
-                    <ComboboxEmpty>Nobody by that name.</ComboboxEmpty>
+                    <ComboboxEmpty>{i18nT("nobodyByThatName")}</ComboboxEmpty>
                     {people.map((u) => (
                       <UserComboboxItem
                         key={u.user_uuid}
@@ -174,20 +177,20 @@ export function GoalDialog({
             {/* The app's own date picker, as on a task (PTC-37): a browser date
                 input wrote mm/dd/yyyy in a US browser, unlike every other date. */}
             <div className="grid gap-1.5">
-              <span className="text-sm font-medium">Due</span>
-              <DateProperty compact isAdmin label="Due" value={dayDate(due)} onSelect={(d) => d && setDue(localDay(d))} className="h-9 w-full justify-between" />
+              <span className="text-sm font-medium">{i18nT("due")}</span>
+              <DateProperty compact isAdmin label={i18nT("due")} value={dayDate(due)} onSelect={(d) => d && setDue(localDay(d))} className="h-9 w-full justify-between" />
             </div>
             <div className="grid gap-1.5">
               <span className="text-sm font-medium">
-                Starts <span className="font-normal text-muted-foreground">(optional)</span>
+                {i18nT("starts")}{" "}<span className="font-normal text-muted-foreground">{i18nT("optional2")}</span>
               </span>
-              <DateProperty compact isAdmin label="Starts" value={dayDate(start)} onSelect={(d) => setStart(d ? localDay(d) : "")} onClear={() => setStart("")} className="h-9 w-full justify-between" />
+              <DateProperty compact isAdmin label={i18nT("starts")} value={dayDate(start)} onSelect={(d) => setStart(d ? localDay(d) : "")} onClear={() => setStart("")} className="h-9 w-full justify-between" />
             </div>
           </div>
 
           <fieldset className="grid gap-2">
-            <legend className="mb-1.5 text-sm font-medium">Progress comes from</legend>
-            <div role="radiogroup" aria-label="Progress comes from" className="grid gap-2 sm:grid-cols-3">
+            <legend className="mb-1.5 text-sm font-medium">{i18nT("progressComesFrom")}</legend>
+            <div role="radiogroup" aria-label={i18nT("progressComesFrom")} className="grid gap-2 sm:grid-cols-3">
               {MEASURES.map((m) => (
                 <button
                   key={m.value}
@@ -210,7 +213,7 @@ export function GoalDialog({
           {measure === "number" && (
             <div className="grid gap-4 sm:grid-cols-4">
               <div className="grid gap-1.5">
-                <Label htmlFor="goal-from">Starts at</Label>
+                <Label htmlFor="goal-from">{i18nT("startsAt")}</Label>
                 <Input
                   id="goal-from"
                   type="number"
@@ -223,7 +226,7 @@ export function GoalDialog({
                 />
               </div>
               <div className="grid gap-1.5">
-                <Label htmlFor="goal-target">Target</Label>
+                <Label htmlFor="goal-target">{i18nT("target")}</Label>
                 <Input
                   id="goal-target"
                   type="number"
@@ -236,7 +239,7 @@ export function GoalDialog({
                 />
               </div>
               <div className="grid gap-1.5">
-                <Label htmlFor="goal-now">Now</Label>
+                <Label htmlFor="goal-now">{i18nT("now3")}</Label>
                 <Input
                   id="goal-now"
                   type="number"
@@ -249,22 +252,22 @@ export function GoalDialog({
                 />
               </div>
               <div className="grid gap-1.5">
-                <Label htmlFor="goal-unit">Unit</Label>
-                <Input id="goal-unit" value={unit} maxLength={24} placeholder="teams, $, hours, %" onChange={(e) => setUnit(e.target.value)} className="h-9" />
+                <Label htmlFor="goal-unit">{i18nT("unit")}</Label>
+                <Input id="goal-unit" value={unit} maxLength={24} placeholder={i18nT("teamsHours")} onChange={(e) => setUnit(e.target.value)} className="h-9" />
               </div>
             </div>
           )}
 
           {!editing && (
             <div className="grid gap-1.5">
-              <Label>Projects serving it{measure !== "projects" && <span className="font-normal text-muted-foreground"> (optional)</span>}</Label>
+              <Label>{i18nT("projectsServingIt")}{measure !== "projects" && <span className="font-normal text-muted-foreground"> {i18nT("optional2")}</span>}</Label>
               <div className="flex flex-wrap items-center gap-1.5">
                 {linked.map((id) => (
                   <span key={id} className="inline-flex h-7 items-center gap-1 rounded-full bg-muted pl-2.5 pr-1 text-xs">
                     {projectName(id)}
                     <button
                       type="button"
-                      aria-label={`Remove ${projectName(id)}`}
+                      aria-label={i18nT("remove2", { value0: (projectName(id)) })}
                       onClick={() => setLinked(linked.filter((p) => p !== id))}
                       className="rounded-full p-0.5 hover:bg-background"
                     >
@@ -275,20 +278,19 @@ export function GoalDialog({
                 <Combobox multiple>
                   <ComboboxTrigger asChild>
                     <Button type="button" variant="outline" size="sm" className="h-7 text-xs">
-                      Add a project
-                    </Button>
+                      {i18nT("addAProject")}</Button>
                   </ComboboxTrigger>
-                  <ComboboxContent label="Projects" portalled={false}>
-                    <ComboboxInput placeholder="Find one of your projects…" />
+                  <ComboboxContent label={i18nT("projects")} portalled={false}>
+                    <ComboboxInput placeholder={i18nT("findOneOfYourProjects")} />
                     <ComboboxList>
                       <ComboboxEmpty>
                         {/* Unread and failed, said with Try again: "No project by that name." said there were none (UX review A27). */}
                         {projects === undefined && projectsError ? (
                           <ErrorState compact subject="your projects" onRetry={() => void readProjects()} className="px-2" />
                         ) : projects ? (
-                          "No project by that name."
+                          i18nT("noProjectByThatName")
                         ) : (
-                          "Loading…"
+                          i18nT("loading")
                         )}
                       </ComboboxEmpty>
                       {(projects ?? []).map((p) => (
@@ -307,19 +309,19 @@ export function GoalDialog({
                 </Combobox>
               </div>
               {measure === "projects" && linked.length === 0 && (
-                <p className="text-xs text-muted-foreground">Add them now or from the goal&apos;s page. Only projects you&apos;re in are listed.</p>
+                <p className="text-xs text-muted-foreground">{i18nT("addThemNowOrFrom")}</p>
               )}
             </div>
           )}
 
           <div className="grid gap-1.5">
-            <Label>Under</Label>
+            <Label>{i18nT("under2")}</Label>
             <Select value={parent} onValueChange={setParent}>
-              <SelectTrigger className="h-9" aria-label="Under">
+              <SelectTrigger className="h-9" aria-label={i18nT("under2")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={NO_PARENT}>No other goal: a top goal</SelectItem>
+                <SelectItem value={NO_PARENT}>{i18nT("noOtherGoalATop")}</SelectItem>
                 {parents.map((g) => (
                   <SelectItem key={g.id} value={g.id}>
                     {g.title}
@@ -331,7 +333,7 @@ export function GoalDialog({
 
           <div className="grid gap-1.5">
             <Label htmlFor="goal-description">
-              Why it matters <span className="font-normal text-muted-foreground">(optional)</span>
+              {i18nT("whyItMatters")}{" "}<span className="font-normal text-muted-foreground">{i18nT("optional2")}</span>
             </Label>
             <Textarea
               id="goal-description"
@@ -339,7 +341,7 @@ export function GoalDialog({
               maxLength={4000}
               rows={3}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="What it changes for the team or its customers, and how you'll know."
+              placeholder={i18nT("whatItChangesForThe")}
             />
           </div>
 
@@ -350,10 +352,9 @@ export function GoalDialog({
           )}
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={onClose} disabled={busy}>
-              Cancel
-            </Button>
+              {i18nT("cancel")}</Button>
             <Button type="submit" busy={busy}>
-              {editing ? "Save" : "Create goal"}
+              {editing ? i18nT("save") : i18nT("createGoal")}
             </Button>
           </DialogFooter>
         </form>

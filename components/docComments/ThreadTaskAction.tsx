@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A thread's task (docs C5-2; a table row's, gsheets-collab-02): the chip to
 // the task it became, or, for someone who may resolve it, "Make a task" (the
@@ -19,6 +20,8 @@ import { threadLink } from "@/components/threads/threadLink"
 const CreateTaskDialog = dynamic(() => import("@/components/dialog/createTaskDialog"), { ssr: false })
 
 export function ThreadTaskAction({ thread, tableId, onLinked, children }: { thread: ThreadView; tableId?: string; onLinked(): void; children: (start: () => void) => React.ReactNode }) {
+    const { t: i18nT } = useTranslation();
+  
   const [making, setMaking] = React.useState(false)
   if (thread.task_uuid) {
     return (
@@ -28,8 +31,7 @@ export function ThreadTaskAction({ thread, tableId, onLinked, children }: { thre
         data-thread-task=""
       >
         <ListTodo aria-hidden="true" className="size-3.5" />
-        Task
-      </Link>
+        {i18nT("task")}</Link>
     )
   }
   // Drawn in a browser alone (ThreadCard loads it with ssr off), so the link has its origin.

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // TranscriptionSettingsCard — admin UI for call-transcription configuration
 // that previously required editing env files + redeploying: the transcription
@@ -203,6 +204,8 @@ export function agentStatus(agent: ConfigWithAgent["agent"], saidAbove = false):
 }
 
 export default function TranscriptionSettingsCard() {
+      const { t: i18nT } = useTranslation();
+    
     const { toast } = useToast()
     const confirm = useConfirm()
     const [config, setConfig] = useState<ConfigWithAgent | null>(null)
@@ -341,10 +344,10 @@ export default function TranscriptionSettingsCard() {
             return
         }
         confirm({
-            title: "Turn off transcription?",
+            title: i18nT("turnOffTranscription"),
             description:
-                "New calls get no live captions and keep no transcript, so there is nothing to search, recap or turn into notes afterwards.",
-            confirmText: "Turn off",
+                i18nT("newCallsGetNoLive"),
+            confirmText: i18nT("turnOff2"),
             destructive: true,
             onConfirm: () => void saveMode("off"),
         })
@@ -382,7 +385,7 @@ export default function TranscriptionSettingsCard() {
         setConfig(c)
         resetBackend(c)
         setTestResult(null) // config changed — any prior test result is stale
-        toast({ title: "Speech-to-text settings saved" })
+        toast({ title: i18nT("speechToTextSettingsSaved") })
     }
     const saveBackend = async (): Promise<boolean> => {
         if (!keyReentry.check()) return false
@@ -417,8 +420,8 @@ export default function TranscriptionSettingsCard() {
                 return false
             }
             toast({
-                title: "Couldn't save the speech-to-text settings",
-                description: saidHere(e, "Try again in a moment."),
+                title: i18nT("couldnTSaveTheSpeech"),
+                description: saidHere(e, i18nT("tryAgainInAMoment")),
                 variant: "destructive",
             })
             return false
@@ -438,15 +441,15 @@ export default function TranscriptionSettingsCard() {
             const res = await testTranscriptionConfig()
             setTestResult(res)
             if (res?.ok) {
-                toast({ title: "The test passed", description: res.message })
+                toast({ title: i18nT("theTestPassed"), description: res.message })
             } else {
-                toast({ title: "The test failed", description: res?.message, variant: "destructive" })
+                toast({ title: i18nT("theTestFailed"), description: res?.message, variant: "destructive" })
             }
         } catch (e) {
             const msg = apiErrorMessage(e, "Try again in a moment.")
             setTestResult({ ok: false, provider: sttProvider, message: msg })
             saysWriteFailure(e)
-            toast({ title: "Couldn't run the test", description: msg, variant: "destructive" })
+            toast({ title: i18nT("couldnTRunTheTest"), description: msg, variant: "destructive" })
         } finally {
             setTesting(false)
         }
@@ -464,12 +467,11 @@ export default function TranscriptionSettingsCard() {
 
     return (
         <SettingsSection
-            title="Call transcription"
+            title={i18nT("callTranscription")}
             description={
                 <>
-                    Live captions during calls, and a transcript of every call, recorded or not, for searchable playback,
-                    the meeting recap and the notes document. Changes reach new calls at once.{" "}
-                    <span>The mode saves as soon as you pick it.</span>
+                    {i18nT("liveCaptionsDuringCallsAnd")}{" "}
+                    <span>{i18nT("theModeSavesAsSoon")}</span>
                 </>
             }
         >
@@ -487,7 +489,7 @@ export default function TranscriptionSettingsCard() {
             ) : !config ? (
                 // The mode's own row stands in, so nothing moves when it arrives.
                 <SettingsCard>
-                    <div role="status" aria-label="Loading the transcription settings" className="contents">
+                    <div role="status" aria-label={i18nT("loadingTheTranscriptionSettings")} className="contents">
                         <SettingsRowsSkeleton rows={1} control="field" />
                     </div>
                 </SettingsCard>
@@ -497,14 +499,14 @@ export default function TranscriptionSettingsCard() {
                         {/* One of three: the app's segmented control, so every
                             choice is in view and Off can ask first. */}
                         <SettingRow
-                            label="Mode"
+                            label={i18nT("mode")}
                             controlId="transcription-mode"
                             description={withSource(MODE_DESCRIPTION[mode], config.mode_source)}
                             status={modeStatus}
                         >
                             <SegmentedControl
                                 id="transcription-mode"
-                                aria-label="Mode"
+                                aria-label={i18nT("mode")}
                                 aria-describedby="transcription-mode-desc"
                                 value={mode}
                                 onValueChange={pickMode}
@@ -523,14 +525,13 @@ export default function TranscriptionSettingsCard() {
                                     <p className="text-xs text-foreground text-pretty">{WHERE_TODAY[config.where] ?? WHERE_TODAY[""]}</p>
                                     {transcriberDown ? (
                                         <>
-                                            <p className="text-xs text-danger-ink text-pretty">Captions are off: the transcriber isn&apos;t running. Start it on the server:</p>
-                                            <CodeRow value="make stt_up" label="start command" className="max-w-xs" />
+                                            <p className="text-xs text-danger-ink text-pretty">{i18nT("captionsAreOffTheTranscriber")}</p>
+                                            <CodeRow value="make stt_up" label={i18nT("startCommand")} className="max-w-xs" />
                                         </>
                                     ) : null}
                                     {config.needs_acknowledgement && config.where ? (
                                         <Button size="sm" variant="secondary" onClick={() => acknowledge(config.where ?? "", {}, setConfig)}>
-                                            Review where call audio goes
-                                        </Button>
+                                            {i18nT("reviewWhereCallAudioGoes")}</Button>
                                     ) : null}
                                 </div>
                             </div>
@@ -541,15 +542,15 @@ export default function TranscriptionSettingsCard() {
                     {showBackendConfig && (
                         <SettingsSection
                             level={3}
-                            title="Speech-to-text"
-                            description="What the server's agent transcribes with."
+                            title={i18nT("speechToText")}
+                            description={i18nT("whatTheServerSAgent")}
                             className="pt-3"
                         >
                             <SettingsCard
                                 dirty={backendDirty}
                                 footer={
                                     <SettingsCardFooter
-                                        hint="Keys are encrypted when saved and never shown again."
+                                        hint={i18nT("keysAreEncryptedWhenSaved")}
                                         dirty={backendDirty}
                                         saving={savingBackend && !testing}
                                         onSave={() => void saveBackend()}
@@ -557,13 +558,13 @@ export default function TranscriptionSettingsCard() {
                                     >
                                         <Button size="sm" variant="secondary" onClick={() => void runTest()} disabled={busy}>
                                             {testing && <Loader2 className="animate-spin" aria-hidden="true" />}
-                                            {testing ? "Testing…" : backendDirty ? "Save and test" : "Test the connection"}
+                                            {testing ? i18nT("testing") : backendDirty ? i18nT("saveAndTest") : i18nT("testTheConnection")}
                                         </Button>
                                     </SettingsCardFooter>
                                 }
                             >
                                 <SettingRow
-                                    label="Where it runs"
+                                    label={i18nT("whereItRuns")}
                                     controlId="stt-where"
                                     description={
                                         <>
@@ -574,7 +575,7 @@ export default function TranscriptionSettingsCard() {
                                 >
                                     <SegmentedControl
                                         id="stt-where"
-                                        aria-label="Where it runs"
+                                        aria-label={i18nT("whereItRuns")}
                                         aria-describedby="stt-where-desc"
                                         value={where}
                                         onValueChange={(v) => pickWhere(v as Where)}
@@ -592,10 +593,10 @@ export default function TranscriptionSettingsCard() {
                                         )}
                                         <div className="min-w-0 flex-1 space-y-2">
                                             <p className="text-xs">
-                                                <span className={agent.running ? "font-medium text-foreground" : "font-medium text-danger-ink"}>Transcriber: {agent.label}.</span>{" "}
+                                                <span className={agent.running ? "font-medium text-foreground" : "font-medium text-danger-ink"}>{i18nT("transcriber")}{" "}{agent.label}.</span>{" "}
                                                 <span className="text-muted-foreground text-pretty">{agent.detail}</span>
                                             </p>
-                                            {!agent.running && !transcriberDown ? <CodeRow value="make stt_up" label="start command" className="max-w-xs" /> : null}
+                                            {!agent.running && !transcriberDown ? <CodeRow value="make stt_up" label={i18nT("startCommand")} className="max-w-xs" /> : null}
                                         </div>
                                     </div>
                                 ) : null}
@@ -606,19 +607,19 @@ export default function TranscriptionSettingsCard() {
                                             <HardDrive className="size-4" />
                                         </span>
                                         <div className="min-w-0 flex-1 space-y-2">
-                                            <p className="text-xs text-muted-foreground text-pretty">{LOCAL_RAM_HINT}{transcriberDown ? null : " Start it on the server:"}</p>
-                                            {transcriberDown ? null : <CodeRow value="make stt_up" label="start command" className="max-w-xs" />}
+                                            <p className="text-xs text-muted-foreground text-pretty">{LOCAL_RAM_HINT}{transcriberDown ? null : i18nT("startItOnTheServer")}</p>
+                                            {transcriberDown ? null : <CodeRow value="make stt_up" label={i18nT("startCommand")} className="max-w-xs" />}
                                         </div>
                                     </div>
                                 ) : (
-                                    <SettingRow label="Provider" controlId="stt-provider">
+                                    <SettingRow label={i18nT("provider")} controlId="stt-provider">
                                         <Select
                                             value={sttProvider}
                                             onValueChange={(v) => setSttProvider(v as STTProvider)}
                                             disabled={busy}
                                         >
                                             <SelectTrigger id="stt-provider" className={CONTROL}>
-                                                <SelectValue placeholder="Choose a provider" />
+                                                <SelectValue placeholder={i18nT("chooseAProvider")} />
                                             </SelectTrigger>
                                             <SelectContent>
                                                 {CLOUD_PROVIDERS.map((p) => (
@@ -632,9 +633,9 @@ export default function TranscriptionSettingsCard() {
                                 )}
 
                                 <SettingRow
-                                    label="Model"
+                                    label={i18nT("model")}
                                     controlId="stt-model"
-                                    description="Blank uses the provider's default."
+                                    description={i18nT("blankUsesTheProviderS")}
                                 >
                                     <Input
                                         id="stt-model"
@@ -654,9 +655,9 @@ export default function TranscriptionSettingsCard() {
                                     lets the backend probe it without the SSRF guard. */}
                                 {sttProvider === "openai" && (
                                     <SettingRow
-                                        label="Endpoint base URL"
+                                        label={i18nT("endpointBaseURL")}
                                         controlId="stt-base-url"
-                                        description="OpenAI, Groq or your own faster-whisper. Blank uses OpenAI's own."
+                                        description={i18nT("openAIGroqOrYourOwn")}
                                     >
                                         <Input
                                             id="stt-base-url"
@@ -675,16 +676,16 @@ export default function TranscriptionSettingsCard() {
                                 )}
 
                                 <SettingRow
-                                    label="Language"
+                                    label={i18nT("language")}
                                     controlId="stt-language"
-                                    description="Blank detects it, or enter a code such as en, es or fr."
+                                    description={i18nT("blankDetectsItOrEnter")}
                                 >
                                     <Input
                                         id="stt-language"
                                         aria-describedby="stt-language-desc"
                                         value={language}
                                         onChange={(e) => setLanguage(e.target.value)}
-                                        placeholder="Detect it"
+                                        placeholder={i18nT("detectIt")}
                                         disabled={busy}
                                         className={CONTROL}
                                         spellCheck={false}
@@ -695,7 +696,7 @@ export default function TranscriptionSettingsCard() {
                                 {/* Secret: API key for deepgram/openai, JSON for google */}
                                 {usesApiKey ? (
                                     <SettingRow
-                                        label="API key"
+                                        label={i18nT("aPIKey")}
                                         controlId="stt-api-key"
                                         description={withSource(
                                             config.has_stt_api_key ? "Saved. Leave it blank to keep it." : "Not set yet.",
@@ -712,7 +713,7 @@ export default function TranscriptionSettingsCard() {
                                                 type="password"
                                                 value={apiKey}
                                                 onChange={(e) => setApiKey(e.target.value)}
-                                                placeholder={keyReentry.placeholder ?? (config.has_stt_api_key ? "••••••••" : "Your provider's API key")}
+                                                placeholder={keyReentry.placeholder ?? (config.has_stt_api_key ? "••••••••" : i18nT("yourProviderSAPIKey"))}
                                                 disabled={busy}
                                                 className={CONTROL}
                                                 autoComplete="new-password"
@@ -723,7 +724,7 @@ export default function TranscriptionSettingsCard() {
                                 ) : sttProvider === "google" ? (
                                     <SettingRow
                                         layout="stacked"
-                                        label="Service account JSON"
+                                        label={i18nT("serviceAccountJSON2")}
                                         controlId="stt-google-json"
                                         description={withSource(
                                             config.has_google_credentials

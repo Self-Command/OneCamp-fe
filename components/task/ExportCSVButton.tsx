@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { Button } from "@/components/ui/button"
@@ -11,6 +12,8 @@ import { Download } from "@/lib/icons"
  * says its own failure.
  */
 export function ExportCSVButton({ onExport, className }: { onExport: () => Promise<void>; className?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const [busy, setBusy] = React.useState(false)
   const run = async () => {
     setBusy(true)
@@ -23,7 +26,7 @@ export function ExportCSVButton({ onExport, className }: { onExport: () => Promi
   return (
     <Button type="button" variant="ghost" size="sm" className={className} busy={busy} onClick={() => void run()}>
       <Download className="size-3.5" aria-hidden />
-      {busy ? "Exporting…" : "Export CSV"}
+      {busy ? i18nT("exporting") : i18nT("exportCSV")}
     </Button>
   )
 }

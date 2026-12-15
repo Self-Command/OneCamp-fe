@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Tells a workspace admin that this install cannot send email.
 //
@@ -28,6 +29,8 @@ import { useClientConfig } from "@/hooks/useClientConfig"
 const DISMISSED_KEY = "onecamp:email-off-banner-dismissed"
 
 export function EmailOffBanner({ isAdmin }: { isAdmin?: boolean }) {
+      const { t: i18nT } = useTranslation();
+    
     const { email_enabled } = useClientConfig()
     const [dismissed, setDismissed] = useState(() => {
         if (typeof window === "undefined") return false
@@ -59,12 +62,10 @@ export function EmailOffBanner({ isAdmin }: { isAdmin?: boolean }) {
             lead="Email is off."
             action={
                 <Link href="/app/admin?tab=email-settings" className={noticeActionClass}>
-                    Set up email
-                </Link>
+                    {i18nT("setUpEmail")}</Link>
             }
         >
             {/* Says what an admin sees happen; the action is the one fix. */}
-            Invitations and password resets won&apos;t arrive until an admin adds a sending key.
-        </NoticeBar>
+            {i18nT("invitationsAndPasswordResetsWon")}</NoticeBar>
     )
 }

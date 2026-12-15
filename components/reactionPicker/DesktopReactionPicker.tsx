@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react'
 import { defaultRangeExtractor, Range, useVirtualizer } from '@tanstack/react-virtual'
@@ -74,6 +75,8 @@ interface DesktopReactionPickerProps {
 }
 
 export function DesktopReactionPicker({ showCustomReactions, customFrom, onReactionSelect }: DesktopReactionPickerProps) {
+    const { t: i18nT } = useTranslation();
+  
   const [query, setQuery] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
   const scrollAreaRef = useRef<HTMLDivElement>(null)
@@ -306,8 +309,8 @@ export function DesktopReactionPicker({ showCustomReactions, customFrom, onReact
             if (value.trim()) setActivePosition(SEARCH_POSITION)
             else setActivePosition(START_POSITION)
           }}
-          placeholder='Search emoji'
-          aria-label='Search emoji'
+          placeholder={i18nT("searchEmoji")}
+          aria-label={i18nT("searchEmoji")}
           className='h-8 w-full'
           onKeyDown={handleKeyDown}
         />
@@ -315,7 +318,7 @@ export function DesktopReactionPicker({ showCustomReactions, customFrom, onReact
 
       <div ref={scrollAreaRef} className='flex-1 overflow-y-auto px-2 focus:outline-0' >
         {query.trim() && rows.length === 0 && (
-          <p role='status' className='px-1.5 pt-6 text-center text-ui text-ink-2'>No emoji called “{query.trim()}”</p>
+          <p role='status' className='px-1.5 pt-6 text-center text-ui text-ink-2'>{i18nT("noEmojiCalled")}{query.trim()}”</p>
         )}
         <div
           style={{
@@ -417,8 +420,7 @@ export function DesktopReactionPicker({ showCustomReactions, customFrom, onReact
                   }}
                 >
                   <Plus className='size-4 text-ink-3' aria-hidden='true' />
-                  Add emoji
-                </Link>
+                  {i18nT("addEmoji")}</Link>
               )
             }
 

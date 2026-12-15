@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react"
 import type { TranscriptLine } from "@/types/transcriptLine"
@@ -53,14 +54,15 @@ function useOffline(): boolean {
  * Export's, and Translate's (components/ai).
  */
 export function PanelFailure({ words, onRetry }: { words: string; onRetry?: () => void }) {
+      const { t: i18nT } = useTranslation();
+    
     return (
         <div role="alert" className="order-last flex basis-full flex-wrap items-center gap-x-1.5 text-ui-sm font-normal text-danger-ink">
             <span>{words}</span>
             {onRetry ? (
                 // A finger's size under a finger, as the Export beside it.
                 <Button type="button" variant="link" size="sm" className={cn("h-auto p-0 text-ui-sm", FINGER)} onClick={onRetry}>
-                    Try again
-                </Button>
+                    {i18nT("tryAgain")}</Button>
             ) : null}
         </div>
     )
@@ -77,6 +79,8 @@ export function PanelFailure({ words, onRetry }: { words: string; onRetry?: () =
  * closing the menu, stops it.
  */
 export function TranscriptExport({ source, fileName, lang, exportIn }: { source: string; fileName: string; lang?: string | null; exportIn?: ExportIn }) {
+      const { t: i18nT } = useTranslation();
+    
     const offline = useOffline()
     const [open, setOpen] = useState(false)
     const [busy, setBusy] = useState<TranscriptFormat | null>(null)
@@ -137,10 +141,9 @@ export function TranscriptExport({ source, fileName, lang, exportIn }: { source:
                 <DropdownMenuTrigger asChild>
                     <Button type="button" variant="ghost" size="sm" className={cn("h-7 gap-1.5 px-2 text-ui-sm font-normal", FINGER)}>
                         <FileText className="size-4" aria-hidden />
-                        Export
-                    </Button>
+                        {i18nT("export2")}</Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" aria-label="Export the transcript">
+                <DropdownMenuContent align="end" aria-label={i18nT("exportTheTranscript")}>
                     {TRANSCRIPT_FORMATS.map(({ format, label }) => (
                         <DropdownMenuItem
                             key={format}
@@ -156,7 +159,7 @@ export function TranscriptExport({ source, fileName, lang, exportIn }: { source:
                             {label}
                         </DropdownMenuItem>
                     ))}
-                    {offline ? <p className="px-2 py-1.5 text-ui-sm text-muted-foreground">You&apos;re offline</p> : null}
+                    {offline ? <p className="px-2 py-1.5 text-ui-sm text-muted-foreground">{i18nT("youReOffline2")}</p> : null}
                     {wait ? (
                         <>
                             <p role="status" className="px-2 py-1.5 text-ui-sm text-muted-foreground">
@@ -168,8 +171,7 @@ export function TranscriptExport({ source, fileName, lang, exportIn }: { source:
                                     setOpen(false)
                                 }}
                             >
-                                Cancel
-                            </DropdownMenuItem>
+                                {i18nT("cancel")}</DropdownMenuItem>
                         </>
                     ) : null}
                 </DropdownMenuContent>
@@ -200,6 +202,8 @@ export function LineCorrection({
     onSaved: (line: TranscriptLine) => void
     onClose: () => void
 }) {
+      const { t: i18nT } = useTranslation();
+    
     const offline = useOffline()
     // A phone's editor is a drawer, chosen as every sheet is (components/ui/overlayMode).
     const phone = useSheetMode()
@@ -245,7 +249,7 @@ export function LineCorrection({
     const body = (
         <>
             <textarea
-                aria-label="Correct this line"
+                aria-label={i18nT("correctThisLine")}
                 value={draft}
                 autoFocus
                 rows={phone ? 5 : 3}
@@ -257,20 +261,18 @@ export function LineCorrection({
                 onClick={(event) => event.stopPropagation()}
                 className="w-full resize-none rounded-md border border-input bg-background px-2 py-1.5 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-md:text-base"
             />
-            {now !== null ? <p className="text-ui-sm text-muted-foreground">Now: {now}</p> : null}
+            {now !== null ? <p className="text-ui-sm text-muted-foreground">{i18nT("now2")}{" "}{now}</p> : null}
             {refusal ? <p role="alert" className="text-ui-sm text-danger-ink">{refusal}</p> : null}
-            {offline ? <p className="text-ui-sm text-muted-foreground">You&apos;re offline</p> : null}
+            {offline ? <p className="text-ui-sm text-muted-foreground">{i18nT("youReOffline2")}</p> : null}
         </>
     )
     const buttons = (
         <>
             <Button type="button" variant="ghost" size="sm" className="max-md:h-11 max-md:flex-1" onClick={onClose}>
-                Cancel
-            </Button>
+                {i18nT("cancel")}</Button>
             <Button type="button" size="sm" className="max-md:h-11 max-md:flex-1" disabled={!ready} onClick={() => void save()}>
                 {saving ? <LoaderCircle className="size-4 animate-spin" aria-hidden /> : null}
-                Save
-            </Button>
+                {i18nT("save")}</Button>
         </>
     )
 
@@ -279,7 +281,7 @@ export function LineCorrection({
             <Drawer open onOpenChange={(next) => (next ? undefined : onClose())}>
                 <DrawerContent data-line-editor="">
                     <DrawerHeader className="text-left">
-                        <DrawerTitle>Correct this line</DrawerTitle>
+                        <DrawerTitle>{i18nT("correctThisLine")}</DrawerTitle>
                         <DrawerDescription>
                             {speaker} · {at}
                         </DrawerDescription>
@@ -304,6 +306,8 @@ export function LineCorrection({
  * when, under it rather than over it.
  */
 export function CorrectedMark({ line }: { line: TranscriptLine }) {
+      const { t: i18nT } = useTranslation();
+    
     const [open, setOpen] = useState(false)
     const mark = correctedMark(line, formatDateForAttachment)
     if (!mark) return null
@@ -319,8 +323,7 @@ export function CorrectedMark({ line }: { line: TranscriptLine }) {
                 }}
                 className={LINE_TOGGLE}
             >
-                Corrected
-            </button>
+                {i18nT("corrected")}</button>
             {open ? <p className="text-ui-sm text-muted-foreground">{mark.by}</p> : null}
         </div>
     )
@@ -332,6 +335,8 @@ export function CorrectedMark({ line }: { line: TranscriptLine }) {
  * read in no language, is its words as said.
  */
 export function LineWords({ line, className }: { line: TranscriptLine; className?: string }) {
+      const { t: i18nT } = useTranslation();
+    
     const [original, setOriginal] = useState(false)
     if (!line.translation) return <p className={className}>{line.transcript_text}</p>
     return (
@@ -346,7 +351,7 @@ export function LineWords({ line, className }: { line: TranscriptLine; className
                 }}
                 className={LINE_TOGGLE}
             >
-                {original ? "Show translation" : "Show original"}
+                {original ? i18nT("showTranslation") : i18nT("showOriginal")}
             </button>
         </div>
     )

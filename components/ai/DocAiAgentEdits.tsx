@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * An agent's edits, marked in a doc's margin (docs programme B9, editor.md
@@ -199,6 +200,8 @@ export default function DocAiAgentEdits({ editor, docId }: SlotProps) {
 }
 
 function AgentMark({ mark, across, docId, onReverted }: { mark: Placed; across: Across; docId: string; onReverted(): void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [asking, setAsking] = React.useState<string | null>(null)
   const [busy, setBusy] = React.useState(false)
   // A compact mark's chip, opened from it.
@@ -216,7 +219,7 @@ function AgentMark({ mark, across, docId, onReverted }: { mark: Placed; across: 
     if (answer.ok) {
       setAsking(null)
       setOpen(false)
-      toast({ title: `Reverted ${name}'s edit` })
+      toast({ title: i18nT("revertedSEdit", { value0: (name) }) })
       onReverted()
       return
     }
@@ -254,8 +257,7 @@ function AgentMark({ mark, across, docId, onReverted }: { mark: Placed; across: 
           onClick={() => void revert()}
           className="shrink-0 rounded-sm px-1.5 text-agent-ink outline-none hover:bg-agent-muted focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-50"
         >
-          · Revert
-        </button>
+          {i18nT("revert")}</button>
       )}
     </div>
   )
@@ -272,7 +274,7 @@ function AgentMark({ mark, across, docId, onReverted }: { mark: Placed; across: 
           <button
             type="button"
             aria-expanded={open}
-            aria-label={`${name}'s edit, ${agoOrDate(when)}`}
+            aria-label={i18nT("sEdit", { value0: (name), value1: (agoOrDate(when)) })}
             title={title}
             onClick={() => setOpen((o) => !o)}
             className="inline-flex size-5 items-center justify-center rounded-[6px] bg-agent-muted text-agent shadow-e1 outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-brand max-sm:size-6"
@@ -287,7 +289,7 @@ function AgentMark({ mark, across, docId, onReverted }: { mark: Placed; across: 
       {asking && (
         <div
           role="alertdialog"
-          aria-label="Revert anyway?"
+          aria-label={i18nT("revertAnyway")}
           className="absolute z-10 flex w-[280px] max-w-[calc(100vw-32px)] flex-col gap-2 rounded-[12px] bg-raised p-3 text-ui-sm text-ink shadow-e3"
           style={{ left: Math.max(0, across.chip + (compact ? 24 : 0) - 280), top: mark.top + 24 }}
         >
@@ -298,8 +300,7 @@ function AgentMark({ mark, across, docId, onReverted }: { mark: Placed; across: 
               onClick={() => setAsking(null)}
               className="h-7 rounded-md px-2 text-ink-2 outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-brand"
             >
-              Keep it
-            </button>
+              {i18nT("keepIt")}</button>
             <button
               type="button"
               autoFocus
@@ -307,8 +308,7 @@ function AgentMark({ mark, across, docId, onReverted }: { mark: Placed; across: 
               onClick={() => void revert(true)}
               className="h-7 rounded-md bg-agent px-2 font-[510] text-agent-foreground outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-50"
             >
-              Revert anyway
-            </button>
+              {i18nT("revertAnyway2")}</button>
           </div>
         </div>
       )}

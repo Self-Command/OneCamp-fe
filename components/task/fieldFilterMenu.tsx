@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The Fields filter's list (TaskTableFieldFilter): each field the list can be
 // narrowed by, with its values, any value or none, found by typing. A chunk
@@ -24,11 +25,13 @@ export function FieldFilterMenu({
   onToggle: (field: TaskField, value: string) => void
   onClear: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <Command>
-      <CommandInput placeholder="Find a field or value…" />
+      <CommandInput placeholder={i18nT("findAFieldOrValue")} />
       <CommandList>
-        <CommandEmpty>Nothing by that name.</CommandEmpty>
+        <CommandEmpty>{i18nT("nothingByThatName")}</CommandEmpty>
         {groups.map(({ field: f, choices, chosen }) => (
           <CommandGroup key={f.id} heading={f.name}>
             {choices.map((c) => {
@@ -46,8 +49,7 @@ export function FieldFilterMenu({
             <CommandSeparator />
             <CommandGroup>
               <CommandItem onSelect={onClear} className="justify-center text-center">
-                Clear field filters
-              </CommandItem>
+                {i18nT("clearFieldFilters")}</CommandItem>
             </CommandGroup>
           </>
         )}

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Running a session on a board, the three things Miro's facilitators reach
 // for:
@@ -122,6 +123,8 @@ function chime() {
 }
 
 export default function BoardFacilitation({ provider, api, user, editable, hereKey, board, frameNotes, http, topic, exportDeck }: Props) {
+    const { t: i18nT } = useTranslation();
+  
   const yDoc = provider.document
   const yFac = React.useMemo(() => facilitationOf(yDoc), [yDoc])
   const awareness = provider.awareness
@@ -316,7 +319,7 @@ export default function BoardFacilitation({ provider, api, user, editable, hereK
   }
   const stopTimer = () => setShared(TIMER_KEY, null)
   const paused = timer?.pausedLeftMs !== undefined
-  const timerChoices = TIMER_MINUTES.map((m) => ({ label: `${m} min`, onPick: () => startTimer(m) }))
+  const timerChoices = TIMER_MINUTES.map((m) => ({ label: i18nT("min2", { value0: (m) }), onPick: () => startTimer(m) }))
   const voteChoices = VOTES_EACH.map((n) => ({ label: `${n} ${n === 1 ? "vote" : "votes"}`, onPick: () => startVoting(n) }))
   const textOf = (id: string) => notes.find((n) => n.id === id)?.text ?? ""
 
@@ -324,14 +327,13 @@ export default function BoardFacilitation({ provider, api, user, editable, hereK
     segments.push(
       <Segment key="presenting" tone="about-you" fit={compact}>
         <Presentation className="size-4 shrink-0" aria-hidden />
-        <span className="shrink-0">{compact ? "Presenting" : "You're presenting"}</span>
+        <span className="shrink-0">{compact ? "Presenting" : i18nT("youRePresenting")}</span>
         {!compact && (
           <SegmentButton aria-expanded={outline} onClick={() => setOutline((o) => !o)}>
-            Slides
-          </SegmentButton>
+            {i18nT("slides")}</SegmentButton>
         )}
-        {!compact && <SegmentButton onClick={() => setHolding((h) => !h)}>{holding ? "Let everyone move" : "Hold everyone"}</SegmentButton>}
-        {!compact && <SegmentButton onClick={() => setPresenting(false)}>Stop</SegmentButton>}
+        {!compact && <SegmentButton onClick={() => setHolding((h) => !h)}>{holding ? i18nT("letEveryoneMove") : i18nT("holdEveryone")}</SegmentButton>}
+        {!compact && <SegmentButton onClick={() => setPresenting(false)}>{i18nT("stop")}</SegmentButton>}
       </Segment>,
     )
   } else if (presenters.length > 0) {
@@ -341,23 +343,23 @@ export default function BoardFacilitation({ provider, api, user, editable, hereK
         <Presentation className="size-4 shrink-0" aria-hidden />
         {forms.presenter === "icon" ? (
           // Following, the frame's label names the presenter.
-          <span className="sr-only">{presenter ? `Following ${name}` : `${name} is presenting`}</span>
+          <span className="sr-only">{presenter ? i18nT("following", { value0: (name) }) : i18nT("isPresenting", { value0: (name) })}</span>
         ) : forms.presenter === "name" ? (
           <>
             <BarName name={name} />
-            <span className="sr-only">{" is presenting"}</span>
+            <span className="sr-only">{i18nT("isPresenting2")}</span>
           </>
         ) : presenter ? (
           <NamedState before="Following" name={name} />
         ) : (
           <NamedState name={name} after="is presenting" />
         )}
-        {held && <span className={forms.presenter === "icon" || forms.presenter === "name" ? "sr-only" : "shrink-0 text-ink-3"}>{" · held"}</span>}
+        {held && <span className={forms.presenter === "icon" || forms.presenter === "name" ? "sr-only" : "shrink-0 text-ink-3"}>{i18nT("held2")}</span>}
         {!compact &&
           (presenter ? (
-            !held && <SegmentButton onClick={stopFollowing}>Stop</SegmentButton>
+            !held && <SegmentButton onClick={stopFollowing}>{i18nT("stop")}</SegmentButton>
           ) : (
-            <SegmentButton onClick={() => follow(presenters[0])}>Follow</SegmentButton>
+            <SegmentButton onClick={() => follow(presenters[0])}>{i18nT("follow")}</SegmentButton>
           ))}
       </Segment>,
     )
@@ -374,23 +376,22 @@ export default function BoardFacilitation({ provider, api, user, editable, hereK
             <>
               {forms.voting === "word" && (
                 <span aria-hidden="true" className="shrink-0 text-ink-2">
-                  Voting
-                </span>
+                  {i18nT("voting")}</span>
               )}
-              <span className="sr-only">{`${voting.byName} started voting`}</span>
+              <span className="sr-only">{i18nT("startedVoting", { value0: (voting.byName) })}</span>
             </>
           )
         ) : (
           <span className="shrink-0 text-ink-2">
             {compact ? (
               <>
-                <span className="sr-only">Voting · </span>
-                {votesLeft > 0 ? `${votesLeft} left` : "All used"}
+                <span className="sr-only">{i18nT("voting2")}{" "}</span>
+                {votesLeft > 0 ? i18nT("left2", { value0: (votesLeft) }) : i18nT("allUsed")}
               </>
             ) : votesLeft > 0 ? (
-              `Voting · ${votesLeft} left`
+              i18nT("votingLeft", { value0: (votesLeft) })
             ) : (
-              "Voting · all used"
+              i18nT("votingAllUsed")
             )}
           </span>
         )}
@@ -407,7 +408,7 @@ export default function BoardFacilitation({ provider, api, user, editable, hereK
             ))}
           </span>
         ) : null}
-        {!compact && editable && <SegmentButton onClick={endVoting}>End voting</SegmentButton>}
+        {!compact && editable && <SegmentButton onClick={endVoting}>{i18nT("endVoting")}</SegmentButton>}
       </Segment>,
     )
   }
@@ -422,8 +423,7 @@ export default function BoardFacilitation({ provider, api, user, editable, hereK
     "Results: a tie at the top"
   ) : leader !== null ? (
     <>
-      Results: “<BarName name={leader} className="max-w-[12rem]" />” leads
-    </>
+      {i18nT("results2")}<BarName name={leader} className="max-w-[12rem]" />{i18nT("leads")}</>
   ) : (
     "Results"
   )
@@ -432,11 +432,11 @@ export default function BoardFacilitation({ provider, api, user, editable, hereK
     segments.push(
       <Segment key="results" quiet={compact}>
         <BarPicker
-          title="Results"
+          title={i18nT("results3")}
           open={resultsOf === closed}
           onOpenChange={(open) => setResultsOf(open ? closed : null)}
           trigger={
-            <SegmentButton aria-label={leader !== null ? `Results: “${leader}” leads` : undefined}>
+            <SegmentButton aria-label={leader !== null ? i18nT("resultsLeads", { value0: (leader) }) : undefined}>
               {/* On a phone the word alone: beside a presenter's chip and the clock, the icon cut "Presenting" short (DB-34). */}
               {!compact && <Vote className="size-3.5" aria-hidden />}
               <span className="flex min-w-0 items-center">{resultsLabel}</span>
@@ -454,7 +454,7 @@ export default function BoardFacilitation({ provider, api, user, editable, hereK
           />
         </BarPicker>
         {!compact && editable && (
-          <SegmentIcon label="Clear the results" onClick={clearVoting}>
+          <SegmentIcon label={i18nT("clearTheResults")} onClick={clearVoting}>
             <X />
           </SegmentIcon>
         )}
@@ -472,7 +472,7 @@ export default function BoardFacilitation({ provider, api, user, editable, hereK
           </span>
         ) : (
           <span className={cn("inline-flex", lastTen && "board-timer-sun")}>
-            <ProgressRing value={pct} size={28} weight={2.5} label={`Timer, ${formatClock(left)} left`} />
+            <ProgressRing value={pct} size={28} weight={2.5} label={i18nT("timerLeft", { value0: (formatClock(left)) })} />
           </span>
         )}
         <span
@@ -480,24 +480,24 @@ export default function BoardFacilitation({ provider, api, user, editable, hereK
           role="timer"
           aria-live={timeUp ? "assertive" : "off"}
         >
-          {timeUp ? "Time's up" : formatClock(left)}
+          {timeUp ? i18nT("timeSUp") : formatClock(left)}
         </span>
         {!compact && editable && !timeUp && (
           <>
             {paused ? (
-              <SegmentIcon label="Resume" onClick={resumeTimer}>
+              <SegmentIcon label={i18nT("resume2")} onClick={resumeTimer}>
                 <Play />
               </SegmentIcon>
             ) : (
-              <SegmentIcon label="Pause" onClick={pauseTimer}>
+              <SegmentIcon label={i18nT("pause2")} onClick={pauseTimer}>
                 <Pause />
               </SegmentIcon>
             )}
-            <SegmentButton onClick={addMinute}>+1 min</SegmentButton>
+            <SegmentButton onClick={addMinute}>{i18nT("t1Min")}</SegmentButton>
           </>
         )}
         {!compact && editable && (
-          <SegmentIcon label={timeUp ? "Dismiss the timer" : "Stop the timer"} onClick={stopTimer}>
+          <SegmentIcon label={timeUp ? i18nT("dismissTheTimer") : i18nT("stopTheTimer")} onClick={stopTimer}>
             <X />
           </SegmentIcon>
         )}
@@ -512,12 +512,12 @@ export default function BoardFacilitation({ provider, api, user, editable, hereK
         <EyeOff className="size-4 shrink-0" aria-hidden />
         {compact ? (
           <span className="shrink-0">
-            Private<span className="sr-only">{` mode, started by ${by}`}</span>
+            {i18nT("private")}<span className="sr-only">{i18nT("modeStartedBy", { value0: (by) })}</span>
           </span>
         ) : (
           <NamedState before="Private mode · started by" name={by} />
         )}
-        {!compact && editable && <SegmentButton onClick={endPrivate}>End</SegmentButton>}
+        {!compact && editable && <SegmentButton onClick={endPrivate}>{i18nT("end")}</SegmentButton>}
       </Segment>,
     )
   }
@@ -526,25 +526,24 @@ export default function BoardFacilitation({ provider, api, user, editable, hereK
   if (editable && !compact && (!timer || !voting || !presenting || !privateRound)) {
     segments.push(
       <Segment key="start" quiet>
-        {!timer && <Choice icon={<Timer className="size-3.5" />} label="Timer" options={timerChoices} />}
-        {!voting && <Choice icon={<Vote className="size-3.5" />} label="Vote" heading="Votes for each person" options={voteChoices} />}
+        {!timer && <Choice icon={<Timer className="size-3.5" />} label={i18nT("timer")} options={timerChoices} />}
+        {!voting && <Choice icon={<Vote className="size-3.5" />} label={i18nT("vote")} heading={i18nT("votesForEachPerson")} options={voteChoices} />}
         {!presenting && (
           <SegmentButton onClick={present}>
             <Presentation className="size-3.5" aria-hidden />
-            Present
-          </SegmentButton>
+            {i18nT("present")}</SegmentButton>
         )}
         {!privateRound && (
-          <SegmentButton onClick={startPrivate} aria-label={isMobile ? "Start private mode" : undefined}>
+          <SegmentButton onClick={startPrivate} aria-label={isMobile ? i18nT("startPrivateMode") : undefined}>
             <EyeOff className="size-3.5" aria-hidden />
-            {startIcon("private") ? null : isMobile ? "Private" : "Private mode"}
+            {startIcon("private") ? null : isMobile ? i18nT("private") : i18nT("privateMode")}
           </SegmentButton>
         )}
         {/* A word on a phone, so the row stays whole at 390; its name says it all. */}
         {bring && (
-          <SegmentButton onClick={bring} aria-label={isMobile ? "Bring everyone here" : undefined}>
+          <SegmentButton onClick={bring} aria-label={isMobile ? i18nT("bringEveryoneHere") : undefined}>
             <Users className="size-3.5" aria-hidden />
-            {startIcon("bring") ? null : isMobile ? "Bring" : "Bring everyone here"}
+            {startIcon("bring") ? null : isMobile ? "Bring" : i18nT("bringEveryoneHere")}
           </SegmentButton>
         )}
       </Segment>,
@@ -559,16 +558,15 @@ export default function BoardFacilitation({ provider, api, user, editable, hereK
       presentingRows.push(
         <DropdownMenuItem key="slides" onSelect={() => setOutline((o) => !o)}>
           <ListOrdered />
-          {outline ? "Close the slides" : "Slides"}
+          {outline ? i18nT("closeTheSlides") : i18nT("slides")}
         </DropdownMenuItem>,
         <DropdownMenuItem key="hold" onSelect={() => setHolding((h) => !h)}>
           <Lock />
-          {holding ? "Let everyone move" : "Hold everyone"}
+          {holding ? i18nT("letEveryoneMove") : i18nT("holdEveryone")}
         </DropdownMenuItem>,
         <DropdownMenuItem key="stop" onSelect={() => setPresenting(false)}>
           <Presentation />
-          Stop presenting
-        </DropdownMenuItem>,
+          {i18nT("stopPresenting")}</DropdownMenuItem>,
       )
     } else if (presenter) {
       // Held, there is no Stop following: only the presenter lets everyone move.
@@ -576,14 +574,13 @@ export default function BoardFacilitation({ provider, api, user, editable, hereK
         presentingRows.push(
           <DropdownMenuItem key="unfollow" onSelect={stopFollowing}>
             <Presentation />
-            Stop following
-          </DropdownMenuItem>,
+            {i18nT("stopFollowing")}</DropdownMenuItem>,
         )
     } else if (presenters.length > 0) {
       presentingRows.push(
         <DropdownMenuItem key="follow" onSelect={() => follow(presenters[0])}>
           <Presentation />
-          Follow {presenters[0].name}
+          {i18nT("follow")}{" "}{presenters[0].name}
         </DropdownMenuItem>,
       )
     }
@@ -591,66 +588,61 @@ export default function BoardFacilitation({ provider, api, user, editable, hereK
       presentingRows.push(
         <DropdownMenuItem key="present" onSelect={present}>
           <Presentation />
-          Present
-        </DropdownMenuItem>,
+          {i18nT("present")}</DropdownMenuItem>,
       )
     }
     if (bring)
       presentingRows.push(
         <DropdownMenuItem key="bring" onSelect={bring}>
           <Users />
-          Bring everyone here
-        </DropdownMenuItem>,
+          {i18nT("bringEveryoneHere")}</DropdownMenuItem>,
       )
     if (editable && voting && !voting.closedAt) {
       votingRows.push(
         <DropdownMenuItem key="end" onSelect={endVoting}>
           <Vote />
-          End voting
-        </DropdownMenuItem>,
+          {i18nT("endVoting")}</DropdownMenuItem>,
       )
     }
     if (editable && voting?.closedAt) {
       votingRows.push(
         <DropdownMenuItem key="clear" onSelect={clearVoting}>
           <X />
-          Clear the results
-        </DropdownMenuItem>,
+          {i18nT("clearTheResults")}</DropdownMenuItem>,
       )
     }
-    if (editable && !voting) votingRows.push(<ChoiceStep key="vote" icon={<Vote />} label="Vote" heading="Votes for each person" options={voteChoices} />)
+    if (editable && !voting) votingRows.push(<ChoiceStep key="vote" icon={<Vote />} label={i18nT("vote")} heading={i18nT("votesForEachPerson")} options={voteChoices} />)
     if (editable && timer && !timeUp) {
       timerRows.push(
         <DropdownMenuItem key="pause" onSelect={paused ? resumeTimer : pauseTimer}>
           {paused ? <Play /> : <Pause />}
-          {paused ? "Resume" : "Pause"}
+          {paused ? i18nT("resume2") : i18nT("pause2")}
         </DropdownMenuItem>,
         <DropdownMenuItem key="minute" onSelect={addMinute}>
           <Plus />
-          +1 min
-        </DropdownMenuItem>,
+          {i18nT("t1Min")}</DropdownMenuItem>,
       )
     }
     if (editable && timer) {
       timerRows.push(
         <DropdownMenuItem key="stop-timer" onSelect={stopTimer}>
           <X />
-          {timeUp ? "Dismiss the timer" : "Stop the timer"}
+          {timeUp ? i18nT("dismissTheTimer") : i18nT("stopTheTimer")}
         </DropdownMenuItem>,
       )
     }
-    if (editable && !timer) timerRows.push(<ChoiceStep key="timer" icon={<Timer />} label="Timer" options={timerChoices} />)
+    if (editable && !timer) timerRows.push(<ChoiceStep key="timer" icon={<Timer />} label={i18nT("timer")} options={timerChoices} />)
     if (editable)
       privateRows.push(
         <DropdownMenuItem key="private" onSelect={privateRound ? endPrivate : startPrivate}>
           <EyeOff />
-          {privateRound ? "End private mode" : "Private mode"}
+          {privateRound ? i18nT("endPrivateMode") : i18nT("privateMode")}
         </DropdownMenuItem>,
       )
     if (notesInPill)
       segments.push(
         <Segment key="notes" quiet>
-          <SegmentIcon label="Notes for this slide" aria-expanded={notesOpen} onClick={() => setNotesOpen(true)} className="max-sm:size-9">
+          <SegmentIcon label={i18nT("notesForThisSlide")} aria-expanded={notesOpen} onClick={() => setNotesOpen(true)} className="max-sm:size-9">
             <ScrollText />
           </SegmentIcon>
         </Segment>,
@@ -661,7 +653,7 @@ export default function BoardFacilitation({ provider, api, user, editable, hereK
         <Segment key="actions" quiet>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <SegmentIcon label="Facilitation options" className="max-sm:size-9">
+              <SegmentIcon label={i18nT("facilitationOptions")} className="max-sm:size-9">
                 <Ellipsis />
               </SegmentIcon>
             </DropdownMenuTrigger>
@@ -685,7 +677,7 @@ export default function BoardFacilitation({ provider, api, user, editable, hereK
       {presenter && !presenting && (
         <div className="pointer-events-none absolute inset-0 z-[15] rounded-[inherit] ring-2 ring-inset ring-brand" data-following="">
           <span className="content-float absolute left-1/2 top-3 -translate-x-1/2 rounded-lg bg-brand px-2.5 py-1 text-meta font-medium text-brand-foreground shadow-e3">
-            Following {presenter.name}
+            {i18nT("following2")}{" "}{presenter.name}
           </span>
         </div>
       )}
@@ -733,7 +725,7 @@ export default function BoardFacilitation({ provider, api, user, editable, hereK
                 data-touch-target=""
                 aria-pressed={mine}
                 aria-label={`${mine ? "Take back your vote for" : "Vote for"} ${n.text}`}
-                title={mine ? "Take your vote back" : "Vote"}
+                title={mine ? i18nT("takeYourVoteBack") : i18nT("vote")}
                 className={cn(
                   "pointer-events-auto absolute flex size-[22px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-[11px] shadow-e2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand",
                   mine ? "content-pop-in bg-brand text-brand-foreground" : "bg-pop text-ink-3 hover:text-brand-text",
@@ -754,7 +746,7 @@ export default function BoardFacilitation({ provider, api, user, editable, hereK
           <div
             ref={barRef}
             role="toolbar"
-            aria-label="Facilitation"
+            aria-label={i18nT("facilitation")}
             data-board-chrome=""
             data-facilitation=""
             className={cn(BAR_SURFACE, "h-11 overflow-x-auto text-ui-sm")}

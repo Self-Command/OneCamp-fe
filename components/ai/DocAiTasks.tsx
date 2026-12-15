@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * "Find action items" in the doc AI bar (docs programme B9, ai-search-io
@@ -46,6 +47,8 @@ function insertTaskChips(editor: Editor, made: DocTasksMade["tasks"]) {
 }
 
 export function DocAiTasks({ editor, docId, onDone }: { editor: Editor; docId: string; onDone(): void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [phase, setPhase] = React.useState<"finding" | "review" | "making" | "empty" | "error">("finding")
   const [tasks, setTasks] = React.useState<DocTask[]>([])
   const [chosen, setChosen] = React.useState<Set<number>>(new Set())
@@ -78,7 +81,7 @@ export function DocAiTasks({ editor, docId, onDone }: { editor: Editor; docId: s
       },
       (e) => {
         if (!current) return
-        setError(apiErrorMessage(e, "The doc couldn't be read just now. Try again in a moment."))
+        setError(apiErrorMessage(e, i18nT("theDocCouldnTBe")))
         setPhase("error")
       },
     )
@@ -104,12 +107,12 @@ export function DocAiTasks({ editor, docId, onDone }: { editor: Editor; docId: s
       const made = await makeDocTasks(docId, projectId, picked)
       insertTaskChips(editor, made.tasks)
       toast({
-        title: `Made ${made.created} ${made.created === 1 ? "task" : "tasks"} in ${made.project.name}`,
-        description: made.failed ? `${made.failed} couldn't be made.` : "Each one links back to its line.",
+        title: i18nT("madeIn", { value0: (made.created), value1: ((made.created === 1 ? i18nT("madeInTask") : i18nT("madeInTasks"))), value2: (made.project.name) }),
+        description: made.failed ? i18nT("couldnTBeMade", { value0: (made.failed) }) : i18nT("eachOneLinksBackTo"),
       })
       onDone()
     } catch (e) {
-      setError(apiErrorMessage(e, "None of the tasks could be made just now. Try again in a moment."))
+      setError(apiErrorMessage(e, i18nT("noneOfTheTasksCould")))
       setPhase("review")
     }
   }
@@ -118,14 +121,13 @@ export function DocAiTasks({ editor, docId, onDone }: { editor: Editor; docId: s
     return (
       <p className="flex items-center gap-2 px-3 py-3 text-ui-sm text-ink-2" role="status">
         <Loader2 className="size-3.5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
-        Finding action items
-      </p>
+        {i18nT("findingActionItems")}</p>
     )
   }
   if (phase === "error" || phase === "empty") {
     return (
       <p className={cn("px-3 py-3 text-ui-sm", phase === "error" ? "text-danger-ink" : "text-ink-2")} role={phase === "error" ? "alert" : "status"}>
-        {phase === "error" ? error : note || "No clear action items in this doc."}
+        {phase === "error" ? error : note || i18nT("noClearActionItemsIn")}
       </p>
     )
   }
@@ -133,7 +135,7 @@ export function DocAiTasks({ editor, docId, onDone }: { editor: Editor; docId: s
   const count = chosen.size
   return (
     <div className="flex flex-col">
-      <ul className="max-h-[300px] overflow-y-auto p-1" aria-label="Action items">
+      <ul className="max-h-[300px] overflow-y-auto p-1" aria-label={i18nT("actionItems")}>
         {tasks.map((t, i) => {
           const on = chosen.has(i)
           return (
@@ -150,12 +152,12 @@ export function DocAiTasks({ editor, docId, onDone }: { editor: Editor; docId: s
                   <span className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-meta text-ink-3">
                     <span className="inline-flex items-center gap-1">
                       <User className="size-3" aria-hidden="true" />
-                      {t.assignee_name || "No owner"}
+                      {t.assignee_name || i18nT("noOwner")}
                     </span>
                     {t.due && (
                       <span className="inline-flex items-center gap-1">
                         <Calendar className="size-3" aria-hidden="true" />
-                        Due {shortDate(new Date(t.due))}
+                        {i18nT("due")}{" "}{shortDate(new Date(t.due))}
                       </span>
                     )}
                     {t.quote && <span className="min-w-0 truncate">“{t.quote}”</span>}
@@ -168,15 +170,14 @@ export function DocAiTasks({ editor, docId, onDone }: { editor: Editor; docId: s
       </ul>
       <div className="flex flex-wrap items-center gap-2 border-t border-line px-3 py-2">
         <label className="sr-only" htmlFor="doc-ai-tasks-project">
-          Project
-        </label>
+          {i18nT("project")}</label>
         <select
           id="doc-ai-tasks-project"
           value={projectId}
           onChange={(e) => setProjectId(e.target.value)}
           className="h-8 min-w-0 max-w-[60%] flex-1 rounded-lg bg-raised px-2 text-ui-sm text-ink shadow-e1 outline-none focus-visible:ring-2 focus-visible:ring-brand"
         >
-          <option value="">Pick a project</option>
+          <option value="">{i18nT("pickAProject")}</option>
           {projects.map((p) => (
             <option key={p.project_uuid} value={p.project_uuid}>
               {p.project_name}
@@ -190,7 +191,7 @@ export function DocAiTasks({ editor, docId, onDone }: { editor: Editor; docId: s
           className="ml-auto inline-flex h-8 items-center gap-1.5 rounded-lg bg-agent px-3 text-ui-sm font-[510] text-agent-foreground outline-none transition-opacity duration-[140ms] ease-[var(--ease-out)] focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:opacity-50"
         >
           {phase === "making" ? <Loader2 className="size-3.5 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <Check className="size-3.5" aria-hidden="true" />}
-          {count === 1 ? "Make 1 task" : `Make ${count} tasks`}
+          {count === 1 ? i18nT("make1Task") : i18nT("makeTasks", { value0: (count) })}
         </button>
         <ProjectsForNewTaskNote status={projectsStatus} none={projects.length === 0} retry={retryProjects} className="basis-full" />
         {error && (

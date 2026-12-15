@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The body of both invite dialogs (design v3, E6, mock M7): addresses as
 // chips, a live "Send 3 invitations", and, once sent, one row per address
@@ -102,6 +103,8 @@ export interface InviteFormProps {
 }
 
 export function InviteForm({ asAdmin, emailOn = true, seats, known, name = "email", onCreated, onClose, header, again, noCancel, footerTo, doneLabel = "Done" }: InviteFormProps) {
+    const { t: i18nT } = useTranslation();
+  
   const formId = useId()
   // The actions sit in a DialogFooter either way. Given an overlay's footer,
   // it goes there without a box of its own (`contents`), so its buttons join
@@ -224,8 +227,7 @@ export function InviteForm({ asAdmin, emailOn = true, seats, known, name = "emai
           <DialogFooter className={footerClass}>
             {again && (
               <Button type="button" variant="secondary" onClick={reset}>
-                Invite another
-              </Button>
+                {i18nT("inviteAnother")}</Button>
             )}
             <Button type="button" onClick={onClose}>
               {doneLabel}
@@ -248,8 +250,7 @@ export function InviteForm({ asAdmin, emailOn = true, seats, known, name = "emai
           <DialogFooter className={footerClass}>
             {again && !sending && (
               <Button type="button" variant="secondary" onClick={reset}>
-                Invite more
-              </Button>
+                {i18nT("inviteMore")}</Button>
             )}
             <Button type="button" onClick={onClose} busy={sending}>
               {doneLabel}
@@ -271,8 +272,7 @@ export function InviteForm({ asAdmin, emailOn = true, seats, known, name = "emai
       <TooltipProvider>
         <div className="grid gap-2 py-4">
           <label htmlFor={`invite-${name}`} className="text-sm font-medium">
-            Email addresses
-          </label>
+            {i18nT("emailAddresses")}</label>
           <div
             data-chip-field=""
             data-over={over || full ? "true" : undefined}
@@ -344,9 +344,9 @@ export function InviteForm({ asAdmin, emailOn = true, seats, known, name = "emai
         <DialogFooter className={footerClass}>
           {/* Close comes only while nothing runs; Cancel waits for Send. */}
           {!noCancel && (refusedAgain ? (
-            <Button type="button" onClick={onClose}>Close</Button>
+            <Button type="button" onClick={onClose}>{i18nT("closeAction")}</Button>
           ) : (
-            <Button type="button" variant="ghost" onClick={onClose} disabled={sending}>Cancel</Button>
+            <Button type="button" variant="ghost" onClick={onClose} disabled={sending}>{i18nT("cancel")}</Button>
           ))}
           {/* form=: in another overlay's footer it is outside the form. */}
           <Button type="submit" form={formId} disabled={!count || refusedAgain} busy={sending}>
@@ -359,6 +359,8 @@ export function InviteForm({ asAdmin, emailOn = true, seats, known, name = "emai
 }
 
 function Chip({ chip, index, selected, onRemove }: { chip: InviteChip; index: number; selected: boolean; onRemove: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const body = (
     <span
       data-invite-chip={chip.kind}
@@ -373,7 +375,7 @@ function Chip({ chip, index, selected, onRemove }: { chip: InviteChip; index: nu
       )}
       <span className="truncate">
         {chip.email}
-        {chip.kind === "known" && <span className="text-ink-3"> · Already invited</span>}
+        {chip.kind === "known" && <span className="text-ink-3"> {i18nT("alreadyInvited")}</span>}
       </span>
       <button
         type="button"
@@ -381,7 +383,7 @@ function Chip({ chip, index, selected, onRemove }: { chip: InviteChip; index: nu
           e.stopPropagation()
           onRemove()
         }}
-        aria-label={`Remove ${chip.email}`}
+        aria-label={i18nT("remove2", { value0: (chip.email) })}
         className="inline-flex size-4 items-center justify-center rounded-xs text-ink-3 hover:bg-press hover:text-foreground"
       >
         <X className="size-3" aria-hidden="true" />

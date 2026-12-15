@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The boards list's first visit (content.md B02): an illustrated header, a
 // line, the five templates teams start with most as cards, the whole library
@@ -22,19 +23,19 @@ const TemplatePicker = dynamic(() => import("@/components/board/templatePicker")
  * templates as cards; "Blank board" under them.
  */
 export default function BoardsWelcome({ onPick, creating }: { onPick: (t?: Pick<BoardTemplate, "id" | "name">) => void; creating: string | null }) {
+    const { t: i18nT } = useTranslation();
+  
   const [all, setAll] = React.useState(false)
   return (
     <section aria-labelledby="boards-welcome" className="flex flex-col items-center pt-4 text-center sm:pt-8">
       <WelcomeArt />
       <h2 id="boards-welcome" className="mt-5 text-title-2 text-ink">
-        Think it through together
-      </h2>
+        {i18nT("thinkItThroughTogether")}</h2>
       <p className="mt-1.5 max-w-[440px] text-ui text-ink-2">
-        A shared canvas for retros, brainstorms and plans. Start from a template:
-      </p>
+        {i18nT("aSharedCanvasForRetros")}</p>
       <ul
         className="-mx-4 mt-6 flex w-[calc(100%+2rem)] snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-3 sm:mx-0 sm:w-full sm:justify-center sm:overflow-visible sm:px-1 sm:pb-0"
-        aria-label="Templates"
+        aria-label={i18nT("templates")}
       >
         {BOARD_TEMPLATES.map((t, i) => {
           const busy = creating === t.id;
@@ -68,16 +69,14 @@ export default function BoardsWelcome({ onPick, creating }: { onPick: (t?: Pick<
       </ul>
       <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
         <Button variant="secondary" size="sm" onClick={() => setAll(true)} disabled={!!creating} data-all-templates="">
-          See all templates
-        </Button>
+          {i18nT("seeAllTemplates")}</Button>
         <Button variant="ghost" size="sm" onClick={() => onPick()} disabled={!!creating}>
           {creating === "blank" ? <Loader2 className="size-3.5 animate-spin" /> : null}
-          Blank board
-        </Button>
+          {i18nT("blankBoard")}</Button>
       </div>
       {all && (
         <TemplatePicker
-          description="A new board opens with it, as notes and frames you can change."
+          description={i18nT("aNewBoardOpensWith")}
           onUse={(t) => {
             setAll(false)
             onPick(t)

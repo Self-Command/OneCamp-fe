@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A file of Docs & Files, opened (docs F1b): its preview on the lightbox's
 // own stage and viewers (components/attachments/mediaStage), near-black in
@@ -97,11 +98,13 @@ function VersionsList({
   onDownload: (v: DocFileVersion) => void
   tone: "dark" | "light"
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const dark = tone === "dark"
   if (versions.length === 0 && failed) return <Failed subject="its versions" onRetry={onRetry} tone={tone} />
-  if (versions.length === 0) return <p className={cn("px-2 py-6 text-center text-ui-sm", dark ? "text-white/50" : "text-ink-3")}>Loading its versions…</p>
+  if (versions.length === 0) return <p className={cn("px-2 py-6 text-center text-ui-sm", dark ? "text-white/50" : "text-ink-3")}>{i18nT("loadingItsVersions")}</p>
   return (
-    <ol aria-label="Versions" className="flex flex-col gap-1">
+    <ol aria-label={i18nT("versions")} className="flex flex-col gap-1">
       {versions.map((v) => {
         const when = v.created_at ? new Date(v.created_at) : null
         const on = v.n === showing
@@ -119,9 +122,9 @@ function VersionsList({
                 alone, and neutral, as every chosen thing is (design review). */}
             {on ? <span aria-hidden="true" className={cn("absolute inset-y-3 left-0 w-[3px] rounded-sm", dark ? "bg-white" : "bg-ink")} /> : null}
             <div className="flex items-center gap-2">
-              <span className={cn("text-meta font-semibold tabular-nums", dark ? "text-white" : "text-ink")}>Version {v.n}</span>
+              <span className={cn("text-meta font-semibold tabular-nums", dark ? "text-white" : "text-ink")}>{i18nT("version")}{" "}{v.n}</span>
               {v.n === current ? (
-                <span className={cn("rounded-sm px-1.5 py-px text-3xs font-medium", dark ? "bg-white/15 text-white" : "bg-sunken text-ink-2")}>Current</span>
+                <span className={cn("rounded-sm px-1.5 py-px text-3xs font-medium", dark ? "bg-white/15 text-white" : "bg-sunken text-ink-2")}>{i18nT("current")}</span>
               ) : null}
               <time className={cn("ml-auto text-meta tabular-nums", dark ? "text-white/50" : "text-ink-3")} title={when && !isNaN(when.getTime()) ? fullDateTime(when) : undefined}>
                 {when && !isNaN(when.getTime()) ? agoOrDate(when) : ""}
@@ -136,16 +139,15 @@ function VersionsList({
                 {!on ? (
                   <button
                     type="button"
-                    aria-label={`View version ${v.n}`}
+                    aria-label={i18nT("viewVersion", { value0: (v.n) })}
                     onClick={() => onView(v)}
                     className={cn("rounded-md px-2 py-1 font-medium outline-none focus-visible:ring-2", dark ? "text-white/80 hover:bg-white/10 hover:text-white focus-visible:ring-white/60" : "text-ink-2 hover:bg-hover hover:text-ink focus-visible:ring-brand")}
                   >
-                    View
-                  </button>
+                    {i18nT("view")}</button>
                 ) : null}
                 <button
                   type="button"
-                  aria-label={`Download version ${v.n}`}
+                  aria-label={i18nT("downloadVersion", { value0: (v.n) })}
                   onClick={() => onDownload(v)}
                   className={cn("inline-flex size-7 items-center justify-center rounded-md outline-none focus-visible:ring-2", dark ? "text-white/80 hover:bg-white/10 hover:text-white focus-visible:ring-white/60" : "text-ink-2 hover:bg-hover hover:text-ink focus-visible:ring-brand")}
                 >
@@ -161,6 +163,8 @@ function VersionsList({
 }
 
 export default function FilePreview({ file, versions: startOnVersions = false, onClose, onReplace }: { file: PreviewFile; versions?: boolean; onClose: () => void; onReplace?: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const phone = useSheetMode()
   const answer = useFetch<Envelope<DocFileVersions>>(versionsKey(file.id), undefined, undefined, OWN_ERRORS)
   const versions = versionsOf(answer.data)
@@ -245,20 +249,17 @@ export default function FilePreview({ file, versions: startOnVersions = false, o
           footer={
             <div className="grid grid-cols-3 gap-2 [&>*]:h-11">
               <Button variant={cant ? "default" : "secondary"} onClick={() => download(showing)} disabled={!showing}>
-                Download
-              </Button>
+                {i18nT("download")}</Button>
               {file.canEdit && onReplace ? (
                 <Button variant="secondary" onClick={onReplace}>
-                  New version
-                </Button>
+                  {i18nT("newVersion")}</Button>
               ) : (
                 <span />
               )}
               {/* A toggle, not an action: pressed, it takes the neutral press
                   (an ink tint and ring), never the orange of an action. */}
               <Button variant="secondary" data-tone="neutral" aria-pressed={rail} onClick={() => setRail((r) => !r)}>
-                Versions
-              </Button>
+                {i18nT("versions")}</Button>
             </div>
           }
         >
@@ -307,15 +308,14 @@ export default function FilePreview({ file, versions: startOnVersions = false, o
                 {older ? (
                   <Button data-tone="light" variant="ghost" size="sm" onClick={() => setViewing(null)} className="mr-1 gap-1.5 text-white/80 hover:text-white [&_svg]:text-current hover:[&_svg]:text-current">
                     <ArrowLeft className="size-3.5" aria-hidden="true" />
-                    Current version
-                  </Button>
+                    {i18nT("currentVersion")}</Button>
                 ) : null}
                 {file.canEdit && onReplace ? (
-                  <Button data-tone="light" variant="ghost" size="icon" onClick={onReplace} className={bar} aria-label="Replace with a new version" title="Replace with a new version">
+                  <Button data-tone="light" variant="ghost" size="icon" onClick={onReplace} className={bar} aria-label={i18nT("replaceWithANewVersion")} title={i18nT("replaceWithANewVersion")}>
                     <Replace className="size-4" />
                   </Button>
                 ) : null}
-                <Button data-tone="light" variant="ghost" size="icon" onClick={() => download(showing)} className={bar} aria-label="Download" title="Download" disabled={!showing}>
+                <Button data-tone="light" variant="ghost" size="icon" onClick={() => download(showing)} className={bar} aria-label={i18nT("download")} title={i18nT("download")} disabled={!showing}>
                   <Download className="size-4" />
                 </Button>
                 <Button
@@ -324,13 +324,13 @@ export default function FilePreview({ file, versions: startOnVersions = false, o
                   size="icon"
                   onClick={() => setRail((r) => !r)}
                   className={cn(bar, rail && "text-white")}
-                  aria-label="See all versions"
-                  title="See all versions"
+                  aria-label={i18nT("seeAllVersions")}
+                  title={i18nT("seeAllVersions")}
                   aria-pressed={rail}
                 >
                   <History className="size-4" />
                 </Button>
-                <Button data-tone="light" variant="ghost" size="icon" onClick={onClose} className={bar} aria-label="Close">
+                <Button data-tone="light" variant="ghost" size="icon" onClick={onClose} className={bar} aria-label={i18nT("closeAction")}>
                   <X className="size-4" />
                 </Button>
               </div>
@@ -344,7 +344,7 @@ export default function FilePreview({ file, versions: startOnVersions = false, o
           {rail ? (
             <aside className="content-view-in flex w-80 shrink-0 flex-col bg-[#16171A] pt-14 text-white" data-versions-rail="">
               <h3 className="px-4 pb-2 text-meta font-medium text-white/60">
-                {versions.length ? `${versions.length} ${versions.length === 1 ? "version" : "versions"}` : "Versions"}
+                {versions.length ? `${versions.length} ${versions.length === 1 ? "version" : "versions"}` : i18nT("versions")}
               </h3>
               <div className="flex-1 overflow-y-auto px-2 pb-3">{list}</div>
             </aside>

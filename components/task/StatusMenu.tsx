@@ -82,7 +82,7 @@ export function StatusMenuContent({
   return (
     <Command onKeyDown={onKeyDown} className="bg-transparent">
       <div className="relative">
-        <CommandInput placeholder={t("changeStatusPlaceHolder", { defaultValue: "Change status…" })} className="h-8 pr-8" />
+        <CommandInput placeholder={t("changeStatusPlaceHolder", { defaultValue: t("changeStatusPlaceHolderChangeStatus") })} className="h-8 pr-8" />
         <span data-kbd-hint="" className="kbd pointer-events-none absolute right-2 top-1/2 -translate-y-1/2">S</span>
       </div>
       <CommandList className="max-h-80">
@@ -109,8 +109,7 @@ export function StatusMenuContent({
             <CommandGroup className="p-0">
               <CommandItem value="manage statuses edit add custom status" onSelect={onManage} className={cn(itemClass, "text-ink-2")}>
                 <Settings2 className="h-3.5 w-3.5" />
-                Manage statuses…
-              </CommandItem>
+                {t("manageStatuses")}</CommandItem>
             </CommandGroup>
           </>
         )}
@@ -137,7 +136,7 @@ export function PriorityMenuContent({
   return (
     <Command onKeyDown={onKeyDown} className="bg-transparent">
       <div className="relative">
-        <CommandInput placeholder={t("changePriority", { defaultValue: "Change priority…" })} className="h-8 pr-8" />
+        <CommandInput placeholder={t("changePriority", { defaultValue: t("changePriorityChangePriority") })} className="h-8 pr-8" />
         <span data-kbd-hint="" className="kbd pointer-events-none absolute right-2 top-1/2 -translate-y-1/2">P</span>
       </div>
       <CommandList>

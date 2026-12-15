@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 import MembersList from "@/components/member/membersList";
 import {useFetch, useFetchOnlyOnce} from "@/hooks/useFetch";
 import { GetEndpointUrl, PostEndpointUrl } from "@/services/endPoints";
@@ -38,6 +39,8 @@ interface memberContentProp {
 }
 
 export const TeamMemberContent: React.FC<memberContentProp> = ({teamId}) => {
+      const { t: i18nT } = useTranslation();
+    
     const teamInfo = useFetch<TeamInfoRawInterface>(teamId ? PeopleGet.GetTeamMemberInfo + '/' + teamId : '')
     const post = usePost()
 
@@ -150,9 +153,9 @@ export const TeamMemberContent: React.FC<memberContentProp> = ({teamId}) => {
             dispatch(openUI({
                 key: 'confirmAlert',
                 data: {
-                    title: "Remove this member from the team?",
-                    description: "They leave the team. You can add them back later.",
-                    confirmText: "Remove member",
+                    title: i18nT("removeThisMemberFromThe3"),
+                    description: i18nT("theyLeaveTheTeamYou"),
+                    confirmText: i18nT("removeMember"),
                     destructive: true,
                     onConfirm: ()=>{executeRemoveMember(id)}
                 }
@@ -214,16 +217,16 @@ export const TeamMemberContent: React.FC<memberContentProp> = ({teamId}) => {
         dispatch(openUI({
             key: 'confirmAlert',
             data: {
-                title: "Make yourself an admin of this team?",
-                description: "You'll manage its people, and the people of its projects. It's recorded in the audit log.",
-                confirmText: "Make me an admin",
+                title: i18nT("makeYourselfAnAdminOf"),
+                description: i18nT("youLlManageItsPeople"),
+                confirmText: i18nT("makeMeAnAdmin"),
                 onConfirm: async () => {
                     setStewarding(true)
                     try {
                         await axiosInstance.post(`/admin/teams/${teamId}/admins/me`, undefined, OWN_ERRORS)
                         void teamInfo.mutate()
                     } catch (err) {
-                        toast({title: apiErrorMessage(err, "Couldn't make you one of its admins."), variant: "destructive"})
+                        toast({title: apiErrorMessage(err, i18nT("couldnTMakeYouOne")), variant: "destructive"})
                     } finally {
                         setStewarding(false)
                     }
@@ -236,10 +239,9 @@ export const TeamMemberContent: React.FC<memberContentProp> = ({teamId}) => {
         <div className='flex-1 min-h-0 flex flex-col gap-y-4 w-full'>
             {workspaceAdminOnly && (
                 <div data-team-steward="" className="flex flex-shrink-0 items-center justify-between gap-3 rounded-lg bg-sunken px-3 py-2.5">
-                    <p className="min-w-0 text-ui-sm text-ink-2">You run the workspace, but not this team.</p>
+                    <p className="min-w-0 text-ui-sm text-ink-2">{i18nT("youRunTheWorkspaceBut")}</p>
                     <Button size="sm" variant="secondary" className="shrink-0" onClick={makeMeAdmin} disabled={stewarding}>
-                        Make me an admin
-                    </Button>
+                        {i18nT("makeMeAnAdmin")}</Button>
                 </div>
             )}
             {canAdd && (

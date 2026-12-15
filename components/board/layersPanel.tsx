@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The board's Layers panel (miro-03; the record and what a layer does to the drawing are lib/board/layers). Its rows
 // are the stack, top first: a layer's name (a press makes it the row the footer acts on), Hide or Show, Lock or
@@ -57,6 +58,8 @@ export default function LayersPanel({
   protection: { has(id: string): boolean }
   onClose: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const map = React.useMemo(() => doc.getMap<unknown>(LAYERS), [doc])
   const layers = useLayers(doc)
@@ -67,7 +70,7 @@ export default function LayersPanel({
   const dragged = React.useRef<string | null>(null)
 
   const refused = (why: string | null) => {
-    if (why) toast({ title: "Layers", description: why, variant: "destructive" })
+    if (why) toast({ title: i18nT("layers"), description: why, variant: "destructive" })
     return why !== null
   }
   /** Changes the record in one transaction, then the drawing follows: the stack in layer order. */
@@ -116,24 +119,20 @@ export default function LayersPanel({
     editable && (
       <div className="grid grid-cols-2 gap-2">
         <Button type="button" size="sm" className={FOOT} onClick={newLayer}>
-          New layer
-        </Button>
+          {i18nT("newLayer")}</Button>
         <Button type="button" size="sm" variant="outline" className={FOOT} onClick={moveHere}>
-          Move selection here
-        </Button>
+          {i18nT("moveSelectionHere")}</Button>
         <Button type="button" size="sm" variant="outline" className={FOOT} onClick={() => setNaming(chosen.id)}>
-          Rename layer
-        </Button>
+          {i18nT("renameLayer")}</Button>
         <Button type="button" size="sm" variant="outline" className={FOOT} onClick={() => change(() => deleteLayer(map, chosen.id)) && choose(HOME_LAYER)}>
-          Delete layer
-        </Button>
+          {i18nT("deleteLayer")}</Button>
       </div>
     )
 
   return (
     <BoardSidePanel {...SIDE_PANELS.layers(editable)} count={layers.length} footer={footer} onClose={onClose}>
-      {!editable && <p className="px-1 pb-2 text-sm text-muted-foreground">{"Only the board's editors change layers."}</p>}
-      <ul aria-label="Layers, top first" className="grid gap-1">
+      {!editable && <p className="px-1 pb-2 text-sm text-muted-foreground">{i18nT("onlyTheBoardSEditors")}</p>}
+      <ul aria-label={i18nT("layersTopFirst")} className="grid gap-1">
         {layers
           .slice()
           .reverse()
@@ -159,7 +158,7 @@ export default function LayersPanel({
                 {editable && <GripVertical aria-hidden="true" className="size-4 shrink-0 cursor-grab text-muted-foreground [@media(pointer:coarse)]:hidden" />}
                 {naming === l.id ? (
                   <input
-                    aria-label="Layer name"
+                    aria-label={i18nT("layerName")}
                     autoFocus
                     defaultValue={l.name}
                     maxLength={80}
@@ -199,7 +198,7 @@ export default function LayersPanel({
                       aria-label={`${l.hidden ? "Show" : "Hide"} ${l.name}`}
                       aria-pressed={l.hidden}
                       disabled={l.id === HOME_LAYER}
-                      title={l.id === HOME_LAYER ? "Layer 1 holds new work, so it always shows." : undefined}
+                      title={l.id === HOME_LAYER ? i18nT("layer1HoldsNewWork") : undefined}
                       onClick={() => change(() => hideLayer(map, l.id, !l.hidden))}
                     >
                       <span className="relative grid place-items-center">
@@ -218,10 +217,10 @@ export default function LayersPanel({
                     >
                       <Lock className="size-4" />
                     </Button>
-                    <Button type="button" variant="ghost" size="icon" className={ICON} aria-label={`Move ${l.name} up`} disabled={i === layers.length - 1} onClick={() => change(() => moveLayer(map, l.id, i + 1))}>
+                    <Button type="button" variant="ghost" size="icon" className={ICON} aria-label={i18nT("moveUp", { value0: (l.name) })} disabled={i === layers.length - 1} onClick={() => change(() => moveLayer(map, l.id, i + 1))}>
                       <ChevronUp className="size-4" />
                     </Button>
-                    <Button type="button" variant="ghost" size="icon" className={ICON} aria-label={`Move ${l.name} down`} disabled={i === 0} onClick={() => change(() => moveLayer(map, l.id, i - 1))}>
+                    <Button type="button" variant="ghost" size="icon" className={ICON} aria-label={i18nT("moveDown", { value0: (l.name) })} disabled={i === 0} onClick={() => change(() => moveLayer(map, l.id, i - 1))}>
                       <ChevronDown className="size-4" />
                     </Button>
                   </>

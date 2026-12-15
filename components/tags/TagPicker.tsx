@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import type { ScopedMutator } from "swr"
@@ -65,6 +66,8 @@ export function TagPicker({
   canEdit: boolean
   onChange: (label: string) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [open, setOpen] = React.useState(false)
   const [query, setQuery] = React.useState("")
   const { tags: known, failed, refresh } = useProjectTags(canEdit && open ? projectId : undefined, OWN_ERRORS)
@@ -96,33 +99,33 @@ export function TagPicker({
       <ComboboxTrigger asChild>
         <button
           type="button"
-          aria-label={current.length ? `Labels: ${current.join(", ")}. Change labels` : "Add labels"}
+          aria-label={current.length ? i18nT("labelsChangeLabels", { value0: (current.join(", ")) }) : i18nT("addLabels")}
           data-touch-target=""
           className="-ml-2 inline-flex min-h-8 max-w-full items-center gap-1.5 rounded-md px-2 py-1 text-left text-sm text-ink-3 transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring"
         >
-          {current.length ? <TagPills label={label} /> : "Add labels"}
+          {current.length ? <TagPills label={label} /> : i18nT("addLabels")}
         </button>
       </ComboboxTrigger>
-      <ComboboxContent label="Labels">
+      <ComboboxContent label={i18nT("labels")}>
         {failed ? (
           // Not knowing the project's labels, it can't tell a new one from one
           // that exists: a read that failed offers Try again, never Create.
           <ErrorState compact subject="this project's labels" onRetry={() => void refresh()} />
         ) : (
           <>
-            <ComboboxInput placeholder="Find or create a label…" value={query} onValueChange={setQuery} maxLength={MAX_TAG_LENGTH} />
+            <ComboboxInput placeholder={i18nT("findOrCreateALabel")} value={query} onValueChange={setQuery} maxLength={MAX_TAG_LENGTH} />
             <ComboboxList>
-              <ComboboxEmpty>{typed ? null : "No tags in this project yet."}</ComboboxEmpty>
+              <ComboboxEmpty>{typed ? null : i18nT("noTagsInThisProject")}</ComboboxEmpty>
               {typed && !exists && !full && (
                 <ComboboxGroup>
                   <ComboboxItem value={`__new__${typed}`} onSelect={() => toggle(typed)}>
                     <Plus className="h-3.5 w-3.5 text-ink-3" />
-                    <span className="truncate">Create &ldquo;{typed}&rdquo;</span>
+                    <span className="truncate">{i18nT("create2")}{typed}&rdquo;</span>
                   </ComboboxItem>
                 </ComboboxGroup>
               )}
               {options.length > 0 && (
-                <ComboboxGroup heading="Labels in this project">
+                <ComboboxGroup heading={i18nT("labelsInThisProject")}>
                   {options.map((t) => {
                     const on = has(t.name)
                     return (
@@ -137,7 +140,7 @@ export function TagPicker({
                 </ComboboxGroup>
               )}
             </ComboboxList>
-            {full && <p className="border-t border-line px-2 pt-1.5 text-xs text-ink-3">A task can have up to {MAX_TAGS} tags.</p>}
+            {full && <p className="border-t border-line px-2 pt-1.5 text-xs text-ink-3">{i18nT("aTaskCanHaveUp")}{" "}{MAX_TAGS} {i18nT("tags2")}</p>}
           </>
         )}
       </ComboboxContent>

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import React, { useState } from "react"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -22,6 +23,8 @@ interface Props {
 // Send, and a row per address once sent, saying whether each email went.
 // Without email set up it promises links, not emails (SHELL-02).
 export const MemberInviteDialog: React.FC<Props> = ({ open, onOpenChange }) => {
+      const { t: i18nT } = useTranslation();
+    
     const { email_enabled } = useClientConfig()
     // Remounts the form on each open, so it always starts empty.
     const [round, setRound] = useState(0)
@@ -46,11 +49,11 @@ export const MemberInviteDialog: React.FC<Props> = ({ open, onOpenChange }) => {
                                 <Tile hue={ADMIN_GROUP_HUE.people} size="sm">
                                     {single ? <Link2 /> : <UserPlus />}
                                 </Tile>
-                                {single ? describeInvitation(single.answer, single.email).title : done ? "Invitations" : "Invite people"}
+                                {single ? describeInvitation(single.answer, single.email).title : done ? i18nT("invitations") : i18nT("invitePeople")}
                             </DialogTitle>
                             <DialogDescription>
                                 {single
-                                    ? `An invitation for ${single.email}.`
+                                    ? i18nT("anInvitationFor2", { value0: (single.email) })
                                     : summary || invitePromise(email_enabled)}
                             </DialogDescription>
                         </DialogHeader>

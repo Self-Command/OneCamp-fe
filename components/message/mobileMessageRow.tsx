@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
@@ -132,6 +133,8 @@ export const MobileMessageRow = React.memo(function MobileMessageRow({
     inChannel,
     call,
 }: MobileMessageRowProps) {
+      const { t: i18nT } = useTranslation();
+    
     const selfProfile = useFetchOnlyOnce<UserProfileInterface>(GetEndpointUrl.SelfProfile)
     const selfId = selfProfile.data?.data?.user_uuid
     const userInfoState = useUserInfoState(message.from.user_uuid)
@@ -196,7 +199,7 @@ export const MobileMessageRow = React.memo(function MobileMessageRow({
             editorContentClassName="overflow-auto"
             output="html"
             content={editing && editDraft !== undefined ? editDraft : body}
-            placeholder="Edit message…"
+            placeholder={i18nT("editMessage")}
             editable={editing}
             // Corrected in place at its own size (textInput's "edit", C29).
             variant={editing ? "edit" : undefined}
@@ -273,7 +276,7 @@ export const MobileMessageRow = React.memo(function MobileMessageRow({
                             {relayed ? (
                                 <>
                                     <PrincipalTag kind={relayed.kind} />
-                                    {relayed.kind === "bridge" && <span className="shrink-0 text-meta text-ink-3">via Slack</span>}
+                                    {relayed.kind === "bridge" && <span className="shrink-0 text-meta text-ink-3">{i18nT("viaSlack")}</span>}
                                 </>
                             ) : (
                                 message.from.is_bot && <BotTag userUUID={message.from.user_uuid} />
@@ -313,18 +316,18 @@ export const MobileMessageRow = React.memo(function MobileMessageRow({
                             <div className="mt-3 flex items-center gap-2.5 border-t border-line pt-2.5">
                                 {(message.comments?.length ?? 0) > 0 && <ThreadParticipants participants={replyParticipants(message.comments!.slice().reverse(), botKinds)} />}
                                 <span className="text-meta tabular-nums text-ink-3">
-                                    {(message.commentCount ?? 0) > 0 ? `${message.commentCount} answered` : "Nobody has answered yet"}
+                                    {(message.commentCount ?? 0) > 0 ? i18nT("answered3", { value0: (message.commentCount) }) : i18nT("nobodyHasAnsweredYet")}
                                 </span>
                                 {/* The row opens its thread on a tap; Answer says so out loud. */}
                                 {/* Its own way to the thread: as a tap on the row, it was a
                                     click inside a button, which the row leaves alone (PG1-44). */}
-                                <Button type="button" size="sm" className="ml-auto" onClick={(e) => { e.stopPropagation(); onOpen() }}>Answer</Button>
+                                <Button type="button" size="sm" className="ml-auto" onClick={(e) => { e.stopPropagation(); onOpen() }}>{i18nT("answer")}</Button>
                             </div>
                         )}
                         {editing && (
                             <div className="mb-1 mt-2 flex items-center justify-end gap-2">
-                                <Button type="button" size="sm" variant="ghost" onClick={onEditCancel}>Cancel</Button>
-                                <Button type="button" size="sm" onClick={() => onEditSave(draft.current)}>Save</Button>
+                                <Button type="button" size="sm" variant="ghost" onClick={onEditCancel}>{i18nT("cancel")}</Button>
+                                <Button type="button" size="sm" onClick={() => onEditSave(draft.current)}>{i18nT("save")}</Button>
                             </div>
                         )}
                     </div>

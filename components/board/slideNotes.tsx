@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Presenter notes (miro-28 2a), drawn: the editor a frame's notes are written in (the Frames panel's row, and the
 // presenter's Add notes or Edit), and the slide's notes as the presenter sees them while presenting. Reads and writes
@@ -23,20 +24,22 @@ type Said = { stale: FrameNote | null } | { offline: true } | { refused: string 
 
 /** The words under the field after a save: saved, or what went wrong (the text stays in the field). */
 function SaveSaid({ said }: { said: Said }) {
+    const { t: i18nT } = useTranslation();
+  
   if (!said) return null
-  if ("saved" in said) return <p className="text-meta text-ink-3" aria-live="polite">Saved</p>
+  if ("saved" in said) return <p className="text-meta text-ink-3" aria-live="polite">{i18nT("saved2")}</p>
   const box = "rounded-lg bg-warning/10 px-2.5 py-2 text-ui-sm text-ink"
   if ("stale" in said)
     return (
       <div role="alert" className={box}>
-        <p className="font-medium">Someone else changed these notes</p>
-        <p className="mt-0.5 text-ink-2">Your text is kept here. Theirs now reads:</p>
-        <p className="mt-1 line-clamp-4 whitespace-pre-wrap text-ink-2">{said.stale?.body || "(no notes)"}</p>
+        <p className="font-medium">{i18nT("someoneElseChangedTheseNotes")}</p>
+        <p className="mt-0.5 text-ink-2">{i18nT("yourTextIsKeptHere")}</p>
+        <p className="mt-1 line-clamp-4 whitespace-pre-wrap text-ink-2">{said.stale?.body || i18nT("noNotes")}</p>
       </div>
     )
   return (
     <p role="alert" className={box}>
-      {"offline" in said ? "You're offline. Your text is kept here: save it once you're back." : `Couldn't save the notes. ${said.refused}`}
+      {"offline" in said ? i18nT("youReOfflineYourText") : i18nT("couldnTSaveTheNotes", { value0: (said.refused) })}
     </p>
   )
 }
@@ -50,6 +53,8 @@ export const footButton = (foot: boolean) => (foot ? { size: "lg" as const, clas
  * pins them in its footer. While a stale save shows, Use theirs and Save mine are the only actions.
  */
 function useNoteDraft({ frame, reads, open, foot, onDone }: { frame: string; reads: FrameNotesReads; open: boolean; foot: boolean; onDone?: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const note = reads.notes?.get(frame)
   const [text, setText] = React.useState(note?.body ?? "")
   // The version the text was written over: a save names it, and the server refuses it once someone saved since.
@@ -85,11 +90,11 @@ function useNoteDraft({ frame, reads, open, foot, onDone }: { frame: string; rea
   }
   const field = (
     <Textarea
-      aria-label="Presenter notes"
+      aria-label={i18nT("presenterNotes")}
       autoFocus
       value={text}
       maxLength={reads.max}
-      placeholder="What to say on this slide"
+      placeholder={i18nT("whatToSayOnThis")}
       onChange={(e) => {
         setText(e.target.value)
         if (said && "saved" in said) setSaid(null)
@@ -105,7 +110,7 @@ function useNoteDraft({ frame, reads, open, foot, onDone }: { frame: string; rea
   )
   const meta = (
     <p className="min-w-0 flex-1 text-meta text-ink-3">
-      {text.length > reads.max * 0.8 ? `${text.length.toLocaleString("en")} of ${reads.max.toLocaleString("en")}` : "Followers never see these."}
+      {text.length > reads.max * 0.8 ? i18nT("of3", { value0: (text.length.toLocaleString("en")), value1: (reads.max.toLocaleString("en")) }) : i18nT("followersNeverSeeThese")}
     </p>
   )
   const b = footButton(foot)
@@ -113,18 +118,16 @@ function useNoteDraft({ frame, reads, open, foot, onDone }: { frame: string; rea
     <div className="flex items-center justify-end gap-2">
       {stale ? (
         <Button key="theirs" {...b} variant="secondary" onClick={theirs}>
-          Use theirs
-        </Button>
+          {i18nT("useTheirs")}</Button>
       ) : (
         onDone && (
           <Button key="cancel" {...b} variant="ghost" onClick={onDone}>
-            Cancel
-          </Button>
+            {i18nT("cancel")}</Button>
         )
       )}
       {/* One button in one place: the stale save's Save mine takes Save notes' place, and the focus on it stays. */}
       <Button key="save" {...b} disabled={!stale && !changed} busy={saving} onClick={() => void save()}>
-        {stale ? "Save mine" : "Save notes"}
+        {stale ? i18nT("saveMine") : i18nT("saveNotes")}
       </Button>
     </div>
   )
@@ -170,6 +173,8 @@ export function NoteEditor({ frame, reads, onDone }: { frame: string; reads: Fra
 
 /** A frame row's Notes (an editor's): its editor in a popover on a computer, a drawer on a phone (actions pinned). */
 export function FrameNotesButton({ frame, name, reads }: { frame: string; name: string; reads: FrameNotesReads }) {
+    const { t: i18nT } = useTranslation();
+  
   const [open, setOpen] = React.useState(false)
   const foot = useSheetMode()
   const draft = useNoteDraft({ frame, reads, open, foot })
@@ -177,15 +182,15 @@ export function FrameNotesButton({ frame, name, reads }: { frame: string; name: 
   return (
     <BarPicker
       side="bottom"
-      title={`Notes for ${name}`}
+      title={i18nT("notesFor", { value0: (name) })}
       open={open}
       onOpenChange={setOpen}
       footer={foot && reads.notes ? draft.actions : undefined}
       trigger={
         <button
           type="button"
-          aria-label={has ? `Notes for ${name}` : `Add notes for ${name}`}
-          title="Presenter notes: only people who can edit the board see them"
+          aria-label={has ? i18nT("notesFor", { value0: (name) }) : i18nT("addNotesFor", { value0: (name) })}
+          title={i18nT("presenterNotesOnlyPeopleWho")}
           data-has-notes={has ? "" : undefined}
           className={cn(
             "inline-flex size-8 shrink-0 items-center justify-center rounded-md outline-none transition-opacity hover:bg-hover hover:text-ink focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-brand max-sm:size-11 [&_svg]:size-4",
@@ -204,22 +209,22 @@ export function FrameNotesButton({ frame, name, reads }: { frame: string; name: 
 
 /** The slide's notes as the presenter sees them at the outline's foot on a computer: read, or written in place. */
 export function SlideNotes({ frame, reads, className }: { frame: string; reads: FrameNotesReads; className?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const [writing, setWriting] = React.useState(false)
   const back = useFocusBack(writing)
   const body = reads.notes?.get(frame)?.body ?? ""
   const label = "flex items-center gap-1.5 text-meta font-medium text-ink-3 [&_svg]:size-3.5"
   return (
-    <section aria-label="Notes for this slide" data-slide-notes="" className={cn("grid gap-1.5", className)}>
+    <section aria-label={i18nT("notesForThisSlide")} data-slide-notes="" className={cn("grid gap-1.5", className)}>
       <div className="flex items-center gap-2">
         <p className={cn(label, "flex-1")}>
           <ScrollText aria-hidden />
-          Notes
-          <span className="font-normal">· Followers don&apos;t see these</span>
+          {i18nT("notes")}<span className="font-normal">{i18nT("followersDonTSeeThese")}</span>
         </p>
         {reads.notes && body && !writing && (
           <Button ref={back} size="xs" variant="ghost" onClick={() => setWriting(true)}>
-            Edit
-          </Button>
+            {i18nT("edit")}</Button>
         )}
       </div>
       {!reads.notes ? (
@@ -230,10 +235,9 @@ export function SlideNotes({ frame, reads, className }: { frame: string; reads: 
         <NotesText body={body} />
       ) : (
         <div className="flex items-center gap-2 rounded-lg bg-sunken px-2.5 py-2">
-          <p className="min-w-0 flex-1 text-ui-sm text-ink-3">No notes for this slide</p>
+          <p className="min-w-0 flex-1 text-ui-sm text-ink-3">{i18nT("noNotesForThisSlide")}</p>
           <Button ref={back} size="xs" variant="secondary" onClick={() => setWriting(true)}>
-            Add notes
-          </Button>
+            {i18nT("addNotes")}</Button>
         </div>
       )}
     </section>
@@ -250,6 +254,8 @@ function NotesText({ body }: { body: string }) {
  * bar keeps the slide's name), with its Edit or Add notes, then Cancel and Save notes, in the drawer's pinned footer.
  */
 export function SlideNotesDrawer({ frame, name, reads, open, onOpenChange }: { frame: string; name: string; reads: FrameNotesReads; open: boolean; onOpenChange: (open: boolean) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [writing, setWriting] = React.useState(false)
   const draft = useNoteDraft({ frame, reads, open: open && writing, foot: true, onDone: () => setWriting(false) })
   const back = useFocusBack(writing)
@@ -259,13 +265,13 @@ export function SlideNotesDrawer({ frame, name, reads, open, onOpenChange }: { f
   ) : (
     <div className="flex">
       <Button ref={back} {...footButton(true)} variant={body ? "secondary" : "default"} onClick={() => setWriting(true)}>
-        {body ? "Edit" : "Add notes"}
+        {body ? i18nT("edit") : i18nT("addNotes")}
       </Button>
     </div>
   )
   return (
     <BarPicker
-      title={`Notes for ${name}`}
+      title={i18nT("notesFor", { value0: (name) })}
       open={open}
       onOpenChange={(o) => {
         if (!o) setWriting(false)
@@ -273,8 +279,8 @@ export function SlideNotesDrawer({ frame, name, reads, open, onOpenChange }: { f
       }}
       footer={footer}
     >
-      <section aria-label="Notes for this slide" data-slide-notes="" className="grid gap-1.5">
-        <p className="text-meta text-ink-3">Followers don&apos;t see these</p>
+      <section aria-label={i18nT("notesForThisSlide")} data-slide-notes="" className="grid gap-1.5">
+        <p className="text-meta text-ink-3">{i18nT("followersDonTSeeThese2")}</p>
         {!reads.notes ? (
           reads.waiting
         ) : writing ? (
@@ -282,7 +288,7 @@ export function SlideNotesDrawer({ frame, name, reads, open, onOpenChange }: { f
         ) : body ? (
           <NotesText body={body} />
         ) : (
-          <p className="rounded-lg bg-sunken px-2.5 py-2 text-ui-sm text-ink-3">No notes for this slide</p>
+          <p className="rounded-lg bg-sunken px-2.5 py-2 text-ui-sm text-ink-3">{i18nT("noNotesForThisSlide")}</p>
         )}
       </section>
     </BarPicker>

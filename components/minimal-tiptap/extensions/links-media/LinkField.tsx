@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { cn } from "@/lib/utils/helpers/cn"
@@ -29,6 +30,8 @@ export function LinkField({
   onSubmit(href: string): void
   onEscape?(): void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [value, setValue] = React.useState("")
   const [problem, setProblem] = React.useState<React.ReactNode>(null)
   const input = React.useRef<HTMLInputElement>(null)
@@ -45,7 +48,7 @@ export function LinkField({
     e.preventDefault()
     const href = value.trim()
     if (!/^https?:\/\/\S+$/i.test(href)) {
-      setProblem("Give a link that starts with http:// or https://.")
+      setProblem(i18nT("giveALinkThatStarts"))
       return
     }
     const wrong = check?.(href)

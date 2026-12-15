@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { createPortal } from "react-dom"
@@ -103,6 +104,8 @@ interface Drawn {
 type Failed = { kind: "failed"; why?: string } | { kind: "refused"; why: string } | { kind: "working"; working: WorkingOut }
 
 export function DataTableChart({ tableId, fields, rules, answers, using, look: kept, onLook, onClear, rows, total }: DataTableChartProps) {
+      const { t: i18nT } = useTranslation();
+    
     const numericFields = React.useMemo(() => fields.filter(isNumeric), [fields])
     // The view's look when the page keeps it (onLook); a chart on its own keeps its choices itself.
     const [own, setOwn] = React.useState<unknown>(null)
@@ -263,7 +266,7 @@ export function DataTableChart({ tableId, fields, rules, answers, using, look: k
         return (
             <>
                 <TableToolbar />
-                <EmptyState className="py-10" headingLevel={3} title="Nothing to chart yet" description="Add a field to this table to chart it." />
+                <EmptyState className="py-10" headingLevel={3} title={i18nT("nothingToChartYet2")} description={i18nT("addAFieldToThis")} />
             </>
         )
     }
@@ -283,7 +286,7 @@ export function DataTableChart({ tableId, fields, rules, answers, using, look: k
             {/* The chart's choices: a row under the view's rules, at the toolbar's height. */}
             <TableToolbar>
                 <Select value={chartType} onValueChange={(v) => change({ type: v as ChartType })}>
-                    <SelectTrigger dense data-touch-target="" className={trigger} aria-label="Chart">
+                    <SelectTrigger dense data-touch-target="" className={trigger} aria-label={i18nT("chart2")}>
                         <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -297,9 +300,9 @@ export function DataTableChart({ tableId, fields, rules, answers, using, look: k
 
                 {!scatter && chartType !== "number" && (
                 <Select value={groupBy} onValueChange={(v) => change({ groupBy: v })}>
-                    <SelectTrigger dense data-touch-target="" className={trigger} aria-label="Group by">
-                        <span className="text-ink-3">Group by</span>
-                        <SelectValue placeholder="Field" />
+                    <SelectTrigger dense data-touch-target="" className={trigger} aria-label={i18nT("groupBy")}>
+                        <span className="text-ink-3">{i18nT("groupBy")}</span>
+                        <SelectValue placeholder={i18nT("field")} />
                     </SelectTrigger>
                     <SelectContent>
                         {fields.map((f) => (
@@ -312,12 +315,12 @@ export function DataTableChart({ tableId, fields, rules, answers, using, look: k
                 )}
 
                 {chartType === "stacked" && (
-                    <FieldPick label="Split by" words="Split by" value={stackBy} fields={fields.filter((f) => f.id !== groupBy)} none="No other fields" onPick={(v) => change({ stackBy: v })} />
+                    <FieldPick label={i18nT("splitBy")} words="Split by" value={stackBy} fields={fields.filter((f) => f.id !== groupBy)} none="No other fields" onPick={(v) => change({ stackBy: v })} />
                 )}
 
                 {!scatter && (
                 <Select value={op} onValueChange={(v) => change({ op: v as AggregateOp })}>
-                    <SelectTrigger dense data-touch-target="" className={trigger} aria-label="Measure">
+                    <SelectTrigger dense data-touch-target="" className={trigger} aria-label={i18nT("measure")}>
                         <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -332,13 +335,13 @@ export function DataTableChart({ tableId, fields, rules, answers, using, look: k
 
                 {needsValue && (
                     <Select value={valueField} onValueChange={(v) => change({ valueField: v })}>
-                        <SelectTrigger dense data-touch-target="" className={trigger} aria-label="Of field">
-                            <span className="text-ink-3">of</span>
-                            <SelectValue placeholder="Number field" />
+                        <SelectTrigger dense data-touch-target="" className={trigger} aria-label={i18nT("ofField")}>
+                            <span className="text-ink-3">{i18nT("of")}</span>
+                            <SelectValue placeholder={i18nT("numberField")} />
                         </SelectTrigger>
                         <SelectContent>
                             {numericFields.length === 0 ? (
-                                <div className="px-2 py-1.5 text-meta text-ink-3">No number fields</div>
+                                <div className="px-2 py-1.5 text-meta text-ink-3">{i18nT("noNumberFields")}</div>
                             ) : (
                                 numericFields.map((f) => (
                                     <SelectItem key={f.id} value={f.id}>
@@ -353,8 +356,8 @@ export function DataTableChart({ tableId, fields, rules, answers, using, look: k
                 {chartType === "combo" && (
                     <>
                         <Select value={op2} onValueChange={(v) => change({ op2: v as AggregateOp })}>
-                            <SelectTrigger dense data-touch-target="" className={trigger} aria-label="Line measure">
-                                <span className="text-ink-3">Line</span>
+                            <SelectTrigger dense data-touch-target="" className={trigger} aria-label={i18nT("lineMeasure")}>
+                                <span className="text-ink-3">{i18nT("line")}</span>
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
@@ -365,14 +368,14 @@ export function DataTableChart({ tableId, fields, rules, answers, using, look: k
                                 ))}
                             </SelectContent>
                         </Select>
-                        {needsValue2 && <FieldPick label="Line of field" words="of" value={valueField2} fields={numericFields} none="No number fields" onPick={(v) => change({ valueField2: v })} />}
+                        {needsValue2 && <FieldPick label={i18nT("lineOfField")} words="of" value={valueField2} fields={numericFields} none="No number fields" onPick={(v) => change({ valueField2: v })} />}
                     </>
                 )}
 
                 {scatter && (
                     <>
-                        <FieldPick label="Across" words="Across" value={xField} fields={numericFields} none="No number fields" onPick={(v) => change({ xField: v })} />
-                        <FieldPick label="Up" words="Up" value={yField} fields={numericFields} none="No number fields" onPick={(v) => change({ yField: v })} />
+                        <FieldPick label={i18nT("across")} words="Across" value={xField} fields={numericFields} none="No number fields" onPick={(v) => change({ xField: v })} />
+                        <FieldPick label={i18nT("up")} words="Up" value={yField} fields={numericFields} none="No number fields" onPick={(v) => change({ yField: v })} />
                     </>
                 )}
             </TableToolbar>
@@ -380,9 +383,9 @@ export function DataTableChart({ tableId, fields, rules, answers, using, look: k
             <div className={cn(TABLE_VIEW_BODY, TABLE_VIEW_INSET)} data-table-chart="">
                 <div className="min-h-[18rem]">
                     {scatter && numericFields.length === 0 ? (
-                        <EmptyState className="py-10" headingLevel={3} title="A scatter needs a number field" description="Add one to plot each row by its numbers." />
+                        <EmptyState className="py-10" headingLevel={3} title={i18nT("aScatterNeedsANumber")} description={i18nT("addOneToPlotEach")} />
                     ) : (needsValue || needsValue2) && numericFields.length === 0 ? (
-                        <EmptyState className="py-10" headingLevel={3} title={`${OP_WORDS[needsValue ? op : op2]} needs a number field`} description="Add one, or switch the measure to Count of rows." />
+                        <EmptyState className="py-10" headingLevel={3} title={i18nT("needsANumberField", { value0: (OP_WORDS[needsValue ? op : op2]) })} description={i18nT("addOneOrSwitchThe")} />
                     ) : failed?.kind === "working" ? (
                         <TableViewState kind="working" words={failed.working.words} done={failed.working.done} total={failed.working.total} />
                     ) : failed?.kind === "refused" ? (
@@ -419,11 +422,13 @@ export function DataTableChart({ tableId, fields, rules, answers, using, look: k
 
 /** A choice of one of the table's fields, at the toolbar's height (its first words before the field's name). */
 function FieldPick({ label, words, value, fields, none, onPick }: { label: string; words: string; value: string; fields: TableField[]; none: string; onPick: (id: string) => void }) {
+      const { t: i18nT } = useTranslation();
+    
     return (
         <Select value={value} onValueChange={onPick}>
             <SelectTrigger dense data-touch-target="" className="h-7 w-auto min-w-0 gap-1.5 px-2 text-meta" aria-label={label}>
                 <span className="text-ink-3">{words}</span>
-                <SelectValue placeholder="Field" />
+                <SelectValue placeholder={i18nT("field")} />
             </SelectTrigger>
             <SelectContent>
                 {fields.length === 0 ? (
@@ -442,8 +447,10 @@ function FieldPick({ label, words, value, fields, none, onPick }: { label: strin
 
 /** A chart's shape while it is worked out: an axis and bars, where a spinner sat alone in the box. */
 function ChartSkeleton() {
+      const { t: i18nT } = useTranslation();
+    
     return (
-        <div role="status" aria-label="Building the chart" className="flex h-[18rem] items-end gap-6 px-6 pb-px">
+        <div role="status" aria-label={i18nT("buildingTheChart")} className="flex h-[18rem] items-end gap-6 px-6 pb-px">
             {[62, 88, 45, 70, 30].map((h, i) => (
                 <Skeleton key={i} className="w-full max-w-12 rounded-b-none" style={{ height: `${h}%` }} />
             ))}

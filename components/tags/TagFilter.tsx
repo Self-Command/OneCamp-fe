@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { FilterChip } from "@/components/task/filterChip"
 import {
@@ -17,18 +18,20 @@ import { useProjectTags } from "@/hooks/useProjectTags"
 
 /** The board's tag filter: show tasks carrying any of the chosen tags. */
 export function TagFilter({ projectId, active, onChange }: { projectId: string; active: string[]; onChange: (tags: string[]) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const { tags } = useProjectTags(projectId)
   if (tags.length === 0 && active.length === 0) return null
   const on = (t: string) => active.some((a) => a.toLowerCase() === t.toLowerCase())
   return (
     <Combobox multiple>
       <ComboboxTrigger asChild>
-        <FilterChip title="Tag" selected={active} />
+        <FilterChip title={i18nT("tag")} selected={active} />
       </ComboboxTrigger>
-      <ComboboxContent label="Tag">
-        <ComboboxInput placeholder="Tag" />
+      <ComboboxContent label={i18nT("tag")}>
+        <ComboboxInput placeholder={i18nT("tag")} />
         <ComboboxList>
-          <ComboboxEmpty>No such tag.</ComboboxEmpty>
+          <ComboboxEmpty>{i18nT("noSuchTag")}</ComboboxEmpty>
           {tags.map((t) => (
             <ComboboxItem key={t.name} checked={on(t.name)} value={t.name} onSelect={() => onChange(on(t.name) ? active.filter((a) => a.toLowerCase() !== t.name.toLowerCase()) : [...active, t.name])}>
               <span className={cn("truncate rounded px-1.5 text-xs font-medium", tagTone(t.name))}>{t.name}</span>
@@ -39,8 +42,7 @@ export function TagFilter({ projectId, active, onChange }: { projectId: string; 
             <>
               <ComboboxSeparator />
               <ComboboxItem value="__clear__" keywords={["Clear tags"]} onSelect={() => onChange([])} className="justify-center text-center">
-                Clear tags
-              </ComboboxItem>
+                {i18nT("clearTags")}</ComboboxItem>
             </>
           )}
         </ComboboxList>

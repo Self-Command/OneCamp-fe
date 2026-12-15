@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The Releases tab's parts that its list and its sheet share (./ProjectReleases,
 // where the why is): the read through the page's client (lib/lazy/useKeptRead),
@@ -11,13 +12,15 @@ export { useKeptRead } from "@/lib/lazy/useKeptRead"
 
 /** Planned or Released, as a soft pill in its state's tint, so it reads apart from the pipeline's words beside it. */
 export function StatePill({ release }: { release: Pick<Release, "state"> }) {
+    const { t: i18nT } = useTranslation();
+  
   const out = release.state === "released"
   return (
     <span
       data-release-state={release.state}
       className={`inline-flex h-5 shrink-0 items-center rounded-[6px] px-2 text-meta font-medium ${out ? "bg-camp-moss-tint text-camp-moss-ink" : "bg-camp-sky-tint text-camp-sky-ink"}`}
     >
-      {out ? "Released" : "Planned"}
+      {out ? "Released" : i18nT("planned")}
     </span>
   )
 }

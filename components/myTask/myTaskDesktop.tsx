@@ -60,7 +60,7 @@ export const MyTaskDesktop = () => {
                 <WaitingForMe />
                 <span className="flex-1" />
                 <WorkSegmented
-                    label="Layout"
+                    label={t("layout")}
                     value={selectedTab}
                     onChange={handleTabChange}
                     className="w-40"

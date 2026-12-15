@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // EntityLinkPicker: a compact, Notion-style search popover to find and link a
 // doc or board to a task/project. Backed by the existing access-scoped unified
@@ -27,6 +28,8 @@ interface EntityLinkPickerProps {
 }
 
 export function EntityLinkPicker({ onPick, isLinked, disabled, triggerClassName }: EntityLinkPickerProps) {
+    const { t: i18nT } = useTranslation();
+  
   const [open, setOpen] = React.useState(false)
 
   return (
@@ -34,15 +37,13 @@ export function EntityLinkPicker({ onPick, isLinked, disabled, triggerClassName 
       <PopoverTrigger asChild>
         <Button type="button" variant="ghost" size="sm" disabled={disabled} className={triggerClassName ?? inlineAdd} onPointerEnter={warmSearch} onFocus={warmSearch}>
           <Plus className="h-3.5 w-3.5" aria-hidden />
-          Link a doc or board
-        </Button>
+          {i18nT("linkADocOrBoard")}</Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-[20rem] p-0">
         <SearchPart.View
           fallback={
             <div className="flex items-center justify-center gap-2 py-6 text-xs text-muted-foreground" role="status">
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Opening…
-            </div>
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> {i18nT("opening2")}</div>
           }
           render={(m) => (
             <m.EntityLinkSearch

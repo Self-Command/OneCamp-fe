@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useFetch } from "@/hooks/useFetch"
 import { GetEndpointUrl } from "@/services/endPoints"
@@ -11,13 +12,15 @@ import { RecordingsView } from "@/components/recording/RecordingsView"
  * (RecordingsView), over the workspace's list.
  */
 export default function RecordingsPage() {
+      const { t: i18nT } = useTranslation();
+    
     const { data: selfProfile } = useFetch<UserProfileInterface>(GetEndpointUrl.SelfProfile)
     const self = selfProfile?.data.user_uuid
 
     return (
         <RecordingsView
             listUrl={CallsGet.UserRecordingList}
-            subtitle="Calls recorded in your channels and conversations."
+            subtitle={i18nT("callsRecordedInYourChannels")}
             currentUserId={self}
         />
     )

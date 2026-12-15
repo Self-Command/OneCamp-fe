@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * Webhooks (design v3, admin §A20). Each webhook is one 56px row in the
@@ -96,10 +97,12 @@ const deliveriesHeading = (
 
 /** Its room while its code comes: the heading and two rows, as the list draws while it reads. */
 function DeliveriesComing() {
+    const { t: i18nT } = useTranslation();
+  
   return (
-    <section data-webhook-deliveries-coming="" aria-label="Waiting and failed">
+    <section data-webhook-deliveries-coming="" aria-label={i18nT("waitingAndFailed")}>
       {deliveriesHeading}
-      <div role="status" aria-label="Loading waiting and failed deliveries">
+      <div role="status" aria-label={i18nT("loadingWaitingAndFailedDeliveries")}>
         <SkeletonRows rows={2} avatar={false} lines={1} />
       </div>
     </section>
@@ -108,8 +111,10 @@ function DeliveriesComing() {
 
 /** Its code couldn't come (offline, a dropped connection): said in its place, with Try again; the rest of the row works. */
 function DeliveriesFailed({ retry }: WebhookDeliveriesProps & { retry: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
-    <section data-webhook-deliveries-failed="" aria-label="Waiting and failed">
+    <section data-webhook-deliveries-failed="" aria-label={i18nT("waitingAndFailed")}>
       {deliveriesHeading}
       <ErrorRow subject="the waiting and failed deliveries" detail="Check your connection." onRetry={retry} />
     </section>
@@ -194,6 +199,8 @@ function RowNotice({ mark, why, act, label, onAct, disabled }: {
 }
 
 const WebhooksCard = () => {
+    const { t: i18nT } = useTranslation();
+  
   const dispatch = useDispatch()
   const { data: webhookData, isLoading, isError, mutate } = useFetch<{ webhooks: WebhookItem[] }>(webhookRoutes.list)
   const { toast } = useToast()
@@ -233,7 +240,7 @@ const WebhooksCard = () => {
   const regenerateSecret = async (webhookId: string) => {
     try {
       await axiosInstance.post(webhookRoutes.regenerateSecret(webhookId))
-      toast({ title: "Signing secret regenerated", description: "Give the new secret to the service that receives these deliveries." })
+      toast({ title: i18nT("signingSecretRegenerated"), description: i18nT("giveTheNewSecretTo") })
       mutate()
     } catch {
       // The interceptor's toast carries the server's reason.
@@ -245,20 +252,20 @@ const WebhooksCard = () => {
   // says what stops working.
   const handleRegenerateToken = (webhook: WebhookItem) =>
     confirm({
-      title: `Regenerate the token for ${webhook.name}?`,
+      title: i18nT("regenerateTheTokenFor", { value0: (webhook.name) }),
       description:
-        "The current token stops working at once. Anything that posts to this webhook needs the new one before it can post again.",
-      confirmText: "Regenerate token",
+        i18nT("theCurrentTokenStopsWorking"),
+      confirmText: i18nT("regenerateToken"),
       destructive: true,
       onConfirm: () => void regenerateToken(webhook),
     })
 
   const handleRegenerateSecret = (webhook: WebhookItem) =>
     confirm({
-      title: `Regenerate the signing secret for ${webhook.name}?`,
+      title: i18nT("regenerateTheSigningSecretFor", { value0: (webhook.name) }),
       description:
-        "The current secret stops working at once. The service that receives these deliveries needs the new one to check their signatures.",
-      confirmText: "Regenerate secret",
+        i18nT("theCurrentSecretStopsWorking"),
+      confirmText: i18nT("regenerateSecret"),
       destructive: true,
       onConfirm: () => void regenerateSecret(webhook.id),
     })
@@ -266,7 +273,7 @@ const WebhooksCard = () => {
   const handleTest = async (webhookId: string) => {
     try {
       await axiosInstance.post(webhookRoutes.test(webhookId))
-      toast({ title: "Test delivery sent", description: "It shows under Recent deliveries in a moment." })
+      toast({ title: i18nT("testDeliverySent"), description: i18nT("itShowsUnderRecentDeliveries") })
       setShowLogs(webhookId)
       setTimeout(() => fetchLogs(webhookId, 1, true), 2000)
     } catch {
@@ -281,7 +288,7 @@ const WebhooksCard = () => {
     setSaving((m) => ({ ...m, [webhook.id]: true }))
     try {
       const res = await axiosInstance.post<{ msg?: string; took_over?: boolean }>(webhookRoutes.resume(webhook.id))
-      toast({ title: `${webhook.name} resumed`, description: res.data?.msg, tone: "success" })
+      toast({ title: i18nT("resumed", { value0: (webhook.name) }), description: res.data?.msg, tone: "success" })
       await mutate()
     } catch {
       // The interceptor's toast carries the server's reason.
@@ -297,7 +304,7 @@ const WebhooksCard = () => {
     setSaving((m) => ({ ...m, [webhook.id]: true }))
     try {
       const res = await axiosInstance.post<{ msg?: string }>(webhookRoutes.pause(webhook.id))
-      toast({ title: `${webhook.name} paused`, description: res.data?.msg, tone: "success" })
+      toast({ title: i18nT("paused3", { value0: (webhook.name) }), description: res.data?.msg, tone: "success" })
       await mutate()
     } catch {
       // The interceptor's toast carries the server's reason.
@@ -365,9 +372,9 @@ const WebhooksCard = () => {
   const copyToClipboard = async (text: string) => {
     try {
       await navigator.clipboard.writeText(text)
-      toast({ title: "Copied" })
+      toast({ title: i18nT("copied") })
     } catch {
-      toast({ title: "Couldn't copy", description: "Select the text and copy it yourself.", variant: "destructive" })
+      toast({ title: i18nT("couldnTCopy"), description: i18nT("selectTheTextAndCopy"), variant: "destructive" })
     }
   }
 
@@ -392,20 +399,19 @@ const WebhooksCard = () => {
     <SettingsSection
       title={
         <>
-          {"Webhooks "}
+          {i18nT("webhooks")}
           {loaded && <span className="ml-1 text-sm font-normal tabular-nums text-muted-foreground">{webhooks.length}</span>}
         </>
       }
-      description="An incoming webhook lets a script or a bot post into a channel. An outgoing one tells another service when something happens here."
+      description={i18nT("anIncomingWebhookLetsA")}
       action={
         <Button size="sm" className={cn(sectionActionClass, "gap-1.5")} onClick={() => dispatch(openUI({ key: "webhookCreate" }))}>
           <Plus className="h-4 w-4" />
-          New webhook
-        </Button>
+          {i18nT("newWebhook")}</Button>
       }
     >
       {isLoading ? (
-        <ul role="status" aria-label="Loading webhooks" className="set-card">
+        <ul role="status" aria-label={i18nT("loadingWebhooks")} className="set-card">
           {[0, 1, 2].map((i) => (
             <WebhookRowSkeleton key={i} />
           ))}
@@ -423,17 +429,16 @@ const WebhooksCard = () => {
         <div className="set-card">
           <EmptyState
             illustration={<SpotPlug hue={SETTINGS_GROUP_HUE.connections} />}
-            title="No webhooks yet"
-            description="Create an incoming webhook to let a bot post messages, or an outgoing one to tell another service when something happens."
+            title={i18nT("noWebhooksYet")}
+            description={i18nT("createAnIncomingWebhookTo")}
             action={
               <Button size="sm" variant="secondary" onClick={() => dispatch(openUI({ key: "webhookCreate" }))}>
-                <Plus /> New webhook
-              </Button>
+                <Plus /> {i18nT("newWebhook")}</Button>
             }
           />
         </div>
       ) : (
-        <ul aria-label="Webhooks" className="set-card">
+        <ul aria-label={i18nT("webhooks")} className="set-card">
           {webhooks.map(webhook => {
             const active = activeOverride[webhook.id] ?? webhook.is_active
             const state = deliveryState({ ...webhook, is_active: active })
@@ -469,13 +474,13 @@ const WebhooksCard = () => {
                       mark="paused"
                       why={why}
                       act="Resume"
-                      label={`Resume ${webhook.name}`}
+                      label={i18nT("resume", { value0: (webhook.name) })}
                       onAct={() => void resume(webhook)}
                       disabled={saving[webhook.id]}
                     />
                   )}
                   {nothing && (
-                    <RowNotice mark="nokinds" why={nothing} act="Edit" label={`Edit ${webhook.name}`} onAct={() => openEdit(webhook)} />
+                    <RowNotice mark="nokinds" why={nothing} act="Edit" label={i18nT("edit2", { value0: (webhook.name) })} onAct={() => openEdit(webhook)} />
                   )}
                 </div>
                 {webhook.type === "outgoing" && events.shown.length > 0 && (
@@ -501,7 +506,7 @@ const WebhooksCard = () => {
                   // refuses any change until one is ticked, and it says so.
                   disabled={saving[webhook.id] || nothing !== null}
                   disabledReason={nothing ? TICK_AN_EVENT : undefined}
-                  aria-label={`${webhook.name} is on`}
+                  aria-label={i18nT("isOn", { value0: (webhook.name) })}
                   onSave={(v) => setActive(webhook, v)}
                   what={(v) => (v ? `${webhook.name} is on` : `${webhook.name} is paused`)}
                   className="cx-wh-switch shrink-0"
@@ -510,29 +515,29 @@ const WebhooksCard = () => {
                   <Button
                     variant="ghost"
                     size="icon"
-                    aria-label="Show recent deliveries"
+                    aria-label={i18nT("showRecentDeliveries")}
                     aria-expanded={open}
                     className="size-11 md:size-8"
                     onClick={() => handleFetchLogs(webhook.id)}
                     onPointerEnter={webhook.type === "outgoing" ? warmDeliveries : undefined}
                     onFocus={webhook.type === "outgoing" ? warmDeliveries : undefined}
-                    title="Credentials and recent deliveries"
+                    title={i18nT("credentialsAndRecentDeliveries")}
                   >
                     <ChevronDown className={cn("transition-transform", open && "rotate-180")} />
                   </Button>
                   <RowMenu
-                    label={`More for ${webhook.name}`}
+                    label={i18nT("moreFor", { value0: (webhook.name) })}
                     items={[
-                      { label: "Edit", icon: Pencil, onSelect: () => openEdit(webhook) },
+                      { label: i18nT("edit"), icon: Pencil, onSelect: () => openEdit(webhook) },
                       ...(webhook.type === "outgoing"
                         ? [
-                            { label: "Send a test delivery", icon: PlayCircle, onSelect: () => void handleTest(webhook.id) },
+                            { label: i18nT("sendATestDelivery"), icon: PlayCircle, onSelect: () => void handleTest(webhook.id) },
                             webhook.paused_at
-                              ? { label: "Resume deliveries", icon: Play, disabled: saving[webhook.id], onSelect: () => void resume(webhook) }
-                              : { label: "Pause deliveries", icon: Pause, disabled: saving[webhook.id], onSelect: () => void pause(webhook) },
+                              ? { label: i18nT("resumeDeliveries"), icon: Play, disabled: saving[webhook.id], onSelect: () => void resume(webhook) }
+                              : { label: i18nT("pauseDeliveries"), icon: Pause, disabled: saving[webhook.id], onSelect: () => void pause(webhook) },
                           ]
                         : []),
-                      { label: "Delete", icon: Trash2, destructive: true, separated: true, onSelect: () => openDelete(webhook) },
+                      { label: i18nT("delete"), icon: Trash2, destructive: true, separated: true, onSelect: () => openDelete(webhook) },
                     ]}
                   />
                 </div>
@@ -542,53 +547,53 @@ const WebhooksCard = () => {
                 <div data-webhook-detail="" className="cx-wh-detail">
                   {webhook.description && <p className="text-xs text-muted-foreground">{webhook.description}</p>}
                   {webhook.last_triggered_at && (
-                    <p className="text-xs text-muted-foreground">Last used {shortDateTime(new Date(webhook.last_triggered_at))}</p>
+                    <p className="text-xs text-muted-foreground">{i18nT("lastUsed2")}{" "}{shortDateTime(new Date(webhook.last_triggered_at))}</p>
                   )}
                   {/* Label and value rows at one x, the task panel's layout. */}
                   <div className="space-y-2">
                     {webhook.type === "incoming" && (
                       <div className={fieldRow("center", "mb-0")}>
-                        <span className={fieldLabel}>Webhook URL</span>
+                        <span className={fieldLabel}>{i18nT("webhookURL")}</span>
                         <div className="flex min-w-0 items-center gap-2">
                           {/* Kept only as its hash (audit A1): shown once, when it is made. */}
                           <span className="min-w-0 flex-1 text-xs text-muted-foreground">
-                            {urlBase === "" ? "No API address is set on this server" : "Hidden. Regenerate to get a new one."}
+                            {urlBase === "" ? i18nT("noAPIAddressIsSet") : i18nT("hiddenRegenerateToGetA")}
                           </span>
                           <CredentialActions>
                             {null}
                             {null}
-                            <Button variant="ghost" size="icon" aria-label="Regenerate the token" className="h-8 w-8" onClick={() => handleRegenerateToken(webhook)} title="Regenerate the token"><RefreshCw className="h-4 w-4" /></Button>
+                            <Button variant="ghost" size="icon" aria-label={i18nT("regenerateTheToken")} className="h-8 w-8" onClick={() => handleRegenerateToken(webhook)} title={i18nT("regenerateTheToken")}><RefreshCw className="h-4 w-4" /></Button>
                           </CredentialActions>
                         </div>
                       </div>
                     )}
                     {webhook.type === "outgoing" && webhook.secret && (
                       <div className={fieldRow("center", "mb-0")}>
-                        <span className={fieldLabel}>Signing secret</span>
+                        <span className={fieldLabel}>{i18nT("signingSecret")}</span>
                         <div className="flex min-w-0 items-center gap-2">
                           <code className={credentialValue} translate="no">
                             {secretVisible[webhook.id] ? webhook.secret : "••••••••••••••••"}
                           </code>
                           <CredentialActions>
-                            <Button aria-label={secretVisible[webhook.id] ? "Hide signing secret" : "Show signing secret"} variant="ghost" size="icon" className="h-8 w-8" onClick={() => setSecretVisible(v => ({ ...v, [webhook.id]: !v[webhook.id] }))}>
+                            <Button aria-label={secretVisible[webhook.id] ? i18nT("hideSigningSecret") : i18nT("showSigningSecret")} variant="ghost" size="icon" className="h-8 w-8" onClick={() => setSecretVisible(v => ({ ...v, [webhook.id]: !v[webhook.id] }))}>
                               {secretVisible[webhook.id] ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                             </Button>
-                            <Button aria-label="Copy signing secret" variant="ghost" size="icon" className="h-8 w-8" onClick={() => copyToClipboard(webhook.secret!)}><Copy className="h-4 w-4" /></Button>
-                            <Button variant="ghost" size="icon" aria-label="Regenerate the signing secret" className="h-8 w-8" onClick={() => handleRegenerateSecret(webhook)} title="Regenerate the signing secret"><RefreshCw className="h-4 w-4" /></Button>
+                            <Button aria-label={i18nT("copySigningSecret")} variant="ghost" size="icon" className="h-8 w-8" onClick={() => copyToClipboard(webhook.secret!)}><Copy className="h-4 w-4" /></Button>
+                            <Button variant="ghost" size="icon" aria-label={i18nT("regenerateTheSigningSecret")} className="h-8 w-8" onClick={() => handleRegenerateSecret(webhook)} title={i18nT("regenerateTheSigningSecret")}><RefreshCw className="h-4 w-4" /></Button>
                           </CredentialActions>
                         </div>
                       </div>
                     )}
                     {webhook.type === "outgoing" && webhook.target_url && (
                       <div className={fieldRow("center", "mb-0")}>
-                        <span className={fieldLabel}>Sends to</span>
+                        <span className={fieldLabel}>{i18nT("sendsTo")}</span>
                         <div className="flex min-w-0 items-center gap-2">
                           <code className={credentialValue} translate="no">{webhook.target_url}</code>
                           <CredentialActions>
                             {null}
                             {null}
                             <Button asChild variant="ghost" size="icon" className="h-8 w-8">
-                              <a href={webhook.target_url} target="_blank" rel="noopener noreferrer" aria-label="Open the target in a new tab">
+                              <a href={webhook.target_url} target="_blank" rel="noopener noreferrer" aria-label={i18nT("openTheTargetInA")}>
                                 <ExternalLink className="h-4 w-4" />
                               </a>
                             </Button>
@@ -603,22 +608,21 @@ const WebhooksCard = () => {
                   )}
 
                   <div>
-                    <h4 className="mb-2 text-xs font-medium text-muted-foreground">Recent deliveries</h4>
+                    <h4 className="mb-2 text-xs font-medium text-muted-foreground">{i18nT("recentDeliveries")}</h4>
                     {logsLoading && logs.length === 0 ? (
-                      <div role="status" aria-label="Loading deliveries">
+                      <div role="status" aria-label={i18nT("loadingDeliveries")}>
                         <SkeletonRows rows={2} avatar={false} lines={1} />
                       </div>
                     ) : logsError && logs.length === 0 ? (
                       <div className="flex flex-wrap items-center gap-2">
                         <p role="alert" className="text-xs text-danger-ink">
-                          Couldn&apos;t load the deliveries. {logsError}<SaysLoadFailure />
+                          {i18nT("couldnTLoadTheDeliveries")}{" "}{logsError}<SaysLoadFailure />
                         </p>
                         <Button variant="secondary" size="sm" onClick={() => fetchLogs(webhook.id, 1, true)}>
-                          Try again
-                        </Button>
+                          {i18nT("tryAgain")}</Button>
                       </div>
                     ) : logs.length === 0 ? (
-                      <p className="text-xs text-muted-foreground">No deliveries yet.</p>
+                      <p className="text-xs text-muted-foreground">{i18nT("noDeliveriesYet")}</p>
                     ) : (
                       <div className="space-y-0.5">
                         {logs.map(log => (
@@ -630,7 +634,7 @@ const WebhooksCard = () => {
                             onFocus={warmDeliverySheet}
                             className="flex w-full flex-wrap items-center gap-x-2 gap-y-0.5 rounded-md px-1.5 py-1.5 text-left text-xs transition-colors hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70"
                           >
-                            {log.success ? <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-success-ink" aria-label="Delivered" /> : <XCircle className="h-3.5 w-3.5 shrink-0 text-danger-ink" aria-label="Failed" />}
+                            {log.success ? <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-success-ink" aria-label={i18nT("delivered")} /> : <XCircle className="h-3.5 w-3.5 shrink-0 text-danger-ink" aria-label={i18nT("failed3")} />}
                             <NeutralChip className="font-mono">{log.event_type}</NeutralChip>
                             {log.response_status && <span className={cn("font-mono", log.response_status >= 200 && log.response_status < 300 ? "text-success-ink" : "text-danger-ink")}>{log.response_status}</span>}
                             {log.duration_ms !== undefined && <span className="text-muted-foreground tabular-nums">{log.duration_ms} ms</span>}
@@ -642,11 +646,11 @@ const WebhooksCard = () => {
                       </div>
                     )}
                     {logsError && logs.length > 0 && (
-                      <p role="alert" className="mt-2 text-xs text-danger-ink">Couldn&apos;t load more deliveries. {logsError}<SaysLoadFailure /></p>
+                      <p role="alert" className="mt-2 text-xs text-danger-ink">{i18nT("couldnTLoadMoreDeliveries")}{" "}{logsError}<SaysLoadFailure /></p>
                     )}
                     {logsHasMore && (
                       <Button variant="ghost" size="sm" className="mt-2 h-8 w-full text-xs" onClick={handleLoadMore} disabled={logsLoading}>
-                        {logsLoading ? <RefreshCw className="mr-1 h-3 w-3 animate-spin" /> : null}{logsLoading ? "Loading…" : "Show more"}
+                        {logsLoading ? <RefreshCw className="mr-1 h-3 w-3 animate-spin" /> : null}{logsLoading ? i18nT("loading") : i18nT("showMore2")}
                       </Button>
                     )}
                   </div>
@@ -661,12 +665,12 @@ const WebhooksCard = () => {
       <Dialog open={revealOpen} onOpenChange={setRevealOpen}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>{revealed?.name}: its new address</DialogTitle>
-            <DialogDescription>The old one has stopped working. Give this one to the service that posts here.</DialogDescription>
+            <DialogTitle>{revealed?.name}{i18nT("itsNewAddress")}</DialogTitle>
+            <DialogDescription>{i18nT("theOldOneHasStopped")}</DialogDescription>
           </DialogHeader>
           {revealed && <AddressReveal token={revealed.token} />}
           <DialogFooter>
-            <Button onClick={() => setRevealOpen(false)}>Done</Button>
+            <Button onClick={() => setRevealOpen(false)}>{i18nT("done")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

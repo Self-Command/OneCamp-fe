@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import type { ReactNode } from "react"
 import { ChatFace } from "@/components/message/chatFace"
@@ -38,6 +39,8 @@ export function BacklogRow({
   onMove?: () => void
   lead?: ReactNode
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const status = statusOptionOf(t, options)
   const done = isClosedStatus(t.task_status)
   const subs = t.task_sub_task_count ?? 0
@@ -64,7 +67,7 @@ export function BacklogRow({
       {/* On a phone the title has the room: the points and the estimate are in the header's total. */}
       {scale && t.task_estimate_points !== undefined ? (
         <span className="shrink-0 rounded-sm bg-sunken px-1.5 text-meta font-[510] tabular-nums text-ink-2 max-sm:hidden" data-task-points="">
-          <span className="sr-only">{scale.kind === "tshirt" ? `Size ${pointsLabel(scale, t.task_estimate_points)}` : pointsText(t.task_estimate_points)}</span>
+          <span className="sr-only">{scale.kind === "tshirt" ? i18nT("size2", { value0: (pointsLabel(scale, t.task_estimate_points)) }) : pointsText(t.task_estimate_points)}</span>
           <span aria-hidden>{pointsLabel(scale, t.task_estimate_points)}</span>
         </span>
       ) : null}
@@ -76,7 +79,7 @@ export function BacklogRow({
         <button
           type="button"
           onClick={onMove}
-          aria-label={`Move ${t.task_name}`}
+          aria-label={i18nT("move2", { value0: (t.task_name) })}
           className="-mr-1 inline-flex size-11 shrink-0 items-center justify-center rounded-md text-ink-3 hover:bg-hover"
         >
           <MoreHorizontal className="size-4" aria-hidden="true" />

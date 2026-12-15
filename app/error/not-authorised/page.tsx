@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
@@ -17,17 +18,18 @@ import { app_home_path, app_login_path } from "@/types/paths"
  * what a 401 needs, as the second action.
  */
 export default function NotAuthorised() {
+      const { t: i18nT } = useTranslation();
+    
     return (
         <AuthShell>
-            <AuthHeading title="You don't have access to this" art={<SpotShieldLock />} center>
-                Your session may have ended, or this page belongs to an account you aren&apos;t signed in with.
-            </AuthHeading>
+            <AuthHeading title={i18nT("youDonTHaveAccess")} art={<SpotShieldLock />} center>
+                {i18nT("yourSessionMayHaveEnded")}</AuthHeading>
             <div className="space-y-2">
                 <Button size="lg" asChild className={authControl}>
-                    <Link href={app_home_path}>Go to Home</Link>
+                    <Link href={app_home_path}>{i18nT("goToHome")}</Link>
                 </Button>
                 <Button size="lg" variant="secondary" asChild className={authControl}>
-                    <Link href={app_login_path}>Sign in again</Link>
+                    <Link href={app_login_path}>{i18nT("signInAgain")}</Link>
                 </Button>
             </div>
         </AuthShell>

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * "Notifications" in a doc's More menu (docs programme A6): how much the
@@ -19,6 +20,8 @@ import { FOLLOW_MODES } from "@/services/followService"
 import { useFollowChoice } from "./useFollowChoice"
 
 export default function FollowAction({ docId }: { docId: string }) {
+      const { t: i18nT } = useTranslation();
+    
     const { state, saving, choose } = useFollowChoice(docId)
     // Not shown until it can be: an error reads as nothing to choose, never as a wrong choice.
     if (!state) return null
@@ -28,15 +31,14 @@ export default function FollowAction({ docId }: { docId: string }) {
         <DropdownMenuSub>
             <DropdownMenuSubTrigger className="gap-2">
                 <Icon className="size-4 text-ink-3" aria-hidden />
-                Notifications
-            </DropdownMenuSubTrigger>
+                {i18nT("notifications")}</DropdownMenuSubTrigger>
             <DropdownMenuSubContent className="w-72">
                 <DropdownMenuRadioGroup value={state.mode} onValueChange={(v) => void choose(v)}>
                     {FOLLOW_MODES.map((m) => (
                         <DropdownMenuRadioItem key={m.mode} value={m.mode} disabled={saving} className="flex-col items-start gap-0.5">
                             <span>
                                 {m.label}
-                                {m.mode === state.default ? <span className="text-ink-3"> (default)</span> : null}
+                                {m.mode === state.default ? <span className="text-ink-3"> {i18nT("default")}</span> : null}
                             </span>
                             <span className="text-xs text-ink-3">{m.hint}</span>
                         </DropdownMenuRadioItem>

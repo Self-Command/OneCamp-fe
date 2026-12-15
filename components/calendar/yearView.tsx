@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { Fragment, memo, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { addDays, format, getDaysInMonth, isSameDay, isWeekend, parseISO, startOfWeek, type Day } from "date-fns";
@@ -60,6 +61,8 @@ interface YearViewProps {
 }
 
 export const YearView = memo(function YearView({ year, byDay, today, weekStartsOn, onDay, onMonth }: YearViewProps) {
+    const { t: i18nT } = useTranslation();
+  
   const y = year.getFullYear();
   const months = useMemo(
     () =>
@@ -100,12 +103,10 @@ export const YearView = memo(function YearView({ year, byDay, today, weekStartsO
       onBlur={() => card.current(null)}
     >
       <div className="mb-3 flex items-center justify-end gap-1.5 text-micro text-ink-3" aria-hidden="true">
-        Quiet
-        {HEAT.map((h, i) => (
+        {i18nT("quiet")}{HEAT.map((h, i) => (
           <span key={i} className={cn(HUE_CLASS[OWN_HUE], "size-3 rounded-[3px] border border-line", h)} />
         ))}
-        Busy
-      </div>
+        {i18nT("busy")}</div>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(236px,1fr))] gap-x-8 gap-y-6">
         {months.map(({ first, lead, days }) => (
           <section key={first.getMonth()} aria-label={format(first, "MMMM yyyy")} data-year-month={first.getMonth() + 1}>
@@ -161,6 +162,8 @@ export const YearView = memo(function YearView({ year, byDay, today, weekStartsO
  * then how many more. A component of its own, so showing it draws only it.
  */
 function DayCard({ bind, root, byDay, today }: { bind: RefObject<(at: HTMLElement | null) => void>; root: RefObject<HTMLDivElement | null>; byDay: ReadonlyMap<string, MonthItem[]>; today: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const [at, setAt] = useState<HTMLElement | null>(null);
   useLayoutEffect(() => {
     bind.current = (el) => setAt((cur) => (cur === el ? cur : el));
@@ -199,10 +202,10 @@ function DayCard({ bind, root, byDay, today }: { bind: RefObject<(at: HTMLElemen
               })}
             </Fragment>
           ))}
-          {items.length > 5 ? <p className="px-1.5 pt-0.5 text-meta font-medium text-ink-3">{`+${items.length - 5} more`}</p> : null}
+          {items.length > 5 ? <p className="px-1.5 pt-0.5 text-meta font-medium text-ink-3">{i18nT("more5", { value0: (items.length - 5) })}</p> : null}
         </div>
       ) : (
-        <p className="px-1.5 pb-1 text-ui-sm text-ink-3">Nothing on</p>
+        <p className="px-1.5 pb-1 text-ui-sm text-ink-3">{i18nT("nothingOn")}</p>
       )}
     </div>
   );

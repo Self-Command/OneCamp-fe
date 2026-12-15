@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from "@/lib/utils/i18n";
 
 import React, { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
@@ -64,10 +65,12 @@ const OWNER_PAGE_SIZE = 100;
  * page at a time and a departed person may be gone).
  */
 function WorkflowOwner({ user }: { user: UserProfileDataInterface }) {
+      const { t: i18nT } = useTranslation();
+    
     const { src } = useUserAvatar(user.user_profile_object_key);
     const name = displayNameOf(user);
     return (
-        <span data-workflow-owner={user.user_uuid} className="hidden min-w-0 max-w-40 items-center gap-1.5 sm:inline-flex" title={`Made by ${name}`}>
+        <span data-workflow-owner={user.user_uuid} className="hidden min-w-0 max-w-40 items-center gap-1.5 sm:inline-flex" title={i18nT("madeBy", { value0: (name) })}>
             <Avatar className="size-5 shrink-0">
                 <AvatarImage src={src} alt="" />
                 <AvatarFallback className={cn("text-3xs font-semibold", getAvatarFallbackClass(name))}>{getNameInitials(name).slice(0, 1)}</AvatarFallback>
@@ -106,6 +109,8 @@ function WorkflowRow({
     onChanged: () => void;
     busy: boolean;
 }) {
+      const { t: i18nT } = useTranslation();
+    
     const { status, run } = useSaveStatus();
     // A failed switch shakes its row (x ±3px twice, §1.6); with reduced motion
     // the row is tinted for a moment instead, held by a timer because the
@@ -145,8 +150,8 @@ function WorkflowRow({
             <div className="min-w-0 flex-1">
                 <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-0.5">
                     <span className="min-w-0 truncate text-sm font-medium text-foreground">{wf.name}</span>
-                    {!on && <StateWord tone="neutral">Paused</StateWord>}
-                    {wf.last_error && <StateWord tone="danger">Last run failed</StateWord>}
+                    {!on && <StateWord tone="neutral">{i18nT("paused")}</StateWord>}
+                    {wf.last_error && <StateWord tone="danger">{i18nT("lastRunFailed")}</StateWord>}
                     <SavedTick status={status} />
                 </div>
                 <WorkflowSentence parts={parts} className="mt-1" />
@@ -162,14 +167,14 @@ function WorkflowRow({
                     disabled={busy || status.state === "saving"}
                     aria-busy={status.state === "saving" || undefined}
                     onCheckedChange={(v) => void toggle(v)}
-                    aria-label={`Run ${wf.name}`}
+                    aria-label={i18nT("run", { value0: (wf.name) })}
                 />
                 <RowMenu
-                    label={`Actions for ${wf.name}`}
+                    label={i18nT("actionsFor", { value0: (wf.name) })}
                     items={[
-                        { label: "Edit", icon: Pencil, onSelect: onEdit },
-                        { label: "Save as a template", icon: LayoutTemplate, onSelect: onPublish },
-                        { label: "Delete", icon: Trash2, onSelect: onDelete, destructive: true, disabled: busy, separated: true },
+                        { label: i18nT("edit"), icon: Pencil, onSelect: onEdit },
+                        { label: i18nT("saveAsATemplate"), icon: LayoutTemplate, onSelect: onPublish },
+                        { label: i18nT("delete"), icon: Trash2, onSelect: onDelete, destructive: true, disabled: busy, separated: true },
                     ]}
                 />
             </div>
@@ -205,6 +210,8 @@ const WorkflowsCard = ({
     creating?: boolean;
     onCreatingChange?: (open: boolean) => void;
 } = {}) => {
+      const { t: i18nT } = useTranslation();
+    
     const { data, isLoading, isError, mutate } = useFetch<{ data: Workflow[] }>(AdminGet.GetAllWorkflows);
     // The names the sentences use: the editor reads the same two lists, so
     // they are usually cached already.
@@ -249,15 +256,15 @@ const WorkflowsCard = ({
 
     const handleDelete = async (wf: Workflow) => {
         confirm({
-            title: `Delete the workflow "${wf.name}"?`,
-            description: "It stops running and is removed. This can't be undone.",
-            confirmText: "Delete workflow",
+            title: i18nT("deleteTheWorkflow", { value0: (wf.name) }),
+            description: i18nT("itStopsRunningAndIs"),
+            confirmText: i18nT("deleteWorkflow"),
             destructive: true,
             onConfirm: async () => {
                 setBusyId(wf.id);
                 try {
                     await deleteWorkflow(wf.id);
-                    toast({ title: "Workflow deleted" });
+                    toast({ title: i18nT("workflowDeleted") });
                     mutate();
                 } catch {
                     // handled by interceptor
@@ -306,10 +313,10 @@ const WorkflowsCard = ({
             <EmptyState
                 tone="accent"
                 illustration={<SpotPlug hue={hue} />}
-                title="Automate the busywork"
+                title={i18nT("automateTheBusywork")}
                 description={
                     <span className="flex flex-col items-center gap-2">
-                        <span>Rules that act when something happens, for example:</span>
+                        <span>{i18nT("rulesThatActWhenSomething")}</span>
                         <WorkflowSentence as="span" parts={EXAMPLE_SENTENCE} className="justify-center" />
                     </span>
                 }
@@ -317,7 +324,7 @@ const WorkflowsCard = ({
             />
         </SettingsList>
     ) : (
-        <SettingsList aria-label="Workflows">
+        <SettingsList aria-label={i18nT("workflows")}>
             {workflows.map((wf) => (
                 <WorkflowRow
                     key={wf.id}
@@ -377,13 +384,12 @@ const WorkflowsCard = ({
     // on the title's row at the shared height.
     return (
         <SettingsSection
-            title="Workflows"
+            title={i18nT("workflows")}
             description={WORKFLOWS_DESCRIPTION}
             action={
                 <Button size="sm" className={cn(sectionActionClass, "gap-1.5")} onClick={() => setCreating(true)}>
                     <Plus className="h-4 w-4" />
-                    New workflow
-                </Button>
+                    {i18nT("newWorkflow")}</Button>
             }
         >
             {list}

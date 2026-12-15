@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu"
@@ -10,6 +11,8 @@ import { ix } from "@/lib/ui/interactive"
  * (textValue, else its text bar what it hides). Back is Radix's own close key.
  */
 export default function SubStepHead() {
+    const { t: i18nT } = useTranslation();
+  
   const [title, setTitle] = React.useState("")
   const head = React.useCallback((el: HTMLDivElement | null) => {
     const row = el && document.getElementById(el.closest('[role="menu"]')?.getAttribute("aria-labelledby") ?? "")
@@ -18,7 +21,7 @@ export default function SubStepHead() {
   return (
     <div ref={head} data-sub-step-head="" className="flex min-h-12 items-center border-b border-line pb-1">
       <DropdownMenuPrimitive.Item
-        aria-label="Back"
+        aria-label={i18nT("back")}
         className="flex size-11 shrink-0 items-center justify-center rounded-md"
         onSelect={(e) => {
           e.preventDefault()

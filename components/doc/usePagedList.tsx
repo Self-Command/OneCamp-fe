@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 
@@ -120,21 +121,21 @@ export function usePagedList<T, D>(keyOf: (cursor?: string) => string | null, re
  * failure is said here, so no toast says it too (SaysLoadFailure).
  */
 export function PagedListFooter({ what, failed, loading, onRetry }: { what: string; failed: boolean; loading: boolean; onRetry: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <div className="flex w-full justify-center py-4">
       {failed ? (
         <span role="alert" className="flex items-center gap-2 text-ui-sm text-ink-3">
           <SaysLoadFailure />
-          Couldn&apos;t load more {what}.
+          {i18nT("couldnTLoadMore")}{" "}{what}.
           <button type="button" onClick={onRetry} className="font-medium text-ink-2 underline-offset-2 hover:underline">
-            Try again
-          </button>
+            {i18nT("tryAgain")}</button>
         </span>
       ) : loading ? (
         <span role="status" className="flex items-center gap-2 text-ui-sm text-ink-3">
           <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-          Loading…
-        </span>
+          {i18nT("loading")}</span>
       ) : null}
     </div>
   )

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Reports: how work is going across your projects, for the weeks up to this
 // one. The questions a weekly review asks: what got done and what came in,
@@ -83,10 +84,12 @@ const lastDelta = (xs: number[] | null | undefined) => (xs && xs.length > 1 ? Ma
  * scaled to the widest row. No grey track behind it: the bar's length is the
  * measure, and a filled track only adds ink. */
 function StackedBar({ counts, max }: { counts: ReportCounts; max: number }) {
+    const { t: i18nT } = useTranslation();
+  
   const open = openOf(counts)
   const spoken = STAGES.map((s) => `${counts[s.key]} ${s.label.toLowerCase()}`).join(", ")
   return (
-    <div className="h-2 w-full" role="img" data-thin-bar="" aria-label={open ? spoken : "Nothing open"}>
+    <div className="h-2 w-full" role="img" data-thin-bar="" aria-label={open ? spoken : i18nT("nothingOpen")}>
       <div className="flex h-full gap-0.5" style={{ width: `${max ? (100 * open) / max : 0}%` }}>
         {STAGES.map((s) =>
           counts[s.key] > 0 ? (
@@ -105,10 +108,12 @@ function StackedBar({ counts, max }: { counts: ReportCounts; max: number }) {
 
 /** The words beside a row's bar: open, overdue, done. */
 function Counts({ counts, weeks }: { counts: ReportCounts; weeks: number }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <span className="text-xs tabular-nums text-ink-2">
       {openOf(counts)} open
-      {counts.overdue > 0 && <span className="font-medium text-danger-ink"> · {counts.overdue} overdue</span>} · {counts.done} done in {weeks} weeks
+      {counts.overdue > 0 && <span className="font-medium text-danger-ink"> · {counts.overdue} {i18nT("overdue4")}</span>} · {counts.done} {i18nT("doneIn")}{" "}{weeks} weeks
     </span>
   )
 }
@@ -141,19 +146,21 @@ function Section({ title, children, legend }: { title: string; children: React.R
  * a project reads as the same colour in a report as in the sidebar.
  */
 function DoneByProject({ projects, weeks }: { projects: Report["projects"]; weeks: number }) {
+    const { t: i18nT } = useTranslation();
+  
   const projectHues = useProjectHues()
   const rows = projects.filter((p) => p.done > 0).sort((a, b) => b.done - a.done)
   const max = Math.max(1, ...rows.map((p) => p.done))
   return (
-    <Section title="Done by project">
+    <Section title={i18nT("doneByProject")}>
       {rows.length === 0 ? (
-        <p className="text-sm text-ink-2">Nothing done in these {weeks} weeks.</p>
+        <p className="text-sm text-ink-2">{i18nT("nothingDoneInThese")}{" "}{weeks} {i18nT("weeks")}</p>
       ) : (
         <ul className="grid gap-2.5">
           {rows.map((p) => (
             <li key={p.project_uuid} className="grid grid-cols-[minmax(0,10rem)_1fr_2.5rem] items-center gap-3 text-sm">
               <span className="truncate text-foreground">{p.project_name}</span>
-              <span className="h-2" role="img" aria-label={`${p.done} done`}>
+              <span className="h-2" role="img" aria-label={i18nT("done5", { value0: (p.done) })}>
                 <span
                   data-done-bar={p.project_uuid}
                   data-hue={projectHues(p.project_uuid)}
@@ -171,6 +178,8 @@ function DoneByProject({ projects, weeks }: { projects: Report["projects"]; week
 }
 
 export function ReportsView({ compact }: { compact?: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   // Its charts' code (V-1320) is asked for as the view is first drawn, beside the report it reads.
   void warmSvgChart()
   const [weeks, setWeeks, weeksLoaded] = useStoredState<number>("oc_report_weeks", 12, isWeeks)
@@ -212,13 +221,13 @@ export function ReportsView({ compact }: { compact?: boolean }) {
   const controls = (
     <div data-work-toolbar="" className={cn(workToolbar, compact && "-mx-4")}>
       <Select value={String(weeks)} onValueChange={(v) => isWeeks(Number(v)) && setWeeks(Number(v))}>
-        <SelectTrigger dense className="h-7 w-auto gap-1.5 text-xs" aria-label="Weeks">
+        <SelectTrigger dense className="h-7 w-auto gap-1.5 text-xs" aria-label={i18nT("weeks2")}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
           {REPORT_WEEKS.map((w) => (
             <SelectItem key={w} value={String(w)} className="text-xs">
-              Last {w} weeks
+              {i18nT("last")}{" "}{w} weeks
             </SelectItem>
           ))}
         </SelectContent>
@@ -226,25 +235,24 @@ export function ReportsView({ compact }: { compact?: boolean }) {
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger asChild>
           <Button variant="outline" size="sm" className="gap-1.5 text-xs" disabled={!report || !!view}>
-            <span className="sr-only">Projects: </span>
+            <span className="sr-only">{i18nT("projects3")}{" "}</span>
             {view
               ? view.project
-                ? (viewProject ?? "1 project")
-                : "All projects"
+                ? (viewProject ?? i18nT("t1Project"))
+                : i18nT("allProjects")
               : picked.length === 0
-              ? "All projects"
+              ? i18nT("allProjects")
               : picked.length === 1
                 ? available.find((p) => p.project_uuid === picked[0])?.project_name
-                : `${picked.length} projects`}
+                : i18nT("projects2", { value0: (picked.length) })}
             <ChevronDown className="h-3.5 w-3.5" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="max-h-80 w-64 overflow-y-auto">
           <DropdownMenuCheckboxItem checked={picked.length === 0} onCheckedChange={() => setChosen([])} onSelect={(e) => e.preventDefault()}>
-            All projects
-          </DropdownMenuCheckboxItem>
+            {i18nT("allProjects")}</DropdownMenuCheckboxItem>
           <DropdownMenuSeparator />
-          <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">Or only these</DropdownMenuLabel>
+          <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">{i18nT("orOnlyThese")}</DropdownMenuLabel>
           {available.map((p) => (
             <DropdownMenuCheckboxItem
               key={p.project_uuid}
@@ -259,8 +267,8 @@ export function ReportsView({ compact }: { compact?: boolean }) {
         </DropdownMenuContent>
       </DropdownMenu>
       {view && (
-        <Button variant="secondary" size="sm" className="max-w-56 gap-1 text-xs" data-report-view="" onClick={() => router.replace("/app/project?view=reports")} aria-label={`Show all work, not only ${viewName}`}>
-          <span className="truncate">Only {viewName}</span>
+        <Button variant="secondary" size="sm" className="max-w-56 gap-1 text-xs" data-report-view="" onClick={() => router.replace("/app/project?view=reports")} aria-label={i18nT("showAllWorkNotOnly", { value0: (viewName) })}>
+          <span className="truncate">{i18nT("only")}{" "}{viewName}</span>
           <X className="size-3.5 shrink-0" />
         </Button>
       )}
@@ -276,17 +284,15 @@ export function ReportsView({ compact }: { compact?: boolean }) {
           const more = report.insights ? Insights.warm().then((m) => m.insightsCSV(report), () => "") : ""
           Promise.all([import("@/lib/reportCSV"), more]).then(
             ([m, rest]) => downloadTextFile(`onecamp-report-${report.weeks[report.weeks.length - 1]}.csv`, m.reportAnswerCSV(report, personName) + rest, "text/csv"),
-            () => toast({ tone: "error", title: "The CSV couldn't load", description: "Check the connection and try again." }),
+            () => toast({ tone: "error", title: i18nT("theCSVCouldnTLoad"), description: i18nT("checkTheConnectionAndTry") }),
           )
         }}
       >
         <Download className="h-3.5 w-3.5" />
-        Download CSV
-      </Button>
+        {i18nT("downloadCSV")}</Button>
       <Button variant="ghost" size="sm" className="gap-1.5 text-xs" disabled={!report} onPointerEnter={warmAddToDashboard} onFocus={warmAddToDashboard} onClick={() => setAdding(true)}>
         <LayoutDashboard className="h-3.5 w-3.5" />
-        Add to dashboard
-      </Button>
+        {i18nT("addToDashboard")}</Button>
       {adding && (
         <AddToDashboardDialog
           preset={{
@@ -314,8 +320,8 @@ export function ReportsView({ compact }: { compact?: boolean }) {
       <WorkState>
         <EmptyState
           illustration={<SpotWelcome hue={areaHue("projects")} />}
-          title="No report yet"
-          description="Reports count the work in the projects you're in. Join or start a project and they fill in."
+          title={i18nT("noReportYet")}
+          description={i18nT("reportsCountTheWorkIn")}
         />
       </WorkState>,
     )
@@ -354,20 +360,20 @@ export function ReportsView({ compact }: { compact?: boolean }) {
 
   return frame(
     <>
-      {isError && <p className="text-xs text-danger-ink">The report couldn&apos;t refresh just now. These are the last numbers it had.</p>}
+      {isError && <p className="text-xs text-danger-ink">{i18nT("theReportCouldnTRefresh")}</p>}
       {/* The KPI strip (W44): four figures on one sunken band. */}
       <dl data-kpi-strip="" className="grid grid-cols-2 gap-x-6 gap-y-5 rounded-lg bg-sunken px-5 py-4 lg:grid-cols-4">
-        <Stat label="Open" value={report.open} note={report.overdue > 0 ? `${report.overdue} overdue` : "Nothing overdue"} alert={report.overdue > 0} series={report.flow?.map((w) => w.to_do + w.in_progress + w.in_review)} />
+        <Stat label={i18nT("open")} value={report.open} note={report.overdue > 0 ? `${report.overdue} overdue` : "Nothing overdue"} alert={report.overdue > 0} series={report.flow?.map((w) => w.to_do + w.in_progress + w.in_review)} />
         <Stat
-          label={`Done in ${weeks} weeks`}
+          label={i18nT("doneInWeeks", { value0: (weeks) })}
           value={report.done_total}
           note={report.on_time_percent !== undefined ? `${report.on_time_percent}% by their due date` : undefined}
           series={report.done}
           delta={{ by: lastDelta(report.done), good: "up" }}
         />
-        <Stat label="Due in the next 7 days" value={report.due_this_week} series={report.added} />
+        <Stat label={i18nT("dueInTheNext7")} value={report.due_this_week} series={report.added} />
         <Stat
-          label="Hours logged"
+          label={i18nT("hoursLogged")}
           value={report.hours ? totalHours(report) : "None"}
           note={report.hours ? `in ${weeks} weeks` : "Couldn't be read just now"}
           series={report.hours ?? undefined}
@@ -376,31 +382,30 @@ export function ReportsView({ compact }: { compact?: boolean }) {
       </dl>
       {nothing ? (
         <WorkState>
-          <EmptyState illustration={<SpotWelcome hue={areaHue("projects")} />} title="Nothing open or done in these weeks" description="Pick more weeks, or more projects." />
+          <EmptyState illustration={<SpotWelcome hue={areaHue("projects")} />} title={i18nT("nothingOpenOrDoneIn")} description={i18nT("pickMoreWeeksOrMore")} />
         </WorkState>
       ) : (
         <>
           <div className={cn("grid gap-4", !compact && (hours || flow) && "lg:grid-cols-2")}>
-            <SvgChartPart chart={throughputChart(report)} variant="card" className="my-0" subtitle="Tasks finished each week, beside the tasks added." empty={`Nothing done or added in these ${weeks} weeks.`} />
-            {hours ? <SvgChartPart chart={hours} variant="card" className="my-0" /> : report.hours && <p className="self-center text-sm text-ink-2">No hours logged in these {weeks} weeks.</p>}
+            <SvgChartPart chart={throughputChart(report)} variant="card" className="my-0" subtitle={i18nT("tasksFinishedEachWeekBeside")} empty={i18nT("nothingDoneOrAddedIn", { value0: (weeks) })} />
+            {hours ? <SvgChartPart chart={hours} variant="card" className="my-0" /> : report.hours && <p className="self-center text-sm text-ink-2">{i18nT("noHoursLoggedInThese")}{" "}{weeks} {i18nT("weeks")}</p>}
             {flow && (
               <div className="grid content-start gap-1">
                 <SvgChartPart chart={flow} variant="card" className="my-0" />
                 <p className="px-1 text-xs text-ink-3">
-                  Where the tasks stood at the end of each week. A band that keeps widening is work piling up at that step; done rising steadily is work getting through.
-                </p>
+                  {i18nT("whereTheTasksStoodAt")}</p>
               </div>
             )}
           </div>
           {/* The charts' numbers, week by week, for a screen reader. */}
           <table className="sr-only">
-            <caption>Each week: tasks done, tasks added{report.hours ? " and hours logged" : ""}</caption>
+            <caption>{i18nT("eachWeekTasksDoneTasks")}{report.hours ? i18nT("andHoursLogged") : ""}</caption>
             <thead>
               <tr>
-                <th scope="col">Week of</th>
-                <th scope="col">Done</th>
-                <th scope="col">Added</th>
-                {report.hours && <th scope="col">Hours</th>}
+                <th scope="col">{i18nT("weekOf")}</th>
+                <th scope="col">{i18nT("done")}</th>
+                <th scope="col">{i18nT("added2")}</th>
+                {report.hours && <th scope="col">{i18nT("hours")}</th>}
               </tr>
             </thead>
             <tbody>
@@ -417,14 +422,14 @@ export function ReportsView({ compact }: { compact?: boolean }) {
           {flow && report.flow && (
             <>
               <table className="sr-only">
-                <caption>The flow of work: at the end of each week, tasks to do, in progress, in review, and done since the report began</caption>
+                <caption>{i18nT("theFlowOfWorkAt")}</caption>
                 <thead>
                   <tr>
-                    <th scope="col">Week of</th>
-                    <th scope="col">To do</th>
-                    <th scope="col">In progress</th>
-                    <th scope="col">In review</th>
-                    <th scope="col">Done</th>
+                    <th scope="col">{i18nT("weekOf")}</th>
+                    <th scope="col">{i18nT("todo")}</th>
+                    <th scope="col">{i18nT("inProgress")}</th>
+                    <th scope="col">{i18nT("inReview")}</th>
+                    <th scope="col">{i18nT("done")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -442,7 +447,7 @@ export function ReportsView({ compact }: { compact?: boolean }) {
             </>
           )}
           <div className={cn("grid gap-x-8 gap-y-6", !compact && "lg:grid-cols-2")}>
-            <Section title="Open work by project" legend>
+            <Section title={i18nT("openWorkByProject")} legend>
               <ul className="grid gap-3">
                 {report.projects.map((p) => (
                   <li key={p.project_uuid} className="grid gap-1">
@@ -460,7 +465,7 @@ export function ReportsView({ compact }: { compact?: boolean }) {
                 ))}
               </ul>
             </Section>
-            <Section title="Open work by person" legend>
+            <Section title={i18nT("openWorkByPerson")} legend>
               <ul className="grid gap-3">
                 {report.people.map((p) => (
                   <li key={p.user_uuid ?? "nobody"} className="grid gap-1">
@@ -472,7 +477,7 @@ export function ReportsView({ compact }: { compact?: boolean }) {
                           />
                         </span>
                       ) : (
-                        <span className="text-sm text-muted-foreground">Nobody</span>
+                        <span className="text-sm text-muted-foreground">{i18nT("nobody")}</span>
                       )}
                       <Counts counts={p} weeks={weeks} />
                     </div>
@@ -484,16 +489,16 @@ export function ReportsView({ compact }: { compact?: boolean }) {
           </div>
           <DoneByProject projects={report.projects} weeks={weeks} />
           {report.priorities.length > 0 && (
-            <Section title="Open work by priority">
+            <Section title={i18nT("openWorkByPriority")}>
               <ul className="grid gap-2">
                 {report.priorities.map((p) => (
                   <li key={p.priority} className="grid grid-cols-[7rem_1fr_auto] items-center gap-3 text-sm">
                     <span>{PRIORITY_LABEL[p.priority] ?? p.priority}</span>
-                    <span className="h-2" role="img" aria-label={`${p.open} open`}>
+                    <span className="h-2" role="img" aria-label={i18nT("open4", { value0: (p.open) })}>
                       <span className="block h-full rounded-[3px] bg-ink-3" style={{ width: `${(100 * p.open) / priorityMax}%` }} />
                     </span>
                     <span className="text-xs tabular-nums text-muted-foreground">
-                      {p.open} open{p.overdue > 0 && <span className="font-medium text-danger-ink"> · {p.overdue} overdue</span>}
+                      {p.open} open{p.overdue > 0 && <span className="font-medium text-danger-ink"> · {p.overdue} {i18nT("overdue4")}</span>}
                     </span>
                   </li>
                 ))}
@@ -508,7 +513,7 @@ export function ReportsView({ compact }: { compact?: boolean }) {
           )}
         </>
       )}
-      {report.truncated && <p className="text-xs text-muted-foreground">A very large project&apos;s tasks were counted up to 5,000 of each kind.</p>}
+      {report.truncated && <p className="text-xs text-muted-foreground">{i18nT("aVeryLargeProjectS")}</p>}
     </>,
     isLoading,
   )

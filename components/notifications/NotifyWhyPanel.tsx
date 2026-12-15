@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { Button } from "@/components/ui/button"
@@ -71,9 +72,11 @@ function Part({ title, children }: { title: string; children: React.ReactNode })
 }
 
 function Deliveries({ rows, waiting = [] }: { rows: DeliveryState[]; waiting?: Delivery[] }) {
+    const { t: i18nT } = useTranslation();
+  
   if (!rows.length) return null
   return (
-    <Part title="Where it went">
+    <Part title={i18nT("whereItWent")}>
       <ul className="divide-y divide-line rounded-lg border border-line">
         {rows.map((d, i) => {
           const state = deliveryStateWords(d, waiting.includes(d.delivery))
@@ -90,8 +93,10 @@ function Deliveries({ rows, waiting = [] }: { rows: DeliveryState[]; waiting?: D
 }
 
 function Steps({ trace, place }: { trace: WhyTrace; place: string }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
-    <Part title="Each step">
+    <Part title={i18nT("eachStep")}>
       <ol>
         {trace.steps.map((s, i) => {
           const said = stepWords(s, place, s.step === "wait" ? trace.decision?.wait_till : trace.decision?.hold_till)
@@ -107,10 +112,12 @@ function Steps({ trace, place }: { trace: WhyTrace; place: string }) {
 }
 
 function TestBody({ answer }: { answer: TestAnswer }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <>
       <Steps trace={answer} place="" />
-      <Part title="Your devices">
+      <Part title={i18nT("yourDevices")}>
         <ul>
           {devicesWords(answer.devices).map((d) => (
             <Said key={d.words} tone={d.tone}>
@@ -125,12 +132,14 @@ function TestBody({ answer }: { answer: TestAnswer }) {
 }
 
 function WhyBody({ answer, place }: { answer: WhyAnswer; place: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const many = answer.events.length > 1
   return (
     <>
       {answer.events.map((trace, i) => (
         <div key={trace.event_id || i} data-event="" className={cn("space-y-3", i > 0 && "border-t border-line pt-3")}>
-          {many ? <p className="text-xs font-medium text-foreground">{i === 0 ? "The latest notice" : "An earlier notice"}</p> : null}
+          {many ? <p className="text-xs font-medium text-foreground">{i === 0 ? i18nT("theLatestNotice") : i18nT("anEarlierNotice")}</p> : null}
           <Steps trace={trace} place={place} />
           <Deliveries rows={trace.deliveries ?? []} waiting={trace.decision?.waiting} />
         </div>
@@ -169,6 +178,8 @@ export function WhyRecordPanel({ answer, error, place, onAgain, ...door }: Notif
 const notOffline = () => false
 
 export function NotifyWhyPanel(props: NotifyWhyPanelProps) {
+    const { t: i18nT } = useTranslation();
+  
   const { kind, state, onAgain, onClose, door, id } = props
   // Its door is outside it: a press on the door is the door's (it closes), and a close no press elsewhere made gives
   // the focus back to the door, as a trigger's would.
@@ -212,13 +223,11 @@ export function NotifyWhyPanel(props: NotifyWhyPanelProps) {
     kind === "test" ? (
       state.status === "demo" ? null : (
         <Button type="button" size="sm" onClick={onAgain} disabled={loading || waiting}>
-          Send again
-        </Button>
+          {i18nT("sendAgain")}</Button>
       )
     ) : state.status === "error" || state.status === "offline" || state.status === "too_soon" ? (
       <Button type="button" size="sm" variant="outline" onClick={onAgain} disabled={waiting}>
-        Try again
-      </Button>
+        {i18nT("tryAgain")}</Button>
     ) : null
 
   return (
@@ -256,8 +265,7 @@ export function NotifyWhyPanel(props: NotifyWhyPanelProps) {
         </OverlayBody>
         <OverlayFooter className="flex justify-end gap-1.5 pt-3">
           <Button type="button" size="sm" variant="ghost" onClick={onClose}>
-            Close
-          </Button>
+            {i18nT("closeAction")}</Button>
           {again}
         </OverlayFooter>
       </PopoverContent>

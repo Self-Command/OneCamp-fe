@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useMemo, useState } from "react"
 import { Loader2, Search } from "@/lib/icons"
@@ -45,6 +46,8 @@ export function TabPicker({
   onClose: () => void
   onAdded: (id: string | null) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [mode, setMode] = useState<"find" | "link">("find")
   const [query, setQuery] = useState("")
   const [url, setUrl] = useState("")
@@ -81,10 +84,10 @@ export function TabPicker({
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent size="md">
         <DialogHeader>
-          <DialogTitle>Add a tab</DialogTitle>
-          <DialogDescription>Pin a doc, whiteboard, table, project or link here. Everyone sees it live; only people who can open it see what it is.</DialogDescription>
+          <DialogTitle>{i18nT("addATab")}</DialogTitle>
+          <DialogDescription>{i18nT("pinADocWhiteboardTable")}</DialogDescription>
         </DialogHeader>
-        <div role="radiogroup" aria-label="What to add" className="flex gap-1 rounded-lg bg-sunken p-0.5">
+        <div role="radiogroup" aria-label={i18nT("whatToAdd")} className="flex gap-1 rounded-lg bg-sunken p-0.5">
           {(["find", "link"] as const).map((m) => (
             <button
               key={m}
@@ -92,11 +95,11 @@ export function TabPicker({
               role="radio"
               aria-checked={mode === m}
               onClick={() => setMode(m)}
-              aria-label={m === "find" ? "Find a doc, whiteboard, table or project" : "Add a link"}
+              aria-label={m === "find" ? i18nT("findADocWhiteboardTable") : i18nT("addALink")}
               className="h-7 flex-1 rounded-md text-ui-sm text-ink-2 transition-colors aria-checked:bg-raised aria-checked:text-ink aria-checked:shadow-e1 focus-visible:outline-2 focus-visible:outline-ring"
             >
               {/* Short, so each fits its pill at 390; the description above names the kinds. */}
-              {m === "find" ? "Find" : "Link"}
+              {m === "find" ? i18nT("find") : i18nT("link2")}
             </button>
           ))}
         </div>
@@ -104,9 +107,9 @@ export function TabPicker({
           <div className="flex min-h-[220px] flex-col gap-2">
             <div className="flex items-center gap-2 rounded-md border border-line px-2.5">
               <Search className="size-4 shrink-0 text-ink-3" aria-hidden="true" />
-              <Input dense autoFocus aria-label="Search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by name…" className="h-9 border-0 p-0 shadow-none focus-visible:ring-0" />
+              <Input dense autoFocus aria-label={i18nT("search")} value={query} onChange={(e) => setQuery(e.target.value)} placeholder={i18nT("searchByName")} className="h-9 border-0 p-0 shadow-none focus-visible:ring-0" />
             </div>
-            <ul role="listbox" aria-label="Found" className="max-h-[300px] overflow-y-auto">
+            <ul role="listbox" aria-label={i18nT("found")} className="max-h-[300px] overflow-y-auto">
               {picks.map((p) => {
                 const already = held.has(`${p.kind}:${p.id.toLowerCase()}`)
                 return (
@@ -119,7 +122,7 @@ export function TabPicker({
                     >
                       <TabMark tab={{ kind: p.kind }} />
                       <span className="min-w-0 flex-1 truncate">{p.title}</span>
-                      <span className="shrink-0 text-meta text-ink-3">{already ? "Already a tab" : TAB_NOUN[p.kind]}</span>
+                      <span className="shrink-0 text-meta text-ink-3">{already ? i18nT("alreadyATab") : TAB_NOUN[p.kind]}</span>
                     </button>
                   </li>
                 )
@@ -128,16 +131,14 @@ export function TabPicker({
             <p aria-live="polite" className={cn("text-center text-meta text-ink-3", picks.length > 0 && "sr-only")}>
               {found.searching ? (
                 <span className="inline-flex items-center gap-1.5">
-                  <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> Searching…
-                </span>
+                  <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> {i18nT("searching")}</span>
               ) : found.failed ? (
                 <button type="button" className="underline" onClick={found.retry}>
-                  Search didn&apos;t answer. Try again
-                </button>
+                  {i18nT("searchDidnTAnswerTry")}</button>
               ) : q ? (
-                picks.length ? `${picks.length} found` : "Nothing you can open matches that."
+                picks.length ? i18nT("found2", { value0: (picks.length) }) : i18nT("nothingYouCanOpenMatches")
               ) : (
-                "Type to find what to pin."
+                i18nT("typeToFindWhatTo")
               )}
             </p>
           </div>
@@ -150,19 +151,17 @@ export function TabPicker({
               if (link) void add({ kind: "link", url: link, label: label.trim() || undefined })
             }}
           >
-            <Input autoFocus aria-label="Link" inputMode="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://" />
-            <Input aria-label="Name (optional)" value={label} maxLength={80} onChange={(e) => setLabel(e.target.value)} placeholder="Name (optional)" />
-            <p className="text-meta text-ink-3">A link opens in a new window.</p>
+            <Input autoFocus aria-label={i18nT("link2")} inputMode="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://" />
+            <Input aria-label={i18nT("nameOptional")} value={label} maxLength={80} onChange={(e) => setLabel(e.target.value)} placeholder={i18nT("nameOptional")} />
+            <p className="text-meta text-ink-3">{i18nT("aLinkOpensInA")}</p>
           </form>
         )}
         <DialogFooter>
           <Button type="button" variant="secondary" onClick={onClose}>
-            Cancel
-          </Button>
+            {i18nT("cancel")}</Button>
           {mode === "link" ? (
             <Button type="submit" form="tab-link" disabled={!link || adding}>
-              Add link
-            </Button>
+              {i18nT("addLink")}</Button>
           ) : null}
         </DialogFooter>
       </DialogContent>

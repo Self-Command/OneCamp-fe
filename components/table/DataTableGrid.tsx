@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { flushSync } from "react-dom"
@@ -279,6 +280,8 @@ export function DataTableGrid({
   hues,
   tints,
 }: DataTableGridProps) {
+    const { t: i18nT } = useTranslation();
+  
   const confirm = useConfirm()
   const offerUndo = useUndoToast(onChange)
   // AI fills, watched on a table with an AI column (AIFillWatch).
@@ -888,7 +891,7 @@ export function DataTableGrid({
                     <span className="flex h-9 items-center pl-1.5 [@media(hover:none)]:pl-0">
                       <input
                         type="checkbox"
-                        aria-label={allSelected ? "Clear the selection" : "Select every row"}
+                        aria-label={allSelected ? i18nT("clearTheSelection") : i18nT("selectEveryRow")}
                         checked={allSelected}
                         onChange={() => setSelected(allSelected ? new Set() : new Set(rows.map((r) => r.id)))}
                         className={cn("v3-check transition-opacity", anySelected ? "opacity-100" : "opacity-0 hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 [@media(hover:none)]:pointer-events-auto")}
@@ -995,12 +998,11 @@ export function DataTableGrid({
             {...ix("row")}
             className="flex h-[var(--grid-new-row)] min-w-0 flex-1 items-center gap-2 pl-3.5 text-ui text-ink-3 hover:text-ink"
           >
-            <Plus className="size-4" aria-hidden="true" /> New row
-          </button>
+            <Plus className="size-4" aria-hidden="true" /> {i18nT("newRow")}</button>
           {!rowTemplates || templates === "refused" ? null : (
             <button
               type="button"
-              aria-label="Row templates"
+              aria-label={i18nT("rowTemplates")}
               data-row-templates-button=""
               onPointerEnter={() => void rowTemplates.prefetch()}
               onFocus={() => void rowTemplates.prefetch()}
@@ -1011,8 +1013,7 @@ export function DataTableGrid({
               className="flex h-[var(--grid-new-row)] shrink-0 items-center gap-1.5 px-3.5 text-ui-sm text-ink-3 hover:text-ink"
             >
               {/* The house's template icon: FileText is this grid's mark for a row with a page (DESIGN-REVIEWER-3 item 7). */}
-              <LayoutTemplate className="size-3.5" aria-hidden="true" /> Templates
-            </button>
+              <LayoutTemplate className="size-3.5" aria-hidden="true" /> {i18nT("templates")}</button>
           )}
         </div>
       ) : null}
@@ -1331,6 +1332,8 @@ function GridRow({
   liveField,
   edits,
 }: GridRowProps) {
+    const { t: i18nT } = useTranslation();
+  
   const values = React.useMemo(() => shownValues(row, edits), [row, edits])
   // A reader who may only view the table (V-170): every cell rests, never brought to life. So does
   // a cell the table's edit rules lock for them (gsheets-collab-05), saying why, and every cell
@@ -1360,12 +1363,12 @@ function GridRow({
               (canManage || onOpen) && "group-hover:opacity-0 [@media(hover:none)]:opacity-0",
             )}
           >
-            {note ? <Pin className="size-3.5 text-camp-sun-ink" aria-label={`New row. ${note}`} /> : num + 1}
+            {note ? <Pin className="size-3.5 text-camp-sun-ink" aria-label={i18nT("newRow2", { value0: (note) })} /> : num + 1}
           </span>
           {canManage ? (
             <input
               type="checkbox"
-              aria-label={`Select row ${num + 1}`}
+              aria-label={i18nT("selectRow", { value0: (num + 1) })}
               checked={selected}
               onChange={() => onToggle(row.id)}
               className={cn(
@@ -1385,7 +1388,7 @@ function GridRow({
           {row.page ? (
             // The row has a page of its own (rows as pages): a small page
             // mark in the other corner, and the open button says so.
-            <span data-row-page="" title="This row has a page" className="pointer-events-none absolute bottom-1 right-1 flex text-ink-3 group-hover:opacity-0">
+            <span data-row-page="" title={i18nT("thisRowHasAPage")} className="pointer-events-none absolute bottom-1 right-1 flex text-ink-3 group-hover:opacity-0">
               <FileText className="size-2.5" aria-hidden />
             </span>
           ) : null}
@@ -1418,7 +1421,7 @@ function GridRow({
         // corner, from the page's one read of open comments.
         const talk = row.cell_comments?.[f.id] ?? 0
         return (
-          <td key={f.id} data-field={f.id} data-kind={fieldKind(f.type).cell} {...frozenMarks(col, frozen)} data-tint={tints?.[f.id]} data-comments={talk || undefined} aria-busy={saving || undefined} data-saving={saving || undefined} data-unsaved={unsaved || undefined} data-locked={locked ? "" : undefined} title={unsaved ? "Not saved" : locked || (talk ? commentsLabel(talk) : undefined)} onDoubleClick={locked ? () => sayLocked(locked) : undefined} className={cn("overflow-hidden p-0 align-middle", alignsRight(f) && "text-right")}>
+          <td key={f.id} data-field={f.id} data-kind={fieldKind(f.type).cell} {...frozenMarks(col, frozen)} data-tint={tints?.[f.id]} data-comments={talk || undefined} aria-busy={saving || undefined} data-saving={saving || undefined} data-unsaved={unsaved || undefined} data-locked={locked ? "" : undefined} title={unsaved ? i18nT("notSaved") : locked || (talk ? commentsLabel(talk) : undefined)} onDoubleClick={locked ? () => sayLocked(locked) : undefined} className={cn("overflow-hidden p-0 align-middle", alignsRight(f) && "text-right")}>
             {rest ?? (
               <LiveCells.View
                 // Until the live cells' chunk is in: the cell as it rests, or its text.

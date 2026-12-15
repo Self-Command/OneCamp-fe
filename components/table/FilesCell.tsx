@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // FilesCell: a files field's cell (tables B1, Airtable's attachments). Each
 // file is a chip with its type's glyph and its name, opening it in the app's
@@ -78,6 +79,8 @@ export function FilesCell({
   readOnly?: boolean
   onCommit: (files: TableFile[]) => Promise<boolean>
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const dispatch = useDispatch()
   const files = filesOf(value)
@@ -123,7 +126,7 @@ export function FilesCell({
     }
     setSending([])
     if (stored.length) await onCommit([...files, ...stored])
-    if (failed) toast({ title: failed === 1 ? "A file wasn't added" : `${formatLocale(failed, {})} files weren't added`, description: "Try them again in a moment.", variant: "destructive" })
+    if (failed) toast({ title: failed === 1 ? i18nT("aFileWasnTAdded") : i18nT("filesWerenTAdded", { value0: (formatLocale(failed, {})) }), description: i18nT("tryThemAgainInA"), variant: "destructive" })
   }
 
   return (
@@ -137,12 +140,12 @@ export function FilesCell({
             disabled={!tableId}
             aria-label={f.name}
             className="flex min-w-0 rounded-sm text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-            title={f.size ? `Open ${f.name} (${formatFileSizeForAttachment(f.size)})` : `Open ${f.name}`}
+            title={f.size ? i18nT("open5", { value0: (f.name), value1: (formatFileSizeForAttachment(f.size)) }) : i18nT("open2", { value0: (f.name) })}
           >
             <FileName name={f.name} />
           </button>
           {canWrite && (
-            <button type="button" onClick={() => remove(f)} className="chip-x" data-touch-target="" title="Remove" aria-label={`Remove ${f.name}`}>
+            <button type="button" onClick={() => remove(f)} className="chip-x" data-touch-target="" title={i18nT("remove")} aria-label={i18nT("remove2", { value0: (f.name) })}>
               <X className="size-3" />
             </button>
           )}
@@ -157,7 +160,7 @@ export function FilesCell({
               type="button"
               data-file-more=""
               className="inline-flex h-[22px] shrink-0 items-center rounded-md bg-raised px-1.5 text-meta tabular-nums text-ink-3 shadow-e1 transition-shadow hover:text-ink hover:shadow-e2"
-              aria-label={`All ${formatLocale(files.length, {})} files`}
+              aria-label={i18nT("allFiles", { value0: (formatLocale(files.length, {})) })}
               title={files
                 .slice(shown)
                 .map((f) => f.name)
@@ -177,7 +180,7 @@ export function FilesCell({
                   </button>
                   {f.size ? <span className="shrink-0 text-meta tabular-nums text-ink-3">{formatFileSizeForAttachment(f.size)}</span> : null}
                   {canWrite && (
-                    <button type="button" onClick={() => remove(f)} className="chip-x" data-touch-target="" title="Remove" aria-label={`Remove ${f.name}`}>
+                    <button type="button" onClick={() => remove(f)} className="chip-x" data-touch-target="" title={i18nT("remove")} aria-label={i18nT("remove2", { value0: (f.name) })}>
                       <X className="size-3" />
                     </button>
                   )}
@@ -209,14 +212,14 @@ export function FilesCell({
           />
           <button
             type="button"
-            aria-label="Add files"
+            aria-label={i18nT("addFiles")}
             onClick={() => input.current?.click()}
             className={cn(
               "inline-flex h-5 shrink-0 items-center justify-center gap-0.5 rounded-md text-meta text-ink-3 opacity-0 pointer-events-none transition-opacity hover:bg-hover hover:text-ink group-hover:opacity-100 group-hover:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand [@media(hover:none)]:opacity-100 [@media(hover:none)]:pointer-events-auto",
               files.length > 0 ? "w-5" : "px-1",
             )}
           >
-            <Plus className="size-3" /> {files.length === 0 ? "Add" : ""}
+            <Plus className="size-3" /> {files.length === 0 ? i18nT("add") : ""}
           </button>
         </>
       ) : null}

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // "Start from" in the New project dialog: blank, the built-in templates, then
 // the ones this workspace saved. It's a radio group, so the arrow keys move
@@ -34,6 +35,8 @@ interface TemplatePickerProps {
 }
 
 export function TemplatePicker({ value, onChange, onChosen, draft, onDraft }: TemplatePickerProps) {
+    const { t: i18nT } = useTranslation();
+  
   const { templates, isLoading, isError } = useProjectTemplates()
   const { toast } = useToast()
   const labelId = React.useId()
@@ -61,7 +64,7 @@ export function TemplatePicker({ value, onChange, onChosen, draft, onDraft }: Te
   const saved = templates.filter((t) => !t.built_in)
 
   const fail = (title: string, e: unknown) =>
-    toast({ variant: "destructive", title, description: e instanceof TemplateFileError ? e.message : apiErrorMessage(e, "Try again in a moment.") })
+    toast({ variant: "destructive", title, description: e instanceof TemplateFileError ? e.message : apiErrorMessage(e, i18nT("tryAgainInAMoment")) })
 
   const onFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -71,7 +74,7 @@ export function TemplatePicker({ value, onChange, onChosen, draft, onDraft }: Te
     try {
       const added = await addTemplate(readTemplateFile(await file.text()))
       onChange(added.id)
-      toast({ title: `Added “${added.name}”`, description: "It's chosen below, and everyone who creates projects can use it." })
+      toast({ title: i18nT("added4", { value0: (added.name) }), description: i18nT("itSChosenBelowAnd") })
     } catch (err) {
       fail("That template couldn't be added", err)
     } finally {
@@ -95,11 +98,10 @@ export function TemplatePicker({ value, onChange, onChosen, draft, onDraft }: Te
   return (
     <div className="grid gap-2">
       <div className="flex items-center justify-between gap-2">
-        <Label id={labelId}>Start from</Label>
+        <Label id={labelId}>{i18nT("startFrom")}</Label>
         <Button type="button" variant="ghost" size="sm" className="h-7 gap-1.5 px-2 text-xs text-muted-foreground" disabled={busy} onClick={() => fileRef.current?.click()}>
           <Upload className="h-3.5 w-3.5" />
-          Add a template file
-        </Button>
+          {i18nT("addATemplateFile")}</Button>
         <input ref={fileRef} type="file" accept=".json,application/json" className="hidden" onChange={onFile} aria-hidden tabIndex={-1} />
       </div>
 
@@ -110,12 +112,12 @@ export function TemplatePicker({ value, onChange, onChosen, draft, onDraft }: Te
         className="grid max-h-[min(22rem,46vh)] grid-cols-1 gap-2 overflow-y-auto overscroll-contain p-1 sm:grid-cols-3"
       >
         {drafted && <Choice value={AI_DRAFT} title={drafted.name} line={drafted.description || "Drafted by the AI from what you wrote"} count={drafted.task_count} selected={value === AI_DRAFT} preview={drafted.preview.length} />}
-        <Choice value={BLANK} title="Blank" line="An empty project, to fill as you go." selected={value === BLANK} preview={0} />
+        <Choice value={BLANK} title={i18nT("blank")} line="An empty project, to fill as you go." selected={value === BLANK} preview={0} />
         {isLoading && [0, 1, 2].map((i) => <Skeleton key={i} className="h-[7.5rem] rounded-lg" />)}
         {builtIn.map((t) => (
           <Choice key={t.id} value={t.id} title={t.name} line={t.description} count={t.task_count} selected={value === t.id} preview={t.task_count} />
         ))}
-        {saved.length > 0 && <p className="col-span-full pt-1 text-xs font-medium text-muted-foreground">Saved in this workspace</p>}
+        {saved.length > 0 && <p className="col-span-full pt-1 text-xs font-medium text-muted-foreground">{i18nT("savedInThisWorkspace")}</p>}
         {saved.map((t) => (
           <Choice
             key={t.id}
@@ -129,20 +131,18 @@ export function TemplatePicker({ value, onChange, onChosen, draft, onDraft }: Te
               confirming === t.id ? null : (
                 <DropdownMenu modal={false}>
                   <DropdownMenuTrigger asChild>
-                    <Button type="button" variant="ghost" size="icon" className="h-6 w-6" aria-label={`More for ${t.name}`}>
+                    <Button type="button" variant="ghost" size="icon" className="h-6 w-6" aria-label={i18nT("moreFor", { value0: (t.name) })}>
                       <MoreHorizontal className="h-4 w-4" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
                     <DropdownMenuItem onSelect={() => downloadTemplate(t.id).catch((err) => fail("That template couldn't be downloaded", err))}>
                       <Download className="mr-2 h-4 w-4" />
-                      Download
-                    </DropdownMenuItem>
+                      {i18nT("download")}</DropdownMenuItem>
                     {t.can_delete && (
                       <DropdownMenuItem className="text-danger-ink focus:text-danger-ink" onSelect={() => setConfirming(t.id)}>
                         <Trash2 className="mr-2 h-4 w-4" />
-                        Delete…
-                      </DropdownMenuItem>
+                        {i18nT("delete4")}</DropdownMenuItem>
                     )}
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -151,14 +151,12 @@ export function TemplatePicker({ value, onChange, onChosen, draft, onDraft }: Te
             confirm={
               confirming === t.id && (
                 <div className="col-span-full flex items-center justify-between gap-2 rounded-md bg-destructive/10 px-2 py-1.5 text-xs">
-                  <span>Delete it for everyone?</span>
+                  <span>{i18nT("deleteItForEveryone")}</span>
                   <span className="flex gap-1">
                     <Button type="button" size="sm" variant="ghost" className="h-6 px-2 text-xs" onClick={() => setConfirming(null)}>
-                      Keep
-                    </Button>
+                      {i18nT("keep")}</Button>
                     <Button type="button" size="sm" variant="destructive" className="h-6 px-2 text-xs" disabled={busy} onClick={() => onDelete(t)}>
-                      Delete
-                    </Button>
+                      {i18nT("delete")}</Button>
                   </span>
                 </div>
               )
@@ -175,7 +173,7 @@ export function TemplatePicker({ value, onChange, onChosen, draft, onDraft }: Te
           }}
         />
       )}
-      {isError && <p className="text-xs text-muted-foreground">Templates couldn&apos;t load just now. A blank project still works.</p>}
+      {isError && <p className="text-xs text-muted-foreground">{i18nT("templatesCouldnTLoadJust")}</p>}
       {chosen && chosen.preview.length > 0 && (
         <p className="line-clamp-2 text-xs text-muted-foreground" aria-live="polite">
           {previewLine(chosen)}

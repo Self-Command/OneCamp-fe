@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * One search result, as a two-line HubRow (hub.md S9).
@@ -111,6 +112,8 @@ export function inArchivedChannel(result: SearchResult): boolean {
 
 /** Where a result is and who, in the words a person uses. */
 function SearchMeta({ result, place, speakerId }: { result: SearchResult; place?: string; speakerId?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const parts: React.ReactNode[] = []
   const push = (n: React.ReactNode) => n && parts.push(n)
   switch (result.type) {
@@ -196,7 +199,7 @@ function SearchMeta({ result, place, speakerId }: { result: SearchResult; place?
     }
   }
   // From a channel that was archived: its members still find its history.
-  if (inArchivedChannel(result)) push(<span data-search-archived="" className="text-ink-3">Archived</span>)
+  if (inArchivedChannel(result)) push(<span data-search-archived="" className="text-ink-3">{i18nT("archived2")}</span>)
   return (
     <>
       {parts.map((p, i) => (
@@ -248,6 +251,8 @@ export interface SearchResultRowProps {
 }
 
 export function SearchResultRow({ result, onOpen, onPreview, href, place }: SearchResultRowProps) {
+    const { t: i18nT } = useTranslation();
+  
   const rowId = React.useId()
   // A call's line the server marks deleted (its call is gone) is never drawn, wherever the hit came from.
   if (result.type === "transcript" && Number(result.transcript?.deleted_date) > 0) return null
@@ -273,12 +278,12 @@ export function SearchResultRow({ result, onOpen, onPreview, href, place }: Sear
     copy || (onPreview && isResultPreviewable(result)) ? (
       <>
         {onPreview && isResultPreviewable(result) ? (
-          <HubToolButton label="Preview" onClick={() => onPreview(result)}>
+          <HubToolButton label={i18nT("preview")} onClick={() => onPreview(result)}>
             <Eye />
           </HubToolButton>
         ) : null}
         {copy ? (
-          <HubToolButton label="Copy link" onClick={copy}>
+          <HubToolButton label={i18nT("copyLink")} onClick={copy}>
             <Link />
           </HubToolButton>
         ) : null}

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The mail door on screen (linear-21, MAIN 17 Nov): a project's admins connect a mailbox in the triage
 // sheet, and each message that arrives in it waits in triage from its sender (business/TriageMail).
@@ -128,30 +129,31 @@ export function useMailbox(projectId: string, calls: ProjectCalls, open: boolean
 export type Mailbox = ReturnType<typeof useMailbox>
 
 function MailForm({ mail, connected }: { mail: Mailbox; connected: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   const d = mail.draft!
   return (
     <form id={MAIL_FORM} className="grid min-w-0 gap-3 sm:grid-cols-2" autoComplete="off" onSubmit={(e) => (e.preventDefault(), void mail.save())}>
-      <Field label="Mail server" className="sm:col-span-2">
+      <Field label={i18nT("mailServer")} className="sm:col-span-2">
         <Input value={d.host} onChange={(e) => mail.edit({ host: e.target.value })} placeholder="imap.example.com" autoComplete="off" spellCheck={false} />
       </Field>
       <div className="grid min-w-0 gap-2">
-        <span className="text-sm font-medium" aria-hidden="true">Security</span>
-        <Pick label="Security" value={d.tls} onChange={(v) => mail.edit({ tls: v })} options={MAIL_SECURITY} />
+        <span className="text-sm font-medium" aria-hidden="true">{i18nT("security")}</span>
+        <Pick label={i18nT("security")} value={d.tls} onChange={(v) => mail.edit({ tls: v })} options={MAIL_SECURITY} />
       </div>
-      <Field label="Folder">
+      <Field label={i18nT("folder")}>
         <Input value={d.folder} onChange={(e) => mail.edit({ folder: e.target.value })} placeholder="INBOX" autoComplete="off" spellCheck={false} />
       </Field>
-      <Field label="Username">
+      <Field label={i18nT("username")}>
         <Input value={d.username} onChange={(e) => mail.edit({ username: e.target.value })} autoComplete="off" spellCheck={false} />
       </Field>
       {/* new-password: a browser fills a saved login into "current-password" and ignores "off" on a password. */}
-      <Field label="Password" help={connected ? "Leave it blank to keep the saved password." : undefined}>
+      <Field label={i18nT("password")} help={connected ? "Leave it blank to keep the saved password." : undefined}>
         <Input ref={mail.password} type="password" name="mailbox-secret" autoComplete="new-password" spellCheck={false} />
       </Field>
       {!connected && (
         <label className="flex items-center justify-between gap-3 text-sm sm:col-span-2">
-          Start paused
-          <Switch aria-label="Start paused" checked={d.paused} onCheckedChange={(v) => mail.edit({ paused: v === true })} />
+          {i18nT("startPaused")}<Switch aria-label={i18nT("startPaused")} checked={d.paused} onCheckedChange={(v) => mail.edit({ paused: v === true })} />
         </label>
       )}
     </form>
@@ -160,30 +162,32 @@ function MailForm({ mail, connected }: { mail: Mailbox; connected: boolean }) {
 
 /** The Mail section of the triage sheet: connect a mailbox, then what it reads as, and its tools. */
 export function MailSection({ mail, offline }: { mail: Mailbox; offline: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   const { view, draft, busy, demo } = mail
   const connected = !!view?.connected
   const off = offline || !!busy
   return (
     <section data-testid="triage-mail" aria-labelledby="triage-mail-title" className="min-w-0 space-y-3 border-t border-line pt-4">
       <div className="space-y-1">
-        <h3 id="triage-mail-title" className="text-sm font-medium">Mail</h3>
-        <p className="text-xs text-ink-2">Connect a mailbox and each message that arrives in it waits here as a request, from its sender.</p>
+        <h3 id="triage-mail-title" className="text-sm font-medium">{i18nT("mail")}</h3>
+        <p className="text-xs text-ink-2">{i18nT("connectAMailboxAndEach")}</p>
       </div>
       {mail.refused ? (
         <p className="text-sm text-ink-2" role={mail.refused.status === 403 ? undefined : "alert"}>
           {mail.refused.words}{" "}
           {mail.refused.status !== 403 && (
-            <Button size="sm" variant="ghost" className={TAP} onClick={() => void mail.read.again()}>Try again</Button>
+            <Button size="sm" variant="ghost" className={TAP} onClick={() => void mail.read.again()}>{i18nT("tryAgain")}</Button>
           )}
         </p>
       ) : !view ? (
-        <p className="text-sm text-ink-3" aria-busy="true">Reading the mailbox…</p>
+        <p className="text-sm text-ink-3" aria-busy="true">{i18nT("readingTheMailbox")}</p>
       ) : draft ? (
         <MailForm mail={mail} connected={connected} />
       ) : connected ? (
         <>
           <div className="min-w-0 space-y-1 rounded-md border border-line px-3 py-2.5">
-            <p className="break-words text-sm font-medium">{view.connected_as ? `Connected as ${view.connected_as}` : `Connected to ${view.host ?? "the mail server"}`}</p>
+            <p className="break-words text-sm font-medium">{view.connected_as ? i18nT("connectedAs", { value0: (view.connected_as) }) : i18nT("connectedTo2", { value0: (view.host ?? i18nT("connectedTo2TheMailServer")) })}</p>
             <p className="break-all text-xs text-ink-2">{[view.host, securityWords(view.tls), view.folder].filter(Boolean).join(" · ")}</p>
             <p className="text-xs text-ink-3">{checkedWords(view.last_polled_at)}</p>
           </div>
@@ -191,34 +195,36 @@ export function MailSection({ mail, offline }: { mail: Mailbox; offline: boolean
             <p data-testid="triage-mail-paused" className="rounded-md bg-warning/10 px-3 py-2 text-xs text-warning-ink">{pausedWords(view.paused_reason)}</p>
           )}
           <div className="flex flex-wrap gap-2">
-            <Button size="sm" variant="outline" className={TAP} aria-label="Test the mailbox" onClick={() => void mail.test()} busy={busy === "test"} disabled={off}>Test</Button>
-            <Button size="sm" variant="outline" className={TAP} onClick={() => mail.pause(!view.paused_reason)} busy={busy === "pause"} disabled={off}>{view.paused_reason ? "Resume" : "Pause"}</Button>
-            {!demo && <Button size="sm" variant="outline" className={TAP} onClick={mail.change} disabled={off}>Change</Button>}
-            <Button size="sm" variant="ghost" className={`${TAP} text-danger-ink`} onClick={mail.remove} busy={busy === "remove"} disabled={off}>Disconnect</Button>
+            <Button size="sm" variant="outline" className={TAP} aria-label={i18nT("testTheMailbox")} onClick={() => void mail.test()} busy={busy === "test"} disabled={off}>{i18nT("test")}</Button>
+            <Button size="sm" variant="outline" className={TAP} onClick={() => mail.pause(!view.paused_reason)} busy={busy === "pause"} disabled={off}>{view.paused_reason ? i18nT("resume2") : i18nT("pause2")}</Button>
+            {!demo && <Button size="sm" variant="outline" className={TAP} onClick={mail.change} disabled={off}>{i18nT("change2")}</Button>}
+            <Button size="sm" variant="ghost" className={`${TAP} text-danger-ink`} onClick={mail.remove} busy={busy === "remove"} disabled={off}>{i18nT("disconnect")}</Button>
           </div>
         </>
       ) : demo ? (
         <div className="space-y-2">
-          <p className="text-xs text-ink-2">The demo connects a practice mailbox with three sample messages. No real mail is read, and no password is asked for.</p>
-          <Button size="sm" variant="outline" className={TAP} onClick={mail.connectDemo} busy={busy === "save"} disabled={off}>Connect the practice mailbox</Button>
+          <p className="text-xs text-ink-2">{i18nT("theDemoConnectsAPractice")}</p>
+          <Button size="sm" variant="outline" className={TAP} onClick={mail.connectDemo} busy={busy === "save"} disabled={off}>{i18nT("connectThePracticeMailbox")}</Button>
         </div>
       ) : (
-        <Button size="sm" variant="outline" className={TAP} onClick={mail.connect} disabled={offline}>Connect a mailbox</Button>
+        <Button size="sm" variant="outline" className={TAP} onClick={mail.connect} disabled={offline}>{i18nT("connectAMailbox")}</Button>
       )}
       {mail.tested && <p role="status" className="text-xs text-success-ink">{mail.tested}</p>}
       {mail.error && <p role="alert" className="text-xs text-danger-ink">{mail.error}</p>}
-      {offline && view && !mail.refused && <p className="text-xs text-ink-3">You&apos;re offline: the mailbox waits for the network.</p>}
+      {offline && view && !mail.refused && <p className="text-xs text-ink-3">{i18nT("youReOfflineTheMailbox")}</p>}
     </section>
   )
 }
 
 /** The form's actions, in the sheet's pinned footer (a drawer's on a phone). */
 export function MailActions({ mail, offline }: { mail: Mailbox; offline: boolean }) {
+    const { t: i18nT } = useTranslation();
+  
   if (!mail.draft) return null
   return (
     <>
-      <Button type="button" variant="ghost" aria-label="Cancel the mailbox" onClick={mail.cancel} disabled={mail.busy === "save"}>Cancel</Button>
-      <Button type="submit" form={MAIL_FORM} busy={mail.busy === "save"} disabled={offline}>{mail.view?.connected ? "Save mailbox" : "Connect mailbox"}</Button>
+      <Button type="button" variant="ghost" aria-label={i18nT("cancelTheMailbox")} onClick={mail.cancel} disabled={mail.busy === "save"}>{i18nT("cancel")}</Button>
+      <Button type="submit" form={MAIL_FORM} busy={mail.busy === "save"} disabled={offline}>{mail.view?.connected ? i18nT("saveMailbox") : i18nT("connectMailbox")}</Button>
     </>
   )
 }

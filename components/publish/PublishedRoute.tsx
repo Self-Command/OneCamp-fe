@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * The web's /p/<slug> (docs programme C6, D-25), the address people share for
@@ -49,6 +50,8 @@ async function signInToCopy(slug: string, k: string | null) {
 type Copying = { state: "copying" } | { state: "signin" } | { state: "failed"; msg: string }
 
 function CopyPage({ slug, k }: { slug: string; k: string | null }) {
+    const { t: i18nT } = useTranslation();
+  
   const [copying, setCopying] = React.useState<Copying>({ state: "copying" })
   const started = React.useRef(false)
   React.useEffect(() => {
@@ -74,17 +77,16 @@ function CopyPage({ slug, k }: { slug: string; k: string | null }) {
 
   const back = (
     <a href={pageAddress({ slug }, k)} className="self-start rounded-sm text-ui-sm text-ink-2 underline-offset-2 outline-none hover:text-ink hover:underline focus-visible:ring-2 focus-visible:ring-brand">
-      Back to the page
-    </a>
+      {i18nT("backToThePage")}</a>
   )
   if (copying.state === "signin") {
     return (
       <Card
         icon={<Copy />}
-        title="Sign in to copy this page"
+        title={i18nT("signInToCopyThis")}
         line="A copy goes into your own docs, so it needs your account in this workspace. Sign in, and the copy carries on from here."
       >
-        <Button onClick={() => void signInToCopy(slug, k)}>Sign in</Button>
+        <Button onClick={() => void signInToCopy(slug, k)}>{i18nT("signIn")}</Button>
         {back}
       </Card>
     )
@@ -93,7 +95,7 @@ function CopyPage({ slug, k }: { slug: string; k: string | null }) {
     return (
       <Card
         icon={<Copy />}
-        title="This page couldn't be copied"
+        title={i18nT("thisPageCouldnTBe")}
         line={copying.msg}
       >
         {back}
@@ -103,10 +105,10 @@ function CopyPage({ slug, k }: { slug: string; k: string | null }) {
   return (
     <Card
       icon={<Copy />}
-      title="Copying the page"
+      title={i18nT("copyingThePage")}
       line="It goes into your own docs, and opens there."
     >
-      <Loader2 aria-label="Copying" className="size-5 animate-spin text-ink-3" />
+      <Loader2 aria-label={i18nT("copying")} className="size-5 animate-spin text-ink-3" />
     </Card>
   )
 }
@@ -122,6 +124,8 @@ const NOTICES = {
 } as const
 
 export function PublishedRoute({ slug }: { slug: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const [mode, setMode] = React.useState<Mode | null>(null)
   const [notice, setNotice] = React.useState<keyof typeof NOTICES | "locked" | null>(null)
   React.useEffect(() => {
@@ -158,8 +162,7 @@ export function PublishedRoute({ slug }: { slug: string }) {
       >
         {notice === "busy" ? (
           <Button className="self-start" onClick={() => go.again()}>
-            Try again
-          </Button>
+            {i18nT("tryAgain")}</Button>
         ) : null}
       </Card>
     )
@@ -168,12 +171,11 @@ export function PublishedRoute({ slug }: { slug: string }) {
   return (
     <Card
       icon={<Globe />}
-      title="Opening the page"
+      title={i18nT("openingThePage")}
       line="It opens in a moment."
     >
       <a href={pageAddress({ slug })} className="self-start rounded-sm text-ui-sm text-ink-2 underline-offset-2 outline-none hover:text-ink hover:underline focus-visible:ring-2 focus-visible:ring-brand">
-        Open it now
-      </a>
+        {i18nT("openItNow")}</a>
     </Card>
   )
 }

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A doc's "⋯" menu, wherever the doc is a row (the sidebar's tree, the docs
 // home, a project's docs): Add a page inside, Star, Rename, Duplicate, Copy
@@ -114,6 +115,8 @@ interface Item {
 
 /** The menu's items, in order, for what the viewer may do with this kind. */
 function useItems({ doc, canEdit, onAddInside, node, act, sheet }: Pick<DocRowMenuProps, "doc" | "canEdit" | "onAddInside" | "node" | "act"> & { sheet: boolean }): Item[] {
+    const { t: i18nT } = useTranslation();
+  
   const dispatch = useDispatch()
   const router = useAppRouter()
   const pathname = usePathname() ?? ""
@@ -121,40 +124,40 @@ function useItems({ doc, canEdit, onAddInside, node, act, sheet }: Pick<DocRowMe
   const kind = node?.kind
   const items: Item[] = []
   // What opening it would do, first.
-  if (kind === "file" && act?.preview) items.push({ id: "preview", label: "Preview", icon: Eye, run: act.preview, group: "open" })
+  if (kind === "file" && act?.preview) items.push({ id: "preview", label: i18nT("preview"), icon: Eye, run: act.preview, group: "open" })
   if (kind === "file" && node?.file) {
     const file = node.file
-    items.push({ id: "download", label: "Download", icon: Download, run: () => void downloadVersion(doc.id, file), group: "open" })
+    items.push({ id: "download", label: i18nT("download"), icon: Download, run: () => void downloadVersion(doc.id, file), group: "open" })
   }
   if (kind === "link" && node?.linkUrl) {
     const url = node.linkUrl
-    items.push({ id: "open", label: "Open link", icon: ExternalLink, run: () => openLink(url), group: "open" })
+    items.push({ id: "open", label: i18nT("openLink"), icon: ExternalLink, run: () => openLink(url), group: "open" })
   }
-  if (sheet && act?.select) items.push({ id: "select", label: "Select", icon: CheckSquare, run: act.select, group: "select" })
+  if (sheet && act?.select) items.push({ id: "select", label: i18nT("select2"), icon: CheckSquare, run: act.select, group: "select" })
   // What its kind holds: what goes inside a page or a folder, a file's versions.
-  if (canEdit && onAddInside && holdsChildren(kind)) items.push({ id: "add", label: "Add a page inside", icon: Plus, run: onAddInside, group: "holds" })
-  if (canEdit && kind === "folder" && act?.upload) items.push({ id: "upload", label: "Upload files here", icon: Upload, run: act.upload, group: "holds" })
-  if (canEdit && kind === "folder" && act?.addLink) items.push({ id: "link-in", label: "Add a link here", icon: Link2, run: act.addLink, group: "holds" })
-  if (canEdit && kind === "file" && act?.replace) items.push({ id: "replace", label: "Replace with a new version…", icon: Replace, run: act.replace, group: "holds" })
-  if (kind === "file" && act?.versions) items.push({ id: "versions", label: "See all versions", icon: History, run: act.versions, group: "holds" })
+  if (canEdit && onAddInside && holdsChildren(kind)) items.push({ id: "add", label: i18nT("addAPageInside2"), icon: Plus, run: onAddInside, group: "holds" })
+  if (canEdit && kind === "folder" && act?.upload) items.push({ id: "upload", label: i18nT("uploadFilesHere"), icon: Upload, run: act.upload, group: "holds" })
+  if (canEdit && kind === "folder" && act?.addLink) items.push({ id: "link-in", label: i18nT("addALinkHere"), icon: Link2, run: act.addLink, group: "holds" })
+  if (canEdit && kind === "file" && act?.replace) items.push({ id: "replace", label: i18nT("replaceWithANewVersion2"), icon: Replace, run: act.replace, group: "holds" })
+  if (kind === "file" && act?.versions) items.push({ id: "versions", label: i18nT("seeAllVersions"), icon: History, run: act.versions, group: "holds" })
   items.push(
     starred
       ? { id: "star", label: "Remove from starred", icon: Star, run: () => void unstarDoc(dispatch, doc, starred), group: "organise" }
-      : { id: "star", label: "Star", icon: Star, run: () => void starDoc(dispatch, doc), group: "organise" },
+      : { id: "star", label: i18nT("star"), icon: Star, run: () => void starDoc(dispatch, doc), group: "organise" },
   )
-  if (canEdit) items.push({ id: "rename", label: "Rename", icon: Pencil, run: () => rename(dispatch, doc), group: "organise" })
+  if (canEdit) items.push({ id: "rename", label: i18nT("rename"), icon: Pencil, run: () => rename(dispatch, doc), group: "organise" })
   // A computer's colour is a submenu (ColourItems); a phone's opens its sheet,
   // so only the phone's says "…".
   if (canEdit) items.push({ id: "colour", label: sheet ? "Colour…" : "Colour", icon: Pencil, glyph: <SwatchGlyph hue={node?.color} />, run: () => act?.colourSheet?.(), group: "organise" })
-  if (canEdit && act?.move) items.push({ id: "move", label: "Move to…", icon: ArrowRightToLine, run: act.move, group: "organise" })
-  if (kind !== "link") items.push({ id: "duplicate", label: "Duplicate", icon: Copy, run: () => void duplicate(doc, (href) => router.push(href)), group: "organise" })
+  if (canEdit && act?.move) items.push({ id: "move", label: i18nT("moveTo"), icon: ArrowRightToLine, run: act.move, group: "organise" })
+  if (kind !== "link") items.push({ id: "duplicate", label: i18nT("duplicate"), icon: Copy, run: () => void duplicate(doc, (href) => router.push(href)), group: "organise" })
   if (kind === "link" && node?.linkUrl) {
     const url = node.linkUrl
-    items.push({ id: "link", label: "Copy address", icon: Link2, run: () => void copyLinkAddress(url), group: "organise" })
-  } else items.push({ id: "link", label: "Copy link", icon: Link2, run: () => void copyDocLink(doc.id), group: "organise" })
+    items.push({ id: "link", label: i18nT("copyAddress"), icon: Link2, run: () => void copyLinkAddress(url), group: "organise" })
+  } else items.push({ id: "link", label: i18nT("copyLink"), icon: Link2, run: () => void copyDocLink(doc.id), group: "organise" })
   if (canEdit) {
     const onItsPage = pathname.startsWith(`${app_doc_path}/${doc.id}`)
-    items.push({ id: "trash", label: "Move to trash", icon: Trash2, run: () => void trash(dispatch, doc, { onItsPage, go: (href) => router.push(href) }), group: "danger" })
+    items.push({ id: "trash", label: i18nT("moveToTrash"), icon: Trash2, run: () => void trash(dispatch, doc, { onItsPage, go: (href) => router.push(href) }), group: "danger" })
   }
   return items
 }

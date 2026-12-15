@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The cards a published page's address shows in place of the page (docs C6):
 // its password, and every other state, on the public pages' shared card
@@ -36,10 +37,12 @@ export function Card({ icon, ...card }: { icon: React.ReactNode; title: string; 
 
 /** A password page's way in, with the lock a room's passcode shows: its password, then the page with its unlock. For an address or a link's token. */
 export function UnlockPage({ pageRef }: { pageRef: PageRef }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
-    <PublicCard high band={false} tile={<LockTile />} title="This page needs a password" line="Whoever shared it with you has its password.">
+    <PublicCard high band={false} tile={<LockTile />} title={i18nT("thisPageNeedsAPassword")} line="Whoever shared it with you has its password.">
       <SecretForm
-        label="Password"
+        label={i18nT("password")}
         action="Open the page"
         autoComplete="current-password"
         onSubmit={async (password) => {

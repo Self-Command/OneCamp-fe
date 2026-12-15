@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { LoadFailedRow } from "@/components/ui/load-failed-row"
 
@@ -14,9 +15,10 @@ import { LoadFailedRow } from "@/components/ui/load-failed-row"
  * what it holds, carries on.
  */
 export function PieceUnavailable({ what, retry }: { what: string; retry: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <LoadFailedRow shown onRetry={retry}>
-      Couldn&apos;t load {what}. Check your connection, then try again.
-    </LoadFailedRow>
+      {i18nT("couldnTLoad")}{" "}{what}{i18nT("checkYourConnectionThenTry2")}</LoadFailedRow>
   )
 }

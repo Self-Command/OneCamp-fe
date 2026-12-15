@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * Your change, kept (gcal-8 H3w): a change of yours that Google or Outlook
@@ -36,6 +37,8 @@ const TAP = "pointer-coarse:h-11 pointer-coarse:px-4"
  * (already kept or dismissed elsewhere) says so, then settles as "sorted".
  */
 export function SyncConflictNotice({ conflict, event, onSettled, className }: { conflict: SyncConflict; event?: CalendarEventInterface; onSettled: Settled; className?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   const on = useSyncExternalStore(subscribeConnectivity, online, assumeOnline)
   const [acting, setActing] = useState<Act | null>(null)
   const [said, setSaid] = useState<Said | null>(null)
@@ -53,7 +56,7 @@ export function SyncConflictNotice({ conflict, event, onSettled, className }: { 
     } catch (err) {
       const status = apiErrorStatus(err)
       if (status === 404) {
-        setSaid({ text: "That's already been sorted.", sorted: true })
+        setSaid({ text: i18nT("thatSAlreadyBeenSorted"), sorted: true })
         timer.current = setTimeout(() => onSettled(conflict, "sorted"), SORTED_MS)
       } else {
         const fallback = how === "kept" ? "Couldn't put yours back. Try again." : "Couldn't dismiss it. Try again."
@@ -69,7 +72,7 @@ export function SyncConflictNotice({ conflict, event, onSettled, className }: { 
   const head = conflictHead(conflict.provider)
   const button = (how: Act, label: string, primary: boolean) => (
     <Button size="sm" variant={primary ? "default" : "ghost"} busy={acting === how} disabled={!on || (!!acting && acting !== how)} onClick={() => void act(how)} className={TAP}>
-      {said?.retry === how ? "Try again" : label}
+      {said?.retry === how ? i18nT("tryAgain") : label}
     </Button>
   )
   return (
@@ -83,8 +86,7 @@ export function SyncConflictNotice({ conflict, event, onSettled, className }: { 
       ) : null}
       {!on ? (
         <p role="status" className="text-meta text-ink-3">
-          You&apos;re offline.
-        </p>
+          {i18nT("youReOffline")}</p>
       ) : null}
       {said?.sorted ? null : (
         <div className="-ml-1 flex flex-wrap gap-2 pt-1" data-touch-group="">
@@ -102,6 +104,8 @@ export function SyncConflictNotice({ conflict, event, onSettled, className }: { 
  * paged by the server's next. A dialog, a sheet on a phone.
  */
 export function SyncConflictList({ provider, onClose, onSettled }: { provider: SyncProvider; onClose: () => void; onSettled?: Settled }) {
+    const { t: i18nT } = useTranslation();
+  
   const first = useSyncConflicts(true)
   const [more, setMore] = useState<SyncConflict[]>([])
   const [cursor, setCursor] = useState<string | undefined>()
@@ -142,24 +146,22 @@ export function SyncConflictList({ provider, onClose, onSettled }: { provider: S
           the body, the one scroller, as markOverlayColumn would mark it (the body is its child). */}
       <DialogContent className="sm:max-w-md" data-sync-conflicts={provider} data-overlay-holds-body="">
         <DialogHeader>
-          <DialogTitle>Changes {name} replaced</DialogTitle>
-          <DialogDescription>Keep mine puts yours back, in OneCamp and in {name}. Dismiss leaves {name}&apos;s.</DialogDescription>
+          <DialogTitle>{i18nT("changes")}{" "}{name} replaced</DialogTitle>
+          <DialogDescription>{i18nT("keepMinePutsYoursBack")}{" "}{name}{i18nT("dismissLeaves")}{" "}{name}&apos;s.</DialogDescription>
         </DialogHeader>
         <div data-overlay-body="" className="-mx-1 grid min-h-0 gap-2 p-1">
           {rows.map((c) => (
             <SyncConflictNotice key={c.id} conflict={c} onSettled={settled} />
           ))}
-          {!rows.length && !next ? <p className="py-2 text-meta text-ink-3">Nothing left to sort out.</p> : null}
+          {!rows.length && !next ? <p className="py-2 text-meta text-ink-3">{i18nT("nothingLeftToSortOut")}</p> : null}
           {failed ? (
             <p role="alert" className="text-meta text-danger-ink">
-              Couldn&apos;t load more. Try again.
-              <SaysLoadFailure />
+              {i18nT("couldnTLoadMoreTry")}<SaysLoadFailure />
             </p>
           ) : null}
           {next ? (
             <Button size="sm" variant="ghost" onClick={() => void showMore()} busy={loading} className={cn("justify-self-start", TAP)}>
-              Show more
-            </Button>
+              {i18nT("showMore2")}</Button>
           ) : null}
         </div>
       </DialogContent>

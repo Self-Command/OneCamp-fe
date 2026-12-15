@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Add from OneCamp (miro-13 2): the board's panel of the workspace's tasks, docs and projects, each put on the board as
 // its live card (components/board/boardCard). Search finds anything this person may open (the server decides); with
@@ -65,6 +66,8 @@ function useCardLinks(api: ExcalidrawImperativeAPI): ReadonlySet<string> {
 }
 
 function WorkRow({ pick, lead, onBoard, drags, onPress }: { pick: WorkPick; lead: React.ReactNode; onBoard: boolean; drags: boolean; onPress: (p: WorkPick) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <li>
       <button
@@ -76,7 +79,7 @@ function WorkRow({ pick, lead, onBoard, drags, onPress }: { pick: WorkPick; lead
           e.dataTransfer.effectAllowed = "copy"
         }}
         onClick={() => onPress(pick)}
-        title={onBoard ? "Go to its card" : drags ? "Add it to the board, or drag it to a spot" : undefined}
+        title={onBoard ? i18nT("goToItsCard") : drags ? i18nT("addItToTheBoard") : undefined}
         className="group/work flex min-h-10 w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left outline-none transition-colors hover:bg-hover focus-visible:ring-2 focus-visible:ring-brand active:bg-press max-sm:min-h-12 [&[draggable=true]]:cursor-grab"
       >
         <span className="grid size-5 shrink-0 place-items-center">{lead}</span>
@@ -85,7 +88,7 @@ function WorkRow({ pick, lead, onBoard, drags, onPress }: { pick: WorkPick; lead
           {pick.meta ? <span className="block truncate text-meta text-ink-3">{pick.meta}</span> : null}
         </span>
         {onBoard ? (
-          <span className="shrink-0 rounded-sm bg-sunken px-2 py-0.5 text-meta text-ink-3">On the board</span>
+          <span className="shrink-0 rounded-sm bg-sunken px-2 py-0.5 text-meta text-ink-3">{i18nT("onTheBoard")}</span>
         ) : (
           <Plus className="size-4 shrink-0 text-ink-3 opacity-0 transition-opacity group-hover/work:opacity-100 group-focus-visible/work:opacity-100 [@media(hover:none)]:opacity-100" aria-hidden="true" />
         )}
@@ -98,6 +101,8 @@ function WorkRow({ pick, lead, onBoard, drags, onPress }: { pick: WorkPick; lead
 const ELSEWHERE = "Search finds the tasks, docs and projects you can open."
 
 export default function AddWorkPanel({ api, onClose, reads }: { api: ExcalidrawImperativeAPI; onClose: () => void; reads: AddWorkReads }) {
+    const { t: i18nT } = useTranslation();
+  
   const sheet = useSheetMode()
   const origin = typeof window === "undefined" ? "" : window.location.origin
   const [query, setQuery] = React.useState("")
@@ -180,10 +185,10 @@ export default function AddWorkPanel({ api, onClose, reads }: { api: ExcalidrawI
       .map((c) => ({ label: c.label, picks: tasksIn(tasks.board, c.key).flatMap((t) => workOfTask(t, origin) ?? []) }))
       .filter((c) => c.picks.length > 0)
     body = (
-      <section aria-label={`${name}'s open tasks`}>
+      <section aria-label={i18nT("sOpenTasks2", { value0: (name) })}>
         <div className="px-1.5 pb-1">
           <Select value={project.project_uuid} onValueChange={choose}>
-            <SelectTrigger aria-label="Project" className="w-full">
+            <SelectTrigger aria-label={i18nT("project")} className="w-full">
               <span className="flex min-w-0 items-center gap-2">
                 {lead("project", project.project_uuid, undefined, 16)}
                 <SelectValue />
@@ -192,7 +197,7 @@ export default function AddWorkPanel({ api, onClose, reads }: { api: ExcalidrawI
             <SelectContent>
               {mine.map((p) => (
                 <SelectItem key={p.project_uuid} value={p.project_uuid}>
-                  {p.project_name || "Untitled project"}
+                  {p.project_name || i18nT("untitledProject")}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -222,11 +227,11 @@ export default function AddWorkPanel({ api, onClose, reads }: { api: ExcalidrawI
         <SearchInput
           value={query}
           onValueChange={setQuery}
-          placeholder="Search tasks, docs and projects…"
+          placeholder={i18nT("searchTasksDocsAndProjects")}
           size={sheet ? "lg" : "md"}
           autoFocus={!sheet}
         />
-        {!sheet ? <p className="px-1 pt-1.5 text-meta text-ink-3">Click one to add it, or drag it to a spot on the board.</p> : null}
+        {!sheet ? <p className="px-1 pt-1.5 text-meta text-ink-3">{i18nT("clickOneToAddIt")}</p> : null}
       </div>
       {body}
       <p role="status" className="sr-only">

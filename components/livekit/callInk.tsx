@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Annotation on Call Signals (meet-14, zoom-03; ROWS head S3): the call's ink,
 // sent and read on the call's own topic (lib/calls/signals), and its layer
@@ -320,6 +321,8 @@ function InkControl({ onPress, ...props }: Omit<React.ComponentProps<typeof Dock
  * spot of the screen on every tile.
  */
 export function ShareInk({ share, name, frame }: { share: string; name: string; frame?: Frame }) {
+    const { t: i18nT } = useTranslation();
+  
   const ink = React.useContext(CallInkContext)
   // This share's strokes, and what you may do with them: drawn again only when they change.
   const subscribe = React.useCallback((fn: () => void) => (ink ? ink.subscribe(share, fn) : () => {}), [ink, share])
@@ -385,7 +388,7 @@ export function ShareInk({ share, name, frame }: { share: string; name: string; 
       <TooltipProvider delayDuration={300}>
         <div
           role="toolbar"
-          aria-label="Drawing"
+          aria-label={i18nT("drawing")}
           className={cn(
             "pointer-events-auto absolute left-2 top-2 z-[3] flex max-w-[calc(100%-1rem)] flex-wrap items-center gap-1 rounded-[12px] bg-[rgb(11_12_14/0.72)] p-1 ring-1 ring-inset ring-white/[0.06] transition-opacity focus-within:opacity-100",
             drawing ? "opacity-100" : "opacity-0 group-hover/tile:opacity-100 [@media(hover:none)]:opacity-100",
@@ -393,26 +396,26 @@ export function ShareInk({ share, name, frame }: { share: string; name: string; 
         >
           {drawing ? (
             <>
-              <InkControl label="Stop drawing" icon={<X aria-hidden />} onPress={() => setOn(false)} />
+              <InkControl label={i18nT("stopDrawing")} icon={<X aria-hidden />} onPress={() => setOn(false)} />
               <span role="separator" aria-orientation="vertical" className="mx-0.5 h-5 w-px shrink-0 bg-white/[0.14]" />
-              <InkControl label="Pen" state={tool === "pen" ? "active" : "on"} pressed={tool === "pen"} icon={<Pencil aria-hidden />} onPress={() => setTool("pen")} />
-              <InkControl label="Laser pointer" state={tool === "laser" ? "active" : "on"} pressed={tool === "laser"} icon={<Flashlight aria-hidden />} onPress={() => setTool("laser")} />
-              <InkControl label="Undo" icon={<Undo2 aria-hidden />} onPress={() => ink.undo(share)} />
+              <InkControl label={i18nT("pen")} state={tool === "pen" ? "active" : "on"} pressed={tool === "pen"} icon={<Pencil aria-hidden />} onPress={() => setTool("pen")} />
+              <InkControl label={i18nT("laserPointer")} state={tool === "laser" ? "active" : "on"} pressed={tool === "laser"} icon={<Flashlight aria-hidden />} onPress={() => setTool("laser")} />
+              <InkControl label={i18nT("undo")} icon={<Undo2 aria-hidden />} onPress={() => ink.undo(share)} />
               {mayClearAll ? (
                 <DropdownMenu modal={false}>
-                  <InkControl label="Clear drawings" icon={<Trash2 aria-hidden />} trigger={(button) => <DropdownMenuTrigger asChild>{button}</DropdownMenuTrigger>} />
+                  <InkControl label={i18nT("clearDrawings")} icon={<Trash2 aria-hidden />} trigger={(button) => <DropdownMenuTrigger asChild>{button}</DropdownMenuTrigger>} />
                   <DropdownMenuContent align="start" onClick={(e) => e.stopPropagation()}>
-                    <DropdownMenuItem onSelect={() => ink.clear(share, "mine")}>Clear my drawings</DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => ink.clear(share, "all")}>Clear all drawings</DropdownMenuItem>
+                    <DropdownMenuItem onSelect={() => ink.clear(share, "mine")}>{i18nT("clearMyDrawings")}</DropdownMenuItem>
+                    <DropdownMenuItem onSelect={() => ink.clear(share, "all")}>{i18nT("clearAllDrawings")}</DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
               ) : (
-                <InkControl label="Clear my drawings" icon={<Trash2 aria-hidden />} onPress={() => ink.clear(share, "mine")} />
+                <InkControl label={i18nT("clearMyDrawings")} icon={<Trash2 aria-hidden />} onPress={() => ink.clear(share, "mine")} />
               )}
             </>
           ) : (
             <InkControl
-              label={yours ? "Annotate your screen" : `Annotate ${name}'s screen`}
+              label={yours ? i18nT("annotateYourScreen") : i18nT("annotateSScreen", { value0: (name) })}
               icon={<SquarePen aria-hidden />}
               hint={heldWhy ?? undefined}
               aria-disabled={heldWhy ? true : undefined}

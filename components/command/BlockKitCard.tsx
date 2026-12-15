@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // BlockKitCard renders a Slack-compatible Block Kit subset into React, with
 // interactive buttons/selects wired to the command interaction round-trip.
@@ -72,6 +73,8 @@ const NOT_PRESSABLE = "This card can't be used here. Run the command again for a
 const SENT = "Sent. The answer takes this card's place."
 
 const BlockKitCard: React.FC<BlockKitCardProps> = ({ blocks, onAction, busyActionId, sent, className }) => {
+      const { t: i18nT } = useTranslation();
+    
     if (!blocks || blocks.length === 0) return null
 
     return (
@@ -147,7 +150,7 @@ const BlockKitCard: React.FC<BlockKitCardProps> = ({ blocks, onAction, busyActio
                                                     className="inline-flex"
                                                 >
                                                     <Button size="sm" variant={variant} className="h-8">
-                                                        {el.text?.text || "Open"}
+                                                        {el.text?.text || i18nT("open")}
                                                     </Button>
                                                 </a>
                                             )
@@ -165,7 +168,7 @@ const BlockKitCard: React.FC<BlockKitCardProps> = ({ blocks, onAction, busyActio
                                             >
                                                 {/* Busy, it keeps its label (Button spins beside it, app/interaction.css): "…" said
                                                     nothing of which was pressed, and its width moved its neighbours (DESIGN-REVIEWER-1, 9 Dec). */}
-                                                {sent && busyActionId === el.action_id ? "Sent" : el.text?.text || el.action_id}
+                                                {sent && busyActionId === el.action_id ? i18nT("sent") : el.text?.text || el.action_id}
                                             </Button>
                                         )
                                     }
@@ -180,7 +183,7 @@ const BlockKitCard: React.FC<BlockKitCardProps> = ({ blocks, onAction, busyActio
                                                 defaultValue=""
                                             >
                                                 <option value="" disabled>
-                                                    {el.text?.text || "Select…"}
+                                                    {el.text?.text || i18nT("select")}
                                                 </option>
                                                 {(el.options || []).map((o, oi) => (
                                                     <option key={oi} value={o.value}>

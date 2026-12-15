@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // What a project's time is billed at: one currency, an hourly rate for
 // everyone, and a rate of their own for anyone who differs. Its admins set it;
@@ -36,6 +37,8 @@ export function ProjectRatesDialog({
   onOpenChange: (o: boolean) => void
   onSaved: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const confirm = useConfirm()
   const url = `${ProjectsGet.ProjectRates}/${projectId}/rates`
@@ -83,15 +86,15 @@ export function ProjectRatesDialog({
   }, [members.data, saved])
 
   const save = async () => {
-    if (everyone.trim() === "") return setProblem("Give the rate for everyone. Use 0 if their time isn't billed.")
+    if (everyone.trim() === "") return setProblem(i18nT("giveTheRateForEveryone"))
     const base = centsOf(everyone)
-    if (base === null) return setProblem(`The rate for everyone isn't an amount of money, like 85 or ${fromCents(8550)}.`)
+    if (base === null) return setProblem(i18nT("theRateForEveryoneIsn", { value0: (fromCents(8550)) }))
     const list: { user_uuid: string; rate_cents: number }[] = []
     for (const p of people) {
       const v = (own[p.id] ?? "").trim()
       if (v === "") continue
       const cents = centsOf(v)
-      if (cents === null) return setProblem(`${p.left ? "A former member" : p.name}'s rate isn't an amount of money, like 85 or ${fromCents(8550)}.`)
+      if (cents === null) return setProblem(i18nT("sRateIsnTAn", { value0: (p.left ? i18nT("aFormerMember") : p.name), value1: (fromCents(8550)) }))
       list.push({ user_uuid: p.id, rate_cents: cents })
     }
     setProblem("")
@@ -99,7 +102,7 @@ export function ProjectRatesDialog({
     try {
       await axiosInstance.post(url, { currency, default_rate_cents: base, people: list, updated_at: version.current })
       await rates.mutate()
-      toast({ title: "Rates saved", description: "The time report and invoices now use them." })
+      toast({ title: i18nT("ratesSaved"), description: i18nT("theTimeReportAndInvoices") })
       onSaved()
       onOpenChange(false)
     } catch (err) {
@@ -118,10 +121,10 @@ export function ProjectRatesDialog({
   // person's), with no way back, so it asks first (UX review A20).
   const askStop = () =>
     confirm({
-      title: "Stop billing this project?",
-      description: "Its rates are deleted: the currency, the default rate and each person's. The time report shows hours only.",
-      confirmText: "Stop billing",
-      cancelText: "Keep billing",
+      title: i18nT("stopBillingThisProject"),
+      description: i18nT("itsRatesAreDeletedThe"),
+      confirmText: i18nT("stopBilling"),
+      cancelText: i18nT("keepBilling"),
       destructive: true,
       onConfirm: () => stop(),
     })
@@ -131,7 +134,7 @@ export function ProjectRatesDialog({
     try {
       await axiosInstance.post(`${url}/delete`, {})
       await rates.mutate()
-      toast({ title: "Billing stopped", description: "The time report shows hours only." })
+      toast({ title: i18nT("billingStopped"), description: i18nT("theTimeReportShowsHours") })
       onSaved()
       onOpenChange(false)
     } catch {
@@ -145,10 +148,9 @@ export function ProjectRatesDialog({
     <Dialog open={open} onOpenChange={(o) => !busy && onOpenChange(o)}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Rates</DialogTitle>
+          <DialogTitle>{i18nT("rates")}</DialogTitle>
           <DialogDescription>
-            What this project&apos;s billable time is charged at, per hour. Only the project&apos;s admins see rates and money.
-          </DialogDescription>
+            {i18nT("whatThisProjectSBillable")}</DialogDescription>
         </DialogHeader>
         {/* A form drawn without both reads would save over the rates it never
             showed: a failed rates read looked like a project with none, in
@@ -177,13 +179,13 @@ export function ProjectRatesDialog({
           >
             <div className="grid grid-cols-[1fr_8rem] gap-3">
               <div className="grid gap-1.5">
-                <Label htmlFor="rate-everyone">Everyone, per hour</Label>
+                <Label htmlFor="rate-everyone">{i18nT("everyonePerHour")}</Label>
                 <Input id="rate-everyone" inputMode="decimal" value={everyone} placeholder="e.g. 85" required onChange={(e) => setEveryone(e.target.value)} />
               </div>
               <div className="grid gap-1.5">
-                <Label>Currency</Label>
+                <Label>{i18nT("currency")}</Label>
                 <Select value={currency} onValueChange={setCurrency}>
-                  <SelectTrigger className="h-9" aria-label="Currency">
+                  <SelectTrigger className="h-9" aria-label={i18nT("currency")}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -198,8 +200,8 @@ export function ProjectRatesDialog({
             </div>
             {people.length > 0 && (
               <fieldset className="grid gap-2">
-                <legend className="mb-1 text-ui-sm font-medium text-foreground">People with a rate of their own</legend>
-                <p className="text-xs text-ink-3">Leave a rate empty and they bill at the rate for everyone.</p>
+                <legend className="mb-1 text-ui-sm font-medium text-foreground">{i18nT("peopleWithARateOf")}</legend>
+                <p className="text-xs text-ink-3">{i18nT("leaveARateEmptyAnd")}</p>
                 <ul className="grid gap-1 rounded-lg bg-sunken p-2">
                   {people.map((p) => (
                     <li key={p.id} className="grid grid-cols-[1fr_10rem] items-center gap-3">
@@ -213,7 +215,7 @@ export function ProjectRatesDialog({
                         id={`rate-${p.id}`}
                         inputMode="decimal"
                         value={own[p.id] ?? ""}
-                        placeholder={everyone.trim() ? `${everyone.trim()}, as everyone` : "As everyone"}
+                        placeholder={everyone.trim() ? i18nT("asEveryone", { value0: (everyone.trim()) }) : i18nT("asEveryone2")}
                         onChange={(e) => setOwn({ ...own, [p.id]: e.target.value })}
                       />
                     </li>
@@ -229,14 +231,12 @@ export function ProjectRatesDialog({
             <DialogFooter className="gap-2 sm:justify-between">
               {saved?.set ? (
                 <Button type="button" variant="ghost" className="text-danger-ink" onClick={askStop} disabled={busy}>
-                  Stop billing this project
-                </Button>
+                  {i18nT("stopBillingThisProject2")}</Button>
               ) : (
                 <span />
               )}
               <Button type="submit" busy={busy}>
-                Save rates
-              </Button>
+                {i18nT("saveRates")}</Button>
             </DialogFooter>
           </form>
         )}

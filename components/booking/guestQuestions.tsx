@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A booking page's own questions on the guest's form, and the answers on the
 // booking's page (gcal-7 H3). A chunk of its own, loaded only when a page has
@@ -95,11 +96,12 @@ function GuestQuestion({ id, q, field, value, error, onChange }: { id: string; q
 
 /** What the guest answered when they booked, as text, on the booking's own page: kept on a cancelled booking too. */
 export function BookingAnswers({ answers }: { answers: AnsweredQuestion[] }) {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <section aria-labelledby="booking-answers" className="mt-5 w-full text-left" data-booking-answers="">
       <h2 id="booking-answers" className="text-ui-sm font-medium text-ink-2">
-        Your answers
-      </h2>
+        {i18nT("yourAnswers")}</h2>
       <dl className="mt-2 grid gap-3">
         {answers.map((a) => (
           <div key={a.question_id} className="grid gap-0.5">

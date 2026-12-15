@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { DetailsSection } from "@/components/channel/details/detailsParts"
 import { ChatFace } from "@/components/message/chatFace"
@@ -24,12 +25,14 @@ import type { UserProfileInterface } from "@/types/user"
  * failing and empty each say so.
  */
 export function PinnedSection({ conversation, onOpenMessage }: { conversation: ConversationRef; onOpenMessage: (messageId: string) => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const pins = usePins(conversation)
   const self = useFetchOnlyOnce<UserProfileInterface>(GetEndpointUrl.SelfProfile).data?.data?.user_uuid
   const count = pins.pins.length
 
   return (
-    <DetailsSection title="Pinned" action={count > 0 ? <span className="text-meta tabular-nums text-ink-3">{count}</span> : undefined}>
+    <DetailsSection title={i18nT("pinned")} action={count > 0 ? <span className="text-meta tabular-nums text-ink-3">{count}</span> : undefined}>
       {pins.status === "loading" && <ListSkeleton rows={2} />}
       {pins.status === "error" && <ErrorState subject="the pinned messages" onRetry={pins.retry} compact />}
       {pins.status === "ready" && count === 0 && (
@@ -38,8 +41,7 @@ export function PinnedSection({ conversation, onOpenMessage }: { conversation: C
             <Pin />
           </span>
           <p className="min-w-0 flex-1 text-meta text-ink-3 text-pretty">
-            Nothing is pinned yet. Pin a message from its More menu and it stays here for everyone.
-          </p>
+            {i18nT("nothingIsPinnedYetPin")}</p>
         </div>
       )}
       {pins.status === "ready" &&
@@ -51,6 +53,8 @@ export function PinnedSection({ conversation, onOpenMessage }: { conversation: C
 }
 
 function PinnedRow({ pin, self, canPin, onOpen, onUnpin }: { pin: PinItem; self?: string; canPin: boolean; onOpen: () => void; onUnpin: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const author = pin.message.by
   const name = displayNameOf(author) || "Someone"
   const by = pin.pinned_by.user_uuid && pin.pinned_by.user_uuid === self ? "you" : displayNameOf(pin.pinned_by) || "someone"
@@ -60,7 +64,7 @@ function PinnedRow({ pin, self, canPin, onOpen, onUnpin }: { pin: PinItem; self?
       <button
         type="button"
         onClick={onOpen}
-        aria-label={`${name}: ${text || "a message"}. Open the message`}
+        aria-label={i18nT("openTheMessage", { value0: (name), value1: (text || i18nT("openTheMessageAMessage")) })}
         className="absolute inset-0 rounded-xl hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring"
       />
       <ChatFace name={name} profileKey={author?.user_profile_object_key} userUUID={author?.user_uuid} isBot={!!author?.is_bot} size={28} className="pointer-events-none relative mt-0.5" />
@@ -72,10 +76,10 @@ function PinnedRow({ pin, self, canPin, onOpen, onUnpin }: { pin: PinItem; self?
         {text ? (
           <p className="line-clamp-2 text-ui text-ink-2 text-pretty">{text}</p>
         ) : (pin.message.files ?? 0) > 0 ? (
-          <p className="flex items-center gap-1 text-ui text-ink-2"><Paperclip className="size-3.5" aria-hidden="true" /> {pin.message.files === 1 ? "A file" : `${pin.message.files} files`}</p>
+          <p className="flex items-center gap-1 text-ui text-ink-2"><Paperclip className="size-3.5" aria-hidden="true" /> {pin.message.files === 1 ? i18nT("aFile") : i18nT("fileCount", { value0: (pin.message.files) })}</p>
         ) : null}
         <p className="mt-0.5 flex items-center gap-1 text-meta text-camp-sun-ink">
-          <Pin className="size-3" aria-hidden="true" /> Pinned by {by}
+          <Pin className="size-3" aria-hidden="true" /> {i18nT("pinnedBy2")}{" "}{by}
         </p>
       </div>
       {canPin && (
@@ -84,7 +88,7 @@ function PinnedRow({ pin, self, canPin, onOpen, onUnpin }: { pin: PinItem; self?
           variant="ghost"
           size="icon"
           onClick={onUnpin}
-          aria-label="Unpin"
+          aria-label={i18nT("unpin")}
           data-tip="Unpin"
           className="relative size-8 shrink-0 text-ink-3 hover:text-ink pointer-coarse:size-11 [&_svg]:size-4"
         >

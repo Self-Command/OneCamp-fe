@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * Who is waiting to join, in a bar docked above the call's dock (CALLS-2),
@@ -32,6 +33,8 @@ export function KnockBar({
   onHide: () => void
   onHeight: (px: number) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const ref = React.useRef<HTMLDivElement>(null)
   const [busy, setBusy] = React.useState(false)
   useTellHeight(ref, onHeight)
@@ -61,12 +64,11 @@ export function KnockBar({
       <span className="min-w-[9rem] flex-1 text-ui-sm font-medium">{notice.title}</span>
       <span className="ml-auto flex shrink-0 items-center gap-1.5">
         <button type="button" className={LOBBY_SECONDARY} onClick={onSeeWho}>
-          See who
+          {i18nT("seeWho2")}</button>
+        <button type="button" className={LOBBY_PRIMARY} onClick={admit} disabled={busy} aria-label={one ? i18nT("admit", { value0: (one.name) }) : i18nT("admitEveryoneWaiting")}>
+          {one ? i18nT("admit2") : i18nT("admitAll")}
         </button>
-        <button type="button" className={LOBBY_PRIMARY} onClick={admit} disabled={busy} aria-label={one ? `Admit ${one.name}` : "Admit everyone waiting"}>
-          {one ? "Admit" : "Admit all"}
-        </button>
-        <button type="button" className={`${LOBBY_GHOST} px-2 [@media(pointer:coarse)]:px-3 [&_svg]:size-4`} onClick={onHide} aria-label="Not now">
+        <button type="button" className={`${LOBBY_GHOST} px-2 [@media(pointer:coarse)]:px-3 [&_svg]:size-4`} onClick={onHide} aria-label={i18nT("notNow")}>
           <X aria-hidden />
         </button>
       </span>

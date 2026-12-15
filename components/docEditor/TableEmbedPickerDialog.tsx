@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import {
@@ -34,6 +35,8 @@ export function TableEmbedPickerDialog({
   onCreateNew: () => void
   creating?: boolean
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [query, setQuery] = React.useState("")
   const { data, isLoading, isError, mutate } = useFetch<{ data: DataTable[] }>(open ? GetEndpointUrl.GetTables : "")
   const tables = data?.data || []
@@ -50,9 +53,8 @@ export function TableEmbedPickerDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <TableIcon className="h-5 w-5 text-primary" /> Insert a table
-          </DialogTitle>
-          <DialogDescription>Embed a live view of an existing table, or create a new one.</DialogDescription>
+            <TableIcon className="h-5 w-5 text-primary" /> {i18nT("insertATable")}</DialogTitle>
+          <DialogDescription>{i18nT("embedALiveViewOf")}</DialogDescription>
         </DialogHeader>
 
         <button
@@ -62,10 +64,9 @@ export function TableEmbedPickerDialog({
           className="flex w-full items-center gap-2 rounded-lg border border-dashed border-border px-3 py-2.5 text-sm font-medium transition-colors hover:border-primary hover:bg-primary/5 disabled:opacity-60"
         >
           {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
-          Create a new table
-        </button>
+          {i18nT("createANewTable")}</button>
 
-        <LazySearchInput value={query} onValueChange={setQuery} placeholder="Search your tables…" autoFocus />
+        <LazySearchInput value={query} onValueChange={setQuery} placeholder={i18nT("searchYourTables")} autoFocus />
 
         <div className="max-h-64 space-y-0.5 overflow-y-auto">
           {isLoading ? (
@@ -77,7 +78,7 @@ export function TableEmbedPickerDialog({
             <ErrorState compact subject="your tables" onRetry={() => void mutate()} />
           ) : filtered.length === 0 ? (
             <p className="py-6 text-center text-sm text-muted-foreground">
-              {tables.length === 0 ? "You don't have any tables yet." : "No tables match that search."}
+              {tables.length === 0 ? i18nT("youDonTHaveAny") : i18nT("noTablesMatchThatSearch")}
             </p>
           ) : (
             filtered.map((t) => (
@@ -87,15 +88,15 @@ export function TableEmbedPickerDialog({
                 onClick={() => onSelectExisting(t.id)}
                 title={
                   t.visibility === "private"
-                    ? "Private table: only you can see its contents. Teammates reading this doc will see an empty placeholder."
+                    ? i18nT("privateTableOnlyYouCan")
                     : undefined
                 }
                 className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm transition-colors hover:bg-accent"
               >
                 <TableGlyph size="sm" icon={t.icon} id={t.id} />
-                <span className="min-w-0 flex-1 truncate font-medium">{t.name || "Untitled table"}</span>
+                <span className="min-w-0 flex-1 truncate font-medium">{t.name || i18nT("untitledTable")}</span>
                 <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-2xs text-muted-foreground">
-                  {t.visibility === "private" ? "Private" : "Workspace"}
+                  {t.visibility === "private" ? i18nT("private") : i18nT("workspace")}
                 </span>
               </button>
             ))
@@ -103,10 +104,7 @@ export function TableEmbedPickerDialog({
         </div>
 
         <p className="text-2xs leading-relaxed text-muted-foreground">
-          Anyone who can read this doc sees the embedded table&apos;s live data, but only
-          if they also have access to that table. A <span className="font-medium">Private</span> table
-          stays visible to you alone; teammates will see an empty placeholder.
-        </p>
+          {i18nT("anyoneWhoCanReadThis")}{" "}<span className="font-medium">{i18nT("private")}</span> {i18nT("tableStaysVisibleToYou")}</p>
       </DialogContent>
     </Dialog>
   )

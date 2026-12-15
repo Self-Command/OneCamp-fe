@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // An invitation to an event, from the link in its email (calendar A2): what
 // it is, when (in the guest's own zone), who asked, and "Going?", with no
@@ -24,6 +25,8 @@ import type { Answer } from "@/lib/calendar/eventsApi"
 import type { EventProposal } from "@/types/calendar"
 
 export default function InvitationPage({ params }: { params: Promise<{ token: string }> }) {
+    const { t: i18nT } = useTranslation();
+  
   const { token } = use(params)
   const [view, setView] = useState<InvitationView | null>(null)
   const [state, setState] = useState<"loading" | "ready" | "missing">("loading")
@@ -91,7 +94,7 @@ export default function InvitationPage({ params }: { params: Promise<{ token: st
     // A time the server won't take (400) is said in its words; only a missing invitation is gone.
     if (res.status !== 400 && publicTrouble(res.status) === "gone") setState("missing")
     else if (proposal !== undefined) {
-      toast({ title: proposal ? "Couldn't propose that time" : "Couldn't take your proposal back", description: sendFailedText(res), variant: "destructive" })
+      toast({ title: proposal ? i18nT("couldnTProposeThatTime") : i18nT("couldnTTakeYourProposal"), description: sendFailedText(res), variant: "destructive" })
     }
     return false
   }
@@ -103,7 +106,7 @@ export default function InvitationPage({ params }: { params: Promise<{ token: st
     <PublicFrame surface="invitation" header={false} mainClassName="flex-none px-4 pt-6 sm:pt-[72px]">
       <PaperCard className="max-w-[560px] rounded-[16px] px-5 pb-8 pt-8 shadow-e1 sm:px-9" data-invitation="">
         {state === "loading" || !view || !when ? (
-          <div role="status" aria-label="Loading your invitation" className="flex flex-col gap-3">
+          <div role="status" aria-label={i18nT("loadingYourInvitation")} className="flex flex-col gap-3">
             {trouble ? (
               <p className="text-ui-sm text-ink-2" data-invitation-retrying="">
                 {retryingText[trouble]}
@@ -115,7 +118,7 @@ export default function InvitationPage({ params }: { params: Promise<{ token: st
           </div>
         ) : (
           <div>
-            <p className="text-meta text-ink-3">{organiser} invited you</p>
+            <p className="text-meta text-ink-3">{organiser} {i18nT("invitedYou")}</p>
             <h1 className="mt-1 text-title-2 text-ink">{view.title}</h1>
             <div className="mt-5 rounded-xl bg-sunken p-4" data-ticket="">
               <p className="text-heading font-semibold text-ink">{when.day}</p>
@@ -129,15 +132,13 @@ export default function InvitationPage({ params }: { params: Promise<{ token: st
             {view.call_address && !view.ended ? (
               <Button asChild className="mt-4 w-full sm:w-auto">
                 <a href={callWithInvitation(view.call_address, token)} data-invitation-join="">
-                  Join call
-                </a>
+                  {i18nT("joinCall")}</a>
               </Button>
             ) : null}
 
             {view.ended ? (
               <p className="mt-5 text-ui-sm text-ink-2" data-invitation-ended="">
-                This event has happened.
-              </p>
+                {i18nT("thisEventHasHappened")}</p>
             ) : (
               <YourAnswer
                 answer={view.you.response}
@@ -150,8 +151,8 @@ export default function InvitationPage({ params }: { params: Promise<{ token: st
             )}
 
             {view.guests?.length ? (
-              <section className="mt-6" aria-label="Who's invited">
-                <h2 className="text-ui-sm font-medium text-ink">Who&apos;s invited</h2>
+              <section className="mt-6" aria-label={i18nT("whoSInvited")}>
+                <h2 className="text-ui-sm font-medium text-ink">{i18nT("whoSInvited")}</h2>
                 <ul className="mt-1.5 grid gap-1">
                   <li className="flex min-h-7 items-center justify-between gap-3 text-ui-sm">
                     <span className="truncate text-ink">{organiser}</span>
@@ -168,14 +169,14 @@ export default function InvitationPage({ params }: { params: Promise<{ token: st
             ) : null}
 
             {view.notes ? (
-              <section className="mt-6" aria-label="Notes">
-                <h2 className="text-ui-sm font-medium text-ink">Notes</h2>
+              <section className="mt-6" aria-label={i18nT("notes")}>
+                <h2 className="text-ui-sm font-medium text-ink">{i18nT("notes")}</h2>
                 <p className="mt-1 whitespace-pre-line text-ui-sm text-ink-2">{view.notes}</p>
               </section>
             ) : null}
 
             <p className="mt-8 text-meta text-ink-3">
-              Invited as {view.you.email}. Your answer goes to {organiser}.
+              {i18nT("invitedAs")}{" "}{view.you.email}{i18nT("yourAnswerGoesTo")}{" "}{organiser}.
             </p>
           </div>
         )}

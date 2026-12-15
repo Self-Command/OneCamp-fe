@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * Record templates (airtable-17): a table's named rows to start from, a chunk
@@ -87,6 +88,8 @@ export function RowTemplatesSheet({
   onRefused(): void
   onClose(): void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [list, setList] = React.useState<RowTemplate[] | null>(null)
   const [managing, setManaging] = React.useState(false)
   const [busy, setBusy] = React.useState<string | null>(null)
@@ -151,28 +154,27 @@ export function RowTemplatesSheet({
   const empty = list !== null && list.length === 0
   return (
     <SheetDialog
-      title={managing ? "Manage templates" : "New row from a template"}
-      description={managing ? "Rename, reorder or delete this table's templates." : "A new row starts with the template's cells. Formulas and links work themselves out."}
+      title={managing ? i18nT("manageTemplates") : i18nT("newRowFromATemplate")}
+      description={managing ? i18nT("renameReorderOrDeleteThis") : i18nT("aNewRowStartsWith")}
       onClose={onClose}
       footer={
         <>
           {canManage && !empty ? (
             <Button variant="secondary" onClick={() => setManaging(!managing)} data-templates-manage="">
-              {managing ? "Done managing" : "Manage templates"}
+              {managing ? i18nT("doneManaging") : i18nT("manageTemplates")}
             </Button>
           ) : null}
           {/* A dismissal, secondary as Manage beside it (DESIGN-REVIEWER-3 item 6). */}
           <Button variant="secondary" onClick={onClose}>
-            Close
-          </Button>
+            {i18nT("closeAction")}</Button>
         </>
       }
     >
       {list === null ? (
-        <div className="h-16 animate-shimmer rounded-xl bg-sunken" role="status" aria-label="Loading templates" />
+        <div className="h-16 animate-shimmer rounded-xl bg-sunken" role="status" aria-label={i18nT("loadingTemplates")} />
       ) : empty ? (
         <p className="text-ui-sm text-ink-3" data-templates-empty="">
-          No templates yet.{canManage ? " Open a row and choose Save as a template to make one." : " This table's managers can make some."}
+          {i18nT("noTemplatesYet3")}{canManage ? i18nT("openARowAndChoose") : i18nT("thisTableSManagersCan")}
         </p>
       ) : (
         <ul className="-mx-2 space-y-0.5" data-row-templates="">
@@ -185,20 +187,20 @@ export function RowTemplatesSheet({
                   <input
                     defaultValue={t.name}
                     maxLength={120}
-                    aria-label={`Name of ${t.name}`}
+                    aria-label={i18nT("nameOf", { value0: (t.name) })}
                     onBlur={(e) => {
                       const name = e.target.value.trim()
                       if (name && name !== t.name) void change(t, { name })
                     }}
                     className={`${inputClass} my-1 flex-1`}
                   />
-                  <Button variant="ghost" size="icon-sm" aria-label={`Move ${t.name} up`} disabled={i === 0 || !!busy} onClick={() => moveTo(i, -1)}>
+                  <Button variant="ghost" size="icon-sm" aria-label={i18nT("moveUp", { value0: (t.name) })} disabled={i === 0 || !!busy} onClick={() => moveTo(i, -1)}>
                     <ArrowUp className="size-4" />
                   </Button>
-                  <Button variant="ghost" size="icon-sm" aria-label={`Move ${t.name} down`} disabled={i === list.length - 1 || !!busy} onClick={() => moveTo(i, 1)}>
+                  <Button variant="ghost" size="icon-sm" aria-label={i18nT("moveDown", { value0: (t.name) })} disabled={i === list.length - 1 || !!busy} onClick={() => moveTo(i, 1)}>
                     <ArrowDown className="size-4" />
                   </Button>
-                  <Button variant="ghost" size="icon-sm" aria-label={`Delete ${t.name}`} disabled={!!busy} onClick={() => void remove(t)}>
+                  <Button variant="ghost" size="icon-sm" aria-label={i18nT("delete2", { value0: (t.name) })} disabled={!!busy} onClick={() => void remove(t)}>
                     <Trash2 className="size-4 text-danger-ink" />
                   </Button>
                 </>
@@ -211,7 +213,7 @@ export function RowTemplatesSheet({
                   className="flex min-h-10 w-full items-center gap-2 rounded-md py-2 text-left text-ui text-ink outline-none focus-visible:focus-halo disabled:opacity-60 pointer-coarse:min-h-11"
                 >
                   <span className="min-w-0 flex-1 truncate font-medium">{t.name}</span>
-                  <span className="shrink-0 text-meta text-ink-3">{busy === t.id ? "Adding…" : `${Object.keys(t.cells ?? {}).length} cells`}</span>
+                  <span className="shrink-0 text-meta text-ink-3">{busy === t.id ? i18nT("adding") : i18nT("cells", { value0: (Object.keys(t.cells ?? {}).length) })}</span>
                 </button>
               )}
             </li>
@@ -225,6 +227,8 @@ export function RowTemplatesSheet({
 
 /** Save as a template: a record's cells under a name, for the table's managers. */
 export function SaveRowTemplate({ tableId, row, calls, onClose, onSaved }: { tableId: string; row: TableRow; calls: TemplateCalls; onClose(): void; onSaved(name: string): void }) {
+    const { t: i18nT } = useTranslation();
+  
   const [name, setName] = React.useState("")
   const [busy, setBusy] = React.useState(false)
   const [problem, setProblem] = React.useState<string | null>(null)
@@ -251,17 +255,15 @@ export function SaveRowTemplate({ tableId, row, calls, onClose, onSaved }: { tab
   }
   return (
     <SheetDialog
-      title="Save as a template"
-      description="New rows can start with this row's cells. Formulas and links work themselves out."
+      title={i18nT("saveAsATemplate")}
+      description={i18nT("newRowsCanStartWith")}
       onClose={onClose}
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
-            Cancel
-          </Button>
+            {i18nT("cancel")}</Button>
           <Button busy={busy} disabled={!name.trim()} onClick={() => void save()} data-template-save="">
-            Save template
-          </Button>
+            {i18nT("saveTemplate")}</Button>
         </>
       }
     >
@@ -271,7 +273,7 @@ export function SaveRowTemplate({ tableId, row, calls, onClose, onSaved }: { tab
           void save()
         }}
       >
-        <input autoFocus value={name} maxLength={120} onChange={(e) => setName(e.target.value)} placeholder="Weekly check-in" aria-label="Template name" className={inputClass} />
+        <input autoFocus value={name} maxLength={120} onChange={(e) => setName(e.target.value)} placeholder={i18nT("weeklyCheckIn")} aria-label={i18nT("templateName")} className={inputClass} />
       </form>
       <Problem words={problem} />
     </SheetDialog>

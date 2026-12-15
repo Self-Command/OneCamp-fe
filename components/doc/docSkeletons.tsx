@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The docs home's skeletons (docs programme B5): the list's own cards or rows
 // while the first page loads, and the whole page while its code arrives. Kept
@@ -16,8 +17,10 @@ export const COLUMN = "mx-auto max-w-[1040px] px-4 sm:px-8"
 
 /** The list's own cards while the first page loads: the same grid, the same card shape. */
 export function DocGridSkeleton({ withCreateCard }: { withCreateCard: boolean }) {
+      const { t: i18nT } = useTranslation();
+    
     return (
-        <div role="status" aria-label="Loading docs" className="min-h-0 w-full flex-1" data-doc-skeleton="">
+        <div role="status" aria-label={i18nT("loadingDocs")} className="min-h-0 w-full flex-1" data-doc-skeleton="">
             <div className={cn(GRID, COLUMN, "pt-4 sm:pt-6")} aria-hidden="true">
                 {Array.from({ length: withCreateCard ? 4 : 3 }).map((_, i) =>
                     withCreateCard && i === 0 ? (
@@ -48,8 +51,10 @@ export function DocGridSkeleton({ withCreateCard }: { withCreateCard: boolean })
 
 /** The list's own rows while the first page loads: 36 px rows (56 on a phone) in the column. */
 export function DocRowsSkeleton({ rows = 8 }: { rows?: number }) {
+      const { t: i18nT } = useTranslation();
+    
     return (
-        <div role="status" aria-label="Loading docs" className="min-h-0 w-full flex-1 pt-3 sm:pt-4" data-doc-skeleton="rows">
+        <div role="status" aria-label={i18nT("loadingDocs")} className="min-h-0 w-full flex-1 pt-3 sm:pt-4" data-doc-skeleton="rows">
             <div className={COLUMN} aria-hidden="true">
                 {Array.from({ length: rows }, (_, i) => (
                     <div key={i} className="flex h-14 items-center gap-2.5 px-2 sm:h-9">
@@ -65,12 +70,14 @@ export function DocRowsSkeleton({ rows = 8 }: { rows?: number }) {
 
 /** The docs home while its code arrives: the title row, the tabs and the cards, at their real sizes. */
 export function DocsHomeSkeleton() {
+      const { t: i18nT } = useTranslation();
+    
     return (
         <div className="flex h-full min-h-0 flex-col" data-docs-page="" aria-busy="true">
             <div className="mx-auto w-full max-w-[1040px] shrink-0 px-4 sm:px-8 sm:pt-8" aria-hidden="true">
                 <div className="flex min-h-14 items-center gap-3 max-sm:hidden">
                     <div className="min-w-0 flex-1">
-                        <h1 className="text-title-1 text-ink">Docs</h1>
+                        <h1 className="text-title-1 text-ink">{i18nT("docs")}</h1>
                         <p className="mt-0.5 text-ui text-ink-2">&nbsp;</p>
                     </div>
                     <Skeleton className="h-8 w-60 rounded-lg" />

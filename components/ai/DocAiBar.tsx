@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * The doc AI bar (docs programme B9, ai-search-io P0-5 and §2; AI edition
@@ -135,6 +136,8 @@ export function placeOf(editor: Editor, request: BarRequest): { from: number; to
 }
 
 export default function DocAiBar({ editor, docId, request, sheet = false }: DocAiBarProps) {
+    const { t: i18nT } = useTranslation();
+  
   const [query, setQuery] = React.useState(request.prompt && !request.action ? request.prompt : "")
   const [view, setView] = React.useState<View>("menu")
   const [active, setActive] = React.useState(0)
@@ -425,7 +428,7 @@ export default function DocAiBar({ editor, docId, request, sheet = false }: DocA
     <div
       // On a phone the sheet is the dialog, named Ask AI; the bar is its content.
       role={sheet ? undefined : "dialog"}
-      aria-label={sheet ? undefined : "Ask AI"}
+      aria-label={sheet ? undefined : i18nT("askAI")}
       data-doc-ai-bar=""
       className={cn(
         "flex flex-col overflow-hidden bg-raised text-ink",
@@ -439,7 +442,7 @@ export default function DocAiBar({ editor, docId, request, sheet = false }: DocA
           ) : (
             <button
               type="button"
-              aria-label="Back to the actions"
+              aria-label={i18nT("backToTheActions")}
               onClick={() => (view === "menu" ? setAskMode(false) : setView("menu"), setQuery(""), inputRef.current?.focus())}
               className="-ml-1 inline-flex size-6 shrink-0 items-center justify-center rounded-md text-ink-3 outline-none hover:bg-hover hover:text-ink focus-visible:ring-2 focus-visible:ring-brand"
             >
@@ -475,7 +478,7 @@ export default function DocAiBar({ editor, docId, request, sheet = false }: DocA
       {line && sheet && view !== "run" && view !== "tasks" && <ModelUnder line={line} />}
 
       {(view === "menu" || view === "tone" || view === "language") && options.length > 0 && (
-        <ul id={listId} role="listbox" aria-label="Actions" className={cn("overflow-y-auto p-1", sheet ? "max-h-[50dvh]" : "max-h-[min(320px,40vh)]")}>
+        <ul id={listId} role="listbox" aria-label={i18nT("actions")} className={cn("overflow-y-auto p-1", sheet ? "max-h-[50dvh]" : "max-h-[min(320px,40vh)]")}>
           {options.map((o, i) => {
             const first = i === 0 || options[i - 1].group !== o.group
             const Icon = o.icon
@@ -532,8 +535,8 @@ export default function DocAiBar({ editor, docId, request, sheet = false }: DocA
           }}
           onCopy={() =>
             navigator.clipboard.writeText(runState?.text ?? "").then(
-              () => toast({ title: "Copied" }),
-              () => toast({ title: "Couldn't copy: the browser didn't allow it.", variant: "destructive" }),
+              () => toast({ title: i18nT("copied") }),
+              () => toast({ title: i18nT("couldnTCopyTheBrowser2"), variant: "destructive" }),
             )
           }
           onPanel={continueInPanel}
@@ -545,7 +548,7 @@ export default function DocAiBar({ editor, docId, request, sheet = false }: DocA
         <div onKeyDown={(e) => e.key === "Escape" && (e.preventDefault(), close())} data-escape-own="">
           <div className="flex h-10 items-center gap-2 bg-[color-mix(in_oklab,var(--agent-muted)_70%,var(--raised))] px-3">
             <ListTodo className="size-4 shrink-0 text-agent" aria-hidden="true" />
-            <span className="min-w-0 flex-1 truncate text-ui text-ink">Action items in this doc</span>
+            <span className="min-w-0 flex-1 truncate text-ui text-ink">{i18nT("actionItemsInThisDoc")}</span>
             {line && <span className="max-w-[45%] shrink-0 truncate text-meta text-ink-3">{line}</span>}
           </div>
           <DocAiTasks editor={editor} docId={docId} onDone={() => closeAiBar(editor)} />
@@ -554,10 +557,10 @@ export default function DocAiBar({ editor, docId, request, sheet = false }: DocA
 
       {!sheet && (view === "menu" || view === "tone" || view === "language") && (
         <p className="flex items-center gap-3 border-t border-line px-3 py-1.5 text-micro text-ink-3" aria-hidden="true">
-          <span>↑↓ to pick</span>
-          <span>⏎ to run</span>
-          <span>⌘⏎ continue in the panel</span>
-          <span className="ml-auto">Esc to close</span>
+          <span>{i18nT("toPick")}</span>
+          <span>{i18nT("toRun")}</span>
+          <span>{i18nT("continueInThePanel")}</span>
+          <span className="ml-auto">{i18nT("escToClose")}</span>
         </p>
       )}
     </div>
@@ -590,6 +593,8 @@ function RunCard({
   onPanel(): void
   onClose(): void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const ref = React.useRef<HTMLDivElement>(null)
   const working = state.phase === "preparing" || state.phase === "waiting" || state.phase === "streaming"
   React.useEffect(() => {
@@ -638,8 +643,8 @@ function RunCard({
           <button
             type="button"
             onClick={onStop}
-            aria-label="Stop"
-            title="Stop (Esc)"
+            aria-label={i18nT("stop")}
+            title={i18nT("stopEsc")}
             className="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-ink-3 outline-none hover:bg-hover hover:text-ink focus-visible:ring-2 focus-visible:ring-brand"
           >
             <Square className="size-3.5" />
@@ -657,25 +662,20 @@ function RunCard({
         <div className="flex flex-wrap items-center gap-1 border-t border-line px-2 py-1.5">
           {answer && canInsert && (
             <BarButton onClick={onInsert} primary>
-              <CornerDownLeft className="size-3.5" aria-hidden="true" /> Insert below
-            </BarButton>
+              <CornerDownLeft className="size-3.5" aria-hidden="true" /> {i18nT("insertBelow")}</BarButton>
           )}
           {answer && (
             <BarButton onClick={onCopy}>
-              <Copy className="size-3.5" aria-hidden="true" /> Copy
-            </BarButton>
+              <Copy className="size-3.5" aria-hidden="true" /> {i18nT("copy2")}</BarButton>
           )}
           <BarButton onClick={onRetry}>
-            <RotateCcw className="size-3.5" aria-hidden="true" /> Try again
-          </BarButton>
+            <RotateCcw className="size-3.5" aria-hidden="true" /> {i18nT("tryAgain")}</BarButton>
           {answer && (
             <BarButton onClick={onPanel}>
-              <ArrowRightToLine className="size-3.5" aria-hidden="true" /> Continue in panel
-            </BarButton>
+              <ArrowRightToLine className="size-3.5" aria-hidden="true" /> {i18nT("continueInPanel")}</BarButton>
           )}
           <BarButton onClick={onClose} className="ml-auto">
-            Close
-          </BarButton>
+            {i18nT("closeAction")}</BarButton>
         </div>
       )}
     </div>

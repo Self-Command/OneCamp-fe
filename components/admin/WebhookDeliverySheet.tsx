@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -66,6 +67,8 @@ export function WebhookDeliverySheet({
   secret?: string
   onCopy: (text: string) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const requestShown = maskSecrets(log?.request_body, [secret])
   const responseShown = maskSecrets(log?.response_body, [secret])
   return (
@@ -74,15 +77,14 @@ export function WebhookDeliverySheet({
         <SheetHeader className="flex-shrink-0">
           <SheetTitle className="flex items-center gap-2.5 text-base">
             <Terminal className="size-4 text-ink-3" aria-hidden="true" />
-            Delivery
-          </SheetTitle>
+            {i18nT("delivery")}</SheetTitle>
           <SheetDescription asChild>
             <div>
               {log && (
                 <span className="flex flex-wrap items-center gap-2">
                   <NeutralChip className="font-mono">{log.event_type}</NeutralChip>
                   <span className="text-muted-foreground">{shortDateTime(new Date(log.created_at))}</span>
-                  <StateWord tone={log.success ? "success" : "danger"}>{log.success ? "Delivered" : "Failed"}</StateWord>
+                  <StateWord tone={log.success ? "success" : "danger"}>{log.success ? i18nT("delivered") : i18nT("failed3")}</StateWord>
                 </span>
               )}
             </div>
@@ -92,44 +94,43 @@ export function WebhookDeliverySheet({
         {log && (
           <Tabs defaultValue="overview" className="flex-1 min-h-0 flex flex-col mt-4">
             <TabsList className="grid w-full grid-cols-3 flex-shrink-0">
-              <TabsTrigger value="overview">Overview</TabsTrigger>
-              <TabsTrigger value="request">Request</TabsTrigger>
-              <TabsTrigger value="response">Response</TabsTrigger>
+              <TabsTrigger value="overview">{i18nT("overview")}</TabsTrigger>
+              <TabsTrigger value="request">{i18nT("request")}</TabsTrigger>
+              <TabsTrigger value="response">{i18nT("response")}</TabsTrigger>
             </TabsList>
 
             <TabsContent value="overview" className="flex-1 min-h-0 overflow-y-auto mt-3 data-[state=active]:flex data-[state=active]:flex-col">
               <DeliveryToolbar
                 icon={ListChecks}
-                label="Summary"
+                label={i18nT("summary")}
                 action={
                   <Button variant="ghost" size="sm" className="h-8 text-xs" onClick={() => onCopy(log.id)}>
-                    <Copy className="mr-1 h-3 w-3" /> Copy ID
-                  </Button>
+                    <Copy className="mr-1 h-3 w-3" /> {i18nT("copyID")}</Button>
                 }
               />
               <dl className="space-y-2">
                 <div className={fieldRow("center", "mb-0 min-h-8")}>
-                  <dt className={fieldLabel}>Answer</dt>
+                  <dt className={fieldLabel}>{i18nT("answer")}</dt>
                   <dd className={cn("font-mono text-sm font-medium", log.response_status && log.response_status >= 200 && log.response_status < 300 ? "text-success-ink" : "text-danger-ink")}>
-                    {log.response_status ?? "Not recorded"}
+                    {log.response_status ?? i18nT("notRecorded")}
                   </dd>
                 </div>
                 <div className={fieldRow("center", "mb-0 min-h-8")}>
-                  <dt className={fieldLabel}>Took</dt>
-                  <dd className="text-sm tabular-nums">{log.duration_ms !== undefined ? `${log.duration_ms} ms` : "Not recorded"}</dd>
+                  <dt className={fieldLabel}>{i18nT("took2")}</dt>
+                  <dd className="text-sm tabular-nums">{log.duration_ms !== undefined ? i18nT("ms", { value0: (log.duration_ms) }) : i18nT("notRecorded")}</dd>
                 </div>
                 <div className={fieldRow("center", "mb-0 min-h-8")}>
-                  <dt className={fieldLabel}>Event</dt>
+                  <dt className={fieldLabel}>{i18nT("event")}</dt>
                   <dd className="text-sm">{log.event_type}</dd>
                 </div>
                 <div className={fieldRow("center", "mb-0 min-h-8")}>
-                  <dt className={fieldLabel}>Delivery ID</dt>
+                  <dt className={fieldLabel}>{i18nT("deliveryID")}</dt>
                   <dd className="truncate font-mono text-xs" translate="no">{log.id}</dd>
                 </div>
               </dl>
               {log.error_message && (
                 <div className="cx-wh-code mt-3 px-3 py-2.5 font-sans text-xs text-danger-ink">
-                  <span className="mb-0.5 block font-medium">What went wrong</span>
+                  <span className="mb-0.5 block font-medium">{i18nT("whatWentWrong")}</span>
                   {maskSecrets(log.error_message, [secret]).text}
                 </div>
               )}
@@ -138,30 +139,28 @@ export function WebhookDeliverySheet({
             <TabsContent value="request" className="flex-1 min-h-0 overflow-y-auto mt-3 data-[state=active]:flex data-[state=active]:flex-col">
               <DeliveryToolbar
                 icon={FileJson}
-                label={`Request body${hiddenWords(requestShown.hidden)}`}
+                label={i18nT("requestBody", { value0: (hiddenWords(requestShown.hidden)) })}
                 action={
                   <Button variant="ghost" size="sm" className="h-8 text-xs" onClick={() => onCopy(requestShown.text)}>
-                    <Copy className="mr-1 h-3 w-3" /> Copy
-                  </Button>
+                    <Copy className="mr-1 h-3 w-3" /> {i18nT("copy2")}</Button>
                 }
               />
               <pre className="cx-wh-code cx-wh-pre p-3 overflow-x-auto font-mono whitespace-pre-wrap flex-1">
-                {requestShown.text || "No request body was recorded."}
+                {requestShown.text || i18nT("noRequestBodyWasRecorded")}
               </pre>
             </TabsContent>
 
             <TabsContent value="response" className="flex-1 min-h-0 overflow-y-auto mt-3 data-[state=active]:flex data-[state=active]:flex-col">
               <DeliveryToolbar
                 icon={FileJson}
-                label={`Response body${hiddenWords(responseShown.hidden)}`}
+                label={i18nT("responseBody", { value0: (hiddenWords(responseShown.hidden)) })}
                 action={
                   <Button variant="ghost" size="sm" className="h-8 text-xs" onClick={() => onCopy(responseShown.text)}>
-                    <Copy className="mr-1 h-3 w-3" /> Copy
-                  </Button>
+                    <Copy className="mr-1 h-3 w-3" /> {i18nT("copy2")}</Button>
                 }
               />
               <pre className="cx-wh-code cx-wh-pre p-3 overflow-x-auto font-mono whitespace-pre-wrap flex-1">
-                {responseShown.text || "No response body was recorded."}
+                {responseShown.text || i18nT("noResponseBodyWasRecorded")}
               </pre>
             </TabsContent>
           </Tabs>

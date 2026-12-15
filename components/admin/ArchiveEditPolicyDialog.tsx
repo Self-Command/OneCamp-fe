@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useState, useEffect, useId, useRef } from "react"
 import { Button } from "@/components/ui/button"
@@ -50,6 +51,8 @@ function days(raw: string): number | null {
  * were. What a number is missing is said under it, where it was a toast.
  */
 export default function ArchiveEditPolicyDialog({ open, onOpenChange, onSuccess, policy }: Props) {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const ids = useId()
 
@@ -106,11 +109,11 @@ export default function ArchiveEditPolicyDialog({ open, onOpenChange, onSuccess,
         },
         OWN_ERRORS,
       )
-      toast({ title: "Archive rules saved", description: `For ${name}.` })
+      toast({ title: i18nT("archiveRulesSaved"), description: i18nT("for2", { value0: (name) }) })
       onSuccess()
       onOpenChange(false)
     } catch (err: unknown) {
-      setProblem(archiveProblem(err, "Couldn't save the rules. Check the numbers and try again."))
+      setProblem(archiveProblem(err, i18nT("couldnTSaveTheRules")))
     } finally {
       setSaving(false)
     }
@@ -122,13 +125,13 @@ export default function ArchiveEditPolicyDialog({ open, onOpenChange, onSuccess,
     <Dialog open={open} onOpenChange={(o) => !saving && onOpenChange(o)}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Archive rules for {name}</DialogTitle>
-          <DialogDescription>Archived items are hidden, not deleted, and can be restored.</DialogDescription>
+          <DialogTitle>{i18nT("archiveRulesFor")}{" "}{name}</DialogTitle>
+          <DialogDescription>{i18nT("archivedItemsAreHiddenNot2")}</DialogDescription>
         </DialogHeader>
         <SettingsList className="my-2">
           <SettingRow
-            label="Archive items older than (days)"
-            description={`From ${RANGE} days.`}
+            label={i18nT("archiveItemsOlderThanDays")}
+            description={i18nT("fromDays", { value0: (RANGE) })}
             controlId={`${ids}-retention`}
           >
             <div className="flex flex-col items-start gap-1 sm:items-end">
@@ -156,26 +159,26 @@ export default function ArchiveEditPolicyDialog({ open, onOpenChange, onSuccess,
             </div>
           </SettingRow>
           <SwitchRow
-            label="Archive automatically"
-            description="Once an hour, OneCamp archives what is older than this. Off: only when you press Archive now."
+            label={i18nT("archiveAutomatically")}
+            description={i18nT("onceAnHourOneCampArchives")}
             checked={autoArchive}
             onChange={setAutoArchive}
           />
           {isTasks && (
             <SwitchRow
-              label="Only archive finished tasks"
-              description="Open tasks stay, however old they are."
+              label={i18nT("onlyArchiveFinishedTasks")}
+              description={i18nT("openTasksStayHoweverOld")}
               checked={completedTasks}
               onChange={setCompletedTasks}
             />
           )}
           {canPurge && (
             <SettingRow
-              label="Delete from storage after (days)"
+              label={i18nT("deleteFromStorageAfterDays")}
               description={
                 purgeNow
-                  ? `0 keeps archived ${name}, so they can be restored. From ${RANGE}: deleted for good that long after archiving, which frees disk and can't be undone.`
-                  : `Archived ${name} are deleted for good ${purgeAfterDays.trim()} days after archiving. This frees disk and can't be undone.`
+                  ? i18nT("t0KeepsArchivedSoThey", { value0: (name), value1: (RANGE) })
+                  : i18nT("archivedAreDeletedForGood", { value0: (name), value1: (purgeAfterDays.trim()) })
               }
               controlId={`${ids}-purge`}
             >
@@ -212,10 +215,9 @@ export default function ArchiveEditPolicyDialog({ open, onOpenChange, onSuccess,
         )}
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>
-            Cancel
-          </Button>
+            {i18nT("cancel")}</Button>
           <Button onClick={handleSubmit} busy={saving}>
-            {saving ? "Saving…" : "Save"}
+            {saving ? i18nT("saving") : i18nT("save")}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Filter by tag's panel (miro-07 5): the board's tags to pick from, and, pinned under them once a tag is picked, how
 // many notes stay, Clear and Select these. Its own module, loaded when the panel first opens; the veil and the pill
@@ -34,6 +35,8 @@ export default function TagFilterPanel({
   editable: boolean
   onClose: () => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const all = useSceneElements<SceneElement>(api)
   const known = React.useMemo(() => boardTags(all), [all])
   const kept = React.useMemo(() => notesTagged(all, tags), [all, tags])
@@ -54,16 +57,14 @@ export default function TagFilterPanel({
     tags.length > 0 && (
       <div data-tag-filter-foot="" className={sheet ? "flex flex-col gap-2" : "flex items-center gap-2"}>
         <p className={sheet ? "text-meta tabular-nums text-ink-2" : "flex-1 text-meta tabular-nums text-ink-2"} role="status">
-          {kept.length === 1 ? "1 note" : `${kept.length} notes`}
+          {kept.length === 1 ? i18nT("t1Note") : i18nT("notes2", { value0: (kept.length) })}
         </p>
         <div className={sheet ? "flex gap-2" : "contents"}>
           <Button variant={sheet ? "secondary" : "ghost"} size={sheet ? "lg" : "sm"} className={sheet ? "h-11 flex-1" : undefined} onClick={() => onTags([])}>
-            Clear
-          </Button>
+            {i18nT("clear2")}</Button>
           {editable && kept.length > 0 && (
             <Button variant={sheet ? "default" : "secondary"} size={sheet ? "lg" : "sm"} className={sheet ? "h-11 flex-1" : undefined} onClick={() => select(sheet)}>
-              Select these
-            </Button>
+              {i18nT("selectThese")}</Button>
           )}
         </div>
       </div>
@@ -72,14 +73,14 @@ export default function TagFilterPanel({
   return (
     <BoardSidePanel {...SIDE_PANELS.tagFilter()} footer={footer} onClose={onClose}>
       {known.length === 0 ? (
-        <p className="px-1.5 py-2 text-ui-sm text-ink-3">No tags on this board yet. Tag notes from the notes bar.</p>
+        <p className="px-1.5 py-2 text-ui-sm text-ink-3">{i18nT("noTagsOnThisBoard")}</p>
       ) : (
         <>
-          <p className="px-1.5 text-meta text-ink-3">Notes without these tags fade back, on your screen only.</p>
-          <ul aria-label="Filter by these tags" data-touch-group="24" className="mt-[var(--touch-gap,0.5rem)] flex flex-wrap gap-1 px-1.5">
+          <p className="px-1.5 text-meta text-ink-3">{i18nT("notesWithoutTheseTagsFade")}</p>
+          <ul aria-label={i18nT("filterByTheseTags")} data-touch-group="24" className="mt-[var(--touch-gap,0.5rem)] flex flex-wrap gap-1 px-1.5">
             {known.map(({ tag, count }) => (
               <li key={tag}>
-                <ToggleChip tone="neutral" pressed={on.has(tagKey(tag))} onPressedChange={() => toggle(tag)} title={count === 1 ? "1 note" : `${count} notes`}>
+                <ToggleChip tone="neutral" pressed={on.has(tagKey(tag))} onPressedChange={() => toggle(tag)} title={count === 1 ? i18nT("t1Note") : i18nT("notes2", { value0: (count) })}>
                   <HueDot hue={tagHues.hueOf(tag)} />
                   {tag}
                   <span aria-hidden="true" className="tabular-nums text-ink-3">

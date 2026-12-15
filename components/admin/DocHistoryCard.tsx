@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // How long docs keep their history (docs H1): the workspace's
 // docs.history.days, a year unless an admin chooses otherwise, never under 30
@@ -38,6 +39,8 @@ export function historyMeaning(days: number): string {
 }
 
 function HistoryRow({ info }: { info: PolicyInfo }) {
+    const { t: i18nT } = useTranslation();
+  
   const saved = Number(info.value) || 365
   const [pending, setPending] = useState<number | null>(null)
   const { status, run } = useSaveStatus()
@@ -59,7 +62,7 @@ function HistoryRow({ info }: { info: PolicyInfo }) {
   }
   return (
     <SettingRow
-      label="Keep doc history for"
+      label={i18nT("keepDocHistoryFor")}
       description={
         <span data-history-meaning="">
           {historyMeaning(shown)}
@@ -69,7 +72,7 @@ function HistoryRow({ info }: { info: PolicyInfo }) {
       status={status}
     >
       <Select value={String(shown)} onValueChange={(v) => Number(v) !== saved && void choose(Number(v))} disabled={status.state === "saving"}>
-        <SelectTrigger id="doc-history-days" aria-label="Keep doc history for" className="w-36">
+        <SelectTrigger id="doc-history-days" aria-label={i18nT("keepDocHistoryFor")} className="w-36">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -85,12 +88,14 @@ function HistoryRow({ info }: { info: PolicyInfo }) {
 }
 
 export default function DocHistoryCard() {
+    const { t: i18nT } = useTranslation();
+  
   const policies = useFetch<{ data: PolicyInfo[] }>(ADMIN_POLICIES_KEY, undefined, undefined, OWN_ERRORS)
   const info = (policies.data?.data ?? []).find((p) => p.key === HISTORY_DAYS)
   let body: React.ReactNode
   if (!policies.data && !policies.isError) {
     body = (
-      <SettingsCard aria-label="Loading the doc history setting">
+      <SettingsCard aria-label={i18nT("loadingTheDocHistorySetting")}>
         <SettingsRowsSkeleton rows={1} control="button" />
       </SettingsCard>
     )
@@ -109,13 +114,12 @@ export default function DocHistoryCard() {
           <HistoryRow info={info} />
         </SettingsCard>
         <p className="mt-2 px-1 text-meta text-ink-3" data-history-tidy="">
-          A shorter time takes effect at the next tidy, within six hours, so a change can be put back before anything goes.
-        </p>
+          {i18nT("aShorterTimeTakesEffect")}</p>
       </>
     )
   }
   return (
-    <SettingsSection title="Doc history" description="Every doc keeps its versions, who made each change, and a way back to any of them.">
+    <SettingsSection title={i18nT("docHistory")} description={i18nT("everyDocKeepsItsVersions")}>
       {body}
     </SettingsSection>
   )

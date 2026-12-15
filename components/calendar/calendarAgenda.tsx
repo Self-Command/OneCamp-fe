@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { memo } from "react";
 import { differenceInCalendarDays, differenceInMinutes, format, isSameDay, isToday, isTomorrow, parseISO, subMinutes } from "date-fns";
@@ -105,14 +106,16 @@ export const CalendarAgenda = memo(function CalendarAgenda({
   /** What an empty list says: the desktop agenda names its window. */
   emptyTitle?: string;
 }) {
+    const { t: i18nT } = useTranslation();
+  
   // The same quiet treatment a free week, day or month gets on the grids.
   if (days.length === 0) {
     return (
       <EmptyState
         illustration={<SpotCalendar />}
         title={emptyTitle}
-        description="Events you create and tasks with dates show up here."
-        action={onNewEvent && desktop ? <Button variant="secondary" size="sm" onClick={onNewEvent}>New event</Button> : undefined}
+        description={i18nT("eventsYouCreateAndTasks")}
+        action={onNewEvent && desktop ? <Button variant="secondary" size="sm" onClick={onNewEvent}>{i18nT("newEvent2")}</Button> : undefined}
         className="pt-16"
       />
     );
@@ -128,7 +131,7 @@ export const CalendarAgenda = memo(function CalendarAgenda({
         const today = isToday(day);
         return (
           <section key={day.toISOString()} aria-label={dayLabel(day)}>
-            {gap > 0 ? <p className={cn("pt-3 text-meta text-ink-3", desktop ? "px-1" : "px-4")}>{gap === 1 ? "1 quiet day" : `${gap} quiet days`}</p> : null}
+            {gap > 0 ? <p className={cn("pt-3 text-meta text-ink-3", desktop ? "px-1" : "px-4")}>{gap === 1 ? i18nT("t1QuietDay") : i18nT("quietDays", { value0: (gap) })}</p> : null}
             <h2 className={cn("sticky top-0 z-10 flex h-10 items-center gap-2 bg-sheet text-ui-sm font-semibold", desktop ? "px-1" : "px-4", today ? "text-ink" : "text-ink-2")}>
               {today ? (
                 <span aria-hidden="true" className="flex size-6 items-center justify-center rounded-full text-micro font-semibold tabular-nums text-brand-text ring-[1.5px] ring-inset ring-brand">
@@ -193,8 +196,7 @@ export const CalendarAgenda = memo(function CalendarAgenda({
                       {link && (live || soon) ? (
                         <Button asChild variant="secondary" size="xs" className="pointer-coarse:h-11" onClick={(e) => e.stopPropagation()}>
                           <a href={link} {...(call?.own ? {} : { target: "_blank", rel: "noopener noreferrer" })}>
-                            Join
-                          </a>
+                            {i18nT("join")}</a>
                         </Button>
                       ) : null}
                     </button>

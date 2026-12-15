@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * Slides control on a call's stage (meet-14, as Meet's slide controls and
@@ -155,6 +156,8 @@ const ARROW = `${STAGE_OVERLAY} grid size-8 shrink-0 place-items-center focus-vi
 const WHOLE = "*"
 
 function SlideMover({ api, deck, slide, act, stage, refit }: { api: SlideScene; deck: readonly Slide[]; slide: string; act: CallAct; stage: React.RefObject<HTMLElement | null>; refit: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const { go, from } = useSlideMoves(act, slide)
   const step = useSlideSteps(api, stage, deck, from, (to) => void go(to))
   const place = slidePlace(deck, slide)
@@ -171,16 +174,15 @@ function SlideMover({ api, deck, slide, act, stage, refit }: { api: SlideScene; 
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className={`${CALL_SURFACE} max-h-[min(26rem,var(--radix-dropdown-menu-content-available-height))] w-64 overflow-y-auto`}>
-          <DropdownMenuLabel className="text-meta font-normal text-ink-3">Show everyone</DropdownMenuLabel>
+          <DropdownMenuLabel className="text-meta font-normal text-ink-3">{i18nT("showEveryone")}</DropdownMenuLabel>
           <DropdownMenuRadioGroup value={place ? slide : WHOLE}>
             <DropdownMenuRadioItem value={WHOLE} onSelect={() => pick("")}>
-              Whole board
-            </DropdownMenuRadioItem>
+              {i18nT("wholeBoard")}</DropdownMenuRadioItem>
             <DropdownMenuSeparator />
             {deck.map((s, i) => (
               <DropdownMenuRadioItem key={s.id} value={s.id} onSelect={() => pick(s.id)} className="gap-2">
                 <span className="w-5 shrink-0 text-right tabular-nums text-ink-3">{i + 1}</span>
-                <span className="truncate">{s.name || "Untitled frame"}</span>
+                <span className="truncate">{s.name || i18nT("untitledFrame")}</span>
               </DropdownMenuRadioItem>
             ))}
           </DropdownMenuRadioGroup>
@@ -216,6 +218,8 @@ export function StageSlides({
   /** The stage's frame: the arrow keys move slides from inside it. */
   stage: React.RefObject<HTMLElement | null>
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const deck = useBoardDeck(api, doc)
   if (deck.length === 0) return null
   const place = slidePlace(deck, slide)
@@ -229,10 +233,10 @@ export function StageSlides({
           type="button"
           data-touch-target
           className={`${STAGE_OVERLAY} pointer-events-auto flex h-8 shrink-0 items-center px-2.5 text-ui-sm tabular-nums focus-visible:outline-2 focus-visible:outline-brand`}
-          aria-label={`${said}: show it again`}
+          aria-label={i18nT("showItAgain", { value0: (said) })}
           onClick={refit}
         >
-          Slide {place.at} of {place.of}
+          {i18nT("slide")}{" "}{place.at} {i18nT("of")}{" "}{place.of}
         </button>
       ) : null}
       <span className="sr-only" aria-live="polite">

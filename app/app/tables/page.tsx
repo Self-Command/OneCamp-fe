@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import Link from "next/link"
@@ -84,6 +85,8 @@ function pageKey(e: KeyboardEvent): boolean {
  * as the page's main action).
  */
 export default function TablesPage() {
+    const { t: i18nT } = useTranslation();
+  
   const router = useRouter()
   const { toast } = useToast()
   const confirm = useConfirm()
@@ -155,7 +158,7 @@ export default function TablesPage() {
     setGenerating(p)
     try {
       const t = await generateTable(p)
-      toast({ title: `Created "${t.name}"` })
+      toast({ title: i18nT("created", { value0: (t.name) }) })
       // Marked as made by AI: the table is private, and its page says why.
       router.push(tablePath(t.id, { made: "ai" }))
     } catch {
@@ -167,9 +170,9 @@ export default function TablesPage() {
 
   const handleDelete = (t: DataTable) => {
     confirm({
-      title: `Delete the table "${t.name}"?`,
-      description: "It's removed for everyone, and kept in the trash with its rows and columns.",
-      confirmText: "Delete table",
+      title: i18nT("deleteTheTable", { value0: (t.name) }),
+      description: i18nT("itSRemovedForEveryone"),
+      confirmText: i18nT("deleteTable"),
       destructive: true,
       onConfirm: async () => {
         try {
@@ -205,7 +208,7 @@ export default function TablesPage() {
       const { exportAllTables } = await import("@/lib/tables/exportAll")
       await exportAllTables(toast)
     } catch {
-      toast({ tone: "error", variant: "destructive", title: "Couldn't export the tables", description: "Check your connection and try again." })
+      toast({ tone: "error", variant: "destructive", title: i18nT("couldnTExportTheTables"), description: i18nT("checkYourConnectionAndTry") })
     } finally {
       setExportingAll(false)
     }
@@ -244,7 +247,7 @@ export default function TablesPage() {
           <input
             autoFocus
             defaultValue={t.name}
-            aria-label="Table name"
+            aria-label={i18nT("tableName")}
             maxLength={120}
             onBlur={(e) => void handleRename(t, e.target.value)}
             data-escape-own=""
@@ -276,7 +279,7 @@ export default function TablesPage() {
           <Button
             variant="ghost"
             size="icon"
-            aria-label={`More for ${t.name}`}
+            aria-label={i18nT("moreFor", { value0: (t.name) })}
             className="pointer-events-none size-7 shrink-0 text-ink-3 opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 focus-visible:pointer-events-auto focus-visible:opacity-100 data-[state=open]:pointer-events-auto data-[state=open]:opacity-100 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:size-11 [@media(hover:none)]:opacity-100"
           >
             <MoreHorizontal className="size-4" />
@@ -297,22 +300,18 @@ export default function TablesPage() {
         >
           <DropdownMenuItem asChild>
             <Link href={tablePath(t.id)}>
-              <ArrowUpRight /> Open
-            </Link>
+              <ArrowUpRight /> {i18nT("open")}</Link>
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => (renameNext.current = t.id)}>
-            <Pencil /> Rename
-          </DropdownMenuItem>
+            <Pencil /> {i18nT("rename")}</DropdownMenuItem>
           {grouped && t.can_manage ? (
             <DropdownMenuItem onSelect={() => moveTo(t)} onPointerEnter={warmBases} onFocus={warmBases}>
               {/* The bases' own icon (BaseSheets' Start here): ArrowUpRight is Open's, one line above, "goes to another page" (DESIGN-REVIEWER-3 item 7). */}
-              <Layers /> Move to base…
-            </DropdownMenuItem>
+              <Layers /> {i18nT("moveToBase")}</DropdownMenuItem>
           ) : null}
           <DropdownMenuSeparator />
           <DropdownMenuItem className="text-danger-ink focus:text-danger-ink" onSelect={() => handleDelete(t)}>
-            <Trash2 /> Delete
-          </DropdownMenuItem>
+            <Trash2 /> {i18nT("delete")}</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     </li>
@@ -323,7 +322,7 @@ export default function TablesPage() {
     <div className="mx-auto w-full max-w-[944px] px-4 pb-16 pt-6 sm:px-8 sm:pt-8" data-tables-page="">
       <div className="flex flex-wrap items-center gap-3 pb-5">
         <div className="min-w-0 flex-1">
-          <h1 className="text-title-1 text-ink">Tables</h1>
+          <h1 className="text-title-1 text-ink">{i18nT("tables")}</h1>
           {count > 0 ? (
             <p className="mt-0.5 text-ui text-ink-2">
               {count} {count === 1 ? "table" : "tables"}
@@ -343,35 +342,34 @@ export default function TablesPage() {
                 e.currentTarget.blur()
               }
             })}
-            aria-label="Search tables"
-            placeholder="Search tables"
+            aria-label={i18nT("searchTables")}
+            placeholder={i18nT("searchTables")}
             className="min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-ink-3"
           />
           <kbd className="kbd">/</kbd>
         </label>
         <div data-page-actions="" className="flex flex-wrap items-center gap-3">
           {count > 0 ? (
-            <Button variant="ghost" size="icon-sm" aria-label="Export all tables" title="Export all tables to Excel" busy={exportingAll} onClick={() => void exportAll()}>
+            <Button variant="ghost" size="icon-sm" aria-label={i18nT("exportAllTables")} title={i18nT("exportAllTablesToExcel")} busy={exportingAll} onClick={() => void exportAll()}>
               <Download className="size-4" />
             </Button>
           ) : null}
-          <Button variant="ghost" size="icon-sm" aria-label="Trash" title="Deleted tables" onPointerEnter={warmTrash} onFocus={warmTrash} onClick={() => setTrashOpen(true)}>
+          <Button variant="ghost" size="icon-sm" aria-label={i18nT("trash")} title={i18nT("deletedTables")} onPointerEnter={warmTrash} onFocus={warmTrash} onClick={() => setTrashOpen(true)}>
             <RotateCcw className="size-4" />
           </Button>
-          <Button variant="secondary" size="sm" className="gap-1.5" aria-label="Import a spreadsheet" onPointerEnter={warmImport} onFocus={warmImport} onClick={() => setImporting(true)}>
+          <Button variant="secondary" size="sm" className="gap-1.5" aria-label={i18nT("importASpreadsheet")} onPointerEnter={warmImport} onFocus={warmImport} onClick={() => setImporting(true)}>
             <Upload className="size-3.5" />
-            <span className="hidden sm:inline">Import</span>
+            <span className="hidden sm:inline">{i18nT("import")}</span>
           </Button>
           {/* New table, split as New doc is (components/doc/NewDocButton): its main half makes a blank table, the chevron offers a template. */}
           <div className="inline-flex shrink-0 items-stretch" data-new-table-button="">
             <Button onClick={handleCreate} busy={creating} size="sm" className="rounded-r-none">
               <Plus className="size-3.5" />
-              New table
-              <kbd className="kbd ml-0.5 hidden sm:inline-flex">T</kbd>
+              {i18nT("newTable")}<kbd className="kbd ml-0.5 hidden sm:inline-flex">T</kbd>
             </Button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button size="sm" aria-label="More ways to start a table" disabled={creating} className={splitMoreClass}>
+                <Button size="sm" aria-label={i18nT("moreWaysToStartA")} disabled={creating} className={splitMoreClass}>
                   {/* The chevron this page already draws, turned down: a new icon here would re-cut the chunks it shares (tplw234 WHY.md). */}
                   <ChevronRight className="size-3.5 rotate-90" />
                 </Button>
@@ -381,18 +379,15 @@ export default function TablesPage() {
                 <DropdownMenuItem asChild>
                   <Link href={TABLE_TEMPLATES_HREF}>
                     <ArrowUpRight className="text-ink-3" />
-                    From a template…
-                  </Link>
+                    {i18nT("fromATemplate")}</Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => setBaseSheet({ kind: "new" })} onPointerEnter={warmBases} onFocus={warmBases}>
                   <Plus className="text-ink-3" />
-                  New base…
-                </DropdownMenuItem>
+                  {i18nT("newBase")}</DropdownMenuItem>
                 {ai ? (
                   <DropdownMenuItem onSelect={() => setBaseSheet({ kind: "generate" })} onPointerEnter={warmBases} onFocus={warmBases}>
                     <Spark size={16} className="text-agent" />
-                    Base from a sentence…
-                  </DropdownMenuItem>
+                    {i18nT("baseFromASentence")}</DropdownMenuItem>
                 ) : null}
               </DropdownMenuContent>
             </DropdownMenu>
@@ -418,16 +413,15 @@ export default function TablesPage() {
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && !isComposingKey(e.nativeEvent) && !generating && handleGenerate()}
-              aria-label="Describe a table for AI to build"
-              placeholder="Describe a table and AI builds it: a hiring pipeline with stages and owners"
+              aria-label={i18nT("describeATableForAI")}
+              placeholder={i18nT("describeATableAndAI")}
               className="min-w-0 flex-1 truncate bg-transparent text-ui text-ink outline-none placeholder:text-ink-3"
               maxLength={2000}
               disabled={!!generating}
             />
             <Button size="sm" variant="secondary" onClick={handleGenerate} disabled={!!generating || !prompt.trim()} className="gap-1.5">
               {generating && <Loader2 className="size-3.5 animate-spin" />}
-              Generate
-            </Button>
+              {i18nT("generate")}</Button>
           </div>
           <div className="mb-6 flex flex-wrap gap-1.5">
             {SUGGESTIONS.map((s) => (
@@ -450,7 +444,7 @@ export default function TablesPage() {
       ) : null}
 
       {isLoading ? (
-        <div role="status" aria-label="Loading tables">
+        <div role="status" aria-label={i18nT("loadingTables")}>
           {Array.from({ length: 4 }).map((_, i) => (
             <div key={i} className="flex h-14 items-center gap-3 border-b border-line" aria-hidden="true">
               <Skeleton className="size-8 rounded-[9px]" />
@@ -468,19 +462,17 @@ export default function TablesPage() {
         <EmptyState
           tone="accent"
           illustration={<SpotImported hue={areaHue("tables")} />}
-          title="Make your first table"
-          description="Track anything: vendors, budgets, content, hiring."
+          title={i18nT("makeYourFirstTable")}
+          description={i18nT("trackAnythingVendorsBudgetsContent")}
           className="px-6 py-16"
           action={
             // Secondary: New table is already the page's one primary, above.
             <div className="flex flex-wrap justify-center gap-2">
               <Button size="sm" variant="secondary" onClick={handleCreate} disabled={creating} className="gap-1.5">
-                <Plus className="size-3.5" /> New table
-              </Button>
+                <Plus className="size-3.5" /> {i18nT("newTable")}</Button>
               <Button asChild size="sm" variant="secondary">
                 <Link href={TABLE_TEMPLATES_HREF}>
-                  <ArrowUpRight className="size-3.5" /> Start from a template
-                </Link>
+                  <ArrowUpRight className="size-3.5" /> {i18nT("startFromATemplate")}</Link>
               </Button>
             </div>
           }
@@ -488,12 +480,11 @@ export default function TablesPage() {
       ) : shown.length === 0 && !generating ? (
         <EmptyState
           illustration={<SpotSearch />}
-          title={`No tables match “${query.trim()}”`}
+          title={i18nT("noTablesMatch", { value0: (query.trim()) })}
           className="px-6 py-14"
           action={
             <Button size="sm" variant="secondary" onClick={() => setQuery("")}>
-              Clear search
-            </Button>
+              {i18nT("clearSearch")}</Button>
           }
         />
       ) : (
@@ -501,7 +492,7 @@ export default function TablesPage() {
           {generating ? (
             <li className="hue-dusk content-row-in flex h-14 items-center gap-3 rounded-lg px-3" aria-live="polite">
               <span className="size-8 shrink-0 animate-shimmer rounded-[9px] bg-agent-muted" aria-hidden="true" />
-              <span className="truncate text-ui text-ink-2">Building “{generating.slice(0, 60)}”…</span>
+              <span className="truncate text-ui text-ink-2">{i18nT("building")}{generating.slice(0, 60)}”…</span>
             </li>
           ) : null}
           {grouped ? null : shown.map(row)}

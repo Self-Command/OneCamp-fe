@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { Clapperboard, Users, Video } from "@/lib/icons"
 import {
@@ -36,6 +37,8 @@ export function GroupChatOptionsDrawer({
     setOpenState,
     grpId,
 }: GroupChatOptionsDrawerProps) {
+      const { t: i18nT } = useTranslation();
+    
     const dispatch = useDispatch()
     const router = useRouter()
 
@@ -69,14 +72,14 @@ export function GroupChatOptionsDrawer({
                     <DrawerTitle>
                         <WorkspaceName />
                     </DrawerTitle>
-                    <DrawerDescription>Group chat options</DrawerDescription>
+                    <DrawerDescription>{i18nT("groupChatOptions")}</DrawerDescription>
                 </DrawerHeader>
                 <div className="pb-2">
-                    <SheetGroup label="Group chat">
+                    <SheetGroup label={i18nT("groupChat")}>
 
                     <DrawerItem
                         icon={Users}
-                        label="People and details"
+                        label={i18nT("peopleAndDetails")}
                         onClick={() => {
                             closeDrawer()
                             dispatch(openUI({ key: "editDmMember", data: { grpId } }))
@@ -88,7 +91,7 @@ export function GroupChatOptionsDrawer({
                     <FeatureGate feature={FEATURE_CALLS}>
                     <DrawerItem
                         icon={Video}
-                        label="Join call"
+                        label={i18nT("joinCall")}
                         onClick={() => {
                             closeDrawer()
                             router.push(app_grp_call + "/" + grpId)
@@ -98,7 +101,7 @@ export function GroupChatOptionsDrawer({
 
                     <DrawerItem
                         icon={Clapperboard}
-                        label="Call recordings"
+                        label={i18nT("callRecordings")}
                         onClick={() => {
                             closeDrawer()
                             router.push(`/app/chat/group/${grpId}/recording`)

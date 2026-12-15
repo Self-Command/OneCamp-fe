@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Home, for a member who is in no channel at all.
 //
@@ -29,6 +30,8 @@ interface SuggestedChannel {
 }
 
 export function NoChannelsYet() {
+    const { t: i18nT } = useTranslation();
+  
   const router = useAppRouter()
   const sidenav = useSidenav()
   const inSidebar = useSelector((state: RootState) => state.users.userSidebar.userChannels)
@@ -68,22 +71,21 @@ export function NoChannelsYet() {
     <section aria-labelledby="no-channels-title" className="flex items-start gap-3 rounded-lg bg-sheet px-4 py-3.5 shadow-e1 dark:bg-[#18191C]" data-no-channels="">
       <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-[9px] bg-hover text-ink-3"><Hash className="size-4" /></span>
       <div className="min-w-0">
-      <h2 id="no-channels-title" className="text-ui font-medium">You&apos;re not in any channels yet</h2>
-      <p className="mt-0.5 text-meta text-ink-3">Channels are where your team talks. Join one to see what&apos;s going on.</p>
+      <h2 id="no-channels-title" className="text-ui font-medium">{i18nT("youReNotInAny")}</h2>
+      <p className="mt-0.5 text-meta text-ink-3">{i18nT("channelsAreWhereYourTeam")}</p>
       <div className="mt-3 flex flex-wrap gap-2">
         {channel && (
           <Button size="sm" onClick={() => void joinSuggested()} busy={join.isSubmitting}>
-            {join.isSubmitting ? "Joining…" : `Join #${channel.ch_name}`}
+            {join.isSubmitting ? i18nT("joining") : i18nT("join3", { value0: (channel.ch_name) })}
           </Button>
         )}
         <Button size="sm" variant="secondary" asChild>
-          <Link href="/app/channel?tab=join">Browse channels</Link>
+          <Link href="/app/channel?tab=join">{i18nT("browseChannels")}</Link>
         </Button>
       </div>
       {joinFailed && channel && (
         <p role="alert" className="mt-2 text-xs font-medium text-danger-ink">
-          Couldn&apos;t join #{channel.ch_name}. Try again.
-        </p>
+          {i18nT("couldnTJoin")}{channel.ch_name}{i18nT("tryAgain4")}</p>
       )}
       </div>
     </section>

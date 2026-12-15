@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Jumps to the sections of one long admin tab (AI & agents stacks seven).
 //
@@ -52,6 +53,8 @@ export function jumpTo(id: string) {
  * icon button the height of the section picker beside it.
  */
 export function SectionJumpMenu({ jumps, compact = false, className }: { jumps: Jump[]; compact?: boolean; className?: string }) {
+    const { t: i18nT } = useTranslation();
+  
   // The jump happens once the menu has closed: Radix gives focus back to the
   // trigger as it closes, which would otherwise take it from the heading.
   const pending = useRef<string | null>(null)
@@ -62,11 +65,11 @@ export function SectionJumpMenu({ jumps, compact = false, className }: { jumps: 
           type="button"
           variant="outline"
           size={compact ? "icon" : "sm"}
-          aria-label={compact ? "On this page" : undefined}
+          aria-label={compact ? i18nT("onThisPage") : undefined}
           className={cn(compact ? "size-11 shrink-0" : "h-11 gap-1.5 md:h-8", className)}
         >
           <ListTree aria-hidden="true" />
-          {!compact && "On this page"}
+          {!compact && i18nT("onThisPage")}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent
@@ -80,7 +83,7 @@ export function SectionJumpMenu({ jumps, compact = false, className }: { jumps: 
           jumpTo(id)
         }}
       >
-        <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">On this page</DropdownMenuLabel>
+        <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">{i18nT("onThisPage")}</DropdownMenuLabel>
         {jumps.map((j) => (
           <DropdownMenuItem key={j.id} onSelect={() => (pending.current = j.id)}>
             {j.label}

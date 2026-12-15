@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // A booking page's editor (content.md K06): the form beside a live preview of
 // what the person booking will see. A chunk of its own, fetched as the
@@ -81,6 +82,8 @@ const blank = (mine?: BookingPage["hours"] | null): BookingPage => ({
 
 /** A page's editor: the page opened, or (null) a new one from your working hours. */
 export function BookingEditor({ page, ownerId, onCancel, onSaved }: { page: BookingPage | null; ownerId?: string; onCancel: () => void; onSaved: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const prefs = usePreferences()
   const [first] = React.useState(() => opened(page ?? blank(fromMine(prefs?.["calendar.working_hours"] as Week | null, prefs?.zone as string | null))))
   const [p, setP] = React.useState<BookingPage>(first.page)
@@ -137,7 +140,7 @@ export function BookingEditor({ page, ownerId, onCancel, onSaved }: { page: Book
       return
     }
     if (res) {
-      toast({ title: page?.id ? "Saved" : "Booking page ready", description: bookingPageUrl(res.slug) })
+      toast({ title: page?.id ? i18nT("saved2") : i18nT("bookingPageReady"), description: bookingPageUrl(res.slug) })
       onSaved()
     }
   }
@@ -148,12 +151,12 @@ export function BookingEditor({ page, ownerId, onCancel, onSaved }: { page: Book
     <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
       <form onSubmit={save} className="grid min-w-0 gap-5 rounded-[16px] bg-sheet p-5 shadow-e1 ring-1 ring-line">
         <div className="grid gap-1.5">
-          <Label htmlFor="bp-title">Title</Label>
+          <Label htmlFor="bp-title">{i18nT("title")}</Label>
           <Input
             id="bp-title"
             value={p.title}
             maxLength={80}
-            placeholder="Intro call"
+            placeholder={i18nT("introCall")}
             onChange={(e) => {
               set("title", e.target.value)
               if (!slugTouched) set("slug", slugify(e.target.value))
@@ -162,7 +165,7 @@ export function BookingEditor({ page, ownerId, onCancel, onSaved }: { page: Book
           />
         </div>
         <div className="grid gap-1.5">
-          <Label htmlFor="bp-slug">Link</Label>
+          <Label htmlFor="bp-slug">{i18nT("link2")}</Label>
           <div className="flex h-8 items-center rounded-lg bg-raised pl-2.5 text-ui shadow-e1 focus-within:focus-halo">
             <span className="shrink-0 text-ink-3">/book/</span>
             <input
@@ -180,19 +183,19 @@ export function BookingEditor({ page, ownerId, onCancel, onSaved }: { page: Book
           </div>
         </div>
         <div className="grid gap-1.5">
-          <Label htmlFor="bp-desc">What it&apos;s for (optional)</Label>
+          <Label htmlFor="bp-desc">{i18nT("whatItSForOptional")}</Label>
           <Textarea id="bp-desc" value={p.description} maxLength={1000} rows={2} className="resize-none" onChange={(e) => set("description", e.target.value)} />
         </div>
 
         <div className="grid grid-cols-2 gap-3">
-          <Choice label="Length" value={p.duration_minutes} options={DURATIONS.map((d) => [d, `${d} min`])} onChange={(v) => set("duration_minutes", v)} />
-          <Choice label="Gap between meetings" value={p.buffer_minutes} options={BUFFERS.map((d) => [d, d ? `${d} min` : "None"])} onChange={(v) => set("buffer_minutes", v)} />
-          <Choice label="Minimum notice" value={p.min_notice_minutes} options={NOTICE} onChange={(v) => set("min_notice_minutes", v)} />
-          <Choice label="Bookable ahead" value={p.max_days_ahead} options={AHEAD.map((d) => [d, `${d} days`])} onChange={(v) => set("max_days_ahead", v)} />
+          <Choice label={i18nT("length")} value={p.duration_minutes} options={DURATIONS.map((d) => [d, `${d} min`])} onChange={(v) => set("duration_minutes", v)} />
+          <Choice label={i18nT("gapBetweenMeetings")} value={p.buffer_minutes} options={BUFFERS.map((d) => [d, d ? `${d} min` : "None"])} onChange={(v) => set("buffer_minutes", v)} />
+          <Choice label={i18nT("minimumNotice")} value={p.min_notice_minutes} options={NOTICE} onChange={(v) => set("min_notice_minutes", v)} />
+          <Choice label={i18nT("bookableAhead")} value={p.max_days_ahead} options={AHEAD.map((d) => [d, `${d} days`])} onChange={(v) => set("max_days_ahead", v)} />
         </div>
 
         <fieldset className="grid min-w-0 gap-2">
-          <legend className="mb-1.5 text-ui-sm font-medium text-ink">Available</legend>
+          <legend className="mb-1.5 text-ui-sm font-medium text-ink">{i18nT("available")}</legend>
           <div className="grid gap-1" data-hours-week="">
             <WeekHoursEditor week={week} order={WEEK} onWeek={setWeek} switchLabel={(day) => `Open on ${day}s`} />
           </div>
@@ -203,7 +206,7 @@ export function BookingEditor({ page, ownerId, onCancel, onSaved }: { page: Book
           ) : null}
           <div className="flex flex-wrap items-center gap-2 text-ui text-ink-2">
             <Select value={p.hours.tz} onValueChange={(tz) => setHours({ tz })} onOpenChange={setZonesOpen}>
-              <SelectTrigger dense className="min-w-0 basis-full" aria-label="Time zone">
+              <SelectTrigger dense className="min-w-0 basis-full" aria-label={i18nT("timeZone")}>
                 <FitLabel options={zoneLabels(p.hours.tz)} />
               </SelectTrigger>
               <SelectContent className="max-h-72">
@@ -215,11 +218,11 @@ export function BookingEditor({ page, ownerId, onCancel, onSaved }: { page: Book
               </SelectContent>
             </Select>
           </div>
-          <p className="text-meta text-ink-3">Times you already have events, here or on Google Calendar, are never offered.</p>
+          <p className="text-meta text-ink-3">{i18nT("timesYouAlreadyHaveEvents")}</p>
         </fieldset>
 
         <fieldset className="grid min-w-0 gap-2" data-hours-dates="">
-          <legend className="mb-1.5 text-ui-sm font-medium text-ink">Dates of its own</legend>
+          <legend className="mb-1.5 text-ui-sm font-medium text-ink">{i18nT("datesOfItsOwn")}</legend>
           {tookOff ? <p className="text-meta text-ink-2">{tookOff}</p> : null}
           {Object.keys(dates).length ? (
             <div className="grid gap-1">
@@ -237,7 +240,7 @@ export function BookingEditor({ page, ownerId, onCancel, onSaved }: { page: Book
                     onChange={setDates}
                     data-hours-date={d}
                     after={
-                      <Button type="button" size="icon-sm" variant="ghost" className="max-sm:size-11 pointer-coarse:size-11" aria-label={`Remove ${dateName(d)}`} title="Remove date" onClick={() => setDates(Object.fromEntries(Object.entries(dates).filter(([k]) => k !== d)))}>
+                      <Button type="button" size="icon-sm" variant="ghost" className="max-sm:size-11 pointer-coarse:size-11" aria-label={i18nT("remove2", { value0: (dateName(d)) })} title={i18nT("removeDate")} onClick={() => setDates(Object.fromEntries(Object.entries(dates).filter(([k]) => k !== d)))}>
                         <X />
                       </Button>
                     }
@@ -245,14 +248,14 @@ export function BookingEditor({ page, ownerId, onCancel, onSaved }: { page: Book
                 ))}
             </div>
           ) : (
-            <p className="text-meta text-ink-3">No dates of its own: every week runs as above.</p>
+            <p className="text-meta text-ink-3">{i18nT("noDatesOfItsOwn")}</p>
           )}
           {Object.keys(dates).length < MAX_DATES ? (
             <span className="w-48 max-w-full">
-              <DateField value="" aria-label="Add a date" placeholder="Add a date" min={dayKey(new Date(), p.hours.tz)} onChange={(d) => d && !dates[d] && setDates({ ...dates, [d]: [] })} />
+              <DateField value="" aria-label={i18nT("addADate")} placeholder={i18nT("addADate")} min={dayKey(new Date(), p.hours.tz)} onChange={(d) => d && !dates[d] && setDates({ ...dates, [d]: [] })} />
             </span>
           ) : null}
-          <p className="text-meta text-ink-3">A date takes the place of its weekday: a day off, or other hours.</p>
+          <p className="text-meta text-ink-3">{i18nT("aDateTakesThePlace")}</p>
         </fieldset>
 
         <BookingTeam mode={p.team_mode ?? "solo"} hosts={p.hosts ?? []} opened={page?.hosts ?? []} ownerId={ownerId} onMode={(m) => set("team_mode", m)} onHosts={(h) => set("hosts", h)} />
@@ -261,8 +264,8 @@ export function BookingEditor({ page, ownerId, onCancel, onSaved }: { page: Book
 
         <label className="flex items-center justify-between gap-3 border-t border-line pt-4">
           <span className="grid gap-0.5">
-            <span className="text-ui font-medium text-ink">Taking bookings</span>
-            <span className="text-meta text-ink-3">Turn off to pause the link without deleting it.</span>
+            <span className="text-ui font-medium text-ink">{i18nT("takingBookings")}</span>
+            <span className="text-meta text-ink-3">{i18nT("turnOffToPauseThe")}</span>
           </span>
           <Switch checked={p.active} onCheckedChange={(v) => set("active", v)} />
         </label>
@@ -274,10 +277,9 @@ export function BookingEditor({ page, ownerId, onCancel, onSaved }: { page: Book
         ) : null}
         <div className="flex justify-end gap-2">
           <Button type="button" variant="ghost" onClick={onCancel}>
-            Cancel
-          </Button>
+            {i18nT("cancel")}</Button>
           <Button type="submit" disabled={!!problem} busy={isSubmitting}>
-            {page?.id ? "Save" : "Create page"}
+            {page?.id ? i18nT("save") : i18nT("createPage")}
           </Button>
         </div>
       </form>
@@ -304,6 +306,8 @@ export function sampleTimes(hours: WorkingHours, minutes: number, gap: number, c
  * beside the form.
  */
 function BookingPreview({ page }: { page: BookingPage }) {
+    const { t: i18nT } = useTranslation();
+  
   const today = startOfDay(new Date())
   const days = Array.from({ length: 7 }, (_, i) => addDays(today, i + 1))
   const firstOpen = days.find((d) => page.hours.days.includes(d.getDay()))
@@ -314,15 +318,15 @@ function BookingPreview({ page }: { page: BookingPage }) {
   const withHosts = accepted.length ? `with ${andList(accepted)}` : null
   const asked = team.filter((h) => h.state === "invited").map((h) => h.name)
   return (
-    <aside className="grid grid-cols-1 gap-2 lg:sticky lg:top-6" aria-label="Preview" data-booking-preview="">
-      <p className="px-1 text-meta font-medium text-ink-3">Preview</p>
+    <aside className="grid grid-cols-1 gap-2 lg:sticky lg:top-6" aria-label={i18nT("preview")} data-booking-preview="">
+      <p className="px-1 text-meta font-medium text-ink-3">{i18nT("preview")}</p>
       <div className="rounded-[16px] bg-sunken p-4">
         <PaperCard elevation="e2" className={cn("rounded-[16px] p-5 shadow-e2", !page.active && "opacity-60")}>
           <div className="flex items-center gap-2 pb-4">
             <WorkspaceMark size={16} />
             <span className="truncate text-meta font-medium text-ink-3">/book/{page.slug || slugify(page.title) || "your-link"}</span>
           </div>
-          <h2 className="font-display text-title-3 font-semibold text-ink">{page.title || "Intro call"}</h2>
+          <h2 className="font-display text-title-3 font-semibold text-ink">{page.title || i18nT("introCall")}</h2>
           {withHosts ? <p className="mt-0.5 text-ui-sm text-ink-3">{withHosts}</p> : null}
           <p className="mt-1 flex items-center gap-3 text-ui-sm text-ink-2">
             <span className="flex shrink-0 items-center gap-1 whitespace-nowrap">
@@ -358,15 +362,14 @@ function BookingPreview({ page }: { page: BookingPage }) {
                 </span>
               ))
             ) : (
-              <span className="col-span-2 text-ui-sm text-ink-3">No times fit these hours.</span>
+              <span className="col-span-2 text-ui-sm text-ink-3">{i18nT("noTimesFitTheseHours")}</span>
             )}
           </div>
           {asked.length ? (
             <p className="mt-3 text-meta text-ink-3">
-              {andList(asked)} {asked.length === 1 ? "shows" : "show"} here once they accept.
-            </p>
+              {andList(asked)} {asked.length === 1 ? "shows" : "show"} {i18nT("hereOnceTheyAccept")}</p>
           ) : null}
-          {!page.active ? <p className="mt-3 text-meta text-ink-3">Paused: the link says it isn&apos;t taking bookings.</p> : null}
+          {!page.active ? <p className="mt-3 text-meta text-ink-3">{i18nT("pausedTheLinkSaysIt")}</p> : null}
         </PaperCard>
       </div>
     </aside>

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * Push to my phone while I'm in OneCamp (A4 H4, slack TN-87): the person's own
@@ -36,6 +37,8 @@ const LABEL = "Push to my phone while I'm in OneCamp"
 const wordsOf = (minutes: number) => CHOICES.find((c) => c.value === String(minutes))?.words ?? `After ${minutes} minutes`
 
 export function PushDelaySection() {
+    const { t: i18nT } = useTranslation();
+  
   const [minutes, set] = usePreference<number>(KEY)
   // How the hook's request stands (the same request, read once), for the row's
   // shape while it loads and its Try again when it fails: the hook stays as
@@ -53,7 +56,7 @@ export function PushDelaySection() {
     body = (
       <SettingRow
         label={LABEL}
-        description="While you're in OneCamp, a push waits this long and is skipped if you read it first."
+        description={i18nT("whileYouReInOneCamp")}
         controlId="push_delay"
         status={status}
       >
@@ -77,7 +80,7 @@ export function PushDelaySection() {
       </SettingRow>
     )
   return (
-    <SettingsSection id="notifications-push" title="Push" description="When a push reaches your phone.">
+    <SettingsSection id="notifications-push" title={i18nT("push")} description={i18nT("whenAPushReachesYour")}>
       <SettingsList>{body}</SettingsList>
     </SettingsSection>
   )

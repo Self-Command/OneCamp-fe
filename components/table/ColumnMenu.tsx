@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { cn } from "@/lib/utils/helpers/cn"
@@ -66,10 +67,11 @@ export const loadColumnMenus = () => Promise.all([MenuPart.warm(), AddPart.warm(
 
 /** What a menu shows while its chunk is on its way: a moment, the first time. */
 function MenuLoading() {
+    const { t: i18nT } = useTranslation();
+  
   return (
     <p className="flex h-8 items-center gap-2 px-2 text-meta text-ink-3" role="status">
-      <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> Opening…
-    </p>
+      <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> {i18nT("opening2")}</p>
   )
 }
 
@@ -117,6 +119,8 @@ export type ColumnHeaderProps = {
  * are made, with no Save button (columnMenu/ColumnMenuBody).
  */
 export function ColumnHeader(props: ColumnHeaderProps) {
+    const { t: i18nT } = useTranslation();
+  
   const { field, canManage, frozen, index, openPage, onOpenPage, onHover, onResizeStart, onAutoFit, fill, onStopFill, locked } = props
   const open = openPage !== null
   const page = openPage ?? "main"
@@ -138,12 +142,12 @@ export function ColumnHeader(props: ColumnHeaderProps) {
       </span>
       <span className="truncate">{field.name}</span>
       {savedAiPrompt && <Spark size={12} className={cn("shrink-0 text-agent", fill && "animate-pulse")} />}
-      {savedAiPrompt ? <span className="sr-only">Filled by AI</span> : null}
+      {savedAiPrompt ? <span className="sr-only">{i18nT("filledByAI")}</span> : null}
       {problem && <AlertTriangle className="size-3.5 shrink-0 text-danger-ink" aria-label={problem} />}
       {locked ? (
         <span title={locked} data-column-locked={field.id} className="inline-flex shrink-0 text-ink-3">
           <Lock className="size-3" aria-hidden />
-          <span className="sr-only">Locked</span>
+          <span className="sr-only">{i18nT("locked")}</span>
         </span>
       ) : null}
     </span>
@@ -157,7 +161,7 @@ export function ColumnHeader(props: ColumnHeaderProps) {
       onFocus={warmMenu}
       aria-haspopup="dialog"
       aria-expanded={open}
-      aria-label={`${field.name}, ${fieldKind(field.type).label} column. Edit column`}
+      aria-label={i18nT("columnEditColumn", { value0: (field.name), value1: (fieldKind(field.type).label) })}
       title={tip}
       {...ix("row")}
       data-state={open ? "open" : "closed"}
@@ -217,14 +221,14 @@ export function ColumnHeader(props: ColumnHeaderProps) {
             <span className="block h-full origin-left bg-agent transition-transform duration-500" style={{ transform: `scaleX(${Math.min(fill.asked, fill.total) / Math.max(fill.total, 1)})` }} />
           </span>
           <span role="status" className="sr-only">
-            {fillProgress(fill)} in {field.name}
+            {fillProgress(fill)} {i18nT("in")}{" "}{field.name}
           </span>
           {onStopFill ? (
             <button
               type="button"
               onClick={onStopFill}
-              aria-label={`Stop filling ${field.name}: ${fillDone(fill)}`}
-              title={`Stop filling: ${fillDone(fill)}`}
+              aria-label={i18nT("stopFilling2", { value0: (field.name), value1: (fillDone(fill)) })}
+              title={i18nT("stopFilling3", { value0: (fillDone(fill)) })}
               {...ix("icon")}
               className="absolute right-2 top-1/2 inline-flex size-6 -translate-y-1/2 items-center justify-center rounded-md text-agent-ink"
             >
@@ -259,6 +263,8 @@ export function AddColumn({
   fields: TableField[]
   onCreate: (input: ColumnCreateInput) => Promise<unknown>
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [open, setOpen] = React.useState(false)
   return (
     // The last column takes the grid's spare room, so the cell is as wide as
@@ -268,8 +274,8 @@ export function AddColumn({
         <PopoverAnchor asChild>
           <button
             type="button"
-            aria-label="Add a column"
-            title="Add column"
+            aria-label={i18nT("addAColumn")}
+            title={i18nT("addColumn")}
             onClick={() => setOpen((o) => !o)}
             onPointerEnter={warmAdd}
             onFocus={warmAdd}

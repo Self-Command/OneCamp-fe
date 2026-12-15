@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from "@/lib/utils/i18n";
 
 // AgentQueryPlan — renders the deterministic, inspectable query plan an agent
 // ran to answer a data question (emitted as a ```queryplan block; see
@@ -143,6 +144,8 @@ function trimNum(n: number): string {
 }
 
 function AgentQueryPlan({ plan }: { plan: NormalizedQueryPlan }) {
+      const { t: i18nT } = useTranslation();
+    
     // A stable signature of the incoming plan: when it changes (e.g. a new
     // message, or a streamed block finally closing) we reset local edits so the
     // card always reflects what the agent actually ran.
@@ -227,7 +230,7 @@ function AgentQueryPlan({ plan }: { plan: NormalizedQueryPlan }) {
         <div className="my-1.5 overflow-hidden rounded-lg border border-border/70 bg-card/40">
             <div className="flex items-center gap-2 border-b border-border/60 bg-muted/30 px-3 py-1.5">
                 <Database className="h-3.5 w-3.5 text-primary" />
-                <span className="text-xs font-semibold text-foreground">Query plan</span>
+                <span className="text-xs font-semibold text-foreground">{i18nT("queryPlan")}</span>
                 {plan.table ? <span className="truncate font-mono text-2xs text-muted-foreground">{plan.table}</span> : null}
                 <span className="ml-auto rounded-full border border-success/30 bg-success/10 px-1.5 py-px text-2xs font-medium text-success-ink">
                     deterministic
@@ -236,7 +239,7 @@ function AgentQueryPlan({ plan }: { plan: NormalizedQueryPlan }) {
 
             <div className="px-3 py-1.5">
                 {filters.length > 0 && (
-                    <Row icon={<Filter className="h-3.5 w-3.5" />} label="Filter">
+                    <Row icon={<Filter className="h-3.5 w-3.5" />} label={i18nT("filter")}>
                         <span className="flex flex-wrap items-center">
                             {filters.map((f, i) => (
                                 <EditableChip key={i} editing={canRun && !VALUELESS_OPS.has(f.op)}>
@@ -244,7 +247,7 @@ function AgentQueryPlan({ plan }: { plan: NormalizedQueryPlan }) {
                                     {!VALUELESS_OPS.has(f.op) &&
                                         (canRun ? (
                                             <input
-                                                aria-label={`Filter value for ${f.field}`}
+                                                aria-label={i18nT("filterValueFor", { value0: (f.field) })}
                                                 className={inputCls}
                                                 value={f.value ?? ""}
                                                 onChange={(e) => {
@@ -262,12 +265,12 @@ function AgentQueryPlan({ plan }: { plan: NormalizedQueryPlan }) {
                 )}
 
                 {plan.groupBy && (
-                    <Row icon={<Layers className="h-3.5 w-3.5" />} label="Group by">
+                    <Row icon={<Layers className="h-3.5 w-3.5" />} label={i18nT("groupBy")}>
                         <Chip>{plan.groupBy}</Chip>
                     </Row>
                 )}
 
-                <Row icon={<Sigma className="h-3.5 w-3.5" />} label="Measure">
+                <Row icon={<Sigma className="h-3.5 w-3.5" />} label={i18nT("measure")}>
                     <span className="flex flex-wrap">
                         {plan.metrics.map((m, i) => (
                             <Chip key={i}>{metricLabel(m)}</Chip>
@@ -276,14 +279,14 @@ function AgentQueryPlan({ plan }: { plan: NormalizedQueryPlan }) {
                 </Row>
 
                 {having.length > 0 && (
-                    <Row icon={<Filter className="h-3.5 w-3.5" />} label="Keep">
+                    <Row icon={<Filter className="h-3.5 w-3.5" />} label={i18nT("keep")}>
                         <span className="flex flex-wrap items-center">
                             {having.map((h, i) => (
                                 <EditableChip key={i} editing={canRun}>
                                     {h.metric} {opText(h.op)}{" "}
                                     {canRun ? (
                                         <input
-                                            aria-label={`Threshold for ${h.metric}`}
+                                            aria-label={i18nT("thresholdFor", { value0: (h.metric) })}
                                             type="number"
                                             className={inputCls}
                                             value={Number.isFinite(h.value) ? h.value : 0}
@@ -302,16 +305,16 @@ function AgentQueryPlan({ plan }: { plan: NormalizedQueryPlan }) {
                 )}
 
                 {plan.shareOf && (
-                    <Row icon={<Percent className="h-3.5 w-3.5" />} label="Share">
-                        <span className="text-muted-foreground">% of total {plan.shareOf}</span>
+                    <Row icon={<Percent className="h-3.5 w-3.5" />} label={i18nT("share")}>
+                        <span className="text-muted-foreground">{i18nT("ofTotal")}{" "}{plan.shareOf}</span>
                     </Row>
                 )}
 
-                <Row icon={<ArrowDownWideNarrow className="h-3.5 w-3.5" />} label="Order">
+                <Row icon={<ArrowDownWideNarrow className="h-3.5 w-3.5" />} label={i18nT("order")}>
                     <span className="flex flex-wrap items-center gap-1 text-muted-foreground">
                         {plan.sortBy ? (
                             <>
-                                by <span className="font-mono text-foreground">{plan.sortBy}</span>
+                                {i18nT("by")}{" "}<span className="font-mono text-foreground">{plan.sortBy}</span>
                             </>
                         ) : null}
                         {canRun ? (
@@ -325,10 +328,10 @@ function AgentQueryPlan({ plan }: { plan: NormalizedQueryPlan }) {
                         ) : (
                             <span>{ascending ? "ascending" : "descending"}</span>
                         )}
-                        <span>· top</span>
+                        <span>{i18nT("top")}</span>
                         {canRun ? (
                             <input
-                                aria-label="Limit"
+                                aria-label={i18nT("limit")}
                                 type="number"
                                 min={1}
                                 className={inputCls + " max-w-[7ch]"}
@@ -357,7 +360,7 @@ function AgentQueryPlan({ plan }: { plan: NormalizedQueryPlan }) {
                         className="inline-flex items-center gap-1.5 rounded-md bg-primary px-2.5 py-1 text-2xs font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
                     >
                         {running ? <Loader2 className="h-3 w-3 animate-spin" /> : <Play className="h-3 w-3" />}
-                        {running ? "Running" : result ? "Re-run" : "Run plan"}
+                        {running ? i18nT("running2") : result ? i18nT("reRun") : i18nT("runPlan")}
                     </button>
                     {dirty && !running && (
                         <button
@@ -366,11 +369,10 @@ function AgentQueryPlan({ plan }: { plan: NormalizedQueryPlan }) {
                             className="inline-flex items-center gap-1 rounded-md border border-border/60 px-2 py-1 text-2xs text-muted-foreground hover:text-foreground"
                         >
                             <RotateCcw className="h-3 w-3" />
-                            Reset
-                        </button>
+                            {i18nT("reset")}</button>
                     )}
                     <span className="ml-auto text-2xs text-muted-foreground">
-                        {dirty ? "Edited: runs the same method, your inputs" : "Runs exactly what the agent ran"}
+                        {dirty ? i18nT("editedRunsTheSameMethod") : i18nT("runsExactlyWhatTheAgent")}
                     </span>
                 </div>
             )}
@@ -398,20 +400,22 @@ function PlanResultView({
     chart: NormalizedChart | null;
     primaryMetric: string;
 }) {
+      const { t: i18nT } = useTranslation();
+    
     return (
         <div className="border-t border-border/60 px-3 py-2">
             <div className="mb-1.5 flex items-center gap-1.5 text-2xs text-muted-foreground">
                 <TableIcon className="h-3.5 w-3.5" />
                 <span>
                     {res.matched_rows != null
-                        ? `${res.matched_rows} matching row${res.matched_rows === 1 ? "" : "s"}`
-                        : `${res.buckets.length} group${res.buckets.length === 1 ? "" : "s"}`}
-                    {res.truncated ? " · partial results" : ""}
+                        ? i18nT("matchingRow", { value0: (res.matched_rows), value1: ((res.matched_rows === 1 ? "" : i18nT("matchingRowS"))) })
+                        : i18nT("group", { value0: (res.buckets.length), value1: ((res.buckets.length === 1 ? "" : i18nT("groupS"))) })}
+                    {res.truncated ? i18nT("partialResults") : ""}
                 </span>
             </div>
 
             {res.buckets.length === 0 ? (
-                <p className="text-xs text-muted-foreground">No rows matched.</p>
+                <p className="text-xs text-muted-foreground">{i18nT("noRowsMatched")}</p>
             ) : (
                 <div className="overflow-x-auto">
                     <table className="w-full border-collapse text-xs">

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useSyncExternalStore } from "react"
 import { NoticeBar, noticeActionClass } from "@/components/banner/NoticeBar"
@@ -18,6 +19,8 @@ const onlineOnServer = () => false
  * says why nothing answers, and one cause is said once (DESIGN-BUILD-58).
  */
 export function FeaturesNotice() {
+    const { t: i18nT } = useTranslation();
+  
   const { known, failed, retry } = useClientConfigStatus()
   const offline = useSyncExternalStore(subscribeConnectivity, isAppOffline, onlineOnServer)
   if (known || !failed || offline) return null
@@ -27,11 +30,9 @@ export function FeaturesNotice() {
       lead="Couldn't check what this workspace has."
       action={
         <button type="button" className={noticeActionClass} onClick={retry}>
-          Try again
-        </button>
+          {i18nT("tryAgain")}</button>
       }
     >
-      Some features may be missing until it answers.
-    </NoticeBar>
+      {i18nT("someFeaturesMayBeMissing")}</NoticeBar>
   )
 }

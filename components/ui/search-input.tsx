@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 
@@ -43,6 +44,8 @@ interface Props extends SearchInputProps {
  */
 export const SearchInput = React.forwardRef<HTMLInputElement, Props>(
   ({ value, onValueChange, onEscape, clearable = true, className, inputClassName, size = "md", hint, onKeyDown, placeholder, "aria-label": ariaLabel, from, ...props }, ref) => {
+      const { t: i18nT } = useTranslation();
+    
     // Read as this field first draws, while the one it replaces is still on
     // the page: the swap renders and commits in one go, so no key comes between.
     const [took] = React.useState(() => (from && from === document.activeElement ? [from.selectionStart ?? 0, from.selectionEnd ?? 0] : null))
@@ -86,7 +89,7 @@ export const SearchInput = React.forwardRef<HTMLInputElement, Props>(
         {clearable && value ? (
           <InputGroupAddon align="inline-end">
             <InputGroupButton
-              aria-label="Clear search"
+              aria-label={i18nT("clearSearch")}
               onClick={(e) => {
                 onValueChange("")
                 e.currentTarget.closest("[data-slot=input-group]")?.querySelector("input")?.focus()

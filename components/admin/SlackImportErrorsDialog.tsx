@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * SlackImportErrorsDialog: what a Slack import skipped or couldn't bring
@@ -35,6 +36,8 @@ const PAGE_SIZE = 100
 
 
 export const SlackImportErrorsDialog: React.FC<Props> = ({ jobId, open, onOpenChange }) => {
+    const { t: i18nT } = useTranslation();
+  
   const [filter, setFilter] = useState<SeverityChoice>("")
   const [items, setItems] = useState<SlackImportError[]>([])
   const [loading, setLoading] = useState(false)
@@ -74,10 +77,9 @@ export const SlackImportErrorsDialog: React.FC<Props> = ({ jobId, open, onOpenCh
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-3xl max-h-[85vh] overflow-hidden flex flex-col">
         <DialogHeader>
-          <DialogTitle>Import errors</DialogTitle>
+          <DialogTitle>{i18nT("importErrors")}</DialogTitle>
           <DialogDescription>
-            What the import left out or couldn&apos;t bring across from Slack, and why.
-          </DialogDescription>
+            {i18nT("whatTheImportLeftOut2")}</DialogDescription>
         </DialogHeader>
 
         <SeverityFilter value={filter} onChange={setFilter} disabled={loading && items.length === 0} />
@@ -90,7 +92,7 @@ export const SlackImportErrorsDialog: React.FC<Props> = ({ jobId, open, onOpenCh
           ) : items.length === 0 ? (
             <EmptyLog choice={filter} />
           ) : (
-            <ul aria-label="Logged problems" className={LOG_LIST}>
+            <ul aria-label={i18nT("loggedProblems")} className={LOG_LIST}>
               {items.map((r) => (
                 <ErrorRow key={r.id} row={{ ...r, source: r.slack_id }} />
               ))}
@@ -98,7 +100,7 @@ export const SlackImportErrorsDialog: React.FC<Props> = ({ jobId, open, onOpenCh
           )}
           {failed === "more" && (
             <p role="alert" className="mt-2 text-sm text-danger-ink">
-              Couldn&apos;t load more. Try again.<SaysLoadFailure />
+              {i18nT("couldnTLoadMoreTry")}<SaysLoadFailure />
             </p>
           )}
         </div>
@@ -107,13 +109,12 @@ export const SlackImportErrorsDialog: React.FC<Props> = ({ jobId, open, onOpenCh
           <div>
             {!done && items.length > 0 && (
               <Button variant="outline" onClick={() => void fetchPage(items.length)} disabled={loading}>
-                {loading ? "Loading…" : "Show more"}
+                {loading ? i18nT("loading") : i18nT("showMore2")}
               </Button>
             )}
           </div>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Close
-          </Button>
+            {i18nT("closeAction")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

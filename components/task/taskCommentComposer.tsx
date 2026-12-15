@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { memo, useCallback, useRef } from "react"
 import { useDispatch, useSelector } from "react-redux"
@@ -64,6 +65,8 @@ export const TaskCommentComposer = memo(function TaskCommentComposer({
     hasAttachments = false,
     frame,
 }: TaskCommentComposerProps) {
+      const { t: i18nT } = useTranslation();
+    
     const foot = usePhoneFoot()
     return (
         // Tighter on a phone: clear of the home indicator, less empty box.
@@ -79,7 +82,7 @@ export const TaskCommentComposer = memo(function TaskCommentComposer({
                 className={cn("max-w-full rounded-xl h-auto border p-2 bg-secondary/20")}
                 editorContentClassName="overflow-auto"
                 output="html"
-                placeholder="Add a comment…"
+                placeholder={i18nT("addAComment2")}
                 editable={true}
                 toggleToolbar={true}
                 editorClassName="focus:outline-none"
@@ -101,13 +104,15 @@ export const TaskCommentComposer = memo(function TaskCommentComposer({
  * view-only.
  */
 export function TaskCommentNote({ frame, later }: { frame?: string; later?: boolean }) {
+      const { t: i18nT } = useTranslation();
+    
     const foot = usePhoneFoot()
     return (
         <div ref={foot} data-task-comment-note="" className="flex-shrink-0 border-t px-3 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:px-4">
             <p data-composer-frame={frame ? "page" : undefined} className={cn("flex items-center gap-2 text-ui-sm text-ink-3", frame)}>
                 {later ? <WifiOff className="size-3.5 shrink-0" aria-hidden="true" /> : <Eye className="size-3.5 shrink-0" aria-hidden="true" />}
                 <span data-task-comment-later={later ? "" : undefined}>
-                    {later ? "You can change and comment on it when you're back online." : "You can see this project but not comment in it."}
+                    {later ? i18nT("youCanChangeAndComment") : i18nT("youCanSeeThisProject")}
                 </span>
             </p>
         </div>

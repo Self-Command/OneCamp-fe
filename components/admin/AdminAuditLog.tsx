@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // AdminAuditLog: a compliance-grade viewer of admin configuration changes and
 // of what agents did for people: who changed which sensitive setting, when,
@@ -165,16 +166,18 @@ export function guestActor(entry: Pick<AuditEntry, "action" | "metadata">): stri
 
 /** Who acted, at 22px: a person's circle (a guest's too), an agent's square, the system's bot square. */
 function ActorMark({ entry }: { entry: AuditEntry }) {
+      const { t: i18nT } = useTranslation();
+    
     const guest = entry.actor_email ? "" : guestActor(entry)
     if (entry.actor_kind === "agent")
         return (
-            <span className="audit-actor inline-flex" title="An agent">
+            <span className="audit-actor inline-flex" title={i18nT("anAgent")}>
                 <AgentAvatar />
             </span>
         )
     if (entry.actor_kind === "system" || (!entry.actor_email && !guest))
         return (
-            <span className="audit-actor inline-flex" title="The system">
+            <span className="audit-actor inline-flex" title={i18nT("theSystem")}>
                 <BotAvatar>
                     <Bot />
                 </BotAvatar>
@@ -237,6 +240,8 @@ function AuditRow({
     onToggle: () => void
     live?: boolean
 }) {
+      const { t: i18nT } = useTranslation();
+    
     const meta = parseAuditMetadata(entry.metadata)
     const reason = auditReason(entry.metadata)
     const initiator = entryInitiator(entry)
@@ -262,18 +267,18 @@ function AuditRow({
                 <ActorMark entry={entry} />
                 <span className="min-w-0">
                     <span className="flex min-w-0 items-center gap-1.5">
-                        {refused && <AlertCircle data-refusal-glyph="" className="size-3.5 shrink-0 text-danger-ink" aria-label="Refused" />}
+                        {refused && <AlertCircle data-refusal-glyph="" className="size-3.5 shrink-0 text-danger-ink" aria-label={i18nT("refused")} />}
                         <span className="truncate text-sm font-book text-foreground">{entry.summary}</span>
                         <span className="hidden min-w-0 shrink truncate text-2xs text-ink-3 sm:inline">
-                            {entry.actor_kind === "agent" && <span>agent · </span>}
-                            {initiator && (unattendedKinds.has(initiator) ? <span className="text-camp-sun-ink">{`${initiator}, nobody watching · `}</span> : <span>{`${initiator} · `}</span>)}
-                            {entry.actor_kind === "system" && <span>system · </span>}
-                            {entry.actor_email || guestActor(entry) || "Unknown"}
+                            {entry.actor_kind === "agent" && <span>{i18nT("agent")}{" "}</span>}
+                            {initiator && (unattendedKinds.has(initiator) ? <span className="text-camp-sun-ink">{i18nT("nobodyWatching", { value0: (initiator) })}</span> : <span>{`${initiator} · `}</span>)}
+                            {entry.actor_kind === "system" && <span>{i18nT("system")}{" "}</span>}
+                            {entry.actor_email || guestActor(entry) || i18nT("unknown")}
                         </span>
                     </span>
                     {reason && (
                         <span data-audit-reason="" className={cn("mt-0.5 block truncate text-xs", refused ? "text-danger-ink" : "text-ink-2")}>
-                            {refused && <span className="font-medium">Refused: </span>}
+                            {refused && <span className="font-medium">{i18nT("refused2")}{" "}</span>}
                             {reason}
                         </span>
                     )}
@@ -297,10 +302,10 @@ function AuditRow({
                         <pre className="overflow-x-auto font-mono text-2xs text-ink-2">{meta.raw}</pre>
                     ) : (
                         <dl className="grid grid-cols-[minmax(0,8rem)_minmax(0,1fr)] gap-x-4 gap-y-1.5">
-                            <dt className="text-ink-3">When</dt>
+                            <dt className="text-ink-3">{i18nT("when")}</dt>
                             <dd>{valid ? shortDateTime(d) : entry.created_at}</dd>
-                            <dt className="text-ink-3">Who</dt>
-                            <dd className="break-words">{entry.actor_email || guestActor(entry) || "Unknown"}</dd>
+                            <dt className="text-ink-3">{i18nT("who")}</dt>
+                            <dd className="break-words">{entry.actor_email || guestActor(entry) || i18nT("unknown")}</dd>
                             {entry.ip_address && (
                                 <>
                                     <dt className="text-ink-3">IP</dt>
@@ -309,11 +314,11 @@ function AuditRow({
                             )}
                             {entry.user_agent && (
                                 <>
-                                    <dt className="text-ink-3">Browser</dt>
+                                    <dt className="text-ink-3">{i18nT("browser")}</dt>
                                     <dd className="break-words">{entry.user_agent}</dd>
                                 </>
                             )}
-                            <dt className="text-ink-3">Action</dt>
+                            <dt className="text-ink-3">{i18nT("action")}</dt>
                             <dd className="font-mono">{entry.action}</dd>
                             {detailFields.map((f) => (
                                 <React.Fragment key={f.key}>
@@ -325,8 +330,7 @@ function AuditRow({
                     )}
                     <Button type="button" variant="ghost" size="xs" className="mt-2 -ml-1.5" onClick={() => void copy(JSON.stringify(entry, null, 2), "Entry copied as JSON")}>
                         <Copy aria-hidden="true" />
-                        Copy entry JSON
-                    </Button>
+                        {i18nT("copyEntryJSON")}</Button>
                 </div>
             )}
         </li>
@@ -335,8 +339,10 @@ function AuditRow({
 
 /** The rows the log is about to show, in its own shape: ten 44px rows. */
 export function AuditSkeleton() {
+      const { t: i18nT } = useTranslation();
+    
     return (
-        <ul role="status" aria-busy="true" aria-label="Loading the audit log" data-audit-skeleton="">
+        <ul role="status" aria-busy="true" aria-label={i18nT("loadingTheAuditLog")} data-audit-skeleton="">
             {Array.from({ length: 10 }).map((_, i) => (
                 <li key={i} className="audit-row" aria-hidden="true">
                     <div className="audit-row-head">
@@ -372,6 +378,8 @@ function SealRow({
     onJump?: () => void
     locked: boolean
 }) {
+      const { t: i18nT } = useTranslation();
+    
     const rows = `${result.checked.toLocaleString("en")} ${result.checked === 1 ? "row" : "rows"} checked`
     return (
         <div data-verify-result="" data-seal="" data-ok={result.ok ? "true" : "false"} role="status" className="audit-seal">
@@ -382,13 +390,13 @@ function SealRow({
                 <p className="text-sm font-medium text-foreground">
                     {result.ok
                         ? result.partial
-                            ? `Recent verified · ${rows}`
-                            : `Whole chain verified · intact from the first entry · ${rows}`
-                        : `Tampering detected${result.first_bad_seq ? ` at row #${result.first_bad_seq}` : ""}`}
+                            ? i18nT("recentVerified", { value0: (rows) })
+                            : i18nT("wholeChainVerifiedIntactFrom", { value0: (rows) })
+                        : i18nT("tamperingDetected", { value0: ((result.first_bad_seq ? i18nT("tamperingDetectedAtRow", { value0: (result.first_bad_seq) }) : "")) })}
                 </p>
                 <p className="mt-0.5 text-xs text-ink-2">
                     <time dateTime={at.toISOString()}>{clockTime(at)}</time>
-                    {result.ok && result.redacted ? ` · ${result.redacted} taken at their word after redaction` : ""}
+                    {result.ok && result.redacted ? i18nT("takenAtTheirWordAfter", { value0: (result.redacted) }) : ""}
                     {!result.ok && <span title={result.message}>{` · ${result.message}`}</span>}
                 </p>
                 {/* Offered only after a windowed check passed: the bounded check is
@@ -397,28 +405,24 @@ function SealRow({
                     claim to cover everything, labelled as the slower thing. */}
                 {result.ok && result.partial && (
                     <p className="mt-1 text-xs text-ink-2">
-                        Checked the most recent {result.checked.toLocaleString("en")} entries
-                        {result.from_seq ? ` (from #${result.from_seq} onwards)` : ""}, not the whole log.{" "}
+                        {i18nT("checkedTheMostRecent")}{" "}{result.checked.toLocaleString("en")} entries
+                        {result.from_seq ? i18nT("fromOnwards", { value0: (result.from_seq) }) : ""}{i18nT("notTheWholeLog")}{" "}
                         <button
                             type="button"
                             onClick={onFull}
                             disabled={verifying}
                             className="rounded-sm font-medium text-brand-text underline-offset-[3px] hover:underline focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50"
                         >
-                            Check the whole chain
-                        </button>{" "}
-                        (slower, because it starts from the first entry ever written).
-                    </p>
+                            {i18nT("checkTheWholeChain")}</button>{" "}
+                        {i18nT("slowerBecauseItStartsFrom")}</p>
                 )}
             </div>
             {!result.ok && onJump ? (
                 <Button type="button" variant="secondary" size="sm" onClick={onJump}>
-                    Jump to row
-                </Button>
+                    {i18nT("jumpToRow")}</Button>
             ) : result.ok && !locked ? (
                 <Link href="/app/admin/evidence" className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-ink-2 hover:text-foreground">
-                    Evidence pack
-                    <ArrowRight className="size-3.5" aria-hidden="true" />
+                    {i18nT("evidencePack")}<ArrowRight className="size-3.5" aria-hidden="true" />
                 </Link>
             ) : null}
         </div>
@@ -427,6 +431,8 @@ function SealRow({
 
 /** pageSize: entries read at a time (PAGE); a test reads the log a few at a time. */
 export default function AdminAuditLog({ pageSize = PAGE }: { pageSize?: number } = {}) {
+      const { t: i18nT } = useTranslation();
+    
     const [entries, setEntries] = useState<AuditEntry[]>([])
     const [loading, setLoading] = useState(true)
     // A failed read is not an empty log: said as such, with Try again.
@@ -496,7 +502,7 @@ export default function AdminAuditLog({ pageSize = PAGE }: { pageSize?: number }
                 setHasOlder(page.entries.length === pageSize)
             })
             .catch((e) => {
-                toast({ title: "Couldn't load older entries", description: apiErrorMessage(e, "Try again in a moment."), tone: "error" })
+                toast({ title: i18nT("couldnTLoadOlderEntries"), description: apiErrorMessage(e, i18nT("tryAgainInAMoment")), tone: "error" })
             })
             .finally(() => setLoadingOlder(false))
     }
@@ -514,7 +520,7 @@ export default function AdminAuditLog({ pageSize = PAGE }: { pageSize?: number }
             setVerifyResult(res)
             setVerifiedAt(new Date())
         } catch (e) {
-            toast({ title: "Couldn't check the log", description: apiErrorMessage(e, "Try again in a moment."), tone: "error" })
+            toast({ title: i18nT("couldnTCheckTheLog"), description: apiErrorMessage(e, i18nT("tryAgainInAMoment")), tone: "error" })
         } finally {
             setVerifying(false)
         }
@@ -525,12 +531,12 @@ export default function AdminAuditLog({ pageSize = PAGE }: { pageSize?: number }
         try {
             await downloadEvidencePack()
             toast({
-                title: "Evidence pack downloaded",
-                description: "The last 90 days: the log with its chain recomputation, what each agent was told, and a manifest fingerprinting every section.",
+                title: i18nT("evidencePackDownloaded"),
+                description: i18nT("theLast90DaysThe"),
                 tone: "success",
             })
         } catch (e) {
-            toast({ title: "Couldn't build the evidence pack", description: apiErrorMessage(e, "Try again in a moment."), tone: "error" })
+            toast({ title: i18nT("couldnTBuildTheEvidence"), description: apiErrorMessage(e, i18nT("tryAgainInAMoment")), tone: "error" })
         } finally {
             setExporting(false)
         }
@@ -541,7 +547,7 @@ export default function AdminAuditLog({ pageSize = PAGE }: { pageSize?: number }
         try {
             await exportAuditLog(format, filter === ALL ? undefined : filter)
         } catch (e) {
-            toast({ title: "Couldn't export the log", description: apiErrorMessage(e, "Try again in a moment."), tone: "error" })
+            toast({ title: i18nT("couldnTExportTheLog"), description: apiErrorMessage(e, i18nT("tryAgainInAMoment")), tone: "error" })
         } finally {
             setExporting(false)
         }
@@ -568,8 +574,7 @@ export default function AdminAuditLog({ pageSize = PAGE }: { pageSize?: number }
             <PopoverTrigger asChild>
                 <Button variant="secondary" size="sm" className="h-11 md:h-7" data-export-locked="">
                     <Lock aria-hidden="true" />
-                    Export
-                </Button>
+                    {i18nT("export2")}</Button>
             </PopoverTrigger>
             <PopoverContent align="end" className="w-[360px] p-0">
                 <PlanLockedNotice what="Exporting the audit log" upgradeUrl={plan.upgradeUrl} className="rounded-none shadow-none" />
@@ -580,53 +585,50 @@ export default function AdminAuditLog({ pageSize = PAGE }: { pageSize?: number }
             <DropdownMenuTrigger asChild>
                 <Button variant="secondary" size="sm" className="h-11 md:h-7" disabled={exporting}>
                     <Download aria-hidden="true" />
-                    Export
-                    <ChevronDown className="text-ink-3" aria-hidden="true" />
+                    {i18nT("export2")}<ChevronDown className="text-ink-3" aria-hidden="true" />
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-                <DropdownMenuItem onSelect={() => void handleExport("csv")}>The log as CSV</DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => void handleExport("json")}>The log as JSON</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => void handleExport("csv")}>{i18nT("theLogAsCSV")}</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => void handleExport("json")}>{i18nT("theLogAsJSON")}</DropdownMenuItem>
                 <DropdownMenuSeparator />
                 {/* READ FIRST, DOWNLOAD SECOND: nobody hands an auditor a JSON
                     file. The document is a link, so it can be opened in a tab and
                     its address sent. */}
                 <DropdownMenuItem asChild>
-                    <Link href="/app/admin/evidence">Open the evidence pack</Link>
+                    <Link href="/app/admin/evidence">{i18nT("openTheEvidencePack")}</Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem
                     onSelect={() => void handleEvidencePack()}
-                    title="The same pack as a file. The fingerprint is a digest of these bytes, so verification happens against the file."
+                    title={i18nT("theSamePackAsA")}
                 >
-                    The evidence pack file
-                </DropdownMenuItem>
+                    {i18nT("theEvidencePackFile")}</DropdownMenuItem>
             </DropdownMenuContent>
         </DropdownMenu>
     )
 
     return (
         // No title of its own: the page frame names the section (the one-title rule).
-        <section id="audit-log" aria-label="Audit log" data-audit-log="" className="space-y-3">
+        <section id="audit-log" aria-label={i18nT("auditLog")} data-audit-log="" className="space-y-3">
             <div data-audit-toolbar="" className="flex min-h-11 flex-wrap items-center gap-2">
                 <SearchInput
                     value={search}
                     onValueChange={setSearch}
-                    placeholder="Search the log…"
-                    aria-label="Search the log"
+                    placeholder={i18nT("searchTheLog")}
+                    aria-label={i18nT("searchTheLog2")}
                     className="min-w-0 flex-1 md:w-[260px] md:flex-none"
                 />
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                        <Button variant="secondary" size="sm" className="h-11 md:h-7" aria-label="Filter audit entries by category">
-                            Category
-                            <ChevronDown className="text-ink-3" aria-hidden="true" />
+                        <Button variant="secondary" size="sm" className="h-11 md:h-7" aria-label={i18nT("filterAuditEntriesByCategory")}>
+                            {i18nT("category")}<ChevronDown className="text-ink-3" aria-hidden="true" />
                         </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="start" className="min-w-[200px]">
-                        <DropdownMenuLabel className="text-2xs font-medium text-ink-3">Category</DropdownMenuLabel>
+                        <DropdownMenuLabel className="text-2xs font-medium text-ink-3">{i18nT("category")}</DropdownMenuLabel>
                         {/* One at a time: the server filters by one category. */}
                         <DropdownMenuRadioGroup value={filter} onValueChange={setFilter}>
-                            <DropdownMenuRadioItem value={ALL}>All</DropdownMenuRadioItem>
+                            <DropdownMenuRadioItem value={ALL}>{i18nT("all")}</DropdownMenuRadioItem>
                             {categories.map((c) => {
                                 const Icon = glyphOf(c)
                                 return (
@@ -644,11 +646,10 @@ export default function AdminAuditLog({ pageSize = PAGE }: { pageSize?: number }
                     variant="secondary"
                     className={cn("h-11 md:h-7", unattendedOnly && "bg-press")}
                     aria-pressed={unattendedOnly}
-                    title="Only what ran on somebody's authority while they were away: scheduled runs, event-triggered runs, and work one agent handed to another"
+                    title={i18nT("onlyWhatRanOnSomebody")}
                     onClick={() => setUnattendedOnly((v) => !v)}
                 >
-                    Nobody watching
-                </Button>
+                    {i18nT("nobodyWatching2")}</Button>
                 {/* The filters in use, as neutral chips with ×. */}
                 {filter !== ALL && (
                     <Chip onRemove={() => setFilter(ALL)} removeLabel={`Stop filtering by ${categoryLabel(filter)}`}>
@@ -657,23 +658,20 @@ export default function AdminAuditLog({ pageSize = PAGE }: { pageSize?: number }
                 )}
                 {unattendedOnly && (
                     <Chip onRemove={() => setUnattendedOnly(false)} removeLabel="Show attended runs too">
-                        Nobody watching
-                    </Chip>
+                        {i18nT("nobodyWatching2")}</Chip>
                 )}
                 <div data-audit-actions="" className="ml-auto flex items-center gap-2">
                     {verifying ? (
                         <span role="status" className="audit-verify-pill inline-flex h-7 items-center gap-1.5 rounded-md bg-raised px-2.5 text-xs font-medium shadow-e1">
                             <Loader2 className="size-4 animate-spin text-brand" aria-hidden="true" />
-                            Checking…
-                        </span>
+                            {i18nT("checking")}</span>
                     ) : (
                         <Button variant="secondary" size="sm" className="h-11 md:h-7" onClick={() => handleVerify("recent")}>
                             <ShieldCheck aria-hidden="true" />
-                            Verify
-                        </Button>
+                            {i18nT("verify")}</Button>
                     )}
                     {exportButton}
-                    <Button variant="ghost" size="icon-sm" className="max-md:size-11" onClick={() => load(filter)} aria-label="Refresh the log">
+                    <Button variant="ghost" size="icon-sm" className="max-md:size-11" onClick={() => load(filter)} aria-label={i18nT("refreshTheLog")}>
                         <RefreshCw className={loading ? "animate-spin" : undefined} aria-hidden="true" />
                     </Button>
                 </div>
@@ -706,36 +704,34 @@ export default function AdminAuditLog({ pageSize = PAGE }: { pageSize?: number }
             ) : entries.length === 0 && filtered ? (
                 <EmptyState
                     illustration={<SpotSearch hue={ADMIN_GROUP_HUE.workspace} />}
-                    title="No entries match this filter"
-                    description="Nothing recorded in this category, or while nobody was watching."
+                    title={i18nT("noEntriesMatchThisFilter")}
+                    description={i18nT("nothingRecordedInThisCategory")}
                     action={
                         <Button variant="ghost" size="sm" onClick={showAll}>
-                            Show every entry
-                        </Button>
+                            {i18nT("showEveryEntry")}</Button>
                     }
                 />
             ) : entries.length === 0 ? (
                 <EmptyState
                     tone="accent"
                     illustration={<SpotDocs hue={ADMIN_GROUP_HUE.workspace} />}
-                    title="No audit entries yet"
-                    description="Changes to settings, and what agents do for people, are recorded here as they happen."
+                    title={i18nT("noAuditEntriesYet")}
+                    description={i18nT("changesToSettingsAndWhat")}
                 />
             ) : shown.length === 0 ? (
                 <EmptyState
                     illustration={<SpotSearch hue={ADMIN_GROUP_HUE.workspace} />}
-                    title={`Nothing matches “${search.trim()}”.`}
-                    description={`In the ${entries.length} entries read so far.`}
+                    title={i18nT("nothingMatches2", { value0: (search.trim()) })}
+                    description={i18nT("inTheEntriesReadSo", { value0: (entries.length) })}
                     action={
                         <Button variant="ghost" size="sm" onClick={() => setSearch("")}>
-                            Show every entry
-                        </Button>
+                            {i18nT("showEveryEntry")}</Button>
                     }
                 />
             ) : (
                 // No scroller of its own: the admin page's tab region scrolls.
                 <>
-                    <div aria-label="Audit entries" role="list" data-audit-list="">
+                    <div aria-label={i18nT("auditEntries")} role="list" data-audit-list="">
                         {groups.map((g) => (
                             <div key={g.day} role="listitem" data-audit-day-group="">
                                 <h3 className="audit-day">{g.day}</h3>
@@ -756,7 +752,7 @@ export default function AdminAuditLog({ pageSize = PAGE }: { pageSize?: number }
                     </div>
                     {hasOlder && (
                         <Button variant="secondary" size="sm" onClick={loadOlder} disabled={loadingOlder}>
-                            {loadingOlder ? "Loading older entries…" : "Show older entries"}
+                            {loadingOlder ? i18nT("loadingOlderEntries") : i18nT("showOlderEntries")}
                         </Button>
                     )}
                 </>

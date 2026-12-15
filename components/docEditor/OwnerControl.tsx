@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { OWN_ERRORS } from "@/lib/axiosInstance"
@@ -56,6 +57,8 @@ function usePeople(query: string) {
  * them for the owner and full access.
  */
 export default function OwnerControl({ docId, onClose }: { docId: string; onClose(): void }) {
+    const { t: i18nT } = useTranslation();
+  
   const doc = useDoc(docId)
   const access = useFetch<{ data?: DocAccess }>(docAccessKey(docId), undefined, undefined, OWN_ERRORS).data?.data
   const me = useFetchOnlyOnce<UserProfileInterface>(GetEndpointUrl.SelfProfile).data?.data
@@ -76,10 +79,10 @@ export default function OwnerControl({ docId, onClose }: { docId: string; onClos
       await transferDoc(docId, to.user_uuid)
       setFacts(docId, { owner: false })
       void appMutate(docInfoKey(docId))
-      toast({ title: displayNameOf(to) ? `${displayNameOf(to)} owns “${title}” now` : `They own “${title}” now`, description: "You still have full access." })
+      toast({ title: displayNameOf(to) ? i18nT("ownsNow", { value0: (displayNameOf(to)), value1: (title) }) : i18nT("theyOwnNow", { value0: (title) }), description: i18nT("youStillHaveFullAccess") })
       onClose()
     } catch (e) {
-      setError(saidHere(e, "It's still yours. Try again in a moment."))
+      setError(saidHere(e, i18nT("itSStillYoursTry")))
     } finally {
       setBusy(false)
     }
@@ -89,24 +92,23 @@ export default function OwnerControl({ docId, onClose }: { docId: string; onClos
   return (
     <ChromeSheet
       onClose={onClose}
-      title="Transfer ownership"
-      description={`Choose who owns “${title}”. They can share it, lock it and hand it on; you keep full access.`}
+      title={i18nT("transferOwnership2")}
+      description={i18nT("chooseWhoOwnsTheyCan", { value0: (title) })}
       size="md"
       data-doc-owner-dialog=""
       footer={
         <>
           <Button variant="ghost" size="sm" onClick={onClose}>
-            Cancel
-          </Button>
+            {i18nT("cancel")}</Button>
           <Button size="sm" disabled={!to || !owner} busy={busy} onClick={() => void transfer()} data-doc-transfer="">
-            {to ? `Transfer to ${displayNameOf(to) || "them"}` : "Transfer"}
+            {to ? i18nT("transferTo", { value0: (displayNameOf(to) || i18nT("transferToThem")) }) : "Transfer"}
           </Button>
         </>
       }
     >
-      {!owner && access ? <InlineError>Only the doc&apos;s owner can hand it on.</InlineError> : null}
-      <SearchInput value={query} onValueChange={setQuery} placeholder="Search people by name or email" aria-label="Search people" disabled={!owner} />
-      <ul role="listbox" aria-label="People" className="flex max-h-[240px] flex-col overflow-y-auto">
+      {!owner && access ? <InlineError>{i18nT("onlyTheDocSOwner")}</InlineError> : null}
+      <SearchInput value={query} onValueChange={setQuery} placeholder={i18nT("searchPeopleByNameOr")} aria-label={i18nT("searchPeople")} disabled={!owner} />
+      <ul role="listbox" aria-label={i18nT("people")} className="flex max-h-[240px] flex-col overflow-y-auto">
         {shown.map((p) => (
           <li key={p.user_uuid} role="option" aria-selected={to?.user_uuid === p.user_uuid}>
             <button
@@ -117,23 +119,22 @@ export default function OwnerControl({ docId, onClose }: { docId: string; onClos
                 to?.user_uuid === p.user_uuid && "bg-press",
               )}
             >
-              <IdentityMark variant="avatar" size={28} id={avatarSeed(p)} label={displayNameOf(p) || "Someone"} />
+              <IdentityMark variant="avatar" size={28} id={avatarSeed(p)} label={displayNameOf(p) || i18nT("someone")} />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-ui font-medium text-ink">{displayNameOf(p) || "Someone"}</span>
+                <span className="block truncate text-ui font-medium text-ink">{displayNameOf(p) || i18nT("someone")}</span>
                 {addressOrHandleOf(p) ? <span className="block truncate text-meta text-ink-3">{addressOrHandleOf(p)}</span> : null}
               </span>
               {to?.user_uuid === p.user_uuid ? <Crown aria-hidden="true" className="size-4 text-[var(--camp-sun-ink)]" /> : null}
             </button>
           </li>
         ))}
-        {people && shown.length === 0 ? <li className="px-2 py-4 text-center text-ui-sm text-ink-3">Nobody in the workspace is called that.</li> : null}
+        {people && shown.length === 0 ? <li className="px-2 py-4 text-center text-ui-sm text-ink-3">{i18nT("nobodyInTheWorkspaceIs")}</li> : null}
       </ul>
       {recoveries.length ? (
-        <section className="flex flex-col gap-1.5 rounded-xl bg-sunken p-3" aria-label="Recoveries">
+        <section className="flex flex-col gap-1.5 rounded-xl bg-sunken p-3" aria-label={i18nT("recoveries")}>
           <h3 className="flex items-center gap-1.5 text-meta font-medium text-ink-2">
             <ShieldAlert aria-hidden="true" className="size-3.5" />
-            Recovered by a workspace admin
-          </h3>
+            {i18nT("recoveredByAWorkspaceAdmin")}</h3>
           {recoveries.map((r) => (
             <p key={r.id} className="text-ui-sm text-ink-2">
               {shortDate(new Date(r.created_at))}: {r.reason}

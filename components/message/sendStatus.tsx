@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { createContext, useContext, useEffect, useRef, useState } from "react"
 import { AlertCircle, AlertTriangle, RotateCcw } from "@/lib/icons"
@@ -58,12 +59,14 @@ function useAfter(ms: number): boolean {
  * which has room for the clock alone.
  */
 export function SendingNote({ className, compact = false }: { className?: string; compact?: boolean }) {
+      const { t: i18nT } = useTranslation();
+    
     const showClock = useAfter(SENDING_CLOCK_MS)
     const showWord = useAfter(SENDING_WORD_MS)
     return (
         <span role="status" data-sending-note="" className={cn("inline-flex items-center gap-1.5 whitespace-nowrap text-meta text-ink-3", className)}>
             {showClock && <PendingClock className="animate-fade-in" />}
-            {showWord && !compact ? <span className="animate-fade-in">Sending…</span> : <span className="sr-only">Sending…</span>}
+            {showWord && !compact ? <span className="animate-fade-in">{i18nT("sending")}</span> : <span className="sr-only">{i18nT("sending")}</span>}
         </span>
     )
 }
@@ -74,10 +77,12 @@ export function SendingNote({ className, compact = false }: { className?: string
  * reduced motion leaves out.
  */
 export function FailedMark({ className }: { className?: string }) {
+      const { t: i18nT } = useTranslation();
+    
     return (
         <span data-failed-mark="" className={cn("inline-flex text-danger-ink motion-safe:animate-nudge", className)}>
             <AlertCircle className="size-3.5" aria-hidden="true" />
-            <span className="sr-only">Not sent</span>
+            <span className="sr-only">{i18nT("notSent")}</span>
         </span>
     )
 }
@@ -108,6 +113,8 @@ const STRIP_BUTTON =
  * itself when the connection is back.
  */
 export function SendStatus({ state, localId, className }: { state?: SendState; localId?: string; className?: string }) {
+      const { t: i18nT } = useTranslation();
+    
     const actions = useContext(PendingSendContext)
     const online = useOnline()
     const failed = state === "failed"
@@ -129,25 +136,21 @@ export function SendStatus({ state, localId, className }: { state?: SendState; l
         return (
             <div role="status" data-failed="" className={cn("mt-1 flex h-6 items-center gap-1.5 text-xs text-ink-2", className)}>
                 <AlertTriangle className="size-3.5 shrink-0 text-camp-sun" aria-hidden="true" />
-                Waiting for connection. It sends when you&apos;re back.
-            </div>
+                {i18nT("waitingForConnectionItSends")}</div>
         )
     }
     return (
         <div role="alert" data-failed="" className={cn("mt-1 flex h-6 flex-wrap items-center gap-x-1 text-xs", className)}>
-            <span className="mr-1 font-medium text-danger-ink">Didn&apos;t send.</span>
+            <span className="mr-1 font-medium text-danger-ink">{i18nT("didnTSend")}</span>
             {actions && (
                 <>
                     <button type="button" data-touch-target="" onClick={() => actions.retry(localId)} className={cn(STRIP_BUTTON, "text-ink")}>
                         <RotateCcw className="size-3" aria-hidden="true" />
-                        Try again
-                    </button>
+                        {i18nT("tryAgain")}</button>
                     <button type="button" data-touch-target="" onClick={() => actions.edit(localId)} className={cn(STRIP_BUTTON, "text-ink-2 hover:text-ink")}>
-                        Edit
-                    </button>
+                        {i18nT("edit")}</button>
                     <button type="button" data-touch-target="" onClick={() => actions.discard(localId)} className={cn(STRIP_BUTTON, "text-ink-2 hover:text-ink")}>
-                        Delete
-                    </button>
+                        {i18nT("delete")}</button>
                 </>
             )}
         </div>

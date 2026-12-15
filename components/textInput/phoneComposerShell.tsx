@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { EditorContent, useEditorState, type Editor } from "@tiptap/react"
@@ -65,6 +66,8 @@ export const PhoneComposerShell = React.forwardRef<HTMLDivElement, PhoneComposer
     { editor, nothingToSend, buttonLabel, onSend, onSchedule, chipSchedule, onUpload, onFiles, agents, onDraftWithAI, aiSlot, expanded = false, onExpandedChange, children, linkMenu },
     ref,
 ) {
+      const { t: i18nT } = useTranslation();
+    
     const { toast } = useToast()
     const dictation = useComposerDictation(editor, (m) => toast({ title: m, variant: "destructive" }))
     const [clipOpen, setClipOpen] = React.useState(false)
@@ -123,7 +126,7 @@ export const PhoneComposerShell = React.forwardRef<HTMLDivElement, PhoneComposer
                     <button
                         type="button"
                         data-touch-target=""
-                        aria-label={expanded ? "Shrink the message box" : "Expand the message box"}
+                        aria-label={expanded ? i18nT("shrinkTheMessageBox") : i18nT("expandTheMessageBox")}
                         onMouseDown={(e) => e.preventDefault()}
                         onClick={() => onExpandedChange(!expanded)}
                         className="absolute right-1.5 top-1.5 z-10 flex size-8 items-center justify-center rounded-lg text-ink-3 active:bg-press [&_svg]:size-4"
@@ -137,25 +140,25 @@ export const PhoneComposerShell = React.forwardRef<HTMLDivElement, PhoneComposer
                     // 8px apart on a touch screen, so each tool's 44px reach
                     // ends where the next one's starts (app/phone.css F3).
                     <div data-phone-tools="" className="flex h-10 animate-[format-reveal_160ms_var(--ease-out)_both] items-center gap-1 pointer-coarse:gap-2 border-b border-line px-1.5" onMouseDown={(e) => e.preventDefault()}>
-                        <button type="button" data-touch-target="" aria-label={formatOpen ? "Hide formatting" : "Show formatting"} aria-pressed={formatOpen} onClick={() => setFormatOpen((o) => !o)} className={STRIP_BUTTON}>
+                        <button type="button" data-touch-target="" aria-label={formatOpen ? i18nT("hideFormatting") : i18nT("showFormatting")} aria-pressed={formatOpen} onClick={() => setFormatOpen((o) => !o)} className={STRIP_BUTTON}>
                             <Type aria-hidden="true" />
                         </button>
-                        <button type="button" data-touch-target="" aria-label="Mention someone" onClick={insertAt} className={STRIP_BUTTON}>
+                        <button type="button" data-touch-target="" aria-label={i18nT("mentionSomeone")} onClick={insertAt} className={STRIP_BUTTON}>
                             <AtSign aria-hidden="true" />
                         </button>
                         <EmojiReactionPicker editor={editor} size="sm" className={STRIP_BUTTON} />
                         {onUpload && (
-                            <button type="button" data-touch-target="" aria-label="Attach a file" onClick={onUpload} className={STRIP_BUTTON}>
+                            <button type="button" data-touch-target="" aria-label={i18nT("attachAFile")} onClick={onUpload} className={STRIP_BUTTON}>
                                 <Paperclip aria-hidden="true" />
                             </button>
                         )}
                         {onFiles && (
-                            <button type="button" data-touch-target="" aria-label="Record a clip" onClick={() => setClipOpen(true)} className={STRIP_BUTTON}>
+                            <button type="button" data-touch-target="" aria-label={i18nT("recordAClip")} onClick={() => setClipOpen(true)} className={STRIP_BUTTON}>
                                 <Video aria-hidden="true" />
                             </button>
                         )}
                         {onDraftWithAI && (
-                            <button type="button" data-touch-target="" aria-label="Draft with AI" onClick={onDraftWithAI} className={cn(STRIP_BUTTON, "text-agent")}>
+                            <button type="button" data-touch-target="" aria-label={i18nT("draftWithAI")} onClick={onDraftWithAI} className={cn(STRIP_BUTTON, "text-agent")}>
                                 <Sparkles aria-hidden="true" />
                             </button>
                         )}

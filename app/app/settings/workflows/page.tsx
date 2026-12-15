@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useState } from "react"
 import WorkflowsCard from "@/components/admin/WorkflowsCard"
@@ -25,6 +26,8 @@ const HREF = "/app/settings/workflows"
  * jumped when the card's own skeleton replaced it.
  */
 export default function WorkflowsSettingsPage() {
+    const { t: i18nT } = useTranslation();
+  
   const { can, isLoading } = useCapabilities()
   const allowed = can(CAP_WORKFLOW_MANAGE)
   const [creating, setCreating] = useState(false)
@@ -37,8 +40,7 @@ export default function WorkflowsSettingsPage() {
           !isLoading && allowed ? (
             <Button size="sm" className={cn(sectionActionClass, "gap-1.5")} onClick={() => setCreating(true)}>
               <Plus className="h-4 w-4" />
-              New workflow
-            </Button>
+              {i18nT("newWorkflow")}</Button>
           ) : null
         }
       >

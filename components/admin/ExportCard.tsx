@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * ExportCard: an admin exports the workspace's docs (docs programme C4) as a
@@ -59,6 +60,8 @@ export function downloadable(e: WorkspaceExport, now: number = Date.now()): bool
 type ExportList = { exports: WorkspaceExport[] }
 
 export default function ExportCard() {
+    const { t: i18nT } = useTranslation();
+  
   const { toast } = useToast()
   const { connectionState } = useMqtt()
   const list = useFetch<ExportList>(WORKSPACE_EXPORT_ROUTES.list, undefined, undefined, OWN_ERRORS)
@@ -90,7 +93,7 @@ export default function ExportCard() {
       await startWorkspaceExport()
       await mutate()
     } catch (err) {
-      setProblem(apiErrorMessage(err, "The export couldn't be started. Try again in a moment."))
+      setProblem(apiErrorMessage(err, i18nT("theExportCouldnTBe")))
     } finally {
       setStarting(false)
     }
@@ -100,20 +103,20 @@ export default function ExportCard() {
     try {
       const url = await downloadAddress(e.id)
       if (url) window.location.assign(url)
-      else toast({ title: "This export is no longer kept", description: "An export is kept for a day after it's made. Export again for a new one." })
+      else toast({ title: i18nT("thisExportIsNoLonger"), description: i18nT("anExportIsKeptFor") })
     } catch (err) {
-      toast({ title: "Couldn't download the export", description: apiErrorMessage(err, "Check your connection and try again."), variant: "destructive" })
+      toast({ title: i18nT("couldnTDownloadTheExport"), description: apiErrorMessage(err, i18nT("checkYourConnectionAndTry")), variant: "destructive" })
     }
   }
 
   return (
     <SettingsSection
-      title="Export the workspace's docs and boards"
+      title={i18nT("exportTheWorkspaceSDocs")}
       description="Every doc you can open, and the private docs whose owners let them in, as Markdown files in folders that follow the page tree; every board you can open, as an Excalidraw file with its pictures, in a Boards folder. Owners decide in each doc's More menu. Starting an export and downloading it are recorded in the audit log, and the zip is kept for a day."
       action={
         <Button variant="outline" className={sectionActionClass} onClick={start} disabled={starting || running}>
           {starting ? <Loader2 className="animate-spin" aria-hidden="true" /> : <FileArchive aria-hidden="true" />}
-          {running ? "Exporting…" : "Export all"}
+          {running ? i18nT("exporting") : i18nT("exportAll")}
         </Button>
       }
     >
@@ -123,7 +126,7 @@ export default function ExportCard() {
         </p>
       )}
       {isLoading && !data ? (
-        <ImportRowsSkeleton label="Loading the exports" rows={1} />
+        <ImportRowsSkeleton label={i18nT("loadingTheExports")} rows={1} />
       ) : list.isError && !data ? (
         <ErrorState
           compact
@@ -134,11 +137,11 @@ export default function ExportCard() {
       ) : exports.length === 0 ? (
         <EmptyState
           icon={FileArchive}
-          title="No exports yet"
-          description="An export is a zip you can keep, or import into another workspace with its tree."
+          title={i18nT("noExportsYet")}
+          description={i18nT("anExportIsAZip")}
         />
       ) : (
-        <ul aria-label="Recent exports" className={IMPORT_LIST}>
+        <ul aria-label={i18nT("recentExports")} className={IMPORT_LIST}>
           {exports.map((e) => (
             <ExportRow key={e.id} item={e} onDownload={() => void download(e)} />
           ))}
@@ -149,6 +152,8 @@ export default function ExportCard() {
 }
 
 function ExportRow({ item: e, onDownload }: { item: WorkspaceExport; onDownload: () => void }) {
+    const { t: i18nT } = useTranslation();
+  
   const kept = downloadable(e)
   const state = EXPORT_STATE[e.status === "done" && !kept ? "gone" : e.status] ?? EXPORT_STATE.queued
   const meta = exportMeta(e)
@@ -158,7 +163,7 @@ function ExportRow({ item: e, onDownload }: { item: WorkspaceExport; onDownload:
       <SourceMark name="Docs" glyph={FileArchive} size={28} />
       <div className="min-w-0">
         <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-0.5">
-          <span className="min-w-0 truncate text-sm font-medium text-foreground">Docs and boards</span>
+          <span className="min-w-0 truncate text-sm font-medium text-foreground">{i18nT("docsAndBoards")}</span>
           <StateWord tone={state.tone} pulse={state.pulse}>
             {state.label}
           </StateWord>
@@ -180,8 +185,7 @@ function ExportRow({ item: e, onDownload }: { item: WorkspaceExport; onDownload:
         {exportIsRunning(e) && <ImportProgressBar pct={e.progress} running={e.status === "running"} />}
         {kept && (
           <Button size="sm" variant="secondary" className={ROW_ACTION} onClick={onDownload}>
-            <Download aria-hidden="true" /> Download
-          </Button>
+            <Download aria-hidden="true" /> {i18nT("download")}</Button>
         )}
       </div>
       {(e.error || below.length > 0) && (

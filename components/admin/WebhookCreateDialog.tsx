@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
@@ -77,11 +78,13 @@ export function WebhookEventChoice({
   onChange: (next: string[]) => void
   idPrefix: string
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const toggle = (ev: string, on: boolean) =>
     onChange(on ? (chosen.includes(ev) ? chosen : [...chosen, ev]) : chosen.filter((e) => e !== ev))
   return (
     <fieldset className="grid gap-2">
-      <legend className="mb-2 text-sm font-medium">Events to send</legend>
+      <legend className="mb-2 text-sm font-medium">{i18nT("eventsToSend")}</legend>
       {/* Grouped by what each event is about (design v3, admin §A20), on the
           sunken surface: a long flat list of dotted names was hard to scan. */}
       <div data-event-picker="" className="cx-wh-picker max-h-56 space-y-3 overflow-y-auto p-3">
@@ -119,7 +122,7 @@ export function WebhookEventChoice({
       <p className="text-xs text-muted-foreground" aria-live="polite">
         {chosen.length === 0
           ? TICK_AN_EVENT
-          : `${chosen.length} ${chosen.length === 1 ? "event" : "events"} chosen.`}
+          : i18nT("chosen", { value0: (chosen.length), value1: ((chosen.length === 1 ? i18nT("chosenEvent") : i18nT("chosenEvents"))) })}
       </p>
     </fieldset>
   )
@@ -158,6 +161,8 @@ const TYPE_HELP: Record<WebhookType, string> = {
 }
 
 export default function WebhookCreateDialog({ open, onOpenChange, onSuccess }: Props) {
+    const { t: i18nT } = useTranslation();
+  
   const post = usePost()
   const [form, setForm] = useState({ ...blankForm })
   const [errors, setErrors] = useState<{ name?: string; target_url?: string; scope?: string }>({})
@@ -230,18 +235,18 @@ export default function WebhookCreateDialog({ open, onOpenChange, onSuccess }: P
         {madeToken ? (
           <>
             <DialogHeader>
-              <DialogTitle>{form.name.trim()} is ready</DialogTitle>
-              <DialogDescription>Give this address to the service that posts here.</DialogDescription>
+              <DialogTitle>{form.name.trim()} {i18nT("isReady")}</DialogTitle>
+              <DialogDescription>{i18nT("giveThisAddressToThe")}</DialogDescription>
             </DialogHeader>
             <AddressReveal token={madeToken} />
             <DialogFooter>
-              <Button onClick={handleClose}>Done</Button>
+              <Button onClick={handleClose}>{i18nT("done")}</Button>
             </DialogFooter>
           </>
         ) : (
         <>
         <DialogHeader>
-          <DialogTitle>New webhook</DialogTitle>
+          <DialogTitle>{i18nT("newWebhook")}</DialogTitle>
           <DialogDescription>{TYPE_HELP[form.type]}</DialogDescription>
         </DialogHeader>
         <div className="space-y-4 py-2">
@@ -249,7 +254,7 @@ export default function WebhookCreateDialog({ open, onOpenChange, onSuccess }: P
               whose options were sentences. It marked the choice with the page
               colour alone, 1.03:1 against its well. */}
           <div className="grid gap-2">
-            <p id="wh-type-label" className="text-sm font-medium">Kind</p>
+            <p id="wh-type-label" className="text-sm font-medium">{i18nT("kind")}</p>
             <SegmentedControl
               aria-labelledby="wh-type-label"
               value={form.type}
@@ -258,7 +263,7 @@ export default function WebhookCreateDialog({ open, onOpenChange, onSuccess }: P
               className="w-fit"
             />
           </div>
-          <Field label="Name" required error={errors.name}>
+          <Field label={i18nT("name")} required error={errors.name}>
             <Input
               ref={nameRef}
               id="wh-name"
@@ -267,18 +272,18 @@ export default function WebhookCreateDialog({ open, onOpenChange, onSuccess }: P
                 setForm(f => ({ ...f, name: e.target.value }))
                 if (errors.name) setErrors((er) => ({ ...er, name: undefined }))
               }}
-              placeholder="Deploy notices…"
+              placeholder={i18nT("deployNotices")}
               maxLength={100}
               autoComplete="off"
             />
           </Field>
-          <Field label="What it is for" help="Optional. Shown under its name in the list.">
+          <Field label={i18nT("whatItIsFor")} help="Optional. Shown under its name in the list.">
             <Input id="wh-desc" value={form.description} onChange={(e) => setForm(f => ({ ...f, description: e.target.value }))} maxLength={255} autoComplete="off" />
           </Field>
           {form.type === "outgoing" && (
             <>
               <Field
-                label="Address to send to"
+                label={i18nT("addressToSendTo")}
                 required
                 error={errors.target_url}
                 help="Must start with https://. Each event is sent as JSON, signed with HMAC-SHA256."
@@ -315,7 +320,7 @@ export default function WebhookCreateDialog({ open, onOpenChange, onSuccess }: P
           )}
           {form.type === "incoming" && (
             <Field
-              label="Channel to post in"
+              label={i18nT("channelToPostIn")}
               help={INCOMING_CHANNEL_HELP}
             >
               <Select
@@ -326,18 +331,18 @@ export default function WebhookCreateDialog({ open, onOpenChange, onSuccess }: P
               >
                 <SelectTrigger>
                   {channelsLoading ? (
-                    <span className="text-muted-foreground">Loading channels…</span>
+                    <span className="text-muted-foreground">{i18nT("loadingChannels")}</span>
                   ) : (
-                    <SelectValue placeholder="Choose a channel" />
+                    <SelectValue placeholder={i18nT("chooseAChannel")} />
                   )}
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={NO_CHANNEL_VALUE}>No channel</SelectItem>
+                  <SelectItem value={NO_CHANNEL_VALUE}>{i18nT("noChannel")}</SelectItem>
                   {channelsError && (
-                    <div className="px-2 py-2 text-center text-sm text-danger-ink">Couldn&apos;t load the channels. Close this and try again.</div>
+                    <div className="px-2 py-2 text-center text-sm text-danger-ink">{i18nT("couldnTLoadTheChannels")}</div>
                   )}
                   {!channelsError && channels.length === 0 && !channelsLoading && (
-                    <div className="px-2 py-4 text-center text-sm text-muted-foreground">No channels yet</div>
+                    <div className="px-2 py-4 text-center text-sm text-muted-foreground">{i18nT("noChannelsYet")}</div>
                   )}
                   {channels.map(ch => (
                     <SelectItem key={ch.ch_uuid} value={ch.ch_uuid}>
@@ -348,19 +353,19 @@ export default function WebhookCreateDialog({ open, onOpenChange, onSuccess }: P
               </Select>
             </Field>
           )}
-          <Field label="Sender name" help="Who its posts appear to come from.">
+          <Field label={i18nT("senderName")} help="Who its posts appear to come from.">
             <Input id="wh-bot" value={form.bot_name} onChange={(e) => setForm(f => ({ ...f, bot_name: e.target.value }))} maxLength={50} autoComplete="off" />
           </Field>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={handleClose}>Cancel</Button>
+          <Button variant="outline" onClick={handleClose}>{i18nT("cancel")}</Button>
           <Button
             onClick={handleSubmit}
             busy={post.isSubmitting}
             disabled={form.type === "outgoing" && form.events.length === 0}
             disabledReason={TICK_AN_EVENT}
           >
-            {post.isSubmitting ? "Creating…" : "Create webhook"}
+            {post.isSubmitting ? i18nT("creating") : i18nT("createWebhook")}
           </Button>
         </DialogFooter>
         </>

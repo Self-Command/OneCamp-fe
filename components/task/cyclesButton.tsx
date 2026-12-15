@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Cycles in a project's toolbar: the button names the cycle the list shows;
 // the popover lists each cycle with its progress, shows one on a click, opens
@@ -45,6 +46,8 @@ export function CyclesButton({
   /** Show one cycle's tasks, or all (null). */
   onShow: (cycleId: string | null) => void
 }) {
+    const { t: i18nT } = useTranslation();
+  
   const [open, setOpen] = React.useState(false)
   const [making, setMaking] = React.useState(false)
   const [chartFor, setChartFor] = React.useState<Cycle | null>(null)
@@ -66,7 +69,7 @@ export function CyclesButton({
             ref={triggerRef}
             variant={active ? "secondary" : "ghost"}
             size="sm"
-            aria-label={chip ? `Cycles: ${cycleLabel(chip)}, ${timeLeft(chip)}${also.length ? `; also running: ${also.map(cycleLabel).join(", ")}` : ""}` : "Cycles"}
+            aria-label={chip ? i18nT("cycles", { value0: (cycleLabel(chip)), value1: (timeLeft(chip)), value2: ((also.length ? i18nT("cyclesAlsoRunning", { value0: (also.map(cycleLabel).join(", ")) }) : "")) }) : i18nT("cycles2")}
             className={cn("gap-1.5", active && "ring-1 ring-inset ring-brand/40")}
             // The switcher's chunk starts loading as the pointer or the focus
             // reaches the chip, so it is in by the click.
@@ -75,7 +78,7 @@ export function CyclesButton({
           >
             {chip ? (
               <>
-                <ProgressRing value={percentDone(chip.progress)} size={16} weight={2.5} label={`${percentDone(chip.progress)}% done`} />
+                <ProgressRing value={percentDone(chip.progress)} size={16} weight={2.5} label={i18nT("done3", { value0: (percentDone(chip.progress)) })} />
                 <span className="max-w-40 truncate">{cycleLabel(chip)}</span>
                 <span className="text-ink-3">· {timeLeft(chip)}</span>
                 {also.length > 0 && <span className="text-ink-3 tabular-nums">+{also.length}</span>}
@@ -83,14 +86,13 @@ export function CyclesButton({
             ) : (
               <>
                 <RefreshCw className="size-3.5" aria-hidden />
-                Cycles
-              </>
+                {i18nT("cycles2")}</>
             )}
           </Button>
         </PopoverTrigger>
         <PopoverContent align="end" className="w-80 p-2">
           <Switcher.View
-            fallback={<p className="p-2 text-sm text-ink-2">Loading…</p>}
+            fallback={<p className="p-2 text-sm text-ink-2">{i18nT("loading")}</p>}
             render={(m) => (
               <m.CyclesSwitcher
                 projectId={projectId}
@@ -112,10 +114,10 @@ export function CyclesButton({
       </Popover>
       {active && (
         <>
-          <Button variant="ghost" size="icon-sm" aria-label={`${cycleLabel(active)} burndown`} title="Burndown" onClick={() => setChartFor(active)}>
+          <Button variant="ghost" size="icon-sm" aria-label={i18nT("burndown3", { value0: (cycleLabel(active)) })} title={i18nT("burndown")} onClick={() => setChartFor(active)}>
             <TrendingDown className="size-3.5" />
           </Button>
-          <Button variant="ghost" size="icon-sm" aria-label="Show all tasks" onClick={() => onShow(null)}>
+          <Button variant="ghost" size="icon-sm" aria-label={i18nT("showAllTasks")} onClick={() => onShow(null)}>
             <X className="size-3.5" />
           </Button>
         </>

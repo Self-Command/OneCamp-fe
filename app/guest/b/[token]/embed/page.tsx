@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { use, useCallback, useState } from "react";
 import dynamic from "next/dynamic";
@@ -43,18 +44,19 @@ const gone = (
 );
 
 function Locked({ token }: { token: string }) {
+      const { t: i18nT } = useTranslation();
+    
     return (
         <main id="main-content" data-embed-locked="" className="flex h-dvh flex-col items-center justify-center bg-background px-4">
             <EmptyState
                 illustration={<SpotShieldLock />}
-                title="This board has a password"
-                description="Open it on its own page to type the password."
+                title={i18nT("thisBoardHasAPassword")}
+                description={i18nT("openItOnItsOwn")}
                 headingLevel={1}
                 action={
                     <Button asChild variant="outline" size="sm" className="gap-1.5">
                         <a href={`/guest/b/${encodeURIComponent(token)}`} target="_blank" rel="noopener noreferrer">
-                            Open the board
-                            <ExternalLink className="size-3.5" aria-hidden="true" />
+                            {i18nT("openTheBoard")}<ExternalLink className="size-3.5" aria-hidden="true" />
                         </a>
                     </Button>
                 }
@@ -64,6 +66,8 @@ function Locked({ token }: { token: string }) {
 }
 
 export default function BoardEmbedPage({ params }: { params: Promise<{ token: string }> }) {
+      const { t: i18nT } = useTranslation();
+    
     const { token } = use(params);
 
     // Retried while the server is busy or out of reach; a dead link stops it.
@@ -80,7 +84,7 @@ export default function BoardEmbedPage({ params }: { params: Promise<{ token: st
 
     if (!session) {
         if (locked) return <Locked token={token} />;
-        return <GuestNotYet trouble={trouble} gone={gone} shape="board" label="Opening the board…" />;
+        return <GuestNotYet trouble={trouble} gone={gone} shape="board" label={i18nT("openingTheBoard")} />;
     }
     if (session.resource_type !== "board" || !session.document_name) return gone;
 
@@ -90,15 +94,14 @@ export default function BoardEmbedPage({ params }: { params: Promise<{ token: st
             workspaceName={session.workspace_name}
             className="max-sm:[&_[data-workspace-name]]:hidden max-sm:[&_[data-workspace-name]+span]:hidden"
             fill
-            title={session.title || "Shared board"}
+            title={session.title || i18nT("sharedBoard")}
             actions={
                 <>
                     <span className="inline-flex shrink-0 items-center gap-1 rounded-sm bg-muted px-1.5 py-0.5 text-2xs font-medium text-muted-foreground">
-                        <Eye className="h-3 w-3" aria-hidden="true" /> Can view
-                    </span>
+                        <Eye className="h-3 w-3" aria-hidden="true" /> {i18nT("canView")}</span>
                     <Button asChild variant="ghost" size="sm" className="h-7 shrink-0 gap-1 px-2">
-                        <a href={`/guest/b/${encodeURIComponent(token)}`} target="_blank" rel="noopener noreferrer" aria-label="Open the board in a new tab">
-                            <span className="max-sm:hidden">Open</span>
+                        <a href={`/guest/b/${encodeURIComponent(token)}`} target="_blank" rel="noopener noreferrer" aria-label={i18nT("openTheBoardInA")}>
+                            <span className="max-sm:hidden">{i18nT("open")}</span>
                             <ExternalLink className="size-3.5" aria-hidden="true" />
                         </a>
                     </Button>

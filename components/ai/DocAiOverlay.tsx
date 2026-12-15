@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * The doc AI bar's place over a doc's editor (docs programme B9; the shell's
@@ -30,6 +31,8 @@ const CLOSED: BarState = { open: false, request: null, seq: 0 }
 const noop = () => () => {}
 
 export default function DocAiOverlay({ editor, docId }: SlotProps) {
+    const { t: i18nT } = useTranslation();
+  
   const bus = useDocBus()
 
   // The bar's code, fetched once the page is idle: keys pressed the moment
@@ -73,8 +76,8 @@ export default function DocAiOverlay({ editor, docId }: SlotProps) {
     return (
       <Drawer open detent="medium" onOpenChange={(open) => !open && closeAiBar(editor)}>
         <DrawerContent>
-          <DrawerTitle className="sr-only">Ask AI</DrawerTitle>
-          <DrawerDescription className="sr-only">Write, change or ask about this doc with AI.</DrawerDescription>
+          <DrawerTitle className="sr-only">{i18nT("askAI")}</DrawerTitle>
+          <DrawerDescription className="sr-only">{i18nT("writeChangeOrAskAbout")}</DrawerDescription>
           {bar}
         </DrawerContent>
       </Drawer>
