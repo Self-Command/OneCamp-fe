@@ -12,6 +12,9 @@ import { Toaster } from "@/components/ui/toaster";
 import { OfflineNotice } from "@/components/error/OfflineNotice";
 import { listenForEscape } from "@/lib/keys/escape";
 import { AppRouterProvider } from "@/lib/navigation/appRouter";
+import { lazyPart } from "@/lib/lazy/lazyPart";
+
+const languageRuntime = lazyPart(() => import("@/components/language/LanguageRuntime").then((m) => m.LanguageRuntime));
 
 const unchanging = () => () => {};
 
@@ -35,6 +38,7 @@ export function ClientProviders({
         <ActiveThemeProvider>
           {inBrowser && (
             <MediaQueryProvider>
+              <languageRuntime.Part />
               {/* Browser/OS chrome follows the shell the user actually chose. */}
               <ThemeColorMeta />
               <div className="theme-container relative h-full bg-background">
