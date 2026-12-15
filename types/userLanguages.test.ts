@@ -23,6 +23,13 @@ describe("the languages a person can choose", () => {
     expect(appLanguage(undefined)).toBeUndefined()
   })
 
+  it("offers Simplified Chinese with a Chinese translation file", () => {
+    expect(appLangList["zh-CN"]).toEqual({ name: "Chinese (Simplified)", code: "zh-CN" })
+    const zh = JSON.parse(readFileSync(join(process.cwd(), "lib/utils/i18n/locales/zh-CN/zh-CN.json"), "utf8")) as Record<string, unknown>
+    const text = Object.values(zh).filter((v): v is string => typeof v === "string").join(" ")
+    expect(text).toMatch(/[\u4e00-\u9fff]/)
+  })
+
   it("keys every language by its own code", () => {
     for (const [key, lang] of Object.entries(appLangList)) expect(lang.code).toBe(key)
   })

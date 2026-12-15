@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it } from "vitest"
 import { LANGUAGE_LOADERS, loadLanguage } from "./languages"
 
 // The app's words on the first screen (17 Oct 2026). Every signed-in page
-// carried all 23 languages, 60 KB of gzip, though the app only ever showed
+// carried all 24 languages, 60 KB of gzip, though the app only ever showed
 // English. English came with the first screen and the rest are chunks of
 // their own, fetched by loadLanguage (./languages) when someone picks one.
 // Since 21 Oct 2026 (fluid-15) English and i18next come with the first
@@ -23,6 +23,7 @@ const ON_DISK = readdirSync(join(HERE, "locales"), { withFileTypes: true })
 
 afterEach(async () => {
   await i18n.changeLanguage("en")
+  document.documentElement.lang = ""
 })
 
 // Every component reads them through ./index, which sets i18next up as it
@@ -75,6 +76,19 @@ describe("the app's words", () => {
 
     expect(await loadLanguage("en")).toBe(true)
     expect(i18n.t(key!)).toBe(en[key!])
+  })
+
+  it("loads Simplified Chinese, covers every English key and marks the document language", async () => {
+    const en = JSON.parse(readFileSync(join(HERE, "locales", "en", "en.json"), "utf8")) as Record<string, unknown>
+    const zh = JSON.parse(readFileSync(join(HERE, "locales", "zh-CN", "zh-CN.json"), "utf8")) as Record<string, unknown>
+    expect(Object.keys(zh).sort()).toEqual(Object.keys(en).sort())
+
+    expect(await loadLanguage("zh-CN")).toBe(true)
+    expect(i18n.language).toBe("zh-CN")
+    expect(i18n.t("myTasks")).toBe("我的任务")
+    expect(i18n.t("noPriority")).toBe("无优先级")
+    expect(i18n.t("urgent")).toBe("紧急")
+    expect(document.documentElement.lang).toBe("zh-CN")
   })
 
   it("refuses a language it doesn't have, and stays where it was", async () => {

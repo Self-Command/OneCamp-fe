@@ -1,0 +1,146 @@
+name: Release zh-CN Docker Image
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release tag, for example v2.82.0-zh-cn.1"
+        required: true
+        type: string
+      domain:
+        description: "OneCamp parent domain baked into this build, for example example.com"
+        required: true
+        type: string
+      platform:
+        description: "Docker image platform"
+        required: true
+        default: linux/amd64
+        type: choice
+        options:
+          - linux/amd64
+          - linux/arm64
+      product_site:
+        description: "Credit link on public pages; leave empty to omit the link"
+        required: false
+        default: https://onemana.dev
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-zh-cn-${{ inputs.release_tag }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-release:
+    name: Build web image and publish release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Validate inputs
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          ONECAMP_DOMAIN: ${{ inputs.domain }}
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TAG" =~ ^[A-Za-z0-9._-]+$ ]] || {
+            echo "release_tag may contain only letters, digits, dot, underscore and hyphen." >&2
+            exit 1
+          }
+          [[ "$ONECAMP_DOMAIN" =~ ^[A-Za-z0-9.-]+$ ]] || {
+            echo "domain must be a hostname without scheme, port or path." >&2
+            exit 1
+          }
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build web image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: ${{ inputs.platform }}
+          load: true
+          tags: onecamp-web:${{ inputs.release_tag }}
+          build-args: |
+            ONECAMP_DOMAIN=${{ inputs.domain }}
+            PRODUCT_SITE=${{ inputs.product_site }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Export compressed Docker image
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          PLATFORM: ${{ inputs.platform }}
+        run: |
+          set -euo pipefail
+          architecture="${PLATFORM#linux/}"
+          archive="onecamp-web-${RELEASE_TAG}-${architecture}.tar.gz"
+          docker save "onecamp-web:${RELEASE_TAG}" | gzip -9 > "$archive"
+          sha256sum "$archive" > "${archive}.sha256"
+          echo "ARCHIVE=$archive" >> "$GITHUB_ENV"
+
+      - name: Publish GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          ONECAMP_DOMAIN: ${{ inputs.domain }}
+          PLATFORM: ${{ inputs.platform }}
+        run: |
+          set -euo pipefail
+          cat > release-notes.md <<EOF
+          # OneCamp Web ${RELEASE_TAG}（简体中文）
+
+          基于 \`OneCamp-fe\` 官方语言包骨架接入 \`zh-CN\`，并包含以下语言包与同步修正：
+
+          - 官方 i18n 语言包：\`lib/utils/i18n/locales/zh-CN/zh-CN.json\`
+          - 语言选择与懒加载入口：\`types/appLanguages.ts\`、\`lib/utils/i18n/languages.ts\`
+          - 从用户资料读取 \`user_app_lang\` 并应用语言：\`components/language/LanguageSync.tsx\`
+
+          ## 构建参数
+
+          - Docker 平台：\`${PLATFORM}\`
+          - 工作区父域名：\`${ONECAMP_DOMAIN}\`
+          - 镜像名：\`onecamp-web:${RELEASE_TAG}\`
+
+          前端地址在构建时写入镜像；此镜像仅适用于域名 \`${ONECAMP_DOMAIN}\`。如需其他域名，请用对应 \`domain\` 重新运行本工作流。
+
+          ## 使用镜像
+
+          在运行 OneCamp 的服务器上执行：
+
+          \`\`\`bash
+          sha256sum -c "${ARCHIVE}.sha256"
+          gunzip -c "${ARCHIVE}" | docker load
+          docker tag "onecamp-web:${RELEASE_TAG}" onecamp_web:local
+          \`\`\`
+
+          然后在 OneCamp 安装目录中重启 \`web\` 服务（不要把 \`--build\` 传给 Compose，否则会从上游源码重新构建而覆盖本地镜像）：
+
+          \`\`\`bash
+          STACK_FILE=\$(for f in sample-compose.yml compose.yml distribute-compose.yml; do [ -f "\$f" ] && { echo "\$f"; break; }; done)
+          docker compose --env-file .env --project-name onecamp --profile web -f "\$STACK_FILE" up -d --no-build web
+          \`\`\`
+
+          > 只翻译了官方 i18n 已接入的 key；官方尚未接入 i18n 的硬编码英文界面保持原样。
+          EOF
+
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" "$ARCHIVE" "${ARCHIVE}.sha256" --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$RELEASE_TAG" "$ARCHIVE" "${ARCHIVE}.sha256" \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --title "OneCamp Web ${RELEASE_TAG} (简体中文)" \
+              --notes-file release-notes.md
+          fi

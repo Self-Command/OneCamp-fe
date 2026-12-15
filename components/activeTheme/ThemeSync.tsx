@@ -7,6 +7,7 @@ import { useThemeConfig, isValidColorTheme } from "@/components/activeTheme/acti
 import { UserProfileInterface } from "@/types/user"
 import { GetEndpointUrl } from "@/services/endPoints"
 import { useThemeBackendSync, type SavedTheme } from "./useThemeBackendSync"
+import { LanguageSync } from "@/components/language/LanguageSync"
 
 // The shared demo account belongs to every visitor: a visitor's theme stays in
 // their own browser instead of becoming the next visitor's.
@@ -64,5 +65,5 @@ export function ThemeSync() {
   // Sync FROM local state TO backend on user interaction
   useThemeBackendSync(saved)
 
-  return null
+  return <LanguageSync />
 }

@@ -24,7 +24,7 @@ export function TaskPriorityCell({
 }) {
   const value = typeof priority === "string" ? priority : priority?.value ?? ""
   const level = priorityLevel(value)
-  const name = useWord(level ? value : "", PRIORITY_NAMES[level])
+  const name = useWord(level ? value : "noPriority", PRIORITY_NAMES[level])
   if (label === "tip") {
     return (
       <span

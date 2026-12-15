@@ -104,6 +104,10 @@ export const appLangList:langListInterface = {
     'sv': {
         name: "Swedish",
         code: "sv"
+    },
+    'zh-CN': {
+        name: "Chinese (Simplified)",
+        code: "zh-CN"
     }
 }
 

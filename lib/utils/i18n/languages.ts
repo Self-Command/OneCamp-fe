@@ -3,7 +3,7 @@ import i18n from "i18next";
 import "./index";
 
 // Every language but English, each a chunk of its own, fetched when someone
-// picks one (loadLanguage). Until 17 Oct 2026 all 23 came with every
+// picks one (loadLanguage). Until 17 Oct 2026 all 24 came with every
 // signed-in page, 60 KB of gzip on each, for an app that only ever showed
 // English. languages.test.ts keeps it that way, and keeps every language on
 // disk reachable through its own file (Estonian was loading the Spanish one).
@@ -35,6 +35,7 @@ export const LANGUAGE_LOADERS: Record<string, () => Promise<{ default: Words }>>
     pt: () => import("./locales/pt/pt.json"),
     ru: () => import("./locales/ru/ru.json"),
     sv: () => import("./locales/sv/sv.json"),
+    "zh-CN": () => import("./locales/zh-CN/zh-CN.json"),
 }
 
 /**
@@ -49,5 +50,6 @@ export async function loadLanguage(lng: string): Promise<boolean> {
         i18n.addResourceBundle(lng, "translation", words, true, true)
     }
     await i18n.changeLanguage(lng)
+    if (typeof document !== "undefined") document.documentElement.lang = lng
     return true
 }
