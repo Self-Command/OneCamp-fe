@@ -49,13 +49,6 @@ export async function loadLanguage(lng: string): Promise<boolean> {
         const words = (await load()).default
         i18n.addResourceBundle(lng, "translation", words, true, true)
     }
-    // Re-applying the active language (profile sync, remount, storage sync) is
-    // a no-op: calling changeLanguage on the same code re-emits languageChanged
-    // and would make subscribers repeat work.
-    if (i18n.language === lng) {
-        if (typeof document !== "undefined") document.documentElement.lang = lng
-        return true
-    }
     await i18n.changeLanguage(lng)
     if (typeof document !== "undefined") document.documentElement.lang = lng
     return true

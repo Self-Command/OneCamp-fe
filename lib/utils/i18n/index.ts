@@ -13,9 +13,6 @@ export const useTranslation = () => (useSyncExternalStore(onLanguage, language, 
 const language = () => i18n.language;
 const onLanguage = (f: () => void) => (i18n.on("languageChanged", f), () => i18n.off("languageChanged", f));
 
-/** The active i18n language code, for non-render readers such as LanguageRuntime. */
-export const currentLanguage = language;
-
 /** `key` in the reader's language, else `fallback`: the one i18n, not useTranslation's copy a mount (fluid-17). */
 export const useWord = (key: string, fallback: string): string =>
     useSyncExternalStore(onLanguage, language, language) && key ? i18n.t(key, { defaultValue: fallback }) : fallback;
