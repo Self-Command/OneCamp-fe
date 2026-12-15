@@ -1,7 +1,7 @@
 "use client"
 
 import { useFetch } from "@/hooks/useFetch"
-import type { PlanAnswer } from "@/types/plan"
+import type { PlanAnswer, PlanFeature } from "@/types/plan"
 import { OWN_ERRORS } from "@/lib/http/ownErrors"
 import { GetEndpointUrl } from "@/services/endPoints"
 
@@ -35,7 +35,10 @@ export function usePlan({ enabled = true, quiet = false }: { enabled?: boolean; 
     /** 0 = no limit. */
     limit: 0,
     freePlan: false,
-    isLocked: () => false,
+    isLocked: (feature: PlanFeature) => {
+      void feature
+      return false
+    },
     controls: (plan?.controls ?? []).map((control) => ({ ...control, included: true })),
     release: plan?.release,
     managed: plan?.managed === true,
