@@ -44,7 +44,7 @@ ARG PRODUCT_SITE=https://onemana.dev
 ENV NEXT_PUBLIC_PRODUCT_SITE=$PRODUCT_SITE \
     NEXT_TELEMETRY_DISABLED=1 \
     NEXT_OUTPUT=standalone \
-    NODE_OPTIONS=--max-old-space-size=4096
+    NODE_OPTIONS=--max-old-space-size=8192
 RUN pnpm build
 
 FROM node:22.23.4-alpine
