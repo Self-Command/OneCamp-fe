@@ -19,10 +19,25 @@ COPY patches ./patches
 RUN pnpm install --frozen-lockfile
 COPY . .
 ARG ONECAMP_DOMAIN
+ARG WORKSPACE_HOST
+ARG API_HOST
+ARG MQTT_HOST
+ARG COLLAB_HOST
+ARG FILES_HOST
+ARG RTC_HOST
+ARG TURN_HOST
 # The same script `pnpm configure` runs by hand: every service address from one
 # domain, written to .env.production.local, which the build then reads.
 RUN test -n "$ONECAMP_DOMAIN" || { echo "Pass --build-arg ONECAMP_DOMAIN=your-domain.com" >&2; exit 1; } \
- && node scripts/setup-env.mjs --domain "$ONECAMP_DOMAIN" --force
+ && node scripts/setup-env.mjs --domain "$ONECAMP_DOMAIN" \
+      --workspace-host "$WORKSPACE_HOST" \
+      --api-host "$API_HOST" \
+      --mqtt-host "$MQTT_HOST" \
+      --collab-host "$COLLAB_HOST" \
+      --files-host "$FILES_HOST" \
+      --rtc-host "$RTC_HOST" \
+      --turn-host "$TURN_HOST" \
+      --force
 # Where the "Made with OneCamp" credit on booking pages, forms and guest
 # links points; pass an empty PRODUCT_SITE to show it without a link.
 ARG PRODUCT_SITE=https://onemana.dev

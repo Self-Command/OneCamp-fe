@@ -61,7 +61,7 @@ describe("renderEnv", () => {
         const hosts = [...rendered.matchAll(/^NEXT_PUBLIC_\w+=(.+)$/gm)].map(([, v]) =>
             v.replace(/^\w+:\/\//, "").replace(/\/$/, ""),
         )
-        expect(hosts.length).toBe(6)
+        expect(hosts.length).toBe(7)
         for (const host of hosts) expect(host, `${host} is not under acme.com`).toMatch(/\.acme\.com$/)
     })
 
@@ -77,5 +77,24 @@ describe("renderEnv", () => {
 
     it("carries no Firebase project, so push stays off until configured", () => {
         expect(rendered).not.toContain("NEXT_PUBLIC_FIREBASE")
+    })
+
+    it("uses the configured hostnames for every public service", () => {
+        const custom = renderEnv("by9700.dev", {
+            workspace: "app.by9700.dev",
+            api: "core.by9700.dev",
+            mqtt: "mqtt.by9700.dev",
+            collab: "collab.by9700.dev",
+            files: "files.by9700.dev",
+            rtc: "rtc.by9700.dev",
+            turn: "turn.by9700.dev",
+        })
+        expect(custom).toContain("NEXT_PUBLIC_BACKEND_URL=https://core.by9700.dev/")
+        expect(custom).toContain("NEXT_PUBLIC_FRONTEND_URL=https://app.by9700.dev/")
+        expect(custom).toContain("NEXT_PUBLIC_APP_URL=https://app.by9700.dev/")
+        expect(custom).toContain("NEXT_PUBLIC_LIVEKIT_URL=https://rtc.by9700.dev")
+        expect(custom).toContain("NEXT_PUBLIC_COLLABORATION_URL=wss://collab.by9700.dev")
+        expect(custom).toContain("NEXT_PUBLIC_MQTT_HOST=mqtt.by9700.dev")
+        expect(custom).toContain("NEXT_PUBLIC_MINIO_URL=https://files.by9700.dev")
     })
 })

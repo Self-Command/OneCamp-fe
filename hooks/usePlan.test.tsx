@@ -75,24 +75,26 @@ describe("usePlan", () => {
     const a = renderHook(() => usePlan()).result.current
     const b = renderHook(() => usePlan()).result.current
     expect(new Set(fetchState.urls)).toEqual(new Set(["/admin/plan"]))
-    expect(a).toMatchObject({ known: true, plan: "free", used: 14, limit: 25, freePlan: true, managed: false, hosting: "self" })
+    expect(a).toMatchObject({ known: true, plan: "source", used: 14, limit: 0, freePlan: false, managed: false, hosting: "self" })
     expect(a.release).toEqual({ running: "v2.79.0", edition: "v2" })
-    expect(a.links).toEqual(LINKS)
+    expect(a.links).toBeUndefined()
     expect(a.controls.map((c) => c.key)).toEqual(["sso", "ldap", "scim", "audit_export"])
-    expect(a.isLocked("audit_export")).toBe(true)
+    expect(a.controls.every((c) => c.included)).toBe(true)
+    expect(a.isLocked("audit_export")).toBe(false)
     expect(b.used).toBe(a.used)
   })
 
-  it("sends an admin to the licence the server names", () => {
+  it("never exposes a commercial upgrade link", () => {
     fetchState.data = FREE
-    expect(renderHook(() => usePlan()).result.current.upgradeUrl).toBe(LINKS.licence)
+    expect(renderHook(() => usePlan()).result.current.upgradeUrl).toBeUndefined()
   })
 
-  it("locks nothing on a licensed workspace", () => {
+  it("reports the unlimited self-hosted plan even if an older server sends free-plan fields", () => {
     fetchState.data = { data: { ...FREE.data, plan: "licensed", used: 40, limit: 0, free_plan: false, locked: [] } }
     const { result } = renderHook(() => usePlan())
     expect(result.current.isLocked("sso")).toBe(false)
-    expect(result.current.plan).toBe("licensed")
+    expect(result.current.plan).toBe("source")
+    expect(result.current.limit).toBe(0)
   })
 
   it("asks nothing until it's wanted (a dialog that isn't open)", () => {

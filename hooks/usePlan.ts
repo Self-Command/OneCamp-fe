@@ -1,8 +1,7 @@
 "use client"
 
 import { useFetch } from "@/hooks/useFetch"
-import type { PlanAnswer, PlanFeature } from "@/types/plan"
-import { planHref } from "@/lib/plan/planHref"
+import type { PlanAnswer } from "@/types/plan"
 import { OWN_ERRORS } from "@/lib/http/ownErrors"
 import { GetEndpointUrl } from "@/services/endPoints"
 
@@ -24,25 +23,26 @@ export function usePlan({ enabled = true, quiet = false }: { enabled?: boolean; 
     quiet ? OWN_ERRORS : undefined,
   )
   const plan = data?.data
-  const locked = new Set(plan?.locked ?? [])
   return {
     /** The server has answered. */
     known: !!plan,
     /** The read failed, with nothing to show. */
     failed: !plan && !!isError,
-    plan: plan?.plan,
+    // This self-hosted frontend targets the unlimited backend fork. Keep the
+    // response shape tolerant, but never present a commercial lock or upsell.
+    plan: plan ? ("source" as const) : undefined,
     used: plan?.used ?? 0,
     /** 0 = no limit. */
-    limit: plan?.limit ?? 0,
-    freePlan: plan?.free_plan === true,
-    isLocked: (f: PlanFeature) => locked.has(f),
-    controls: plan?.controls ?? [],
+    limit: 0,
+    freePlan: false,
+    isLocked: () => false,
+    controls: (plan?.controls ?? []).map((control) => ({ ...control, included: true })),
     release: plan?.release,
     managed: plan?.managed === true,
     hosting: plan?.hosting,
-    links: plan?.links,
-    /** Where an admin removes the limit, as the server names it. */
-    upgradeUrl: planHref(plan?.links) ?? plan?.upgrade_url,
+    links: undefined,
+    /** No commercial upgrade destination exists in this build. */
+    upgradeUrl: undefined,
     /** Reads the plan again (someone joined or left). */
     mutate,
   }

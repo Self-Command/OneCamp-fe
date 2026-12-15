@@ -22,38 +22,31 @@
  *   pnpm configure                       # asks for your domain
  *   pnpm configure --domain acme.com     # non-interactive, for scripted installs
  *   pnpm configure --domain acme.com --force   # overwrite an existing local file
+ *   pnpm configure --domain acme.com --api-host core.acme.com ... --force
  */
 
 import { createInterface } from "node:readline/promises";
 import { stdin, stdout, argv, exit } from "node:process";
 import { writeFileSync, existsSync } from "node:fs";
 import { resolve, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const TARGET = resolve(ROOT, ".env.production.local");
 
 /**
- * Subdomain each service is expected at. These match the hostnames the backend's
- * docker-compose asks Traefik to issue certificates for, so a stock install works
- * with no further edits. Change the left-hand side only if you also changed the
- * backend's.
+ * Default labels used when an explicit hostname is not supplied. Deployments
+ * can override every host independently with --workspace-host, --api-host,
+ * --mqtt-host, --collab-host, --files-host, --rtc-host and --turn-host.
  */
-const SERVICES = {
-    backend: "onecamp-backend",
-    frontend: "onecamp",
-    livekit: "onecamp-livekit",
-    collab: "onecamp-collab",
-    mqtt: "onecamp-emqx",
-    // Not written to the env file: the object store is derived from the backend
-    // host at build time (see lib/security/mediaOrigin.ts). Named here so the
-    // summary can tell the operator it exists, because it needs a DNS record and
-    // it is the one whose absence looks like "images are broken".
-    media: "onecamp-minio",
-    // Neither written nor contacted by this app: LiveKit hands the client its ICE
-    // servers. It still needs a record, and it must NOT be proxied, so leaving it
-    // out of the summary entirely produces calls that fail on some networks only.
-    turn: "onecamp-turn",
+const DEFAULT_LABELS = {
+    workspace: "app",
+    api: "core",
+    mqtt: "mqtt",
+    collab: "collab",
+    files: "files",
+    rtc: "rtc",
+    turn: "turn",
 };
 
 /**
@@ -62,11 +55,12 @@ const SERVICES = {
  * on purpose: it resolves somewhere else entirely, and saying so is the point.
  */
 const BACKEND_HOSTS = [
-    ["backend", "API"],
-    ["livekit", "calls and meetings"],
+    ["api", "API"],
+    ["rtc", "calls and meetings"],
     ["collab", "live document editing"],
     ["mqtt", "realtime messaging"],
-    ["media", "file storage (derived; NEXT_PUBLIC_MINIO_URL overrides)"],
+    ["files", "file storage"],
+    ["turn", "TURN relay (DNS only; never proxied)"],
 ];
 
 /**
@@ -90,9 +84,9 @@ export function normaliseDomain(raw) {
     return d;
 }
 
-/** Renders the whole file from one domain, so there is a single source of truth. */
-export function renderEnv(domain) {
-    const host = (service) => `${SERVICES[service]}.${domain}`;
+/** Renders the whole file from the parent domain and optional explicit hosts. */
+export function renderEnv(domain, hosts = {}) {
+    const host = (service) => String(hosts[service] || `${DEFAULT_LABELS[service]}.${domain}`).toLowerCase();
     return `# Written by \`pnpm configure\` for ${domain}.
 #
 # Loaded after .env.production and overrides it. Git-ignored, so your domains stay
@@ -101,12 +95,13 @@ export function renderEnv(domain) {
 # Push notifications stay off until you add a Firebase project. See the comments
 # in .env.production for which six values to copy and where they come from.
 
-NEXT_PUBLIC_BACKEND_URL=https://${host("backend")}/
-NEXT_PUBLIC_FRONTEND_URL=https://${host("frontend")}/
-NEXT_PUBLIC_APP_URL=https://${host("frontend")}/
-NEXT_PUBLIC_LIVEKIT_URL=https://${host("livekit")}
+NEXT_PUBLIC_BACKEND_URL=https://${host("api")}/
+NEXT_PUBLIC_FRONTEND_URL=https://${host("workspace")}/
+NEXT_PUBLIC_APP_URL=https://${host("workspace")}/
+NEXT_PUBLIC_LIVEKIT_URL=https://${host("rtc")}
 NEXT_PUBLIC_COLLABORATION_URL=wss://${host("collab")}
 NEXT_PUBLIC_MQTT_HOST=${host("mqtt")}
+NEXT_PUBLIC_MINIO_URL=https://${host("files")}
 `;
 }
 
@@ -162,7 +157,34 @@ async function main() {
         if (!domain) exit(1);
     }
 
-    writeFileSync(TARGET, renderEnv(domain), "utf8");
+    const hosts = {};
+    const hostFlags = {
+        workspace: "workspace-host",
+        api: "api-host",
+        mqtt: "mqtt-host",
+        collab: "collab-host",
+        files: "files-host",
+        rtc: "rtc-host",
+        turn: "turn-host",
+    };
+    const seen = new Set();
+    for (const [key, option] of Object.entries(hostFlags)) {
+        const raw = flag(option);
+        if (raw === undefined) continue;
+        const host = normaliseDomain(raw);
+        if (!host || !host.endsWith(`.${domain}`)) {
+            console.error(`${hostFlags[key]} must be a subdomain of ${domain}: ${raw}`);
+            exit(1);
+        }
+        if (seen.has(host)) {
+            console.error(`duplicate hostname: ${host}`);
+            exit(1);
+        }
+        seen.add(host);
+        hosts[key] = host;
+    }
+
+    writeFileSync(TARGET, renderEnv(domain, hosts), "utf8");
 
     console.log(`\nWrote .env.production.local for ${domain}.\n`);
 
@@ -172,11 +194,11 @@ async function main() {
     // nothing on the root path.
     console.log("This app will call, on the machine running your backend:\n");
     for (const [key, note] of BACKEND_HOSTS) {
-        console.log(`    ${`${SERVICES[key]}.${domain}`.padEnd(38)}${note}`);
+        console.log(`    ${String(hosts[key] || `${DEFAULT_LABELS[key]}.${domain}`).padEnd(38)}${note}`);
     }
 
     console.log(
-        `\nThe workspace address itself, ${SERVICES.frontend}.${domain}, points at\n` +
+        `\nThe workspace address itself, ${hosts.workspace || `${DEFAULT_LABELS.workspace}.${domain}`}, points at\n` +
         `wherever you deploy THIS app, not at the backend machine.\n` +
         `\n` +
         `Keep it on ${domain}. Sign-in and CSRF cookies are scoped to the shared\n` +
@@ -184,9 +206,7 @@ async function main() {
         `address, say) cannot read them: sign-in appears to work and every write\n` +
         `then fails.\n` +
         `\n` +
-        `Your backend install also needs a ${SERVICES.turn}.${domain} record for call\n` +
-        `relay. This app never contacts it; \`make replace-domain\` on the server\n` +
-        `covers it.\n` +
+        `The TURN record must be DNS-only and must not be proxied.\n` +
         `\n` +
         `Then:\n\n` +
         `    pnpm build && pnpm start\n\n` +
@@ -196,7 +216,7 @@ async function main() {
 }
 
 // Importable for tests without running the prompt.
-if (import.meta.url === `file://${argv[1]}`) {
+if (argv[1] && import.meta.url === pathToFileURL(resolve(argv[1])).href) {
     main().catch((e) => {
         console.error(e?.message ?? e);
         exit(1);
