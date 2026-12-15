@@ -7,11 +7,6 @@ const dictionary = compileUiDictionary({
   phrases: {
     "Save changes": "保存更改",
     "Search messages…": "搜索消息…",
-    "Sign in to": "登录到",
-    "Continue": "继续",
-    "or": "或",
-    "Email": "邮箱地址",
-    "of": "/",
   },
   templates: [
     { en: "{{0}} members", zh: "{{0}} 名成员" },
@@ -98,17 +93,5 @@ describe("activateDomTranslation", () => {
     expect(document.getElementById("account")?.textContent).toBe("已有账户？")
     expect(document.getElementById("count")?.textContent).toBe("12 名成员")
     expect(document.getElementById("settings")?.getAttribute("aria-label")).toBe("设置")
-  })
-
-  it("keeps spaces beside Latin brands and numbers while joining Chinese fragments", () => {
-    document.body.innerHTML = `
-      <p id="brand"><span>Sign in to </span><span>OneCamp</span></p>
-      <p id="inline"><span>Continue </span><span>or</span><span> Email</span></p>
-      <p id="count"><span>10 </span><span>of</span><span> 25</span></p>
-    `
-    handle = activateDomTranslation(dictionary)
-    expect(document.getElementById("brand")?.textContent).toBe("登录到 OneCamp")
-    expect(document.getElementById("inline")?.textContent).toBe("继续或邮箱地址")
-    expect(document.getElementById("count")?.textContent).toBe("10 / 25")
   })
 })

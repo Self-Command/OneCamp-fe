@@ -61,8 +61,6 @@ interface AttrRecord {
 
 const CJK_START = /^[\u3400-\u9fff]/
 const CJK_END = /[\u3400-\u9fff]$/
-const ASCII_ALNUM = /[A-Za-z0-9]/
-const INLINE_TAGS = new Set(["SPAN", "A", "STRONG", "B", "EM", "I", "U", "SMALL", "MARK", "SUB", "SUP", "BUTTON", "LABEL"])
 
 function excludedTextParent(element: Element | null): boolean {
   if (!element) return true
@@ -85,52 +83,6 @@ export function activateDomTranslation(dictionary: UiDictionary): DomTranslation
   const attrRecords = new Map<Element, Map<string, AttrRecord>>()
   let active = true
 
-  function textOfSibling(node: Node, direction: "prev" | "next"): string {
-    if (node.nodeType === Node.TEXT_NODE) return (node as Text).nodeValue?.trim() ?? ""
-    if (node.nodeType !== Node.ELEMENT_NODE) return ""
-    const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT)
-    const collected: string[] = []
-    let current = walker.nextNode() as Text | null
-    while (current) {
-      const text = (current.nodeValue ?? "").trim()
-      if (text) {
-        collected.push(text)
-        if (direction === "next") break
-      }
-      current = walker.nextNode() as Text | null
-    }
-    return collected.length ? (direction === "next" ? collected[0] : collected[collected.length - 1]) : ""
-  }
-
-  function adjacentText(node: Text, direction: "prev" | "next"): string {
-    let current: Node = node
-    while (true) {
-      let sibling: ChildNode | null = direction === "prev" ? current.previousSibling : current.nextSibling
-      while (sibling) {
-        const text = textOfSibling(sibling, direction)
-        if (text) return text
-        sibling = direction === "prev" ? sibling.previousSibling : sibling.nextSibling
-      }
-      const parent = current.parentElement
-      if (!parent || !INLINE_TAGS.has(parent.tagName)) return ""
-      current = parent
-    }
-  }
-
-  function adjacentChar(node: Text, direction: "prev" | "next"): string {
-    const text = adjacentText(node, direction)
-    if (!text) return ""
-    return direction === "prev" ? text.slice(-1) : text.charAt(0)
-  }
-
-  function neighborBecomesCjk(node: Text, direction: "prev" | "next"): boolean {
-    const raw = adjacentText(node, direction)
-    if (!raw) return false
-    const translated = translateUiText(raw, dictionary)
-    if (!translated) return false
-    return direction === "prev" ? CJK_END.test(translated) : CJK_START.test(translated)
-  }
-
   function translateText(node: Text): void {
     if (!active) return
     const raw = node.nodeValue ?? ""
@@ -143,15 +95,8 @@ export function activateDomTranslation(dictionary: UiDictionary): DomTranslation
     if (!translated) return
     const leading = raw.match(/^\s*/)?.[0] ?? ""
     const trailing = raw.match(/\s*$/)?.[0] ?? ""
-    const startsCjk = CJK_START.test(translated)
-    const endsCjk = CJK_END.test(translated)
-    // Keep a boundary space when a Chinese fragment meets a Latin brand or
-    // number (e.g. "Sign in to " + "<span>OneCamp</span>"); drop it between
-    // Chinese fragments so inline sentences read naturally.
-    const keepLeft = !startsCjk || (!neighborBecomesCjk(node, "prev") && ASCII_ALNUM.test(adjacentChar(node, "prev")))
-    const keepRight = !endsCjk || (!neighborBecomesCjk(node, "next") && ASCII_ALNUM.test(adjacentChar(node, "next")))
-    const left = keepLeft ? leading : ""
-    const right = keepRight ? trailing : ""
+    const left = CJK_START.test(translated) ? "" : leading
+    const right = CJK_END.test(translated) ? "" : trailing
     const rendered = left + translated + right
     if (rendered === raw) return
     textRecords.set(node, { original: raw, translated: rendered })
