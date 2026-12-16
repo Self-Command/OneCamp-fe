@@ -27,7 +27,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ImportDropZone } from "@/components/common/importDropZone"
 import { chooseImport, getJob, jobIsAtRest, loadCapabilities, startImport, type ContentIOCapabilities, type ContentIOJob } from "@/lib/export/contentIO"
 import { extensionOf, megabytes, useJobFollow } from "@/lib/export/useImportJobs"
-import { fieldKind } from "@/lib/fieldTypes/registry"
 import { formatLocale } from "@/lib/tables/numberFormat"
 import { tablePath } from "@/lib/tables/route"
 import {
