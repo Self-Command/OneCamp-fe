@@ -106,11 +106,9 @@ export function holdNotice(p: HoldPacket, holdsYou: boolean, translate?: Word): 
     value0: who,
     value1: noun(p.what, translate),
   })
-  if (!holdsYou || !NEXT[p.what]) return { title }
-  const detail =
-    p.what === "microphone"
-      ? say(translate, "callHoldRaiseHand", NEXT[p.what])
-      : say(translate, "callHoldReadChat", NEXT[p.what])
+  const next = NEXT[p.what]
+  if (!holdsYou || !next) return { title }
+  const detail = p.what === "microphone" ? say(translate, "callHoldRaiseHand", next) : say(translate, "callHoldReadChat", next)
   return { title, detail }
 }
 

@@ -76,7 +76,7 @@ function aiAutoOf(config: { [k: string]: unknown }): boolean {
  * (TAB-BUG-9); null when it couldn't count. The menu counted only the rows
  * the page held, and only for numbers, dates and ticks.
  */
-type Words = (key: string, options?: { defaultValue?: string; value0?: string | number; value1?: string | number }) => string
+type Words = (key: string, options?: { defaultValue?: string; value0?: string | number; value1?: string | number; value2?: string | number }) => string
 function clearedNote(from: FieldType, to: FieldType, cleared: number | null, t?: Words): string {
   const label = fieldKindLabel(fieldKind(to), t)
   const kind = label === "URL" ? label : label.toLowerCase()
