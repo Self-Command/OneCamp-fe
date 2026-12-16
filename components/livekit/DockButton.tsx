@@ -8,6 +8,7 @@ import * as React from "react"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils/helpers/cn"
 import { springPop } from "@/lib/spring"
+import { useTranslation } from "@/lib/utils/i18n"
 import { CONTROL_KEYS } from "./callKeys"
 
 /**
@@ -19,6 +20,12 @@ export const CONTROL_LABELS = {
   unmute: "Unmute",
   cameraOff: "Turn camera off",
   cameraOn: "Turn camera on",
+} as const
+export const CONTROL_LABEL_KEYS = {
+  mute: "mute",
+  unmute: "unmute",
+  cameraOff: "cameraTurnOff",
+  cameraOn: "cameraTurnOn",
 } as const
 
 /** The keys the tooltips teach, from the one table the handlers answer (callKeys). */
@@ -44,6 +51,8 @@ interface DockButtonProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElem
   label: string
   /** The short word under the button: on a phone, and on a stage of 1280 px or more. */
   short?: string
+  /** The catalog key for `short`, resolved by the mounted control. */
+  shortKey?: string
   shortcut?: string
   state?: DockState
   icon: React.ReactNode
@@ -80,7 +89,9 @@ export function DockWord({ children }: { children: React.ReactNode }) {
 }
 
 /** One dock control: 44px, a 20px icon, its state as shape and colour, its name and key in the tooltip. */
-export function DockButton({ label, short, shortcut, state = "on", icon, menu, pressed, badge, hint, trigger, className, onClick, ...rest }: DockButtonProps) {
+export function DockButton({ label, short, shortKey, shortcut, state = "on", icon, menu, pressed, badge, hint, trigger, className, onClick, ...rest }: DockButtonProps) {
+  const { t: i18nT } = useTranslation()
+  const shownShort = short && shortKey ? i18nT(shortKey, { defaultValue: short }) : short
   const iconRef = React.useRef<HTMLSpanElement>(null)
   const button = (
     <button
@@ -114,7 +125,7 @@ export function DockButton({ label, short, shortcut, state = "on", icon, menu, p
         {menu ? <span className="hidden @3xl:flex">{menu}</span> : null}
         {badge}
       </span>
-      {short ? <DockWord>{short}</DockWord> : null}
+      {shownShort ? <DockWord>{shownShort}</DockWord> : null}
     </span>
   )
 }

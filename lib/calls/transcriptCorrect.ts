@@ -2,6 +2,14 @@ import type { AxiosError } from "axios"
 import type { TranscriptLine } from "@/types/transcriptLine"
 import { failureWords, loadFailure, type LoadFailure } from "@/lib/http/loadFailure"
 
+type Word = (key: string, options?: { defaultValue?: string; value0?: string | number; value1?: string | number }) => string
+const say = (
+  translate: Word | undefined,
+  key: string,
+  english: string,
+  values?: { value0?: string | number; value1?: string | number },
+) => (translate ? translate(key, { defaultValue: english, ...values }) : english)
+
 /**
  * A call's transcript, exported and corrected (zoom-05). Pure: the player's
  * transcript panel (components/dialog/transcriptTools) asks these what to
@@ -10,10 +18,10 @@ import { failureWords, loadFailure, type LoadFailure } from "@/lib/http/loadFail
 
 /** The files a transcript exports to, as the server makes them (transcriptExport, 65fd234ac). */
 export type TranscriptFormat = "vtt" | "srt" | "txt"
-export const TRANSCRIPT_FORMATS: { format: TranscriptFormat; label: string }[] = [
-  { format: "vtt", label: "WebVTT (.vtt)" },
-  { format: "srt", label: "SubRip (.srt)" },
-  { format: "txt", label: "Plain text (.txt)" },
+export const TRANSCRIPT_FORMATS: { format: TranscriptFormat; label: string; labelKey: string }[] = [
+  { format: "vtt", label: "WebVTT (.vtt)", labelKey: "formatWebVtt" },
+  { format: "srt", label: "SubRip (.srt)", labelKey: "formatSubRip" },
+  { format: "txt", label: "Plain text (.txt)", labelKey: "formatPlainText" },
 ]
 
 export interface CorrectRight {
@@ -52,9 +60,11 @@ export function exportUrl(source: string, format: TranscriptFormat, lang?: strin
 }
 
 /** A failed export: one sentence, with Try again only where a retry can work (a refusal can't). */
-export function exportFailure(error: unknown): { words: string; retry: boolean } {
+export function exportFailure(error: unknown, translate?: Word): { words: string; retry: boolean } {
   const kind = loadFailure(error)
-  return kind === "failed" ? { words: "Couldn't export the transcript.", retry: true } : { words: failureWords(kind, "transcript").title, retry: false }
+  if (kind === "failed") return { words: say(translate, "transcriptExportFailed", "Couldn't export the transcript."), retry: true }
+  const noun = translate ? translate("nounTranscript", { defaultValue: "transcript" }) : "transcript"
+  return { words: failureWords(kind, noun, translate).title, retry: false }
 }
 
 export function correctionPath(egressId: string, uid: string): string {
@@ -70,24 +80,28 @@ export interface CorrectionRefusal {
 }
 
 /** What a refused correction says. The server's own sentence where it gives one (409 names who changed it to what). */
-export function correctionRefusal(error: unknown): CorrectionRefusal {
+export function correctionRefusal(error: unknown, translate?: Word): CorrectionRefusal {
   const res = (error as AxiosError<{ msg?: unknown; line?: TranscriptLine }>)?.response
-  if (!res) return { words: "Couldn't save the correction. Check your connection and try again." }
+  if (!res) return { words: say(translate, "transcriptCorrectionNetwork", "Couldn't save the correction. Check your connection and try again.") }
   const said = typeof res.data?.msg === "string" && res.data.msg ? res.data.msg : ""
   switch (res.status) {
     case 409: {
       // The new words once: as "Now:" only where the sentence doesn't already say them.
       const now = res.data?.line?.transcript_text
-      return { words: said || "Someone changed this line first.", line: res.data?.line, now: now !== undefined && !said.includes(now) ? now : undefined }
+      return {
+        words: said || say(translate, "transcriptLineChanged", "Someone changed this line first."),
+        line: res.data?.line,
+        now: now !== undefined && !said.includes(now) ? now : undefined,
+      }
     }
     case 403:
-      return { words: said || "You can't correct this line." }
+      return { words: said || say(translate, "transcriptCantCorrectLine", "You can't correct this line.") }
     case 404:
-      return { words: said || "That line isn't in this transcript." }
+      return { words: said || say(translate, "transcriptLineNotFound", "That line isn't in this transcript.") }
     case 400:
-      return { words: "A line can't be empty or longer than 4,000 characters." }
+      return { words: say(translate, "transcriptLineInvalid", "A line can't be empty or longer than 4,000 characters.") }
     default:
-      return { words: "Couldn't save the correction. Try again in a moment." }
+      return { words: say(translate, "transcriptCorrectionRetry", "Couldn't save the correction. Try again in a moment.") }
   }
 }
 
@@ -98,10 +112,17 @@ export function maySave(draft: string, current: string, offline: boolean): boole
 }
 
 /** A corrected line's mark: what was said, and who changed it when. None for a line as said. */
-export function correctedMark(line: TranscriptLine, when: (iso: string) => string): { said: string; by: string } | null {
+export function correctedMark(line: TranscriptLine, when: (iso: string) => string, translate?: Word): { said: string; by: string } | null {
   if (!line.transcript_corrected_at || line.transcript_original_text === undefined) return null
-  const name = line.transcript_corrected_by?.user_full_name?.trim() || "someone"
-  return { said: `Said: ${line.transcript_original_text}`, by: `Corrected by ${name}, ${when(line.transcript_corrected_at)}` }
+  const rawName = line.transcript_corrected_by?.user_full_name?.trim()
+  const name = rawName || say(translate, "transcriptSomeone", "someone")
+  return {
+    said: say(translate, "transcriptCorrectedSaid", `Said: ${line.transcript_original_text}`, { value0: line.transcript_original_text }),
+    by: say(translate, "transcriptCorrectedByName", `Corrected by ${name}, ${when(line.transcript_corrected_at)}`, {
+      value0: name,
+      value1: when(line.transcript_corrected_at),
+    }),
+  }
 }
 
 /** V-1104: a refused recording beside words that read is the recording's refusal; both refused, the call's. */
@@ -110,8 +131,14 @@ export function stageNoun(transcriptReadable: boolean): "call" | "recording" {
 }
 
 /** V-1102: a download that failed, read as the stage reads it; a refusal says the shared words, with no try again. */
-export function downloadRefusal(kind: LoadFailure): { title: string; description: string } {
-  if (kind === "failed") return { title: "Couldn't download the recording", description: "Its link didn't come back. Try again in a moment." }
-  const words = failureWords(kind, "recording")
+export function downloadRefusal(kind: LoadFailure, translate?: Word): { title: string; description: string } {
+  if (kind === "failed") {
+    return {
+      title: say(translate, "recordingDownloadFailedTitle", "Couldn't download the recording"),
+      description: say(translate, "recordingDownloadFailedDetail", "Its link didn't come back. Try again in a moment."),
+    }
+  }
+  const noun = translate ? translate("nounRecording", { defaultValue: "recording" }) : "recording"
+  const words = failureWords(kind, noun, translate)
   return { title: words.title, description: words.detail }
 }

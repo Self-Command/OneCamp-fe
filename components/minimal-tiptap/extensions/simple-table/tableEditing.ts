@@ -155,8 +155,9 @@ function grip(label: string, icon: "grip" | "gripHorizontal", kind: string): HTM
  */
 export function decorate(p: TableViewParts): () => void {
   const { editor, frame, table } = p
-  const rowGrip = frame.appendChild(grip("Row options", "grip", "row"))
-  const colGrip = frame.appendChild(grip("Column options", "gripHorizontal", "column"))
+  const say = (key: string, english: string) => (p.t ? p.t(key, { defaultValue: english }) : english)
+  const rowGrip = frame.appendChild(grip(say("tableRowOptions", "Row options"), "grip", "row"))
+  const colGrip = frame.appendChild(grip(say("tableColumnOptions", "Column options"), "gripHorizontal", "column"))
   let cell: HTMLElement | null = null
   let pointerCell: HTMLElement | null = null
   let scheduled = 0

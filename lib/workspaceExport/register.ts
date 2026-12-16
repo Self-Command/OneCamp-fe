@@ -20,6 +20,7 @@ registerSlot({
 registerAction({
   id: 'doc.exportConsent',
   label: 'Include in workspace exports',
+  labelKey: 'actionIncludeWorkspaceExport',
   icon: FileArchive,
   group: 'export',
   surfaces: ['more', 'phoneSheet'],

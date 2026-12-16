@@ -200,7 +200,7 @@ export default function MessageDesktopDropdown({
                 <Button
                     ref={trigger}
                     aria-label={i18nT("moreActions")}
-                    data-tip="More actions"
+                    data-tip={i18nT("moreActions")}
                     data-actions={MENU.filter(on).join(" ")}
                     variant="ghost"
                     size="icon"
@@ -220,7 +220,7 @@ export default function MessageDesktopDropdown({
                     deleteConfirm={DeleteConfirm}
                     onReply={onReply}
                     onForward={onForward}
-                    onCopyLink={link ? () => copy(new URL(link, window.location.origin).toString(), "Link copied") : undefined}
+                    onCopyLink={link ? () => copy(new URL(link, window.location.origin).toString(), i18nT("linkCopied")) : undefined}
                     onMakeTask={onMakeTask}
                     onAddRequest={onAddRequest}
                     laterTarget={laterTarget}
@@ -230,7 +230,7 @@ export default function MessageDesktopDropdown({
                     unreadSlot={unreadSlot}
                     memorySlot={memorySlot}
                     addOns={addOns}
-                    onCopyText={messageText ? () => copy(htmlToPreviewText(messageText), "Text copied") : undefined}
+                    onCopyText={messageText ? () => copy(htmlToPreviewText(messageText), i18nT("textCopied")) : undefined}
                     followSlot={followSlot}
                     editMessage={editMessage}
                     deleteMessage={deleteMessage}

@@ -108,6 +108,7 @@ export function openMathEditor(options: MathEditorOptions) {
   return openFloating((close) => <Editor options={options} close={close} value={value} />, {
     anchor: () => (options.anchor.isConnected ? options.anchor.getBoundingClientRect() : null),
     label: options.display ? "Edit the block equation" : "Edit the equation",
+    labelKey: options.display ? "editBlockEquation" : "editEquation",
     sheetOnPhone: true,
     className: "rounded-xl pop-surface",
     onClose: () => options.commit(value.current),

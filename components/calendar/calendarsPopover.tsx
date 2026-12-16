@@ -568,8 +568,8 @@ function SyncSection({ provider, mark, account, busy, onConnect, onDisconnect, o
   const { sync, ready, starting, error, start, words } = useCalendarSync(provider, onMoved);
   const { name, calendar } = SYNC[provider];
   const moving = sync?.state === "moving";
-  const status = syncLine(provider, account ?? sync?.account, sync) || "Connected";
-  const next = syncNext(provider, sync);
+  const status = syncLine(provider, account ?? sync?.account, sync, i18nT) || i18nT("connected");
+  const next = syncNext(provider, sync, i18nT);
   // Changes of yours this provider replaced (gcal-8 H3w): counted while it's kept in step, the list a tap away.
   const replaced = useSyncConflicts(!!sync && sync.state !== "none").byProvider(provider).length;
   return (

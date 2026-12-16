@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import { toast } from "@/hooks/use-toast"
 import type { PlacedAddress } from "@/lib/task/newTaskAddress"
+import { useTranslation } from "@/lib/utils/i18n"
 
 /**
  * A link's new-task fields (its query, as taskAddressQuery gives it), placed
@@ -12,6 +13,7 @@ import type { PlacedAddress } from "@/lib/task/newTaskAddress"
  * empty, and a toast says why.
  */
 export function useTaskAddress(query: string): { ready: boolean; address?: PlacedAddress } {
+  const { t: i18nT } = useTranslation()
   const [placed, setPlaced] = useState<{ query: string; address?: PlacedAddress }>({ query: "" })
   useEffect(() => {
     if (!query) return
@@ -23,12 +25,12 @@ export function useTaskAddress(query: string): { ready: boolean; address?: Place
       () => {
         if (!live) return
         setPlaced({ query })
-        toast({ variant: "destructive", title: "The link's fields didn't load", description: "Fill in the task here, or open the link again." })
+        toast({ variant: "destructive", title: i18nT("linkFieldsDidnTLoad"), description: i18nT("fillInTaskOrOpenLinkAgain") })
       },
     )
     return () => {
       live = false
     }
-  }, [query])
+  }, [query, i18nT])
   return placed.query === query ? { ready: true, address: placed.address } : { ready: !query }
 }

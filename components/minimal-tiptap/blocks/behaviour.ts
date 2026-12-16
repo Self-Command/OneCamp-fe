@@ -89,16 +89,20 @@ registerBlock({
     Placeholder.configure({
       placeholder: ({ editor, node }) => {
         const placeholder = ctx.placeholderOf()
+        const say = (key: string, english: string, value0?: string | number) =>
+          ctx.t ? ctx.t(key, { defaultValue: english, value0 }) : english
+        const heading = (level: number) =>
+          say("docCopyHeadingLevel", `Heading ${level}`, level)
         if (placeholder?.trim()) {
           if (!editor.isEmpty) return ""
           if (node.type.name === "paragraph") return placeholder
-          if (node.type.name === "heading") return `Heading ${node.attrs.level}`
-          if (node.type.name === "blockquote") return "Empty quote"
+          if (node.type.name === "heading") return heading(node.attrs.level)
+          if (node.type.name === "blockquote") return say("placeholderEmptyQuote", "Empty quote")
           return ""
         }
-        if (node.type.name === "heading") return `Heading ${node.attrs.level}`
-        if (node.type.name === "paragraph") return "Type / for blocks, @ for people"
-        if (node.type.name === "blockquote") return "Empty quote"
+        if (node.type.name === "heading") return heading(node.attrs.level)
+        if (node.type.name === "paragraph") return say("placeholderTypeSlash", "Type / for blocks, @ for people")
+        if (node.type.name === "blockquote") return say("placeholderEmptyQuote", "Empty quote")
         return ""
       },
       showOnlyWhenEditable: true,

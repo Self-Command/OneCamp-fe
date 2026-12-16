@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { useDocAbilities } from "@/hooks/useDocAbilities"
 import type { LucideIcon } from "lucide-react";
@@ -35,7 +36,20 @@ interface docOptionsDrawerProps {
 
 /** The sheet's group headings; a package's group is named by its id. */
 const GROUP_LABEL: Record<string, string> = { doc: "Doc", delete: "Delete" }
-const labelOf = (group: string) => GROUP_LABEL[group] ?? group.charAt(0).toUpperCase() + group.slice(1)
+const GROUP_LABEL_KEYS: Record<string, string> = {
+    doc: "doc",
+    view: "view",
+    export: "exportGroup",
+    import: "import",
+    share: "share",
+    help: "help",
+    delete: "delete",
+}
+type Words = (key: string, options?: { defaultValue?: string }) => string
+const labelOf = (group: string, t: Words) => {
+    const english = GROUP_LABEL[group] ?? group.charAt(0).toUpperCase() + group.slice(1)
+    return GROUP_LABEL_KEYS[group] ? t(GROUP_LABEL_KEYS[group], { defaultValue: english }) : english
+}
 
 /**
  * The phone's doc sheet: the actions registered for it (components/docEditor/
@@ -47,6 +61,7 @@ const labelOf = (group: string) => GROUP_LABEL[group] ?? group.charAt(0).toUpper
  * own. What destroys is alone, and last (design v3, mobile C7).
  */
 export function DocOptionsDrawer({drawerOpenState, setOpenState, docId, isOwner}: docOptionsDrawerProps) {
+    const { t: i18nT } = useTranslation()
     const gate = useEditionGate()
     // An action registered while the sheet is open joins it, as it joins
     // More: the page's guard offers Delete, Duplicate and Move once it has
@@ -73,7 +88,7 @@ export function DocOptionsDrawer({drawerOpenState, setOpenState, docId, isOwner}
         const bus = busForDoc(docId) ?? NO_BUS
         return actionContextOf(bus) ?? { docId, editor: editorOf(bus) ?? null, canEdit, abilities, bus, gate, state: { owner: isOwner, canShare: abilities.edit, title: docInfo.data?.data?.doc_title } }
     }
-    const groups = drawerOpenState ? actionGroupsFor("phoneSheet", context(), SHEET_GROUPS) : []
+    const groups = drawerOpenState ? actionGroupsFor("phoneSheet", context(), SHEET_GROUPS, { t: i18nT }) : []
     const open = subsheet ? groups.find((g) => g.group === subsheet) : undefined
 
     const row = (a: ShownAction) => {
@@ -99,18 +114,18 @@ export function DocOptionsDrawer({drawerOpenState, setOpenState, docId, isOwner}
                         <DrawerDescription></DrawerDescription>
                     </DrawerHeader>
                     {open ? (
-                        <SheetGroup label={labelOf(open.group)} data-subsheet={open.group}>
-                            <DrawerActionLink onLinkClick={() => setSubsheet(null)} linkText="Back" Icon={ChevronLeft} />
+                        <SheetGroup label={labelOf(open.group, i18nT)} data-subsheet={open.group}>
+                            <DrawerActionLink onLinkClick={() => setSubsheet(null)} linkText={i18nT("back")} Icon={ChevronLeft} />
                             {open.actions.map(row)}
                         </SheetGroup>
                     ) : (
                         groups.map((g) =>
                             SHEET_SUBSHEETS.includes(g.group) && g.actions.length > 1 ? (
-                                <SheetGroup key={g.group} label={labelOf(g.group)}>
-                                    <DrawerActionLink onLinkClick={() => setSubsheet(g.group)} linkText={`${labelOf(g.group)}…`} Icon={Download} />
+                                <SheetGroup key={g.group} label={labelOf(g.group, i18nT)}>
+                                    <DrawerActionLink onLinkClick={() => setSubsheet(g.group)} linkText={`${labelOf(g.group, i18nT)}…`} Icon={Download} />
                                 </SheetGroup>
                             ) : (
-                                <SheetGroup key={g.group} label={labelOf(g.group)}>
+                                <SheetGroup key={g.group} label={labelOf(g.group, i18nT)}>
                                     {g.actions.map(row)}
                                 </SheetGroup>
                             ),

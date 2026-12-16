@@ -178,7 +178,7 @@ export default function FilePreview({ file, versions: startOnVersions = false, o
   // file name is in its row of the versions).
   const name = file.title || showing?.name || "File"
   const download = (v: Pick<DocFileVersion, "attachment_id" | "name"> | undefined) => {
-    if (v) void downloadVersion(file.id, v)
+    if (v) void downloadVersion(file.id, v, i18nT)
   }
   const tone = phone ? "light" : "dark"
   // On a phone the sheet's footer holds Download: while the stage can't draw

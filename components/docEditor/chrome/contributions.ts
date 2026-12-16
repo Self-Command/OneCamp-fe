@@ -32,7 +32,9 @@ export function offerPageActions() {
   registerAction({
     id: "doc.star",
     label: "Star",
+    labelKey: "star",
     labelFor: (c) => (factsOf(c.docId).starred ? "Starred" : "Star"),
+    labelKeyFor: (c) => (factsOf(c.docId).starred ? "starred" : "star"),
     icon: Star,
     group: "view",
     order: 5,
@@ -41,11 +43,13 @@ export function offerPageActions() {
     isChecked: (c) => !!factsOf(c.docId).starred,
     run: run("toggleStar"),
   })
-  registerAction({ id: "doc.customize", label: "Customise page", icon: SlidersHorizontal, group: "view", order: 40, surfaces: surfaces(), edition: both, run: open("doc.customize") })
+  registerAction({ id: "doc.customize", label: "Customise page", labelKey: "customisePage", icon: SlidersHorizontal, group: "view", order: 40, surfaces: surfaces(), edition: both, run: open("doc.customize") })
   registerAction({
     id: "doc.lock",
     label: "Lock page…",
+    labelKey: "docLockPage",
     labelFor: (c) => (factsOf(c.docId).lock ? "Unlock page…" : "Lock page…"),
+    labelKeyFor: (c) => (factsOf(c.docId).lock ? "docUnlockPage" : "docLockPage"),
     icon: Lock,
     group: "view",
     order: 50,
@@ -60,6 +64,7 @@ export function offerPageActions() {
   registerAction({
     id: "doc.label",
     label: "Label…",
+    labelKey: "sensitivityEllipsis",
     icon: ShieldCheck,
     group: "view",
     order: 55,
@@ -68,10 +73,11 @@ export function offerPageActions() {
     isEnabled: (c) => c.canEdit,
     run: open("doc.label"),
   })
-  registerAction({ id: "doc.duplicate", label: "Duplicate", icon: Copy, group: "doc", order: 30, surfaces: surfaces(), edition: both, run: run("duplicate") })
+  registerAction({ id: "doc.duplicate", label: "Duplicate", labelKey: "duplicate", icon: Copy, group: "doc", order: 30, surfaces: surfaces(), edition: both, run: run("duplicate") })
   registerAction({
     id: "doc.moveTo",
     label: "Move to…",
+    labelKey: "moveTo",
     icon: ArrowRightToLine,
     group: "doc",
     order: 40,
@@ -83,6 +89,7 @@ export function offerPageActions() {
   registerAction({
     id: "doc.transfer",
     label: "Transfer ownership…",
+    labelKey: "transferOwnership",
     icon: Crown,
     group: "doc",
     order: 60,
@@ -94,6 +101,7 @@ export function offerPageActions() {
   registerAction({
     id: "doc.trash",
     label: "Delete",
+    labelKey: "delete",
     icon: Trash2,
     group: "delete",
     order: 20,
@@ -104,9 +112,9 @@ export function offerPageActions() {
     run: run("trash"),
   })
 
-  registerDialog({ id: "doc.moveTo", what: "Move to", edition: both, load: () => import("../MoveToDialog") })
-  registerDialog({ id: "doc.lock", what: "the lock", edition: both, load: () => import("../LockControl") })
-  registerDialog({ id: "doc.label", what: "the labels", edition: both, load: () => import("@/components/labels/docLabel") })
-  registerDialog({ id: "doc.transfer", what: "the transfer", edition: both, load: () => import("../OwnerControl") })
-  registerDialog({ id: "doc.customize", what: "Customize", edition: both, load: () => import("../CustomizePage") })
+  registerDialog({ id: "doc.moveTo", what: "Move to", whatKey: "dialogWhatMoveTo", edition: both, load: () => import("../MoveToDialog") })
+  registerDialog({ id: "doc.lock", what: "the lock", whatKey: "dialogWhatLock", edition: both, load: () => import("../LockControl") })
+  registerDialog({ id: "doc.label", what: "the labels", whatKey: "dialogWhatSensitivity", edition: both, load: () => import("@/components/labels/docLabel") })
+  registerDialog({ id: "doc.transfer", what: "the transfer", whatKey: "dialogWhatTransfer", edition: both, load: () => import("../OwnerControl") })
+  registerDialog({ id: "doc.customize", what: "Customize", whatKey: "customisePage", edition: both, load: () => import("../CustomizePage") })
 }

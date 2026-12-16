@@ -23,10 +23,11 @@ import { DOC_EDITORS } from "@/components/minimal-tiptap/blocks/kinds"
 import type { ActionContext } from "@/components/docEditor/registry/types"
 import { DocCodeBlock } from "@/components/minimal-tiptap/extensions/code-block-lowlight/docCodeBlock"
 import { codeViewAt } from "@/components/minimal-tiptap/extensions/code-block-lowlight/code-block-view"
-import { SIMPLE_TABLE, insertSimpleTable } from "@/components/minimal-tiptap/extensions/simple-table/simpleTable"
+import { insertSimpleTable, simpleTableExtensions } from "@/components/minimal-tiptap/extensions/simple-table/simpleTable"
 import { TablePaste } from "@/components/minimal-tiptap/extensions/simple-table/tablePaste"
 import { FindKeys } from "@/components/minimal-tiptap/extensions/find-replace/findReplace"
 import { BLOCK_MATH, BlockMath, INLINE_MATH, InlineMath, MathKeys, editMathAt, insertBlockMath, insertInlineMath, turnIntoMath } from "@/components/minimal-tiptap/extensions/math/math"
+import type { BlockContext } from "@/components/docEditor/registry/types"
 
 type Chip = { update(): void; destroy(): void }
 
@@ -65,8 +66,8 @@ const SelectionWatch = Extension.create({
 
 export const CODE = [DocCodeBlock]
 // The word count's watch has no spec of its own: it loads with the table's.
-export const TABLE = [...SIMPLE_TABLE, TablePaste, SelectionWatch]
-export const MATH = [InlineMath, BlockMath, MathKeys]
+export const TABLE = (ctx: BlockContext) => [...simpleTableExtensions(ctx.t), TablePaste, SelectionWatch]
+export const MATH = (ctx: BlockContext) => [InlineMath.configure({ t: ctx.t }), BlockMath.configure({ t: ctx.t }), MathKeys]
 
 /** "/" Word count: the doc's count stays at the bottom, on this device. */
 async function showWordCount(editor: Editor) {
@@ -89,7 +90,9 @@ registerBlock({
     {
       id: "simpleTable",
       title: "Simple table",
+      titleKey: "blockSimpleTable",
       description: "A grid of text, its first row a header",
+      descriptionKey: "blockSimpleTableDesc",
       aliases: ["table", "grid", "csv", "tsv"],
       icon: Table2,
       section: "Basic",
@@ -99,7 +102,9 @@ registerBlock({
     {
       id: "blockMath",
       title: "Block equation",
+      titleKey: "blockBlockEquation",
       description: "An equation on its own line, in TeX",
+      descriptionKey: "blockBlockEquationDesc",
       aliases: ["math", "equation", "latex", "tex", "katex", "formula", "$$"],
       icon: Sigma,
       section: "Advanced",
@@ -109,7 +114,9 @@ registerBlock({
     {
       id: "inlineMath",
       title: "Inline equation",
+      titleKey: "blockInlineEquation",
       description: "An equation in the line, in TeX",
+      descriptionKey: "blockInlineEquationDesc",
       aliases: ["math", "equation", "latex", "tex", "$"],
       icon: Radical,
       section: "Advanced",
@@ -119,7 +126,9 @@ registerBlock({
     {
       id: "wordCount",
       title: "Word count",
+      titleKey: "blockWordCount",
       description: "Keep the doc's word count in view",
+      descriptionKey: "blockWordCountDesc",
       aliases: ["count", "words", "characters", "length"],
       icon: LetterText,
       section: "Advanced",
@@ -133,6 +142,7 @@ registerBlock({
   turnInto: {
     id: "blockMath",
     label: "Block equation",
+    labelKey: "blockBlockEquation",
     icon: Sigma,
     // Right after Code (90): B2's Callout is 95.
     order: 92,
@@ -161,11 +171,12 @@ const view = (ctx: ActionContext) => {
 }
 
 const code = { group: "code", edition: "both" as const, isVisible: onCode, surfaces: ["blockMenu" as const, "palette" as const] }
-registerAction({ ...code, id: "code.language", label: "Language…", description: "The code block's language", icon: Code, order: 10, isEnabled: (c) => onCode(c) && c.canEdit, run: (c) => view(c)?.openLanguages() })
+registerAction({ ...code, id: "code.language", label: "Language…", labelKey: "actionLanguage", description: "The code block's language", descriptionKey: "actionLanguageDesc", icon: Code, order: 10, isEnabled: (c) => onCode(c) && c.canEdit, run: (c) => view(c)?.openLanguages() })
 registerAction({
   ...code,
   id: "code.wrap",
   label: "Wrap lines",
+  labelKey: "actionWrapLines",
   icon: WrapText,
   order: 20,
   isEnabled: (c) => onCode(c) && c.canEdit,
@@ -175,8 +186,8 @@ registerAction({
   },
   run: (c) => view(c)?.toggleWrap(),
 })
-registerAction({ ...code, id: "code.caption", label: "Caption", icon: Captions, order: 30, isEnabled: (c) => onCode(c) && c.canEdit, run: (c) => view(c)?.editCaption() })
-registerAction({ ...code, id: "code.copy", label: "Copy code", icon: Copy, order: 40, run: (c) => view(c)?.copy() })
+registerAction({ ...code, id: "code.caption", label: "Caption", labelKey: "actionCaption", icon: Captions, order: 30, isEnabled: (c) => onCode(c) && c.canEdit, run: (c) => view(c)?.editCaption() })
+registerAction({ ...code, id: "code.copy", label: "Copy code", labelKey: "actionCopyCode", icon: Copy, order: 40, run: (c) => view(c)?.copy() })
 
 const mathAt = (ctx: ActionContext) => {
   const sel = ctx.editor?.state.selection
@@ -185,6 +196,7 @@ const mathAt = (ctx: ActionContext) => {
 registerAction({
   id: "math.edit",
   label: "Edit equation",
+  labelKey: "actionEditEquation",
   icon: Sigma,
   group: "code",
   order: 50,

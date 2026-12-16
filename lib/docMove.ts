@@ -106,8 +106,28 @@ export function movePlanOf(p: DocMovePreview, adopt: boolean): MovePlan {
  * as the question before it says: the space it goes into, or the one it
  * leaves. Null when only taking the new parent's access would change it. Pure.
  */
-export function moveReason(p: Pick<DocMovePreview, "space" | "was">, page: string): string | null {
-  if (p.space) return `“${page}” goes into “${p.space.name}”, and everyone in it can open it there.`
-  if (p.was) return `“${page}” leaves “${p.was.name}”, and being in it no longer lets people open it.`
+type Word = (key: string, options?: { defaultValue?: string; value0?: string | number; value1?: string | number }) => string
+const say = (translate: Word | undefined, key: string, english: string, value0?: string, value1?: string) =>
+  translate ? translate(key, { defaultValue: english, value0, value1 }) : english
+
+export function moveReason(p: Pick<DocMovePreview, "space" | "was">, page: string, translate?: Word): string | null {
+  if (p.space) {
+    return say(
+      translate,
+      "docMoveReasonSpace",
+      `“${page}” goes into “${p.space.name}”, and everyone in it can open it there.`,
+      page,
+      p.space.name,
+    )
+  }
+  if (p.was) {
+    return say(
+      translate,
+      "docMoveReasonWas",
+      `“${page}” leaves “${p.was.name}”, and being in it no longer lets people open it.`,
+      page,
+      p.was.name,
+    )
+  }
   return null
 }

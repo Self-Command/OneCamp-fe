@@ -108,7 +108,7 @@ function TranscriptTranslate({ lang, pick, read, lazy, load }: { lang: string | 
                 <PanelFailure words={refused} />
             ) : failed ? (
                 <PanelFailure
-                    words="Couldn't translate the transcript."
+                    words={i18nT("transcriptTranslateFailed")}
                     onRetry={() => {
                         setStalled(false)
                         rereader.current?.again()
@@ -117,7 +117,7 @@ function TranscriptTranslate({ lang, pick, read, lazy, load }: { lang: string | 
             ) : lang ? (
                 <p role="status" className="order-last flex basis-full items-center gap-1.5 text-ui-sm font-normal text-muted-foreground">
                     {!translation || translation.pending > 0 ? <AiMark size={16} breathing /> : null}
-                    {translation && lazy ? lazy.translationWords(translation) : i18nT("translating")}
+                    {translation && lazy ? lazy.translationWords(translation, i18nT) : i18nT("translating")}
                 </p>
             ) : null}
         </>

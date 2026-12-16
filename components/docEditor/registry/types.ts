@@ -39,11 +39,17 @@ export interface SlashEntry {
   /** Its id in the menu and in "Recent"; the block's id when it has one entry. */
   id?: string
   title: string
+  /** The catalog key for `title`, while `title` stays the English fallback. */
+  titleKey?: string
   description: string
+  /** The catalog key for `description`. */
+  descriptionKey?: string
   /** More words it is found by: /num finds Numbered list. */
   aliases?: string[]
   /** The menu's group: Basic, Media and embeds, AI, Format… */
   section: string
+  /** The catalog key for `section`. */
+  sectionKey?: string
   icon: ElementType
   /** The tile's tint classes (a media block wears its kind's camp tint). */
   tint?: string
@@ -61,6 +67,8 @@ export interface TurnIntoEntry {
   /** Its id ("text", "h1", "todo"); the block's id when it has one entry. */
   id?: string
   label: string
+  /** The catalog key for `label`. */
+  labelKey?: string
   icon: ElementType
   /** Lower comes first in the menu. */
   order?: number
@@ -89,8 +97,12 @@ export interface ShortcutRow {
   /** The keys are pressed one after the other ("Esc, then ⇥"), not alternatives. */
   sequence?: boolean
   label: string
+  /** The catalog key for `label`. */
+  labelKey?: string
   /** The dialog's group: Text, Blocks, Doc. */
   group: string
+  /** The catalog key for `group`. */
+  groupKey?: string
   /** Lower comes first in its group; registration order breaks ties. */
   order?: number
   /** What the key does, when the table binds it. */
@@ -122,6 +134,8 @@ export interface BlockContext {
   /** Only the current empty block shows its placeholder. */
   showOnlyCurrentPlaceholder?: boolean
   toast(options: Toast): void
+  /** The official translator, for callbacks the host's locale resolves at call time. */
+  t?(key: string, options?: { defaultValue?: string; value0?: string | number }): string
   /** The host's upload, when it has its own (the doc page's goes to the doc's attachments). */
   uploadFnRef?: CurrentRef<((file: File, options?: ImageUploadOptions) => Promise<{ id: string; src: string }>) | undefined>
   /** Files dropped or pasted, when the host handles them itself (the composer attaches them). */
@@ -208,6 +222,8 @@ export interface BlockSpec {
   slash?: SlashEntry[]
   /** What one of its blocks is called where it is chosen (the block menu's title), when no "/" entry names it. */
   label?: string
+  /** The catalog key for `label`. */
+  labelKey?: string
   turnInto?: TurnIntoEntry | TurnIntoEntry[]
   shortcuts?: ShortcutRow[]
   /** [selector, className] for the saved-copy snapshot (snapshotHtml.ts). */
@@ -225,7 +241,7 @@ export interface BlockSpec {
   /** Typography's replacements stay out of it (code, maths). */
   excludesTypography?: boolean
   /** A button on the phone's accessory bar. */
-  phoneBar?: { icon: ElementType; label: string }
+  phoneBar?: { icon: ElementType; label: string; labelKey?: string }
 }
 
 /** The surfaces an action can appear on. */
@@ -277,10 +293,16 @@ export interface ActionContext {
 export interface SurfaceAction<C = ActionContext, S extends string = Surface> {
   id: string
   label: string
+  /** The catalog key for `label`. */
+  labelKey?: string
   /** A label that depends on the doc ("Leave focus mode", "Saved for later"). */
   labelFor?(ctx: C): string
+  /** The catalog key for `labelFor(ctx)`. */
+  labelKeyFor?(ctx: C): string
   /** The line under its name where a surface has room for one ("/", the palette). */
   description?: string
+  /** The catalog key for `description`. */
+  descriptionKey?: string
   /** More words "/" and the palette find it by. */
   aliases?: string[]
   icon?: ElementType
@@ -301,6 +323,8 @@ export interface SurfaceAction<C = ActionContext, S extends string = Surface> {
   shortcutScope?: 'page' | 'editor'
   /** Its row's words in the shortcuts dialog, when they differ from a menu's ("Copy the doc's link"). */
   shortcutLabel?: string
+  /** The catalog key for `shortcutLabel`. */
+  shortcutLabelKey?: string
   /** Its place in the dialog's Doc group, lower first. */
   shortcutOrder?: number
   edition: Edition
@@ -322,6 +346,7 @@ export interface SurfaceAction<C = ActionContext, S extends string = Surface> {
 export interface PanelSpec {
   kind: string
   title: string
+  titleKey?: string
   edition: Edition
   load(): Promise<{ default: ComponentType<{ docId: string }> }>
 }
@@ -331,6 +356,8 @@ export interface DialogSpec {
   id: string
   /** What it is, in the person's words ("version history"), for "Couldn't open …" when its code can't come. */
   what: string
+  /** The catalog key for `what`. */
+  whatKey?: string
   edition: Edition
   load(): Promise<{ default: ComponentType<{ docId: string; onClose(): void }> }>
 }

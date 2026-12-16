@@ -197,11 +197,11 @@ const GovernanceDrillCard: React.FC = () => {
         try {
             setStatus(await getDrillStatus())
         } catch (e) {
-            setLoadError(apiErrorMessage(e, "Try again in a moment."))
+            setLoadError(apiErrorMessage(e, i18nT("tryAgainInAMoment")))
         } finally {
             setLoading(false)
         }
-    }, [])
+    }, [i18nT])
 
     useEffect(() => {
         void loadStatus()
@@ -213,11 +213,11 @@ const GovernanceDrillCard: React.FC = () => {
         try {
             setStatus(await setupDrill())
         } catch (e) {
-            setActionError({ what: "Couldn't set up the drill", why: saidHere(e, "Try again in a moment.") })
+            setActionError({ what: i18nT("couldnTSetUpDrill"), why: saidHere(e, i18nT("tryAgainInAMoment")) })
         } finally {
             setBusy(undefined)
         }
-    }, [])
+    }, [i18nT])
 
     const onRun = useCallback(async () => {
         setBusy("run")
@@ -228,11 +228,11 @@ const GovernanceDrillCard: React.FC = () => {
         try {
             setResult(await runDrill())
         } catch (e) {
-            setActionError({ what: "Couldn't run the drill", why: saidHere(e, "Try again in a moment.") })
+            setActionError({ what: i18nT("couldnTRunDrill"), why: saidHere(e, i18nT("tryAgainInAMoment")) })
         } finally {
             setBusy(undefined)
         }
-    }, [])
+    }, [i18nT])
 
     const seeded = status?.seeded === true
     const forbidden = status?.forbidden_channel || "drill-finance"

@@ -52,11 +52,12 @@ type ConnectorView = ConnectorStatus & {
 }
 
 /** "Connected 3 Oct". */
-export function connectedOn(iso?: string): string | null {
+export function connectedOn(iso?: string, t?: (key: string, options?: { defaultValue?: string; value0?: string }) => string): string | null {
     if (!iso) return null
     const d = new Date(iso)
     if (Number.isNaN(d.getTime()) || d.getFullYear() < 1971) return null
-    return `Connected ${d.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}`
+    const date = d.toLocaleDateString("en-GB", { day: "numeric", month: "short" })
+    return t ? t("connectedOnDate", { value0: date }) : `Connected ${date}`
 }
 
 /** The list's cards while it loads: a header row each, in a card's shape. */
@@ -83,7 +84,8 @@ function LoadingRows() {
 
 /** The account a connected card reads from: a 20px mark, the address, and when. */
 function AccountChip({ c }: { c: ConnectorView }) {
-    const when = connectedOn(c.connected_at)
+    const { t: i18nT } = useTranslation()
+    const when = connectedOn(c.connected_at, i18nT)
     if (!c.account && !when) return null
     return (
         <span data-account-chip="" className="cx-int-account">
@@ -112,7 +114,7 @@ function ConnectorCard({
     const morph = useConnectMorph(`connector:${c.id}`, c.connected, returned)
     // Secondary: one primary per view (DESIGN_V3 §3.4), and the page lists
     // three of these (QA SH-12: three orange Connect buttons).
-    const connectButton = (label = "Connect") => (
+    const connectButton = (label = i18nT("connect")) => (
         <Button variant="secondary" size="sm" className="h-11 md:h-7" aria-label={`${label} ${c.name}`} onClick={onConnect} disabled={busy}>
             {busy ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
             {label}
@@ -145,7 +147,7 @@ function ConnectorCard({
             }
         >
             {c.connected && c.failing && (
-                <ConnectionBanner action={connectButton("Reconnect")}>
+                <ConnectionBanner action={connectButton(i18nT("reconnect"))}>
                     {c.name} {i18nT("stoppedAcceptingOurAccess")}</ConnectionBanner>
             )}
             <div data-connector={c.id} className="cx-int-note space-y-2">
@@ -201,20 +203,20 @@ function ConnectorList() {
         const params = new URLSearchParams(window.location.search)
         const status = params.get("connector")
         if (status === "success") {
-            toast({ title: i18nT("connected"), description: "Your account is now connected.", tone: "success" })
+            toast({ title: i18nT("connected"), description: i18nT("yourAccountIsNowConnected"), tone: "success" })
             setReturned(true)
             mutate()
         } else if (status === "error") {
             toast({
-                title: "Couldn't connect your account",
-                description: "The sign-in didn't finish. Press Connect to try again.",
+                title: i18nT("couldnTConnectYourAccount"),
+                description: i18nT("signInDidnTFinish"),
                 variant: "destructive",
             })
         }
         if (status) {
             window.history.replaceState({}, document.title, window.location.pathname)
         }
-    }, [mutate])
+    }, [mutate, i18nT])
 
     const handleConnect = useCallback(async (c: ConnectorStatus) => {
         setBusyId(c.id)
@@ -224,12 +226,12 @@ function ConnectorList() {
         } catch (e) {
             setBusyId(null)
             toast({
-                title: `Couldn't connect ${c.name}`,
-                description: apiErrorMessage(e, `${c.name} may not be set up on this server yet. Ask an admin.`),
+                title: i18nT("couldnTConnectName", { value0: c.name }),
+                description: apiErrorMessage(e, i18nT("connectorMayNotBeSetUp", { value0: c.name })),
                 variant: "destructive",
             })
         }
-    }, [])
+    }, [i18nT])
 
     const disconnect = useCallback(
         async (c: ConnectorStatus) => {
@@ -249,7 +251,7 @@ function ConnectorList() {
                 setBusyId(null)
             }
         },
-        [mutate],
+        [mutate, i18nT],
     )
 
     const askDisconnect = (c: ConnectorStatus) =>

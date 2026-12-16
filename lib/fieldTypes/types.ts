@@ -28,8 +28,12 @@ export interface FieldKind {
   id: FieldType
   /** Its name in the column menu's type list. */
   label: string
+  /** The catalog key for `label`, while `label` stays the English fallback. */
+  labelKey?: string
   /** The line under its name there. */
   hint: string
+  /** The catalog key for `hint`. */
+  hintKey?: string
   glyph: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>
   /** Whether its cells are stored (not a formula's, a rollup's or a link to a table's rows). */
   stored: boolean

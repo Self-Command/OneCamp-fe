@@ -131,10 +131,10 @@ export default function InboxPage() {
       setConnection(null)
     } catch (e) {
       if (seq !== listSeq.current) return
-      if (!handledAsConnection(e)) setListError(apiErrorMessage(e, "Couldn't load your inbox."))
+      if (!handledAsConnection(e)) setListError(apiErrorMessage(e, i18nT("couldnTLoadYourInbox")))
       setThreads([])
     }
-  }, [handledAsConnection])
+  }, [handledAsConnection, i18nT])
 
   useEffect(() => {
     void load(applied)
@@ -147,10 +147,10 @@ export default function InboxPage() {
     const status = params.get("connector")
     if (!status) return
     if (status === "error") {
-      toast({ title: "Gmail was not connected", description: "Google did not finish the connection. Try again.", variant: "destructive" })
+      toast({ title: i18nT("gmailWasNotConnected"), description: i18nT("googleDidNotFinishConnection"), variant: "destructive" })
     }
     window.history.replaceState({}, document.title, window.location.pathname)
-  }, [toast])
+  }, [toast, i18nT])
 
   const loadMore = async () => {
     if (!nextToken) return
@@ -179,9 +179,9 @@ export default function InboxPage() {
       if (seq === openSeq.current) setThread(t)
     } catch (e) {
       if (seq !== openSeq.current || handledAsConnection(e)) return
-      setThreadError(apiErrorMessage(e, "Couldn't open this email."))
+      setThreadError(apiErrorMessage(e, i18nT("couldnTOpenThisEmail")))
     }
-  }, [handledAsConnection])
+  }, [handledAsConnection, i18nT])
 
   // A request's way back to its mail (/app/mail?thread=<id>): the conversation opens with the page.
   useEffect(() => {
@@ -199,11 +199,11 @@ export default function InboxPage() {
       const text = await summarizeThread(openId)
       if (seq === openSeq.current) setSummary(text)
     } catch (e) {
-      if (!handledAsConnection(e)) toast({ title: "No summary", description: apiErrorMessage(e, i18nT("tryAgain2")), variant: "destructive" })
+      if (!handledAsConnection(e)) toast({ title: i18nT("noSummary"), description: apiErrorMessage(e, i18nT("tryAgain2")), variant: "destructive" })
     } finally {
       setSummarizing(false)
     }
-  }, [openId, aiAvailable, handledAsConnection, toast])
+  }, [openId, aiAvailable, handledAsConnection, toast, i18nT])
 
   const makeTask = useCallback(() => {
     if (!thread) return
@@ -230,7 +230,7 @@ export default function InboxPage() {
       await open(openId)
     } catch (e) {
       // The draft stays in the box, so nothing typed is lost.
-      if (!handledAsConnection(e)) setSendError(apiErrorMessage(e, "Your reply was not sent."))
+      if (!handledAsConnection(e)) setSendError(apiErrorMessage(e, i18nT("yourReplyWasNotSent")))
     } finally {
       setSending(false)
     }
@@ -307,7 +307,7 @@ export default function InboxPage() {
       <ConnectFrame
         spot={<SpotEnvelope />}
         title={i18nT("yourOwnInboxInYour")}
-        body="This demo is shared by everyone who opens it, so it never connects anyone's Gmail: the next visitor would see your mail. On your own OneCamp, Mail reads your Gmail beside your work, and only you can see it."
+        body={i18nT("demoInboxSharedBody")}
         action={null}
       />
     )
@@ -321,8 +321,8 @@ export default function InboxPage() {
         title={reconnect ? i18nT("reconnectGmail") : i18nT("bringYourEmailIntoOneCamp")}
         body={
           reconnect
-            ? "Your Gmail connection expired or no longer has the access Mail needs. Connect it again to pick up where you left off."
-            : "Read your inbox here, summarise long conversations, turn an email into a task, and reply without leaving the workspace."
+            ? i18nT("gmailConnectionExpiredBody")
+            : i18nT("bringEmailBody")
         }
         action={
           <Button onClick={() => void startConnect("gmail", "inbox").catch((e) => toast({ title: i18nT("couldnTConnect"), description: apiErrorMessage(e, i18nT("tryAgain2")), variant: "destructive" }))}>

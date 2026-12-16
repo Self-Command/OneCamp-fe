@@ -10,7 +10,7 @@ import { useTranslation } from "@/lib/utils/i18n";
 import * as React from "react"
 import { AudioLines, Check, CircleSlash, ImagePlus, Loader2, Sparkles, Trash2, WandSparkles } from "@/lib/icons"
 import type { Background, BackdropId, CallEffects, NoiseLevel, TouchUp } from "@/lib/calls/processors/effects"
-import { BACKDROPS, NOISE_LEVELS, STUDIO_ACTING, STUDIO_SOUND, TOUCH_UPS, backgroundName } from "@/lib/calls/processors/effectsCopy"
+import { BACKDROPS, NOISE_LEVELS, STUDIO_ACTING, STUDIO_ACTING_KEY, STUDIO_SOUND, STUDIO_SOUND_KEYS, TOUCH_UPS, backgroundName } from "@/lib/calls/processors/effectsCopy"
 import { Switch } from "@/components/ui/switch"
 import type { PickerControls } from "./pickerControls"
 import { cn } from "@/lib/utils/helpers/cn"
@@ -105,7 +105,7 @@ export function EffectsPicker(p: EffectsPickerProps) {
             <span className={TILE_NAME}>{i18nT("noneValue")}</span>
           </RadioGroupPrimitive.Item>
           {(["light", "strong"] as const).map((strength) => (
-            <RadioGroupPrimitive.Item key={strength} value={`blur-${strength}`} className={TILE} aria-label={backgroundName({ kind: "blur", strength })}>
+            <RadioGroupPrimitive.Item key={strength} value={`blur-${strength}`} className={TILE} aria-label={backgroundName({ kind: "blur", strength }, i18nT)}>
               {/* A room's shape behind a person, softened as much as the blur would. */}
               <span aria-hidden className={cn("absolute inset-0 bg-[linear-gradient(120deg,#3B7DDD_0%,#0E97A6_45%,#2F9E5B_100%)] opacity-70", strength === "light" ? "blur-[3px]" : "blur-[8px]")} />
               <span aria-hidden className="absolute inset-0 grid place-items-center text-white/90 [&_svg]:size-6">
@@ -115,13 +115,27 @@ export function EffectsPicker(p: EffectsPickerProps) {
             </RadioGroupPrimitive.Item>
           ))}
           {BACKDROPS.map((b) => (
-            <RadioGroupPrimitive.Item key={b.id} value={`backdrop-${b.id}`} className={TILE} aria-label={b.name}>
+            <RadioGroupPrimitive.Item key={b.id} value={`backdrop-${b.id}`} className={TILE} aria-label={i18nT(b.nameKey, { defaultValue: b.name })}>
               <BackdropThumb id={b.id} draw={p.backdrop} />
-              <span className={TILE_NAME}>{b.name}</span>
+              <span className={TILE_NAME}>{i18nT(b.nameKey, { defaultValue: b.name })}</span>
             </RadioGroupPrimitive.Item>
           ))}
-          <KeptTile Item={RadioGroupPrimitive.Item} value="picture" url={p.picture.url} icon={<ImagePlus />} names={["Your picture", "Add yours", "Add a picture of your own"]} />
-          {p.scene && (p.scene.url || p.scene.onMake) ? <KeptTile Item={RadioGroupPrimitive.Item} value="scene" url={p.scene.url} icon={<WandSparkles />} names={["Your scene", "Make one", "Make a background from words"]} /> : null}
+          <KeptTile
+            Item={RadioGroupPrimitive.Item}
+            value="picture"
+            url={p.picture.url}
+            icon={<ImagePlus />}
+            names={[i18nT("effectYourPicture"), i18nT("effectAddYours"), i18nT("effectAddPictureOffer")]}
+          />
+          {p.scene && (p.scene.url || p.scene.onMake) ? (
+            <KeptTile
+              Item={RadioGroupPrimitive.Item}
+              value="scene"
+              url={p.scene.url}
+              icon={<WandSparkles />}
+              names={[i18nT("effectYourScene"), i18nT("effectMakeOne"), i18nT("effectMakeSceneOffer")]}
+            />
+          ) : null}
         </RadioGroupPrimitive.Root>
         <input
           ref={file}
@@ -136,9 +150,9 @@ export function EffectsPicker(p: EffectsPickerProps) {
             if (f) p.picture.onChoose(f)
           }}
         />
-        {p.picture.url ? <KeptLinks again="Change your picture" onAgain={() => file.current?.click()} onForget={p.picture.onForget} /> : null}
+        {p.picture.url ? <KeptLinks again={i18nT("effectChangePicture")} onAgain={() => file.current?.click()} onForget={p.picture.onForget} /> : null}
         {p.picture.note ? <p className="mt-1.5 text-meta text-ink-3">{p.picture.note}</p> : null}
-        {p.scene?.url ? <KeptLinks again="Make another" onAgain={p.scene.onMake} onForget={p.scene.onForget} forget="Remove your scene" /> : null}
+        {p.scene?.url ? <KeptLinks again={i18nT("effectMakeAnother")} onAgain={p.scene.onMake} onForget={p.scene.onForget} forget={i18nT("effectRemoveScene")} /> : null}
         {p.scene?.note ? <p className="mt-1.5 text-meta text-ink-3">{p.scene.note}</p> : null}
         {p.scene?.composer}
       </section>
@@ -160,7 +174,7 @@ export function EffectsPicker(p: EffectsPickerProps) {
             aria-describedby={`${lookId}-touch-up-detail`}
             value={p.effects.touchUp}
             onValueChange={p.onTouchUp}
-            options={TOUCH_UPS.map((t) => ({ value: t.level, label: t.name }))}
+            options={TOUCH_UPS.map((t) => ({ value: t.level, label: i18nT(t.nameKey, { defaultValue: t.name }) }))}
             disabled={off}
           />
         </div>
@@ -188,9 +202,9 @@ export function EffectsPicker(p: EffectsPickerProps) {
               aria-describedby={`${noiseId}-${n.level}`}
             >
               <span className="flex min-w-0 flex-1 flex-col">
-                <span className="text-ui-sm text-[#EEEEF0]">{n.name}</span>
+                <span className="text-ui-sm text-[#EEEEF0]">{i18nT(n.nameKey, { defaultValue: n.name })}</span>
                 <span id={`${noiseId}-${n.level}`} className="text-meta text-ink-3">
-                  {n.detail}
+                  {i18nT(n.detailKey, { defaultValue: n.detail })}
                 </span>
               </span>
               {/* The chosen level is the lit row, marked with a check (a row, not a circle). */}
@@ -203,9 +217,9 @@ export function EffectsPicker(p: EffectsPickerProps) {
         {/* Studio sound comes after the noise is gone, so never with Off (for music). */}
         <label className="mt-1 flex min-h-11 items-center justify-between gap-3 px-2">
           <span className="flex min-w-0 flex-col">
-            <span className="text-ui-sm text-[#EEEEF0]">{STUDIO_SOUND.name}</span>
+            <span className="text-ui-sm text-[#EEEEF0]">{i18nT(STUDIO_SOUND_KEYS.name, { defaultValue: STUDIO_SOUND.name })}</span>
             <span id={`${noiseId}-studio`} className="text-meta text-ink-3">
-              {STUDIO_SOUND.detail}
+              {i18nT(STUDIO_SOUND_KEYS.detail, { defaultValue: STUDIO_SOUND.detail })}
             </span>
             {p.studioActing && p.effects.studio ? (
               <span className="mt-0.5 flex items-center gap-1.5 text-meta text-[#8FD8B0]" data-studio-acting="">
@@ -213,12 +227,12 @@ export function EffectsPicker(p: EffectsPickerProps) {
                 <svg aria-hidden="true" viewBox="0 0 6 6" className="size-1.5 shrink-0 fill-current">
                   <circle cx="3" cy="3" r="3" />
                 </svg>
-                {STUDIO_ACTING}
+                {i18nT(STUDIO_ACTING_KEY, { defaultValue: STUDIO_ACTING })}
               </span>
             ) : null}
           </span>
           <Switch
-            aria-label={STUDIO_SOUND.name}
+            aria-label={i18nT(STUDIO_SOUND_KEYS.name, { defaultValue: STUDIO_SOUND.name })}
             aria-describedby={`${noiseId}-studio`}
             checked={p.effects.studio}
             onCheckedChange={p.onStudio}

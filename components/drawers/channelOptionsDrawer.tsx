@@ -108,7 +108,7 @@ export function ChannelOptionsDrawer({
 
                     <DrawerItem
                         icon={MessageSquare}
-                        label="Check-ins"
+                        label={i18nT("standupsNav")}
                         onClick={() => {
                             dispatch(
                                 openUI({

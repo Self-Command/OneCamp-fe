@@ -39,7 +39,7 @@ export function KnockBar({
   const [busy, setBusy] = React.useState(false)
   useTellHeight(ref, onHeight)
 
-  const notice = knockNotice(waiting)
+  const notice = knockNotice(waiting, i18nT)
   if (!notice) return null
   const one = notice.one
   const admit = () => {

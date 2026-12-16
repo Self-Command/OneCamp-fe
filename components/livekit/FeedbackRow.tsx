@@ -29,7 +29,7 @@ export function FeedbackRow({ current, onSet, onDone }: { current: CallFeedback 
               on && "bg-[#34353B] ring-1 ring-inset ring-white/20",
             )}
           >
-            {feedbackLabel(f)}
+            {feedbackLabel(f, i18nT)}
           </button>
         )
       })}

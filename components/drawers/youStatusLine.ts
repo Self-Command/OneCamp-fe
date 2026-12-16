@@ -1,5 +1,7 @@
 import { formatSendAt } from "@/lib/messages/schedulePresets"
 
+type Words = (key: string, options?: { defaultValue?: string; value0?: string }) => string
+
 /**
  * The line under your name in the More sheet's You row (design v3, S12 on a
  * phone): what state you are in, most specific first. Focus outranks a pause,
@@ -11,14 +13,26 @@ export function youStatusLine({
   pausedUntil,
   emoji,
   text,
+  t,
 }: {
   focusUntil: Date | null
   pausedUntil: Date | null
   emoji?: string | null
   text?: string | null
+  t?: Words
 }): string {
-  if (focusUntil) return `In focus until ${formatSendAt(focusUntil)}`
-  if (pausedUntil) return `Notifications paused until ${formatSendAt(pausedUntil)}`
+  const sendAt = (d: Date) => formatSendAt(d)
+  if (focusUntil) {
+    return typeof t === "function"
+      ? t("youStatusInFocusUntil", { defaultValue: `In focus until ${sendAt(focusUntil)}`, value0: sendAt(focusUntil) })
+      : `In focus until ${sendAt(focusUntil)}`
+  }
+  if (pausedUntil) {
+    return typeof t === "function"
+      ? t("notificationsPausedUntil", { defaultValue: `Notifications paused until ${sendAt(pausedUntil)}`, value0: sendAt(pausedUntil) })
+      : `Notifications paused until ${sendAt(pausedUntil)}`
+  }
   const status = [emoji, text?.trim()].filter(Boolean).join(" ")
-  return status || "Active"
+  if (status) return status
+  return typeof t === "function" ? t("uiActive", { defaultValue: "Active" }) : "Active"
 }

@@ -215,7 +215,7 @@ function RoomsAtWork({ breakouts: b, people, onAct, onEdit }: { breakouts: CallB
                 {inIt.length > 0 ? (
                   <p className="mt-0.5 text-ui-sm text-ink-2">
                     {named.join(", ")}
-                    {others > 0 ? `${named.length ? ", " : ""}${others === 1 ? "1 more" : `${others} more`}` : ""}
+                    {others > 0 ? `${named.length ? ", " : ""}${i18nT("callMoreCount", { defaultValue: "{{value0}} more", value0: others })}` : ""}
                   </p>
                 ) : null}
               </li>

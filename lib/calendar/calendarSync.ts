@@ -11,6 +11,7 @@ import { useEffect, useRef, useState } from "react"
 import axiosInstance, { OWN_ERRORS } from "@/lib/axiosInstance"
 import { useFetch } from "@/hooks/useFetch"
 import { apiErrorMessage } from "@/lib/utils/apiError"
+import { useTranslation } from "@/lib/utils/i18n"
 
 import { SYNC, syncUrl, type SyncProvider } from "@/lib/calendar/syncProviders"
 import { syncWords, type ReadError } from "@/lib/calendar/syncWords"
@@ -54,6 +55,7 @@ export { readErrorWords, staleWords, syncLine, syncNext, syncWords } from "@/lib
  * phone's calendar options both show it.
  */
 export function useCalendarSync(provider: SyncProvider, onMoved?: () => void) {
+  const { t: i18nT } = useTranslation()
   const [starting, setStarting] = useState(false)
   const [error, setError] = useState("")
   const res = useFetch<{ data?: CalendarSync }>(syncUrl(provider), undefined, { refreshInterval: (d) => (d?.data?.state === "moving" ? 2000 : d?.data?.available === false ? 0 : 60000) }, OWN_ERRORS)
@@ -69,13 +71,13 @@ export function useCalendarSync(provider: SyncProvider, onMoved?: () => void) {
     try {
       await res.mutate({ data: await moveFrom(provider) }, { revalidate: false })
     } catch (err) {
-      setError(apiErrorMessage(err, "The move couldn't start. Try again."))
+      setError(apiErrorMessage(err, i18nT("syncMoveCouldnTStart")))
     } finally {
       setStarting(false)
     }
   }
   // failed: the read answered an error and nothing is on screen for it (CR-B22 G1); a refresh's failure keeps what's shown.
-  return { sync, ready: !!res.data, failed: !res.data && !!res.isError, starting, error, start, words: syncWords(provider, sync) }
+  return { sync, ready: !!res.data, failed: !res.data && !!res.isError, starting, error, start, words: syncWords(provider, sync, Date.now(), i18nT) }
 }
 
 /**

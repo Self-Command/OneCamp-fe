@@ -6,6 +6,7 @@ import {findEmojiMartEmojiByEmojiID} from "@/lib/utils/reaction/findReaction";
 import {Tooltip, TooltipContent, TooltipTrigger} from "@/components/ui/tooltip";
 import {useMedia} from "@/context/MediaQueryContext";
 import {useStatusIsExpired} from "@/hooks/useStatusIsExpired";
+import { useTranslation } from "@/lib/utils/i18n";
 
 
 // One empty status for everyone without one: a fresh {} from the selector was
@@ -15,6 +16,7 @@ const NO_STATUS: Partial<UserEmojiInterface> = {}
 
 export const DesktopNavigationEmojiStatus = ({userUUID}: {userUUID: string}) => {
 
+    const { t: i18nT } = useTranslation();
     const { isMobile } = useMedia();
 
 
@@ -57,7 +59,7 @@ export const DesktopNavigationEmojiStatus = ({userUUID}: {userUUID: string}) => 
                 <TooltipContent side="right" className="flex items-center gap-4">
 
                         <span className="ml-auto">
-                    {statusMessage ?? "Change status"}
+                    {statusMessage ?? i18nT("changeYourStatus")}
                   </span>
 
                 </TooltipContent>

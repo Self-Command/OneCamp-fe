@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useTranslation } from "@/lib/utils/i18n"
 
 import { cn } from "@/lib/utils/helpers/cn"
 import { DrawerClose } from "@/components/ui/drawer"
@@ -44,11 +45,14 @@ SheetGroup.displayName = "SheetGroup"
 const DANGER_ROW = ':scope > [data-tone="danger"], :scope > * > [data-tone="danger"]'
 
 /** The Cancel card under a menu's groups: a thumb's-reach way out (iOS's action sheet). */
-export const SheetCancel = ({ label = "Cancel", className }: { label?: string; className?: string }) => (
-  <DrawerClose asChild>
-    <button type="button" data-sheet-cancel="" data-press="row" className={cn("sheet-cancel mb-2", className)}>
-      {label}
-    </button>
-  </DrawerClose>
-)
+export const SheetCancel = ({ label, className }: { label?: string; className?: string }) => {
+  const { t: i18nT } = useTranslation()
+  return (
+    <DrawerClose asChild>
+      <button type="button" data-sheet-cancel="" data-press="row" className={cn("sheet-cancel mb-2", className)}>
+        {label ?? i18nT("cancel")}
+      </button>
+    </DrawerClose>
+  )
+}
 SheetCancel.displayName = "SheetCancel"

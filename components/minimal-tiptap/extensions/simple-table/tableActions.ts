@@ -137,6 +137,7 @@ export function registerTableActions() {
     ...common,
     id: "table.headerRow",
     label: "Header row",
+    labelKey: "headerRow",
     icon: PanelTop,
     order: 10,
     surfaces: ["blockMenu", "palette"],
@@ -147,6 +148,7 @@ export function registerTableActions() {
     ...common,
     id: "table.headerColumn",
     label: "Header column",
+    labelKey: "headerColumn",
     icon: PanelLeft,
     order: 20,
     surfaces: ["blockMenu", "palette"],
@@ -157,6 +159,7 @@ export function registerTableActions() {
     ...common,
     id: "table.toDatabase",
     label: "Turn into database",
+    labelKey: "turnIntoDatabase",
     description: "A OneCamp table with these rows, embedded here",
     aliases: ["database", "convert"],
     icon: Database,
@@ -164,22 +167,23 @@ export function registerTableActions() {
     surfaces: ["blockMenu", "palette"],
     run: (ctx) => (ctx.editor ? toDatabase(ctx.editor) : undefined),
   })
-  const palette: Array<[string, string, keyof typeof TABLE_COMMANDS, typeof ArrowUp]> = [
-    ["table.rowAbove", "Insert a row above", "rowAbove", ArrowUp],
-    ["table.rowBelow", "Insert a row below", "rowBelow", ArrowDown],
-    ["table.colLeft", "Insert a column to the left", "colLeft", ArrowLeft],
-    ["table.colRight", "Insert a column to the right", "colRight", ArrowRight],
-    ["table.deleteRow", "Delete the row", "deleteRow", Trash2],
-    ["table.deleteColumn", "Delete the column", "deleteColumn", Trash2],
+  const palette: Array<[string, string, string, keyof typeof TABLE_COMMANDS, typeof ArrowUp]> = [
+    ["table.rowAbove", "Insert a row above", "insertAbove", "rowAbove", ArrowUp],
+    ["table.rowBelow", "Insert a row below", "insertBelow", "rowBelow", ArrowDown],
+    ["table.colLeft", "Insert a column to the left", "insertLeft", "colLeft", ArrowLeft],
+    ["table.colRight", "Insert a column to the right", "insertRight", "colRight", ArrowRight],
+    ["table.deleteRow", "Delete the row", "deleteRow", "deleteRow", Trash2],
+    ["table.deleteColumn", "Delete the column", "deleteColumn", "deleteColumn", Trash2],
   ]
-  palette.forEach(([id, label, cmd, icon], i) =>
-    registerAction({ ...common, id, label, icon, order: 40 + i, surfaces: ["palette"], run: (ctx) => void (ctx.editor && TABLE_COMMANDS[cmd](ctx.editor)) }),
+  palette.forEach(([id, label, labelKey, cmd, icon], i) =>
+    registerAction({ ...common, id, label, labelKey, icon, order: 40 + i, surfaces: ["palette"], run: (ctx) => void (ctx.editor && TABLE_COMMANDS[cmd](ctx.editor)) }),
   )
   // The phone has no handles to hover: its bar opens the table's sheet.
   registerAction({
     ...common,
     id: "table.options",
     label: "Table",
+    labelKey: "table",
     icon: Table2,
     order: 10,
     surfaces: ["phoneBar"],

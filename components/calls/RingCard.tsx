@@ -57,9 +57,9 @@ function Line({ ring, groups, inCall, className }: { ring: Ring; groups: RingCar
   
   return (
     <span className={cn("flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-meta text-ink-3", className)}>
-      <span className="min-w-0 truncate">{ringLine(ring, groups[ring.resource.uuid], inCall)}</span>
+      <span className="min-w-0 truncate">{ringLine(ring, groups[ring.resource.uuid], inCall, i18nT)}</span>
       {ring.quiet && (
-        <span aria-label={SILENT} role="img" className="inline-flex items-center gap-1 rounded-sm bg-raised px-1.5 py-px text-ink-2 [&_svg]:size-3">
+        <span aria-label={i18nT("callSilentRing", { defaultValue: SILENT })} role="img" className="inline-flex items-center gap-1 rounded-sm bg-raised px-1.5 py-px text-ink-2 [&_svg]:size-3">
           <BellOff aria-hidden="true" />
           <span aria-hidden="true">{i18nT("silent")}</span>
         </span>
@@ -113,7 +113,7 @@ export default function RingCard(props: RingCardProps) {
   // Said once per ring, not on every chime.
   const live = (
     <p aria-live="assertive" className="sr-only">
-      {ringSaid(newest, groups[newest.resource.uuid])}
+      {ringSaid(newest, groups[newest.resource.uuid], i18nT)}
     </p>
   )
 

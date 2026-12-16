@@ -83,7 +83,7 @@ export const RecordingPlayerDialog = () => {
         // A refusal reads as the stage reads it: no access or gone says so, with no try again (V-1102).
         const { url, failure } = await playback.freshUrl();
         if (url) downloadFile(url, fileName);
-        else toast({ ...downloadRefusal(failure || "failed"), variant: "destructive" });
+        else toast({ ...downloadRefusal(failure || "failed", i18nT), variant: "destructive" });
     };
     
     // Transcript State
@@ -160,7 +160,7 @@ export const RecordingPlayerDialog = () => {
     const recordingStartMs = useMemo(() => (startedAt ? new Date(startedAt).getTime() : 0), [startedAt]);
     // Its name and day before its row is known (a link opened it) come from that start too.
     const fileName = data.fileName || recordingFileName(startedAt);
-    const title = playerTitle({ fileName: data.fileName, startedAt, transcriptOnly });
+    const title = playerTitle({ fileName: data.fileName, startedAt, transcriptOnly }, i18nT);
 
     const handleClose = () => {
         dispatch(closeUI('recordingPlayer'));
@@ -531,16 +531,26 @@ export function RecordingStageMessage({
         return box(icon, nothing.title, nothing.detail)
     }
     if (media?.status === "recording") {
-        return box(<Disc className="size-6 text-[#F2555A]" aria-hidden />, "Still recording", "This call is still being recorded. It can be played once the recording stops.")
+        return box(<Disc className="size-6 text-[#F2555A]" aria-hidden />, i18nT("recordingStillRecordingTitle"), i18nT("recordingStillRecordingDetail"))
     }
     if (playbackFailed) {
-        return box(<AlertTriangle className="size-6 text-[#FFB547]" aria-hidden />, "This recording can't be played", "The link to it didn't work, even after a fresh one.", true)
+        return box(
+            <AlertTriangle className="size-6 text-[#FFB547]" aria-hidden />,
+            i18nT("recordingCantBePlayedTitle"),
+            i18nT("recordingCantBePlayedDetail"),
+            true,
+        )
     }
     if (loadError) {
         return (
             <>
                 <SaysLoadFailure />
-                {box(<AlertTriangle className="size-6 text-[#FFB547]" aria-hidden />, "Couldn't load the recording", "Check your connection and try again.", true)}
+                {box(
+                    <AlertTriangle className="size-6 text-[#FFB547]" aria-hidden />,
+                    i18nT("recordingCouldntLoadTitle"),
+                    i18nT("recordingCouldntLoadDetail"),
+                    true,
+                )}
             </>
         )
     }

@@ -21,12 +21,15 @@ import { anchorTo } from "@/components/ui/anchor"
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover"
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer"
 import { cn } from "@/lib/utils/helpers/cn"
+import { useTranslation } from "@/lib/utils/i18n"
 
 interface FloatingOptions {
   /** What the panel stands under, read again as the page scrolls. */
   anchor: () => DOMRect | null
   /** The panel's accessible name. */
   label: string
+  /** The catalog key for `label`, resolved by the mounted panel. */
+  labelKey?: string
   /** Called once it has closed, however it closed. */
   onClose?(): void
   /** Where focus goes when it closes (else where it was before). */
@@ -69,6 +72,8 @@ export function openFloating(render: Render, options: FloatingOptions): () => vo
 }
 
 function Floating({ options, close, render, host }: { options: FloatingOptions; close: () => void; render: Render; host: HTMLElement }) {
+  const { t: i18nT } = useTranslation()
+  const label = options.labelKey ? i18nT(options.labelKey, { defaultValue: options.label }) : options.label
   // Sheet or popover is decided once, as it opens.
   const sheet = useSheetMode()
   const [phone] = React.useState(sheet && !!options.sheetOnPhone)
@@ -81,8 +86,8 @@ function Floating({ options, close, render, host }: { options: FloatingOptions; 
   if (phone)
     return (
       <Drawer open onOpenChange={onOpenChange} detent="menu">
-        <DrawerContent aria-label={options.label} data-doc-floating-panel="">
-          <DrawerTitle className="sr-only">{options.label}</DrawerTitle>
+        <DrawerContent aria-label={label} data-doc-floating-panel="">
+          <DrawerTitle className="sr-only">{label}</DrawerTitle>
           {render(close)}
         </DrawerContent>
       </Drawer>
@@ -92,7 +97,7 @@ function Floating({ options, close, render, host }: { options: FloatingOptions; 
     <Popover open onOpenChange={onOpenChange}>
       <PopoverAnchor virtualRef={anchor} />
       <PopoverContent
-        aria-label={options.label}
+        aria-label={label}
         data-doc-floating-panel=""
         side="bottom"
         align="start"

@@ -25,14 +25,14 @@ const setView = (patch: Partial<ViewChoices>) => choose((c) => ({ view: { ...c.v
 const DAYS = ["2d", "3d", "4d", "5d", "6d", "7d"] as const;
 const WEEKS = ["2w", "3w", "4w"] as const;
 const STARTS = [
-    { value: "1", label: "Monday" },
-    { value: "0", label: "Sunday" },
-    { value: "6", label: "Saturday" },
+    { value: "1", label: "Monday", labelKey: "monday" },
+    { value: "0", label: "Sunday", labelKey: "sunday" },
+    { value: "6", label: "Saturday", labelKey: "saturday" },
 ];
-const DENSITIES: { value: ViewChoices["density"]; label: string; title: string }[] = [
-    { value: "comfortable", label: "Roomy", title: "Roomy: comfortable hours" },
-    { value: "compact", label: "Compact", title: "Compact: more of the day in view" },
-    { value: "fit", label: "Fit", title: "Fit my hours: the working day fills the screen" },
+const DENSITIES: { value: ViewChoices["density"]; label: string; labelKey: string; title: string; titleKey: string }[] = [
+    { value: "comfortable", label: "Roomy", labelKey: "densityRoomy", title: "Roomy: comfortable hours", titleKey: "densityRoomyTitle" },
+    { value: "compact", label: "Compact", labelKey: "densityCompact", title: "Compact: more of the day in view", titleKey: "densityCompactTitle" },
+    { value: "fit", label: "Fit", labelKey: "densityFit", title: "Fit my hours: the working day fills the screen", titleKey: "densityFitTitle" },
 ];
 
 function Row({ label, children, phone }: { label: string; children: React.ReactNode; phone?: boolean }) {
@@ -52,7 +52,16 @@ export function ViewOptionRows({ phone }: { phone?: boolean }) {
     return (
         <div className="flex flex-col py-1" data-view-option-rows="">
             <Row label={i18nT("density")} phone={phone}>
-                <SegmentedControl value={view.density} onValueChange={(density) => setView({ density })} options={DENSITIES} aria-label={i18nT("density")} />
+                <SegmentedControl
+                    value={view.density}
+                    onValueChange={(density) => setView({ density })}
+                    options={DENSITIES.map((d) => ({
+                        ...d,
+                        label: i18nT(d.labelKey, { defaultValue: d.label }),
+                        title: i18nT(d.titleKey, { defaultValue: d.title }),
+                    }))}
+                    aria-label={i18nT("density")}
+                />
             </Row>
             <Row label={i18nT("showWeekends")} phone={phone}>
                 <Switch checked={view.weekends} onCheckedChange={(on) => setView({ weekends: on })} aria-label={i18nT("showWeekends")} />
@@ -64,7 +73,10 @@ export function ViewOptionRows({ phone }: { phone?: boolean }) {
                 <SegmentedControl
                     value={String(view.weekStartsOn)}
                     onValueChange={(v) => setView({ weekStartsOn: Number(v) as Day })}
-                    options={STARTS.map((s) => ({ ...s, label: s.label.slice(0, 3), title: s.label }))}
+                    options={STARTS.map((s) => {
+                        const label = i18nT(s.labelKey, { defaultValue: s.label });
+                        return { ...s, label: /^[\x00-\x7F]+$/.test(label) ? label.slice(0, 3) : label, title: label };
+                    })}
                     aria-label={i18nT("weekStartsOn")}
                 />
             </Row>
@@ -88,9 +100,9 @@ export function ViewOptions({ span, onSpan, link, onPrint, week, withWeek = fals
         setView({ span: s });
         onSpan();
     };
-    const lengths = (label: string, spans: readonly CalendarSpan[]) => (
+    const lengths = (label: string, unitKey: string, spans: readonly CalendarSpan[]) => (
         <Row label={label}>
-            <SegmentedControl value={span} onValueChange={pick} options={spans.map((s) => ({ value: s, label: s[0], title: `${s[0]} ${label.toLowerCase()}` }))} aria-label={i18nT("customViewIn", { value0: (label.toLowerCase()) })} />
+            <SegmentedControl value={span} onValueChange={pick} options={spans.map((s) => ({ value: s, label: s[0], title: i18nT(unitKey, { value0: s[0] }) }))} aria-label={i18nT("customViewIn", { value0: (label.toLowerCase()) })} />
         </Row>
     );
     return (
@@ -102,13 +114,13 @@ export function ViewOptions({ span, onSpan, link, onPrint, week, withWeek = fals
                     </div>
                 ) : null}
                 <p className="px-3 pb-0.5 pt-2.5 text-meta font-medium text-ink-3">{i18nT("customView")}</p>
-                {lengths("Days", DAYS)}
-                {lengths("Weeks", WEEKS)}
+                {lengths(i18nT("days"), "dayCount", DAYS)}
+                {lengths(i18nT("weeks2"), "weekCount", WEEKS)}
                 <p className="mt-1 border-t border-line px-3 pb-0.5 pt-2.5 text-meta font-medium text-ink-3">{i18nT("layout")}</p>
                 <ViewOptionRows />
             </OverlayBody>
             <OverlayFooter className="flex gap-2 border-t border-line p-2">
-                <Button variant="secondary" size="sm" className="flex-1" onClick={() => void copyToClipboard(link(), "A link to this view")}>
+                <Button variant="secondary" size="sm" className="flex-1" onClick={() => void copyToClipboard(link(), i18nT("aLinkToThisView"), i18nT("copied"))}>
                     <Copy />
                     {i18nT("copyLinkToThisView")}</Button>
                 <Button variant="secondary" size="sm" onClick={onPrint}>

@@ -68,10 +68,22 @@ function useFoundDocs(query: string): { docs: FoundDoc[] | null; failed: boolean
 }
 
 /** What a move's access prompt says, from the server's preview (A5). Pure. */
-export function adoptWording(p: Pick<DocMovePreview, "pages">, parent: string): { label: string; description: string } {
+type Word = (key: string, options?: { defaultValue?: string; value0?: string | number }) => string
+const say = (translate: Word | undefined, key: string, english: string, value0?: string | number) =>
+  translate ? translate(key, { defaultValue: english, value0 }) : english
+
+export function adoptWording(p: Pick<DocMovePreview, "pages">, parent: string, translate?: Word): { label: string; description: string } {
   const n = (p.pages ?? 1) - 1
   const pages = n === 1 ? " So does the page under it that you have full access to." : n > 1 ? ` So do the ${n} pages under it that you have full access to.` : ""
-  return { label: "Use the new parent's access", description: `The same people and teams as “${parent}” can open it.${pages}` }
+  return {
+    label: say(translate, "docMoveAdoptLabel", "Use the new parent's access"),
+    description:
+      n === 1
+        ? say(translate, "docMoveAdoptDescOne", `The same people and teams as “${parent}” can open it.${pages}`, parent)
+        : n > 1
+          ? say(translate, "docMoveAdoptDescMany", `The same people and teams as “${parent}” can open it.${pages}`, parent)
+          : say(translate, "docMoveAdoptDescOnly", `The same people and teams as “${parent}” can open it.`, parent),
+  }
 }
 
 /**
@@ -79,13 +91,20 @@ export function adoptWording(p: Pick<DocMovePreview, "pages">, parent: string): 
  * or team's space, or out of one, changes who can open the page all the
  * same. Pure.
  */
-export function keepWording(p: Pick<DocMovePreview, "space" | "was">): string {
-  if (p.space) return `Its own people and teams keep it, and everyone in “${p.space.name}” can open it too.`
-  if (p.was) return `Its own people and teams keep it, and being in “${p.was.name}” no longer opens it.`
-  return "Everyone who can open it now still can, and nobody else."
+export function keepWording(p: Pick<DocMovePreview, "space" | "was">, translate?: Word): string {
+  if (p.space) {
+    return say(translate, "docMoveKeepSpace", `Its own people and teams keep it, and everyone in “${p.space.name}” can open it too.`, p.space.name)
+  }
+  if (p.was) {
+    return say(translate, "docMoveKeepWas", `Its own people and teams keep it, and being in “${p.was.name}” no longer opens it.`, p.was.name)
+  }
+  return say(translate, "docMoveKeepAll", "Everyone who can open it now still can, and nobody else.")
 }
 
-const itemsWord = (items: MoveItem[]) => (items.length === 1 ? `“${items[0].title.trim() || "Untitled"}”` : `${items.length} items`)
+const itemsWord = (items: MoveItem[], translate?: Word) =>
+  items.length === 1
+    ? `“${items[0].title.trim() || say(translate, "untitled", "Untitled")}”`
+    : say(translate, "docMoveItemsMany", `${items.length} items`, items.length)
 
 /** What Move to… moves. */
 export type MoveToProps = { onClose(): void } & (
@@ -125,7 +144,7 @@ export default function MoveToDialog(props: MoveToProps) {
   const doc = useDoc(docId)
   const above = useFetch<Envelope<DocAncestors>>(docId && !staged ? ancestorsKey(docId) : "", undefined, undefined, OWN_ERRORS).data?.data
   const recent = useFetch<Envelope<DocList>>(rows ? "" : listKey("recent", { limit: 12 }), undefined, undefined, OWN_ERRORS).data?.data
-  const title = (drop && drop.page.uuid !== openDocId ? drop.page.title : doc?.doc_title)?.trim() || "Untitled"
+  const title = (drop && drop.page.uuid !== openDocId ? drop.page.title : doc?.doc_title)?.trim() || i18nT("untitled")
   const parentNow = above?.ancestors?.[above.ancestors.length - 1]
   const items = React.useMemo<MoveItem[]>(() => rows?.items ?? [{ id: docId, title, from: parentNow?.uuid ?? null }], [rows?.items, docId, title, parentNow?.uuid])
   const space: DocSpace = rows?.space ?? "workspace"
@@ -147,7 +166,7 @@ export default function MoveToDialog(props: MoveToProps) {
         toast({
           title: i18nT("movedTo", { value0: (staged.count === 1 ? i18nT("t1Block") : i18nT("blocks", { value0: (staged.count) })), value1: (target.title) }),
           action: (
-            <ToastAction altText={`Open ${target.title}`} onClick={() => navigate(`/app/doc/${target.uuid}`)}>
+            <ToastAction altText={i18nT("docMoveOpenNamed", { defaultValue: `Open ${target.title}`, value0: target.title })} onClick={() => navigate(`/app/doc/${target.uuid}`)}>
               {i18nT("open")}</ToastAction>
           ),
         })
@@ -156,18 +175,25 @@ export default function MoveToDialog(props: MoveToProps) {
       }
       const done = await moveAll(items, (item) => ({ ...moveTarget(item, target), access: target.uuid ? how : "keep" }), space)
       if (done.error !== undefined) {
-        const why = apiErrorMessage(done.error, done.moved.length ? "The rest didn't." : items.length === 1 ? "It didn't move. Try again in a moment." : "Nothing moved. Try again in a moment.")
+        const why = apiErrorMessage(
+          done.error,
+          done.moved.length
+            ? i18nT("docMoveRestNot")
+            : items.length === 1
+              ? i18nT("docMoveOneFailed")
+              : i18nT("docMoveNothingFailed"),
+        )
         setError(done.moved.length ? i18nT("ofMoved", { value0: (done.moved.length), value1: (items.length), value2: (why) }) : why)
         return
       }
       const one = items.length === 1
       const undo = done.undo
       toast({
-        title: rows ? i18nT("movedTo", { value0: (itemsWord(items)), value1: (target.title.trim() || i18nT("movedToUntitled")) }) : target.uuid ? i18nT("movedTo2", { value0: (target.title) }) : i18nT("movedToTheTopOf"),
+        title: rows ? i18nT("movedTo", { value0: itemsWord(items, i18nT), value1: (target.title.trim() || i18nT("movedToUntitled")) }) : target.uuid ? i18nT("movedTo2", { value0: (target.title) }) : i18nT("movedToTheTopOf"),
         description: done.results.some((r) => r.access === "adopt") ? i18nT("itHasItsNewParent") : undefined,
         action: undo ? (
           <ToastAction
-            altText={one ? "Move it back" : "Move them back"}
+            altText={one ? i18nT("docMoveMoveItBack") : i18nT("docMoveMoveThemBack")}
             onClick={() =>
               void undo().catch((e: unknown) =>
                 toast({ variant: "destructive", title: one ? i18nT("itDidnTMoveBack") : i18nT("theyDidnTMoveBack"), description: apiErrorMessage(e, one ? i18nT("moveItFromItsNew") : i18nT("moveThemFromTheirNew")) }),
@@ -221,17 +247,25 @@ export default function MoveToDialog(props: MoveToProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, for the staged drop
   }, [drop])
 
-  const heading = staged ? `Move ${staged.count === 1 ? "1 block" : `${staged.count} blocks`} to…` : drop && !drop.page.title && drop.page.uuid !== openDocId ? "Move the page to…" : `Move ${itemsWord(items)} to…`
+  const heading = staged
+    ? staged.count === 1
+      ? i18nT("docMoveHeadingOneBlock")
+      : i18nT("docMoveHeadingBlocks", { defaultValue: `Move ${staged.count} blocks to…`, value0: staged.count })
+    : drop && !drop.page.title && drop.page.uuid !== openDocId
+      ? i18nT("docMoveHeadingPage")
+      : i18nT("docMoveHeadingItems", { defaultValue: `Move ${itemsWord(items, i18nT)} to…`, value0: itemsWord(items, i18nT) })
 
   if (chosen && preview) {
-    const adopt = adoptWording(preview, chosen.title)
-    const reason = items.length === 1 ? moveReason(preview, items[0].title.trim() || "Untitled") : null
-    const where = chosen.uuid || rows ? `into “${chosen.title.trim() || "Untitled"}”` : "to the top of Docs"
+    const adopt = adoptWording(preview, chosen.title, i18nT)
+    const reason = items.length === 1 ? moveReason(preview, items[0].title.trim() || i18nT("untitled"), i18nT) : null
+    const where = chosen.uuid || rows
+      ? i18nT("docMoveWhereParent", { defaultValue: `into “${chosen.title.trim() || i18nT("untitled")}”`, value0: chosen.title.trim() || i18nT("untitled") })
+      : i18nT("docMoveWhereTop")
     return (
       <ChromeSheet
         onClose={onClose}
         title={preview.summary}
-        description={i18nT("moving", { value0: (itemsWord(items)), value1: (where), value2: (reason ? ` ${reason}` : "") })}
+        description={i18nT("moving", { value0: itemsWord(items, i18nT), value1: where, value2: reason ? ` ${reason}` : "" })}
         data-doc-move-dialog="access"
         footer={
           <>
@@ -258,7 +292,7 @@ export default function MoveToDialog(props: MoveToProps) {
             value={access}
             onChange={setAccess}
             choices={[
-              { value: "keep", label: i18nT("keepItsCurrentAccess"), description: keepWording(preview) },
+              { value: "keep", label: i18nT("keepItsCurrentAccess"), description: keepWording(preview, i18nT) },
               { value: "adopt", label: adopt.label, description: adopt.description },
             ]}
           />
@@ -305,11 +339,11 @@ function ChoosePage({
 
   const options: Target[] = React.useMemo(() => {
     const rows: Target[] = []
-    if (!staged && !query.trim() && parentNow) rows.push({ uuid: null, title: i18nT("docs"), path: "The top level, under no page" })
+    if (!staged && !query.trim() && parentNow) rows.push({ uuid: null, title: i18nT("docs"), path: i18nT("docMoveTopLevel") })
     const docs = found.docs ?? (query.trim() ? [] : (recent?.docs ?? []).map((d) => ({ doc_uuid: d.doc_uuid, doc_title: d.doc_title, doc_icon: d.doc_icon, path: d.path })))
     for (const d of docs as (FoundDoc & { path?: { doc_title?: string; redacted?: boolean }[] })[]) {
       if (d.doc_uuid === docId || d.doc_uuid === (staged ? undefined : parentNow)) continue
-      rows.push({ uuid: d.doc_uuid, title: d.doc_title?.trim() || "Untitled", icon: d.doc_icon, path: d.path?.map((c) => (c.redacted ? "…" : c.doc_title || "Untitled")).join(" › ") || undefined })
+      rows.push({ uuid: d.doc_uuid, title: d.doc_title?.trim() || i18nT("untitled"), icon: d.doc_icon, path: d.path?.map((c) => (c.redacted ? "…" : c.doc_title || i18nT("untitled"))).join(" › ") || undefined })
     }
     return rows
   }, [staged, query, found.docs, recent, docId, parentNow])
@@ -413,7 +447,7 @@ function ChooseLevel({
   const places = (level.data?.data?.nodes ?? []).filter((n) => n.uuid && !n.redacted && holdsChildren(n.node_kind) && !moving.has(n.uuid))
   // Where they all are already: moving them there would change nothing.
   const here = items.every((i) => i.from === at.id)
-  const where = at.title.trim() || "Untitled"
+  const where = at.title.trim() || i18nT("untitled")
   const up = path.length > 1 ? path[path.length - 2] : null
 
   return (
@@ -446,7 +480,7 @@ function ChooseLevel({
         <span className="min-w-0 truncate text-ui font-medium text-ink" data-move-at={at.id ?? "top"}>
           {where}
         </span>
-        {here ? <span className="shrink-0 text-meta text-ink-3">{i18nT("where2")}{" "}{items.length === 1 ? i18nT("itIs") : i18nT("theyAre")} now</span> : null}
+        {here ? <span className="shrink-0 text-meta text-ink-3">{items.length === 1 ? i18nT("docMoveIsHereNow") : i18nT("docMoveAreHereNow")}</span> : null}
       </div>
       {level.isLoading && !level.data ? (
         <div className="flex h-24 items-center justify-center text-ink-3">

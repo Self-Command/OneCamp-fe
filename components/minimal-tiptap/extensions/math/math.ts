@@ -29,6 +29,7 @@ import { once } from "@/lib/lazy/once"
 
 export const INLINE_MATH = "inlineMath"
 export const BLOCK_MATH = "blockMath"
+type Word = (key: string, options?: { defaultValue?: string; value0?: string | number; value1?: string | number }) => string
 
 const latexAttr = {
   latex: {
@@ -76,6 +77,7 @@ class MathView implements NodeView {
     private readonly editor: Editor,
     private readonly getPos: () => number | undefined,
     private readonly display: boolean,
+    private readonly t?: Word,
   ) {
     this.dom = document.createElement(display ? "div" : "span")
     this.dom.className = display ? "doc-math doc-math-block" : "doc-math"
@@ -96,16 +98,27 @@ class MathView implements NodeView {
   }
 
   private label() {
-    const what = this.display ? "Block equation" : "Equation"
+    const what = this.say(this.display ? "blockBlockEquation" : "equation", this.display ? "Block equation" : "Equation")
     this.dom.setAttribute("role", this.editor.isEditable ? "button" : "math")
-    this.dom.setAttribute("aria-label", this.latex ? `${what}: ${this.latex}` : `${what}, empty`)
+    this.dom.setAttribute(
+      "aria-label",
+      this.latex
+        ? this.say("equationLabelWithValue", "{{value0}}: {{value1}}", what, this.latex)
+        : this.say("equationEmptyLabel", "{{value0}}, empty", what),
+    )
     this.dom.title = this.latex
+  }
+
+  private say(key: string, english: string, value0?: string | number, value1?: string | number) {
+    return this.t ? this.t(key, { defaultValue: english, value0, value1 }) : english
   }
 
   /** The TeX as text, until KaTeX draws it (and for an empty one, what to do). */
   private source(latex: string) {
     this.dom.dataset.empty = latex.trim() ? "false" : "true"
-    this.dom.textContent = latex.trim() ? latex : this.display ? "Write an equation in TeX" : "New equation"
+    this.dom.textContent = latex.trim()
+      ? latex
+      : this.say(this.display ? "writeAnEquationInTeX" : "newEquation", this.display ? "Write an equation in TeX" : "New equation")
   }
 
   /** Draws the equation, or the TeX it's being edited to (a preview, for the writer alone). */
@@ -214,12 +227,19 @@ export function editMathAt(editor: Editor, pos: number) {
 
 // ---- the nodes ----
 
-const viewOf = (display: boolean) =>
+const viewOf = (display: boolean, t?: Word) =>
   ({ node, editor, getPos }: { node: PMNode; editor: Editor; getPos: (() => number | undefined) | boolean }) =>
-    new MathView(node, editor, () => (typeof getPos === "function" ? getPos() : undefined), display)
+    new MathView(node, editor, () => (typeof getPos === "function" ? getPos() : undefined), display, t)
 
-export const InlineMath = Node.create({
+interface MathOptions {
+  t?: Word
+}
+
+export const InlineMath = Node.create<MathOptions>({
   name: INLINE_MATH,
+  addOptions() {
+    return { t: undefined }
+  },
   group: "inline",
   inline: true,
   atom: true,
@@ -230,11 +250,16 @@ export const InlineMath = Node.create({
   // or a search sees the equation's source, not an empty span.
   renderHTML: ({ node, HTMLAttributes }) => ["span", mergeAttributes(HTMLAttributes, { "data-type": "inline-math" }), node.attrs.latex ?? ""],
   renderText: ({ node }) => `$${node.attrs.latex ?? ""}$`,
-  addNodeView: () => viewOf(false),
+  addNodeView() {
+    return viewOf(false, this.options.t)
+  },
 })
 
-export const BlockMath = Node.create({
+export const BlockMath = Node.create<MathOptions>({
   name: BLOCK_MATH,
+  addOptions() {
+    return { t: undefined }
+  },
   group: "block",
   atom: true,
   selectable: true,
@@ -242,7 +267,9 @@ export const BlockMath = Node.create({
   parseHTML: () => [{ tag: 'div[data-type="block-math"]' }],
   renderHTML: ({ node, HTMLAttributes }) => ["div", mergeAttributes(HTMLAttributes, { "data-type": "block-math" }), node.attrs.latex ?? ""],
   renderText: ({ node }) => `$$\n${node.attrs.latex ?? ""}\n$$`,
-  addNodeView: () => viewOf(true),
+  addNodeView() {
+    return viewOf(true, this.options.t)
+  },
 })
 
 // ---- typing ----

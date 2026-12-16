@@ -17,6 +17,7 @@ import { handAnnouncement, placeIn } from "@/lib/calls/hands"
 import { peopleChange } from "@/lib/calls/announcements"
 import { knockNotice } from "@/lib/calls/lobby"
 import { recordingWords } from "./RecordingNotice"
+import { useTranslation } from "@/lib/utils/i18n"
 
 export interface AnnouncedCall {
   people: readonly { identity: string; name: string; you: boolean; hand: number | null }[]
@@ -35,6 +36,7 @@ const GATHER_MS = 2_000
 const GAP_MS = 1_500
 
 export function useCallAnnouncements(call: AnnouncedCall) {
+  const { t: i18nT } = useTranslation()
   const queue = useRef<string[]>([])
   const draining = useRef<ReturnType<typeof setTimeout> | null>(null)
   const seen = useRef<AnnouncedCall | null>(null)
@@ -63,7 +65,7 @@ export function useCallAnnouncements(call: AnnouncedCall) {
       // Only while someone who knocked in the moment still waits: one let in
       // at once is said as a join.
       const waiting = seen.current?.knocks ?? []
-      const notice = knockNotice(waiting)
+      const notice = knockNotice(waiting, i18nT)
       if (notice && waiting.some((k) => p.knocked.includes(k.ticket))) say(notice.title)
       pending.current = { joined: [], left: [], knocked: [] }
     }
@@ -92,14 +94,14 @@ export function useCallAnnouncements(call: AnnouncedCall) {
       const was = had.get(p.identity)
       if (!was || (was.hand === null) === (p.hand === null)) continue
       if (p.hand === null) lowered.push(p)
-      else say(handAnnouncement(p.name, true, placeIn(line, p.identity), p.you))
+      else say(handAnnouncement(p.name, true, placeIn(line, p.identity), p.you, i18nT))
     }
-    if (lowered.length === 1) say(handAnnouncement(lowered[0].name, false, null, lowered[0].you))
-    if (lowered.length > 1) say(`${lowered.length} hands lowered`)
-    if (!before.recording && call.recording) say(recordingWords({ by: call.recordingBy, transcript: call.transcript, summary: call.summary }).said)
-    if (before.recording && !call.recording) say("Recording stopped")
-    if (before.captions && !call.captions) say("Captions are off")
-  }, [call])
+    if (lowered.length === 1) say(handAnnouncement(lowered[0].name, false, null, lowered[0].you, i18nT))
+    if (lowered.length > 1) say(i18nT("callHandsLowered", { value0: lowered.length }))
+    if (!before.recording && call.recording) say(recordingWords({ by: call.recordingBy, transcript: call.transcript, summary: call.summary }, i18nT).said)
+    if (before.recording && !call.recording) say(i18nT("callRecordingStopped"))
+    if (before.captions && !call.captions) say(i18nT("callCaptionsOff"))
+  }, [call, i18nT])
 
   useEffect(
     () => () => {

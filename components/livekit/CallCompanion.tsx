@@ -97,7 +97,7 @@ export function CompanionMode({ present }: { present: boolean }) {
   
   return (
     <p className={cn(STAGE_PILL, "whitespace-nowrap text-ink-2")} data-companion-mode="">
-      {present ? i18nT("presentingOnly") : "Companion"}
+      {present ? i18nT("presentingOnly") : i18nT("callCompanion")}
       <span aria-hidden> · </span>
       {i18nT("noSoundHere")}</p>
   )
@@ -143,7 +143,13 @@ export interface CallMovedProps {
 export function CallMoved({ reason, call, companion, onBack, backLabel, embedded }: CallMovedProps) {
     const { t: i18nT } = useTranslation();
   
-  const { title, detail } = SAID[reason]
+  const { title: rawTitle, detail: rawDetail } = SAID[reason]
+  const title = i18nT(`callMoved${reason === "moved" ? "OtherDevice" : reason === "went_to_room" ? "Breakout" : "ShareHeld"}Title`, {
+    defaultValue: rawTitle,
+  })
+  const detail = i18nT(`callMoved${reason === "moved" ? "OtherDevice" : reason === "went_to_room" ? "Breakout" : "ShareHeld"}Detail`, {
+    defaultValue: rawDetail,
+  })
   return (
     <div
       className={cn("dark flex w-full flex-col bg-[#0B0C0E] text-foreground sm:items-center sm:justify-center sm:p-4", callScreenHeight(embedded))}

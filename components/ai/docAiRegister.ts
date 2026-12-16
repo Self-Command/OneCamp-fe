@@ -27,6 +27,7 @@ function open(ctx: ActionContext, ask: Pick<BarRequest, "mode" | "action" | "sou
 registerAction({
   id: "aiBar.open",
   label: "Ask AI",
+  labelKey: "actionAskAi",
   icon: Spark,
   group: "ai",
   order: 10,
@@ -43,6 +44,7 @@ registerAction({
 registerAction({
   id: "ai.askDoc",
   label: "Ask AI about this doc",
+  labelKey: "actionAskAiAboutDoc",
   icon: Spark,
   group: "doc",
   order: 24,
@@ -59,7 +61,9 @@ registerAction({
 registerAction({
   id: "ai-write",
   label: "Write with AI",
+  labelKey: "actionWriteWithAi",
   description: "Write, change or ask, at the caret",
+  descriptionKey: "actionWriteWithAiDesc",
   aliases: ["ai", "write", "draft", "generate", "ask"],
   icon: Sparkles,
   group: "AI",
@@ -72,7 +76,9 @@ registerAction({
 registerAction({
   id: "ai-summarize",
   label: "Summarise with AI",
+  labelKey: "actionSummariseWithAi",
   description: "A summary of the whole doc, at the caret",
+  descriptionKey: "actionSummariseWithAiDesc",
   aliases: ["ai", "summary", "summarize", "tldr"],
   icon: AlignLeft,
   group: "AI",
@@ -85,6 +91,7 @@ registerAction({
 registerAction({
   id: "ai.activity",
   label: "AI activity",
+  labelKey: "actionAiActivity",
   icon: ScrollText,
   group: "doc",
   order: 25,
@@ -93,7 +100,7 @@ registerAction({
   run: (ctx) => ctx.bus.emit("openDialog", { id: "ai.activity" }),
 })
 
-registerDialog({ id: "ai.activity", what: "the AI activity", edition: "ai", load: () => import("./DocAiActivityDialog") })
+registerDialog({ id: "ai.activity", what: "the AI activity", whatKey: "dialogWhatAiActivity", edition: "ai", load: () => import("./DocAiActivityDialog") })
 
 // The bar's keys and pins, on the doc page's editor from when it is made
 // (docAiPlugin.ts); the overlay, which loads later, only draws the bar.

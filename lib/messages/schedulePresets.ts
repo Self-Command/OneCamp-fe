@@ -11,7 +11,13 @@ import { clockTime } from "@/lib/utils/date/clock"
 export interface SchedulePreset {
   label: string
   at: Date
+  /** A "For ..." duration preset, whose end is said beside it. */
+  forDuration?: boolean
 }
+
+type Words = (key: string, options?: { defaultValue?: string; value0?: string | number }) => string
+const say = (t: Words | undefined, key: string, english: string, values?: { value0?: string | number }) =>
+  typeof t === "function" ? t(key, { defaultValue: english, ...values }) : english
 
 /** The day `days` on from `base`, at `hour`:00. */
 export const dayAt = (base: Date, days: number, hour: number) => {
@@ -24,15 +30,15 @@ export const dayAt = (base: Date, days: number, hour: number) => {
 /** Next Monday, at 0:00; on a Monday, the one after. */
 export const nextMonday = (now: Date) => dayAt(now, (8 - now.getDay()) % 7 || 7, 0)
 
-export function schedulePresets(now: Date): SchedulePreset[] {
+export function schedulePresets(now: Date, t?: Words): SchedulePreset[] {
   const out: SchedulePreset[] = []
   // Later today, only with a couple of working hours still ahead.
   // Each label says its time on the reader's clock: "5:00 PM" or "17:00".
   const preset = (day: string, when: Date) => ({ label: `${day}, ${clockTime(when)}`, at: when })
-  if (now.getHours() < 15) out.push(preset("Later today", dayAt(now, 0, 17)))
-  out.push(preset("Tomorrow", dayAt(now, 1, 9)))
+  if (now.getHours() < 15) out.push(preset(say(t, "scheduleLaterToday", "Later today"), dayAt(now, 0, 17)))
+  out.push(preset(say(t, "scheduleTomorrow", "Tomorrow"), dayAt(now, 1, 9)))
   // Next Monday, unless that is tomorrow (already offered).
-  if (now.getDay()) out.push(preset("Monday", dayAt(nextMonday(now), 0, 9)))
+  if (now.getDay()) out.push(preset(say(t, "scheduleMonday", "Monday"), dayAt(nextMonday(now), 0, 9)))
   return out
 }
 

@@ -122,7 +122,7 @@ export function MemberDoorView({ door }: { door: MemberDoor }) {
   // event's is a refusal, as the call's own are said.
   const gone =
     "event" in door ? (
-      <CallRemoved kind="unavailable" title={i18nT("youCanTJoinThis")} detail="It may have been deleted, or you're not on it. Ask its organiser to invite you." onBack={home} backLabel="Go home" />
+      <CallRemoved kind="unavailable" title={i18nT("youCanTJoinThis")} detail={i18nT("doorGoneDetail")} onBack={home} backLabel={i18nT("goHome")} />
     ) : (
       <PublicGone surface="guest-meeting" credit={false} {...("token" in door ? LINK_GONE : ROOM_GONE)} back={{ label: i18nT("goHome"), href: app_home_path }} />
     )
@@ -134,14 +134,14 @@ export function MemberDoorView({ door }: { door: MemberDoor }) {
       <CallRemoved
         kind="unavailable"
         title={i18nT("thisRoomNeedsItsPasscode")}
-        detail="Enter it at the room's address, then join as yourself from there."
+        detail={i18nT("roomPasscodeDetail")}
         primary={{ label: i18nT("enterThePasscode"), onClick: () => router.push(`/r/${encodeURIComponent(slug)}`) }}
         onBack={home}
       />
     )
   }
   if (life.phase === "left" || life.phase === "removed" || life.phase === "failed") {
-    return <MemberCallEnd call={life} onBack={home} backLabel="Back" companion={companion?.onJoin} />
+    return <MemberCallEnd call={life} onBack={home} backLabel={i18nT("back")} companion={companion?.onJoin} />
   }
   if (life.phase === "prejoin" || life.phase === "joining") {
     const joiningAtOnce = !!going && !life.joinError

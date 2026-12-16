@@ -34,11 +34,12 @@ import type { DocTreeRow } from "@/services/docGraphService"
  * the menu's code. Drawn by a call, not as a component: a row renders no more
  * components for it (the sheet's budget counts each).
  */
-function moreButton(title: string, onAsk: () => void) {
+function MoreButton({ title, onAsk }: { title: string; onAsk: () => void; retry?: () => void }) {
+  const { t: i18nT } = useTranslation()
   return (
     <button
       type="button"
-      aria-label={`More for ${title}`}
+      aria-label={i18nT("moreFor", { value0: title || i18nT("untitled") })}
       aria-haspopup="menu"
       tabIndex={-1}
       data-doc-row-menu=""
@@ -60,9 +61,9 @@ function moreButton(title: string, onAsk: () => void) {
 
 const rowMenu = lazyPart<DocRowMenuProps>(() => import("@/components/docTree/DocRowMenu").then((m) => m.DocRowMenu), {
   // While its code comes, "⋯" stays as it is.
-  placeholder: (p) => moreButton(p.doc.title || "Untitled", () => p.onOpenChange?.(true)),
+  placeholder: (p) => <MoreButton title={p.doc.title} onAsk={() => p.onOpenChange?.(true)} />,
   // Its code couldn't come: "⋯" asks for it again.
-  failed: (p) => moreButton(p.doc.title || "Untitled", p.retry),
+  failed: (p) => <MoreButton title={p.doc.title} onAsk={p.retry} retry={p.retry} />,
 })
 
 /** Fetches a row menu's code (once) ahead of the press that opens it. */
@@ -87,7 +88,7 @@ export const DocRowActions = React.memo(function DocRowActions({ row, ctx }: { r
   const mounted = useLatch(menuOpen)
 
   const canEdit = row.canEdit !== false
-  const title = row.title || "Untitled"
+  const title = row.title || i18nT("untitled")
   const doc = React.useMemo(() => ({ id: row.id, title: row.title, icon: row.node.icon }), [row])
   const node = React.useMemo(() => ({ kind: row.node.node_kind, color: row.node.color, linkUrl: row.node.link_url, file: row.node.file }), [row])
   // Which actions there are is the row's kind's; what each does is the tree's latest.
@@ -131,7 +132,7 @@ export const DocRowActions = React.memo(function DocRowActions({ row, ctx }: { r
       {mounted ? (
         <rowMenu.Part doc={doc} canEdit={canEdit} node={node} act={act} onAddInside={addInside} open={menuOpen} onOpenChange={setOpen} />
       ) : (
-        moreButton(title, ask)
+        <MoreButton title={title} onAsk={ask} />
       )}
     </span>
   )

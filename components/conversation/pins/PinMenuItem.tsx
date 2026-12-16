@@ -5,6 +5,7 @@ import { useComposerTarget } from "@/components/conversation/ComposerHost"
 import { usePins } from "@/components/conversation/pins/usePins"
 import { pinLabel, rowConversation } from "@/lib/conversation/pins"
 import { Pin, PinOff } from "@/lib/icons"
+import { useTranslation } from "@/lib/utils/i18n"
 
 /**
  * The Pin row's rule (chat B25): a message in a conversation, for those who may
@@ -22,13 +23,14 @@ export function usePinRow(messageId?: string) {
  * (chat B25), where usePinRow holds; nothing otherwise.
  */
 export function PinMenuItem({ messageId }: { messageId?: string }) {
+  const { t: i18nT } = useTranslation()
   const row = usePinRow(messageId)
   if (!row) return null
   const pinned = row.pins.byMessage.has(row.messageId)
   const Icon = pinned ? PinOff : Pin
   return (
     <DropdownMenuItem onSelect={() => void row.pins.setPin(row.messageId, !pinned)}>
-      <Icon className="text-ink-3" aria-hidden="true" /> {pinLabel(row.conversation, pinned)}
+      <Icon className="text-ink-3" aria-hidden="true" /> {pinLabel(row.conversation, pinned, i18nT)}
     </DropdownMenuItem>
   )
 }

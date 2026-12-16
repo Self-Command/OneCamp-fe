@@ -12,6 +12,7 @@ import { apiErrorMessage } from "@/lib/utils/apiError"
 import { GetEndpointUrl } from "@/services/endPoints"
 import { ProjectsPost } from "@/services/endpoints/projects"
 import type { TaskInfoInterface } from "@/types/task"
+import { useTranslation } from "@/lib/utils/i18n"
 
 const FINISH_TO_START: DependencyWay = { kind: "fs", lag: 0 }
 
@@ -33,11 +34,12 @@ function changeEntry(list: "task_blocked_by" | "task_blocks", other: string, way
  * A new dependency is finish to start unless way says otherwise.
  */
 export function useTaskDependencies(projectId: string) {
+  const { t: i18nT } = useTranslation()
   const { revalidateTaskKeys } = useTaskUpdate()
 
   return useCallback(
-    (taskId: string, blockerId: string, remove = false, way: DependencyWay = FINISH_TO_START) => relateTasks(projectId, revalidateTaskKeys, taskId, blockerId, remove, way),
-    [projectId, revalidateTaskKeys],
+    (taskId: string, blockerId: string, remove = false, way: DependencyWay = FINISH_TO_START) => relateTasks(projectId, revalidateTaskKeys, taskId, blockerId, remove, way, i18nT),
+    [projectId, revalidateTaskKeys, i18nT],
   )
 }
 
@@ -53,6 +55,7 @@ export async function relateTasks(
   blockerId: string,
   remove = false,
   way: DependencyWay = FINISH_TO_START,
+  i18nT?: (key: string, options?: { defaultValue?: string }) => string,
 ): Promise<boolean> {
   void appMutate(
     timelineKey(projectId),
@@ -84,8 +87,12 @@ export async function relateTasks(
     ok = false
     toast({
       variant: "destructive",
-      title: remove ? "The dependency wasn't removed" : "The dependency wasn't saved",
-      description: apiErrorMessage(err, "Try again in a moment."),
+      title: i18nT
+        ? i18nT(remove ? "dependencyWasnTRemoved" : "dependencyWasnTSaved")
+        : remove
+          ? "The dependency wasn't removed"
+          : "The dependency wasn't saved",
+      description: apiErrorMessage(err, i18nT ? i18nT("tryAgainInAMoment") : "Try again in a moment."),
     })
   }
   revalidateTaskKeys(projectId)

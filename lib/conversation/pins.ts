@@ -57,10 +57,26 @@ export async function setPinned(ref: ConversationRef, messageId: string, pinned:
   return res.data.data
 }
 
+type Words = (key: string, options?: { defaultValue?: string }) => string
+
 /** "Pin to this channel", or the DM's or group's words. Pure. */
-export function pinLabel(ref: ConversationRef, pinned: boolean): string {
-  if (pinned) return ref.kind === "channel" ? "Unpin from this channel" : "Unpin from this conversation"
-  return ref.kind === "channel" ? "Pin to this channel" : "Pin to this conversation"
+export function pinLabel(ref: ConversationRef, pinned: boolean, t?: Words): string {
+  if (pinned) {
+    return ref.kind === "channel"
+      ? typeof t === "function"
+        ? t("unpinFromThisChannel", { defaultValue: "Unpin from this channel" })
+        : "Unpin from this channel"
+      : typeof t === "function"
+        ? t("unpinFromThisConversation", { defaultValue: "Unpin from this conversation" })
+        : "Unpin from this conversation"
+  }
+  return ref.kind === "channel"
+    ? typeof t === "function"
+      ? t("pinToThisChannel", { defaultValue: "Pin to this channel" })
+      : "Pin to this channel"
+    : typeof t === "function"
+      ? t("pinToThisConversation", { defaultValue: "Pin to this conversation" })
+      : "Pin to this conversation"
 }
 
 /**

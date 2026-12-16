@@ -15,7 +15,7 @@ import { UserProfileInterface } from "@/types/user";
 import { AttachmentMediaReq } from "@/types/attachment";
 import { ChatInfo } from "@/types/chat";
 import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
-import { COPIED } from "@/lib/chat/messageActionLabels";
+import { useTranslation } from "@/lib/utils/i18n";
 import { removeHtmlTags } from "@/lib/utils/removeHtmlTags";
 import { setGroupChatReplyTarget } from "@/store/slice/groupChatSlice";
 import { htmlToPreviewText } from "@/lib/utils/htmlToPreviewText";
@@ -44,6 +44,7 @@ interface ChatMessageProps {
 export const GroupChatMessageMobile = ({chatInfo, grpId, isAdmin, addReaction, removeReaction, removeChat, updateChat, priority, continued = false, arrived = false}: ChatMessageProps) => {
 
     const dispatch = useDispatch();
+    const { t: i18nT } = useTranslation();
 
     const router = useAppRouter();
 
@@ -74,7 +75,7 @@ export const GroupChatMessageMobile = ({chatInfo, grpId, isAdmin, addReaction, r
     const copyPostText = () => {
         const t = removeHtmlTags(chatInfo.chat_body_text)
 
-        copyToClipboard.copy(t, COPIED.text)
+        copyToClipboard.copy(t, i18nT("textCopied"))
     }
 
     const addEmojiReaction = () => {

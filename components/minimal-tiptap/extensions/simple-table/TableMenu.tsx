@@ -15,7 +15,7 @@ import type { Editor } from "@tiptap/core"
 import { cn } from "@/lib/utils/helpers/cn"
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Check, Database, Eraser, PanelLeft, PanelTop, Plus, TableCellsMerge, TableCellsSplit, Trash2 } from "@/lib/icons"
 import { openFloating } from "@/components/docEditor/technical/floating"
-import { COLOUR_LABEL, DOC_COLOURS, tintOf } from "@/lib/docColours"
+import { COLOUR_LABEL, COLOUR_LABEL_KEYS, DOC_COLOURS, tintOf } from "@/lib/docColours"
 import type { CellColour } from "./simpleTable"
 import { TABLE_COMMANDS, canMerge, canSplit, colourCells, headerOn, tableWhere, toDatabase } from "./tableActions"
 
@@ -31,6 +31,7 @@ export interface TableMenuOptions {
 interface Item {
   id: string
   label: string
+  labelKey: string
   icon: React.ElementType
   run(): unknown
   checked?: boolean
@@ -45,34 +46,34 @@ function groupsFor(editor: Editor, kind: TableMenuOptions["kind"]): Item[][] {
   const lastRow = w ? w.rows - 1 : 0
   const lastCol = w ? w.cols - 1 : 0
   const row: Item[] = [
-    { id: "rowAbove", label: "Insert above", icon: Plus, run: () => c.rowAbove(editor) },
-    { id: "rowBelow", label: "Insert below", icon: Plus, run: () => c.rowBelow(editor) },
-    { id: "rowUp", label: "Move up", icon: ArrowUp, run: () => c.rowUp(editor), disabled: !w || w.top === 0 },
-    { id: "rowDown", label: "Move down", icon: ArrowDown, run: () => c.rowDown(editor), disabled: !w || w.bottom - 1 >= lastRow },
+    { id: "rowAbove", label: "Insert above", labelKey: "insertAbove", icon: Plus, run: () => c.rowAbove(editor) },
+    { id: "rowBelow", label: "Insert below", labelKey: "insertBelow", icon: Plus, run: () => c.rowBelow(editor) },
+    { id: "rowUp", label: "Move up", labelKey: "moveUp2", icon: ArrowUp, run: () => c.rowUp(editor), disabled: !w || w.top === 0 },
+    { id: "rowDown", label: "Move down", labelKey: "moveDown2", icon: ArrowDown, run: () => c.rowDown(editor), disabled: !w || w.bottom - 1 >= lastRow },
   ]
   const column: Item[] = [
-    { id: "colLeft", label: "Insert left", icon: Plus, run: () => c.colLeft(editor) },
-    { id: "colRight", label: "Insert right", icon: Plus, run: () => c.colRight(editor) },
-    { id: "colLeftward", label: "Move left", icon: ArrowLeft, run: () => c.colLeftward(editor), disabled: !w || w.left === 0 },
-    { id: "colRightward", label: "Move right", icon: ArrowRight, run: () => c.colRightward(editor), disabled: !w || w.right - 1 >= lastCol },
+    { id: "colLeft", label: "Insert left", labelKey: "insertLeft", icon: Plus, run: () => c.colLeft(editor) },
+    { id: "colRight", label: "Insert right", labelKey: "insertRight", icon: Plus, run: () => c.colRight(editor) },
+    { id: "colLeftward", label: "Move left", labelKey: "moveLeft", icon: ArrowLeft, run: () => c.colLeftward(editor), disabled: !w || w.left === 0 },
+    { id: "colRightward", label: "Move right", labelKey: "moveRight", icon: ArrowRight, run: () => c.colRightward(editor), disabled: !w || w.right - 1 >= lastCol },
   ]
   const table: Item[] = [
-    { id: "headerRow", label: "Header row", icon: PanelTop, run: () => c.headerRow(editor), checked: headerOn(editor, "row") },
-    { id: "headerColumn", label: "Header column", icon: PanelLeft, run: () => c.headerColumn(editor), checked: headerOn(editor, "column") },
-    ...(canMerge(editor) ? [{ id: "merge", label: "Merge cells", icon: TableCellsMerge, run: () => c.merge(editor) }] : []),
-    ...(canSplit(editor) ? [{ id: "split", label: "Split cell", icon: TableCellsSplit, run: () => c.split(editor) }] : []),
-    { id: "toDatabase", label: "Turn into database", icon: Database, run: () => toDatabase(editor) },
+    { id: "headerRow", label: "Header row", labelKey: "headerRow", icon: PanelTop, run: () => c.headerRow(editor), checked: headerOn(editor, "row") },
+    { id: "headerColumn", label: "Header column", labelKey: "headerColumn", icon: PanelLeft, run: () => c.headerColumn(editor), checked: headerOn(editor, "column") },
+    ...(canMerge(editor) ? [{ id: "merge", label: "Merge cells", labelKey: "mergeCells", icon: TableCellsMerge, run: () => c.merge(editor) }] : []),
+    ...(canSplit(editor) ? [{ id: "split", label: "Split cell", labelKey: "splitCell", icon: TableCellsSplit, run: () => c.split(editor) }] : []),
+    { id: "toDatabase", label: "Turn into database", labelKey: "turnIntoDatabase", icon: Database, run: () => toDatabase(editor) },
   ]
   if (kind === "row")
-    return [row, [{ id: "clear", label: "Clear contents", icon: Eraser, run: () => c.clear(editor) }, { id: "deleteRow", label: "Delete row", icon: Trash2, run: () => c.deleteRow(editor), danger: true }], table]
+    return [row, [{ id: "clear", label: "Clear contents", labelKey: "clearContents", icon: Eraser, run: () => c.clear(editor) }, { id: "deleteRow", label: "Delete row", labelKey: "deleteRow", icon: Trash2, run: () => c.deleteRow(editor), danger: true }], table]
   if (kind === "column")
-    return [column, [{ id: "clear", label: "Clear contents", icon: Eraser, run: () => c.clear(editor) }, { id: "deleteColumn", label: "Delete column", icon: Trash2, run: () => c.deleteColumn(editor), danger: true }], table]
+    return [column, [{ id: "clear", label: "Clear contents", labelKey: "clearContents", icon: Eraser, run: () => c.clear(editor) }, { id: "deleteColumn", label: "Delete column", labelKey: "deleteColumn", icon: Trash2, run: () => c.deleteColumn(editor), danger: true }], table]
   return [
     row.slice(0, 2),
     column.slice(0, 2),
     [
-      { id: "deleteRow", label: "Delete row", icon: Trash2, run: () => c.deleteRow(editor), danger: true },
-      { id: "deleteColumn", label: "Delete column", icon: Trash2, run: () => c.deleteColumn(editor), danger: true },
+      { id: "deleteRow", label: "Delete row", labelKey: "deleteRow", icon: Trash2, run: () => c.deleteRow(editor), danger: true },
+      { id: "deleteColumn", label: "Delete column", labelKey: "deleteColumn", icon: Trash2, run: () => c.deleteColumn(editor), danger: true },
     ],
     table,
   ]
@@ -124,7 +125,7 @@ function Menu({ editor, kind, close, keyboard }: { editor: Editor; kind: TableMe
   const colourAt = kind === "table" ? 2 : 1
 
   return (
-    <div ref={ref} role="menu" aria-label={kind === "row" ? "Row" : kind === "column" ? i18nT("column") : i18nT("table")} tabIndex={-1} onKeyDown={onKeyDown} className="flex w-[244px] flex-col p-1 outline-none max-sm:w-full max-sm:p-2">
+    <div ref={ref} role="menu" aria-label={kind === "row" ? i18nT("tableRow") : kind === "column" ? i18nT("column") : i18nT("table")} tabIndex={-1} onKeyDown={onKeyDown} className="flex w-[244px] flex-col p-1 outline-none max-sm:w-full max-sm:p-2">
       {groups.map((group, g) => (
         <React.Fragment key={g}>
           {g > 0 && <div role="separator" className="shell-menu-sep" />}
@@ -140,8 +141,8 @@ function Menu({ editor, kind, close, keyboard }: { editor: Editor; kind: TableMe
                     type="button"
                     role="menuitemradio"
                     aria-checked={cellColour === c}
-                    aria-label={c ? i18nT("background2", { value0: (COLOUR_LABEL[c]) }) : i18nT("defaultBackground")}
-                    title={c ? COLOUR_LABEL[c] : i18nT("default2")}
+                    aria-label={c ? i18nT("background2", { value0: i18nT(COLOUR_LABEL_KEYS[c], { defaultValue: COLOUR_LABEL[c] }) }) : i18nT("defaultBackground")}
+                    title={c ? i18nT(COLOUR_LABEL_KEYS[c], { defaultValue: COLOUR_LABEL[c] }) : i18nT("default2")}
                     data-swatch=""
                     data-touch-target=""
                     onClick={() => pick(() => colourCells(editor, c))}
@@ -176,7 +177,7 @@ function Menu({ editor, kind, close, keyboard }: { editor: Editor; kind: TableMe
                 className="shell-menu-item w-full text-left disabled:opacity-40"
               >
                 <Icon aria-hidden="true" />
-                <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                <span className="min-w-0 flex-1 truncate">{i18nT(item.labelKey, { defaultValue: item.label })}</span>
                 {item.checked && <Check className="size-4 text-ink-2" aria-hidden="true" />}
               </button>
             )
@@ -214,6 +215,7 @@ export function openTableMenu({ editor, kind, anchor, keyboard }: TableMenuOptio
   return openFloating((close) => <Menu editor={editor} kind={kind} close={close} keyboard={keyboard} />, {
     anchor: () => (anchor?.isConnected ? anchor.getBoundingClientRect() : (editor.view.dom as HTMLElement).getBoundingClientRect()),
     label: kind === "row" ? "Row options" : kind === "column" ? "Column options" : "Table options",
+    labelKey: kind === "row" ? "tableRowOptions" : kind === "column" ? "tableColumnOptions" : "tableOptions",
     sheetOnPhone: true,
     className: "rounded-xl pop-surface",
     returnFocus: () => editor.view.focus(),

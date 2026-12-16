@@ -5,6 +5,7 @@ import { useConfirm } from "@/hooks/useConfirm"
 import { usePost } from "@/hooks/usePost"
 import { PostEndpointUrl } from "@/services/endPoints"
 import type { ProjectAddOrRemoveInterface } from "@/types/project"
+import { useTranslation } from "@/lib/utils/i18n"
 
 /**
  * Archiving a project, and restoring one, after one question: the one way
@@ -14,32 +15,33 @@ import type { ProjectAddOrRemoveInterface } from "@/types/project"
  * project" (PTC-55). `done` runs once the server has taken it.
  */
 export function useArchiveProject() {
+  const { t: i18nT } = useTranslation()
   const confirm = useConfirm()
   const post = usePost()
 
   const archive = useCallback(
     (projectId: string, { name, done }: { name?: string; done?: () => void } = {}) =>
       confirm({
-        title: "Archive project",
-        description: `${name ? `Archive ${name}?` : "Archive this project?"} Its members lose access until it is restored. Nothing in it is deleted.`,
-        confirmText: "Archive project",
+        title: i18nT("archiveProject"),
+        description: name ? i18nT("archiveNamedProjectDescription", { value0: name }) : i18nT("archiveThisProjectDescription"),
+        confirmText: i18nT("archiveProject"),
         destructive: true,
         onConfirm: () =>
           post.makeRequest<ProjectAddOrRemoveInterface>({ apiEndpoint: PostEndpointUrl.DeleteProject, payload: { project_uuid: projectId } }).then(() => done?.()),
       }),
-    [confirm, post],
+    [confirm, post, i18nT],
   )
 
   const restore = useCallback(
     (projectId: string, { name, done }: { name?: string; done?: () => void } = {}) =>
       confirm({
-        title: "Restore project",
-        description: `${name ? `Restore ${name}?` : "Restore this project?"} Its members can open it again.`,
-        confirmText: "Restore project",
+        title: i18nT("restoreProject"),
+        description: name ? i18nT("restoreNamedProjectDescription", { value0: name }) : i18nT("restoreThisProjectDescription"),
+        confirmText: i18nT("restoreProject"),
         onConfirm: () =>
           post.makeRequest<ProjectAddOrRemoveInterface>({ apiEndpoint: PostEndpointUrl.UndeleteProject, payload: { project_uuid: projectId } }).then(() => done?.()),
       }),
-    [confirm, post],
+    [confirm, post, i18nT],
   )
 
   return { archive, restore }

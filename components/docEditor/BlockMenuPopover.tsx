@@ -49,7 +49,7 @@ export default function BlockMenuPopover({ editor, docId, request, onClose }: { 
   const panel = React.useRef<HTMLDivElement>(null)
   const mainList = React.useRef<CommandListHandle>(null)
   const sideList = React.useRef<CommandListHandle>(null)
-  const rows = React.useMemo(() => menuRows(editor, docId, gate, request, onClose), [editor, docId, gate, request, onClose])
+  const rows = menuRows(editor, docId, gate, request, onClose, i18nT)
   const shown = React.useMemo(() => searchRows(rows, query), [rows, query])
   const listRows = list ? rows[list.kind] : []
   const blocks = blocksOf(editor, request) ?? []
@@ -166,7 +166,7 @@ export default function BlockMenuPopover({ editor, docId, request, onClose }: { 
               aria-expanded="true"
               className="h-full min-w-0 flex-1 bg-transparent text-ui text-ink outline-none placeholder:text-ink-3"
             />
-            {!query ? <span className="max-w-[96px] shrink-0 truncate text-meta text-ink-3">{chosenLabel(editor, blocks, gate)}</span> : null}
+            {!query ? <span className="max-w-[96px] shrink-0 truncate text-meta text-ink-3">{chosenLabel(editor, blocks, gate, i18nT)}</span> : null}
           </div>
           <CommandList
             ref={mainList}

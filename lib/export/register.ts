@@ -25,17 +25,18 @@ const mayExport = (ctx: ActionContext) => !!ctx.editor && knownCapabilities()?.e
 // Asked as the signed-in app loads, so the first More menu already knows.
 if (typeof window !== 'undefined' && window.location.pathname.startsWith('/app')) void loadCapabilities()
 
-const EXPORTS: { id: string; label: string; icon: typeof FileText; format: ExportFormat }[] = [
-  { id: 'doc.export.markdown', label: 'Export as Markdown', icon: FileText, format: 'md' },
-  { id: 'doc.export.html', label: 'Export as HTML', icon: FileCode2, format: 'html' },
-  { id: 'doc.export.pdf', label: 'Export as PDF', icon: Printer, format: 'pdf' },
-  { id: 'doc.export.word', label: 'Export as Word', icon: FileType2, format: 'docx' },
+const EXPORTS: { id: string; label: string; labelKey: string; icon: typeof FileText; format: ExportFormat }[] = [
+  { id: 'doc.export.markdown', label: 'Export as Markdown', labelKey: 'actionExportMarkdown', icon: FileText, format: 'md' },
+  { id: 'doc.export.html', label: 'Export as HTML', labelKey: 'actionExportHtml', icon: FileCode2, format: 'html' },
+  { id: 'doc.export.pdf', label: 'Export as PDF', labelKey: 'actionExportPdf', icon: Printer, format: 'pdf' },
+  { id: 'doc.export.word', label: 'Export as Word', labelKey: 'actionExportWord', icon: FileType2, format: 'docx' },
 ]
 
 for (const e of EXPORTS) {
   registerAction({
     id: e.id,
     label: e.label,
+    labelKey: e.labelKey,
     icon: e.icon,
     group: 'export',
     surfaces: ['more', 'palette', 'phoneSheet'],
@@ -48,6 +49,7 @@ for (const e of EXPORTS) {
 registerDialog({
   id: 'doc.import',
   what: 'the import',
+  whatKey: 'dialogWhatImport',
   edition: 'both',
   load: () => import('@/components/doc/ImportDocDialog'),
 })
@@ -55,6 +57,7 @@ registerDialog({
 registerAction({
   id: 'doc.import',
   label: 'Import files…',
+  labelKey: 'actionImportFiles',
   icon: FileUp,
   group: 'import',
   surfaces: ['more', 'palette', 'phoneSheet'],

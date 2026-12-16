@@ -96,7 +96,8 @@ export function docIdOfPath(pathname: string | null | undefined): string | null 
 }
 
 /** A move the server refused, or couldn't check: said, never silent. */
-const notMoved = (e: unknown) => toast({ title: "The page didn't move", description: apiErrorMessage(e, "Try again in a moment."), variant: "destructive" })
+const notMoved = (e: unknown, t?: (key: string, options?: { defaultValue?: string }) => string) =>
+  toast({ title: t ? t("thePageDidnTMove") : "The page didn't move", description: apiErrorMessage(e, t ? t("tryAgainInAMoment") : "Try again in a moment."), variant: "destructive" })
 
 type BulkBarProps = React.ComponentProps<typeof import("@/components/docFiles/BulkBar").BulkBar>
 const Nothing = () => null
@@ -104,7 +105,8 @@ const Nothing = () => null
 const bulkBar = lazyPart<BulkBarProps>(() => import("@/components/docFiles/BulkBar").then((m) => m.BulkBar), { placeholder: Nothing, failed: Nothing })
 
 /** A space's top, as Move to… names it. */
-const topName = (space: DocSpace, label: string) => (space === "workspace" ? "Workspace" : space === "private" ? "Private" : label)
+const topName = (space: DocSpace, label: string, t?: (key: string, options?: { defaultValue?: string }) => string) =>
+  space === "workspace" ? (t ? t("workspace") : "Workspace") : space === "private" ? (t ? t("private") : "Private") : label
 
 /**
  * "Maya · 3h ago": who made a row's last change (the first word of their
@@ -160,7 +162,7 @@ export const DocTree = React.memo(function DocTree({
     const { t: i18nT } = useTranslation();
   
   const adapter = adapterFor(space)
-  const tree = useTree<DocTreeRow>(adapter, { storageKey: `docTree.open.${root ? `folder:${root.id}` : space}`, pageSize: cap, onMoveError: notMoved })
+  const tree = useTree<DocTreeRow>(adapter, { storageKey: `docTree.open.${root ? `folder:${root.id}` : space}`, pageSize: cap, onMoveError: (e) => notMoved(e, i18nT) })
   const router = useAppRouter()
   const { create } = useCreateDoc()
   const { setOpen, move, store } = tree
@@ -183,19 +185,19 @@ export const DocTree = React.memo(function DocTree({
       try {
         plan = await planMove(treeMoveTarget(m, space), false)
       } catch (e) {
-        notMoved(e)
+        notMoved(e, i18nT)
         return
       }
       if (!plan.ask) return move(m, from, node, announce)
-      const name = node.title || "Untitled"
+      const name = node.title || i18nT("untitled")
       confirm({
         title: plan.preview.summary,
-        description: moveReason(plan.preview, name) ?? `Moving “${name}” changes who can open it.`,
+        description: moveReason(plan.preview, name, i18nT) ?? i18nT("movingNameChangesWho", { value0: name }),
         confirmText: i18nT("move"),
         onConfirm: () => move(m, from, node, announce),
       })
     },
-    [move, space, confirm],
+    [move, space, confirm, i18nT],
   )
 
   const addInside = React.useCallback(
@@ -215,7 +217,7 @@ export const DocTree = React.memo(function DocTree({
       case "preview":
         return preview(row)
       case "external":
-        return openLink(row.node.link_url)
+        return openLink(row.node.link_url, i18nT)
       case "folder":
         seedNodeInfo(row.node)
         break
@@ -227,7 +229,7 @@ export const DocTree = React.memo(function DocTree({
   }
 
   // Move to… starts at the tree's top: a folder's way down, or the space's.
-  const start: MoveStop[] = moveStart ?? [{ id: null, title: topName(space, label) }]
+  const start: MoveStop[] = moveStart ?? [{ id: null, title: topName(space, label, i18nT) }]
   // Pages shared with this person are a view, not a place things go.
   const moves = space !== "shared"
   // Each with the row it follows among the siblings that stay, in the rows'
@@ -253,7 +255,7 @@ export const DocTree = React.memo(function DocTree({
       replace: kind === "file" ? () => dialogs.open({ kind: "replace", file: { id: row.id, title: row.title } }) : undefined,
       move: moves ? () => moveRows([row.id]) : undefined,
       colourSheet: () => dialogs.open({ kind: "colour", ids: [row.id], current: row.node.color, title: row.title }),
-      upload: kind === "folder" ? () => picker.pick({ parent: row.id }, row.title || "Untitled") : undefined,
+      upload: kind === "folder" ? () => picker.pick({ parent: row.id }, row.title || i18nT("untitled")) : undefined,
       addLink: kind === "folder" ? () => dialogs.open({ kind: "link", place: { parentId: row.id, parentPrivate: row.node.private } }) : undefined,
       select: selectable
         ? () => {
@@ -412,7 +414,7 @@ export const DocTree = React.memo(function DocTree({
   }, [])
   const onOpen = React.useCallback((row: DocTreeRow) => live.current.openRow(row), [])
   const onLongPress = React.useCallback((row: DocTreeRow) => store.set({ menuFor: row.id }), [store])
-  const movedLabel = React.useCallback((row: DocTreeRow) => `Moved ${row.title || "Untitled"}`, [])
+  const movedLabel = React.useCallback((row: DocTreeRow) => i18nT("movedName", { value0: row.title || i18nT("untitled") }), [i18nT])
   const treeProp = React.useMemo(() => ({ ...tree, move: plannedMove }), [tree, plannedMove])
 
   const ids = [...selection.selected]
@@ -446,8 +448,8 @@ export const DocTree = React.memo(function DocTree({
         tree={treeProp}
         label={label}
         placeholder={i18nT("untitled")}
-        hiddenLabel={hiddenLabel}
-        emptyLabel="Nothing inside"
+        hiddenLabel={(n) => (n === 1 ? i18nT("onePageYouCantOpen") : i18nT("pagesYouCantOpen", { value0: n }))}
+        emptyLabel={i18nT("nothingInside")}
         root={root}
         selection={selectable ? selection : undefined}
         dropInside={fileOver === "root" ? null : fileOver}

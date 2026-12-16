@@ -29,6 +29,7 @@ import { CompanionMode, MemberCallEnd, MemberPreJoin, memberCompanion, useMember
 import { useAccepted } from "@/lib/calls/acceptJoin"
 import type { CallTokenResponseInterface, RawUserDMInterface, UserProfileInterface } from "@/types/user"
 import type { ChannelInfoInterfaceResp } from "@/types/channel"
+import { useTranslation } from "@/lib/utils/i18n"
 
 export type CallKind = "channel" | "chat" | "group"
 
@@ -73,6 +74,7 @@ function usePlace(kind: CallKind, id: string, selfId?: string): { place?: string
 }
 
 export function CallView({ kind, id, onLeave, embedded = false }: { kind: CallKind; id: string; onLeave: () => void; embedded?: boolean }) {
+  const { t: i18nT } = useTranslation()
   const call = CALLS[kind]
   const self = useFetchOnlyOnce<UserProfileInterface>(GetEndpointUrl.SelfProfile)
   // A background made from words, through the workspace's model (meet-09): offered to a member where AI is on.
@@ -115,7 +117,10 @@ export function CallView({ kind, id, onLeave, embedded = false }: { kind: CallKi
   const door = `/app/meet/${kind === "channel" ? "ch" : kind === "chat" ? "chat" : "grp"}/${id}`
   const accepting = useAccepted(door)
 
-  const backLabel = kind === "channel" && place ? `Back to ${placeInSentence(place)}` : "Back"
+  const backLabel =
+    kind === "channel" && place
+      ? i18nT("callBackToNamed", { defaultValue: `Back to ${placeInSentence(place)}`, value0: placeInSentence(place) })
+      : i18nT("back")
   if (life.phase === "left" || life.phase === "removed" || life.phase === "failed") {
     return <MemberCallEnd call={life} onBack={onLeave} backLabel={backLabel} embedded={embedded} companion={companion?.onJoin} />
   }
@@ -132,7 +137,7 @@ export function CallView({ kind, id, onLeave, embedded = false }: { kind: CallKi
           madeBackgrounds={madeBackgrounds}
           place={place}
           live={!!active}
-          inCall={peopleInCall(peopleOfSession(read)) ?? (kind === "channel" && active === false ? [] : undefined)}
+          inCall={peopleInCall(peopleOfSession(read), i18nT) ?? (kind === "channel" && active === false ? [] : undefined)}
           recording={!!read?.recording?.on}
           recordingBy={read?.recording?.on ? read.recording.by || null : null}
           transcription={read?.transcription}

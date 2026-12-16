@@ -31,6 +31,12 @@ export const LARGE_TITLES: Record<string, string> = {
     "/app/inbox": "Inbox",
 };
 
+const LARGE_TITLE_KEYS: Record<string, string> = {
+    "/app/channel": "channels",
+    "/app/chat": "directMessages",
+    "/app/inbox": "inbox",
+};
+
 
 export function MobileNavigationBar({
                                                children,
@@ -77,7 +83,11 @@ export function MobileNavigationBar({
 
     // The large title on a tab's list: the bar's own title comes in once the
     // large one has gone up under the bar (C2). Watched, not scroll-listened.
-    const largeTitle = LARGE_TITLES[pathname.replace(/\/+$/, "")];
+    const largeTitlePath = pathname.replace(/\/+$/, "");
+    const largeTitleEnglish = LARGE_TITLES[largeTitlePath];
+    const largeTitle = largeTitleEnglish
+        ? i18nT(LARGE_TITLE_KEYS[largeTitlePath], { defaultValue: largeTitleEnglish })
+        : undefined;
     const largeRef = useRef<HTMLParagraphElement>(null);
     // null until this page's own observer has answered. It was one answer for
     // every page, put back to false by the effect only after the next page had

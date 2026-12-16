@@ -10,7 +10,7 @@ import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer"
 import { SheetCancel, SheetGroup } from "@/components/ui/sheet-menu"
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover"
 import { cn } from "@/lib/utils/helpers/cn"
-import { COLOUR_LABEL, DOC_COLOURS, colourName, inkOf, tintOf, type DocColour } from "@/lib/docColours"
+import { COLOUR_LABEL, COLOUR_LABEL_KEYS, DOC_COLOURS, colourName, inkOf, tintOf, type DocColour } from "@/lib/docColours"
 import { clearColourAsk, colourAsk, onColourAsk, type ColourAsk } from "@/components/minimal-tiptap/extensions/block-color/colourUi"
 import { blockPickOf, colourTargets, recentColours, rememberColour, type ColourPick } from "@/components/minimal-tiptap/extensions/block-color/colourPicks"
 
@@ -43,11 +43,35 @@ export function colourRows(recent: ColourPick[]): ColourRow[] {
   ]
 }
 
+type Words = (key: string, options?: { defaultValue?: string; value0?: string }) => string
+const ROW_KEYS: Record<ColourRow["id"], string> = { recent: "lastUsed2", text: "textColour", background: "background" }
+
 /** A swatch's name, in its row ("Blue"), or out of it ("Blue background", in Last used). Pure. */
-export function pickLabel(p: ColourPick, standalone = false): string {
-  const name = p.colour ? COLOUR_LABEL[p.colour] : "Default"
+export function pickLabel(p: ColourPick, standalone = false, t?: Words): string {
+  const name = p.colour
+    ? t
+      ? t(COLOUR_LABEL_KEYS[p.colour], { defaultValue: COLOUR_LABEL[p.colour] })
+      : COLOUR_LABEL[p.colour]
+    : t
+      ? t("default2", { defaultValue: "Default" })
+      : "Default"
   if (!standalone) return name
-  return p.background ? (p.colour ? `${name} background` : "No background") : p.colour ? `${name} text` : "Default text"
+  if (p.background) {
+    return p.colour
+      ? t
+        ? t("colourBackgroundLabel", { defaultValue: `${COLOUR_LABEL[p.colour]} background`, value0: name })
+        : `${name} background`
+      : t
+        ? t("noBackground", { defaultValue: "No background" })
+        : "No background"
+  }
+  return p.colour
+    ? t
+      ? t("colourTextLabel", { defaultValue: `${COLOUR_LABEL[p.colour]} text`, value0: name })
+      : `${name} text`
+    : t
+      ? t("defaultText", { defaultValue: "Default text" })
+      : "Default text"
 }
 
 type Now = { text: DocColour | null; background: DocColour | null }
@@ -224,14 +248,14 @@ function ColourPopover({ ask, onClose }: { ask: ColourAsk; onClose(): void }) {
         className="content-float w-[268px] rounded-xl bg-pop p-2 shadow-e3"
       >
       {rows.map((row, r) => (
-        <div key={row.id} role="group" aria-label={row.label} className={cn(r > 0 && "mt-1.5")}>
+        <div key={row.id} role="group" aria-label={i18nT(ROW_KEYS[row.id], { defaultValue: row.label })} className={cn(r > 0 && "mt-1.5")}>
           <div aria-hidden="true" className="px-1 pb-1 text-meta font-[510] text-ink-3">
-            {row.label}
+            {i18nT(ROW_KEYS[row.id], { defaultValue: row.label })}
           </div>
           <div className="grid grid-cols-8 gap-1">
             {row.picks.map((pick, c) => {
               const chosen = row.id !== "recent" && isChosen(pick, now)
-              const label = pickLabel(pick, row.id === "recent")
+              const label = pickLabel(pick, row.id === "recent", i18nT)
               return (
                 <button
                   key={`${pick.colour}-${pick.background}`}
@@ -287,14 +311,14 @@ function ColourSheet({ ask, onClose }: { ask: ColourAsk; onClose(): void }) {
       >
         <DrawerTitle className="sr-only">{i18nT("colour")}</DrawerTitle>
         {rows.map((row) => (
-          <SheetGroup key={row.id} label={row.label}>
+          <SheetGroup key={row.id} label={i18nT(ROW_KEYS[row.id], { defaultValue: row.label })}>
             <div aria-hidden="true" className="px-4 pt-3 pb-1 text-meta font-[510] text-ink-3">
-              {row.label}
+              {i18nT(ROW_KEYS[row.id], { defaultValue: row.label })}
             </div>
             <div className="grid grid-cols-4 gap-1 px-2 pb-2">
               {row.picks.map((pick) => {
                 const chosen = row.id !== "recent" && isChosen(pick, now)
-                const label = pickLabel(pick, row.id === "recent")
+                const label = pickLabel(pick, row.id === "recent", i18nT)
                 return (
                   <button
                     key={`${pick.colour}-${pick.background}`}

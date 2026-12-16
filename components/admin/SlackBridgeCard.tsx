@@ -50,10 +50,6 @@ import {
     type SlackChannel,
 } from "@/services/slackBridgeService"
 
-/** What the bridge does, said once inside its card. */
-const INTRO =
-    "Keep a Slack channel and a OneCamp channel in one conversation while your team moves over. Messages, thread replies, edits and deletions go both ways, each under the name of the person who wrote it. People in Slack don't need a OneCamp account or a seat."
-
 const SlackBridgeCard: React.FC = () => {
       const { t: i18nT } = useTranslation();
     
@@ -91,9 +87,9 @@ const SlackBridgeCard: React.FC = () => {
             setSlackChannels(await listSlackChannels())
         } catch (e) {
             setSlackChannels([])
-            setSlackChannelsError(apiErrorMessage(e, "Couldn't list your Slack channels."))
+            setSlackChannelsError(apiErrorMessage(e, i18nT("couldnTListSlackChannels")))
         }
-    }, [])
+    }, [i18nT])
 
     useEffect(() => {
         void load()
@@ -117,7 +113,7 @@ const SlackBridgeCard: React.FC = () => {
                 toast({ title: i18nT("couldnTCopy"), description: i18nT("selectTheTextAndCopy"), variant: "destructive" })
             }
         },
-        [toast],
+        [toast, i18nT],
     )
 
     const connect = async () => {
@@ -129,7 +125,7 @@ const SlackBridgeCard: React.FC = () => {
             setSecret("")
             toast({ title: i18nT("slackConnected"), description: i18nT("nowLinkASlackChannel") })
         } catch (e) {
-            setFormError(saidHere(e, "Couldn't connect Slack."))
+            setFormError(saidHere(e, i18nT("couldnTConnectSlack")))
         } finally {
             setBusy("")
         }
@@ -173,10 +169,10 @@ const SlackBridgeCard: React.FC = () => {
             await Promise.all([load(), loadSlackChannels()])
             toast({
                 title: i18nT("channelsLinked"),
-                description: `#${created.slack_channel_name} in Slack and #${created.channel_name} here now share one conversation.`,
+                description: i18nT("channelsLinkedDescription", { value0: `#${created.slack_channel_name}`, value1: `#${created.channel_name}` }),
             })
         } catch (e) {
-            setFormError(saidHere(e, "Couldn't link those channels."))
+            setFormError(saidHere(e, i18nT("couldnTLinkThoseChannels")))
         } finally {
             setBusy("")
         }
@@ -232,7 +228,7 @@ const SlackBridgeCard: React.FC = () => {
         // to create and install the app before there is anything to paste.
         body = (
             <>
-                <ConnectionNote>{INTRO} {i18nT("twoStepsCreateTheApp")}</ConnectionNote>
+                <ConnectionNote>{i18nT("slackBridgeIntro")} {i18nT("twoStepsCreateTheApp")}</ConnectionNote>
                 <ol>
                     <li className="cx-int-step space-y-2">
                         <h3 className="text-sm font-medium">{i18nT("t1CreateTheAppIn")}</h3>
@@ -249,7 +245,7 @@ const SlackBridgeCard: React.FC = () => {
                                 variant="secondary"
                                 size="sm"
                                 className={sectionActionClass}
-                                onClick={() => void copy(status.manifest, "Paste it under “From a manifest” in Slack.")}
+                                onClick={() => void copy(status.manifest, i18nT("pasteItUnderFromManifest"))}
                             >
                                 <Copy aria-hidden="true" /> {i18nT("copyTheManifest")}</Button>
                         </div>
@@ -429,7 +425,7 @@ const SlackBridgeCard: React.FC = () => {
             id="integrations-slack"
             level={2}
             mark={<BridgeMarks syncing={connected && (status?.links.length ?? 0) > 0} />}
-            name="Slack bridge"
+            name={i18nT("slackBridgeName")}
             state={
                 status ? (
                     <StateWord tone={connected ? "success" : "neutral"}>
@@ -446,7 +442,7 @@ const SlackBridgeCard: React.FC = () => {
                 ) : null
             }
         >
-            {connected && <ConnectionNote>{INTRO}</ConnectionNote>}
+            {connected && <ConnectionNote>{i18nT("slackBridgeIntro")}</ConnectionNote>}
             {body}
         </ConnectionCard>
     )

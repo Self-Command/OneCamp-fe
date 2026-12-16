@@ -124,6 +124,7 @@ export function openLanguagePicker(anchor: HTMLElement, current: string | null, 
   return openFloating((close) => <Picker current={current} onPick={onPick} close={close} />, {
     anchor: () => (anchor.isConnected ? anchor.getBoundingClientRect() : null),
     label: "Code language",
+    labelKey: "codeLanguage",
     returnFocus,
     sheetOnPhone: true,
     className: "overflow-hidden rounded-xl pop-surface",

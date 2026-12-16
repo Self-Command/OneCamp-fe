@@ -12,23 +12,34 @@ export interface Knock {
   knocked_at: string
 }
 
+type Word = (key: string, options?: { defaultValue?: string; value0?: string | number }) => string
+const say = (translate: Word | undefined, key: string, english: string, value0?: string | number) =>
+  translate ? translate(key, { defaultValue: english, value0 }) : english
+
 /**
  * What is said of who waits: one person by name, several by count. Null for
  * nobody. The knock bar's words, and the call's to a screen reader
  * (useCallAnnouncements). Pure.
  */
-export function knockNotice<K extends Pick<Knock, "name">>(waiting: readonly K[]): { title: string; one?: K } | null {
+export function knockNotice<K extends Pick<Knock, "name">>(waiting: readonly K[], translate?: Word): { title: string; one?: K } | null {
   if (waiting.length === 0) return null
-  if (waiting.length === 1) return { title: `${waiting[0].name} is waiting to join`, one: waiting[0] }
-  return { title: `${waiting.length} people are waiting to join` }
+  if (waiting.length === 1) {
+    return {
+      title: say(translate, "callWaitingToJoinName", `${waiting[0].name} is waiting to join`, waiting[0].name),
+      one: waiting[0],
+    }
+  }
+  return {
+    title: say(translate, "callWaitingToJoinMany", `${waiting.length} people are waiting to join`, waiting.length),
+  }
 }
 
 /** How long someone has waited, in words: "Just now", "1 min", "12 min", "1 hr". Pure. */
-export function waitedFor(knockedAt: string, now: number): string {
+export function waitedFor(knockedAt: string, now: number, translate?: Word): string {
   const at = Date.parse(knockedAt)
   if (Number.isNaN(at)) return ""
   const mins = Math.floor(Math.max(0, now - at) / 60_000)
-  if (mins < 1) return "Just now"
-  if (mins < 60) return `${mins} min`
-  return `${Math.floor(mins / 60)} hr`
+  if (mins < 1) return say(translate, "callJustNow", "Just now")
+  if (mins < 60) return say(translate, "callMinutesShort", `${mins} min`, mins)
+  return say(translate, "callHoursShort", `${Math.floor(mins / 60)} hr`, Math.floor(mins / 60))
 }

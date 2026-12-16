@@ -52,6 +52,7 @@ import {
 import {getMediaDimensions} from "@/lib/utils/file/getMediaDimensions";
 import {useClientConfig} from "@/hooks/useClientConfig";
 import {exceedsUploadLimit, uploadLimitMessage} from "@/lib/utils/uploadLimit";
+import {useTranslation} from "@/lib/utils/i18n";
 import {
     addCreateTaskDialogPreviewFiles,
     addCreateTaskDialogUploadedFiles, deleteCreateTaskDialogPreviewFiles,
@@ -167,6 +168,7 @@ type UploadArgs<K extends keyof Uploads> = Uploads[K] extends UploadKind<infer A
 
 export const useUploadFile = () => {
 
+    const { t: i18nT } = useTranslation();
     const dispatch = useDispatch();
     const store = useStore<RootState>();
     const { toast } = useToast();
@@ -193,16 +195,19 @@ export const useUploadFile = () => {
             }
             if (tooBig.length > 0) {
                 toast({
-                    title: tooBig.length === 1 ? "File too large" : "Some files too large",
+                    title: i18nT(tooBig.length === 1 ? "fileTooLarge" : "someFilesTooLarge"),
                     description: tooBig
-                        .map((f) => uploadLimitMessage(f.size, clientConfig.upload_limit_mb, f.name))
+                        .map((f) => uploadLimitMessage(f.size, clientConfig.upload_limit_mb, f.name, {
+                            named: (label, size, limitMb) => i18nT("uploadLimitNamed", { value0: label, value1: size, value2: limitMb }),
+                            unnamed: (size, limitMb) => i18nT("uploadLimitUnnamed", { value0: size, value1: limitMb }),
+                        }))
                         .join(" "),
                     variant: "destructive",
                 })
             }
             return within
         },
-        [clientConfig.upload_limit_bytes, clientConfig.upload_limit_mb, toast],
+        [clientConfig.upload_limit_bytes, clientConfig.upload_limit_mb, toast, i18nT],
     )
 
     /**
@@ -278,8 +283,8 @@ export const useUploadFile = () => {
                     if (!cancelled) {
                         saysWriteFailure(error)
                         toast({
-                            title: `Couldn't upload ${file.name}`,
-                            description: apiErrorMessage(error, "Try again in a moment."),
+                            title: i18nT("couldnTUploadName", { value0: file.name }),
+                            description: apiErrorMessage(error, i18nT("tryAgainInAMoment")),
                             variant: 'destructive'
                         });
                     }
@@ -295,7 +300,7 @@ export const useUploadFile = () => {
         } finally {
             setIsSubmitting(false)
         }
-    }, [dispatch, store, toast])
+    }, [dispatch, store, toast, i18nT])
 
     const makeRequestToUploadToPublic = React.useCallback(async (files: FileList): Promise<UploadFileInterfaceRes[]> => {
         const uploadPromises: Promise<AxiosResponse<UploadFileInterfaceRes>>[] = [];
@@ -309,8 +314,8 @@ export const useUploadFile = () => {
                 .catch((error) => {
                     saysWriteFailure(error)
                     toast({
-                        title: `Couldn't upload ${file.name}`,
-                        description: apiErrorMessage(error, "Try again in a moment."),
+                        title: i18nT("couldnTUploadName", { value0: file.name }),
+                        description: apiErrorMessage(error, i18nT("tryAgainInAMoment")),
                         variant: 'destructive'
                     });
                     throw error; // Re-throw to be caught by Promise.allSettled
@@ -333,7 +338,7 @@ export const useUploadFile = () => {
         setIsSubmitting(false); // Moved to after processing (no finally needed now)
 
         return successfulResponses; // Return array of UploadFileInterfaceRes
-    }, [toast]);
+    }, [toast, i18nT]);
 
     /**
      * One image for a doc, with its progress and a way to abandon it: the

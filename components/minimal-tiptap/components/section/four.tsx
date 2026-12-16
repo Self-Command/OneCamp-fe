@@ -6,6 +6,7 @@ import type { FormatAction } from '../../types'
 import type { toggleVariants } from '@/components/ui/toggle'
 import type { VariantProps } from 'class-variance-authority'
 import { ChevronDown, List, ListOrdered } from '@/lib/icons'
+import { useTranslation } from '@/lib/utils/i18n'
 import { ToolbarSection } from '../toolbar-section'
 
 type ListItemAction = 'orderedList' | 'bulletList'
@@ -17,6 +18,7 @@ const formatActions: ListItem[] = [
   {
     value: 'orderedList',
     label: 'Numbered list',
+    labelKey: 'docCopyNumberedList',
     icon: <ListOrdered className="size-4" />,
     isActive: editor => editor.isActive('orderedList'),
     action: editor => editor.chain().focus().toggleOrderedList().run(),
@@ -26,6 +28,7 @@ const formatActions: ListItem[] = [
   {
     value: 'bulletList',
     label: 'Bullet list',
+    labelKey: 'docCopyBulletList',
     icon: <List className="size-4" />,
     isActive: editor => editor.isActive('bulletList'),
     action: editor => editor.chain().focus().toggleBulletList().run(),
@@ -57,6 +60,7 @@ export const SectionFour: React.FC<SectionFourProps> = ({
   size,
   variant
 }) => {
+  const { t: i18nT } = useTranslation()
   return (
     <ToolbarSection
       editor={editor}
@@ -64,7 +68,7 @@ export const SectionFour: React.FC<SectionFourProps> = ({
       activeActions={activeActions}
       mainActionCount={mainActionCount}
       dropdownIcon={DROPDOWN_ICON}
-      dropdownTooltip="Lists"
+      dropdownTooltip={i18nT("toolbarLists")}
       size={size}
       variant={variant}
     />

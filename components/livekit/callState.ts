@@ -11,6 +11,10 @@ import { readSignal, type SignalSender } from "@/lib/calls/signals"
 import { SLIDE_ID } from "@/lib/calls/slideId"
 import { SPEECH_SERVICE_NAME } from "@/lib/calls/speechServices"
 
+type Word = (key: string, options?: { defaultValue?: string; value0?: string | number; value1?: string | number }) => string
+const say = (translate: Word | undefined, key: string, english: string, values?: { value0?: string | number; value1?: string | number }) =>
+  translate ? translate(key, { defaultValue: english, ...values }) : english
+
 /** Where captioned speech is turned into text: the CALLS-FE ↔ CALLS-BE contract's `where`. */
 export type TranscriptionWhere = "browser" | "server" | "deepgram" | "google" | "openai" | "custom"
 
@@ -135,8 +139,8 @@ const OFF: CallMetadata = { recording: { on: false }, transcription: { on: false
  * "Guest: Priya" (their LiveKit name), and the line takes first names, so it
  * read "Guest: is in the call". Pure.
  */
-export function peopleInCall(participants: CallStateRead["participants"]): { id: string; name: string }[] | undefined {
-  return participants?.map((p) => ({ id: p.id, name: p.name.replace(/^Guest:\s*/, "") || "Guest" }))
+export function peopleInCall(participants: CallStateRead["participants"], translate?: Word): { id: string; name: string }[] | undefined {
+  return participants?.map((p) => ({ id: p.id, name: p.name.replace(/^Guest:\s*/, "") || say(translate, "callGuest", "Guest") }))
 }
 
 const str = (v: unknown): string | undefined => (typeof v === "string" && v.trim() ? v.trim() : undefined)
@@ -193,16 +197,29 @@ export function readCallMetadata(raw: string | null | undefined): CallMetadata {
  * coordinator asked (CALL-BUG-2): each browser sends its own speaker's audio
  * to its maker's speech service. Pure.
  */
-export function captionsWhereText(t: Pick<CallTranscription, "where" | "kept">): string {
-  return `What you say ${speechGoes("your", t.where)} ${keptText(t)}`
+export function captionsWhereText(t: Pick<CallTranscription, "where" | "kept">, translate?: Word): string {
+  return captionsSentence("your", t, translate)
 }
 
 /**
  * What the person turning captions on reads first (CALL-BUG-2): that it
  * reaches everyone, and where everyone's speech goes. Pure.
  */
-export function captionsConfirmText(t: Pick<CallTranscription, "where" | "kept">): string {
-  return `Everyone in the call is told, and can stop their own voice being captioned. What each person says ${speechGoes("their", t.where)} ${keptText(t)}`
+export function captionsConfirmText(t: Pick<CallTranscription, "where" | "kept">, translate?: Word): string {
+  return captionsSentence("their", t, translate)
+}
+
+type CaptionKind = "Browser" | "Server" | "Service" | "Custom"
+const captionKind = (where?: string): CaptionKind =>
+  where === "browser" ? "Browser" : where === "server" ? "Server" : where && Object.hasOwn(SPEECH_SERVICE_NAME, where) ? "Service" : "Custom"
+
+function captionsSentence(whose: "your" | "their", t: Pick<CallTranscription, "where" | "kept">, translate?: Word): string {
+  const english =
+    whose === "your"
+      ? `What you say ${speechGoes("your", t.where)} ${keptText(t)}`
+      : `Everyone in the call is told, and can stop their own voice being captioned. What each person says ${speechGoes("their", t.where)} ${keptText(t)}`
+  const key = `callCaptions${whose === "your" ? "Your" : "Their"}${captionKind(t.where)}${t.kept === false ? "NotKept" : "Kept"}`
+  return say(translate, key, english, { value0: t.where ? SPEECH_SERVICE_NAME[t.where] : undefined })
 }
 
 /** Where the words go, after "What you say" or "What each person says" (`whose` browser). Pure. */
@@ -221,10 +238,11 @@ const keptText = (t: Pick<CallTranscription, "kept">): string =>
  * are only shown (an instant meeting). A pill that said captions while a
  * transcript was being kept undersold what was happening. Pure.
  */
-export function captionsLabel(t: Pick<CallTranscription, "by" | "kept">): string {
+export function captionsLabel(t: Pick<CallTranscription, "by" | "kept">, translate?: Word): string {
   const what = t.kept === false ? "Captions on" : "Transcript on"
   const first = t.by?.split(" ")[0]
-  return first ? `${what} · ${first}` : what
+  if (!first) return say(translate, t.kept === false ? "callCaptionsOn" : "callTranscriptOn", what)
+  return say(translate, t.kept === false ? "callCaptionsOnBy" : "callTranscriptOnBy", `${what} · ${first}`, { value0: first })
 }
 
 /**
@@ -316,26 +334,31 @@ export function readControlPacket(payload: Uint8Array, sender: SignalSender | un
  * What a person reads when the server tells them something about the call:
  * who did it, and what they can do now. Pure.
  */
-export function controlNotice(p: CallControlPacket): { title: string; detail?: string } {
-  const who = p.by ?? "Someone running the call"
+export function controlNotice(p: CallControlPacket, translate?: Word): { title: string; detail?: string } {
+  const rawWho = p.by ?? "Someone running the call"
+  const who = p.by ?? say(translate, "callSomeoneRunning", rawWho)
+  const title = (key: string, english: string) => say(translate, key, english, { value0: who })
+  const detail = (key: string, english: string) => say(translate, key, english)
   switch (p.t) {
     case "muted":
-      if (p.source === "camera") return { title: `${who} turned off your camera`, detail: "Turn it back on when you're ready." }
-      if (p.source === "screen_share") return { title: `${who} stopped your screen share` }
+      if (p.source === "camera") return { title: title("callTurnedOffYourCamera", `${rawWho} turned off your camera`), detail: detail("callTurnItBackOnWhenReady", "Turn it back on when you're ready.") }
+      if (p.source === "screen_share") return { title: title("callStoppedYourScreenShare", `${rawWho} stopped your screen share`) }
       return p.all
-        ? { title: `${who} muted everyone`, detail: "Unmute when you want to speak." }
-        : { title: `${who} muted you`, detail: "Unmute when you want to speak." }
+        ? { title: title("callMutedEveryone", `${rawWho} muted everyone`), detail: detail("callUnmuteWhenYouWant", "Unmute when you want to speak.") }
+        : { title: title("callMutedYou", `${rawWho} muted you`), detail: detail("callUnmuteWhenYouWant", "Unmute when you want to speak.") }
     case "ask_unmute":
-      return { title: `${who} asks you to unmute`, detail: "Your microphone stays off unless you turn it on." }
+      return { title: title("callAsksYouToUnmute", `${rawWho} asks you to unmute`), detail: detail("callMicrophoneStaysOff", "Your microphone stays off unless you turn it on.") }
     case "role":
-      if (p.handedOn) return { title: "You're the host now", detail: "The people running the call left, so it's yours to run." }
-      if (p.role === "cohost") return { title: `${who} made you a co-host`, detail: "You can now mute, remove and lock for everyone." }
-      if (p.role === "host") return { title: `${who} made you a host` }
-      return { title: `${who} removed you as a co-host` }
+      if (p.handedOn) return { title: detail("callYouAreHostNow", "You're the host now"), detail: detail("callHostsLeft", "The people running the call left, so it's yours to run.") }
+      if (p.role === "cohost") return { title: title("callMadeYouCohost", `${rawWho} made you a co-host`), detail: detail("callCohostPowers", "You can now mute, remove and lock for everyone.") }
+      if (p.role === "host") return { title: title("callMadeYouHost", `${rawWho} made you a host`) }
+      return { title: title("callRemovedCohost", `${rawWho} removed you as a co-host`) }
     case "ended":
-      return { title: `${who} ended the call for everyone` }
+      return { title: title("callEndedForEveryone", `${rawWho} ended the call for everyone`) }
     case "hand_lowered":
-      return p.all ? { title: `${who} lowered everyone's hands` } : { title: `${who} lowered your hand` }
+      return p.all
+        ? { title: title("callLoweredEveryoneHands", `${rawWho} lowered everyone's hands`) }
+        : { title: title("callLoweredYourHand", `${rawWho} lowered your hand`) }
   }
 }
 
@@ -365,15 +388,24 @@ export function readBoardPacket(payload: Uint8Array, sender: SignalSender | unde
  * whether the board was yours; myName keeps you from being told what you did
  * yourself. Nothing when a board goes up: the stage shows it. Pure.
  */
-export function boardNotice(p: BoardPacket, you: { mine: boolean; myName?: string }): { title: string } | null {
+export function boardNotice(p: BoardPacket, you: { mine: boolean; myName?: string }, translate?: Word): { title: string } | null {
   if (p.t !== "board_stopped") return null
+  const rawWho = p.by ?? "Someone running the call"
+  const who = p.by ?? say(translate, "callSomeoneRunning", rawWho)
   if (p.reason === "share_held") {
-    if (you.mine) return { title: "Your board left the stage: hosts turned off sharing" }
-    return { title: `Hosts turned off sharing, so ${p.by ? `${p.by}'s` : "the"} board left the stage` }
+    if (you.mine) return { title: say(translate, "callBoardMineShareHeld", "Your board left the stage: hosts turned off sharing") }
+    if (p.by) return { title: say(translate, "callBoardShareHeldByName", `Hosts turned off sharing, so ${p.by}'s board left the stage`, { value0: who }) }
+    return { title: say(translate, "callBoardShareHeldUnnamed", "Hosts turned off sharing, so the board left the stage") }
   }
-  if (p.reason === "presenter_left") return { title: p.by ? `${p.by} left the call, so their board left the stage` : "Its presenter left the call, so the board left the stage" }
+  if (p.reason === "presenter_left") {
+    return {
+      title: p.by
+        ? say(translate, "callBoardPresenterLeftByName", `${p.by} left the call, so their board left the stage`, { value0: who })
+        : say(translate, "callBoardPresenterLeft", "Its presenter left the call, so the board left the stage"),
+    }
+  }
   if (!you.mine || (p.by && p.by === you.myName)) return null
-  return { title: `${p.by ?? "Someone running the call"} took your board off the stage` }
+  return { title: say(translate, "callBoardTakenOffByName", `${rawWho} took your board off the stage`, { value0: who }) }
 }
 
 /**
@@ -382,37 +414,68 @@ export function boardNotice(p: BoardPacket, you: { mine: boolean; myName?: strin
  * open (the host turns it off to keep them out), so a guest isn't told
  * otherwise. Pure.
  */
-export function removedText(r: CallRemoval | null, guest = false): { title: string; detail: string } {
+export function removedText(r: CallRemoval | null, guest = false, translate?: Word): { title: string; detail: string } {
   switch (r?.reason) {
     case "host":
       if (guest) {
-        return { title: "You were removed from the meeting", detail: r.by ? `${r.by} removed you from this meeting.` : "The host removed you from this meeting." }
+        return {
+          title: say(translate, "callRemovedHostMeetingTitle", "You were removed from the meeting"),
+          detail: r.by
+            ? say(translate, "callRemovedByIdMeeting", `${r.by} removed you from this meeting.`, { value0: r.by })
+            : say(translate, "callRemovedByHostMeeting", "The host removed you from this meeting."),
+        }
       }
       return {
-        title: "You were removed from the call",
-        detail: r.by ? `${r.by} removed you, so you can't rejoin this call.` : "The host removed you, so you can't rejoin this call.",
+        title: say(translate, "callRemovedHostCallTitle", "You were removed from the call"),
+        detail: r.by
+          ? say(translate, "callRemovedByIdCall", `${r.by} removed you, so you can't rejoin this call.`, { value0: r.by })
+          : say(translate, "callRemovedByHostCall", "The host removed you, so you can't rejoin this call."),
       }
     case "link_revoked":
-      return { title: "Your invite was turned off", detail: "The link you joined with no longer works, so you can't rejoin this call." }
+      return {
+        title: say(translate, "callInviteTurnedOffTitle", "Your invite was turned off"),
+        detail: say(translate, "callInviteTurnedOffDetail", "The link you joined with no longer works, so you can't rejoin this call."),
+      }
     case "not_member":
-      return { title: "You left the call", detail: "You're no longer a member of this conversation, so you can't rejoin its call." }
+      return {
+        title: say(translate, "callLeftCallTitle", "You left the call"),
+        detail: say(translate, "callNoLongerMemberDetail", "You're no longer a member of this conversation, so you can't rejoin its call."),
+      }
     case "unconfirmed":
       return {
-        title: guest ? "You left the meeting" : "You left the call",
-        detail: `We couldn't confirm you can be in this ${guest ? "meeting" : "call"} just now. Join again in a moment.`,
+        title: say(translate, guest ? "callLeftMeetingTitle" : "callLeftCallTitle", guest ? "You left the meeting" : "You left the call"),
+        detail: say(
+          translate,
+          guest ? "callUnconfirmedMeetingDetail" : "callUnconfirmedCallDetail",
+          `We couldn't confirm you can be in this ${guest ? "meeting" : "call"} just now. Join again in a moment.`,
+        ),
       }
     case "locked":
       return guest
-        ? { title: "This meeting is locked", detail: "Its host locked it before you got in, so nobody new can join. Ask them to unlock it." }
-        : { title: "This call is locked", detail: "Someone running it locked it before you got in, so nobody new can join. Ask them to unlock it." }
+        ? {
+            title: say(translate, "callMeetingLockedTitle", "This meeting is locked"),
+            detail: say(translate, "callMeetingLockedDetail", "Its host locked it before you got in, so nobody new can join. Ask them to unlock it."),
+          }
+        : {
+            title: say(translate, "callLockedTitle", "This call is locked"),
+            detail: say(translate, "callLockedDetail", "Someone running it locked it before you got in, so nobody new can join. Ask them to unlock it."),
+          }
     case "ended":
       return {
-        title: guest ? "The meeting has ended" : "The call has ended",
-        detail: r.by ? `${r.by} ended it for everyone.` : "It was ended for everyone.",
+        title: say(translate, guest ? "callMeetingEndedTitle" : "callEndedTitle", guest ? "The meeting has ended" : "The call has ended"),
+        detail: r.by
+          ? say(translate, "callEndedByDetail", `${r.by} ended it for everyone.`, { value0: r.by })
+          : say(translate, "callEndedForEveryoneDetail", "It was ended for everyone."),
       }
     default:
       return guest
-        ? { title: "You were removed from the meeting", detail: "The host removed you from this meeting." }
-        : { title: "You were removed from the call", detail: "Someone running the call removed you, so you can't rejoin it." }
+        ? {
+            title: say(translate, "callRemovedHostMeetingTitle", "You were removed from the meeting"),
+            detail: say(translate, "callRemovedByHostMeeting", "The host removed you from this meeting."),
+          }
+        : {
+            title: say(translate, "callRemovedHostCallTitle", "You were removed from the call"),
+            detail: say(translate, "callRemovedSomeoneCallDetail", "Someone running the call removed you, so you can't rejoin it."),
+          }
   }
 }

@@ -12,6 +12,7 @@ import { warmCall } from "./LazyCall"
 import { stopGiven, type GreenRoomTracks } from "./greenRoomHandOver"
 import { apiErrorMessage } from "@/lib/utils/apiError"
 import { useWhenIdle } from "@/hooks/useWhenIdle"
+import { useTranslation } from "@/lib/utils/i18n"
 
 export type CallPhase = "prejoin" | "joining" | "in-call" | "left" | "removed" | "failed"
 
@@ -48,6 +49,7 @@ export function useCallLifecycle(
   mint: (c: CallChoice & { language?: string }) => Promise<string>,
   start?: { token: string; choice: CallChoice },
 ): CallLifecycle {
+  const { t: i18nT } = useTranslation()
   const [phase, setPhase] = useState<CallPhase>(start?.token ? "in-call" : "prejoin")
   const [token, setToken] = useState(start?.token ?? "")
   const [choice, setChoice] = useState<CallChoice>(start?.choice ?? { audio: true, video: true })
@@ -75,7 +77,7 @@ export function useCallLifecycle(
     mintRef
       .current({ audio: c.audio, video: c.video, language: joinLanguage() })
       .then((t) => {
-        if (!t) throw new Error("The call server didn't answer. Try again.")
+        if (!t) throw new Error(i18nT("callServerDidntAnswer"))
         setToken(t)
         setPhase("in-call")
       })
@@ -84,9 +86,9 @@ export function useCallLifecycle(
         // again, or, if it has gone, nobody would, so they are stopped.
         if (!c.tracks?.greenRoomOpen?.()) stopGiven(c.tracks)
         setPhase("prejoin")
-        if (!(e instanceof JoinHandled)) setJoinError(apiErrorMessage(e, "Try again in a moment."))
+        if (!(e instanceof JoinHandled)) setJoinError(apiErrorMessage(e, i18nT("tryAgainInAMoment"), i18nT))
       })
-  }, [])
+  }, [i18nT])
 
   const join = useCallback(
     (c: { audioEnabled: boolean; videoEnabled: boolean; tracks?: GreenRoomTracks }) => begin({ audio: c.audioEnabled, video: c.videoEnabled, tracks: c.tracks }),

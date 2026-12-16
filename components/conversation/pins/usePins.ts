@@ -9,6 +9,7 @@ import { pinsKeyOf, setPinned, type Pin, type Pins } from "@/lib/conversation/pi
 import type { ConversationRef } from "@/lib/conversation/types"
 import { GetEndpointUrl } from "@/services/endPoints"
 import type { UserProfileInterface } from "@/types/user"
+import { useTranslation } from "@/lib/utils/i18n"
 
 /** A conversation's pins as a screen reads and changes them. */
 export interface ConversationPins {
@@ -32,6 +33,7 @@ const NONE: ReadonlyMap<string, Pin> = new Map()
  * A null ref (a doc's or a task's comments, a thread's replies) reads nothing.
  */
 export function usePins(ref: ConversationRef | null): ConversationPins {
+  const { t: i18nT } = useTranslation()
   const key = ref ? pinsKeyOf(ref) : ""
   const { data, isError, mutate } = useFetch<{ data: Pins }>(key, undefined, undefined, OWN_ERRORS)
   const self = useFetchOnlyOnce<UserProfileInterface>(GetEndpointUrl.SelfProfile).data?.data
@@ -61,13 +63,13 @@ export function usePins(ref: ConversationRef | null): ConversationPins {
       } catch (error) {
         void mutate(before, { revalidate: true })
         toast({
-          title: pinned ? "Couldn't pin the message" : "Couldn't unpin the message",
-          description: apiErrorMessage(error, "Try again in a moment."),
+          title: pinned ? i18nT("couldnTPinMessage") : i18nT("couldnTUnpinMessage"),
+          description: apiErrorMessage(error, i18nT("tryAgainInAMoment")),
           variant: "destructive",
         })
       }
     },
-    [ref, data, mutate, self, toast],
+    [ref, data, mutate, self, toast, i18nT],
   )
 
   const status: ConversationPins["status"] = !ref ? "ready" : data ? "ready" : isError ? "error" : "loading"

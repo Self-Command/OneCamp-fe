@@ -5,6 +5,9 @@ import type { Editor } from "@tiptap/core"
 
 import "@/components/docEditor/registry"
 import { currentTurnIntoLabel, turnIntoFor } from "@/components/docEditor/registry/readers"
+import { docCopyText } from "./docCopyKeys"
+
+type Words = (key: string, options?: { defaultValue?: string }) => string
 
 /**
  * The block types a doc's text can be turned into: one list for the
@@ -15,6 +18,7 @@ import { currentTurnIntoLabel, turnIntoFor } from "@/components/docEditor/regist
 export interface BlockType {
   id: string
   label: string
+  labelKey?: string
   icon: ElementType
   isActive: (editor: Editor) => boolean
   run: (editor: Editor) => void
@@ -24,6 +28,6 @@ export interface BlockType {
 export const BLOCK_TYPES: BlockType[] = turnIntoFor({ ai: false })
 
 /** The label of the block the selection is in ("Text", "Heading 2"…). */
-export function currentBlockLabel(editor: Editor): string {
-  return currentTurnIntoLabel(editor, BLOCK_TYPES)
+export function currentBlockLabel(editor: Editor, t?: Words): string {
+  return docCopyText(currentTurnIntoLabel(editor, BLOCK_TYPES, t), t)
 }

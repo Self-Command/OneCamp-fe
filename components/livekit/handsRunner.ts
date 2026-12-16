@@ -10,6 +10,10 @@ import { apiErrorMessage } from "@/lib/utils/apiError"
 import { showCallFailure } from "./VideoControls"
 import { callToast } from "./callSurface"
 
+type Word = (key: string, options?: { defaultValue?: string }) => string
+const say = (translate: Word | undefined, key: string, english: string) =>
+  translate ? translate(key, { defaultValue: english }) : english
+
 type OwnAction = { action: "raise_hand" | "lower_hand" | "set_feedback"; feedback?: string }
 
 /** Who you are to the server: your session's call, or the call token a guest joined with. */
@@ -28,26 +32,41 @@ async function send(asker: Asker, a: OwnAction): Promise<void> {
   if (!res.ok) throw new Error(res.msg)
 }
 
-function ask(asker: Asker, a: OwnAction, failure: string) {
-  send(asker, a).catch((e) => showCallFailure({ title: failure, description: apiErrorMessage(e, "Try again in a moment.") }))
+function ask(asker: Asker, a: OwnAction, failure: string, translate?: Word) {
+  send(asker, a).catch((e) =>
+    showCallFailure({
+      title: failure,
+      description: apiErrorMessage(e, translate ? translate("tryAgainInAMoment", { defaultValue: "Try again in a moment." }) : "Try again in a moment.", translate),
+    }),
+  )
 }
 
-export function toggleHand(asker: Asker, raised: boolean) {
-  ask(asker, { action: raised ? "lower_hand" : "raise_hand" }, raised ? "Couldn't lower your hand" : "Couldn't raise your hand")
+export function toggleHand(asker: Asker, raised: boolean, translate?: Word) {
+  ask(
+    asker,
+    { action: raised ? "lower_hand" : "raise_hand" },
+    raised
+      ? say(translate, "callCantLowerHand", "Couldn't lower your hand")
+      : say(translate, "callCantRaiseHand", "Couldn't raise your hand"),
+    translate,
+  )
 }
 
-export function setFeedback(asker: Asker, f: CallFeedback | null) {
-  ask(asker, { action: "set_feedback", feedback: f ?? "" }, "Couldn't change that")
+export function setFeedback(asker: Asker, f: CallFeedback | null, translate?: Word) {
+  ask(asker, { action: "set_feedback", feedback: f ?? "" }, say(translate, "callCantChangeThat", "Couldn't change that"), translate)
 }
 
 /** Lowers your raised hand once you've spoken for three seconds since raising it. Answers its stop. */
-export function lowerWhenSpoken(asker: Asker, me: LocalParticipant, raisedAt: number): () => void {
+export function lowerWhenSpoken(asker: Asker, me: LocalParticipant, raisedAt: number, translate?: Word): () => void {
   let since: number | null = me.isSpeaking ? Date.now() : null
   let timer: ReturnType<typeof setTimeout> | undefined
   const check = () => {
     if (!speakingLowersHand(raisedAt, since, Date.now())) return
-    ask(asker, { action: "lower_hand" }, "Couldn't lower your hand")
-    callToast({ title: "Hand lowered", description: "You spoke, so your hand came down." })
+    ask(asker, { action: "lower_hand" }, say(translate, "callCantLowerHand", "Couldn't lower your hand"), translate)
+    callToast({
+      title: say(translate, "callHandLoweredTitle", "Hand lowered"),
+      description: say(translate, "callHandLoweredDesc", "You spoke, so your hand came down."),
+    })
   }
   const onSpeaking = (speaking: boolean) => {
     clearTimeout(timer)

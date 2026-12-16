@@ -12,6 +12,7 @@ import { apiErrorMessage } from "@/lib/utils/apiError"
 import { browserTZ } from "@/lib/utils/timeZone"
 import { weeksLater, workloadKey, type Measure, type WorkloadData, type WorkloadPerson, type WorkloadTask } from "@/lib/workload"
 import { ProjectsPost } from "@/services/endpoints/projects"
+import { useTranslation } from "@/lib/utils/i18n"
 
 /**
  * The workload across the reader's projects, in their own weeks, and what can
@@ -25,6 +26,7 @@ import { ProjectsPost } from "@/services/endpoints/projects"
  * while Lineup is shown).
  */
 export function useWorkload({ quiet = false, on = true }: { quiet?: boolean; on?: boolean } = {}) {
+  const { t: i18nT } = useTranslation()
   const [key] = useState(() => workloadKey(browserTZ()))
   const workload = useFetch<{ data: WorkloadData }>(on ? key : "", undefined, undefined, quiet ? OWN_ERRORS : undefined)
   const { optimisticUpdateTasks, revalidateTaskKeys } = useTaskUpdate()
@@ -52,13 +54,13 @@ export function useWorkload({ quiet = false, on = true }: { quiet?: boolean; on?
       } catch (err) {
         toast({
           variant: "destructive",
-          title: "The task wasn't moved",
-          description: apiErrorMessage(err, "Try again in a moment."),
+          title: i18nT("taskWasnTMoved"),
+          description: apiErrorMessage(err, i18nT("tryAgainInAMoment")),
         })
         revalidateTaskKeys(t.project_uuid)
       }
     },
-    [optimisticUpdateTasks, revalidateTaskKeys],
+    [optimisticUpdateTasks, revalidateTaskKeys, i18nT],
   )
 
   const giveTo = useCallback(
@@ -104,13 +106,13 @@ export function useWorkload({ quiet = false, on = true }: { quiet?: boolean; on?
       } catch (err) {
         toast({
           variant: "destructive",
-          title: "The capacity wasn't saved",
-          description: apiErrorMessage(err, "Try again in a moment."),
+          title: i18nT("capacityWasnTSaved"),
+          description: apiErrorMessage(err, i18nT("tryAgainInAMoment")),
         })
         void appMutate(key)
       }
     },
-    [key],
+    [key, i18nT],
   )
 
   return {

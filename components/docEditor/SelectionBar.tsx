@@ -20,6 +20,7 @@ import { NO_BUS, busFor } from "./registry/commandBus"
 import { actionGroupsFor, type ShownAction } from "./registry/readers"
 import type { ActionContext } from "./registry/types"
 import { lazyPiece } from "@/lib/lazy/lazyPiece"
+import { docCopyText } from "./docCopyKeys"
 
 /**
  * The doc's formatting, on selection (content.md D08). It replaces the
@@ -85,7 +86,7 @@ export function SelectionBar({ editor, context, onAIClick, onComment, hide }: Se
   // allows: Ask AI's reading actions from view, Comment from comment (docs
   // incident, 14 Oct 2026). The bar hid from them altogether.
   const reader = !editor.isEditable
-  const groups = () => actionGroupsFor("selection", ctxOf(), reader ? READER_GROUPS : SELECTION_GROUPS, { disabled: reader ? "hide" : "show" })
+  const groups = () => actionGroupsFor("selection", ctxOf(), reader ? READER_GROUPS : SELECTION_GROUPS, { disabled: reader ? "hide" : "show", t: i18nT })
   const comment = React.useCallback(() => {
     if (onComment) return onComment()
     const action = groups().find((g) => g.group === "comment")?.actions.find((a) => a.action.id === "text.comment")
@@ -125,7 +126,7 @@ export function SelectionBar({ editor, context, onAIClick, onComment, hide }: Se
         code: e.isActive("code"),
         codeBlock: e.isActive("codeBlock"),
         link: e.isActive("link"),
-        block: currentBlockLabel(e),
+        block: currentBlockLabel(e, i18nT),
         // What the actions show (pressed, enabled): the bar renders when it changes.
         actions: groups().flatMap((g) => g.actions.map((a) => `${a.action.id}:${a.enabled ? 1 : 0}${a.checked ? 1 : 0}`)).join(" "),
       } as const
@@ -205,23 +206,20 @@ export function SelectionBar({ editor, context, onAIClick, onComment, hide }: Se
     }
   }, [editor])
 
-  const turnItems: CommandListItem[] = React.useMemo(
-    () =>
-      BLOCK_TYPES.map((b) => {
-        const Icon = b.icon
-        return {
-          id: b.id,
-          label: b.label,
-          tile: (
-            <CommandTile>
-              <Icon />
-            </CommandTile>
-          ),
-          trailing: state && !state.empty && state.block === b.label ? <Check className="size-3.5 text-ink-2" aria-hidden="true" /> : undefined,
-        }
-      }),
-    [state],
-  )
+  const turnItems: CommandListItem[] = BLOCK_TYPES.map((b) => {
+    const Icon = b.icon
+    const label = b.labelKey ? i18nT(b.labelKey, { defaultValue: b.label }) : docCopyText(b.label, i18nT)
+    return {
+      id: b.id,
+      label,
+      tile: (
+        <CommandTile>
+          <Icon />
+        </CommandTile>
+      ),
+      trailing: state && !state.empty && state.block === label ? <Check className="size-3.5 text-ink-2" aria-hidden="true" /> : undefined,
+    }
+  })
 
   const applyLink = () => {
     const href = url.trim()
@@ -380,7 +378,7 @@ export function SelectionBar({ editor, context, onAIClick, onComment, hide }: Se
             {menu === "turn" ? (
               <CommandList
                 label={i18nT("turnInto")}
-                header="Turn into"
+                header={i18nT("turnInto")}
                 focusable
                 className="w-60"
                 items={turnItems}

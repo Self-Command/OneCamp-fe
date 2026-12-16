@@ -27,7 +27,7 @@ import { IdentityMark } from "@/components/ui/graphics/IdentityMark";
 import { HUE_CLASS } from "@/components/ui/graphics/hues";
 import { cn } from "@/lib/utils/helpers/cn";
 import { GREEN_ROOM_GROUND, MicMeter, NamePlate, StageFace, callScreenHeight, placeInSentence } from "./CallStage";
-import { CONTROL_KEYS, CONTROL_LABELS, DockButton } from "./DockButton";
+import { CONTROL_KEYS, CONTROL_LABEL_KEYS, DockButton } from "./DockButton";
 import { SPEAKING_THRESHOLD, levelSource, type LevelSource } from "./callLevels";
 import { readDevicePrefs, writeDevicePref, type DevicePrefs } from "./callDevices";
 import { callKeyAction } from "./callKeys";
@@ -113,22 +113,46 @@ interface PreJoinProps {
 }
 
 /** What the preview says when there is no picture. Pure. */
-export function previewMessage(state: { videoEnabled: boolean; hasTrack: boolean; problem: string | null }): string | null {
+type Word = (key: string, options?: { defaultValue?: string; value0?: string | number; value1?: string | number; value2?: string | number }) => string
+const say = (
+  translate: Word | undefined,
+  key: string,
+  english: string,
+  values?: { value0?: string | number; value1?: string | number; value2?: string | number },
+) => (translate ? translate(key, { defaultValue: english, ...values }) : english)
+
+export function previewMessage(
+  state: { videoEnabled: boolean; hasTrack: boolean; problem: string | null },
+  translate?: Word,
+): string | null {
   if (state.problem) return state.problem
   if (state.hasTrack) return null
   // The camera is still opening: "Camera is off" said the opposite of what
   // was happening for the second or two it takes.
-  return state.videoEnabled ? "Starting your camera…" : "Camera is off"
+  return state.videoEnabled
+    ? say(translate, "callCameraStarting", "Starting your camera…")
+    : say(translate, "callCameraOff", "Camera is off")
 }
 
 /** "Maya and Jonas are in the call", "Maya, Jonas and 2 others…", or the empty room. Pure. */
-export function whoIsHere(people: PreJoinPerson[] | undefined, live = false): string | null {
-  if (!people) return live ? "Someone is in the call" : null
+export function whoIsHere(people: PreJoinPerson[] | undefined, live = false, translate?: Word): string | null {
+  if (!people) return live ? say(translate, "callSomeoneInCall", "Someone is in the call") : null
   const first = (n: string) => n.split(" ")[0] || n
-  if (people.length === 0) return "No one's here yet. You'll be the first."
-  if (people.length === 1) return `${first(people[0].name)} is in the call`
-  if (people.length === 2) return `${first(people[0].name)} and ${first(people[1].name)} are in the call`
-  return `${first(people[0].name)}, ${first(people[1].name)} and ${people.length - 2} ${people.length - 2 === 1 ? "other" : "others"} are in the call`
+  if (people.length === 0) return say(translate, "callNobodyHereYet", "No one's here yet. You'll be the first.")
+  if (people.length === 1) return say(translate, "callPersonInCall", `${first(people[0].name)} is in the call`, { value0: first(people[0].name) })
+  if (people.length === 2) {
+    return say(translate, "callTwoInCall", `${first(people[0].name)} and ${first(people[1].name)} are in the call`, {
+      value0: first(people[0].name),
+      value1: first(people[1].name),
+    })
+  }
+  const others = people.length - 2
+  return say(
+    translate,
+    others === 1 ? "callManyInCallOne" : "callManyInCallMany",
+    `${first(people[0].name)}, ${first(people[1].name)} and ${others} ${others === 1 ? "other" : "others"} are in the call`,
+    { value0: first(people[0].name), value1: first(people[1].name), value2: others },
+  )
 }
 
 type CameraProblem = { kind: "denied" | "busy"; message: string };
@@ -196,7 +220,7 @@ export function PreJoin({
   const [ask] = useState(mediaAsker);
   // The Linux desktop app has no WebRTC: a Join there could only fail.
   const [unavailable, setUnavailable] = useState<string | null>(null);
-  useEffect(() => setUnavailable(callsUnavailableHere()), []);
+  useEffect(() => setUnavailable(callsUnavailableHere(undefined, i18nT)), [i18nT]);
 
   // Whether the call can join on one peer connection, asked now so Join needn't wait.
   useEffect(() => {
@@ -229,8 +253,11 @@ export function PreJoin({
         console.error("Failed to acquire video track", e);
         // The app's one set of words for a refusal (lib/media); the denied
         // state also offers how to allow the camera.
-        const f = mediaFailure("camera", e);
-        setCameraProblem({ kind: mediaFailureKind(e) === "denied" ? "denied" : "busy", message: `${f?.title ?? "Your camera couldn't start"}. You can join with audio.` });
+        const f = mediaFailure("camera", e, { t: i18nT });
+        setCameraProblem({
+          kind: mediaFailureKind(e) === "denied" ? "denied" : "busy",
+          message: `${f?.title ?? i18nT("callYourCameraCouldntStart")}. ${i18nT("callYouCanJoinWithAudio")}`,
+        });
         setVideoEnabled(false);
       },
     )
@@ -317,12 +344,12 @@ export function PreJoin({
   }
 
   const showing = camera && videoEnabled
-  const message = previewMessage({ videoEnabled, hasTrack: !!showing, problem: cameraProblem?.message ?? null })
+  const message = previewMessage({ videoEnabled, hasTrack: !!showing, problem: cameraProblem?.message ?? null }, i18nT)
   const self = name || username || "You"
   // Another first way in, in place of the name and Join (calls HU13).
   const lead = instead?.({ audioEnabled, videoEnabled }) || null
   const selfId = hueId ?? self
-  const here = whoIsHere(inCall, live)
+  const here = whoIsHere(inCall, live, i18nT)
   const nameMissing = nameEditable && name.trim() === ""
   const mutedWhileSpeaking = !audioEnabled && speaking
 
@@ -378,14 +405,14 @@ export function PreJoin({
             {/* The two controls, on a solid pill over the preview: the dock's own buttons. */}
             <div className="absolute bottom-4 left-1/2 z-[3] flex -translate-x-1/2 gap-1.5 rounded-[28px] bg-[rgb(11_12_14/0.72)] p-1.5" data-prejoin-controls="">
               <DockButton
-                label={audioEnabled ? CONTROL_LABELS.mute : CONTROL_LABELS.unmute}
+                label={i18nT(audioEnabled ? CONTROL_LABEL_KEYS.mute : CONTROL_LABEL_KEYS.unmute)}
                 shortcut={CONTROL_KEYS.mic}
                 state={audioEnabled ? "on" : "off"}
                 icon={audioEnabled ? <Mic /> : <MicOff />}
                 onClick={toggleAudio}
               />
               <DockButton
-                label={videoEnabled ? CONTROL_LABELS.cameraOff : CONTROL_LABELS.cameraOn}
+                label={i18nT(videoEnabled ? CONTROL_LABEL_KEYS.cameraOff : CONTROL_LABEL_KEYS.cameraOn)}
                 shortcut={CONTROL_KEYS.camera}
                 state={videoEnabled ? "on" : "off"}
                 icon={videoEnabled ? <Video /> : <VideoOff />}
@@ -411,7 +438,7 @@ export function PreJoin({
             <p className="min-h-4 text-ui-sm font-medium leading-4 text-ink-2" data-call-place="">
               {place ? (placeInSentence(place) !== place ? i18nT("call", { value0: (place) }) : place) : "\u00a0"}
             </p>
-            <h1 className="mt-1.5 text-title-1 font-semibold text-balance">Ready to join?</h1>
+            <h1 className="mt-1.5 text-title-1 font-semibold text-balance">{i18nT("readyToJoin")}</h1>
 
             {here ? (
               <div className="mt-3.5 flex items-center gap-2.5 text-ui text-ink-2" data-whos-here="">
@@ -466,7 +493,7 @@ export function PreJoin({
                     <Captions aria-hidden className="mt-0.5 size-4 shrink-0 text-ink-3" />
                     <span>
                       {transcription.by ? i18nT("captionsAreOnTurnedOn", { value0: (transcription.by) }) : i18nT("captionsAreOn2")}
-                      <span className="text-ink-2">{captionsWhereText(transcription)}</span>
+                      <span className="text-ink-2">{captionsWhereText(transcription, i18nT)}</span>
                     </span>
                   </p>
                 ) : null}
@@ -489,7 +516,7 @@ export function PreJoin({
                 disabled={nameMissing || !!refusal} busy={joining}
                 onClick={() => onJoin({ audioEnabled, videoEnabled, displayName: name.trim(), tracks: give() })}
               >
-                {joining ? i18nT("joining") : joinLabel}
+                {joining ? i18nT("joining") : joinLabel === "Join now" ? i18nT("joinNow") : joinLabel}
               </Button>
             )}
             {unavailable || lead || refusal ? null : more}

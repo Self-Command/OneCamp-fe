@@ -58,6 +58,7 @@ export type Poll = (ask: () => Promise<PollAnswer>, onFailed: () => void, option
 export type ExportIn = (
   save: () => Promise<unknown>,
   on: { waiting(words: string): void; done(): void; failed(f: { words: string; retry: boolean }): void },
+  translate?: (key: string, options?: { defaultValue?: string; value0?: string | number }) => string,
 ) => Poller
 /** The transcript panel's: the language its reads ask for (null: as said), what shows beside Export for that read, and Export in a language once loaded. */
 type TranscriptAddOn = { lang: string | null; control: (read: TranscriptRead) => ReactNode; exportIn?: ExportIn }

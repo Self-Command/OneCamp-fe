@@ -4,6 +4,14 @@
 
 import { handOf, type CallFeedback } from "./handsCore"
 
+type Word = (key: string, options?: { defaultValue?: string; value0?: string | number; value1?: string | number; value2?: string | number }) => string
+const say = (
+  translate: Word | undefined,
+  key: string,
+  english: string,
+  values?: { value0?: string | number; value1?: string | number; value2?: string | number },
+) => (translate ? translate(key, { defaultValue: english, ...values }) : english)
+
 export { CALL_FEEDBACK, FEEDBACK_ATTRIBUTE, HAND_ATTRIBUTE, feedbackOf, handOf, type CallFeedback } from "./handsCore"
 
 /** How long someone speaks before their raised hand lowers itself, as Meet and Teams do. */
@@ -34,24 +42,36 @@ export function placeIn(queue: readonly string[], identity: string): number | nu
 }
 
 /** The words for a piece of feedback, for its chip and the screen reader. Pure. */
-export function feedbackLabel(f: CallFeedback): string {
+export function feedbackLabel(f: CallFeedback, translate?: Word): string {
   switch (f) {
     case "yes":
-      return "Yes"
+      return say(translate, "yes", "Yes")
     case "no":
-      return "No"
+      return say(translate, "no", "No")
     case "slow_down":
-      return "Slow down"
+      return say(translate, "callSlowDown", "Slow down")
     case "away":
-      return "Away"
+      return say(translate, "away", "Away")
   }
 }
 
 /** What a screen reader hears when the queue changes, once per change: "Jo raised their hand, 2nd in line", "You lowered your hand". Pure. */
-export function handAnnouncement(name: string, raised: boolean, place: number | null, you: boolean): string {
-  const who = you ? "You raised your hand" : `${name} raised their hand`
-  if (!raised) return you ? "You lowered your hand" : `${name} lowered their hand`
-  return place && place > 1 ? `${who}, ${ordinal(place)} in line` : who
+export function handAnnouncement(name: string, raised: boolean, place: number | null, you: boolean, translate?: Word): string {
+  if (!raised) {
+    return you
+      ? say(translate, "callHandYouLowered", "You lowered your hand")
+      : say(translate, "callHandNameLowered", `${name} lowered their hand`, { value0: name })
+  }
+  const who = you
+    ? say(translate, "callHandYouRaised", "You raised your hand")
+    : say(translate, "callHandNameRaised", `${name} raised their hand`, { value0: name })
+  return place && place > 1
+    ? say(translate, "callHandPlace", `${who}, ${ordinal(place)} in line`, {
+        value0: who,
+        value1: ordinal(place),
+        value2: place,
+      })
+    : who
 }
 
 function ordinal(n: number): string {

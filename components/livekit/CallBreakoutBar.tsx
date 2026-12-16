@@ -99,12 +99,17 @@ export default function CallBreakoutBar({
         await chooseBreakout(asker, n)
         const t = await breakoutToken(asker, n, language)
         if (t.ok) onHop({ n: t.n, name: t.name || name || "", token: t.token }, carry)
-        else showCallFailure({ title: name ? `You couldn't join ${name}` : "You couldn't join that room", description: t.msg })
+        else showCallFailure({
+          title: name
+            ? i18nT("callCantJoinNamedRoom", { defaultValue: "You couldn't join {{value0}}", value0: name })
+            : i18nT("callCantJoinRoom"),
+          description: t.msg,
+        })
       } finally {
         setBusy(false)
       }
     },
-    [room, asker, language, onHop],
+    [room, asker, language, onHop, i18nT],
   )
 
   // The server's word: where you now belong, and what's said to every room.
@@ -116,7 +121,15 @@ export default function CallBreakoutBar({
       const p = readBreakoutPacket(payload, participant)
       if (!p) return
       if (p.t === "breakout_broadcast") {
-        if (hiddenNow.current) callToast({ title: p.by ? `${p.by}, to every room` : "To every room", description: p.text, duration: 15_000 })
+        if (hiddenNow.current) {
+          callToast({
+            title: p.by
+              ? i18nT("callBroadcastFrom", { defaultValue: "{{value0}}, to every room", value0: p.by })
+              : i18nT("callBroadcastAll"),
+            description: p.text,
+            duration: 15_000,
+          })
+        }
         else setSaid({ by: p.by, text: p.text })
         return
       }
@@ -126,7 +139,7 @@ export default function CallBreakoutBar({
     return () => {
       room.off(RoomEvent.DataReceived, onData)
     }
-  }, [room, move])
+  }, [room, move, i18nT])
 
   const now = useNow(!hidden && !!b?.open && (b.closingAt !== undefined || b.endsAt !== undefined))
   if (hidden) return null
@@ -134,7 +147,12 @@ export default function CallBreakoutBar({
   const left = secondsUntil(b?.endsAt, now)
 
   if (inRoom) {
-    const when = closing !== undefined ? `Back to the main room in ${clock(closing)}` : left !== undefined ? `${clock(left)} left` : null
+    const when =
+      closing !== undefined
+        ? i18nT("callBackToMainIn", { defaultValue: "Back to the main room in {{value0}}", value0: clock(closing) })
+        : left !== undefined
+          ? i18nT("callTimeLeft", { defaultValue: "{{value0}} left", value0: clock(left) })
+          : null
     return (
       <Bar onHeight={onHeight} said={said}>
         <span className="min-w-[9rem] flex-1 text-ui-sm">

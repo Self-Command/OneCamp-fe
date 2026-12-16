@@ -36,10 +36,23 @@ export const AGENT_MENTIONS_WAIT = false
  * Why a custom end can't be used, or undefined when it can: a minute ahead at
  * least, a week at most (the server's week, CheckPauseEnd). Pure.
  */
-export function pauseUntilProblem(at: Date | null, now: number): string | undefined {
-  if (!at || Number.isNaN(at.getTime())) return "Pick a date and time."
-  if (at.getTime() <= now + 60_000) return "Pick a time at least a minute from now."
-  if (at.getTime() > now + MAX_PAUSE_MS) return "Pick a time within the next 7 days."
+type Words = (key: string, options?: { defaultValue?: string }) => string
+export function pauseUntilProblem(at: Date | null, now: number, t?: Words): string | undefined {
+  if (!at || Number.isNaN(at.getTime())) {
+    return typeof t === "function"
+      ? t("pickADateAndTimePeriod", { defaultValue: "Pick a date and time." })
+      : "Pick a date and time."
+  }
+  if (at.getTime() <= now + 60_000) {
+    return typeof t === "function"
+      ? t("pauseAtLeastAMinute", { defaultValue: "Pick a time at least a minute from now." })
+      : "Pick a time at least a minute from now."
+  }
+  if (at.getTime() > now + MAX_PAUSE_MS) {
+    return typeof t === "function"
+      ? t("pickTimeWithinSevenDays", { defaultValue: "Pick a time within the next 7 days." })
+      : "Pick a time within the next 7 days."
+  }
   return undefined
 }
 
@@ -69,7 +82,7 @@ export function PauseNotificationsDialog({ open, onOpenChange }: { open: boolean
   const [custom, setCustom] = React.useState(() => toLocalInputValue(quarterUp(new Date(now.getTime() + 60 * 60 * 1000))))
   const customAt = custom ? new Date(custom) : null
   // Why Pause waits, said under the field: it greyed out with no reason.
-  const problem = pauseUntilProblem(customAt, Date.now())
+  const problem = pauseUntilProblem(customAt, Date.now(), i18nT)
   const problemId = React.useId()
 
   const onPick = async (at: Date) => {
@@ -93,7 +106,7 @@ export function PauseNotificationsDialog({ open, onOpenChange }: { open: boolean
   const contents = (
     <div data-pause-menu="" className="flex flex-col gap-1">
       <h2 className="px-2 pb-1 pt-0.5 text-heading font-semibold">{i18nT("pauseNotifications")}</h2>
-      {pausedUntil ? <p className="px-2 pb-1 text-ui-sm text-ink-2">{i18nT("pausedUntil2")}{" "}{formatSendAt(pausedUntil)}.</p> : null}
+      {pausedUntil ? <p className="px-2 pb-1 text-ui-sm text-ink-2">{i18nT("pausedUntil", { value0: formatSendAt(pausedUntil) })}.</p> : null}
       {focusUntil ? (
         <p className="mx-2 mb-1 rounded-md bg-sunken px-2.5 py-1.5 text-ui-sm text-ink-2">
           {i18nT("focusTimeUntil")}{" "}{formatSendAt(focusUntil)}{i18nT("fromYourCalendarItEnds")}</p>
@@ -104,7 +117,7 @@ export function PauseNotificationsDialog({ open, onOpenChange }: { open: boolean
         </button>
       ) : null}
       <div role="group" aria-label={i18nT("pauseFor")} className="flex flex-col">
-        {pausePresets(now).map((p) => (
+        {pausePresets(now, i18nT).map((p) => (
           <button key={p.label} type="button" data-pause-row="" className={row} disabled={busy} onClick={() => void onPick(p.at)}>
             <span className="min-w-0 flex-1 truncate">{p.label}</span>
             {/* Its end beside a "For …" row only: an "Until …" row names its own, and was cut for the repeat. */}
@@ -124,9 +137,9 @@ export function PauseNotificationsDialog({ open, onOpenChange }: { open: boolean
             value={custom}
             onChange={setCustom}
             onPick={(at) => void (busy || onPick(at))}
-            within={{ max: new Date(now.getTime() + MAX_PAUSE_MS), problem: pauseUntilProblem }}
+            within={{ max: new Date(now.getTime() + MAX_PAUSE_MS), problem: (at, nowMs) => pauseUntilProblem(at, nowMs, i18nT) }}
             messageId={problemId}
-            fieldsLabel="Pause until"
+            fieldsLabel={i18nT("pauseUntilField")}
           />
         </div>
       ) : null}

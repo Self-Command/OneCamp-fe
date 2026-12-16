@@ -21,7 +21,7 @@ import { TRANSCRIBER_IDENTITY } from "@/lib/calls/signals"
 import type { CallHold } from "@/lib/calls/holds"
 import { heldReason } from "./callHolds"
 import { CALL_SURFACE } from "./callSurface"
-import { CONTROL_LABELS, DOCK_BUTTON, DOCK_STATE_CLASS, type DockState } from "./DockButton"
+import { CONTROL_LABEL_KEYS, DOCK_BUTTON, DOCK_STATE_CLASS, type DockState } from "./DockButton"
 import { StageTile } from "./StageTile"
 import { PipGlyph } from "./pipGlyph"
 import { RecordingPill } from "./CallStage"
@@ -106,18 +106,18 @@ export function CallPip({ win, micOn, cameraOn, isRecording, recordingSince, hel
       <div role="toolbar" aria-label={i18nT("callControls")} className="flex shrink-0 items-center justify-center gap-2">
         {onToggleMic ? (
           <PipButton
-            label={micOn ? CONTROL_LABELS.mute : CONTROL_LABELS.unmute}
+            label={i18nT(micOn ? CONTROL_LABEL_KEYS.mute : CONTROL_LABEL_KEYS.unmute)}
             state={micOn ? "on" : "off"}
-            hint={micHeld ? heldReason("microphone") : undefined}
+            hint={micHeld ? heldReason("microphone", false, i18nT) : undefined}
             icon={micOn ? <Mic /> : <MicOff />}
             onClick={onToggleMic}
           />
         ) : null}
         {onToggleCamera ? (
           <PipButton
-            label={cameraOn ? CONTROL_LABELS.cameraOff : CONTROL_LABELS.cameraOn}
+            label={i18nT(cameraOn ? CONTROL_LABEL_KEYS.cameraOff : CONTROL_LABEL_KEYS.cameraOn)}
             state={cameraOn ? "on" : "off"}
-            hint={cameraHeld ? heldReason("camera") : undefined}
+            hint={cameraHeld ? heldReason("camera", false, i18nT) : undefined}
             icon={cameraOn ? <Video /> : <VideoOff />}
             onClick={onToggleCamera}
           />

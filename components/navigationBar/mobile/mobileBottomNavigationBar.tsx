@@ -20,8 +20,10 @@ import { areaHue, type Area } from "@/lib/areas"
 interface NavItem {
     icon: LucideIcon
     label: string
+    labelKey: string
     /** The spoken name, when the label is shortened to fit the bar. */
     name?: string
+    nameKey?: string
     page: string
     /** Optional unread key — read from sidebar state */
     unreadKey?: "dm" | "channel" | "activity"
@@ -34,12 +36,12 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
-    { icon: Home, label: "Home", page: "app/home", fills: true },
-    { icon: Hash, label: "Channels", page: "app/channel", unreadKey: "channel", unreadAs: "dot", area: "chat" },
+    { icon: Home, label: "Home", page: "app/home", labelKey: "home", fills: true },
+    { icon: Hash, label: "Channels", page: "app/channel", labelKey: "channels", unreadKey: "channel", unreadAs: "dot", area: "chat" },
     // The place is "Direct messages" (the page title says so); the bar has 72px
     // a cell at 360 wide, where those words at 11px run to about 80, so the
     // label is the desktop sidebar's short form and the full name is spoken.
-    { icon: MessageCircle, label: "DMs", name: "Direct messages", page: "app/chat", unreadKey: "dm", area: "chat" },
+    { icon: MessageCircle, label: "DMs", name: "Direct messages", labelKey: "dMs", nameKey: "directMessages", page: "app/chat", unreadKey: "dm", area: "chat" },
     // Deliberately NO Search tab. Search already has a first-class entry point on
     // mobile: the phone top bar's search opens the palette (design v3), which
     // runs the same unified search as desktop and hands off to /app/search
@@ -49,7 +51,7 @@ const NAV_ITEMS: NavItem[] = [
     // needs to be closer from Channels/DMs/Activity, the cheaper move is a
     // search icon in those screens' top bar, not another primary destination.
     // Notifications and nudges (design v3, N1): the page that was Activity.
-    { icon: Inbox, label: "Inbox", page: "app/inbox", unreadKey: "activity", fills: true },
+    { icon: Inbox, label: "Inbox", page: "app/inbox", labelKey: "inbox", unreadKey: "activity", fills: true },
 ]
 
 /**
@@ -199,9 +201,13 @@ export function MobileBottomNavigationBar() {
                     the inbox tray); its label goes ink. The rest are ink-3.
                     No grey block flashes across a cell: the capsule dips. */}
                 <ul className="grid grid-cols-5 items-stretch h-14 w-full">
-                    {NAV_ITEMS.map(({ icon: Icon, label, name, page, unreadKey, unreadAs = "count", fills, area }) => {
+                    {NAV_ITEMS.map(({ icon: Icon, label: labelFallback, labelKey, name: nameFallback, nameKey, page, unreadKey, unreadAs = "count", fills, area }) => {
                         const isActive = currentTab === page
                         const unread = getUnreadCount(unreadKey)
+                        const label = i18nT(labelKey, { defaultValue: labelFallback })
+                        const name = nameKey
+                            ? i18nT(nameKey, { defaultValue: nameFallback ?? labelFallback })
+                            : nameFallback ?? label
                         return (
                             <li key={page} className="contents">
                                 {/* A link, prefetched: a tab is navigation, and a

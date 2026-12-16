@@ -33,7 +33,7 @@ registerBlock({
     { kind: "node", name: "tableHeader", attrs: cell },
     { kind: "node", name: "tableRow", attrs: [] },
   ],
-  shortcuts: [{ keys: "Tab", alt: ["Shift-Tab"], label: "Next or previous cell", group: "Blocks", order: 126 }],
+  shortcuts: [{ keys: "Tab", alt: ["Shift-Tab"], label: "Next or previous cell", labelKey: "shortcutNextPreviousCell", group: "Blocks", groupKey: "shortcutGroupBlocks", order: 126 }],
 })
 
 // Editing a table (cell selection, column widths, the row and column
@@ -66,10 +66,10 @@ registerBlock({
     { kind: "node", name: "inlineMath", attrs: ["latex"] },
   ],
   shortcuts: [
-    { keys: "Mod-Shift-e", typed: ["$x$"], label: "Inline equation", group: "Text", order: 65 },
-    { typed: ["$$"], label: "Block equation", group: "Blocks", order: 105 },
+    { keys: "Mod-Shift-e", typed: ["$x$"], label: "Inline equation", labelKey: "blockInlineEquation", group: "Text", groupKey: "text", order: 65 },
+    { typed: ["$$"], label: "Block equation", labelKey: "blockBlockEquation", group: "Blocks", groupKey: "shortcutGroupBlocks", order: 105 },
     // Only while find is open (else the last colour).
-    { keys: "Mod-Shift-h", label: "Replace, while finding", group: "Doc", order: 33 },
+    { keys: "Mod-Shift-h", label: "Replace, while finding", labelKey: "shortcutReplaceFinding", group: "Doc", groupKey: "doc", order: 33 },
   ],
   excludesTypography: true,
 })
@@ -77,6 +77,7 @@ registerBlock({
 registerAction({
   id: "find.open",
   label: "Find in doc",
+  labelKey: "actionFindInDoc",
   aliases: ["search", "replace"],
   icon: Search,
   group: "view",
@@ -84,6 +85,7 @@ registerAction({
   surfaces: ["more", "palette", "phoneSheet"],
   shortcut: "Mod-f",
   shortcutLabel: "Find in the doc",
+  shortcutLabelKey: "actionFindInDocShortcut",
   shortcutOrder: 32,
   edition: "both",
   isEnabled: (ctx) => !!ctx.editor,

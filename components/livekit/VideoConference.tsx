@@ -470,6 +470,7 @@ export interface PublishChoice {
  * (one still coming on goes off as it lands).
  */
 export function usePublishChoice(room: Room, connected: boolean, initial: PublishChoice, asks = false) {
+  const { t: i18nT } = useTranslation();
   const done = useRef(false);
   const paused = useRef<{ mic: boolean; camera: boolean } | null>(null);
   useEffect(() => {
@@ -500,9 +501,12 @@ export function usePublishChoice(room: Room, connected: boolean, initial: Publis
       });
     } else mic?.track.stop();
     if (joinMuted) {
-      callToast({ title: "You joined muted", description: "The people running this call have everyone join muted. Unmute when you want to speak." });
+      callToast({
+        title: i18nT("youJoinedMuted"),
+        description: i18nT("callJoinMutedDesc"),
+      });
     }
-    if (micHeld || cameraHeld) callToast({ ...joinHeldNotice(micHeld, cameraHeld), tone: "info" });
+    if (micHeld || cameraHeld) callToast({ ...joinHeldNotice(micHeld, cameraHeld, i18nT), tone: "info" });
     if (sendCamera) {
       const handed = camera && isLive(camera.track) ? (camera.liveKit ?? liveKitCamera(camera.track, camera.constraints)) : undefined;
       const on = handed ? lp.publishTrack(handed, { source: Track.Source.Camera }) : lp.setCameraEnabled(true);
@@ -514,7 +518,7 @@ export function usePublishChoice(room: Room, connected: boolean, initial: Publis
       camera?.liveKit?.stop();
       camera?.track.stop();
     }
-  }, [room, connected, initial, asks]);
+  }, [room, connected, initial, asks, i18nT]);
   useEffect(() => {
     if (!done.current || !connected) return;
     const lp = room.localParticipant;
@@ -765,7 +769,7 @@ function MyVideoConference({
           captionsRefusal(code, !!config.admin) ??
             (code === "not_in_call"
               ? NOT_CONNECTED_YET
-              : apiErrorMessage(e, "Captions didn't change. Try again.")),
+              : apiErrorMessage(e, i18nT("callCaptionsDidntChange"), i18nT)),
         );
       }
     },
@@ -794,7 +798,7 @@ function MyVideoConference({
     // everyone, and where everyone's speech goes.
     confirm({
       title: i18nT("turnOnCaptionsForEveryone2"),
-      description: captionsConfirmText({ where, kept: keepsTranscript }),
+      description: captionsConfirmText({ where, kept: keepsTranscript }, i18nT),
       confirmText: i18nT("turnOnCaptions"),
       onConfirm: () => switchCaptions(true),
     });
@@ -958,8 +962,8 @@ function MyVideoConference({
       } catch (e) {
           if (!isRecording) setRecordingSeen(before);
           showCallFailure({
-              title: isRecording ? "Couldn't stop the recording" : "Couldn't start the recording",
-              description: apiErrorMessage(e, "Try again in a moment."),
+              title: i18nT(isRecording ? "callCouldntStopRecording" : "callCouldntStartRecording"),
+              description: apiErrorMessage(e, i18nT("tryAgainInAMoment"), i18nT),
           });
           return false;
       } finally {
@@ -970,7 +974,7 @@ function MyVideoConference({
   // started it isn't (it came on while their start was answering). Stop asks nothing (CALLS-07).
   const askToRecord = () => {
       if (isRecording) return void toggleRecording();
-      confirm({ ...recordingWords({ place, transcript: recordsTranscript, summary: transcription.summary }).confirm, onConfirm: toggleRecording });
+      confirm({ ...recordingWords({ place, transcript: recordsTranscript, summary: transcription.summary }, i18nT).confirm, onConfirm: toggleRecording });
   };
   // The server writes a recording in two steps, who started it and then its egress id: what was read or started
   // here before the id landed is carried over to it, and forgotten if the recording ends first (seenAfter).
@@ -1017,7 +1021,7 @@ function MyVideoConference({
     [people, seen, meta.breakouts, localParticipant.identity],
   );
   const spotlit = meta.spotlight?.identity;
-  const actionsFor = useCallback((p: Participant) => (me ? personActions(me, targetOf(p), spotlit, meta.held) : []), [me, spotlit, meta.held]);
+  const actionsFor = useCallback((p: Participant) => (me ? personActions(me, targetOf(p), spotlit, meta.held, i18nT) : []), [me, spotlit, meta.held, i18nT]);
   // What the people running the call hold for you now (meet-12): your controls say why, guests' too.
   const myHeld = useMemo(() => heldFor(meta.held, myPart), [meta.held, myPart]);
   // The board on the stage (calls package B): what you may do about it, by
@@ -1367,7 +1371,7 @@ function MyVideoConference({
                     hueOf={callHue}
                     lift={barRoom}
                     boxRef={captionsBox}
-                    idleMessage={captionMessage(captionState, { notMe, browser: browserCaptions, guest })}
+                    idleMessage={captionMessage(captionState, { notMe, browser: browserCaptions, guest }, i18nT)}
                     entries={captionEntries}
                     translated={captionsAddOn.translated}
                 />
@@ -1518,32 +1522,45 @@ function MyVideoConference({
 // What to tell the user while the caption overlay has nothing to show. Every
 // one of these used to render as an empty box, which is indistinguishable from
 // a broken feature, and the recognizer errors were only visible in devtools.
-export function captionMessage(state: TranscriberState, ctx: { notMe?: boolean; browser?: boolean; guest?: boolean } = {}): string {
-    if (ctx.notMe) return "Your own speech isn't being captioned. Everyone else's appears here.";
+type Word = (key: string, options?: { defaultValue?: string; value0?: string | number }) => string
+const say = (translate: Word | undefined, key: string, english: string, value0?: string | number) =>
+    translate ? translate(key, { defaultValue: english, value0 }) : english;
+
+export function captionMessage(
+    state: TranscriberState,
+    ctx: { notMe?: boolean; browser?: boolean; guest?: boolean } = {},
+    translate?: Word,
+): string {
+    if (ctx.notMe) return say(translate, "callCaptionOwnNot", "Your own speech isn't being captioned. Everyone else's appears here.");
     // The server transcribes (or this is a guest, who never runs a recogniser).
-    if (ctx.guest || ctx.browser === false) return "Listening for speech…";
+    if (ctx.guest || ctx.browser === false) return say(translate, "callCaptionListening", "Listening for speech…");
     switch (state.status) {
         case "disabled":
-            return "Captions are turned off for this workspace.";
+            return say(translate, "callCaptionDisabled", "Captions are turned off for this workspace.");
         case "unsupported":
-            return "This browser can't caption what you say: Chrome or Edge can. Everyone else's speech still appears here.";
+            return say(translate, "callCaptionUnsupported", "This browser can't caption what you say: Chrome or Edge can. Everyone else's speech still appears here.");
         case "mic-off":
-            return "Unmute your microphone to caption what you say.";
+            return say(translate, "callCaptionMicOff", "Unmute your microphone to caption what you say.");
         case "error":
             switch (state.error) {
                 case "not-allowed":
                 case "service-not-allowed":
-                    return "Captions need microphone permission for this site.";
+                    return say(translate, "callCaptionPermission", "Captions need microphone permission for this site.");
                 case "audio-capture":
-                    return "No microphone was available for captions.";
+                    return say(translate, "callCaptionNoMic", "No microphone was available for captions.");
                 case "network":
-                    return "Captions cannot reach the speech service. Retrying.";
+                    return say(translate, "callCaptionNetwork", "Captions cannot reach the speech service. Retrying.");
                 case "language-not-supported":
-                    return "Captions do not support this language yet.";
+                    return say(translate, "callCaptionLanguage", "Captions do not support this language yet.");
                 default:
-                    return `Captions stopped: ${state.error ?? "unknown error"}.`;
+                    return say(
+                        translate,
+                        "callCaptionStopped",
+                        `Captions stopped: ${state.error ?? "unknown error"}.`,
+                        state.error ?? say(translate, "callCaptionUnknownError", "unknown error"),
+                    );
             }
         default:
-            return "Listening for speech…";
+            return say(translate, "callCaptionListening", "Listening for speech…");
     }
 }

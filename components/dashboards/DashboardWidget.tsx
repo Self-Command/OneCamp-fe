@@ -85,23 +85,25 @@ function Menu({ title, actions, onCSV }: { title: string; actions?: WidgetAction
 }
 
 /** Saves a chart's rows as CSV; its code comes when it is first asked for. */
-function downloadCSV(widget: Widget, result: WidgetData) {
+function downloadCSV(widget: Widget, result: WidgetData, t: (key: string, options?: { defaultValue?: string }) => string) {
   import("@/lib/dashboardCSV").then(
     (m) => {
-      if (!m.downloadWidgetCSV(widget, result)) toast({ tone: "error", title: "The CSV couldn't be saved", description: "Try again in a moment." })
+      if (!m.downloadWidgetCSV(widget, result)) toast({ tone: "error", title: t("theCSVCouldnTBe"), description: t("tryAgainInAMoment") })
     },
-    () => toast({ tone: "error", title: "The CSV couldn't load", description: "Check the connection and try again." }),
+    () => toast({ tone: "error", title: t("theCSVCouldnTLoad"), description: t("checkYourConnectionAndTry") }),
   )
 }
 
 const count = (n: number) => n.toLocaleString()
 
-const onTimeNote = (data: MetricData) => (data.value === null ? "Nothing done had a due date" : "of the work done with a due date")
+const onTimeNote = (data: MetricData, t: (key: string, options?: { defaultValue?: string }) => string) =>
+  data.value === null ? t("nothingDoneHadDueDate") : t("workDoneWithDueDate")
 
 function Metric({ data, title, view }: { data: MetricData; title: string; view?: string }) {
+  const { t: i18nT } = useTranslation()
   const unit = MEASURES.find((m) => m.value === data.measure)?.unit
   // A tile over a saved view says which, on the Stat's note line (beside a percent's own note).
-  const note = [unit === "percent" ? onTimeNote(data) : "", view ? `From ${view}` : ""].filter(Boolean).join(" · ") || undefined
+  const note = [unit === "percent" ? onTimeNote(data, i18nT) : "", view ? i18nT("fromView", { value0: view }) : ""].filter(Boolean).join(" · ") || undefined
   // Reports' own figure at its tile size: the number is the tile's hero, at its foot under the label.
   return (
     <dl className="h-full">
@@ -172,9 +174,9 @@ function Breakdown({ data }: { data: BreakdownData }) {
             <th scope="col" className="pb-1.5 font-[510]">
               {data.field?.name ?? sliceChoices(data).find((s) => s.by === data.by)?.label ?? i18nT("name")}
             </th>
-            {head(effort ? "Effort open" : "Open", effort ? "w-24" : "w-14")}
-            {!effort && head("Overdue", "w-16")}
-            {done && head(effort ? "Effort done" : "Done", effort ? "w-24" : "w-14")}
+            {head(effort ? i18nT("effortOpen") : i18nT("open"), effort ? "w-24" : "w-14")}
+            {!effort && head(i18nT("overdue"), "w-16")}
+            {done && head(effort ? i18nT("effortDone") : i18nT("done"), effort ? "w-24" : "w-14")}
           </tr>
         </thead>
         <tbody className="tabular-nums">
@@ -299,7 +301,7 @@ export function DashboardWidget({
   }
   // A number names itself (its tile's label); the rest are named above what they show.
   const metric = widget.kind === "metric" && !!result && !result.error
-  const onCSV = result && !result.error && result.data && CSV_KINDS.has(widget.kind) ? () => downloadCSV(widget, result) : undefined
+  const onCSV = result && !result.error && result.data && CSV_KINDS.has(widget.kind) ? () => downloadCSV(widget, result, i18nT) : undefined
   return (
     <section className={cn(FRAME, "relative")} style={style} aria-label={title} data-widget={widget.kind} data-widget-id={widget.id}>
       {metric ? (

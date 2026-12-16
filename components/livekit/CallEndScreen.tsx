@@ -8,7 +8,7 @@ import { useTranslation } from "@/lib/utils/i18n";
 
 import { CallLeft, CallRemoved } from "./CallStage"
 import type { CallLifecycle } from "./useCallLifecycle"
-import { CONNECT_FAILURE_TEXT } from "./callErrors"
+import { connectFailureText } from "./callErrors"
 import { removedText } from "./callState"
 import { GuestCentered } from "@/components/guest/guestUi"
 import { Tile } from "@/components/ui/graphics/Tile"
@@ -35,8 +35,11 @@ export function CallEndScreen({
   
   const { phase, end } = call
   if (phase === "failed") {
-    const title = `Couldn't connect to the ${noun}`
-    const detail = CONNECT_FAILURE_TEXT[end?.failed ?? "network"]
+    const title = i18nT("callCouldntConnectTo", {
+      defaultValue: `Couldn't connect to the ${noun}`,
+      value0: i18nT(noun === "meeting" ? "callNounMeeting" : "callNounCall", { defaultValue: noun }),
+    })
+    const detail = connectFailureText(end?.failed ?? "network", i18nT)
     if (guest) {
       return (
         <GuestCentered>
@@ -50,7 +53,7 @@ export function CallEndScreen({
     return <CallRemoved kind="failed" title={title} detail={detail} primary={{ label: i18nT("tryAgain"), onClick: call.retry }} onBack={onBack} backLabel={backLabel} embedded={embedded} />
   }
   if (phase === "removed") {
-    const { title, detail } = removedText(end?.removed ?? null, guest)
+    const { title, detail } = removedText(end?.removed ?? null, guest, i18nT)
     // Put out only because it couldn't be checked just then: the one removal
     // they can come straight back from.
     const again = end?.removed?.reason === "unconfirmed"
@@ -82,7 +85,7 @@ export function CallEndScreen({
       return (
         <GuestCentered>
           <Tile hue="sky" size="lg"><Video /></Tile>
-          <h1 className="text-base font-semibold text-foreground">{i18nT("youLeftThe")}{" "}{noun}</h1>
+          <h1 className="text-base font-semibold text-foreground">{i18nT(noun === "meeting" ? "youLeftTheMeeting" : "youLeftTheCall")}</h1>
           <p className="text-sm text-muted-foreground">{i18nT("ifYouDroppedOutBy")}</p>
           <Button onClick={call.reset}>{i18nT("joinAgain")}</Button>
         </GuestCentered>

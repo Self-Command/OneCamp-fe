@@ -6,6 +6,10 @@
 
 import { SCREEN_UNAVAILABLE, mediaFailure, type MediaDevice } from "@/lib/media/mediaFailure"
 
+type Word = (key: string, options?: { defaultValue?: string; value0?: string | number }) => string
+const say = (translate: Word | undefined, key: string, english: string, value0?: string | number) =>
+  translate ? translate(key, { defaultValue: english, value0 }) : english
+
 export type CallDevice = MediaDevice
 
 export interface CallFailure {
@@ -29,7 +33,7 @@ function errorMessage(error: unknown): string {
  * start, or null when there is nothing to say: closing the browser's screen
  * picker is a choice, not a failure. Pure.
  */
-export function callMediaFailure(device: CallDevice, error: unknown): CallFailure | null {
+export function callMediaFailure(device: CallDevice, error: unknown, translate?: Word): CallFailure | null {
   const name = errorName(error)
   const message = errorMessage(error)
   const thing = NAMES[device]
@@ -37,11 +41,17 @@ export function callMediaFailure(device: CallDevice, error: unknown): CallFailur
   // The call itself refused the track: the token left this source out.
   if (name === "PublishTrackError" || /insufficient permissions/i.test(message)) {
     return device === "screen"
-      ? { title: "This call doesn't allow screen sharing", description: "Ask the host, or leave and rejoin the call." }
-      : { title: `This call didn't allow your ${thing}`, description: "Leave and rejoin the call, then try again." }
+      ? {
+          title: say(translate, "callNoScreenShare", "This call doesn't allow screen sharing"),
+          description: say(translate, "callAskHostOrLeave", "Ask the host, or leave and rejoin the call."),
+        }
+      : {
+          title: say(translate, "callDidntAllowYour", `This call didn't allow your ${thing}`, say(translate, device === "camera" ? "cameraLabel" : "callMic", thing)),
+          description: say(translate, "callLeaveRejoinTry", "Leave and rejoin the call, then try again."),
+        }
   }
   // The browser's own refusals: one mapper for the app (lib/media).
-  return mediaFailure(device, error)
+  return mediaFailure(device, error, { t: translate })
 }
 
 export { SCREEN_UNAVAILABLE }
@@ -99,13 +109,26 @@ export const CONNECT_FAILURE_TEXT: Record<ConnectFailure, string> = {
   server: "The call server had a problem. Try again in a moment.",
 }
 
+export function connectFailureText(failure: ConnectFailure, translate?: Word): string {
+  return say(
+    translate,
+    failure === "network" ? "callConnectNetwork" : failure === "permission" ? "callConnectPermission" : "callConnectServer",
+    CONNECT_FAILURE_TEXT[failure],
+  )
+}
+
 /**
  * Why this app can't make calls at all, or null. The Linux desktop app's
  * WebKitGTK is built without WebRTC on every mainstream distribution, so
  * LiveKit can't connect there: offer the browser instead of a Join that
  * fails. Pure.
  */
-export function callsUnavailableHere(win: { __TAURI__?: unknown; RTCPeerConnection?: unknown } | undefined = typeof window === "undefined" ? undefined : (window as unknown as { __TAURI__?: unknown; RTCPeerConnection?: unknown })): string | null {
+export function callsUnavailableHere(
+  win: { __TAURI__?: unknown; RTCPeerConnection?: unknown } | undefined = typeof window === "undefined" ? undefined : (window as unknown as { __TAURI__?: unknown; RTCPeerConnection?: unknown }),
+  translate?: Word,
+): string | null {
   if (!win || !win.__TAURI__) return null
-  return typeof win.RTCPeerConnection === "undefined" ? "This app can't join calls on this computer yet. Your browser can." : null
+  return typeof win.RTCPeerConnection === "undefined"
+    ? say(translate, "callAppCantJoinHere", "This app can't join calls on this computer yet. Your browser can.")
+    : null
 }

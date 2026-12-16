@@ -64,7 +64,7 @@ function FileNodePage({ doc }: { doc: NodeInfo }) {
         <Button size="sm" className="gap-1.5" onClick={() => preview()}>
           <Eye className="size-3.5" aria-hidden="true" />
           {i18nT("preview")}</Button>
-        <Button size="sm" variant="secondary" className="gap-1.5" disabled={!current} onClick={() => current && void downloadVersion(id, current)}>
+        <Button size="sm" variant="secondary" className="gap-1.5" disabled={!current} onClick={() => current && void downloadVersion(id, current, i18nT)}>
           <Download className="size-3.5" aria-hidden="true" />
           {i18nT("download")}</Button>
         <Button size="sm" variant="ghost" className="gap-1.5" onClick={() => preview(true)}>
@@ -91,10 +91,10 @@ function LinkNodePage({ doc }: { doc: NodeInfo }) {
         <span>{linkSite(url)}</span>
       </p>
       <div className="mt-2 flex flex-wrap justify-center gap-2">
-        <Button size="sm" className="gap-1.5" onClick={() => openLink(url)} disabled={!url}>
+        <Button size="sm" className="gap-1.5" onClick={() => openLink(url, i18nT)} disabled={!url}>
           <ExternalLink className="size-3.5" aria-hidden="true" />
           {i18nT("openLink")}</Button>
-        <Button size="sm" variant="secondary" className="gap-1.5" onClick={() => void copyLinkAddress(url)} disabled={!url}>
+        <Button size="sm" variant="secondary" className="gap-1.5" onClick={() => void copyLinkAddress(url, i18nT)} disabled={!url}>
           <Link2 className="size-3.5" aria-hidden="true" />
           {i18nT("copyAddress")}</Button>
       </div>

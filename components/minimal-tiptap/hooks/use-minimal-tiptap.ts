@@ -15,6 +15,7 @@ import { extensionsFor, useBlocksReady } from '@/components/docEditor/registry/f
 import type { EditionGate } from '@/components/docEditor/registry/registry'
 import type { BlockContext, EditorKind } from '@/components/docEditor/registry/types'
 import axiosInstance from '@/lib/axiosInstance'
+import { useTranslation } from '@/lib/utils/i18n'
 
 // Where these live now, for what imports them from here.
 export { collaboratorCaret, collaboratorSelection } from '@/components/docEditor/registry/presence'
@@ -179,6 +180,7 @@ export const useMinimalTiptapEditor = ({
   // milliseconds a key.
   const throttledSetValue = useThrottle((ed: Editor) => onUpdateRef.current?.(getOutput(ed, output)), throttleDelay)
   const { toast } = useToast()
+  const { t: i18nT } = useTranslation()
 
   const provider = externalProvider;
 
@@ -253,6 +255,7 @@ export const useMinimalTiptapEditor = ({
         placeholderOf: () => placeholderRef.current,
         showOnlyCurrentPlaceholder,
         toast,
+        t: i18nT,
         uploadFnRef,
         onActionFilesRef,
         allowedMimeTypes,

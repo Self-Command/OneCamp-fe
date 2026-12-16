@@ -112,11 +112,11 @@ describe("a phone thread page deletes only after the sheet's question", () => {
     const calls = sheet.match(/\bdeleteMessage\b(?!:)/g) ?? []
     // The destructured prop and the question's Delete button: nothing else touches it.
     expect(calls).toHaveLength(2)
-    expect(sheet).toMatch(/<DeleteConfirm[\s\S]*?<Button size="lg" variant="destructive" onClick=\{then\(deleteMessage, 100\)\}>\s*Delete\s*<\/Button>\s*<\/DeleteConfirm>/)
+    expect(sheet).toMatch(/<DeleteConfirm[\s\S]*?<Button size="lg" variant="destructive" onClick=\{then\(deleteMessage, 100\)\}>\s*\{i18nT\("delete"\)\}\s*<\/Button>\s*<\/DeleteConfirm>/)
     // The Delete row only asks. Its words come from the one list of a message's actions (slack-11 H4): says()
     // gives the phone's own word, else MESSAGE_WORDS; the phone has none of its own for delete, so it reads
     // "Delete message" as it did.
-    expect(sheet).toMatch(/<Row action="delete" icon=\{Trash2\} label=\{says\("delete"\)\} danger onClick=\{\(\) => setConfirmingDelete\(true\)\}/)
+    expect(sheet).toMatch(/<Row action="delete" icon=\{Trash2\} label=\{saysKey\("delete", i18nT\)\} danger onClick=\{\(\) => setConfirmingDelete\(true\)\}/)
     expect(sheet).toMatch(/const says = \(id: MessageActionId\) => PHONE_WORDS\[id\] \?\? MESSAGE_WORDS\[id\]/)
     expect(sheet).not.toMatch(/PHONE_WORDS[^\n]*=[^\n]*\bdelete:/)
     expect(read("lib/conversation/messageWords.ts")).toMatch(/^\s*delete: "Delete message",$/m)

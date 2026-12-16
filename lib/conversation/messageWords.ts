@@ -26,3 +26,22 @@ export const MESSAGE_WORDS = {
   edit: "Edit message",
   delete: "Delete message",
 }
+
+/** The catalog keys for the words above, while MESSAGE_WORDS stays the English fallback. */
+export const MESSAGE_WORD_KEYS = {
+  thread: "replyInThread",
+  react: "addAReaction",
+  save: "saveForLater",
+  quote: "replyHere",
+  forward: "forwardAction",
+  "copy-link": "copyLink",
+  task: "makeATask",
+  request: "addAsARequest",
+  remind: "remindMe2",
+  pin: "pinMessage",
+  unread: "markUnread",
+  "copy-text": "copyText",
+  follow: "followThread",
+  edit: "editMessagePlain",
+  delete: "deleteMessage",
+} as const

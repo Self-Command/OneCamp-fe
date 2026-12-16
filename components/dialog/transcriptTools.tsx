@@ -108,14 +108,18 @@ export function TranscriptExport({ source, fileName, lang, exportIn }: { source:
         setFailure(null)
         const save = () => downloadFrom(exportUrl(source, format, lang), `${base}.${format}`).catch(withItsWords)
         if (lang && exportIn) {
-            poller.current = exportIn(save, {
-                waiting: setWait,
-                done: () => {
-                    stop()
-                    setOpen(false)
+            poller.current = exportIn(
+                save,
+                {
+                    waiting: setWait,
+                    done: () => {
+                        stop()
+                        setOpen(false)
+                    },
+                    failed: (f) => fail(format, f),
                 },
-                failed: (f) => fail(format, f),
-            })
+                i18nT,
+            )
             return
         }
         try {
@@ -123,7 +127,7 @@ export function TranscriptExport({ source, fileName, lang, exportIn }: { source:
             setOpen(false)
         } catch (error) {
             setOpen(false)
-            setFailure({ ...exportFailure(error), format })
+            setFailure({ ...exportFailure(error, i18nT), format })
         } finally {
             setBusy(null)
         }
@@ -144,7 +148,7 @@ export function TranscriptExport({ source, fileName, lang, exportIn }: { source:
                         {i18nT("export2")}</Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" aria-label={i18nT("exportTheTranscript")}>
-                    {TRANSCRIPT_FORMATS.map(({ format, label }) => (
+                    {TRANSCRIPT_FORMATS.map(({ format, label, labelKey }) => (
                         <DropdownMenuItem
                             key={format}
                             disabled={offline || (busy !== null && busy !== format)}
@@ -156,7 +160,7 @@ export function TranscriptExport({ source, fileName, lang, exportIn }: { source:
                             }}
                         >
                             {busy === format ? <LoaderCircle className="size-4 animate-spin" aria-hidden /> : null}
-                            {label}
+                            {i18nT(labelKey, { defaultValue: label })}
                         </DropdownMenuItem>
                     ))}
                     {offline ? <p className="px-2 py-1.5 text-ui-sm text-muted-foreground">{i18nT("youReOffline2")}</p> : null}
@@ -222,7 +226,7 @@ export function LineCorrection({
             const res = await axiosInstance.patch<{ line: TranscriptLine }>(correctionPath(egressId, line.uid), { text: draft.trim(), was }, OWN_ERRORS)
             onSaved({ ...line, ...res.data.line })
         } catch (error) {
-            const refused = correctionRefusal(error)
+            const refused = correctionRefusal(error, i18nT)
             setRefusal(refused.words)
             if (refused.line) {
                 // The new words once: the sentence's, or "Now:" where it doesn't say them.
@@ -309,7 +313,7 @@ export function CorrectedMark({ line }: { line: TranscriptLine }) {
       const { t: i18nT } = useTranslation();
     
     const [open, setOpen] = useState(false)
-    const mark = correctedMark(line, formatDateForAttachment)
+    const mark = correctedMark(line, formatDateForAttachment, i18nT)
     if (!mark) return null
     return (
         <div className="flex flex-col items-start gap-0.5" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>

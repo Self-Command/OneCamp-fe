@@ -83,10 +83,14 @@ export function sinceFor(poll: number, last: CallThreadRead | null): string | un
 /** A message's length as the server counts it: characters, not UTF-16 units, trimmed. Pure. */
 export const messageLength = (text: string) => [...text.trim()].length
 
+type Word = (key: string, options?: { defaultValue?: string }) => string
+const say = (translate: Word | undefined, key: string, english: string) =>
+  translate ? translate(key, { defaultValue: english }) : english
+
 /** The text as the surface takes it, or why it can't be sent: empty, or too long. Pure. */
-export function messageProblem(text: string): string | null {
-  if (!text.trim()) return "Write a message first."
-  if (messageLength(text) > MAX_MESSAGE) return "Keep messages under 4,000 characters."
+export function messageProblem(text: string, translate?: Word): string | null {
+  if (!text.trim()) return say(translate, "callWriteMessageFirst", "Write a message first.")
+  if (messageLength(text) > MAX_MESSAGE) return say(translate, "callMessageTooLong", "Keep messages under 4,000 characters.")
   return null
 }
 

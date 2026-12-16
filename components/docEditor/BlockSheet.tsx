@@ -25,6 +25,7 @@ import { blocksOf, chosenLabel, menuRows, type MenuRow } from "./blockMenuRows"
 
 /** What a screen reader hears for each group of rows. */
 const GROUP_LABEL: Record<string, string> = { style: "Style", block: "Block", move: "Move", comment: "Comment", ai: "Ask AI", delete: "Delete" }
+const GROUP_LABEL_KEYS: Record<string, string> = { style: "style", block: "blockGroup", move: "move", comment: "comment", ai: "askAI", delete: "delete" }
 
 /** Actions after which the sheet stays, following its block. */
 const KEEP_OPEN = new Set(["block.moveUp", "block.moveDown"])
@@ -49,7 +50,7 @@ export default function BlockSheet({ editor, docId, request, onClose }: { editor
     },
     [editor, onClose],
   )
-  const rows = React.useMemo(() => menuRows(editor, docId, gate, req, done), [editor, docId, gate, req, done])
+  const rows = menuRows(editor, docId, gate, req, done, i18nT)
   const blocks = blocksOf(editor, req) ?? []
 
   const groups: MenuRow[][] = []
@@ -73,7 +74,7 @@ export default function BlockSheet({ editor, docId, request, onClose }: { editor
     <Drawer detent="menu" open onOpenChange={(open) => !open && onClose(false)}>
       <DrawerContent data-block-sheet="">
         <div className="w-full pb-2">
-          <DrawerTitle className="px-4 pb-1 pt-2 text-meta font-medium text-ink-3">{list === "turn" ? i18nT("turnInto") : list === "dir" ? i18nT("textDirection") : chosenLabel(editor, blocks, gate)}</DrawerTitle>
+          <DrawerTitle className="px-4 pb-1 pt-2 text-meta font-medium text-ink-3">{list === "turn" ? i18nT("turnInto") : list === "dir" ? i18nT("textDirection") : chosenLabel(editor, blocks, gate, i18nT)}</DrawerTitle>
           <DrawerDescription className="sr-only">{i18nT("actionsForTheBlockYou")}</DrawerDescription>
           {list ? (
             <>
@@ -84,7 +85,7 @@ export default function BlockSheet({ editor, docId, request, onClose }: { editor
             </>
           ) : (
             groups.map((g) => (
-              <SheetGroup key={g[0].group} label={GROUP_LABEL[g[0].group] ?? i18nT("actions")}>
+              <SheetGroup key={g[0].group} label={GROUP_LABEL_KEYS[g[0].group] ? i18nT(GROUP_LABEL_KEYS[g[0].group], { defaultValue: GROUP_LABEL[g[0].group] }) : i18nT("actions")}>
                 {g.map(item)}
               </SheetGroup>
             ))

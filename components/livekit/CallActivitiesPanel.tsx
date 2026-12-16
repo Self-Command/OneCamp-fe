@@ -48,9 +48,9 @@ import { CALL_PANEL_FOOT, CALL_PANEL_TOOL, CALL_SIDE_PANEL, useKeptDraft } from 
 type Tab = "polls" | "questions"
 
 /** Which questions everyone who doesn't run the call sees. */
-const SHOWN: readonly SegmentOption<CallQA["shown"]>[] = [
-  { value: "all", label: "All questions" },
-  { value: "answered", label: "Answered only" },
+const SHOWN: readonly (SegmentOption<CallQA["shown"]> & { labelKey: string })[] = [
+  { value: "all", label: "All questions", labelKey: "callAllQuestions" },
+  { value: "answered", label: "Answered only", labelKey: "callAnsweredOnly" },
 ]
 type Act = (a: Activity) => Promise<ActivityAnswer>
 
@@ -269,7 +269,11 @@ function PollsTab({ activities, act, draftKey }: { activities: CallActivities; a
             hue="sun"
             icon={<BarChart3 />}
             title={activities.runs ? i18nT("askTheRoom") : i18nT("noPollsYet")}
-            detail={activities.runs ? "Start a poll and watch the answers come in live, from everyone in the call." : "When the people running the call start one, it shows up here."}
+            detail={
+              activities.runs
+                ? i18nT("callPollEmptyDetail")
+                : i18nT("callPollEmptyNoRunsDetail")
+            }
           />
         ) : (
           polls.map((p) => <PollCard key={p.id} poll={p} runs={activities.runs} act={act} />)
@@ -345,7 +349,7 @@ function PollForm({ id, start, draft, onDraft, onDone }: { id: string; start: Re
   
   const [tried, setTried] = React.useState(false)
   const { error, run } = start
-  const problem = pollProblem(draft)
+  const problem = pollProblem(draft, i18nT)
   const set = (patch: Partial<PollDraft>) => onDraft({ ...draft, ...patch })
   const setOption = (i: number, text: string) => set({ options: draft.options.map((o, j) => (j === i ? text : o)) })
   const submit = async (e: React.FormEvent) => {
@@ -394,8 +398,8 @@ function PollForm({ id, start, draft, onDraft, onDone }: { id: string; start: Re
         ) : null}
       </fieldset>
       <ToolSwitch label={i18nT("peopleCanChooseMoreThan")} checked={draft.multiple} onChange={(on) => set({ multiple: on })} />
-      <ToolSwitch label={i18nT("anonymousVotes")} help="Nobody, you included, can see who voted for what." checked={draft.anonymous} onChange={(on) => set({ anonymous: on })} />
-      <ToolSwitch label={i18nT("showResultsWhenIShare")} help="Until then only the people running the call see the counts." checked={draft.hide_results} onChange={(on) => set({ hide_results: on })} />
+      <ToolSwitch label={i18nT("anonymousVotes")} help={i18nT("callAnonymousVotesHelp")} checked={draft.anonymous} onChange={(on) => set({ anonymous: on })} />
+      <ToolSwitch label={i18nT("showResultsWhenIShare")} help={i18nT("callHiddenResultsHelp")} checked={draft.hide_results} onChange={(on) => set({ hide_results: on })} />
       {(tried && problem) || error ? (
         <p role="alert" className="text-meta text-danger-ink">
           {(tried && problem) || error}
@@ -435,7 +439,7 @@ function QuestionsTab({ activities, act, draftKey }: { activities: CallActivitie
           </div>
         ) : null}
         {groups.open.length === 0 && groups.answered.length === 0 ? (
-          qa.open ? <Empty hue="lake" icon={<CircleHelp />} title={i18nT("noQuestionsYet")} detail="Ask the first one. Upvote the ones you want answered." /> : null
+          qa.open ? <Empty hue="lake" icon={<CircleHelp />} title={i18nT("noQuestionsYet")} detail={i18nT("callQaEmptyDetail")} /> : null
         ) : (
           <>
             {groups.open.map((q) => (
@@ -491,13 +495,20 @@ function QASettings({ qa: read, act }: { qa: CallQA; act: Act }) {
   }
   return (
     <section className={CARD} aria-label={i18nT("howQuestionsWork")} data-qa-settings="">
-      <ToolSwitch label={i18nT("questionsOpen")} help={qa.open ? "Everyone in the call can ask and upvote." : "Open them so people can ask."} checked={qa.open} onChange={(on) => void set({ open: on })} />
+      <ToolSwitch label={i18nT("questionsOpen")} help={qa.open ? i18nT("callQaOpenHelp") : i18nT("callQaClosedHelp")} checked={qa.open} onChange={(on) => void set({ open: on })} />
       <ToolSwitch label={i18nT("allowAnonymousQuestions")} checked={qa.anonymous} onChange={(on) => void set({ anonymous: on })} />
       {/* Its own row, in halves: beside the label, in a 320px column, every word of it wrapped (DESIGN-BUILD-19). */}
       <div className="mt-3">
         <span className="text-ui-sm text-ink-2" id={shownId}>
           {i18nT("peopleSee")}</span>
-        <SegmentedControl aria-labelledby={shownId} value={qa.shown} onValueChange={(shown) => void set({ shown })} options={SHOWN} className="mt-1.5 w-full flex-nowrap" itemClassName="flex-1" />
+        <SegmentedControl
+          aria-labelledby={shownId}
+          value={qa.shown}
+          onValueChange={(shown) => void set({ shown })}
+          options={SHOWN.map(({ value, label, labelKey }) => ({ value, label: i18nT(labelKey, { defaultValue: label }) }))}
+          className="mt-1.5 w-full flex-nowrap"
+          itemClassName="flex-1"
+        />
       </div>
       {error ? (
         <p role="alert" className="mt-1.5 text-meta text-danger-ink">
@@ -542,7 +553,7 @@ function QuestionCard({ question, runs, act, onDismissed }: { question: CallQues
         </button>
       </div>
       <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-meta text-ink-3">
-        <span>{q.anonymous ? "Anonymous" : q.asker}</span>
+        <span>{q.anonymous ? i18nT("callAnonymous") : q.asker}</span>
         <span aria-hidden>·</span>
         <time dateTime={q.at}>{clockTime(q.at)}</time>
         {q.yours ? <span className={cn(CHIP, "bg-brand/15 text-brand-text")}>{i18nT("yours2")}</span> : null}
@@ -599,7 +610,7 @@ function AskBox({ qa, act, draftKey }: { qa: CallQA; act: Act; draftKey: string 
   const [anonymous, setAnonymous] = React.useState(false)
   const [tried, setTried] = React.useState(false)
   const { busy, error, run } = useRun(act)
-  const problem = questionProblem(text)
+  const problem = questionProblem(text, i18nT)
   const length = [...text.trim()].length
   const anonymousId = React.useId()
   const send = async () => {

@@ -10,6 +10,7 @@ import * as React from "react"
 import { ParticipantEvent, type LocalParticipant } from "livekit-client"
 import { feedbackOf, handOf, type CallFeedback } from "@/lib/calls/handsCore"
 import type { Asker } from "./handsRunner"
+import { useTranslation } from "@/lib/utils/i18n"
 
 const runner = () => import("./handsRunner")
 
@@ -22,6 +23,7 @@ export interface Hands {
 }
 
 export function useHands(me: LocalParticipant, asker: Asker | undefined): Hands {
+  const { t: i18nT } = useTranslation()
   const read = React.useCallback(() => ({ raisedAt: handOf(me.attributes), feedback: feedbackOf(me.attributes) }), [me])
   const [state, setState] = React.useState(read)
   React.useEffect(() => {
@@ -43,22 +45,22 @@ export function useHands(me: LocalParticipant, asker: Asker | undefined): Hands 
     let stop: (() => void) | undefined
     let live = true
     void runner().then((m) => {
-      if (live) stop = m.lowerWhenSpoken(asker, me, raisedAt)
+      if (live) stop = m.lowerWhenSpoken(asker, me, raisedAt, i18nT)
     })
     return () => {
       live = false
       stop?.()
     }
-  }, [raisedAt, asker, me])
+  }, [raisedAt, asker, me, i18nT])
 
   const toggleHand = React.useCallback(() => {
-    if (asker) void runner().then((m) => m.toggleHand(asker, raisedAt !== null))
-  }, [asker, raisedAt])
+    if (asker) void runner().then((m) => m.toggleHand(asker, raisedAt !== null, i18nT))
+  }, [asker, raisedAt, i18nT])
   const setFeedback = React.useCallback(
     (f: CallFeedback | null) => {
-      if (asker) void runner().then((m) => m.setFeedback(asker, f))
+      if (asker) void runner().then((m) => m.setFeedback(asker, f, i18nT))
     },
-    [asker],
+    [asker, i18nT],
   )
   return { ...state, toggleHand: asker ? toggleHand : undefined, setFeedback: asker ? setFeedback : undefined }
 }

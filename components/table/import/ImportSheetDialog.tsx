@@ -1,5 +1,6 @@
 "use client"
 import { useTranslation } from "@/lib/utils/i18n";
+import { fieldKindLabel, fieldKind } from "@/lib/fieldTypes/registry";
 
 /**
  * A spreadsheet into tables (tables S1, step 7): a .csv, .tsv, .xlsx, .xlsm
@@ -381,7 +382,7 @@ function SheetColumns({
                       <SelectContent>
                         {SHEET_KINDS.map((k) => (
                           <SelectItem key={k} value={k}>
-                            {fieldKind(k).label}
+                            {fieldKindLabel(fieldKind(k), i18nT)}
                           </SelectItem>
                         ))}
                       </SelectContent>

@@ -30,16 +30,19 @@ import type { DocSpace } from "@/types/docGraph"
 interface Group {
   space: DocSpace
   label: string
+  labelKey: string
   /** The tree's name, as a screen reader says it. */
   name: string
+  nameKey: string
   /** Its "+": a page at the top of this group. */
   add?: string
+  addKey?: string
 }
 
 const GROUPS: Group[] = [
-  { space: "workspace", label: "Workspace", name: "Workspace pages", add: "New page in the workspace" },
-  { space: "shared", label: "Shared with me", name: "Pages shared with me" },
-  { space: "private", label: "Private", name: "Private pages", add: "New private page" },
+  { space: "workspace", label: "Workspace", labelKey: "workspace", name: "Workspace pages", nameKey: "workspacePages", add: "New page in the workspace", addKey: "newPageInWorkspace" },
+  { space: "shared", label: "Shared with me", labelKey: "sharedWithMe", name: "Pages shared with me", nameKey: "pagesSharedWithMe" },
+  { space: "private", label: "Private", labelKey: "private", name: "Private pages", nameKey: "privatePages", add: "New private page", addKey: "newPrivatePage" },
 ]
 
 /**
@@ -150,6 +153,9 @@ export default function DocsTreeGroups({ onOpened, sidebar = false, groups = GRO
       {GROUPS.map((g, i) => {
         const s = states[i]
         const [open, toggle] = opens[i]
+        const label = i18nT(g.labelKey, { defaultValue: g.label })
+        const name = i18nT(g.nameKey, { defaultValue: g.name })
+        const add = g.addKey ? i18nT(g.addKey, { defaultValue: g.add }) : g.add
         // Empty groups stay out of the way; a loading one keeps its place
         // (a skeleton row at the real height) only for the workspace's.
         if (s.empty || (s.loading && g.space !== "workspace")) return null
@@ -161,20 +167,20 @@ export default function DocsTreeGroups({ onOpened, sidebar = false, groups = GRO
                   type="button"
                   onClick={toggle}
                   aria-expanded={open}
-                  aria-label={`${open ? "Fold" : "Open"} ${g.label}`}
+                  aria-label={i18nT(open ? "foldGroup" : "openGroup", { value0: label })}
                   className="flex min-w-0 flex-1 items-center gap-1 rounded-sm text-left text-micro font-medium text-ink-3 outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-brand"
                 >
                   <ChevronDown className={cn("size-3 shrink-0 transition-transform", !open && "-rotate-90")} aria-hidden="true" />
-                  <span className="truncate">{g.label}</span>
+                  <span className="truncate">{label}</span>
                 </button>
               ) : (
-                <span className="flex-1 truncate text-micro font-medium text-ink-3">{g.label}</span>
+                <span className="flex-1 truncate text-micro font-medium text-ink-3">{label}</span>
               )}
               {g.add && (
                 <button
                   type="button"
-                  aria-label={g.add}
-                  title={g.add}
+                  aria-label={add}
+                  title={add}
                   disabled={!!busy}
                   data-touch-target=""
                   onClick={() => void create({ space: g.space, busyKey: `tree:top:${g.space}` })}
@@ -188,7 +194,7 @@ export default function DocsTreeGroups({ onOpened, sidebar = false, groups = GRO
               )}
             </div>
             {/* A group's rows come in their turn (the Pages sheet mounts a group a frame, fluid-06 Fix 3). */}
-            {open && i < groups ? <DocTree space={g.space} label={g.name} onOpened={onOpened} cap={cap} /> : open ? <DocTreeSkeleton rows={2} /> : null}
+            {open && i < groups ? <DocTree space={g.space} label={name} onOpened={onOpened} cap={cap} /> : open ? <DocTreeSkeleton rows={2} /> : null}
           </div>
         )
       })}

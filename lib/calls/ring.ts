@@ -4,6 +4,10 @@ import { isCallPane, paneFromHref, type CallPaneKind, type Pane } from "@/lib/sp
 import type { CallKind } from "@/lib/calls/callRef"
 import type { CallSessionRead } from "@/components/livekit/callState"
 
+type Word = (key: string, options?: { defaultValue?: string; value0?: string | number; value1?: string | number }) => string
+const say = (translate: Word | undefined, key: string, english: string, values?: { value0?: string | number; value1?: string | number }) =>
+  translate ? translate(key, { defaultValue: english, ...values }) : english
+
 // Ring in DMs (slack-06 H2): what MESSAGE_CALL_RING (49) says on the person's
 // own activity topic, and what the web makes of it. Pure: the listener
 // (useMqttMessageHandler) passes each message on as CALL_RING_EVENT, the
@@ -162,19 +166,38 @@ export function facesAt(ring: CallerRing, now: number, inCall: string[]): Ringin
 }
 
 /** The caller's line: a headline, a muted summary of the settled ones, and whether "Ring again" shows (every face settled). Pure. */
-export function ringSummary(faces: RingingFace[]): { headline: string; summary: string; settled: boolean } {
+export function ringSummary(faces: RingingFace[], translate?: Word): { headline: string; summary: string; settled: boolean } {
   const settled = faces.length > 0 && faces.every((f) => f.state !== "ringing")
   if (faces.length === 1) {
     const [f] = faces
     const name = firstNameOf(f.name) || f.name
-    if (f.state === "declined") return { headline: `${name} declined`, summary: "", settled }
-    if (f.state === "no_answer") return { headline: `${name} didn't answer`, summary: "", settled }
-    return { headline: `Ringing ${name}…`, summary: "Up to 30 seconds", settled }
+    if (f.state === "declined") {
+      return { headline: say(translate, "callRingNameDeclined", `${name} declined`, { value0: name }), summary: "", settled }
+    }
+    if (f.state === "no_answer") {
+      return { headline: say(translate, "callRingNameDidntAnswer", `${name} didn't answer`, { value0: name }), summary: "", settled }
+    }
+    return {
+      headline: say(translate, "callRingRingingName", `Ringing ${name}…`, { value0: name }),
+      summary: say(translate, "callUpTo30Seconds", "Up to 30 seconds"),
+      settled,
+    }
   }
   const declined = faces.filter((f) => f.state === "declined").length
   const missed = faces.filter((f) => f.state === "no_answer").length
-  const summary = [declined ? `${declined} declined` : "", missed ? `${missed} didn't answer` : ""].filter(Boolean).join(" · ")
-  return { headline: settled ? "Nobody picked up" : `Ringing ${faces.length} people…`, summary, settled }
+  const summary = [
+    declined ? say(translate, "callRingCountDeclined", `${declined} declined`, { value0: declined }) : "",
+    missed ? say(translate, "callRingCountMissed", `${missed} didn't answer`, { value0: missed }) : "",
+  ]
+    .filter(Boolean)
+    .join(" · ")
+  return {
+    headline: settled
+      ? say(translate, "callRingNobodyPickedUp", "Nobody picked up")
+      : say(translate, "callRingRingingMany", `Ringing ${faces.length} people…`, { value0: faces.length }),
+    summary,
+    settled,
+  }
 }
 
 
@@ -210,26 +233,52 @@ export interface RingGroup {
 const groupLabel = (g: RingGroup | undefined) => g?.name?.trim() || ""
 
 /** The card's line under the name: "Calling you", "Calling Launch crew · 5 people", "Calling a group of 5"; and " · You're in a call" while you are in another. Pure. */
-export function ringLine(ring: Ring, group: RingGroup | undefined, inCall: boolean): string {
+export function ringLine(ring: Ring, group: RingGroup | undefined, inCall: boolean, translate?: Word): string {
   const name = groupLabel(group)
   const n = group?.people
-  const where = ring.resource.kind === "dm" ? "Calling you" : name ? `Calling ${name}${n ? ` · ${n} people` : ""}` : n ? `Calling a group of ${n}` : "Calling a group"
-  return inCall ? `${where} · You're in a call` : where
+  if (ring.resource.kind === "dm") {
+    return inCall
+      ? say(translate, "callRingCallingYouInCall", "Calling you · You're in a call")
+      : say(translate, "callRingCallingYou", "Calling you")
+  }
+  if (name && n) {
+    return inCall
+      ? say(translate, "callRingCallingNamePeopleInCall", `Calling ${name} · ${n} people · You're in a call`, { value0: name, value1: n })
+      : say(translate, "callRingCallingNamePeople", `Calling ${name} · ${n} people`, { value0: name, value1: n })
+  }
+  if (name) {
+    return inCall
+      ? say(translate, "callRingCallingNameInCall", `Calling ${name} · You're in a call`, { value0: name })
+      : say(translate, "callRingCallingName", `Calling ${name}`, { value0: name })
+  }
+  if (n) {
+    return inCall
+      ? say(translate, "callRingCallingGroupCountInCall", `Calling a group of ${n} · You're in a call`, { value0: n })
+      : say(translate, "callRingCallingGroupCount", `Calling a group of ${n}`, { value0: n })
+  }
+  return inCall
+    ? say(translate, "callRingCallingGroupInCall", "Calling a group · You're in a call")
+    : say(translate, "callRingCallingGroup", "Calling a group")
 }
 
 /** What the card says aloud, once: "Maya Rao is calling you", "Maya Rao is calling Launch crew". Pure. */
-export function ringSaid(ring: Ring, group: RingGroup | undefined): string {
-  const where = ring.resource.kind === "dm" ? "you" : groupLabel(group) || "a group"
-  return `${ring.caller.name} is calling ${where}`
+export function ringSaid(ring: Ring, group: RingGroup | undefined, translate?: Word): string {
+  if (ring.resource.kind === "dm") {
+    return say(translate, "callRingSaidYou", `${ring.caller.name} is calling you`, { value0: ring.caller.name })
+  }
+  const name = groupLabel(group)
+  return name
+    ? say(translate, "callRingSaidName", `${ring.caller.name} is calling ${name}`, { value0: ring.caller.name, value1: name })
+    : say(translate, "callRingSaidGroup", `${ring.caller.name} is calling a group`, { value0: ring.caller.name })
 }
 
 /** Decline's or Ring again's refusal in words, never a code; "" for anything else (a lost Decline says nothing: its caller sees "didn't answer"). Pure. */
-export function ringRefusal(status: number | undefined, code: string | undefined): string {
-  if (status === 404) return "That call is over."
-  if (code === "in_call") return "You're already in that call."
-  if (code === "not_in_call") return "Join the call to ring again."
-  if (code === "still_ringing") return "It's still ringing."
-  if (code === "ring_limit") return "This call can't ring anyone again."
+export function ringRefusal(status: number | undefined, code: string | undefined, translate?: Word): string {
+  if (status === 404) return say(translate, "callRingCallOver", "That call is over.")
+  if (code === "in_call") return say(translate, "callRingAlreadyIn", "You're already in that call.")
+  if (code === "not_in_call") return say(translate, "callRingJoinAgain", "Join the call to ring again.")
+  if (code === "still_ringing") return say(translate, "callRingStillRinging", "It's still ringing.")
+  if (code === "ring_limit") return say(translate, "callRingNoMore", "This call can't ring anyone again.")
   return ""
 }
 

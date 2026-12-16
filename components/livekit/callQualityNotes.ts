@@ -12,15 +12,28 @@ export type QualityVerdict = "fine" | "network" | "cpu" | "other_side" | "unknow
 /** One person's verdict as the server answers it. */
 type PersonQuality = { identity: string; verdict: QualityVerdict }
 
+type Word = (key: string, options?: { defaultValue?: string }) => string
+const say = (translate: Word | undefined, key: string, english: string) =>
+  translate ? translate(key, { defaultValue: english }) : english
+
 /** The words under a name for a verdict worth saying, and what they mean; nothing for fine or too little to tell. Pure. */
-export function qualityNote(v: QualityVerdict | undefined): { label: string; detail: string } | null {
+export function qualityNote(v: QualityVerdict | undefined, translate?: Word): { label: string; detail: string } | null {
   switch (v) {
     case "network":
-      return { label: "Weak connection", detail: "Their network is holding the call back: lost packets, a long round trip or too little bandwidth." }
+      return {
+        label: say(translate, "callQualityNetworkLabel", "Weak connection"),
+        detail: say(translate, "callQualityNetworkDetail", "Their network is holding the call back: lost packets, a long round trip or too little bandwidth."),
+      }
     case "cpu":
-      return { label: "Computer struggling", detail: "Their computer is holding the call back: it's too busy to send at full quality." }
+      return {
+        label: say(translate, "callQualityCpuLabel", "Computer struggling"),
+        detail: say(translate, "callQualityCpuDetail", "Their computer is holding the call back: it's too busy to send at full quality."),
+      }
     case "other_side":
-      return { label: "Video freezing", detail: "Their own connection and computer are fine; video reaching them from others is freezing." }
+      return {
+        label: say(translate, "callQualityVideoLabel", "Video freezing"),
+        detail: say(translate, "callQualityVideoDetail", "Their own connection and computer are fine; video reaching them from others is freezing."),
+      }
   }
   return null
 }

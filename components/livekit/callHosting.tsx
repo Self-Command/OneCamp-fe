@@ -50,30 +50,53 @@ export function targetOf(p: Participant): CallTarget & { name: string } {
 }
 
 /** What an action did, in words, when nothing on the screen shows it. Pure. */
-export function actionDone(action: CallAction, name: string | undefined, affected: number): string | null {
+type Word = (key: string, options?: { defaultValue?: string; value0?: string | number }) => string
+const say = (translate: Word | undefined, key: string, english: string, value0?: string | number) =>
+  translate ? translate(key, { defaultValue: english, value0 }) : english
+
+export function actionDone(action: CallAction, name: string | undefined, affected: number, translate?: Word): string | null {
+  const rawThem = name ?? "them"
+  const them = name ?? say(translate, "callThem", "them")
   switch (action) {
     case "ask_unmute":
-      return `Asked ${name ?? "them"} to unmute`
+      return say(translate, "callActionAskedUnmute", `Asked ${rawThem} to unmute`, them)
     case "ask_all_unmute":
-      return affected > 0 ? `Asked ${affected === 1 ? "1 person" : `${affected} people`} to unmute` : "Everyone's microphone is already on"
+      if (affected === 0) return say(translate, "callActionEveryoneMicOn", "Everyone's microphone is already on")
+      return affected === 1
+        ? say(translate, "callActionAskedOneUnmute", "Asked 1 person to unmute")
+        : say(translate, "callActionAskedManyUnmute", `Asked ${affected} people to unmute`, affected)
     case "mute_all":
-      return affected > 0 ? `Muted ${affected === 1 ? "1 person" : `${affected} people`}` : "Everyone is already muted"
+      if (affected === 0) return say(translate, "callActionEveryoneMuted", "Everyone is already muted")
+      return affected === 1
+        ? say(translate, "callActionMutedOne", "Muted 1 person")
+        : say(translate, "callActionMutedMany", `Muted ${affected} people`, affected)
     case "make_cohost":
-      return `${name ?? "They"} can now run the call with you`
+      return say(translate, "callActionCanCohost", `${name ?? "They"} can now run the call with you`, name ?? say(translate, "callThey", "They"))
     case "remove":
-      return `${name ?? "They"} left the call`
+      return say(translate, "callActionLeftCall", `${name ?? "They"} left the call`, name ?? say(translate, "callThey", "They"))
     case "lower_hand":
-      return `Lowered ${name ? `${name}'s` : "their"} hand`
+      return name
+        ? say(translate, "callActionLoweredHandByName", `Lowered ${name}'s hand`, name)
+        : say(translate, "callActionLoweredTheirHand", "Lowered their hand")
     case "lower_all_hands":
-      return affected > 0 ? `Lowered ${affected === 1 ? "1 hand" : `${affected} hands`}` : null
+      if (affected === 0) return null
+      return affected === 1
+        ? say(translate, "callActionLoweredOneHand", "Lowered 1 hand")
+        : say(translate, "callActionLoweredManyHands", `Lowered ${affected} hands`, affected)
     case "admit":
-      return `${name ?? "They"} can join now`
+      return say(translate, "callActionCanJoin", `${name ?? "They"} can join now`, name ?? say(translate, "callThey", "They"))
     case "deny":
-      return `${name ?? "They"} wasn't let in`
+      return say(translate, "callActionWasntLetIn", `${name ?? "They"} wasn't let in`, name ?? say(translate, "callThey", "They"))
     case "admit_all":
-      return affected > 0 ? `Let ${affected === 1 ? "1 person" : `${affected} people`} in` : "Nobody was waiting"
+      if (affected === 0) return say(translate, "callActionNobodyWaiting", "Nobody was waiting")
+      return affected === 1
+        ? say(translate, "callActionLetOneIn", "Let 1 person in")
+        : say(translate, "callActionLetManyIn", `Let ${affected} people in`, affected)
     case "undo_guests":
-      return affected > 0 ? `Took back ${affected === 1 ? "1 change" : `${affected} changes`} guests made` : "Guests haven't changed the board"
+      if (affected === 0) return say(translate, "callActionNoGuestChanges", "Guests haven't changed the board")
+      return affected === 1
+        ? say(translate, "callActionTookBackOneChange", "Took back 1 change guests made")
+        : say(translate, "callActionTookBackManyChanges", `Took back ${affected} changes guests made`, affected)
     case "mute_on_entry":
     case "hold":
       // A lasting switch: it shows what was done, and everyone else hears it from the server.
@@ -113,7 +136,7 @@ export function useHostActions(sessionId: string | undefined) {
           minutes: opts.minutes,
           text: opts.text,
         })
-        const done = action === "allow" && opts.what ? letThroughDone(opts.what, opts.name, !!opts.on) : actionDone(action, opts.name, affected)
+        const done = action === "allow" && opts.what ? letThroughDone(opts.what, opts.name, !!opts.on, i18nT) : actionDone(action, opts.name, affected, i18nT)
         if (done) callToast({ title: done })
         return true
       } catch (e) {
@@ -177,6 +200,7 @@ export function useHostActions(sessionId: string | undefined) {
  * is kept for the end screen (endedBy).
  */
 export function useControlNotices(room: Room, endedBy: React.MutableRefObject<string | null | undefined>) {
+  const { t: i18nT } = useTranslation()
   React.useEffect(() => {
     // Whose board was last on the stage: the room's metadata can say none
     // already when the packet saying why it left arrives. Read again at
@@ -194,13 +218,13 @@ export function useControlNotices(room: Room, endedBy: React.MutableRefObject<st
       if (hold) {
         // Whether it holds you: not while you run the call or are let through it.
         const holdsYou = heldFor(new Set([hold.what]), partOf(room.localParticipant.attributes)).has(hold.what)
-        const { title, detail } = holdNotice(hold, holdsYou)
+        const { title, detail } = holdNotice(hold, holdsYou, i18nT)
         callToast({ title, description: detail, tone: "info" })
         return
       }
       const board = readBoardPacket(payload, participant)
       if (board) {
-        const notice = boardNotice(board, { mine: boardBy === room.localParticipant.identity, myName: room.localParticipant.name })
+        const notice = boardNotice(board, { mine: boardBy === room.localParticipant.identity, myName: room.localParticipant.name }, i18nT)
         if (notice) callToast({ title: notice.title, tone: "info" })
         return
       }
@@ -210,7 +234,7 @@ export function useControlNotices(room: Room, endedBy: React.MutableRefObject<st
         endedBy.current = p.by ?? null
         return
       }
-      const { title, detail } = controlNotice(p)
+      const { title, detail } = controlNotice(p, i18nT)
       if (p.t === "ask_unmute") {
         void import("./unmuteToast").then((m) => m.askToUnmute(room, title, detail, p.by))
         return
@@ -225,7 +249,7 @@ export function useControlNotices(room: Room, endedBy: React.MutableRefObject<st
       room.off(RoomEvent.RoomMetadataChanged, onMeta)
       room.off(RoomEvent.DataReceived, onData)
     }
-  }, [room, endedBy])
+  }, [room, endedBy, i18nT])
 }
 
 export type CallAct = ReturnType<typeof useHostActions>["act"]

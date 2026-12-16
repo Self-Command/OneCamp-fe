@@ -93,8 +93,8 @@ function Filter<T extends string>({ label, options, value, onPick }: { label: st
 function SyncRow({ row, unfinished, onBreak, onRetry }: { row: LedgerRow; unfinished: boolean; onBreak: () => void; onRetry: () => Promise<void> }) {
     const { t: i18nT } = useTranslation();
   
-  const w = rowWords(row)
-  const name = nameOf(row.person)
+  const w = rowWords(row, Date.now(), i18nT)
+  const name = nameOf(row.person, i18nT)
   const badge = BADGE[w.state]
   const [retrying, setRetrying] = React.useState(false)
   const counts = [w.refusals, w.deadSends].filter(Boolean)
@@ -232,16 +232,16 @@ export function CalendarSyncCard({ http }: { http: SyncLedgerHttp }) {
     // Said as the server will say it (error_class), before any read.
     setRows((list) => list?.map((r) => (r.id === row.id ? { ...r, state: "broken", error_class: "admin_disconnected" } : r)) ?? list)
     mark(row.id, outcome === "unfinished")
-    setNotice(outcome === "broken" ? i18nT("disconnectedSSync", { value0: (nameOf(row.person)), value1: (rowWords(row).provider) }) : "")
+    setNotice(outcome === "broken" ? i18nT("disconnectedSSync", { value0: (nameOf(row.person, i18nT)), value1: (rowWords(row, Date.now(), i18nT).provider) }) : "")
   }
   // The app's one confirm, as the feeds card asks. It says first what a Google
   // break also ends (CR-448 NB2). Refusals other than 404, 500 and a codeless
   // 503 throw (breakLink), and the confirm says them in place.
   const askBreak = (row: LedgerRow) => {
-    const first = firstOf(row.person)
+    const first = firstOf(row.person, i18nT)
     confirm({
-      title: i18nT("disconnectSSync2", { value0: (first), value1: (rowWords(row).provider) }),
-      description: breakWarning(row.provider, first),
+      title: i18nT("disconnectSSync2", { value0: (first), value1: (rowWords(row, Date.now(), i18nT).provider) }),
+      description: breakWarning(row.provider, first, i18nT),
       confirmText: i18nT("disconnectSync"),
       destructive: true,
       onConfirm: async () => settle(row, await breakLink(http, row.id)),

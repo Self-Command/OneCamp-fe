@@ -13,6 +13,10 @@ import { busFor, NO_BUS, type PaletteEntry } from './commandBus'
 import { chordGlyphs } from './shortcuts'
 import type { ActionContext, EditorKind, SlashEntry, Surface, SurfaceAction, TurnIntoEntry } from './types'
 
+type Word = (key: string, options?: { defaultValue?: string }) => string
+const word = (t: Word | undefined, key: string | undefined, fallback: string) =>
+  t && key ? t(key, { defaultValue: fallback }) : fallback
+
 /** The "/" menu's sections, in the order an unfiltered menu shows them. */
 const SLASH_SECTIONS = ['Commands', 'Recent', 'Basic', 'Media and embeds', 'AI', 'Format']
 
@@ -54,7 +58,9 @@ export function slashItemsFor(kind: EditorKind, gate: EditionGate): SlashItem[] 
         item: {
           id: action.id,
           title: action.label,
+          titleKey: action.labelKey,
           description: action.description ?? action.label,
+          descriptionKey: action.descriptionKey ?? (action.description ? undefined : action.labelKey),
           aliases: action.aliases,
           icon: action.icon ?? (() => null),
           section: action.group,
@@ -79,7 +85,9 @@ function slashItemOf(entry: SlashEntry, specId: string): SlashItem {
   return {
     id: entry.id ?? specId,
     title: entry.title,
+    titleKey: entry.titleKey,
     description: entry.description,
+    descriptionKey: entry.descriptionKey,
     icon: entry.icon,
     section: entry.section,
     kbd: entry.kbd,
@@ -100,16 +108,19 @@ export function turnIntoFor(gate: EditionGate, kind: EditorKind = 'doc'): Array<
 }
 
 /** What a block that holds no text is called ("Page", "Image"): its spec's label, else its first "/" entry's title. */
-export function blockLabelFor(nodeName: string, gate: EditionGate, kind: EditorKind = 'doc'): string | undefined {
+export function blockLabelFor(nodeName: string, gate: EditionGate, kind: EditorKind = 'doc', t?: Word): string | undefined {
   const spec = blocksFor(kind, gate).find((b) => b.schema.some((e) => e.kind === 'node' && e.name === nodeName))
-  return spec?.label ?? spec?.slash?.[0]?.title
+  const slash = spec?.slash?.[0]
+  if (spec?.label) return word(t, spec.labelKey, spec.label)
+  if (slash) return word(t, slash.titleKey, slash.title)
+  return undefined
 }
 
 /** The name of the block the caret is in ("Text", "Heading 2"…). */
-export function currentTurnIntoLabel(editor: Editor, entries: TurnIntoEntry[]): string {
+export function currentTurnIntoLabel(editor: Editor, entries: TurnIntoEntry[], t?: Word): string {
   const asked = [...entries].sort((a, b) => (a.detect ?? 50) - (b.detect ?? 50))
-  for (const t of asked) if (t.isActive(editor)) return t.label
-  return 'Text'
+  for (const entry of asked) if (entry.isActive(editor)) return word(t, entry.labelKey, entry.label)
+  return word(t, 'text', 'Text')
 }
 
 /** An action as one surface draws it, in the context it would run in. */
@@ -138,7 +149,12 @@ interface ActionGroup {
  * asked (a broken package's item never takes the menu with it). A group of
  * only destructive actions comes last, whatever the order says.
  */
-export function actionGroupsFor(surface: Surface, ctx: ActionContext, groupOrder: string[] = [], options: { disabled?: 'hide' | 'show' } = {}): ActionGroup[] {
+export function actionGroupsFor(
+  surface: Surface,
+  ctx: ActionContext,
+  groupOrder: string[] = [],
+  options: { disabled?: 'hide' | 'show'; t?: Word } = {},
+): ActionGroup[] {
   const groups: ActionGroup[] = []
   for (const action of actionsFor(surface, ctx.gate ?? { ai: false })) {
     let shown: ShownAction
@@ -146,9 +162,11 @@ export function actionGroupsFor(surface: Surface, ctx: ActionContext, groupOrder
       if (action.isVisible && !action.isVisible(ctx)) continue
       const enabled = action.isEnabled ? !!action.isEnabled(ctx) : true
       if (!enabled && options.disabled !== 'show') continue
+      const rawLabel = action.labelFor?.(ctx) ?? action.label
+      const labelKey = action.labelKeyFor?.(ctx) ?? action.labelKey
       shown = {
         action,
-        label: action.labelFor?.(ctx) ?? action.label,
+        label: word(options.t, labelKey, rawLabel),
         icon: action.iconFor?.(ctx) ?? action.icon,
         checked: action.isChecked ? !!action.isChecked(ctx) : undefined,
         enabled,
@@ -178,8 +196,8 @@ export function actionGroupsFor(surface: Surface, ctx: ActionContext, groupOrder
  * lists them: what is disabled now is left out, a toggle reads as it would in
  * More, and each carries its keys.
  */
-export function paletteEntriesFor(ctx: ActionContext, groupOrder: string[] = []): PaletteEntry[] {
-  return actionGroupsFor('palette', ctx, groupOrder).flatMap((g) =>
+export function paletteEntriesFor(ctx: ActionContext, groupOrder: string[] = [], t?: Word): PaletteEntry[] {
+  return actionGroupsFor('palette', ctx, groupOrder, { t }).flatMap((g) =>
     g.actions.map((a) => ({
       id: a.action.id,
       label: a.label,

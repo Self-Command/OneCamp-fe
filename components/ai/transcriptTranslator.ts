@@ -101,9 +101,18 @@ export function exportWait(error: unknown): ExportWait | null {
     return null
 }
 
-export function exportWaitWords(wait: ExportWait): string {
-    if ("retryAfter" in wait) return `The AI is busy; trying again in ${wait.retryAfter} s`
-    return wait.pending === null ? "Translating…" : `Translating… ${wait.pending} ${wait.pending === 1 ? "line" : "lines"} to go`
+type Word = (key: string, options?: { defaultValue?: string; value0?: string | number }) => string
+const say = (translate: Word | undefined, key: string, english: string, value0?: string | number) =>
+    translate ? translate(key, { defaultValue: english, value0 }) : english
+
+export function exportWaitWords(wait: ExportWait, translate?: Word): string {
+    if ("retryAfter" in wait) {
+        return say(translate, "transcriptAiBusyRetry", `The AI is busy; trying again in ${wait.retryAfter} s`, wait.retryAfter)
+    }
+    if (wait.pending === null) return say(translate, "transcriptTranslating", "Translating…")
+    return wait.pending === 1
+        ? say(translate, "transcriptTranslatingOne", "Translating… 1 line to go")
+        : say(translate, "transcriptTranslatingMany", `Translating… ${wait.pending} lines to go`, wait.pending)
 }
 
 /**
@@ -111,10 +120,10 @@ export function exportWaitWords(wait: ExportWait): string {
  * language this edition or member can't have (400) are the server's own
  * sentence, only the first worth another try; anything else as any export's.
  */
-export function exportInFailure(error: unknown): { words: string; retry: boolean } {
+export function exportInFailure(error: unknown, translate?: Word): { words: string; retry: boolean } {
     const status = apiErrorStatus(error)
     const said = status === 409 || status === 400 ? refusalReason(error) : undefined
-    return said ? { words: said, retry: status === 409 } : exportFailure(error)
+    return said ? { words: said, retry: status === 409 } : exportFailure(error, translate)
 }
 
 /**
@@ -124,7 +133,7 @@ export function exportInFailure(error: unknown): { words: string; retry: boolean
  * start inside EXPORT_CAP_MS (failed, retry). stop() is Cancel, or the menu
  * closed: an ask still out then says nothing when it answers (CR-443).
  */
-export const exportIn: ExportIn = (save, { waiting, done, failed }) => {
+export const exportIn: ExportIn = (save, { waiting, done, failed }, translate) => {
     let off = false
     const ask = async (): Promise<PollAnswer> => {
         try {
@@ -135,10 +144,10 @@ export const exportIn: ExportIn = (save, { waiting, done, failed }) => {
             if (off) return 0
             const wait = exportWait(e)
             if (!wait) {
-                failed(exportInFailure(e))
+                failed(exportInFailure(e, translate))
                 return undefined
             }
-            waiting(exportWaitWords(wait))
+            waiting(exportWaitWords(wait, translate))
             return "retryAfter" in wait ? wait : Math.max(1, wait.pending ?? 1)
         }
     }
@@ -154,6 +163,8 @@ export const exportIn: ExportIn = (save, { waiting, done, failed }) => {
 }
 
 /** What the panel says of a read in a language: the lines still to go, then the server's model, as it wrote it, and nothing more. */
-export function translationWords({ model, pending }: TranscriptTranslation): string {
-    return pending > 0 ? `Translating… ${pending} to go` : `Translated by ${model}`
+export function translationWords({ model, pending }: TranscriptTranslation, translate?: Word): string {
+    return pending > 0
+        ? say(translate, "transcriptTranslatingPending", `Translating… ${pending} to go`, pending)
+        : say(translate, "transcriptTranslatedBy", `Translated by ${model}`, model)
 }

@@ -112,14 +112,14 @@ export function DocCommentMessageLongPressDrawer({ drawerOpenState, deleteMessag
 
                             <DrawerActionLink
                                 onLinkClick={handleCopyClick}
-                                linkText={'Copy text'}
+                                linkText={i18nT("copyText")}
                                 Icon={Type}
                             />
 
                             {isOwner && (
                                 <DrawerActionLink
                                     onLinkClick={handleEditClick}
-                                    linkText={'Edit comment'}
+                                    linkText={i18nT("editComment")}
                                     Icon={Pencil}
                                 />
                             )}
@@ -133,7 +133,7 @@ export function DocCommentMessageLongPressDrawer({ drawerOpenState, deleteMessag
 
                                 <DrawerDestructiveActionLink
                                     onLinkClick={handleDeleteClick}
-                                    linkText={'Delete comment'}
+                                    linkText={i18nT("deleteComment")}
                                     Icon={Trash2}
                                 />
 

@@ -116,7 +116,7 @@ export function CaptionsNotice({
       data={{ "data-captions-notice": "" }}
       mark={<Captions className="size-4 shrink-0 text-[#A8ABB1]" aria-hidden />}
       title={transcription.by ? i18nT("turnedOnCaptions", { value0: (transcription.by) }) : i18nT("captionsAreOn")}
-      body={captionsWhereText(transcription)}
+      body={captionsWhereText(transcription, i18nT)}
       onDismiss={onDismiss}
       onLeave={onLeave}
       asks={asks}

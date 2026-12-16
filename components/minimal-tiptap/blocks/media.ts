@@ -21,6 +21,8 @@ import { OffloadEmbeddedImages } from "../extensions/offload-embedded-images/off
 import { EVERY_EDITOR, ORDER, SLASH_ORDER } from "./kinds"
 
 const publicUrl = (objectUuid: string) => `${process.env.NEXT_PUBLIC_BACKEND_URL?.replace(/\/$/, "") || ""}${GetEndpointUrl.PublicAttachmentURL}/${objectUuid}`
+const say = (ctx: BlockContext, key: string, english: string) =>
+  ctx.t ? ctx.t(key, { defaultValue: english }) : english
 
 /** The default upload: a public attachment. Never falls back to embedding the bytes. */
 async function uploadPublic(ctx: BlockContext, file: File, options?: ImageUploadOptions): Promise<{ id: string; src: string }> {
@@ -40,7 +42,11 @@ async function uploadPublic(ctx: BlockContext, file: File, options?: ImageUpload
     // be stored in the body and indexed as text (one such doc stopped the
     // search node). A failed image the author can retry is far better.
     console.error("Default image upload failed", error)
-    ctx.toast({ title: "Couldn’t add the image", description: "The upload didn’t go through. Check your connection and try again.", variant: "destructive" })
+    ctx.toast({
+      title: say(ctx, "couldnTAddTheImage", "Couldn’t add the image"),
+      description: say(ctx, "imageUploadFailedDetail", "The upload didn’t go through. Check your connection and try again."),
+      variant: "destructive",
+    })
     throw error instanceof Error ? error : new Error("image upload failed")
   }
 }
@@ -71,7 +77,11 @@ registerBlock({
       allowBase64: true,
       uploadFn: async (file, _editor, options) => (ctx.uploadFnRef?.current ? ctx.uploadFnRef.current(file, options) : uploadPublic(ctx, file, options)),
       onValidationError(errors) {
-        errors.forEach((error) => ctx.toast({ title: "Image validation error", description: error.reason, variant: "destructive" }))
+        errors.forEach((error) => ctx.toast({
+          title: say(ctx, "imageValidationError", "Image validation error"),
+          description: error.reason,
+          variant: "destructive",
+        }))
       },
     }),
   ],
@@ -109,7 +119,11 @@ registerBlock({
       onDrop: (editor, files, pos) => (ctx.onActionFilesRef?.current ? ctx.onActionFilesRef.current(files, pos) : place(editor, files, pos)),
       onPaste: (editor, files) => (ctx.onActionFilesRef?.current ? ctx.onActionFilesRef.current(files) : place(editor, files)),
       onValidationError: (errors) => {
-        errors.forEach((error) => ctx.toast({ title: "Image validation error", description: error.reason, variant: "destructive" }))
+        errors.forEach((error) => ctx.toast({
+          title: say(ctx, "imageValidationError", "Image validation error"),
+          description: error.reason,
+          variant: "destructive",
+        }))
       },
     }),
   ],
@@ -135,7 +149,11 @@ registerBlock({
         return publicUrl(res.data.object_uuid)
       },
       onError: (message: string) => {
-        ctx.toast({ title: "Image stayed embedded", description: message, variant: "destructive" })
+        ctx.toast({
+          title: say(ctx, "imageStayedEmbedded", "Image stayed embedded"),
+          description: message,
+          variant: "destructive",
+        })
       },
     }),
   ],

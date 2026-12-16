@@ -20,7 +20,7 @@ import type { UserProfileInterface } from "@/types/user"
 import type { AttachmentMediaReq } from "@/types/attachment"
 import { openUI, closeUI } from "@/store/slice/uiSlice"
 import { useCopyToClipboard } from "@/hooks/useCopyToClipboard"
-import { COPIED } from "@/lib/chat/messageActionLabels"
+import { useTranslation } from "@/lib/utils/i18n"
 import { removeHtmlTags } from "@/lib/utils/removeHtmlTags"
 import { useUserInfoState } from "@/hooks/useUserInfoState";
 import { makeTaskAction } from "@/lib/task/makeTaskAction";
@@ -55,6 +55,7 @@ const ChannelMessageMobileComponent = ({
                                            arrived = false,
                                        }: ChannelMessageProps) => {
     const dispatch = useDispatch()
+    const { t: i18nT } = useTranslation()
 
     const router = useAppRouter()
 
@@ -102,7 +103,7 @@ const ChannelMessageMobileComponent = ({
     const copyPostText = useCallback(() => {
         const t = removeHtmlTags(postText)
 
-        copyToClipboard.copy(t, COPIED.text)
+        copyToClipboard.copy(t, i18nT("textCopied"))
     }, [postText, copyToClipboard])
 
     const handleReply = useCallback(() => {

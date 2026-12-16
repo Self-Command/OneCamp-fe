@@ -4,6 +4,11 @@ import { StatusDot } from "@/components/ui/statusWord"
 import type { ComponentType } from "react"
 import type { AskedNoticeProps } from "./AskedNotice"
 import { CallNotice } from "./CallNotice"
+import { useTranslation } from "@/lib/utils/i18n"
+
+type Word = (key: string, options?: { defaultValue?: string; value0?: string | number }) => string
+const say = (translate: Word | undefined, key: string, english: string, value0?: string | number) =>
+  translate ? translate(key, { defaultValue: english, value0 }) : english
 
 // A recording asks first and tells everyone (CALLS-07), as captions do: the
 // person who records reads what it means before it starts, and everyone else
@@ -24,7 +29,7 @@ import { CallNotice } from "./CallNotice"
  * skips a call too short to sum up, so none promises one.
  * Otherwise every word is as it was. Pure.
  */
-export function recordingWords({ place, by, transcript, summary }: { place?: string; by?: string; transcript?: boolean; summary?: boolean }): {
+export function recordingWords({ place, by, transcript, summary }: { place?: string; by?: string; transcript?: boolean; summary?: boolean }, translate?: Word): {
   confirm: { title: string; description: string; confirmText: string }
   title: string
   body: string
@@ -32,23 +37,30 @@ export function recordingWords({ place, by, transcript, summary }: { place?: str
 } {
   const withIt = transcript ? ", with a transcript" : ""
   const sums = !!transcript && !!summary
-  const title = by ? `${by} started recording` : "Recording started"
+  const title = by ? say(translate, "recordingStartedBy", `${by} started recording`, by) : say(translate, "toastRecordingStarted", "Recording started")
   const channel = place?.startsWith("in #") ? place.slice(3) : undefined
-  const people = place?.startsWith("with ") ? `your conversation ${place}` : undefined
+  const person = place?.startsWith("with ") ? place.slice(5) : undefined
+  const people = person ? `your conversation ${place}` : undefined
   const goes = channel
     ? `goes to ${channel}'s recordings, where its members can watch it`
     : people
       ? `goes to ${people}, where only the people in it can watch it`
       : "stays with this conversation, for the people in it"
+  const kind = channel ? "Channel" : person ? "People" : "None"
+  const variant = sums ? "Summary" : transcript ? "Transcript" : "NoTranscript"
+  const value0 = channel ?? person
+  const confirmDescription = `Everyone in it is told, and can leave. The recording${withIt}${withIt && ","} ${goes}.${sums ? ` After the call, an AI summary is posted ${channel ? `in ${channel}` : "there"} if there's enough to sum up.` : ""}`
+  const body = `Everything said and shown from now is recorded${withIt}. The recording ${goes}.${sums ? ` An AI summary may follow in ${channel ?? people ?? "this conversation"}.` : ""} Leave if you don't want to be in it.`
+  const said = `${title}${withIt}${sums ? ". An AI summary may follow" : ""}`
   return {
     confirm: {
-      title: "Record this call?",
-      description: `Everyone in it is told, and can leave. The recording${withIt}${withIt && ","} ${goes}.${sums ? ` After the call, an AI summary is posted ${channel ? `in ${channel}` : "there"} if there's enough to sum up.` : ""}`,
-      confirmText: "Start recording",
+      title: say(translate, "recordThisCall", "Record this call?"),
+      description: say(translate, `recordingConfirm${kind}${variant}`, confirmDescription, value0),
+      confirmText: say(translate, "startRecording", "Start recording"),
     },
     title,
-    body: `Everything said and shown from now is recorded${withIt}. The recording ${goes}.${sums ? ` An AI summary may follow in ${channel ?? people ?? "this conversation"}.` : ""} Leave if you don't want to be in it.`,
-    said: `${title}${withIt}${sums ? ". An AI summary may follow" : ""}`,
+    body: say(translate, `recordingBody${kind}${variant}`, body, value0),
+    said: say(translate, sums ? "recordingSaidSummary" : transcript ? "recordingSaidTranscript" : "recordingSaidBase", said, title),
   }
 }
 
@@ -90,7 +102,8 @@ export function seenAfter(seen: RecordingSeen | null, on: boolean, was: boolean,
  * call says who started recording to a screen reader).
  */
 export function RecordingNotice({ place, by, transcript, summary, onDismiss, onLeave, asks, failed, busy }: { place?: string; by?: string; transcript?: boolean; summary?: boolean; onDismiss: () => void; onLeave: () => void; asks?: ComponentType<AskedNoticeProps>; failed?: boolean; busy?: boolean }) {
-  const words = recordingWords({ place, by, transcript, summary })
+  const { t: i18nT } = useTranslation()
+  const words = recordingWords({ place, by, transcript, summary }, i18nT)
   return (
     <CallNotice
       data={{ "data-recording-notice": "" }}

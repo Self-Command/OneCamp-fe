@@ -20,6 +20,7 @@ import { openSuggestion, setSuggesting, suggestStateOf } from "./suggestMode"
 registerAction({
   id: "text.suggest",
   label: "Suggest edit",
+  labelKey: "actionSuggestEdit",
   icon: SquarePen,
   group: "comment",
   order: 20,
@@ -41,7 +42,9 @@ registerAction({
 registerAction({
   id: "doc.suggestions",
   label: "Suggestions",
+  labelKey: "actionSuggestions",
   description: "Every suggested change, to review",
+  descriptionKey: "actionSuggestionsDesc",
   aliases: ["suggested edits", "proposals", "review changes"],
   icon: GitPullRequest,
   group: "doc",
@@ -56,8 +59,11 @@ const suggesting = (ctx: { editor: Parameters<typeof suggestStateOf>[0] }) => su
 registerAction({
   id: "doc.suggesting",
   label: "Suggest changes",
+  labelKey: "actionSuggestChanges",
   labelFor: (ctx) => (suggesting(ctx) ? "Stop suggesting" : "Suggest changes"),
+  labelKeyFor: (ctx) => (suggesting(ctx) ? "actionStopSuggesting" : "actionSuggestChanges"),
   description: "What you change becomes a suggestion to accept or decline",
+  descriptionKey: "actionSuggestChangesDesc",
   aliases: ["suggesting", "suggest mode", "editing mode"],
   icon: SquarePen,
   iconFor: (ctx) => (suggesting(ctx) ? Pencil : SquarePen),

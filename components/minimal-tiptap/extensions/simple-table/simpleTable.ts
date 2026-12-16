@@ -34,6 +34,7 @@ declare module "@tiptap/core" {
 
 /** A cell's colour is one of the doc's colours, by name (B2's lib/docColours.ts). */
 export type CellColour = DocColour
+type Word = (key: string, options?: { defaultValue?: string }) => string
 
 /** A column with no width of its own is at least this wide (px). */
 export const CELL_MIN_WIDTH = 120
@@ -103,6 +104,7 @@ export interface TableViewParts {
   table: HTMLTableElement
   editor: Editor
   getPos(): number | undefined
+  t?: Word
 }
 
 /**
@@ -132,6 +134,7 @@ class TableView implements NodeView {
     private node: PMNode,
     private readonly editor: Editor,
     private readonly getPos: () => number | undefined,
+    private readonly t?: Word,
   ) {
     this.dom = document.createElement("div")
     this.dom.className = "tableWrapper doc-table"
@@ -143,9 +146,10 @@ class TableView implements NodeView {
     this.colgroup = this.table.appendChild(document.createElement("colgroup"))
     this.contentDOM = this.table.appendChild(document.createElement("tbody"))
     if (editor.isEditable) {
+      const say = (key: string, english: string) => (this.t ? this.t(key, { defaultValue: english }) : english)
       for (const [side, label] of [
-        ["row", "Add a row"],
-        ["column", "Add a column"],
+        ["row", say("addARow", "Add a row")],
+        ["column", say("addAColumn", "Add a column")],
       ] as const) {
         const b = this.frame.appendChild(document.createElement("button"))
         b.type = "button"
@@ -173,7 +177,7 @@ class TableView implements NodeView {
   }
 
   parts(): TableViewParts {
-    return { dom: this.dom, frame: this.frame, table: this.table, editor: this.editor, getPos: this.getPos }
+    return { dom: this.dom, frame: this.frame, table: this.table, editor: this.editor, getPos: this.getPos, t: this.t }
   }
 
   private layout() {
@@ -203,8 +207,15 @@ class TableView implements NodeView {
   }
 }
 
-export const Table = Node.create({
+interface TableOptions {
+  t?: Word
+}
+
+export const Table = Node.create<TableOptions>({
   name: "table",
+  addOptions() {
+    return { t: undefined }
+  },
   group: "block",
   content: "tableRow+",
   isolating: true,
@@ -222,7 +233,7 @@ export const Table = Node.create({
     return ["table", mergeAttributes(HTMLAttributes), ["colgroup", {}, ...cols], ["tbody", 0]]
   },
   addNodeView() {
-    return ({ node, editor, getPos }) => new TableView(node, editor, () => (typeof getPos === "function" ? getPos() : undefined))
+    return ({ node, editor, getPos }) => new TableView(node, editor, () => (typeof getPos === "function" ? getPos() : undefined), this.options.t)
   },
 })
 
@@ -338,6 +349,7 @@ const TableKeys = Extension.create({
 })
 
 export const SIMPLE_TABLE = [Table, TableRow, TableHeader, TableCell, TableKeys]
+export const simpleTableExtensions = (t?: Word) => [Table.configure({ t }), TableRow, TableHeader, TableCell, TableKeys]
 
 /** Where the table holding the caret starts, if one does. */
 function tableAtCaret(editor: Editor): number | undefined {

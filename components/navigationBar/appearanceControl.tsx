@@ -20,19 +20,19 @@ import { useSlidingKnob } from "@/lib/hub/slidingKnob"
 import { cn } from "@/lib/utils/helpers/cn"
 
 const MODES = [
-  { id: "light", label: "Light" },
-  { id: "dark", label: "Dark" },
-  { id: "system", label: "System" },
+  { id: "light", label: "Light", labelKey: "light" },
+  { id: "dark", label: "Dark", labelKey: "dark" },
+  { id: "system", label: "System", labelKey: "system2" },
 ] as const
 
 /** The six swatches, each a theme in app/themes.css, with the colour its circle shows. */
 export const SWATCHES = [
-  { id: "onecamp", label: "Camp", color: "oklch(0.5808 0.1764 40.35)" },
-  { id: "blue", label: "Blue", color: "oklch(0.55 0.19 258)" },
-  { id: "green", label: "Green", color: "oklch(0.56 0.14 150)" },
-  { id: "violet", label: "Violet", color: "oklch(0.54 0.2 292)" },
-  { id: "rose", label: "Rose", color: "oklch(0.58 0.2 12)" },
-  { id: "slate", label: "Slate", color: "oklch(0.45 0.03 257)" },
+  { id: "onecamp", label: "Camp", labelKey: "themeCamp", color: "oklch(0.5808 0.1764 40.35)" },
+  { id: "blue", label: "Blue", labelKey: "accentBlue", color: "oklch(0.55 0.19 258)" },
+  { id: "green", label: "Green", labelKey: "accentGreen", color: "oklch(0.56 0.14 150)" },
+  { id: "violet", label: "Violet", labelKey: "accentViolet", color: "oklch(0.54 0.2 292)" },
+  { id: "rose", label: "Rose", labelKey: "accentRose", color: "oklch(0.58 0.2 12)" },
+  { id: "slate", label: "Slate", labelKey: "accentSlate", color: "oklch(0.45 0.03 257)" },
 ] as const
 
 /** Runs a theme change inside a view transition when the browser has one and motion is welcome. */
@@ -82,7 +82,7 @@ export function AppearanceControl({ className, more }: { className?: string; mor
               onClick={() => withViewTransition(() => setTheme(m.id))}
               className={cn("relative z-[1] rounded-[5px] text-meta font-medium transition-colors focus-visible:outline-2 focus-visible:outline-brand", on ? "text-foreground" : "text-ink-3 hover:text-foreground")}
             >
-              {m.label}
+              {i18nT(m.labelKey, { defaultValue: m.label })}
             </button>
           )
         })}
@@ -118,14 +118,15 @@ export function ThemeSwatches({ touch = false }: { touch?: boolean }) {
     <div role="radiogroup" aria-label={i18nT("themeColour")} className={cn("flex items-center", touch ? "ml-auto w-full max-w-[248px] justify-between" : "gap-2")} onMouseLeave={endPreview}>
       {SWATCHES.map((s) => {
         const on = s.id === activeTheme
+        const label = i18nT(s.labelKey, { defaultValue: s.label })
         return (
           <button
             key={s.id}
             type="button"
             role="radio"
             aria-checked={on}
-            aria-label={s.label}
-            title={s.label}
+            aria-label={label}
+            title={label}
             data-theme-swatch={s.id}
             onMouseEnter={() => {
               endPreview()

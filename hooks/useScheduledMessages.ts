@@ -9,6 +9,7 @@ import { formatSendAt } from "@/lib/messages/schedulePresets"
 import { GetEndpointUrl } from "@/services/endPoints"
 import { ChatPost } from "@/services/endpoints/chat"
 import type { ScheduleKind } from "@/context/ScheduleSendContext"
+import { useTranslation } from "@/lib/utils/i18n"
 
 export interface ScheduledMessage {
   id: string
@@ -28,6 +29,7 @@ const refreshAll = () => mutate((key) => typeof key === "string" && key.startsWi
 
 /** One conversation's scheduled messages, and what can be done with them. */
 export function useScheduledMessages(target?: string) {
+  const { t: i18nT } = useTranslation()
   const list = useFetch<{ data: ScheduledMessage[] }>(scheduledListUrl)
   const items = React.useMemo(
     () => (Array.isArray(list.data?.data) ? list.data.data : []).filter((m) => !target || m.target === target),
@@ -50,15 +52,16 @@ export function useScheduledMessages(target?: string) {
   return {
     items,
     isLoading: list.isLoading,
-    cancel: (id: string) => act(ChatPost.CancelScheduledMessage, { id }, "Scheduled message deleted"),
-    sendNow: (id: string) => act(ChatPost.SendScheduledMessageNow, { id }, "Sent"),
+    cancel: (id: string) => act(ChatPost.CancelScheduledMessage, { id }, i18nT("scheduledMessageDeleted")),
+    sendNow: (id: string) => act(ChatPost.SendScheduledMessageNow, { id }, i18nT("sent")),
     reschedule: (id: string, at: Date) =>
-      act(ChatPost.UpdateScheduledMessage, { id, send_at: at.toISOString() }, `Rescheduled for ${formatSendAt(at)}`),
+      act(ChatPost.UpdateScheduledMessage, { id, send_at: at.toISOString() }, i18nT("rescheduledForAt", { value0: formatSendAt(at) })),
   }
 }
 
 /** Posts a composer's message for later; the toast says when it will go. */
 export function useScheduleMessage() {
+  const { t: i18nT } = useTranslation()
   const post = usePost()
   const { toast } = useToast()
   return React.useCallback(
@@ -72,9 +75,9 @@ export function useScheduleMessage() {
         .catch(() => undefined)
       if (res === undefined) return false
       refreshAll()
-      toast({ title: `Scheduled for ${formatSendAt(at)}`, description: "Find it above the message box until it sends." })
+      toast({ title: i18nT("scheduledForAt", { value0: formatSendAt(at) }), description: i18nT("findItAboveTheMessageBox") })
       return true
     },
-    [post, toast],
+    [post, toast, i18nT],
   )
 }

@@ -2,13 +2,14 @@
 
 import { useCallback, useRef, useState } from "react"
 import { toast } from "@/hooks/use-toast"
+import { useTranslation } from "@/lib/utils/i18n"
 
 /**
  * Copies text, saying so in a toast when given a message; false when the
  * browser refused. A plain function, so a surface that loads on first use (the
  * calendar's event menu, its view options) copies without the hook.
  */
-export async function copyToClipboard(text: string, message?: string): Promise<boolean> {
+export async function copyToClipboard(text: string, message?: string, title = "Copied"): Promise<boolean> {
     try {
         if (typeof navigator !== "undefined" && navigator.clipboard && window.isSecureContext) {
             await navigator.clipboard.writeText(text)
@@ -28,7 +29,7 @@ export async function copyToClipboard(text: string, message?: string): Promise<b
         }
         if (message) {
             toast({
-                title: "Copied",
+                title,
                 description: message,
             })
         }
@@ -41,12 +42,13 @@ export async function copyToClipboard(text: string, message?: string): Promise<b
 
 /** copyToClipboard, and whether it copied in the last `timeout` ms (a button's "Copied"). */
 export function useCopyToClipboard(timeout = 2000) {
+    const { t: i18nT } = useTranslation()
     const [copied, setCopied] = useState(false)
     const timerRef = useRef<number | null>(null)
 
     const copy = useCallback(
         async (text: string, message?: string) => {
-            const ok = await copyToClipboard(text, message)
+            const ok = await copyToClipboard(text, message, i18nT("copied"))
             setCopied(ok)
             if (ok) {
                 if (timerRef.current) window.clearTimeout(timerRef.current)
@@ -54,7 +56,7 @@ export function useCopyToClipboard(timeout = 2000) {
             }
             return ok
         },
-        [timeout],
+        [timeout, i18nT],
     )
 
     return { copied, copy }

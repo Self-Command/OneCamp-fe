@@ -11,7 +11,7 @@ import type { FieldPatch } from "@/services/tableCalls"
 import type { CleanStep } from "@/lib/tables/transform"
 import { fillDone, fillProgress } from "@/lib/tables/aiFills"
 import { frozenMarks } from "@/lib/tables/display"
-import { fieldKind } from "@/lib/fieldTypes/registry"
+import { fieldKind, fieldKindLabel } from "@/lib/fieldTypes/registry"
 import { ix } from "@/lib/ui/interactive"
 import { returnFocusOnlyForKeys } from "@/lib/ui/inputModality"
 import { lazyView } from "@/lib/lazy/lazyView"
@@ -136,9 +136,9 @@ export function ColumnHeader(props: ColumnHeaderProps) {
 
   const label = (
     <span className={cn("flex min-w-0 flex-1 items-center gap-1.5", numeric && "justify-end")}>
-      <span title={fieldKind(field.type).label} className="inline-flex shrink-0 text-ink-3">
+      <span title={fieldKindLabel(fieldKind(field.type), i18nT)} className="inline-flex shrink-0 text-ink-3">
         <Glyph className="size-3.5" aria-hidden />
-        <span className="sr-only">{fieldKind(field.type).label}</span>
+        <span className="sr-only">{fieldKindLabel(fieldKind(field.type), i18nT)}</span>
       </span>
       <span className="truncate">{field.name}</span>
       {savedAiPrompt && <Spark size={12} className={cn("shrink-0 text-agent", fill && "animate-pulse")} />}
@@ -161,7 +161,7 @@ export function ColumnHeader(props: ColumnHeaderProps) {
       onFocus={warmMenu}
       aria-haspopup="dialog"
       aria-expanded={open}
-      aria-label={i18nT("columnEditColumn", { value0: (field.name), value1: (fieldKind(field.type).label) })}
+      aria-label={i18nT("columnEditColumn", { value0: (field.name), value1: fieldKindLabel(fieldKind(field.type), i18nT) })}
       title={tip}
       {...ix("row")}
       data-state={open ? "open" : "closed"}

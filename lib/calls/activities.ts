@@ -101,22 +101,34 @@ export function pollOptions(options: readonly string[]): string[] {
 }
 
 /** What stops a draft poll being started, in a sentence, or null. Pure. */
-export function pollProblem(d: Pick<PollDraft, "question" | "options">): string | null {
+type Word = (key: string, options?: { defaultValue?: string; value0?: string | number }) => string
+const say = (translate: Word | undefined, key: string, english: string, value0?: string | number) =>
+  translate ? translate(key, { defaultValue: english, value0 }) : english
+
+export function pollProblem(d: Pick<PollDraft, "question" | "options">, translate?: Word): string | null {
   const question = d.question.trim()
-  if (!question) return "Write the question first."
-  if (runes(question) > MAX_POLL_QUESTION) return `Keep the question under ${MAX_POLL_QUESTION} characters.`
-  if (d.options.some((o) => runes(o.trim()) > MAX_OPTION)) return `Keep each option under ${MAX_OPTION} characters.`
+  if (!question) return say(translate, "callWriteQuestionFirst", "Write the question first.")
+  if (runes(question) > MAX_POLL_QUESTION) {
+    return say(translate, "callPollQuestionTooLong", `Keep the question under ${MAX_POLL_QUESTION} characters.`, MAX_POLL_QUESTION)
+  }
+  if (d.options.some((o) => runes(o.trim()) > MAX_OPTION)) {
+    return say(translate, "callPollOptionTooLong", `Keep each option under ${MAX_OPTION} characters.`, MAX_OPTION)
+  }
   const options = pollOptions(d.options)
-  if (options.length < MIN_OPTIONS) return "Give at least two different options."
-  if (options.length > MAX_OPTIONS) return `A poll can have at most ${MAX_OPTIONS} options.`
+  if (options.length < MIN_OPTIONS) return say(translate, "callPollAtLeastTwoOptions", "Give at least two different options.")
+  if (options.length > MAX_OPTIONS) {
+    return say(translate, "callPollMaxOptions", `A poll can have at most ${MAX_OPTIONS} options.`, MAX_OPTIONS)
+  }
   return null
 }
 
 /** What stops a question being asked, in a sentence, or null. Pure. */
-export function questionProblem(text: string): string | null {
+export function questionProblem(text: string, translate?: Word): string | null {
   const t = text.trim()
-  if (!t) return "Write your question first."
-  if (runes(t) > MAX_QUESTION) return `Keep a question under ${MAX_QUESTION} characters.`
+  if (!t) return say(translate, "callAskQuestionFirst", "Write your question first.")
+  if (runes(t) > MAX_QUESTION) {
+    return say(translate, "callQuestionTooLong", `Keep a question under ${MAX_QUESTION} characters.`, MAX_QUESTION)
+  }
   return null
 }
 

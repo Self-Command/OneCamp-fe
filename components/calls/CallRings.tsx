@@ -13,6 +13,7 @@ import { ChatFace } from "@/components/message/chatFace"
 import { useFetchOnlyOnce } from "@/hooks/useFetch"
 import { selectPanes, useOpenBeside } from "@/hooks/useOpenBeside"
 import { usePhone } from "@/hooks/usePhone"
+import { useTranslation } from "@/lib/utils/i18n"
 import { toast } from "@/hooks/use-toast"
 import axiosInstance, { OWN_ERRORS } from "@/lib/axiosInstance"
 import { huddleCallOf } from "@/lib/calls/huddleCall"
@@ -75,6 +76,7 @@ export class RingsContained extends Component<{ children: ReactNode }, { failed:
 }
 
 export function CallRings({ self }: { self?: string }) {
+  const { t: i18nT } = useTranslation()
   const [state, dispatchRing] = useReducer(ringsReduce, NO_RINGS)
   const [joining, setJoining] = useState<RingCardProps["joining"]>({})
   const focusOf = useRef(new Map<string, boolean>())
@@ -164,10 +166,10 @@ export function CallRings({ self }: { self?: string }) {
     dispatchRing({ type: "hide", session: ring.session })
     axiosInstance.post(`/calls/${encodeURIComponent(ring.session)}/decline`, {}, OWN_ERRORS).catch((err: { response?: { status?: number; data?: { code?: string } } }) => {
       // Best effort: a lost decline says nothing (the caller sees "didn't answer").
-      const said = ringRefusal(err?.response?.status, err?.response?.data?.code)
+      const said = ringRefusal(err?.response?.status, err?.response?.data?.code, i18nT)
       if (said) toast({ title: said, tone: "info" })
     })
-  }, [])
+  }, [i18nT])
 
   const onHide = useCallback((ring: Ring) => dispatchRing({ type: "hide", session: ring.session }), [])
 

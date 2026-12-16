@@ -144,7 +144,7 @@ function DocMoreMenu({ doc, editor, actions, gate }: DocHeaderProps) {
   const mac = useModKey() === "⌘"
   const item = "h-[30px] gap-2.5 rounded-lg text-ui-sm [&_svg]:size-4 [&_svg]:text-ink-3"
   // Read as it opens: what is on (focus mode, saved), what this person may do.
-  const groups = open ? actionGroupsFor("more", actions(), MORE_GROUPS) : []
+  const groups = open ? actionGroupsFor("more", actions(), MORE_GROUPS, { t: i18nT }) : []
   return (
     <DropdownMenu open={open} onOpenChange={setOpen}>
       <Tooltip>
@@ -207,7 +207,7 @@ export function DocShortcutsDialog({ open, onClose, gate = { ai: false } }: { op
     const { t: i18nT } = useTranslation();
   
   const mac = useModKey() === "⌘"
-  const SHORTCUT_GROUPS = React.useMemo(() => shortcutDialogGroups(shortcutRowsFor("doc", gate)), [gate])
+  const SHORTCUT_GROUPS = shortcutDialogGroups(shortcutRowsFor("doc", gate), i18nT)
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-[560px]">
@@ -217,7 +217,7 @@ export function DocShortcutsDialog({ open, onClose, gate = { ai: false } }: { op
         </DialogHeader>
         <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2" data-doc-shortcuts="">
           {SHORTCUT_GROUPS.map((g) => (
-            <section key={g.title} className={g.title === "Doc" ? "sm:col-span-2 sm:grid sm:grid-cols-2 sm:gap-x-8" : undefined}>
+            <section key={g.key ?? g.title} className={(g.key ?? g.title) === "doc" ? "sm:col-span-2 sm:grid sm:grid-cols-2 sm:gap-x-8" : undefined}>
               <h3 className="mb-1 text-meta font-medium text-ink-2 sm:col-span-2">{g.title}</h3>
               {g.rows.map((r) => (
                 <div key={r.label} className="flex min-h-8 items-center justify-between gap-3" data-shortcut-row={r.label}>
@@ -225,7 +225,7 @@ export function DocShortcutsDialog({ open, onClose, gate = { ai: false } }: { op
                   <span className="flex shrink-0 items-center gap-1">
                     {r.ways.map((way, i) => (
                       <React.Fragment key={way.join("+")}>
-                        {i > 0 && <span className="px-0.5 text-meta text-ink-3">{r.sequence ? "then" : i18nT("or2")}</span>}
+                        {i > 0 && <span className="px-0.5 text-meta text-ink-3">{r.sequence ? i18nT("keyThen") : i18nT("or2")}</span>}
                         {way.map((k) => (
                           <Kbd key={k}>{keyLabel(k, mac)}</Kbd>
                         ))}

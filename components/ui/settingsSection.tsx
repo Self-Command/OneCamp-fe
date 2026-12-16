@@ -411,6 +411,7 @@ export function SettingRow({
  */
 export function SettingsCardError({
   what,
+  whatKey,
   title,
   reason,
   onRetry,
@@ -430,18 +431,20 @@ export function SettingsCardError({
   reason?: React.ReactNode
   onRetry?: () => void
   retrying?: boolean
+  whatKey?: string
 }) {
     const { t: i18nT } = useTranslation();
   
   // Said here, so the request's toast stays quiet (lib/http/loadFailure).
   useSaysLoadFailure()
+  const shownWhat = whatKey ? i18nT(whatKey, { defaultValue: what ?? "" }) : what
   return (
     // The words keep 14rem before Try again gives way: on a phone it goes
     // under them, where it squeezed them into a column three words wide.
     <div role="alert" data-card-error="" className="set-row flex flex-wrap items-center gap-x-3 gap-y-2">
       <AlertCircle className="size-4 shrink-0 text-danger-ink" aria-hidden="true" />
       <div className="min-w-0 flex-1 basis-56">
-        <p className="text-sm font-medium text-foreground">{title ?? i18nT("couldnTLoadWhat", { value0: what })}</p>
+        <p className="text-sm font-medium text-foreground">{title ?? i18nT("couldnTLoadWhat", { value0: shownWhat })}</p>
         <p className="text-xs text-muted-foreground text-pretty">
           {reason ?? i18nT("nothingHasBeenLostThis2")}
         </p>

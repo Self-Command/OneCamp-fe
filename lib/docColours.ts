@@ -3,6 +3,15 @@ export const DOC_COLOURS = ["gray", "sun", "moss", "lake", "sky", "dusk", "berry
 export type DocColour = (typeof DOC_COLOURS)[number]
 
 export const COLOUR_LABEL: Record<DocColour, string> = { gray: "Grey", sun: "Yellow", moss: "Green", lake: "Teal", sky: "Blue", dusk: "Purple", berry: "Red" }
+export const COLOUR_LABEL_KEYS: Record<DocColour, string> = {
+  gray: "docColourGrey",
+  sun: "docColourYellow",
+  moss: "docColourGreen",
+  lake: "docColourTeal",
+  sky: "docColourBlue",
+  dusk: "docColourPurple",
+  berry: "docColourRed",
+}
 
 export const isDocColour = (v: unknown): v is DocColour => DOC_COLOURS.includes(v as DocColour)
 

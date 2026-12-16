@@ -26,7 +26,6 @@ import {
 } from "@/lib/icons"
 import { cn } from "@/lib/utils/helpers/cn"
 import { useCopyToClipboard } from "@/hooks/useCopyToClipboard"
-import { COPIED } from "@/lib/chat/messageActionLabels"
 import { useMessageAddOn } from "@/lib/addOns/messages"
 import { useLaterActions, useSavedEntry } from "@/hooks/useLater"
 import { reminderChoices } from "@/lib/utils/later"
@@ -43,7 +42,7 @@ import { PinSheetRow } from "@/components/conversation/pins/PinSheetRow"
 import type { ConversationRef } from "@/lib/conversation/types"
 import { useThreadFollow } from "@/components/conversation/useThreadFollow"
 import { canDo, type MessageActionId } from "@/lib/conversation/messageActions"
-import { MESSAGE_WORDS } from "@/lib/conversation/messageWords"
+import { MESSAGE_WORD_KEYS, MESSAGE_WORDS } from "@/lib/conversation/messageWords"
 import store from "@/store/store"
 import { openUI } from "@/store/slice/uiSlice"
 import { useIsMember } from "@/hooks/useIsMember"
@@ -52,6 +51,33 @@ import type { MessageRef } from "@/lib/customers/requests"
 /** The phone's words, where its tile is short or its row does a phone's own version; the rest are the menu's (lib/conversation/messageWords). */
 export const PHONE_WORDS: Partial<Record<MessageActionId, string>> = { thread: "Thread", react: "Pick another reaction", save: "Save", quote: "Quote", remind: "Remind me tomorrow morning" }
 const says = (id: MessageActionId) => PHONE_WORDS[id] ?? MESSAGE_WORDS[id]
+
+type Words = (key: string, options?: { defaultValue?: string }) => string
+
+const PHONE_WORD_KEYS: Partial<Record<MessageActionId, string>> = {
+    thread: "thread",
+    react: "pickAnotherReaction",
+    save: "save",
+    quote: "quote",
+    remind: "remindMeTomorrowMorning",
+}
+
+const saysKey = (id: MessageActionId, t: Words) =>
+    t(PHONE_WORD_KEYS[id] ?? MESSAGE_WORD_KEYS[id], { defaultValue: says(id) })
+
+const REACTION_KEYS: Record<string, string> = {
+    white_check_mark: "done",
+    eyes: "reactionLooking",
+    raised_hands: "reactionNiceWork",
+    rocket: "reactionRocket",
+    tada: "celebrate",
+    "+1": "reactionThumbsUp",
+}
+
+const reactionWords = (id: string, fallback: string, t: Words) => {
+    const key = REACTION_KEYS[id]
+    return key ? t(key, { defaultValue: fallback }) : fallback
+}
 
 /** A message's link cards drawn on the page: their box carries the message's id (components/message/linkPreviewsBody). */
 const drawnPreviews = (id: string) =>
@@ -324,7 +350,7 @@ export function MessageActionSheet({
                             <button
                                 key={e.id}
                                 type="button"
-                                aria-label={i18nT("reactWith", { value0: (e.label) })}
+                                aria-label={i18nT("reactWith", { value0: reactionWords(e.id, e.label, i18nT) })}
                                 onClick={then(() => {
                                     noteReaction(e)
                                     handleEmojiClick(e.id)
@@ -337,7 +363,7 @@ export function MessageActionSheet({
                         <button
                             type="button"
                             data-action="react"
-                            aria-label={says("react")}
+                            aria-label={saysKey("react", i18nT)}
                             onClick={() => onAddEmoji()}
                             className="flex size-11 items-center justify-center rounded-xl bg-sunken text-ink-2 focus-visible:outline-2 focus-visible:outline-ring"
                         >
@@ -347,27 +373,27 @@ export function MessageActionSheet({
 
                     {((threadPath && !inThread) || onReply || laterTarget) && (
                         <div className="flex gap-2">
-                            {threadPath && !inThread && <Tile action="thread" icon={MessageSquareText} label={says("thread")} onClick={then(() => router.push(threadPath))} />}
-                            {onReply && <Tile action="quote" icon={Reply} label={says("quote")} onClick={then(onReply)} />}
-                            {laterTarget && <Tile action="save" icon={saved ? BookmarkCheck : Bookmark} label={saved ? i18nT("saved2") : says("save")} active={!!saved} onClick={toggleSave} />}
+                            {threadPath && !inThread && <Tile action="thread" icon={MessageSquareText} label={saysKey("thread", i18nT)} onClick={then(() => router.push(threadPath))} />}
+                            {onReply && <Tile action="quote" icon={Reply} label={saysKey("quote", i18nT)} onClick={then(onReply)} />}
+                            {laterTarget && <Tile action="save" icon={saved ? BookmarkCheck : Bookmark} label={saved ? i18nT("saved2") : saysKey("save", i18nT)} active={!!saved} onClick={toggleSave} />}
                         </div>
                     )}
 
                     <div className="flex flex-col">
-                        <Row action="copy-text" icon={Copy} label={says("copy-text")} onClick={then(copyText)} />
+                        <Row action="copy-text" icon={Copy} label={saysKey("copy-text", i18nT)} onClick={then(copyText)} />
                         {threadPath && (
                             <Row
                                 action="copy-link"
                                 icon={Link}
-                                label={says("copy-link")}
-                                onClick={then(() => copyToClipboard.copy(`${window.location.protocol}//${window.location.host}${threadPath}`, COPIED.link))}
+                                label={saysKey("copy-link", i18nT)}
+                                onClick={then(() => copyToClipboard.copy(`${window.location.protocol}//${window.location.host}${threadPath}`, i18nT("linkCopied")))}
                             />
                         )}
-                        {makeTask && <Row action="task" icon={ListTodo} label={says("task")} onClick={then(makeTask, 150)} />}
-                        {addRequest && <Row action="request" icon={Quote} label={says("request")} onClick={then(addRequest, 150)} />}
-                        {laterTarget && !saved && <Row action="remind" icon={AlarmClock} label={says("remind")} onClick={remindTomorrow} />}
+                        {makeTask && <Row action="task" icon={ListTodo} label={saysKey("task", i18nT)} onClick={then(makeTask, 150)} />}
+                        {addRequest && <Row action="request" icon={Quote} label={saysKey("request", i18nT)} onClick={then(addRequest, 150)} />}
+                        {laterTarget && !saved && <Row action="remind" icon={AlarmClock} label={saysKey("remind", i18nT)} onClick={remindTomorrow} />}
                         {followRoot && <FollowRow root={followRoot} onDone={close} />}
-                        {forwardPath && <Row action="forward" icon={Forward} label={says("forward")} onClick={then(() => router.push(forwardPath))} />}
+                        {forwardPath && <Row action="forward" icon={Forward} label={saysKey("forward", i18nT)} onClick={then(() => router.push(forwardPath))} />}
                         {pin && <PinSheetRow conversation={pin.conversation} messageId={pin.messageId} onDone={close} />}
                         {/* Mail, the envelope of "mark as unread": the app's shell already loads it, so the sheet's
                             lazy group brings no icon of its own (CircleDot would re-cut the task panel's chunks). */}
@@ -393,7 +419,7 @@ export function MessageActionSheet({
                                 onClick={then(() => window.dispatchEvent(new CustomEvent(REMOVE_PREVIEWS_EVENT, { detail: linkPreviewsOf })))}
                             />
                         )}
-                        {canDo("edit", { isOwner: !!isOwner, isAdmin, has: {} }) && <Row action="edit" icon={Pencil} label={says("edit")} onClick={then(editMessage)} />}
+                        {canDo("edit", { isOwner: !!isOwner, isAdmin, has: {} }) && <Row action="edit" icon={Pencil} label={saysKey("edit", i18nT)} onClick={then(editMessage)} />}
                         {canDo("delete", { isOwner: !!isOwner, isAdmin, has: {} }) &&
                             (confirmingDelete ? (
                                 <DeleteConfirm className="py-3">
@@ -403,7 +429,7 @@ export function MessageActionSheet({
                                         {i18nT("delete")}</Button>
                                 </DeleteConfirm>
                             ) : (
-                                <Row action="delete" icon={Trash2} label={says("delete")} danger onClick={() => setConfirmingDelete(true)} buttonRef={deleteRowRef} />
+                                <Row action="delete" icon={Trash2} label={saysKey("delete", i18nT)} danger onClick={() => setConfirmingDelete(true)} buttonRef={deleteRowRef} />
                             ))}
                     </div>
 

@@ -108,7 +108,7 @@ export default function CallChatPanel({
     if (canWrite && fieldRef.current) grow(fieldRef.current)
   }, [canWrite])
   const submit = async () => {
-    const problem = messageProblem(text)
+    const problem = messageProblem(text, i18nT)
     if (problem || sending) {
       if (problem && text.trim()) setError(problem)
       return
@@ -125,7 +125,7 @@ export default function CallChatPanel({
         fieldRef.current.focus()
       }
     } else if (answer.held) {
-      setError(heldReason("chat"))
+      setError(heldReason("chat", false, i18nT))
     } else if (!answer.readOnly && !answer.gone) {
       setError(answer.msg)
     }
@@ -272,7 +272,7 @@ export default function CallChatPanel({
           </form>
         ) : status === "ready" && mayWrite ? (
           <p role="status" className="text-meta text-ink-3" data-call-chat-held="">
-            {heldReason("chat")}
+            {heldReason("chat", false, i18nT)}
           </p>
         ) : status === "ready" ? (
           <p className="text-meta text-ink-3" data-call-chat-read-only="">

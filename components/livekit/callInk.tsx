@@ -99,7 +99,9 @@ function inkRules(room: Room): InkRules {
  * A drawn point or a packet tells only the layers of the share it falls on;
  * each packet came every 50 ms per person drawing, and drew the whole call.
  */
-function inkStore() {
+type Word = (key: string, options?: { defaultValue?: string }) => string
+
+function inkStore(translate?: Word) {
   let room: Room | undefined
   let state: InkState = NO_INK
   let drawing: Drawing | null = null
@@ -134,7 +136,7 @@ function inkStore() {
     if (!local) return
     void local.publishData(encodeSignal(kind, payload), to ? { reliable: true, topic: CALL_SIGNAL_TOPIC, destinationIdentities: to } : { reliable: true, topic: CALL_SIGNAL_TOPIC }).catch(() => {})
   }
-  const heldWhy = () => (room && heldFor(readCallMetadata(room.metadata).held, partOf(room.localParticipant.attributes)).has("share") ? heldReason("share") : null)
+  const heldWhy = () => (room && heldFor(readCallMetadata(room.metadata).held, partOf(room.localParticipant.attributes)).has("share") ? heldReason("share", false, translate) : null)
   const mayClearAll = (share: string) => !!room && mayClearAllOf(me(), share, runsCall(partOf(room.localParticipant.attributes).role))
   // What of the stroke you're drawing hasn't gone yet goes now: the rest of it, and its end.
   const flush = (end: boolean) => {
@@ -257,7 +259,8 @@ function inkStore() {
 
 /** The call's ink: what every screen in it drew, and drawing of your own. The same object for the call's life. */
 export function useCallInk(room: Room | undefined): CallInk {
-  const [store] = React.useState(inkStore)
+  const { t: i18nT } = useTranslation()
+  const [store] = React.useState(() => inkStore(i18nT))
   React.useEffect(() => store.attach(room), [store, room])
   React.useEffect(() => store.stop, [store])
   return store.ink

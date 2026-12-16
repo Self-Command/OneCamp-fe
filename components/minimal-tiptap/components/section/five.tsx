@@ -6,6 +6,7 @@ import type { FormatAction } from '../../types'
 import type { toggleVariants } from '@/components/ui/toggle'
 import type { VariantProps } from 'class-variance-authority'
 import { ChevronDown, Minus, Plus, Quote, SquareCode } from '@/lib/icons'
+import { useTranslation } from '@/lib/utils/i18n'
 import { ToolbarSection } from '../toolbar-section'
 
 type InsertElementAction = 'codeBlock' | 'blockquote' | 'horizontalRule'
@@ -17,6 +18,7 @@ const formatActions: InsertElement[] = [
   {
     value: 'codeBlock',
     label: 'Code block',
+    labelKey: 'codeBlock',
     icon: <SquareCode className="size-4" />,
     action: editor => editor.chain().focus().toggleCodeBlock().run(),
     isActive: editor => editor.isActive('codeBlock'),
@@ -26,6 +28,7 @@ const formatActions: InsertElement[] = [
   {
     value: 'blockquote',
     label: 'Blockquote',
+    labelKey: 'toolbarBlockquote',
     icon: <Quote className="size-4" />,
     action: editor => editor.chain().focus().toggleBlockquote().run(),
     isActive: editor => editor.isActive('blockquote'),
@@ -35,6 +38,7 @@ const formatActions: InsertElement[] = [
   {
     value: 'horizontalRule',
     label: 'Divider',
+    labelKey: 'docCopyDivider',
     icon: <Minus className="size-4" />,
     action: editor => editor.chain().focus().setHorizontalRule().run(),
     isActive: () => false,
@@ -66,6 +70,7 @@ export const SectionFive: React.FC<SectionFiveProps> = ({
   size,
   variant
 }) => {
+  const { t: i18nT } = useTranslation()
   return (
     <ToolbarSection
       editor={editor}
@@ -73,7 +78,7 @@ export const SectionFive: React.FC<SectionFiveProps> = ({
       activeActions={activeActions}
       mainActionCount={mainActionCount}
       dropdownIcon={DROPDOWN_ICON}
-      dropdownTooltip="Insert elements"
+      dropdownTooltip={i18nT("toolbarInsertElements")}
       size={size}
       variant={variant}
     />

@@ -5,6 +5,7 @@ import { RoomEvent, type RemoteParticipant, type Room } from "livekit-client"
 import { lightsDock, readActivitiesPacket } from "./callActivities"
 import { CALL_TOPIC } from "./callState"
 import { callToast } from "./callSurface"
+import { useTranslation } from "@/lib/utils/i18n"
 
 /**
  * Whether the dock's Polls and Q&A says something new is there (calls package
@@ -14,6 +15,7 @@ import { callToast } from "./callSurface"
  * and Meet put a new poll in front of everyone.
  */
 export function useActivitiesLight(room: Room, open: boolean, runs: boolean): boolean {
+  const { t: i18nT } = useTranslation()
   const [lit, setLit] = useState(false)
   useEffect(() => {
     if (open) {
@@ -25,12 +27,12 @@ export function useActivitiesLight(room: Room, open: boolean, runs: boolean): bo
       const told = readActivitiesPacket(payload, participant)
       if (!told || !lightsDock(told.what, runs)) return
       setLit(true)
-      if (told.what === "poll") callToast({ title: "A poll just started", description: "Vote in Polls and Q&A.", tone: "info" })
+      if (told.what === "poll") callToast({ title: i18nT("callPollStartedTitle"), description: i18nT("callPollStartedDesc"), tone: "info" })
     }
     room.on(RoomEvent.DataReceived, onData)
     return () => {
       room.off(RoomEvent.DataReceived, onData)
     }
-  }, [room, open, runs])
+  }, [room, open, runs, i18nT])
   return lit
 }

@@ -82,15 +82,22 @@ export function useCallPeople(): CallPerson[] {
 }
 
 /** What someone let through a hold may do, beside their name while it holds. */
-const LET_THROUGH_TAGS: readonly [CallHold, string][] = [
-  ["microphone", "Can talk"],
-  ["share", "Can share"],
+type Word = (key: string, options?: { defaultValue?: string }) => string
+
+const LET_THROUGH_TAGS: readonly [CallHold, string, string][] = [
+  ["microphone", "Can talk", "callCanTalk"],
+  ["share", "Can share", "callCanShare"],
 ]
 
 /** The words beside a name: You, their part, Guest, and what they were let do while the call holds it. Pure. */
-export function personTags(p: Pick<CallPerson, "you" | "role" | "guest"> & { allowed?: ReadonlySet<CallHold> }, held: ReadonlySet<CallHold> = new Set()): string {
-  const through = LET_THROUGH_TAGS.filter(([h]) => held.has(h) && p.allowed?.has(h)).map(([, tag]) => tag)
-  return [p.you ? "You" : null, roleLabel(p.role), p.guest ? "Guest" : null, ...through].filter(Boolean).join(" · ")
+export function personTags(
+  p: Pick<CallPerson, "you" | "role" | "guest"> & { allowed?: ReadonlySet<CallHold> },
+  held: ReadonlySet<CallHold> = new Set(),
+  translate?: Word,
+): string {
+  const say = (key: string, english: string) => (translate ? translate(key, { defaultValue: english }) : english)
+  const through = LET_THROUGH_TAGS.filter(([h]) => held.has(h) && p.allowed?.has(h)).map(([, tag, key]) => say(key, tag))
+  return [p.you ? say("you", "You") : null, roleLabel(p.role, translate), p.guest ? say("callGuest", "Guest") : null, ...through].filter(Boolean).join(" · ")
 }
 
 /** The panel's buttons on the stage's dark: 28px for a pointer, 44px for a finger. */

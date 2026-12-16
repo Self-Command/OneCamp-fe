@@ -57,6 +57,16 @@ import type { DocFileFacts, DocNodeKind } from "@/types/docGraph"
 import { app_doc_path } from "@/types/paths"
 import { duplicate, rename, starDoc, trash, unstarDoc, type DocRef } from "@/components/docTree/docActions"
 
+const HUE_NAME_KEYS: Record<string, string> = {
+  none: "noColour",
+  moss: "hueMoss",
+  sun: "hueSun",
+  lake: "hueLake",
+  sky: "hueSky",
+  dusk: "hueDusk",
+  berry: "hueBerry",
+}
+
 /** What a row is besides a page (docs F1). Absent: a page. */
 export interface RowNode {
   kind?: DocNodeKind
@@ -127,11 +137,11 @@ function useItems({ doc, canEdit, onAddInside, node, act, sheet }: Pick<DocRowMe
   if (kind === "file" && act?.preview) items.push({ id: "preview", label: i18nT("preview"), icon: Eye, run: act.preview, group: "open" })
   if (kind === "file" && node?.file) {
     const file = node.file
-    items.push({ id: "download", label: i18nT("download"), icon: Download, run: () => void downloadVersion(doc.id, file), group: "open" })
+    items.push({ id: "download", label: i18nT("download"), icon: Download, run: () => void downloadVersion(doc.id, file, i18nT), group: "open" })
   }
   if (kind === "link" && node?.linkUrl) {
     const url = node.linkUrl
-    items.push({ id: "open", label: i18nT("openLink"), icon: ExternalLink, run: () => openLink(url), group: "open" })
+    items.push({ id: "open", label: i18nT("openLink"), icon: ExternalLink, run: () => openLink(url, i18nT), group: "open" })
   }
   if (sheet && act?.select) items.push({ id: "select", label: i18nT("select2"), icon: CheckSquare, run: act.select, group: "select" })
   // What its kind holds: what goes inside a page or a folder, a file's versions.
@@ -142,18 +152,18 @@ function useItems({ doc, canEdit, onAddInside, node, act, sheet }: Pick<DocRowMe
   if (kind === "file" && act?.versions) items.push({ id: "versions", label: i18nT("seeAllVersions"), icon: History, run: act.versions, group: "holds" })
   items.push(
     starred
-      ? { id: "star", label: "Remove from starred", icon: Star, run: () => void unstarDoc(dispatch, doc, starred), group: "organise" }
+      ? { id: "star", label: i18nT("unstar2"), icon: Star, run: () => void unstarDoc(dispatch, doc, starred), group: "organise" }
       : { id: "star", label: i18nT("star"), icon: Star, run: () => void starDoc(dispatch, doc), group: "organise" },
   )
   if (canEdit) items.push({ id: "rename", label: i18nT("rename"), icon: Pencil, run: () => rename(dispatch, doc), group: "organise" })
   // A computer's colour is a submenu (ColourItems); a phone's opens its sheet,
   // so only the phone's says "…".
-  if (canEdit) items.push({ id: "colour", label: sheet ? "Colour…" : "Colour", icon: Pencil, glyph: <SwatchGlyph hue={node?.color} />, run: () => act?.colourSheet?.(), group: "organise" })
+  if (canEdit) items.push({ id: "colour", label: sheet ? i18nT("colourEllipsis") : i18nT("colour"), icon: Pencil, glyph: <SwatchGlyph hue={node?.color} />, run: () => act?.colourSheet?.(), group: "organise" })
   if (canEdit && act?.move) items.push({ id: "move", label: i18nT("moveTo"), icon: ArrowRightToLine, run: act.move, group: "organise" })
   if (kind !== "link") items.push({ id: "duplicate", label: i18nT("duplicate"), icon: Copy, run: () => void duplicate(doc, (href) => router.push(href)), group: "organise" })
   if (kind === "link" && node?.linkUrl) {
     const url = node.linkUrl
-    items.push({ id: "link", label: i18nT("copyAddress"), icon: Link2, run: () => void copyLinkAddress(url), group: "organise" })
+    items.push({ id: "link", label: i18nT("copyAddress"), icon: Link2, run: () => void copyLinkAddress(url, i18nT), group: "organise" })
   } else items.push({ id: "link", label: i18nT("copyLink"), icon: Link2, run: () => void copyDocLink(doc.id), group: "organise" })
   if (canEdit) {
     const onItsPage = pathname.startsWith(`${app_doc_path}/${doc.id}`)
@@ -196,6 +206,7 @@ function SwatchGlyph({ hue, className }: { hue: CampHue | null | undefined; clas
  * checked, and choosing None to clear them did nothing (UX review 7 Dec, A24).
  */
 export function ColourItems({ ids, current, title }: { ids: string[]; current?: CampHue | null; title?: string }) {
+  const { t: i18nT } = useTranslation()
   return (
     <DropdownMenuGroup>
       {HUE_CHOICES.map((c) => {
@@ -208,13 +219,13 @@ export function ColourItems({ ids, current, title }: { ids: string[]; current?: 
             data-colour-choice={c.hue ?? "none"}
             // As a radio's: the colour it has already is no change.
             onSelect={() => {
-              if (!on) setColour(ids, c.hue ?? null, title)
+              if (!on) setColour(ids, c.hue ?? null, title, i18nT)
             }}
             className="pl-8"
           >
             <MenuCheck checked={on} className="absolute left-2" />
             <span aria-hidden="true" className={cn("size-3 shrink-0 rounded-[4px]", c.hue ? [HUE_CLASS[c.hue], "bg-hue"] : "inset-ring-[1.5px] inset-ring-line-3")} />
-            {c.name}
+            {i18nT(HUE_NAME_KEYS[c.hue ?? "none"], { defaultValue: c.name })}
           </DropdownMenuItem>
         )
       })}
@@ -233,8 +244,9 @@ export function DocRowMenu({ doc, canEdit, onAddInside, node, act, className, fo
   React.useEffect(() => {
     if (isOpen) warmNodeDialogs()
   }, [isOpen])
-  const title = doc.title.trim() || "Untitled"
-  const label = `More for ${title}`
+  const { t: i18nT } = useTranslation()
+  const title = doc.title.trim() || i18nT("untitled")
+  const label = i18nT("moreFor", { value0: title })
   const groups = groupsOf(items)
 
   // Where the focus goes as the menu or its sheet closes (lib/ui/focusHandOff):

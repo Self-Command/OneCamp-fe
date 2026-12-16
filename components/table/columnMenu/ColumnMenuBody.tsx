@@ -41,7 +41,7 @@ import { FieldSettings } from "@/components/table/fields/FieldSettings"
 import { OptionsEditor } from "@/components/fields/OptionsEditor"
 import { tintedFields } from "@/components/table/optionChip"
 import { RelationSettings, RollupSettings, relationDraftOf, rollupConfigOf, rollupDraftOf, rollupReady, relationReady, type RelationDraft, type RollupDraft } from "@/components/table/LinkSettings"
-import { FIELD_KINDS, fieldKind } from "@/lib/fieldTypes/registry"
+import { FIELD_KINDS, fieldKind, fieldKindGroupLabel, fieldKindHint, fieldKindLabel } from "@/lib/fieldTypes/registry"
 import { ownConfig } from "@/lib/tables/ownConfig"
 import { MAX_FROZEN } from "@/lib/tables/display"
 import { KindSettingRows, StatusGroupSelect } from "@/components/table/fields/KindSettings"
@@ -76,14 +76,31 @@ function aiAutoOf(config: { [k: string]: unknown }): boolean {
  * (TAB-BUG-9); null when it couldn't count. The menu counted only the rows
  * the page held, and only for numbers, dates and ticks.
  */
-function clearedNote(from: FieldType, to: FieldType, cleared: number | null): string {
-  const label = fieldKind(to).label
+type Words = (key: string, options?: { defaultValue?: string; value0?: string | number; value1?: string | number }) => string
+function clearedNote(from: FieldType, to: FieldType, cleared: number | null, t?: Words): string {
+  const label = fieldKindLabel(fieldKind(to), t)
   const kind = label === "URL" ? label : label.toLowerCase()
-  const column = `${/^[aeiou]/.test(kind) ? "an" : "a"} ${kind} column`
-  if (cleared === null) return `Values that don't fit ${column} will be cleared. They couldn't be counted just now.`
-  const n = `${formatLocale(cleared, {})} ${cleared === 1 ? "value" : "values"}`
-  if (from === "multi_select" && to === "select") return `${n} will be cleared: each cell keeps its first option.`
-  return `${n} ${cleared === 1 ? "doesn't" : "don't"} fit ${column} and will be cleared.`
+  const article = /^[aeiou]/.test(kind) ? "an" : "a"
+  const column = `${article} ${kind} column`
+  if (cleared === null) {
+    const english = `Values that don't fit ${column} will be cleared. They couldn't be counted just now.`
+    return t ? t("fieldChangeClearsUncounted", { defaultValue: english, value0: article, value1: kind }) : english
+  }
+  const count = formatLocale(cleared, {})
+  const n = `${count} ${cleared === 1 ? "value" : "values"}`
+  if (from === "multi_select" && to === "select") {
+    const english = `${n} will be cleared: each cell keeps its first option.`
+    return t
+      ? t("fieldChangeClearsFirstOption", {
+          defaultValue: english,
+          value0: t(cleared === 1 ? "valueCountOne" : "valueCountMany", { defaultValue: n, value0: count }),
+        })
+      : english
+  }
+  const english = `${n} ${cleared === 1 ? "doesn't" : "don't"} fit ${column} and will be cleared.`
+  if (!t) return english
+  if (cleared === 1) return t("fieldChangeClearsOne", { defaultValue: english, value0: article, value1: kind })
+  return t("fieldChangeClearsMany", { defaultValue: english, value0: count, value1: article, value2: kind })
 }
 
 
@@ -470,15 +487,15 @@ export function ColumnMenuBody({ field, fields, tableId, index, frozen = 1, page
     const G = t.glyph
     return {
       id: t.id,
-      label: t.label,
-      text: t.label,
-      group: t.group,
+      label: fieldKindLabel(t, i18nT),
+      text: fieldKindLabel(t, i18nT),
+      group: fieldKindGroupLabel(t.group, i18nT),
       tile: (
         <CommandTile>
           <G />
         </CommandTile>
       ),
-      trailing: <TypeHint>{t.id === field.type ? i18nT("current") : t.hint}</TypeHint>,
+      trailing: <TypeHint>{t.id === field.type ? i18nT("current") : fieldKindHint(t, i18nT)}</TypeHint>,
     }
   })
 
@@ -515,7 +532,7 @@ export function ColumnMenuBody({ field, fields, tableId, index, frozen = 1, page
               <Divider />
             </>
           ) : null}
-          <MenuRow icon={<Glyph />} label={i18nT("type3")} hint={fieldKind(field.type).label} sub onClick={() => setPage("type")} />
+          <MenuRow icon={<Glyph />} label={i18nT("type3")} hint={fieldKindLabel(fieldKind(field.type), i18nT)} sub onClick={() => setPage("type")} />
           {isSelect && <MenuRow icon={<SlidersHorizontal />} label={i18nT("options")} hint={String((config.options || []).length)} sub onClick={() => setPage("options")} />}
           {(field.type === "number" || (isComputed(field) && ["number", "date"].includes(computedOf(field).result))) && (
             <MenuRow icon={<SlidersHorizontal />} label={i18nT("format")} sub onClick={() => setPage("format")} />
@@ -580,12 +597,12 @@ export function ColumnMenuBody({ field, fields, tableId, index, frozen = 1, page
             </p>
           ) : pendingType ? (
             <div className="mx-1 mb-1 space-y-1.5 rounded-lg bg-camp-sun-tint px-2.5 py-2 text-meta text-camp-sun-ink" role="alert">
-              <p>{clearedNote(field.type, pendingType.type, pendingType.cleared)}</p>
+              <p>{clearedNote(field.type, pendingType.type, pendingType.cleared, i18nT)}</p>
               <div className="flex gap-1.5">
                 <Button size="xs" variant="secondary" onClick={() => void saveType(pendingType.type)}>
                   {i18nT("changeAnyway")}</Button>
                 <Button size="xs" variant="ghost" onClick={() => setPendingType(null)}>
-                  {i18nT("keep")}{" "}{fieldKind(field.type).label.toLowerCase()}
+                  {i18nT("keep")}{" "}{fieldKindLabel(fieldKind(field.type), i18nT).toLowerCase()}
                 </Button>
               </div>
             </div>

@@ -24,7 +24,11 @@ import { PLACE_FOCUS, STAGE_PLACE } from "./StageGrid"
 import type { Size, StageKey } from "@/lib/calls/stageLayout"
 import { CALL_RING_EVENT, callerReduce, facesAt, readRingMessage, ringRefusal, ringSummary, type CallerRing, type FaceState } from "@/lib/calls/ring"
 
-const STATE_WORDS: Record<FaceState, string> = { ringing: "ringing", declined: "declined", no_answer: "didn't answer" }
+const STATE_WORDS: Record<FaceState, { english: string; key: string }> = {
+  ringing: { english: "ringing", key: "callFaceRinging" },
+  declined: { english: "declined", key: "callFaceDeclined" },
+  no_answer: { english: "didn't answer", key: "callFaceNoAnswer" },
+}
 
 /** The ring's place on the stage (stageLayout's key). */
 export const RING_PLACE: StageKey = "ring:caller"
@@ -33,6 +37,7 @@ export const RING_PLACE: StageKey = "ring:caller"
 export type CallerRingShown = { ring: CallerRing; faces: ReturnType<typeof facesAt>; said: string }
 
 export function useCallerRing(sessionId: string | undefined, inCall: string[] | null): CallerRingShown | null {
+  const { t: i18nT } = useTranslation()
   const [ring, setRing] = useState<CallerRing | null>(null)
   const [now, setNow] = useState(() => Date.now())
   // Only what changed, said politely: "Sam declined", "Maya didn't answer".
@@ -44,11 +49,13 @@ export function useCallerRing(sessionId: string | undefined, inCall: string[] | 
       if (!msg || (msg.state !== "ringing" && msg.state !== "declined")) return
       setRing((s) => callerReduce(s, msg))
       setNow(Date.now())
-      if (msg.state === "declined" && msg.by) setSaid(`${firstNameOf(msg.by.name) || msg.by.name} declined`)
+      if (msg.state === "declined" && msg.by) {
+        setSaid(i18nT("callRingNameDeclined", { defaultValue: "{{value0}} declined", value0: firstNameOf(msg.by.name) || msg.by.name }))
+      }
     }
     window.addEventListener(CALL_RING_EVENT, onRing)
     return () => window.removeEventListener(CALL_RING_EVENT, onRing)
-  }, [])
+  }, [i18nT])
 
   // At the ring's end, whoever still rang didn't answer: said once.
   useEffect(() => {
@@ -58,11 +65,11 @@ export function useCallerRing(sessionId: string | undefined, inCall: string[] | 
     const t = setTimeout(() => {
       const end = Date.now()
       setNow(end)
-      const after = ringSummary(facesAt(ring, end, inCall))
+      const after = ringSummary(facesAt(ring, end, inCall), i18nT)
       if (after.settled) setSaid(after.headline)
     }, left)
     return () => clearTimeout(t)
-  }, [ring, inCall])
+  }, [ring, inCall, i18nT])
 
   const ours = inCall && ring && (!sessionId || ring.session === sessionId) ? ring : null
   const faces = ours ? facesAt(ours, now, inCall ?? []) : []
@@ -77,7 +84,7 @@ export default function CallerRinging({ shown: { ring: ours, faces, said } }: { 
   // A refusal belongs to the ring it was asked of: a new ring says nothing of it.
   const [refusal, setRefused] = useState({ until: 0, said: "" })
   const refused = refusal.until === ours.until ? refusal.said : ""
-  const { headline, summary, settled } = ringSummary(faces)
+  const { headline, summary, settled } = ringSummary(faces, i18nT)
 
   const ringAgain = async () => {
     setAsking(true)
@@ -86,7 +93,7 @@ export default function CallerRinging({ shown: { ring: ours, faces, said } }: { 
       await axiosInstance.post(`/calls/${encodeURIComponent(ours.session)}/ring`, {}, OWN_ERRORS)
     } catch (err) {
       const r = (err as { response?: { status?: number; data?: { code?: string } } })?.response
-      setRefused({ until: ours.until, said: ringRefusal(r?.status, r?.data?.code) || "Couldn't ring again. Try again." })
+      setRefused({ until: ours.until, said: ringRefusal(r?.status, r?.data?.code, i18nT) || i18nT("callRingAgainFailed") })
     } finally {
       setAsking(false)
     }
@@ -101,7 +108,7 @@ export default function CallerRinging({ shown: { ring: ours, faces, said } }: { 
           {faces.map((f) => {
             const ringing = f.state === "ringing"
             return (
-              <li key={f.uuid} aria-label={`${f.name}, ${STATE_WORDS[f.state]}`} className="flex">
+              <li key={f.uuid} aria-label={`${f.name}, ${i18nT(STATE_WORDS[f.state].key, { defaultValue: STATE_WORDS[f.state].english })}`} className="flex">
                 <RingFace pulse={ringing} size={size}>
                   <ChatFace name={f.name} profileKey={f.profile} userUUID={f.uuid} size={size} className={ringing ? RING_ON : "opacity-60"} />
                   {!ringing && (
@@ -143,7 +150,7 @@ export default function CallerRinging({ shown: { ring: ours, faces, said } }: { 
 export function CallerRingPlace({ shown: { faces, said }, tile, onShow, style }: { shown: CallerRingShown; tile: Size; onShow: () => void; style?: CSSProperties }) {
     const { t: i18nT } = useTranslation();
   
-  const { headline } = ringSummary(faces)
+  const { headline } = ringSummary(faces, i18nT)
   // A face and two lines of words in a phone's 85 px square, and two faces inside its padding (three overlapped made
   // 72 px of its 69: DESIGN-BUILD-127 F1d); a wide strip's place holds three bigger ones. The headline counts them all.
   const wide = tile.h >= 100

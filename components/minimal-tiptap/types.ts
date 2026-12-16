@@ -4,6 +4,7 @@ import type { Editor } from '@tiptap/react'
 
 export interface FormatAction {
   label: string
+  labelKey?: string
   icon?: React.ReactNode
   action: (editor: Editor) => void
   isActive: (editor: Editor) => boolean

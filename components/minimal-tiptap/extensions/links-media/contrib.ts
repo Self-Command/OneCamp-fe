@@ -54,11 +54,25 @@ registerBlock({
 
 const typeAt = (ctx: ActionContext) => actionBlock(ctx)?.node.type.name ?? ""
 
+const ACTION_KEYS: Record<BlockActionId, string> = {
+  replace: "mediaReplace",
+  crop: "mediaCrop",
+  alt: "mediaAltText",
+  link: "mediaLink",
+  refresh: "mediaRefreshPreview",
+  toEmbed: "mediaTurnIntoEmbed",
+  toBookmark: "mediaTurnIntoBookmark",
+  toLink: "mediaTurnIntoLink",
+  open: "mediaOpenInNewTab",
+  download: "mediaDownload",
+}
+
 /** One block action, on the block menu for the block types it names; changes only for someone who can edit. */
 function action(id: BlockActionId, label: string, icon: SurfaceAction["icon"], types: string[], reads = false, extra?: (ctx: ActionContext) => boolean) {
   registerAction({
     id: `media.${id}`,
     label,
+    labelKey: ACTION_KEYS[id],
     icon,
     group: "media",
     surfaces: ["blockMenu"],

@@ -22,7 +22,7 @@ import { cn } from "@/lib/utils/helpers/cn"
 import type { RootState } from "@/store/store"
 import { GetEndpointUrl } from "@/services/endPoints"
 import { USER_STATUS_ONLINE, type UserProfileInterface } from "@/types/user"
-import { pauseLeftLabel } from "@/lib/notifications/pause"
+import { pauseLeftRemaining } from "@/lib/notifications/pause"
 import { clockTime } from "@/lib/utils/date/clock"
 import { ix } from "@/lib/ui/interactive"
 import { SkeletonRows } from "@/components/ui/skeletonRows"
@@ -152,7 +152,7 @@ export const SidebarFoot = memo(function SidebarFoot() {
   if (inFocus && focus.focusUntil) {
     line = (
       <span className="shell-status-in" key="focus">
-        <b className="font-medium text-brand-text">{i18nT("inFocus")}</b> until {clockTime(focus.focusUntil)}
+        <b className="font-medium text-brand-text">{i18nT("inFocus")}</b>{i18nT("focusUntilSuffix", { value0: clockTime(focus.focusUntil) })}
       </span>
     )
   } else if (pausedUntil) {
@@ -160,13 +160,13 @@ export const SidebarFoot = memo(function SidebarFoot() {
     // its "1 h" to the ellipsis, the one part that changes. The pause badge on
     // the face says what is paused, and the time is written as the profile
     // menu's pill writes it ("Paused · 1 h 20 m left").
-    line = `${pauseLeftLabel(pausedUntil, new Date(now))} left`
+    line = pauseLeftRemaining(pausedUntil, new Date(now), i18nT)
   } else if (away) {
-    line = "Away"
+    line = i18nT("away")
   } else if (status) {
-    line = `${status.emoji ? status.emoji + " " : ""}${status.text}`.trim() || "Active"
+    line = `${status.emoji ? status.emoji + " " : ""}${status.text}`.trim() || i18nT("uiActive")
   } else {
-    line = "Active"
+    line = i18nT("uiActive")
   }
 
   const avatarFocus = inFocus

@@ -17,17 +17,17 @@ import "./chrome/band.css"
 import "./chrome/cover.css"
 
 /** The gallery, as people name the covers. Each is a token gradient (chrome/cover.css). */
-export const GALLERY: { name: string; label: string }[] = [
-  { name: "sky", label: "Sky" },
-  { name: "lake", label: "Lake" },
-  { name: "moss", label: "Moss" },
-  { name: "sun", label: "Sunrise" },
-  { name: "berry", label: "Berry" },
-  { name: "dusk", label: "Dusk" },
-  { name: "dawn", label: "Dawn" },
-  { name: "tide", label: "Tide" },
-  { name: "paper", label: "Paper" },
-  { name: "ink", label: "Ink" },
+export const GALLERY: { name: string; label: string; labelKey: string }[] = [
+  { name: "sky", label: "Sky", labelKey: "coverSky" },
+  { name: "lake", label: "Lake", labelKey: "coverLake" },
+  { name: "moss", label: "Moss", labelKey: "coverMoss" },
+  { name: "sun", label: "Sunrise", labelKey: "coverSunrise" },
+  { name: "berry", label: "Berry", labelKey: "coverBerry" },
+  { name: "dusk", label: "Dusk", labelKey: "coverDusk" },
+  { name: "dawn", label: "Dawn", labelKey: "coverDawn" },
+  { name: "tide", label: "Tide", labelKey: "coverTide" },
+  { name: "paper", label: "Paper", labelKey: "coverPaper" },
+  { name: "ink", label: "Ink", labelKey: "coverInk" },
 ]
 
 /** Picks a cover: the gallery, or an image uploaded to the doc. */
@@ -69,14 +69,16 @@ export function CoverPicker({ docId, current, onDone }: { docId: string; current
   return (
     <div className="flex w-[320px] max-w-full flex-col gap-3" data-doc-cover-picker="">
       <div className="grid grid-cols-5 gap-2" role="listbox" aria-label={i18nT("gallery")}>
-        {GALLERY.map((g) => (
+        {GALLERY.map((g) => {
+          const label = i18nT(g.labelKey, { defaultValue: g.label })
+          return (
           <button
             key={g.name}
             type="button"
             role="option"
             aria-selected={current === `gallery:${g.name}`}
-            aria-label={g.label}
-            title={g.label}
+            aria-label={label}
+            title={label}
             onClick={() => void pick(`gallery:${g.name}`)}
             className={cn(
               "h-10 overflow-hidden rounded-lg outline-none ring-1 ring-inset ring-line transition-transform duration-[140ms] hover:scale-[1.04] focus-visible:ring-2 focus-visible:ring-brand motion-reduce:hover:scale-100",
@@ -85,7 +87,8 @@ export function CoverPicker({ docId, current, onDone }: { docId: string; current
           >
             <span aria-hidden="true" className={`doc-cover-art doc-cover-${g.name} block h-full w-full`} />
           </button>
-        ))}
+          )
+        })}
       </div>
       <input
         ref={file}

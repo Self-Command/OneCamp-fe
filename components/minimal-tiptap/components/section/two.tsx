@@ -6,6 +6,7 @@ import type { FormatAction } from '../../types'
 import type { toggleVariants } from '@/components/ui/toggle'
 import type { VariantProps } from 'class-variance-authority'
 import { Bold, Code, Italic, MoreHorizontal, RemoveFormatting, Strikethrough, Underline } from '@/lib/icons'
+import { useTranslation } from '@/lib/utils/i18n'
 import { ToolbarSection } from '../toolbar-section'
 
 type TextStyleAction = 'bold' | 'italic' | 'underline' | 'strikethrough' | 'code' | 'clearFormatting'
@@ -18,6 +19,7 @@ const formatActions: TextStyle[] = [
   {
     value: 'bold',
     label: 'Bold',
+    labelKey: 'shortcutBold',
     icon: <Bold className="size-4" />,
     action: editor => editor.chain().focus().toggleBold().run(),
     isActive: editor => editor.isActive('bold'),
@@ -27,6 +29,7 @@ const formatActions: TextStyle[] = [
   {
     value: 'italic',
     label: 'Italic',
+    labelKey: 'shortcutItalic',
     icon: <Italic className="size-4" />,
     action: editor => editor.chain().focus().toggleItalic().run(),
     isActive: editor => editor.isActive('italic'),
@@ -36,6 +39,7 @@ const formatActions: TextStyle[] = [
   {
     value: 'underline',
     label: 'Underline',
+    labelKey: 'actionUnderline',
     icon: <Underline className="size-4" />,
     action: editor => editor.chain().focus().toggleUnderline().run(),
     isActive: editor => editor.isActive('underline'),
@@ -45,6 +49,7 @@ const formatActions: TextStyle[] = [
   {
     value: 'strikethrough',
     label: 'Strikethrough',
+    labelKey: 'actionStrikethrough',
     icon: <Strikethrough className="size-4" />,
     action: editor => editor.chain().focus().toggleStrike().run(),
     isActive: editor => editor.isActive('strike'),
@@ -54,6 +59,7 @@ const formatActions: TextStyle[] = [
   {
     value: 'code',
     label: 'Code',
+    labelKey: 'toolbarCode',
     icon: <Code className="size-4" />,
     action: editor => editor.chain().focus().toggleCode().run(),
     isActive: editor => editor.isActive('code'),
@@ -63,6 +69,7 @@ const formatActions: TextStyle[] = [
   {
     value: 'clearFormatting',
     label: 'Clear formatting',
+    labelKey: 'docCopyClearFormatting',
     icon: <RemoveFormatting className="size-4" />,
     action: editor => editor.chain().focus().unsetAllMarks().run(),
     isActive: () => false,
@@ -89,6 +96,7 @@ export const SectionTwo: React.FC<SectionTwoProps> = ({
   size,
   variant
 }) => {
+  const { t: i18nT } = useTranslation()
   return (
     <ToolbarSection
       editor={editor}
@@ -96,7 +104,7 @@ export const SectionTwo: React.FC<SectionTwoProps> = ({
       activeActions={activeActions}
       mainActionCount={mainActionCount}
       dropdownIcon={DROPDOWN_ICON}
-      dropdownTooltip="More formatting"
+      dropdownTooltip={i18nT("toolbarMoreFormatting")}
       dropdownClassName="w-8"
       size={size}
       variant={variant}

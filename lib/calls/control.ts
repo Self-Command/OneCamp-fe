@@ -8,6 +8,10 @@
 
 import { CALL_HOLDS, type CallHold } from "./holds"
 
+type Word = (key: string, options?: { defaultValue?: string }) => string
+const say = (translate: Word | undefined, key: string, english: string) =>
+  translate ? translate(key, { defaultValue: english }) : english
+
 /** Someone's part in one call. An invitee is a member in by a call's invite, not in its conversation (HU13). */
 export type CallRole = "host" | "cohost" | "participant" | "guest" | "invitee"
 
@@ -116,10 +120,10 @@ export function heldFor(held: ReadonlySet<CallHold>, part: Pick<CallPart, "role"
 }
 
 /** The word beside someone's name for their part, or nothing for most people. Pure. */
-export function roleLabel(role: CallRole): string | null {
-  if (role === "host") return "Host"
-  if (role === "cohost") return "Co-host"
-  if (role === "invitee") return "Invited"
+export function roleLabel(role: CallRole, translate?: Word): string | null {
+  if (role === "host") return say(translate, "host", "Host")
+  if (role === "cohost") return say(translate, "callRoleCohost", "Co-host")
+  if (role === "invitee") return say(translate, "invited", "Invited")
   return null
 }
 
@@ -152,9 +156,9 @@ export interface PersonAction {
 }
 
 /** What a held person can be let through, and its words both ways, in a person's menu. */
-const LET_THROUGH: readonly { what: CallHold; let: string; stop: string }[] = [
-  { what: "microphone", let: "Let them talk", stop: "Stop letting them talk" },
-  { what: "share", let: "Let them share", stop: "Stop letting them share" },
+const LET_THROUGH: readonly { what: CallHold; let: string; stop: string; letKey: string; stopKey: string }[] = [
+  { what: "microphone", let: "Let them talk", stop: "Stop letting them talk", letKey: "callLetThemTalk", stopKey: "callStopLettingTalk" },
+  { what: "share", let: "Let them share", stop: "Stop letting them share", letKey: "callLetThemShare", stopKey: "callStopLettingShare" },
 ]
 
 /**
@@ -165,36 +169,51 @@ const LET_THROUGH: readonly { what: CallHold; let: string; stop: string }[] = [
  * are the dock's. spotlit is who is in the spotlight now, held what the call
  * holds for everyone who doesn't run it. Pure.
  */
-export function personActions(me: CallPart & { identity: string }, target: CallTarget, spotlit?: string, held: ReadonlySet<CallHold> = new Set()): PersonAction[] {
+export function personActions(
+  me: CallPart & { identity: string },
+  target: CallTarget,
+  spotlit?: string,
+  held: ReadonlySet<CallHold> = new Set(),
+  translate?: Word,
+): PersonAction[] {
   const out: PersonAction[] = []
   const mine = target.identity === me.identity
   const below = RANK[target.role] < RANK[me.role]
   const notAbove = RANK[target.role] <= RANK[me.role]
   if (!mine && notAbove && me.can.has("mute")) {
-    if (target.micOn) out.push({ action: "mute", source: "microphone", label: "Mute" })
-    if (target.cameraOn) out.push({ action: "mute", source: "camera", label: "Stop video" })
-    if (target.sharing) out.push({ action: "mute", source: "screen_share", label: "Stop sharing" })
+    if (target.micOn) out.push({ action: "mute", source: "microphone", label: say(translate, "mute", "Mute") })
+    if (target.cameraOn) out.push({ action: "mute", source: "camera", label: say(translate, "callStopVideo", "Stop video") })
+    if (target.sharing) out.push({ action: "mute", source: "screen_share", label: say(translate, "stopSharing", "Stop sharing") })
   }
   // Someone the call's microphone hold covers couldn't act on an ask: they're let talk first (DESIGN-BUILD-19).
   if (!mine && notAbove && me.can.has("ask_unmute") && !target.micOn && !heldFor(held, target).has("microphone")) {
-    out.push({ action: "ask_unmute", label: "Ask to unmute" })
+    out.push({ action: "ask_unmute", label: say(translate, "callAskUnmute", "Ask to unmute") })
   }
-  if (!mine && target.handUp && me.can.has("lower_hands")) out.push({ action: "lower_hand", label: "Lower hand" })
+  if (!mine && target.handUp && me.can.has("lower_hands")) out.push({ action: "lower_hand", label: say(translate, "lowerHand", "Lower hand") })
   if (!mine && me.can.has("hold") && !runsCall(target.role)) {
     for (const l of LET_THROUGH) {
       if (!held.has(l.what)) continue
       const letThrough = !target.allowed?.has(l.what)
-      out.push({ action: "allow", what: l.what, on: letThrough, label: letThrough ? l.let : l.stop })
+      out.push({
+        action: "allow",
+        what: l.what,
+        on: letThrough,
+        label: say(translate, letThrough ? l.letKey : l.stopKey, letThrough ? l.let : l.stop),
+      })
     }
   }
   if (me.can.has("spotlight")) {
-    out.push(spotlit === target.identity ? { action: "end_spotlight", label: "Take out of the spotlight" } : { action: "spotlight", label: "Spotlight for everyone" })
+    out.push(
+      spotlit === target.identity
+        ? { action: "end_spotlight", label: say(translate, "callEndSpotlight", "Take out of the spotlight") }
+        : { action: "spotlight", label: say(translate, "callSpotlight", "Spotlight for everyone") },
+    )
   }
   if (!mine && below && me.can.has("cohost")) {
-    if (target.role === "cohost") out.push({ action: "remove_cohost", label: "Remove as co-host" })
-    else if (!target.guest) out.push({ action: "make_cohost", label: "Make co-host" })
+    if (target.role === "cohost") out.push({ action: "remove_cohost", label: say(translate, "callRemoveCohost", "Remove as co-host") })
+    else if (!target.guest) out.push({ action: "make_cohost", label: say(translate, "callMakeCohost", "Make co-host") })
   }
-  if (!mine && below && me.can.has("remove")) out.push({ action: "remove", label: "Remove from call", danger: true })
+  if (!mine && below && me.can.has("remove")) out.push({ action: "remove", label: say(translate, "removeFromCall", "Remove from call"), danger: true })
   return out
 }
 
@@ -244,15 +263,26 @@ const HOLD_SWITCH_LABELS: Record<CallHold, string> = {
   microphone: "Turn on their microphone",
   camera: "Turn on their video",
 }
+const HOLD_SWITCH_KEYS: Record<CallHold, string> = {
+  share: "callHoldSwitchShare",
+  chat: "callHoldSwitchChat",
+  react: "callHoldSwitchReact",
+  microphone: "callHoldSwitchMic",
+  camera: "callHoldSwitchCamera",
+}
 
 /**
  * What the people running a call let everyone else do, as the People panel's
  * switches: none for someone who may not hold, and chat only where the call
  * has a chat (a channel's call: its thread). Pure.
  */
-export function holdSwitches(me: CallPart, held: ReadonlySet<CallHold>, hasChat: boolean): HoldSwitch[] {
+export function holdSwitches(me: CallPart, held: ReadonlySet<CallHold>, hasChat: boolean, translate?: Word): HoldSwitch[] {
   if (!me.can.has("hold")) return []
-  return CALL_HOLDS.filter((h) => h !== "chat" || hasChat).map((what) => ({ what, label: HOLD_SWITCH_LABELS[what], on: !held.has(what) }))
+  return CALL_HOLDS.filter((h) => h !== "chat" || hasChat).map((what) => ({
+    what,
+    label: say(translate, HOLD_SWITCH_KEYS[what], HOLD_SWITCH_LABELS[what]),
+    on: !held.has(what),
+  }))
 }
 
 /**
@@ -260,12 +290,29 @@ export function holdSwitches(me: CallPart, held: ReadonlySet<CallHold>, hasChat:
  * never asking everyone to unmute while the call holds microphones, which the
  * server refuses (mics_held). Pure.
  */
-export function callActions(me: CallPart, state: { locked: boolean; muteOnEntry: boolean; hands?: number; held?: ReadonlySet<CallHold> }): PersonAction[] {
+export function callActions(
+  me: CallPart,
+  state: { locked: boolean; muteOnEntry: boolean; hands?: number; held?: ReadonlySet<CallHold> },
+  translate?: Word,
+): PersonAction[] {
   const out: PersonAction[] = []
-  if (me.can.has("lower_hands") && (state.hands ?? 0) > 0) out.push({ action: "lower_all_hands", label: "Lower all hands" })
-  if (me.can.has("mute_all")) out.push({ action: "mute_all", label: "Mute all" })
-  if (me.can.has("ask_unmute") && !state.held?.has("microphone")) out.push({ action: "ask_all_unmute", label: "Ask all to unmute" })
-  if (me.can.has("lock")) out.push(state.locked ? { action: "unlock", label: "Unlock call" } : { action: "lock", label: "Lock call" })
-  if (me.can.has("mute_on_entry")) out.push({ action: "mute_on_entry", label: state.muteOnEntry ? "Let people join unmuted" : "Mute people as they join" })
+  if (me.can.has("lower_hands") && (state.hands ?? 0) > 0) out.push({ action: "lower_all_hands", label: say(translate, "callLowerAllHands", "Lower all hands") })
+  if (me.can.has("mute_all")) out.push({ action: "mute_all", label: say(translate, "callMuteAll", "Mute all") })
+  if (me.can.has("ask_unmute") && !state.held?.has("microphone")) out.push({ action: "ask_all_unmute", label: say(translate, "callAskAllUnmute", "Ask all to unmute") })
+  if (me.can.has("lock")) {
+    out.push(
+      state.locked
+        ? { action: "unlock", label: say(translate, "callUnlock", "Unlock call") }
+        : { action: "lock", label: say(translate, "callLock", "Lock call") },
+    )
+  }
+  if (me.can.has("mute_on_entry")) {
+    out.push({
+      action: "mute_on_entry",
+      label: state.muteOnEntry
+        ? say(translate, "callLetUnmuted", "Let people join unmuted")
+        : say(translate, "callMuteOnJoin", "Mute people as they join"),
+    })
+  }
   return out
 }

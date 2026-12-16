@@ -4,6 +4,7 @@ import * as React from 'react'
 import type { Editor } from '@tiptap/react'
 import { useEditorStateAfterPaint } from '../hooks/use-editor-state-after-paint'
 import type { FormatAction } from '../types'
+import { useTranslation } from '@/lib/utils/i18n'
 import type { VariantProps } from 'class-variance-authority'
 import type { toggleVariants } from '@/components/ui/toggle'
 import { cn } from '@/lib/utils/helpers/cn'
@@ -45,9 +46,12 @@ export const ToolbarSection = React.memo(function ToolbarSection({
   size,
   variant
 }: ToolbarSectionProps) {
+  const { t: i18nT } = useTranslation()
   const state = useEditorStateAfterPaint(editor, e => stateOf(actions, e)) ?? ''
   const lit = (action: FormatAction) => state[actions.indexOf(action) * 2] === '1'
   const available = (action: FormatAction) => state[actions.indexOf(action) * 2 + 1] !== '0'
+  const actionLabel = (action: FormatAction) =>
+    action.labelKey ? i18nT(action.labelKey, { defaultValue: action.label }) : action.label
 
   const { mainActions, dropdownActions } = React.useMemo(() => {
     const effectiveActiveActions = activeActions ?? actions.map(action => action.value)
@@ -61,35 +65,41 @@ export const ToolbarSection = React.memo(function ToolbarSection({
     }
   }, [actions, activeActions, mainActionCount])
 
-  const renderToolbarButton = (action: FormatAction) => (
+  const renderToolbarButton = (action: FormatAction) => {
+    const label = actionLabel(action)
+    return (
     <ToolbarButton
-      key={action.label}
+      key={action.value}
       onClick={() => action.action(editor)}
       disabled={!available(action)}
       isActive={lit(action)}
-      tooltip={`${action.label} ${action.shortcuts.map(s => getShortcutKey(s).symbol).join(' ')}`}
-      aria-label={action.label}
+      tooltip={`${label} ${action.shortcuts.map(s => getShortcutKey(s).symbol).join(' ')}`}
+      aria-label={label}
       size={size}
       variant={variant}
     >
       {action.icon}
     </ToolbarButton>
-  )
+    )
+  }
 
-  const renderDropdownMenuItem = (action: FormatAction) => (
+  const renderDropdownMenuItem = (action: FormatAction) => {
+    const label = actionLabel(action)
+    return (
     <DropdownMenuItem
-      key={action.label}
+      key={action.value}
       onClick={() => action.action(editor)}
       disabled={!available(action)}
       className={cn('flex flex-row items-center justify-between gap-4', {
         'bg-accent': lit(action)
       })}
-      aria-label={action.label}
+      aria-label={label}
     >
-      <span className="grow">{action.label}</span>
+      <span className="grow">{label}</span>
       <ShortcutKey keys={action.shortcuts} />
     </DropdownMenuItem>
-  )
+    )
+  }
 
   const isDropdownActive = dropdownActions.some(lit)
 

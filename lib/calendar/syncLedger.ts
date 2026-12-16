@@ -9,6 +9,14 @@
 
 import type { AxiosInstance } from "axios"
 import { SYNC, type SyncProvider } from "@/lib/calendar/syncProviders"
+
+type Words = (key: string, options?: { defaultValue?: string; value0?: string | number; value1?: string | number }) => string
+const say = (
+  t: Words | undefined,
+  key: string,
+  english: string,
+  values?: { value0?: string | number; value1?: string | number },
+) => (typeof t === "function" ? t(key, { defaultValue: english, ...values }) : english)
 import { readErrorWords, staleWords, syncWords, type SyncStanding } from "@/lib/calendar/syncWords"
 import { relativeTime } from "@/lib/utils/relativeTime"
 import { displayNameOf, firstNameOf } from "@/lib/personName"
@@ -103,41 +111,61 @@ export interface RowWords {
   deadSends: string
 }
 
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
-
 /** NB3: "3 changes didn't send (all of Sam's)"; "" for none. Pure. */
-export function deadSendsWords(n: number, first: string): string {
-  return n > 0 ? `${plural(n, "change", "changes")} didn't send (all of ${first}'s)` : ""
+export function deadSendsWords(n: number, first: string, t?: Words): string {
+  if (n <= 0) return ""
+  if (n === 1) return say(t, "deadSendOne", `1 change didn't send (all of ${first}'s)`, { value0: first })
+  return say(t, "deadSendsMany", `${n} changes didn't send (all of ${first}'s)`, { value0: n, value1: first })
 }
 
 /** A row in the person's own words. Pure. */
-export function rowWords(row: LedgerRow, now: number = Date.now()): RowWords {
+export function rowWords(row: LedgerRow, now: number = Date.now(), t?: Words): RowWords {
   const provider = syncProviderOf(row.provider)
   const name = SYNC[provider].name
   const s: SyncStanding = { state: row.state, last_synced_at: row.last_synced_at, stale_since: row.stale_since, read_error: row.error_class as SyncStanding["read_error"] }
-  const stale = staleWords(provider, s, now)
-  const first = firstOf(row.person)
+  const stale = staleWords(provider, s, now, t)
+  const first = firstOf(row.person, t)
   return {
     state: stale ? "stale" : row.state,
     provider: name,
     // An admin's break, not the provider's (the server's error_class, CR-460 F2).
-    words: row.error_class === "admin_disconnected" ? "An admin disconnected it" : syncWords(provider, s, now),
-    error: stale ? "" : readErrorWords(provider, row.error_class),
+    words:
+      row.error_class === "admin_disconnected"
+        ? say(t, "adminDisconnectedIt", "An admin disconnected it")
+        : syncWords(provider, s, now, t),
+    error: stale ? "" : readErrorWords(provider, row.error_class, t),
     // An in-step or stale link's words already say when (CR-460 NB3).
-    lastSynced: row.last_synced_at && row.state !== "synced" ? `Last synced ${relativeTime(row.last_synced_at, now)}` : "",
-    refusals: row.refusals > 0 ? `${plural(row.refusals, "change", "changes")} ${name} refused` : "",
-    deadSends: deadSendsWords(row.dead_sends, first),
+    lastSynced:
+      row.last_synced_at && row.state !== "synced"
+        ? say(t, "lastSyncedAt", `Last synced ${relativeTime(row.last_synced_at, now)}`, { value0: relativeTime(row.last_synced_at, now) })
+        : "",
+    refusals:
+      row.refusals > 0
+        ? row.refusals === 1
+          ? say(t, "syncRefusedChange", `${name} refused 1 change`, { value1: name })
+          : say(t, "syncRefusedChanges", `${name} refused ${row.refusals} changes`, { value0: row.refusals, value1: name })
+        : "",
+    deadSends: deadSendsWords(row.dead_sends, first, t),
   }
 }
 
 /** The name the ledger shows, and its first word for the sentences that name them again. */
-export const nameOf = (person: LedgerRow["person"]) => displayNameOf(person) || "Someone"
-export const firstOf = (person: LedgerRow["person"]) => firstNameOf(nameOf(person))
+export const nameOf = (person: LedgerRow["person"], t?: Words) => displayNameOf(person) || say(t, "someone", "Someone")
+export const firstOf = (person: LedgerRow["person"], t?: Words) => firstNameOf(nameOf(person, t))
 
 /** CR-448 NB2: what a break also ends, said before the admin breaks it. Pure. */
-export function breakWarning(provider: LedgerProvider, first: string): string {
-  const told = "They'll see that an admin disconnected it."
+export function breakWarning(provider: LedgerProvider, first: string, t?: Words): string {
   return provider === "google"
-    ? `This ends ${first}'s whole Google Calendar connection. Their calendar overlay, briefing and task sync stop too until they reconnect. ${told}`
-    : `${first} will need to reconnect Outlook to sync again. ${told}`
+    ? say(
+        t,
+        "breakWarningGoogle",
+        `This ends ${first}'s whole Google Calendar connection. Their calendar overlay, briefing and task sync stop too until they reconnect. They'll see that an admin disconnected it.`,
+        { value0: first },
+      )
+    : say(
+        t,
+        "breakWarningOutlook",
+        `${first} will need to reconnect Outlook to sync again. They'll see that an admin disconnected it.`,
+        { value0: first },
+      )
 }

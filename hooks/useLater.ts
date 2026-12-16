@@ -15,6 +15,7 @@ import {
   setLaterReminder,
 } from "@/services/laterService"
 import { reminderLabel } from "@/lib/utils/later"
+import { useTranslation } from "@/lib/utils/i18n"
 
 const laterKey = (state: "open" | "done") => `${GetEndpointUrl.Later}?state=${state}`
 
@@ -36,6 +37,7 @@ export function useSavedEntry(itemType: string, itemId: string | undefined): Lat
  * only confirm what happened, in words the person would use.
  */
 export function useLaterActions() {
+  const { t: i18nT } = useTranslation()
   const { mutate } = useSWRConfig()
   const { toast } = useToast()
   const refresh = useCallback(
@@ -50,21 +52,21 @@ export function useLaterActions() {
       if (how?.quiet) return item
       const when = item.remind_at ? reminderLabel(new Date(item.remind_at), new Date()).text : ""
       toast({
-        title: "Saved for later",
-        description: when ? `We'll remind you: ${when}.` : "Find it under Later.",
+        title: i18nT("savedForLater"),
+        description: when ? i18nT("weLlRemindYou", { value0: when }) : i18nT("findItUnderLater"),
       })
       return item
     },
-    [refresh, toast],
+    [refresh, toast, i18nT],
   )
 
   const remind = useCallback(
     async (id: string, at: Date | null, how?: { quiet?: boolean }) => {
       await setLaterReminder(id, at)
       await refresh()
-      if (!how?.quiet) toast({ title: at ? `Reminder set: ${reminderLabel(at, new Date()).text}` : "Reminder removed" })
+      if (!how?.quiet) toast({ title: at ? i18nT("reminderSetWithTime", { value0: reminderLabel(at, new Date()).text }) : i18nT("reminderRemoved") })
     },
-    [refresh, toast],
+    [refresh, toast, i18nT],
   )
 
   const done = useCallback(

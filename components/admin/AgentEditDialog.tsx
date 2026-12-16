@@ -80,34 +80,38 @@ interface AgentEditDialogProps {
   onSaved: () => void
 }
 
-const TRIGGERS: { value: AgentTriggerType; label: string; hint: string }[] = [
-  { value: "manual", label: "Manual", hint: "Run it yourself from here." },
-  { value: "mention", label: "On mention", hint: "Runs when someone @mentions the agent." },
-  { value: "schedule", label: "On a schedule", hint: "Runs on a recurring schedule." },
-  { value: "event", label: "On an event", hint: "Runs when a workspace event happens." },
+const TRIGGERS: { value: AgentTriggerType; label: string; labelKey: string; hint: string; hintKey: string }[] = [
+  { value: "manual", label: "Manual", labelKey: "agentTriggerManual", hint: "Run it yourself from here.", hintKey: "agentTriggerManualHint" },
+  { value: "mention", label: "On mention", labelKey: "agentTriggerMention", hint: "Runs when someone @mentions the agent.", hintKey: "agentTriggerMentionHint" },
+  { value: "schedule", label: "On a schedule", labelKey: "agentTriggerSchedule", hint: "Runs on a recurring schedule.", hintKey: "agentTriggerScheduleHint" },
+  { value: "event", label: "On an event", labelKey: "agentTriggerEvent", hint: "Runs when a workspace event happens.", hintKey: "agentTriggerEventHint" },
 ]
 
-/** The single choices of the trigger, for the shared segmented control. */
-const TRIGGER_OPTIONS = TRIGGERS.map((t) => ({ value: t.value, label: t.label }))
 const SCHEDULE_MODE_OPTIONS = [
-  { value: "interval", label: "Every N minutes" },
-  { value: "clock", label: "At a set time" },
+  { value: "interval", label: "Every N minutes", labelKey: "scheduleEveryNMinutes" },
+  { value: "clock", label: "At a set time", labelKey: "scheduleAtSetTime" },
 ] as const
-const PRESET_OPTIONS = SCHEDULE_PRESETS.map((p) => ({ value: String(p.value), label: p.label }))
+const PRESET_KEYS: Record<number, string> = {
+  15: "agentEvery15Minutes",
+  60: "agentHourly",
+  240: "agentEvery4Hours",
+  1440: "agentDaily",
+  10080: "agentWeekly",
+}
 const DAY_OPTIONS = [
-  { value: "daily", label: "Every day" },
-  { value: "weekdays", label: "Weekdays" },
-  { value: "custom", label: "Custom" },
+  { value: "daily", label: "Every day", labelKey: "scheduleEveryDay" },
+  { value: "weekdays", label: "Weekdays", labelKey: "scheduleWeekdays" },
+  { value: "custom", label: "Custom", labelKey: "scheduleCustom" },
 ] as const
 
-const WEEKDAY_TOKENS: { token: string; label: string }[] = [
-  { token: "MO", label: "Mon" },
-  { token: "TU", label: "Tue" },
-  { token: "WE", label: "Wed" },
-  { token: "TH", label: "Thu" },
-  { token: "FR", label: "Fri" },
-  { token: "SA", label: "Sat" },
-  { token: "SU", label: "Sun" },
+const WEEKDAY_TOKENS: { token: string; label: string; labelKey: string }[] = [
+  { token: "MO", label: "Mon", labelKey: "weekdayMon" },
+  { token: "TU", label: "Tue", labelKey: "weekdayTue" },
+  { token: "WE", label: "Wed", labelKey: "weekdayWed" },
+  { token: "TH", label: "Thu", labelKey: "weekdayThu" },
+  { token: "FR", label: "Fri", labelKey: "weekdayFri" },
+  { token: "SA", label: "Sat", labelKey: "weekdaySat" },
+  { token: "SU", label: "Sun", labelKey: "weekdaySun" },
 ]
 const ORDERED_DAY_TOKENS = WEEKDAY_TOKENS.map((d) => d.token)
 
@@ -132,12 +136,31 @@ function utcMinuteToLocalTime(utcMin: number): string {
 type AgentStep = "job" | "tools" | "where" | "review"
 
 /** A new agent's four steps (admin §S5). */
-export const AGENT_STEPS: { value: AgentStep; label: string }[] = [
-  { value: "job", label: "Job" },
-  { value: "tools", label: "Tools" },
-  { value: "where", label: "Where it works" },
-  { value: "review", label: "Review" },
+export const AGENT_STEPS: { value: AgentStep; label: string; labelKey: string }[] = [
+  { value: "job", label: "Job", labelKey: "agentStepJob" },
+  { value: "tools", label: "Tools", labelKey: "agentStepTools" },
+  { value: "where", label: "Where it works", labelKey: "agentStepWhere" },
+  { value: "review", label: "Review", labelKey: "agentStepReview" },
 ]
+
+const EVENT_KEYS: Record<string, string> = {
+  "task.created": "eventTaskCreated",
+  "task.status_changed": "eventTaskStatusChanged",
+  "task.deleted": "eventTaskDeleted",
+  "post.created": "eventMessagePosted",
+  "channel.created": "eventChannelCreated",
+  "user.joined": "eventSomeoneJoins",
+  "table.row.created": "eventTableRowAdded",
+  "table.row.updated": "eventTableRowUpdated",
+  "table.rows.changed": "eventTableRowsChanged",
+}
+
+const WITHDRAWN_EVENT_KEYS: Record<string, string> = {
+  "github.pr.opened": "withdrawnGithubPrOpened",
+  "github.pr.review_submitted": "withdrawnGithubPrReview",
+  "github.check_run.completed": "withdrawnGithubChecks",
+  "github.issue.opened": "withdrawnGithubIssue",
+}
 
 /** How long the birth plays before the dialog closes. */
 const BIRTH_MS = 900
@@ -217,10 +240,10 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
   const toolsByRisk = React.useMemo(() => {
     const all = toolCatalog.flatMap((g) => g.tools)
     return [
-      { key: "read", label: i18nT("reads"), hint: "looks things up and changes nothing", tools: all.filter((t) => !t.write) },
-      { key: "write", label: "Acts in the workspace", hint: "posts, creates or changes things as you", tools: all.filter((t) => t.write) },
+      { key: "read", label: i18nT("reads"), hint: i18nT("toolsReadHint"), tools: all.filter((t) => !t.write) },
+      { key: "write", label: i18nT("toolsWriteLabel"), hint: i18nT("toolsWriteHint"), tools: all.filter((t) => t.write) },
     ].filter((g) => g.tools.length > 0)
-  }, [toolCatalog])
+  }, [toolCatalog, i18nT])
 
   // Channels the agent can be scoped to (mention trigger). Only fetched while
   // open. Used to enforce "invited or silent": when channels are picked, the
@@ -341,7 +364,7 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
         }),
       )
     } catch (e) {
-      setAguiCheck({ ok: false, error: saidHere(e, "The check could not be run.") })
+      setAguiCheck({ ok: false, error: saidHere(e, i18nT("checkCouldNotBeRun")) })
     } finally {
       setAguiChecking(false)
     }
@@ -534,7 +557,7 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
       if (d.max_steps) setMaxSteps(d.max_steps)
       setDmAble(!!d.dm_able)
     } catch (e) {
-      setError(saidHere(e, "Couldn't draft the agent"))
+      setError(saidHere(e, i18nT("couldnTDraftAgent")))
     } finally {
       setDrafting(false)
     }
@@ -677,13 +700,13 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
   const jobIsComplete = () => {
     if (!name.trim()) {
       setStep("job")
-      setFieldErrors({ name: "Give your agent a name." })
+      setFieldErrors({ name: i18nT("agentNameRequired") })
       window.setTimeout(() => nameRef.current?.focus(), 0)
       return false
     }
     if (!instructions.trim()) {
       setStep("job")
-      setFieldErrors({ instructions: "Add instructions so the agent knows what to do." })
+      setFieldErrors({ instructions: i18nT("agentInstructionsRequired") })
       window.setTimeout(() => instructionsRef.current?.focus(), 0)
       return false
     }
@@ -783,7 +806,7 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
               return (
                 <li key={x.value} className="agent-step min-w-0" data-reached={i <= at ? "true" : "false"} aria-current={i === at ? "step" : undefined}>
                   <span className="agent-step-bar block" aria-hidden="true" />
-                  <span className={`mt-1.5 block truncate text-2xs ${i === at ? "font-medium text-foreground" : "text-muted-foreground"}`}>{x.label}</span>
+                <span className={`mt-1.5 block truncate text-2xs ${i === at ? "font-medium text-foreground" : "text-muted-foreground"}`}>{i18nT(x.labelKey, { defaultValue: x.label })}</span>
                 </li>
               )
             })}
@@ -983,10 +1006,15 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
               aria-labelledby="agent-trigger-label"
               value={triggerType}
               onValueChange={setTriggerType}
-              options={TRIGGER_OPTIONS}
+              options={TRIGGERS.map((option) => ({ value: option.value, label: i18nT(option.labelKey, { defaultValue: option.label }) }))}
               className="w-fit"
             />
-            <p className="text-xs text-muted-foreground">{TRIGGERS.find((t) => t.value === triggerType)?.hint}</p>
+            <p className="text-xs text-muted-foreground">
+              {(() => {
+                const chosen = TRIGGERS.find((option) => option.value === triggerType)
+                return chosen ? i18nT(chosen.hintKey, { defaultValue: chosen.hint }) : undefined
+              })()}
+            </p>
 
             {/* Per-trigger configuration */}
             {triggerType === "schedule" && (
@@ -998,7 +1026,7 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
                   aria-labelledby="agent-schedule-mode-label"
                   value={scheduleMode}
                   onValueChange={setScheduleMode}
-                  options={SCHEDULE_MODE_OPTIONS}
+                  options={SCHEDULE_MODE_OPTIONS.map((option) => ({ value: option.value, label: i18nT(option.labelKey, { defaultValue: option.label }) }))}
                   className="w-fit"
                 />
 
@@ -1009,7 +1037,7 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
                       aria-labelledby="agent-often-label"
                       value={String(scheduleMinutes)}
                       onValueChange={(v) => setScheduleMinutes(Number(v))}
-                      options={PRESET_OPTIONS}
+                      options={SCHEDULE_PRESETS.map((preset) => ({ value: String(preset.value), label: i18nT(PRESET_KEYS[preset.value], { defaultValue: preset.label }) }))}
                       className="w-fit"
                     />
                     <div className="flex items-center gap-2">
@@ -1031,7 +1059,7 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
                       aria-labelledby="agent-days-label"
                       value={scheduleDays}
                       onValueChange={setScheduleDays}
-                      options={DAY_OPTIONS}
+                      options={DAY_OPTIONS.map((option) => ({ value: option.value, label: i18nT(option.labelKey, { defaultValue: option.label }) }))}
                       className="w-fit"
                     />
                     {scheduleDays === "custom" && (
@@ -1055,7 +1083,7 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
                                 on ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground hover:text-foreground",
                               )}
                             >
-                              {d.label}
+                              {i18nT(d.labelKey, { defaultValue: d.label })}
                             </button>
                           )
                         })}
@@ -1068,10 +1096,10 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
                   </>
                 )}
                 {renderChannelPicker(
-                  "Post the check-in to channels",
+                  i18nT("postCheckInToChannels"),
                   mentionChannelIds.size > 0
-                    ? "Its scheduled update is posted to the selected channels (as the agent, badged AI)."
-                    : "Pick channels to post its scheduled update there. Leave empty and it runs silently: it can still act via its tools but posts nothing.",
+                    ? i18nT("scheduledUpdatePosted")
+                    : i18nT("pickChannelsForUpdate"),
                 )}
               </div>
             )}
@@ -1083,7 +1111,7 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
                   <div className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/5 px-3 py-2 text-xs text-muted-foreground">
                     <AlertTriangle className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-warning-ink" />
                     <span className="text-pretty">
-                      {i18nT("thisAgentWasSetTo")}{WITHDRAWN_EVENT_LABELS[eventType]}{i18nT("gitHubEventsNoLongerSet")}</span>
+                      {i18nT("thisAgentWasSetTo")}{i18nT(WITHDRAWN_EVENT_KEYS[eventType], { defaultValue: WITHDRAWN_EVENT_LABELS[eventType] })}{i18nT("gitHubEventsNoLongerSet")}</span>
                   </div>
                 )}
                 <div className="flex flex-wrap gap-1.5">
@@ -1099,7 +1127,7 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
                         eventType === o.value ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground hover:text-foreground",
                       )}
                     >
-                      {o.label}
+                      {i18nT(EVENT_KEYS[o.value], { defaultValue: o.label })}
                     </button>
                   ))}
                 </div>
@@ -1131,10 +1159,10 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
                     act with its tools — in the app and through any API token bound to it.
                     The copy used to describe only the first, which understated it. */}
                 {renderChannelPicker(
-                  "Limit to channels (optional)",
+                  i18nT("limitToChannels"),
                   mentionChannelIds.size > 0
-                    ? "The agent only answers @mentions in the selected channels, and can only act in them: including through an API token bound to it."
-                    : "Leave empty and the agent answers @mentions anywhere it's added, and can act wherever you can. Pick channels to keep it from being pulled into others.",
+                    ? i18nT("mentionOnlySelectedChannels")
+                    : i18nT("mentionAllChannels"),
                 )}
               </div>
             )}
@@ -1149,11 +1177,7 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
             <div className="grid gap-1">
               <Label htmlFor="agent-dmable" className="flex items-center gap-2">
                 {i18nT("directMessages")}</Label>
-              <p className="text-xs text-muted-foreground">
-                Let members start a 1:1 DM with this agent. It replies as its own badged AI
-                teammate, separate from the shared OneCamp AI. Turn off to hide it from the DM
-                people picker.
-              </p>
+              <p className="text-xs text-muted-foreground">{i18nT("dmAgentDescription")}</p>
             </div>
             <Switch checked={dmAble} onCheckedChange={setDmAble} id="agent-dmable" />
           </div>
@@ -1421,7 +1445,9 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
                         )}
                       >
                         {aguiCheck.ok
-                          ? "The remote answered" + (aguiCheck.reply ? ": " + aguiCheck.reply : ".")
+                          ? aguiCheck.reply
+                            ? i18nT("theRemoteAnsweredWith", { value0: aguiCheck.reply })
+                            : i18nT("theRemoteAnswered")
                           : aguiCheck.error}
                       </span>
                     )}
@@ -1509,7 +1535,7 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
                   that it is on the record. A note, not a control. */}
               <div className="agent-governance" data-governance-sentence="">
                 <Shield aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-agent" />
-                <p className="text-sm text-foreground">{governanceSentence(name.trim() || "This agent", mentionChannelIds.size)}</p>
+                <p className="text-sm text-foreground">{governanceSentence(name.trim() || i18nT("thisAgent"), mentionChannelIds.size, i18nT)}</p>
               </div>
               <dl className="grid grid-cols-[120px_minmax(0,1fr)] gap-x-3 gap-y-2 text-xs">
                 <dt className="text-muted-foreground">{i18nT("job")}</dt>
@@ -1517,7 +1543,12 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
                 <dt className="text-muted-foreground">{i18nT("tools")}</dt>
                 <dd className="text-foreground">{tools.size === 0 ? i18nT("noneItCanOnlyAnswer") : `${tools.size} ${tools.size === 1 ? "tool" : "tools"}`}</dd>
                 <dt className="text-muted-foreground">{i18nT("runs")}</dt>
-                <dd className="text-foreground">{TRIGGERS.find((t) => t.value === triggerType)?.label ?? triggerType}</dd>
+                <dd className="text-foreground">
+                  {(() => {
+                    const chosen = TRIGGERS.find((option) => option.value === triggerType)
+                    return chosen ? i18nT(chosen.labelKey, { defaultValue: chosen.label }) : triggerType
+                  })()}
+                </dd>
               </dl>
             </div>
           )}

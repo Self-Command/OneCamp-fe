@@ -14,6 +14,13 @@ import { BlockSelection, selectionForMenu } from "@/components/minimal-tiptap/ex
 import { isBlock, spanOf, textRange, type BlockRef } from "@/components/minimal-tiptap/extensions/block-commands/blocks"
 import { directionOf, directionTargets, type BlockDirection } from "@/components/minimal-tiptap/extensions/block-dir/blockDir"
 import { newBlockId } from "@/components/minimal-tiptap/extensions/block-id/blockId"
+import { docCopyText } from "./docCopyKeys"
+
+type Words = (key: string, options?: { defaultValue?: string; value0?: string | number }) => string
+const say = (t: Words | undefined, key: string, fallback: string, value0?: string | number) =>
+  typeof t === "function" ? t(key, { defaultValue: fallback, ...(value0 !== undefined ? { value0 } : {}) }) : fallback
+const word = (t: Words | undefined, key: string | undefined, fallback: string) =>
+  t && key ? t(key, { defaultValue: fallback }) : fallback
 
 /**
  * The block menu's rows (B1), shared by its popover (BlockMenuPopover.tsx)
@@ -106,13 +113,13 @@ function giveIds(editor: Editor, blocks: BlockRef[]): void {
 }
 
 /** The name of what is chosen: "Heading 2", "Page", or "3 blocks". */
-export function chosenLabel(editor: Editor, blocks: BlockRef[], gate: { ai: boolean }): string {
-  if (blocks.length > 1) return `${blocks.length} blocks`
+export function chosenLabel(editor: Editor, blocks: BlockRef[], gate: { ai: boolean }, t?: Words): string {
+  if (blocks.length > 1) return say(t, "blocks", `${blocks.length} blocks`, blocks.length)
   // A block with no text (a page, an image) by its own name: the caret's
   // block was the text it was last in, so a page's sheet said "Text".
   const node = blocks[0]?.node
-  const own = node?.isAtom ? blockLabelFor(node.type.name, gate) : undefined
-  return own ?? currentTurnIntoLabel(editor, turnIntoFor(gate))
+  const own = node?.isAtom ? blockLabelFor(node.type.name, gate, "doc", t) : undefined
+  return own ? docCopyText(own, t) : docCopyText(currentTurnIntoLabel(editor, turnIntoFor(gate), t), t)
 }
 
 /** Selects the blocks as an action needs them (WAVE_B_CONTRACTS), and gives it its context. */
@@ -142,7 +149,7 @@ export function settle(editor: Editor) {
  * the doc, rather than to what an action opened; the phone's sheet stays open
  * for a move).
  */
-export function menuRows(editor: Editor, docId: string, gate: { ai: boolean }, request: BlockMenuRequest, done: (refocus: boolean, actionId?: string) => void): MenuRows {
+export function menuRows(editor: Editor, docId: string, gate: { ai: boolean }, request: BlockMenuRequest, done: (refocus: boolean, actionId?: string) => void, t?: Words): MenuRows {
   const blocks = blocksOf(editor, request) ?? []
   const ctx = contextFor(editor, docId, gate, blocks, request)
   const editable = editor.isEditable
@@ -155,8 +162,8 @@ export function menuRows(editor: Editor, docId: string, gate: { ai: boolean }, r
     })
   }
   const main: MenuRow[] = []
-  if (editable && blocks.some((b) => textRange(b.node, b.pos))) main.push({ id: "turn", label: "Turn into", icon: Type, list: "turn", group: "style", run: () => {} })
-  for (const g of actionGroupsFor("blockMenu", ctx, BLOCK_MENU_GROUPS)) {
+  if (editable && blocks.some((b) => textRange(b.node, b.pos))) main.push({ id: "turn", label: say(t, "turnInto", "Turn into"), icon: Type, list: "turn", group: "style", run: () => {} })
+  for (const g of actionGroupsFor("blockMenu", ctx, BLOCK_MENU_GROUPS, { t })) {
     for (const a of g.actions) {
       main.push({ id: a.action.id, label: a.label, icon: a.icon, keys: keysOf(a.action.shortcut), danger: !!a.action.destructive, group: g.group, words: (a.action.aliases ?? []).join(" "), run: runShown(a) })
     }
@@ -168,16 +175,16 @@ export function menuRows(editor: Editor, docId: string, gate: { ai: boolean }, r
     main.forEach((r, i) => {
       if (r.group === "style") at = i
     })
-    main.splice(at + 1, 0, { id: "dir", label: "Text direction", icon: Languages, list: "dir", group: "style", run: () => {} })
+    main.splice(at + 1, 0, { id: "dir", label: say(t, "textDirection", "Text direction"), icon: Languages, list: "dir", group: "style", run: () => {} })
   }
 
   const one = blocks.length === 1
-  const turn: MenuRow[] = turnIntoFor(gate).map((t) => ({
-    id: `turn.${t.id}`,
-    label: t.label,
-    icon: t.icon,
+  const turn: MenuRow[] = turnIntoFor(gate).map((entry) => ({
+    id: `turn.${entry.id}`,
+    label: word(t, entry.labelKey, docCopyText(entry.label, t)),
+    icon: entry.icon,
     group: "Turn into",
-    checked: one && t.isActive(editor),
+    checked: one && entry.isActive(editor),
     run: () => {
       done(false)
       const now = blocksOf(editor, request)
@@ -187,7 +194,7 @@ export function menuRows(editor: Editor, docId: string, gate: { ai: boolean }, r
       // (blocks chosen apart turn alone); then the caret at the end.
       for (const run of sideBySide(now).reverse()) {
         editor.commands.selectBlockText(run)
-        t.run(editor)
+        entry.run(editor)
       }
       editor.commands.setTextSelection(editor.state.selection.to)
     },
@@ -207,7 +214,11 @@ export function menuRows(editor: Editor, docId: string, gate: { ai: boolean }, r
       settle(editor)
     },
   })
-  const dir = [dirRow(null, "Automatic", "auto from the text"), dirRow("ltr", "Left to right", "ltr"), dirRow("rtl", "Right to left", "rtl hebrew arabic")]
+  const dir = [
+    dirRow(null, say(t, "automatic", "Automatic"), "auto from the text"),
+    dirRow("ltr", say(t, "directionLtr", "Left to right"), "ltr"),
+    dirRow("rtl", say(t, "directionRtl", "Right to left"), "rtl hebrew arabic"),
+  ]
   return { main, turn, dir }
 }
 

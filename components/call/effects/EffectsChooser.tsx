@@ -57,7 +57,7 @@ export default function EffectsChooser({ control, controls, problem, columns, Co
   React.useEffect(() => {
     let live = true
     void ask()
-      .catch(() => "Background effects couldn't load. Check your connection, then try again.")
+      .catch(() => i18nT("effectLoadFailed"))
       .then((why) => live && setUnavailable(why))
     return () => {
       live = false
@@ -67,7 +67,7 @@ export default function EffectsChooser({ control, controls, problem, columns, Co
     try {
       const { url, remembered } = await keepPicture(file)
       setPicture(url)
-      setNote(remembered ? null : "This browser won't keep your picture, so it lasts until you close the page.")
+      setNote(remembered ? null : i18nT("effectPictureNotPersisted"))
       control.setBackground({ kind: "picture", at: Date.now() })
     } catch (e) {
       callToast({ title: i18nT("thatPictureCanTBe"), description: (e as Error).message, variant: "destructive" })
@@ -78,7 +78,7 @@ export default function EffectsChooser({ control, controls, problem, columns, Co
     try {
       const { url, remembered } = await keepPicture(new File([picture], "scene.jpg", { type: picture.type || "image/jpeg" }), "scene")
       setScene(url)
-      setSceneNote(remembered ? null : "This browser won't keep your scene, so it lasts until you close the page.")
+      setSceneNote(remembered ? null : i18nT("effectSceneNotPersisted"))
       setComposing(false)
       setToTile("put")
       control.setBackground({ kind: "scene", at: Date.now() })
@@ -104,7 +104,7 @@ export default function EffectsChooser({ control, controls, problem, columns, Co
         studioActing={control.studioActing}
         busy={control.busy}
         columns={columns}
-        note={control.lightened ? LIGHTER_NOTE : null}
+        note={control.lightened ? i18nT("effectLighterNote", { defaultValue: LIGHTER_NOTE }) : null}
         unavailable={unavailable}
         backdrop={backdropUrl}
         picture={{

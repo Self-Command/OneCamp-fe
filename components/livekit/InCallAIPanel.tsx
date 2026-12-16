@@ -49,7 +49,7 @@ export function InCallAIPanel({
     const { getStatus } = useAIStatus();
     // Read again while it listens, for how long it has heard.
     const now = useNow(hearing.on, 10_000);
-    const heard = hearingLine(hearing, now);
+    const heard = hearingLine(hearing, now, i18nT);
     const [input, setInput] = React.useState("");
     const [status, setStatus] = React.useState<AIStatusResponse | null>(null);
     const [statusLoading, setStatusLoading] = React.useState(true);
@@ -132,7 +132,7 @@ export function InCallAIPanel({
                         <div className="space-y-1">
                             <p className="text-heading">{i18nT("aIIsTurnedOff")}</p>
                             <p className="text-ui-sm text-pretty text-ink-2">
-                                An admin can switch on the AI assistant and pick a chat model in Admin, AI. Once it&apos;s on, you can ask about this call here.
+                                {i18nT("callAiOffHint")}
                             </p>
                         </div>
                     </div>

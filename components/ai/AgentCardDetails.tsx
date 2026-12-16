@@ -53,7 +53,7 @@ export function AgentCardDetails({ botUserId, fallback }: { botUserId: string; f
   }
   if (!aiAvailable || !card || isError) return <>{fallback}</>
 
-  const sponsor = sponsorName(card)
+  const sponsor = sponsorName(card, i18nT)
   const rows: { label: string; value: React.ReactNode }[] = [
     {
       label: i18nT("actsFor"),
@@ -66,14 +66,14 @@ export function AgentCardDetails({ botUserId, fallback }: { botUserId: string; f
         <span className="text-muted-foreground">{i18nT("itsSponsorWhoseNameCould")}</span>
       ),
     },
-    { label: i18nT("howItWorks"), value: autonomyPhrase(card.autonomy) },
-    { label: i18nT("allowedTo"), value: abilitiesPhrase(card, toolLabel) },
-    { label: i18nT("where"), value: reachPhrase(card) },
+    { label: i18nT("howItWorks"), value: autonomyPhrase(card.autonomy, i18nT) },
+    { label: i18nT("allowedTo"), value: abilitiesPhrase(card, toolLabel, i18nT) },
+    { label: i18nT("where"), value: reachPhrase(card, i18nT) },
     {
       label: i18nT("lastDays", { value0: (card.window_days) }),
       value: (
         <>
-          <span className="tabular-nums">{weekPhrase(card)}</span>
+          <span className="tabular-nums">{weekPhrase(card, i18nT)}</span>
           {card.refusals > 0 && (
             <span className="mt-0.5 block text-xs text-muted-foreground">
               {i18nT("refusedMeansItTriedSomething")}{" "}{sponsor} {i18nT("isNotAllowedToDo")}</span>

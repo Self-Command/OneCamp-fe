@@ -19,7 +19,7 @@ import { PinMenuItem, usePinRow } from "@/components/conversation/pins/PinMenuIt
 import type { MarkUnreadMenuItem } from "@/components/conversation/desktopUnread";
 import { AddReactionTrigger } from "@/components/reactionPicker/AddReactionTrigger";
 import { SaveForLaterButton } from "@/components/later/SaveForLater";
-import { THREAD_WORD, type MessageActionId } from "@/lib/conversation/messageActions";
+import type { MessageActionId } from "@/lib/conversation/messageActions";
 import { messageLink } from "@/lib/utils/later";
 import { htmlToPreviewText } from "@/lib/utils/htmlToPreviewText";
 import { makeTaskAction } from "@/lib/task/makeTaskAction";
@@ -83,6 +83,20 @@ const QUICK_REACTIONS: ReadonlyArray<QuickReaction> = [
     { id: "eyes", native: "👀", label: "Take a look" },
     { id: "raised_hands", native: "🙌", label: "Nice work" },
 ];
+
+const QUICK_REACTION_KEYS: Record<string, string> = {
+    white_check_mark: "quickReactMarkDone",
+    eyes: "quickReactTakeLook",
+    raised_hands: "quickReactNiceWork",
+};
+
+const quickReactionLabel = (
+    reaction: QuickReaction,
+    t: (key: string, options?: { defaultValue?: string }) => string,
+) => {
+    const key = QUICK_REACTION_KEYS[reaction.id];
+    return key ? t(key, { defaultValue: reaction.label }) : reaction.label;
+};
 
 /** The toolbar's buttons (design v3 chat, C19): 26px at r7, icons 16px in ink-3. */
 export const TOOL_BUTTON =
@@ -220,7 +234,7 @@ const MessageDesktopHoverOptionsForMainChatAndChannelComponent = ({
             itemType: (postUUID ? "post" : "chat") as "post" | "chat",
             itemId: laterID,
             link: laterLink,
-            title: htmlToPreviewText(messageText) || "A message",
+            title: htmlToPreviewText(messageText) || i18nT("aMessage"),
             context: authorName ? `From ${authorName}` : undefined,
         }
         : null;
@@ -235,7 +249,7 @@ const MessageDesktopHoverOptionsForMainChatAndChannelComponent = ({
     const memorySlot = memorySource ? (
         <DropdownMenuSub>
             <DropdownMenuSubTrigger onPointerEnter={() => void loadKinds()} onFocus={() => void loadKinds()}>
-                <Spark size={14} className="text-agent" /> Save to memory
+                <Spark size={14} className="text-agent" /> {i18nT("rememberThisForAi")}
             </DropdownMenuSubTrigger>
             <DropdownMenuSubContent className="pop-surface w-60 p-1">
                 <Suspense fallback={<DropdownMenuItem disabled>{i18nT("loading")}</DropdownMenuItem>}>
@@ -262,8 +276,8 @@ const MessageDesktopHoverOptionsForMainChatAndChannelComponent = ({
                     type="button"
                     variant="ghost"
                     size="icon"
-                    aria-label={i18nT("reactWith", { value0: (reaction.label) })}
-                    data-tip={reaction.label}
+                    aria-label={i18nT("reactWith", { value0: quickReactionLabel(reaction, i18nT) })}
+                    data-tip={quickReactionLabel(reaction, i18nT)}
                     onClick={() => react(reaction)}
                     className={cn(TOOL_BUTTON, "group/emoji text-base leading-none", ACTION_TIP)}
                 >
@@ -285,7 +299,7 @@ const MessageDesktopHoverOptionsForMainChatAndChannelComponent = ({
             </>}
 
             {!inThread && (
-                <HoverIconButton action="thread" label={THREAD_WORD} onClick={handleOpenThread}>
+                <HoverIconButton action="thread" label={i18nT("replyInThread")} onClick={handleOpenThread}>
                     <MessageSquareText aria-hidden="true" />
                 </HoverIconButton>
             )}

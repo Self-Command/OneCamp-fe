@@ -6,6 +6,7 @@ import { useToast } from "@/hooks/use-toast"
 import { OWN_ERRORS } from "@/lib/axiosInstance"
 import { refreshFollowedLists, setFollowing, threadFollowKey, type ThreadChoice } from "@/lib/conversation/threadFollow"
 import { apiErrorMessage } from "@/lib/utils/apiError"
+import { useTranslation } from "@/lib/utils/i18n"
 
 /** One thread's standing as a control reads and changes it. */
 export interface ThreadFollow {
@@ -24,6 +25,7 @@ export interface ThreadFollow {
  * follow it, and following or unfollowing it. Nothing is read for no root.
  */
 export function useThreadFollow(root: string | undefined): ThreadFollow {
+  const { t: i18nT } = useTranslation()
   const key = root ? threadFollowKey(root) : ""
   const { data, mutate, isLoading } = useFetch<{ data: ThreadChoice }>(key, undefined, undefined, OWN_ERRORS)
   const { toast } = useToast()
@@ -42,12 +44,12 @@ export function useThreadFollow(root: string | undefined): ThreadFollow {
     } catch (error) {
       void mutate(before, { revalidate: true })
       toast({
-        title: on ? "Couldn't follow the thread" : "Couldn't unfollow the thread",
-        description: apiErrorMessage(error, "Try again in a moment."),
+        title: on ? i18nT("couldnTFollowThread") : i18nT("couldnTUnfollowThread"),
+        description: apiErrorMessage(error, i18nT("tryAgainInAMoment")),
         variant: "destructive",
       })
     }
-  }, [root, isLoading, following, data, mutate, toast])
+  }, [root, isLoading, following, data, mutate, toast, i18nT])
 
-  return { following, loading: !!isLoading, label: following ? "Unfollow thread" : "Follow thread", toggle }
+  return { following, loading: !!isLoading, label: following ? i18nT("unfollowThread") : i18nT("followThread"), toggle }
 }

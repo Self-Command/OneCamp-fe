@@ -389,7 +389,7 @@ export function CaptionsPill({
 }) {
     const { t: i18nT } = useTranslation();
   
-  const label = captionsLabel(transcription)
+  const label = captionsLabel(transcription, i18nT)
   const titleId = useId()
   return (
     <Popover>
@@ -409,7 +409,7 @@ export function CaptionsPill({
           <p id={titleId} className="font-medium text-foreground">
             {i18nT("captionsAreOn")}</p>
           {transcription.by ? <p className="text-meta text-ink-3">{i18nT("turnedOnBy")}{" "}{transcription.by}</p> : null}
-          <p className="mt-2 text-ink-2 text-pretty">{captionsWhereText(transcription)}</p>
+          <p className="mt-2 text-ink-2 text-pretty">{captionsWhereText(transcription, i18nT)}</p>
           {captioningMe === false ? <p className="mt-2 text-ink-2">{i18nT("yourOwnSpeechIsnT")}</p> : null}
           {more}
         </div>
@@ -563,7 +563,7 @@ export function CallLeft({
             </Button>
           ) : null}
         </div>
-        {recorded ? <p className="mt-3 text-meta text-ink-3">Recording will be ready in Recordings.</p> : null}
+        {recorded ? <p className="mt-3 text-meta text-ink-3">{i18nT("recordingReadyInMeetingNotes")}</p> : null}
       </div>
     </div>
   )

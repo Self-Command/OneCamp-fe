@@ -6,7 +6,7 @@ import type * as Menu from "@/components/ui/dropdown-menu"
 import type { Button as UiButton } from "@/components/ui/button"
 import type { AddOnAction } from "@/lib/addOns/core"
 import type { MessageActionId } from "@/lib/conversation/messageActions"
-import { MESSAGE_WORDS } from "@/lib/conversation/messageWords"
+import { MESSAGE_WORD_KEYS, MESSAGE_WORDS } from "@/lib/conversation/messageWords"
 import type { LaterTarget } from "@/components/later/SaveForLater"
 import type { reminderChoices } from "@/lib/utils/later"
 
@@ -130,13 +130,14 @@ export default function MessageMoreMenu(p: MessageMoreMenuProps) {
     const { DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, Button } = p.parts
     const Trash2 = p.icons.delete
     const DeleteConfirm = p.deleteConfirm
+    const word = (id: MessageActionId) => i18nT(MESSAGE_WORD_KEYS[id], { defaultValue: MESSAGE_WORDS[id] })
     /** A row of the registered actions, by its words and its icon. */
     const row = (id: IconRow, onSelect: (() => void) | undefined) => {
         if (!onSelect || !on(id)) return null
         const Icon = p.icons[id]
         return (
             <DropdownMenuItem data-action={id} onSelect={onSelect}>
-                <Icon className={ITEM_ICON} aria-hidden="true" /> {MESSAGE_WORDS[id]}
+                <Icon className={ITEM_ICON} aria-hidden="true" /> {word(id)}
             </DropdownMenuItem>
         )
     }
@@ -160,7 +161,7 @@ export default function MessageMoreMenu(p: MessageMoreMenuProps) {
                 <DropdownMenuGroup>
                     {row("task", p.onMakeTask)}
                     {row("request", p.onAddRequest)}
-                    {p.laterTarget && on("remind") && <RemindMeItems target={p.laterTarget} useRemind={p.useRemind} choices={p.choices} word={MESSAGE_WORDS.remind} icon={p.icons.remind} parts={p.parts} />}
+                    {p.laterTarget && on("remind") && <RemindMeItems target={p.laterTarget} useRemind={p.useRemind} choices={p.choices} word={word("remind")} icon={p.icons.remind} parts={p.parts} />}
                     {on("pin") && <Slotted id="pin">{p.pinSlot}</Slotted>}
                     {on("unread") && <Slotted id="unread">{p.unreadSlot}</Slotted>}
                     {p.memorySlot}
@@ -202,7 +203,7 @@ export default function MessageMoreMenu(p: MessageMoreMenuProps) {
                             p.setConfirming(true)
                         }}
                     >
-                        <Trash2 aria-hidden="true" /> {MESSAGE_WORDS.delete}
+                        <Trash2 aria-hidden="true" /> {word("delete")}
                     </DropdownMenuItem>
                 ))}
         </DropdownMenuContent>

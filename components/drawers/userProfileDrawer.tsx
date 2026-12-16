@@ -32,6 +32,7 @@ import { useAIAvailable } from "@/hooks/useClientConfig"
 import { CAP_AGENT_MANAGE, CAP_WORKFLOW_MANAGE, CAP_INVITATION_CREATE } from "@/services/capabilityService"
 import { LazyMemberInviteDialog } from "@/components/invite/LazyMemberInviteDialog"
 import { pauseMenuLabel } from "@/lib/notifications/pause"
+import { formatSendAt } from "@/lib/messages/schedulePresets"
 // The pause menu loads with its first open: the shell carried it on every page.
 const PauseNotificationsDialog = dynamic(() => import("@/components/notifications/PauseNotificationsDialog").then((m) => m.PauseNotificationsDialog), { ssr: false })
 import { usePauseNotifications } from "@/hooks/usePauseNotifications"
@@ -179,7 +180,7 @@ export const UserProfileDrawer = memo(function UserProfileDrawer({ drawerOpenSta
     const status = cached && !expired ? cached : null
     const emojiData = useEmojiMartData(!!status?.status_user_emoji_id)
     const emoji = status ? findEmojiMartEmojiByEmojiID(emojiData.data, status.status_user_emoji_id ?? "")?.skins?.[0]?.native : null
-    const statusLine = youStatusLine({ focusUntil, pausedUntil, emoji, text: status?.status_user_emoji_desc })
+    const statusLine = youStatusLine({ focusUntil, pausedUntil, emoji, text: status?.status_user_emoji_desc, t: i18nT })
 
     // Deferred (fluid-16): drawers/accountSheetOpen.test.tsx
     const open = useDeferredValue(drawerOpenState, false)
@@ -218,7 +219,7 @@ export const UserProfileDrawer = memo(function UserProfileDrawer({ drawerOpenSta
                         <span className="flex-1 min-w-0">
                             <span className="block truncate text-body leading-5 font-medium text-ink">{displayNameOf(me)}</span>
                             <span data-you-status="" className="block truncate text-2xs text-ink-3">
-                                {focusUntil ? <><b className="font-medium text-brand-text">{i18nT("inFocus")}</b>{statusLine.slice("In focus".length)}</> : statusLine}
+                                {focusUntil ? <><b className="font-medium text-brand-text">{i18nT("inFocus")}</b>{i18nT("focusUntilSuffix", { value0: formatSendAt(focusUntil) })}</> : statusLine}
                             </span>
                         </span>
                     </button>
@@ -246,7 +247,7 @@ export const UserProfileDrawer = memo(function UserProfileDrawer({ drawerOpenSta
                     <DrawerItem
                         icon={BellOff}
                         neutralTile
-                        label={pauseMenuLabel(pausedUntil, null)}
+                        label={pauseMenuLabel(pausedUntil, null, i18nT)}
                         onClick={() => handTo("pause")}
                     />
                     <ThemeRow value={themeChoice} onChange={setTheme} />
@@ -293,7 +294,7 @@ export const UserProfileDrawer = memo(function UserProfileDrawer({ drawerOpenSta
                     />
                     <DrawerItem
                         icon={LayoutDashboard}
-                        label="Boards"
+                        label={i18nT("whiteboardsNav")}
                         hue={destinationHue("/app/board")}
                         onClick={() => handleNavigate("/app/board")}
                     />

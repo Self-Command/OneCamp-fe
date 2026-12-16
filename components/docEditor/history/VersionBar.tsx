@@ -100,7 +100,7 @@ export function VersionBar({ version, people, onName, showChanges, onShowChanges
         </div>
         <div className="flex shrink-0 items-center gap-1">
           {!editing && (
-            <IconAction label={name ? i18nT("renameThisVersion") : i18nT("nameThisVersion")} onClick={() => setEditing(true)} compact={compact} text="Name">
+            <IconAction label={name ? i18nT("renameThisVersion") : i18nT("nameThisVersion")} onClick={() => setEditing(true)} compact={compact} text={i18nT("name")}>
               <Pencil />
             </IconAction>
           )}
@@ -110,7 +110,7 @@ export function VersionBar({ version, people, onName, showChanges, onShowChanges
             busy={busy === "pin"}
             onClick={() => void save(name, !version.pinned, "pin")}
             compact={compact}
-            text="Pin"
+            text={i18nT("pin")}
           >
             <Pin />
           </IconAction>
@@ -121,7 +121,7 @@ export function VersionBar({ version, people, onName, showChanges, onShowChanges
                   label={replay.playing ? i18nT("stopTheReplay") : i18nT("replayTheChangesOldestFirst")}
                   pressed={replay.playing}
                   onClick={replay.onToggle}
-                  text="Replay"
+                  text={i18nT("replay")}
                 >
                   {replay.playing ? <Pause /> : <Play />}
                 </IconAction>
@@ -247,22 +247,47 @@ export interface DiffBarProps {
 }
 
 /** How the changes read: "18 words added and 4 removed since the version before". */
-export function changeSummary(stats: DiffStats, compareWith: CompareWith): string {
+type Word = (key: string, options?: { defaultValue?: string; value0?: string | number; value1?: string | number }) => string
+const say = (
+  translate: Word | undefined,
+  key: string,
+  english: string,
+  values?: { value0?: string | number; value1?: string | number },
+) => (translate ? translate(key, { defaultValue: english, ...values }) : english)
+
+export function changeSummary(stats: DiffStats, compareWith: CompareWith, translate?: Word): string {
   const { wordsAdded: added, wordsRemoved: removed } = stats
   const blocks = stats.added + stats.removed + stats.changed
-  const words = (n: number) => `${n} ${n === 1 ? "word" : "words"}`
+  const words = (n: number) =>
+    n === 1
+      ? say(translate, "historyOneWord", "1 word")
+      : say(translate, "historyWords", `${n} words`, { value0: n })
   if (compareWith === "now") {
-    if (!blocks) return "This version is the doc as it is now"
-    if (!added && !removed) return `Restoring changes ${blocks === 1 ? "one block" : `${blocks} blocks`}, not their words`
-    if (!removed) return `Restoring brings back ${words(added)}`
-    if (!added) return `Restoring takes out ${words(removed)}`
-    return `Restoring brings back ${words(added)} and takes out ${removed}`
+    if (!blocks) return say(translate, "historyNow", "This version is the doc as it is now")
+    if (!added && !removed) {
+      return blocks === 1
+        ? say(translate, "historyRestoreOneBlock", "Restoring changes one block, not their words")
+        : say(translate, "historyRestoreBlocks", `Restoring changes ${blocks} blocks, not their words`, { value0: blocks })
+    }
+    if (!removed) return say(translate, "historyRestoreWordsBack", `Restoring brings back ${words(added)}`, { value0: words(added) })
+    if (!added) return say(translate, "historyRestoreTakeOut", `Restoring takes out ${words(removed)}`, { value0: words(removed) })
+    return say(translate, "historyRestoreBoth", `Restoring brings back ${words(added)} and takes out ${removed}`, {
+      value0: words(added),
+      value1: removed,
+    })
   }
-  if (!blocks) return "Nothing changed since the version before"
-  if (!added && !removed) return `${blocks === 1 ? "One block" : `${blocks} blocks`} changed since the version before, not their words`
-  if (!removed) return `${words(added)} added since the version before`
-  if (!added) return `${words(removed)} removed since the version before`
-  return `${words(added)} added and ${removed} removed since the version before`
+  if (!blocks) return say(translate, "historyNothingChanged", "Nothing changed since the version before")
+  if (!added && !removed) {
+    return blocks === 1
+      ? say(translate, "historyOneBlockChanged", "One block changed since the version before, not their words")
+      : say(translate, "historyBlocksChanged", `${blocks} blocks changed since the version before, not their words`, { value0: blocks })
+  }
+  if (!removed) return say(translate, "historyAdded", `${words(added)} added since the version before`, { value0: words(added) })
+  if (!added) return say(translate, "historyRemoved", `${words(removed)} removed since the version before`, { value0: words(removed) })
+  return say(translate, "historyAddedAndRemoved", `${words(added)} added and ${removed} removed since the version before`, {
+    value0: words(added),
+    value1: removed,
+  })
 }
 
 export function DiffBar({ compareWith, onCompareWith, hasBefore, hasNow, busy, stats, targets, quiet, baseFailed, onRetryBase }: DiffBarProps) {
@@ -282,7 +307,7 @@ export function DiffBar({ compareWith, onCompareWith, hasBefore, hasNow, busy, s
   }
 
   const options = [
-    { value: "before" as const, label: i18nT("versionBefore"), disabled: !hasBefore, title: hasBefore ? undefined : "This is the oldest version kept" },
+    { value: "before" as const, label: i18nT("versionBefore"), disabled: !hasBefore, title: hasBefore ? undefined : i18nT("thisIsTheOldestVersion") },
     { value: "now" as const, label: i18nT("docNow"), disabled: !hasNow },
   ]
   const nothingBefore = compareWith === "before" && !hasBefore
@@ -304,12 +329,18 @@ export function DiffBar({ compareWith, onCompareWith, hasBefore, hasNow, busy, s
             <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
             {i18nT("comparing")}</span>
         ) : (
-          changeSummary(stats, compareWith)
+          changeSummary(stats, compareWith, i18nT)
         )}
       </span>
       {!quiet && !baseFailed && !busy && stats && targets.length > 0 && (
         <span className="ml-auto flex items-center gap-1 sm:ml-0" data-change-stepper="" data-touch-group="24">
-          <span className="text-meta tabular-nums text-ink-3">{at < 0 ? `${targets.length} ${targets.length === 1 ? "change" : "changes"}` : i18nT("of3", { value0: (at + 1), value1: (targets.length) })}</span>
+          <span className="text-meta tabular-nums text-ink-3">
+            {at < 0
+              ? targets.length === 1
+                ? i18nT("historyOneChange")
+                : i18nT("historyManyChanges", { value0: targets.length })
+              : i18nT("of3", { value0: at + 1, value1: targets.length })}
+          </span>
           <Button variant="ghost" size="icon-xs" aria-label={i18nT("previousChange")} disabled={at <= 0} onClick={() => go(at - 1)}>
             <ChevronUp />
           </Button>

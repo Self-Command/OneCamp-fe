@@ -77,7 +77,7 @@ export default function RingPeople({ channelId, session, selfId }: { channelId: 
       const resp = await axiosInstance.post<{ data?: { rung?: number } }>(`/calls/${encodeURIComponent(session.id)}/ring`, { people: picked }, OWN_ERRORS)
       const rung = resp.data?.data?.rung ?? 0
       if (!rung) {
-        setSaid("Nobody you chose can be rung.")
+        setSaid(i18nT("callNobodyCanBeRung"))
         return
       }
       callToast({ title: i18nT("ringingPerson", { count: rung }) })
@@ -85,7 +85,7 @@ export default function RingPeople({ channelId, session, selfId }: { channelId: 
       setQuery("")
       show(false)
     } catch (e) {
-      setSaid(apiErrorMessage(e, "Couldn't ring them. Try again."))
+      setSaid(apiErrorMessage(e, i18nT("callCouldntRingThem")))
     } finally {
       setBusy(false)
     }

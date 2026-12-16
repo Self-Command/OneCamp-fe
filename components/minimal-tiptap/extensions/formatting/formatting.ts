@@ -74,15 +74,16 @@ const rangeOf = (ctx: ActionContext) => (ctx.state?.range as { from: number; to:
 const listAt = (ctx: ActionContext) => (ctx.editor ? orderedListAround(resolvedAt(ctx.editor.state, rangeOf(ctx))) : null)
 
 // List format, in the block menu of a numbered list (and the phone's block sheet).
-const FORMATS: Array<[string, ListFormat]> = [
-  ["Numbers 1, 2, 3", "1"],
-  ["Letters a, b, c", "a"],
-  ["Roman numerals i, ii, iii", "i"],
+const FORMATS: Array<[string, ListFormat, string]> = [
+  ["Numbers 1, 2, 3", "1", "listFormatNumbers"],
+  ["Letters a, b, c", "a", "listFormatLetters"],
+  ["Roman numerals i, ii, iii", "i", "listFormatRoman"],
 ]
-FORMATS.forEach(([label, format], i) =>
+FORMATS.forEach(([label, format, labelKey], i) =>
   registerAction({
     id: `listFormat.${format}`,
     label,
+    labelKey,
     group: "listFormat",
     order: i,
     surfaces: ["blockMenu"],
@@ -100,6 +101,7 @@ FORMATS.forEach(([label, format], i) =>
 registerAction({
   id: "quote.large",
   label: "Large quote",
+  labelKey: "largeQuote",
   group: "quote",
   surfaces: ["blockMenu"],
   edition: "both",

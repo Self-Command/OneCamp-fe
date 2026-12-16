@@ -75,7 +75,7 @@ export function CallLobbySection({
       <ul className="max-h-[40vh] space-y-0.5 overflow-y-auto">
         {waiting.map((k) => {
           const busy = allPending || pending.has(k.ticket)
-          const waited = waitedFor(k.knocked_at, now)
+          const waited = waitedFor(k.knocked_at, now, i18nT)
           return (
             <li key={k.ticket} className="flex min-h-11 items-center gap-2.5 rounded-[10px] px-1 py-1.5" data-lobby-row="">
               <IdentityMark variant="avatar" size={28} id={avatarSeed(k.name)} label={k.name} />

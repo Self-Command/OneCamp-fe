@@ -37,15 +37,28 @@ import type { UserProfileInterface } from "@/types/user"
  * creator's, never there ("no_meeting"), or over. A 404 without a code, from
  * a server that didn't yet tell the last two apart, reads as over. Pure.
  */
-export function meetingUnavailable(status: number, code: string): { title: string; detail: string } | null {
+type Word = (key: string, options?: { defaultValue?: string }) => string
+const say = (translate: Word | undefined, key: string, english: string) =>
+  translate ? translate(key, { defaultValue: english }) : english
+
+export function meetingUnavailable(status: number, code: string, translate?: Word): { title: string; detail: string } | null {
   if (status === 403 || code === "not_host") {
-    return { title: "This meeting is someone else's", detail: "Only the person who started it can open it here. If you were invited, use the link they sent." }
+    return {
+      title: say(translate, "meetingNotHostTitle", "This meeting is someone else's"),
+      detail: say(translate, "meetingNotHostDetail", "Only the person who started it can open it here. If you were invited, use the link they sent."),
+    }
   }
   if (code === "no_meeting") {
-    return { title: "We couldn't find this meeting", detail: "The link may be mistyped. Check it, or start a new meeting." }
+    return {
+      title: say(translate, "meetingNotFoundTitle", "We couldn't find this meeting"),
+      detail: say(translate, "meetingNotFoundDetail", "The link may be mistyped. Check it, or start a new meeting."),
+    }
   }
   if (status === 404) {
-    return { title: "This meeting has ended", detail: "Its link has expired or was turned off. Start a new meeting to talk again." }
+    return {
+      title: say(translate, "meetingNotFoundEndedTitle", "This meeting has ended"),
+      detail: say(translate, "meetingNotFoundEndedDetail", "Its link has expired or was turned off. Start a new meeting to talk again."),
+    }
   }
   return null
 }
@@ -71,11 +84,11 @@ export function InstantMeetingView({ meetingId }: { meetingId: string }) {
         try {
           return (await joinInstantMeeting(meetingId, language)).host_token
         } catch (e) {
-          const gone = meetingUnavailable(apiErrorStatus(e), apiErrorCode(e))
+          const gone = meetingUnavailable(apiErrorStatus(e), apiErrorCode(e), i18nT)
           throw gone ? new Error(gone.detail) : e
         }
       },
-      [meetingId],
+      [meetingId, i18nT],
     ),
     handoff ? { token: handoff.hostToken, choice: { audio: handoff.audio, video: handoff.video } } : undefined,
   )
@@ -87,8 +100,10 @@ export function InstantMeetingView({ meetingId }: { meetingId: string }) {
   const state = data?.data
   // A personal room's meeting page: its address, which has no end.
   const roomAddress = state?.address ? roomLink(state.address) : ""
-  const place = roomAddress ? ROOM_PLACE : PLACE
-  const unavailable = !state && isError ? meetingUnavailable(apiErrorStatus(isError), apiErrorCode(isError)) : null
+  const place = roomAddress
+    ? i18nT("meetingPlaceRoom", { defaultValue: ROOM_PLACE })
+    : i18nT("meetingPlaceInstant", { defaultValue: PLACE })
+  const unavailable = !state && isError ? meetingUnavailable(apiErrorStatus(isError), apiErrorCode(isError), i18nT) : null
   // The meeting's id in Call State, for what its host does to it in the call.
   const call = useCallSession({ kind: "meeting", id: meetingId }, waiting ? "waiting" : life.phase === "in-call" ? "in-call" : "over")
   // Another device of yours in this meeting (meet-04): a companion, present only, or Switch here.
@@ -105,12 +120,12 @@ export function InstantMeetingView({ meetingId }: { meetingId: string }) {
         const next = guestMeetingLink(res.guest_token)
         setLink(next)
         rememberGuestLink(meetingId, next)
-        callToast({ title: revokePrevious ? "The old link is off. Here's a new one" : "Here's a new link" })
+        callToast({ title: revokePrevious ? i18nT("meetingOldLinkOffNew") : i18nT("meetingNewLink") })
       } catch (e) {
-        throw new Error(apiErrorMessage(e, "Couldn't make a new link. Try again."))
+        throw new Error(apiErrorMessage(e, i18nT("meetingCouldntMakeLink")))
       }
     },
-    [meetingId],
+    [meetingId, i18nT],
   )
 
   if (life.phase === "removed" || life.phase === "failed") {
@@ -151,13 +166,13 @@ export function InstantMeetingView({ meetingId }: { meetingId: string }) {
       username={displayNameOf(self.data?.data) || ""}
       hueId={self.data?.data.user_uuid}
       madeBackgrounds={madeBackgrounds}
-      joinLabel="Join meeting"
+      joinLabel={i18nT("joinMeeting")}
       companion={companion}
       place={place}
       joining={life.phase === "joining"}
       joinError={life.joinError}
       live={!!state?.active}
-      inCall={peopleInCall(state?.participants)}
+      inCall={peopleInCall(state?.participants, i18nT)}
       recording={!!state?.recording?.on}
       recordingBy={state?.recording?.on ? state.recording.by || null : null}
       transcription={state?.transcription}

@@ -9,13 +9,17 @@ import { storedRecents } from "@/lib/utils/storedRecents"
 import { Code, Sparkles, Bold, Italic, Strikethrough } from "@/lib/icons";
 import { Underline as UnderlineIcon, Eraser } from "@/lib/icons";
 import { useTranslation } from "@/lib/utils/i18n";
+import { docCopyText } from "@/components/docEditor/docCopyKeys";
 
 export interface SlashCommandItem {
   id: string
   title: string
+  titleKey?: string
   description: string
+  descriptionKey?: string
   icon: React.ElementType
   section: string
+  sectionKey?: string
   /** The markdown shortcut that makes the same block, shown as kbd chips. */
   kbd?: string[]
   /** Other words it answers to ("img", "todo", "h1", "#", "div"), as Notion's do. */
@@ -399,26 +403,26 @@ const SlashCommandList = forwardRef<SlashRef, SlashProps>((props, ref) => {
     return [...recent.map((i) => ({ item: i, group: "Recent" })), ...[...rest, ...unknown].map((i) => ({ item: i, group: i.section }))]
   }, [offered, query])
 
-  const items: CommandListItem[] = React.useMemo(
-    () =>
-      ordered.map(({ item, group }) => {
-        const Icon = item.icon
-        const ai = item.section === "AI"
-        return {
-          id: `${group}:${item.id}`,
-          label: item.title,
-          group,
-          description: item.description,
-          kbd: item.kbd,
-          tile: (
-            <CommandTile className={ai ? "bg-agent-muted text-agent-ink ring-0" : MEDIA_TILE[item.id]}>
-              <Icon />
-            </CommandTile>
-          ),
-        }
-      }),
-    [ordered],
-  )
+  const items: CommandListItem[] = ordered.map(({ item, group }) => {
+    const Icon = item.icon
+    const ai = item.section === "AI"
+    const label = item.titleKey ? i18nT(item.titleKey, { defaultValue: item.title }) : docCopyText(item.title, i18nT)
+    const description = item.descriptionKey
+      ? i18nT(item.descriptionKey, { defaultValue: item.description })
+      : docCopyText(item.description, i18nT)
+    return {
+      id: `${group}:${item.id}`,
+      label,
+      group: docCopyText(group, i18nT),
+      description,
+      kbd: item.kbd,
+      tile: (
+        <CommandTile className={ai ? "bg-agent-muted text-agent-ink ring-0" : MEDIA_TILE[item.id]}>
+          <Icon />
+        </CommandTile>
+      ),
+    }
+  })
 
   const select = (id: string) => {
     const entry = ordered.find(({ item, group }) => `${group}:${item.id}` === id)
@@ -448,10 +452,10 @@ const SlashCommandList = forwardRef<SlashRef, SlashProps>((props, ref) => {
     <CommandList
       ref={listRef}
       comboboxFor={props.comboboxFor}
-      label={commands ? "Commands" : "Insert a block"}
+      label={commands ? i18nT("commands") : docCopyText("Insert a block", i18nT)}
       // A conversation's commands are named by their group ("Commands"), so
       // its menu has no header of its own until something is typed.
-      header={query ? `/ ${query}` : commands ? undefined : "Blocks"}
+      header={query ? `/ ${query}` : commands ? undefined : docCopyText("Blocks", i18nT)}
       query={query}
       items={items}
       footer={items.length > 0}

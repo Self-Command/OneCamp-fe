@@ -60,7 +60,7 @@ import { isMacLike } from "@/lib/keys/chord"
 import { showPageKeys } from "@/lib/shortcuts/pageGroups"
 import { readPushToTalk, usePushToTalk, writePushToTalk } from "./usePushToTalk"
 import { deviceSwitch, publishSwitch, type DeviceSwitch } from "@/lib/calls/deviceSwitch"
-import { CONTROL_LABELS, DOCK_BUTTON, DOCK_STATE_CLASS, DockButton, DockWord } from "./DockButton"
+import { CONTROL_LABEL_KEYS, DOCK_BUTTON, DOCK_STATE_CLASS, DockButton, DockWord } from "./DockButton"
 import { SCREEN_UNAVAILABLE, callMediaFailure, canShareScreen, type CallDevice, type CallFailure } from "./callErrors"
 import { writeDevicePref, type DevicePrefs } from "./callDevices"
 import { heldNext, heldReason } from "./callHolds"
@@ -101,9 +101,11 @@ export function sayCallNote(title: string, description?: React.ReactNode, now = 
 }
 
 /** Says why a control the call holds can't be used, and what to do about it: a choice the people running it made, not a failure (meet-12). */
-function sayHeld(what: CallHold, asking = false, now = Date.now()): void {
-  const title = heldReason(what, asking)
-  if (!saidJustNow(title, now)) callToast({ title, description: heldNext(what, asking), tone: "info" })
+type Word = (key: string, options?: { defaultValue?: string; value0?: string | number }) => string
+
+function sayHeld(what: CallHold, asking = false, now = Date.now(), translate?: Word): void {
+  const title = heldReason(what, asking, translate)
+  if (!saidJustNow(title, now)) callToast({ title, description: heldNext(what, asking, translate), tone: "info" })
 }
 
 /** One kind of device in a device menu: its heading, the devices and the one in use. */
@@ -304,6 +306,20 @@ const PIP_FAILURES = {
   refused: { title: "Picture-in-picture didn't open", description: "Try again from the dock." },
   noPicture: { title: "No picture to pop out", description: "This browser pops out a camera or a shared screen, and every camera is off." },
 } satisfies Record<string, CallFailure>
+const pipFailure = (kind: keyof typeof PIP_FAILURES, translate?: Word): CallFailure => {
+  const keys =
+    kind === "unavailable"
+      ? ["callPipUnavailableTitle", "callPipUnavailableDesc"]
+      : kind === "refused"
+        ? ["callPipRefusedTitle", "callPipRefusedDesc"]
+        : ["callPipNoPictureTitle", "callPipNoPictureDesc"]
+  const fallback = PIP_FAILURES[kind]
+  if (!translate) return fallback
+  return {
+    title: translate(keys[0], { defaultValue: fallback.title }),
+    description: translate(keys[1], { defaultValue: fallback.description }),
+  }
+}
 
 /**
  * Toasts stay 12px above the dock (components/ui/toast.tsx): notices sat over
@@ -350,24 +366,26 @@ export function CallDock(p: CallDockProps) {
         {p.companion ? null : (
           <>
             <DockButton
-              label={p.micOn ? CONTROL_LABELS.mute : CONTROL_LABELS.unmute}
+              label={i18nT(p.micOn ? CONTROL_LABEL_KEYS.mute : CONTROL_LABEL_KEYS.unmute)}
               short={p.talking ? "Talking" : "Mic"}
+              shortKey={p.talking ? "callTalking" : "callMic"}
               shortcut={CONTROL_KEYS.mic}
               state={p.micOn ? "on" : "off"}
               icon={p.micOn ? <Mic /> : <MicOff />}
               onClick={p.onToggleMic}
               menu={p.micMenu}
-              {...heldControl(p.held, "microphone", p.micOn, p.asking)}
+              {...heldControl(p.held, "microphone", p.micOn, p.asking, i18nT)}
             />
             <DockButton
-              label={p.cameraOn ? CONTROL_LABELS.cameraOff : CONTROL_LABELS.cameraOn}
+              label={i18nT(p.cameraOn ? CONTROL_LABEL_KEYS.cameraOff : CONTROL_LABEL_KEYS.cameraOn)}
               short="Camera"
+              shortKey="cameraLabel"
               shortcut={CONTROL_KEYS.camera}
               state={p.cameraOn ? "on" : "off"}
               icon={p.cameraOn ? <Video /> : <VideoOff />}
               onClick={p.onToggleCamera}
               menu={p.cameraMenu}
-              {...heldControl(p.held, "camera", p.cameraOn, p.asking)}
+              {...heldControl(p.held, "camera", p.cameraOn, p.asking, i18nT)}
             />
           </>
         )}
@@ -384,6 +402,7 @@ export function CallDock(p: CallDockProps) {
               <DockButton
                 label={i18nT("shareScreen")}
                 short="Share"
+                shortKey="callShare"
                 aria-disabled
                 icon={<MonitorUp />}
                 onClick={() => showCallFailure({ title: p.shareUnavailable!, description: i18nT("shareFromAComputerInstead") })}
@@ -393,11 +412,12 @@ export function CallDock(p: CallDockProps) {
               <DockButton
                 label={p.sharing ? i18nT("stopSharing") : i18nT("shareScreen")}
                 short="Share"
+                shortKey="callShare"
                 shortcut={CONTROL_KEYS.share}
                 state={p.sharing ? "active" : "on"}
                 icon={p.sharing ? <MonitorOff /> : <MonitorUp />}
                 onClick={p.onToggleShare}
-                {...heldControl(p.held, "share", !!p.sharing)}
+                {...heldControl(p.held, "share", !!p.sharing, false, i18nT)}
               />
             )}
           </span>
@@ -405,8 +425,9 @@ export function CallDock(p: CallDockProps) {
         {p.onToggleCaptions ? (
           <span className={WIDE}>
             <DockButton
-              label={captionsAction(p)}
+              label={captionsAction(p, i18nT)}
               short="Captions"
+              shortKey="callCaptions"
               shortcut={CONTROL_KEYS.captions}
               state={!p.captionsOff && p.showCaptions ? "active" : "on"}
               icon={!p.captionsOff && p.showCaptions ? <CaptionsOff /> : <Captions />}
@@ -421,6 +442,7 @@ export function CallDock(p: CallDockProps) {
             <DockButton
               label={p.isAIOpen ? i18nT("hideOneCampAI") : i18nT("askAI")}
               short="Ask AI"
+              shortKey="askAI"
               shortcut={CONTROL_KEYS.ai}
               state={p.isAIOpen ? "active" : "on"}
               icon={<Sparkles />}
@@ -440,6 +462,7 @@ export function CallDock(p: CallDockProps) {
               // The name starts with the word it shows (WCAG 2.5.3): a voice user says "People".
               label={i18nT("people3", { value0: (p.people.count), value1: ((p.people.waiting ? i18nT("people3WaitingToJoin", { value0: (p.people.waiting) }) : "")) })}
               short="People"
+              shortKey="people"
               state={p.people.open ? "active" : "on"}
               pressed={p.people.open}
               icon={<Users />}
@@ -452,7 +475,7 @@ export function CallDock(p: CallDockProps) {
           // Drawn at every width while its conversation is open beside the call: the conversation narrows the stage (at 1280
           // under 56rem), and the control just pressed stays where it was, pressed, so it closes where it opened.
           <span className={p.isChatOpen ? "flex" : WIDE}>
-            <DockButton label={i18nT("chat")} short="Chat" state={p.isChatOpen ? "active" : "on"} pressed={!!p.isChatOpen} icon={<MessageSquare />} onClick={p.onChatToggle} />
+            <DockButton label={i18nT("chat")} short="Chat" shortKey="chat" state={p.isChatOpen ? "active" : "on"} pressed={!!p.isChatOpen} icon={<MessageSquare />} onClick={p.onChatToggle} />
           </span>
         ) : null}
         {p.activities ? (
@@ -462,6 +485,7 @@ export function CallDock(p: CallDockProps) {
               // the notice after it is news, not the action.
               label={i18nT("pollsAndQA2", { value0: ((p.activities.lit && !p.activities.open ? i18nT("pollsAndQA2SomethingNew") : "")) })}
               short="Polls"
+              shortKey="callPolls"
               state={p.activities.open ? "active" : "on"}
               pressed={p.activities.open}
               icon={<BarChart3 />}
@@ -475,6 +499,7 @@ export function CallDock(p: CallDockProps) {
             <DockButton
               label={i18nT("breakoutRooms")}
               short="Rooms"
+              shortKey="callRooms"
               state={p.breakouts.open ? "active" : "on"}
               pressed={p.breakouts.open}
               icon={<DoorOpen />}
@@ -487,6 +512,7 @@ export function CallDock(p: CallDockProps) {
             <DockButton
               label={p.hand.raised ? i18nT("lowerYourHand") : i18nT("raiseYourHand")}
               short={p.hand.raised ? "Lower" : "Raise"}
+              shortKey={p.hand.raised ? "callLower" : "callRaise"}
               shortcut={CONTROL_KEYS.hand}
               state={p.hand.raised ? "active" : "on"}
               icon={<Hand />}
@@ -500,6 +526,7 @@ export function CallDock(p: CallDockProps) {
             <DockButton
               label={p.layout === "grid" ? i18nT("switchToSpeakerView") : i18nT("switchToGridView")}
               short="Layout"
+              shortKey="layout"
               shortcut={CONTROL_KEYS.layout}
               icon={p.layout === "grid" ? <LayoutGrid /> : <SquareUser />}
               onClick={() => p.onLayoutChange?.(p.layout === "grid" ? "speaker" : "grid")}
@@ -510,11 +537,12 @@ export function CallDock(p: CallDockProps) {
           <span className={WIDE}>
             {p.pip.unavailable ? (
               // Dimmed but still pressable, as Share's: the tooltip and a toast say why.
-              <DockButton label={i18nT("pictureInPicture")} short="Pop out" aria-disabled icon={<PipGlyph />} onClick={() => showCallFailure(PIP_FAILURES.unavailable)} hint={p.pip.unavailable} />
+              <DockButton label={i18nT("pictureInPicture")} short="Pop out" shortKey="callPopOut" aria-disabled icon={<PipGlyph />} onClick={() => showCallFailure(pipFailure("unavailable", i18nT))} hint={p.pip.unavailable} />
             ) : (
               <DockButton
                 label={p.pip.open ? i18nT("closePictureInPicture") : i18nT("pictureInPicture")}
                 short="Pop out"
+                shortKey="callPopOut"
                 state={p.pip.open ? "active" : "on"}
                 icon={<PipGlyph />}
                 onClick={p.pip.onToggle}
@@ -628,9 +656,9 @@ function PeopleCount({ count, waiting }: { count: number; waiting?: number }) {
  * in its place, still pressable, its tooltip and a press saying why (as a
  * phone's Share does). Turning it off is never held. Nothing while not held.
  */
-function heldControl(held: ReadonlySet<CallHold> | undefined, what: CallHold, on: boolean, asking = false) {
+function heldControl(held: ReadonlySet<CallHold> | undefined, what: CallHold, on: boolean, asking = false, translate?: Word) {
   if (on || !held?.has(what)) return {}
-  return { "aria-disabled": true, hint: heldReason(what, asking), onClick: () => sayHeld(what, asking) } as const
+  return { "aria-disabled": true, hint: heldReason(what, asking, translate), onClick: () => sayHeld(what, asking, Date.now(), translate) } as const
 }
 
 /**
@@ -651,6 +679,7 @@ function ReactButton({ onReact, feedback, held }: { onReact: (emoji: Reaction) =
           <DockButton
             label={i18nT("react")}
             short="React"
+            shortKey="react"
             state={open ? "active" : "on"}
             aria-haspopup="dialog"
             aria-expanded={open}
@@ -670,7 +699,7 @@ function ReactButton({ onReact, feedback, held }: { onReact: (emoji: Reaction) =
       >
         {held ? (
           <p className="max-w-[17rem] px-2 py-1.5 text-ui-sm text-ink-2" data-reactions-held="">
-            {heldReason("react")}
+            {heldReason("react", false, i18nT)}
           </p>
         ) : (
         <div role="group" aria-label={i18nT("reactions")} className="flex gap-1">
@@ -700,9 +729,15 @@ function ReactButton({ onReact, feedback, held }: { onReact: (emoji: Reaction) =
  * What the captions control does now: turn them on for the whole call (or
  * why it can't), or show or hide them on this screen once they are on. Pure.
  */
-export function captionsAction(p: Pick<CallDockProps, "captionsOff" | "captionsWhy" | "showCaptions">): string {
-  if (p.captionsOff) return p.captionsWhy ?? "Turn on captions"
-  return p.showCaptions ? "Hide captions" : "Show captions"
+export function captionsAction(p: Pick<CallDockProps, "captionsOff" | "captionsWhy" | "showCaptions">, translate?: Word): string {
+  if (p.captionsOff) {
+    return (
+      p.captionsWhy ??
+      (translate ? translate("turnOnCaptions", { defaultValue: "Turn on captions" }) : "Turn on captions")
+    )
+  }
+  if (p.showCaptions) return translate ? translate("hideCaptions", { defaultValue: "Hide captions" }) : "Hide captions"
+  return translate ? translate("showCaptions", { defaultValue: "Show captions" }) : "Show captions"
 }
 
 /** Record: a disc, a spinner while it starts, then a steady dot and the elapsed time in mono. */
@@ -769,7 +804,11 @@ function BoardItems({ board, className }: { board: NonNullable<CallDockProps["bo
         <ReasonItem
           icon={Presentation}
           label={i18nT("presentABoard")}
-          reason={board.present === "held" ? heldReason("share") : `${board.busyBy ?? "Someone"} is presenting a board`}
+          reason={
+            board.present === "held"
+              ? heldReason("share", false, i18nT)
+              : i18nT("callSomeonePresentingBoard", { defaultValue: "{{value0}} is presenting a board", value0: board.busyBy ?? i18nT("someone") })
+          }
           className={className}
         />
       )}
@@ -797,13 +836,14 @@ function ShareMenu({ board, sharing, shareUnavailable, held, onToggleShare }: Pi
       <DockButton
         label={i18nT("share")}
         short="Share"
+        shortKey="callShare"
         state={live ? "active" : "on"}
         icon={<MonitorUp />}
         trigger={(button) => <DropdownMenuTrigger asChild>{button}</DropdownMenuTrigger>}
       />
       <DropdownMenuContent side="top" align="center" className={cn(CALL_SURFACE, "mb-2 w-72 p-1")}>
         {shareUnavailable || (held?.has("share") && !sharing) ? (
-          <ReasonItem icon={MonitorUp} label={i18nT("shareScreen")} reason={shareUnavailable ? "Not available in this browser" : heldReason("share")} />
+          <ReasonItem icon={MonitorUp} label={i18nT("shareScreen")} reason={shareUnavailable ? i18nT("notAvailableInThisBrowser") : heldReason("share", false, i18nT)} />
         ) : (
           <DropdownMenuItem onClick={onToggleShare}>
             {sharing ? <MonitorOff /> : <MonitorUp />}
@@ -884,7 +924,7 @@ function MoreMenu(p: CallDockProps) {
               <ReasonItem
                 icon={MonitorUp}
                 label={i18nT("shareScreen")}
-                reason={p.shareUnavailable ? "Not available in this browser" : heldReason("share")}
+                reason={p.shareUnavailable ? i18nT("notAvailableInThisBrowser") : heldReason("share", false, i18nT)}
                 className="h-[52px]"
                 data-share-unavailable={p.shareUnavailable ? "" : undefined}
                 data-share-held={p.shareUnavailable ? undefined : ""}
@@ -900,7 +940,7 @@ function MoreMenu(p: CallDockProps) {
           {p.onToggleCaptions ? (
             <DropdownMenuItem onClick={p.onToggleCaptions} className="h-[52px]">
               {!p.captionsOff && p.showCaptions ? <CaptionsOff /> : <Captions />}
-              {captionsAction(p)}
+              {captionsAction(p, i18nT)}
             </DropdownMenuItem>
           ) : null}
           {p.people ? (
@@ -947,7 +987,7 @@ function MoreMenu(p: CallDockProps) {
           ) : null}
           {p.pip ? (
             p.pip.unavailable ? (
-              <ReasonItem icon={PipGlyph} label={i18nT("pictureInPicture")} reason="Not available in this browser" className="h-[52px]" data-pip-unavailable="" />
+              <ReasonItem icon={PipGlyph} label={i18nT("pictureInPicture")} reason={i18nT("notAvailableInThisBrowser")} className="h-[52px]" data-pip-unavailable="" />
             ) : (
               <DropdownMenuItem onClick={p.pip.onToggle} className="h-[52px]">
                 <PipGlyph />
@@ -1024,7 +1064,8 @@ interface VideoControlsProps extends Omit<CallDockProps, "micOn" | "cameraOn" | 
  * for permission waits for it, never asking twice.
  */
 function useDeviceSwitch(device: CallDevice, set: (on: boolean) => Promise<unknown>): DeviceSwitch {
-  return React.useMemo(() => deviceSwitch(set, (on, e) => showCallFailure(switchFailure(device, on, e))), [device, set])
+  const { t: i18nT } = useTranslation()
+  return React.useMemo(() => deviceSwitch(set, (on, e) => showCallFailure(switchFailure(device, on, e, i18nT))), [device, set, i18nT])
 }
 
 /**
@@ -1035,17 +1076,31 @@ function useDeviceSwitch(device: CallDevice, set: (on: boolean) => Promise<unkno
  * and rejoin the call" (CODE-REVIEWER-51, 26 Oct).
  */
 function useHeldSwitch(held: ReadonlySet<CallHold> | undefined, what: CallHold, sw: DeviceSwitch, asking = false): DeviceSwitch {
+  const { t: i18nT } = useTranslation()
   const holds = !!held?.has(what)
   return React.useMemo(() => {
     if (!holds) return sw
-    const say = () => (sayHeld(what, asking), Promise.resolve(false))
+    const say = () => (sayHeld(what, asking, Date.now(), i18nT), Promise.resolve(false))
     return { ...sw, to: (on: boolean) => (on ? say() : sw.to(false)), toggle: (shown: boolean) => ((sw.heading() ?? shown) ? sw.to(false) : say()) }
-  }, [holds, what, sw, asking])
+  }, [holds, what, sw, asking, i18nT])
 }
 
 /** What a device switch that failed says: why it couldn't turn on, or that it couldn't turn off. Pure. */
-function switchFailure(device: CallDevice, on: boolean, e: unknown): CallFailure | null {
-  return on ? callMediaFailure(device, e) : { title: `Couldn't turn off your ${device === "screen" ? "screen share" : device}`, description: "Try again." }
+function switchFailure(device: CallDevice, on: boolean, e: unknown, translate?: Word): CallFailure | null {
+  if (on) return callMediaFailure(device, e, translate)
+  const rawDevice = device === "screen" ? "screen share" : device
+  const shownDevice =
+    device === "screen"
+      ? translate ? translate("callScreenShare", { defaultValue: "screen share" }) : rawDevice
+      : translate
+        ? translate(device === "camera" ? "cameraLabel" : "callMic", { defaultValue: device })
+        : rawDevice
+  return {
+    title: translate
+      ? translate("callCouldntTurnOffDevice", { defaultValue: `Couldn't turn off your ${rawDevice}`, value0: shownDevice })
+      : `Couldn't turn off your ${rawDevice}`,
+    description: translate ? translate("tryAgainPeriod", { defaultValue: "Try again." }) : "Try again.",
+  }
 }
 
 /** The dock, wired to the room: the local participant's tracks and devices, and the call's keys (callKeys). */
@@ -1079,14 +1134,14 @@ export function VideoControls({ onDisconnect, ...rest }: VideoControlsProps) {
   const pipOpen = !!pip.win || !!pip.video
   const openPip = React.useCallback(async () => {
     if (pipKind === "document") {
-      await openPipWindow(CALL_PIP_SIZE).catch(() => showCallFailure(PIP_FAILURES.refused))
+      await openPipWindow(CALL_PIP_SIZE).catch(() => showCallFailure(pipFailure("refused", i18nT)))
       return
     }
     const you = localParticipant.identity
     const video = pipVideo(document, { speaker: lastSpeaker(room.remoteParticipants.values(), you), you })
-    if (!video) return showCallFailure(PIP_FAILURES.noPicture)
-    if (!(await openVideo(video))) showCallFailure(PIP_FAILURES.refused)
-  }, [pipKind, openPipWindow, openVideo, localParticipant, room])
+    if (!video) return showCallFailure(pipFailure("noPicture", i18nT))
+    if (!(await openVideo(video))) showCallFailure(pipFailure("refused", i18nT))
+  }, [pipKind, openPipWindow, openVideo, localParticipant, room, i18nT])
   const togglePip = React.useCallback(() => (pipOpen ? closePip() : void openPip()), [pipOpen, closePip, openPip])
   // Chrome opens it by itself when you leave the tab mid-call, as Meet's does.
   React.useEffect(() => (pipKind === "document" ? openOnLeave(() => void openPipWindow(CALL_PIP_SIZE).catch(() => {})) : undefined), [pipKind, openPipWindow])
@@ -1156,9 +1211,9 @@ export function VideoControls({ onDisconnect, ...rest }: VideoControlsProps) {
         onToggleMic={() => void toggleMic()}
         onToggleCamera={() => void toggleCamera()}
         onToggleShare={() => void toggleShare()}
-        shareUnavailable={shareable ? undefined : SCREEN_UNAVAILABLE}
+        shareUnavailable={shareable ? undefined : i18nT("mediaScreenUnavailable", { defaultValue: SCREEN_UNAVAILABLE })}
         onDisconnect={leave}
-        pip={{ open: pipOpen, unavailable: pipKind ? undefined : PIP_UNAVAILABLE, onToggle: togglePip }}
+        pip={{ open: pipOpen, unavailable: pipKind ? undefined : i18nT("callPipUnavailableTitle", { defaultValue: PIP_UNAVAILABLE }), onToggle: togglePip }}
         micMenu={
           <RoomDeviceMenu
             kind="audioinput"

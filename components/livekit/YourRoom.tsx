@@ -58,7 +58,7 @@ export function YourRoom() {
   } else if (isError && !data) {
     body = (
       <SettingsCard>
-        <SettingsCardError what="your room" onRetry={() => void mutate()} />
+        <SettingsCardError what="your room" whatKey="yourRoomWhat" onRetry={() => void mutate()} />
       </SettingsCard>
     )
   } else if (!room) {
@@ -355,7 +355,7 @@ function PasscodeRow({ room, onSave }: { room: MyRoom; onSave: (c: RoomChanges) 
   // whether it has one), so there is nothing to put back.
   const submit = async (passcode: string): Promise<boolean> => {
     const first = !room.passcode && passcode !== ""
-    const held = await save.run(() => onSave({ passcode }), first ? { what: "Passcode: On", undo: () => submit("") } : undefined)
+    const held = await save.run(() => onSave({ passcode }), first ? { what: i18nT("roomPasscodeOn"), undo: () => submit("") } : undefined)
     if (held) {
       setEditing(false)
       setValue("")
@@ -408,7 +408,10 @@ function AddressRow({ room, onSave }: { room: MyRoom; onSave: (c: RoomChanges) =
   // A new address is offered back: Undo asks for the old one again, and says so
   // if someone took it meanwhile.
   const saveSlug = async (slug: string, was: string): Promise<boolean> => {
-    const held = await save.run(() => onSave({ slug }), { what: `Address: /r/${slug}`, undo: () => saveSlug(was, slug) })
+    const held = await save.run(() => onSave({ slug }), {
+      what: i18nT("yourRoomAddress", { defaultValue: `Address: /r/${slug}`, value0: slug }),
+      undo: () => saveSlug(was, slug),
+    })
     if (held) setEditing(false)
     return held
   }

@@ -393,7 +393,7 @@ export function DocView({ docId }: { docId: string }) {
     }), [docId, hasEditAccess, collabReadOnly, abilities, bus, gate, focusMode, fullWidth, saved, isDesktop, isOwner, canShare, titleStore]);
     useActionKeys(rootRef, actionContext, gate);
     // The palette offers this doc's actions while it is the one open (or used last).
-    React.useEffect(() => providePaletteEntries(bus, () => paletteEntriesFor(actionContext(), MORE_GROUPS)), [bus, actionContext]);
+    React.useEffect(() => providePaletteEntries(bus, () => paletteEntriesFor(actionContext(), MORE_GROUPS, i18nT)), [bus, actionContext, i18nT]);
     // And the phone's doc sheet draws them in this page's context, as More does.
     React.useEffect(() => provideActionContext(bus, actionContext), [bus, actionContext]);
 

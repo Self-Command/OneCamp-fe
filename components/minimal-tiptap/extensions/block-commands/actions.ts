@@ -52,10 +52,21 @@ const exec = (ctx: ActionContext, name: string, ...args: unknown[]) => {
 }
 
 /** One block action, run by the editor's command of the same work. */
+const BLOCK_ACTION_KEYS: Record<string, string> = {
+  "block.copyLink": "docCopyShortcutCopyBlockLink",
+  "block.duplicate": "duplicate",
+  "block.moveUp": "blockMoveUp",
+  "block.moveDown": "blockMoveDown",
+  "block.delete": "delete",
+  "block.add": "blockAdd",
+  "block.moveTo": "moveTo",
+  "block.comment": "comment",
+}
 function blockAction(id: string, label: string, icon: typeof Copy, group: string, order: number, surfaces: Surface[], name: string, args: (ctx: ActionContext) => unknown[], more: Partial<Parameters<typeof registerAction>[0]> = {}) {
   registerAction({
     id,
     label,
+    labelKey: BLOCK_ACTION_KEYS[id],
     icon,
     group,
     order,
@@ -89,6 +100,7 @@ blockAction("block.add", "Add a block", Plus, "insert", 5, ["phoneBar"], "addLin
 registerAction({
   id: "block.moveTo",
   label: "Move to…",
+  labelKey: "moveTo",
   icon: ArrowRightToLine,
   group: "move",
   order: 30,
@@ -105,6 +117,7 @@ registerAction({
 registerAction({
   id: "block.comment",
   label: "Comment",
+  labelKey: "comment",
   icon: MessageSquarePlus,
   group: "comment",
   order: 10,

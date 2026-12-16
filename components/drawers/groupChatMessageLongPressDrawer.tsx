@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { htmlToPreviewText } from "@/lib/utils/htmlToPreviewText"
 import { MessageActionSheet, type MessageSheetPreview } from "@/components/drawers/messageActionSheet"
@@ -32,6 +33,7 @@ interface Props {
 
 /** A message's actions on a phone: the v3 sheet (components/drawers/messageActionSheet). */
 export function GroupChatMessageLongPressDrawer({ drawerOpenState, setOpenState, makeTask, onAddEmoji, copyTextToClipboard, grpId, chatUUID, editMessage, deleteMessage, isAdmin, isOwner, handleEmojiClick, onReply, messageText, preview, inThread }: Props) {
+    const { t: i18nT } = useTranslation();
     const threadPath = `${app_grp_chat_path}/${grpId}/${chatUUID}`
     const pin = { conversation: { kind: "group" as const, id: grpId }, messageId: chatUUID }
     const unread = useSheetUnread(pin)
@@ -44,7 +46,7 @@ export function GroupChatMessageLongPressDrawer({ drawerOpenState, setOpenState,
             inThread={inThread}
             // A group's message, read and forwarded as one (CODE-REVIEWER-886 N1).
             forwardPath={forwardPath({ kind: "group", messageId: chatUUID })}
-            laterTarget={{ itemType: "chat", itemId: chatUUID, link: threadPath, title: htmlToPreviewText(messageText) || "A message" }}
+            laterTarget={{ itemType: "chat", itemId: chatUUID, link: threadPath, title: htmlToPreviewText(messageText) || i18nT("aMessage") }}
             onReply={onReply}
             onAddEmoji={onAddEmoji}
             handleEmojiClick={handleEmojiClick}

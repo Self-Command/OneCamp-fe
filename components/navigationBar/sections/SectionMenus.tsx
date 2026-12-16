@@ -184,14 +184,19 @@ const rowMore: RowExtra = (ch, second) => {
   ) : null
 }
 
+function HeadingMoreButton({ title, ...props }: { title: string; onClick?: () => void }) {
+  const { t: i18nT } = useTranslation()
+  return (
+    <button type="button" aria-label={i18nT("options2", { value0: title })} {...ix("icon")} className="shell-icon-btn shell-sect-plus" data-size="24" {...props}>
+      <MoreHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+    </button>
+  )
+}
+
 /** A section heading's "...": its own options (section, else a list's: Channels, Direct messages), a new section, the rule sections. */
 const headingMore = (title: string, section?: ChatSection) => (
   <Armed
-    button={
-      <button type="button" aria-label={`${title} options`} {...ix("icon")} className="shell-icon-btn shell-sect-plus" data-size="24">
-        <MoreHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-      </button>
-    }
+    button={<HeadingMoreButton title={title} />}
     menu={(trigger) => <SectionHeaderMenu section={section} title={title} trigger={trigger} />}
   />
 )
@@ -414,7 +419,7 @@ export function RowSectionMenu({ conv: key, title, trigger }: { conv: string; ti
       {naming && (
         <NamePrompt
           title={i18nT("newSection2")}
-          action="Create and move"
+          action={i18nT("createAndMoveSection")}
           onClose={() => setNaming(false)}
           onDone={async (name) => {
             const made = await createSection(kit, kit.sections, { name })
@@ -488,7 +493,7 @@ export function SectionHeaderMenu({ section, title, trigger }: {
         <NamePrompt
           title={naming === "new" ? i18nT("newSection2") : i18nT("renameSection")}
           initial={naming === "rename" ? section?.chat_section_name : ""}
-          action={naming === "new" ? "Create" : "Rename"}
+          action={naming === "new" ? i18nT("create") : i18nT("rename")}
           onClose={() => setNaming(null)}
           onDone={(name) => void (naming === "new" ? createSection(kit, list, { name }) : renameSection(kit, list, section!.chat_section_uuid, name))}
         />
@@ -567,7 +572,7 @@ function MoveToSectionSheet({ conv: key, title, onClose }: { conv: string; title
     return (
       <NamePrompt
         title={i18nT("newSection2")}
-        action="Create and move"
+        action={i18nT("createAndMoveSection")}
         onClose={onClose}
         onDone={async (name) => {
           const made = await createSection(kit, kit.sections, { name })

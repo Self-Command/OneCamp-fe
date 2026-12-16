@@ -15,6 +15,7 @@ import { phoneBarGroups } from "./actions/text"
 import { NO_BUS, busFor } from "./registry/commandBus"
 import { actionGroupsFor } from "./registry/readers"
 import type { ActionContext } from "./registry/types"
+import { docCopyText } from "./docCopyKeys"
 
 export { shiftBlock } from "./blockShift"
 
@@ -113,7 +114,7 @@ export function DocAccessoryBar({
     (): ActionContext => context?.() ?? { docId: busFor(editor)?.docId ?? "", editor, canEdit: editor.isEditable, bus: busFor(editor) ?? NO_BUS, gate: { ai: true } },
     [context, editor],
   )
-  const groups = () => actionGroupsFor("phoneBar", ctxOf(), phoneBarGroups(editor.state.selection.empty), { disabled: "show" })
+  const groups = () => actionGroupsFor("phoneBar", ctxOf(), phoneBarGroups(editor.state.selection.empty), { disabled: "show", t: i18nT })
   // What the bar shows, as the editor changes: it renders only when this does.
   useEditorState({
     editor,
@@ -142,11 +143,12 @@ export function DocAccessoryBar({
         <div className="flex h-11 items-center gap-1 overflow-x-auto px-2 no-scrollbar" data-edge-fade="">
           {BLOCK_TYPES.map((b) => {
             const Icon = b.icon
+            const label = b.labelKey ? i18nT(b.labelKey, { defaultValue: b.label }) : docCopyText(b.label, i18nT)
             return (
               <button
                 key={b.id}
                 type="button"
-                aria-label={b.label}
+                aria-label={label}
                 onMouseDown={keep}
                 onClick={() => {
                   b.run(editor)

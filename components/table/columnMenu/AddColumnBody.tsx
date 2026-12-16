@@ -18,7 +18,7 @@ import { fieldInSightRef } from "@/lib/ui/fieldInSight"
 import type { FieldType, TableField } from "@/services/tableService"
 import { FormulaEditor } from "@/components/table/FormulaEditor"
 import { RelationSettings, RollupSettings, relationDraftOf, relationReady, rollupConfigOf, rollupReady, type RelationDraft, type RollupDraft } from "@/components/table/LinkSettings"
-import { FIELD_KINDS, fieldKind } from "@/lib/fieldTypes/registry"
+import { FIELD_KINDS, fieldKind, fieldKindGroupLabel, fieldKindHint, fieldKindLabel } from "@/lib/fieldTypes/registry"
 import { CommandList, CommandTile, type CommandListItem } from "@/components/ui/CommandList"
 import type { ColumnCreateInput } from "@/components/table/ColumnMenu"
 import { SubHeader, TypeHint } from "./menuParts"
@@ -57,7 +57,7 @@ export function AddColumnBody({
     }
   }
   const pickType = (type: FieldType) => {
-    const label = fieldKind(type).label
+    const label = fieldKindLabel(fieldKind(type), i18nT)
     if (type === "formula" || type === "relation" || type === "rollup") {
       setStep(type)
       setName(uniqueName(label))
@@ -71,15 +71,15 @@ export function AddColumnBody({
     const G = t.glyph
     return {
       id: t.id,
-      label: t.label,
-      text: t.label,
-      group: t.group,
+      label: fieldKindLabel(t, i18nT),
+      text: fieldKindLabel(t, i18nT),
+      group: fieldKindGroupLabel(t.group, i18nT),
       tile: (
         <CommandTile>
           <G />
         </CommandTile>
       ),
-      trailing: <TypeHint>{t.hint}</TypeHint>,
+      trailing: <TypeHint>{fieldKindHint(t, i18nT)}</TypeHint>,
     }
   })
   const ready = step === "formula" ? !!formula.trim() : step === "relation" ? relationReady(relation) : step === "rollup" ? rollupReady(rollup) : false
@@ -101,7 +101,7 @@ export function AddColumnBody({
           }}
         >
           <OverlayHeader className="pb-1">
-            <SubHeader title={fieldKind(step).label} onBack={() => setStep(null)} />
+            <SubHeader title={fieldKindLabel(fieldKind(step), i18nT)} onBack={() => setStep(null)} />
           </OverlayHeader>
           {/* The settings scroll; Add column stays in view under them. */}
           <OverlayBody>

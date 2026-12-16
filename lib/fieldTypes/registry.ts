@@ -39,6 +39,77 @@ import { numberFormatOf } from "@/lib/tables/cellFormat"
 import { numberIn } from "@/lib/tables/formula"
 import type { FieldKind, FieldKindGroup, FilterKind, Parser } from "./types"
 
+type Words = (key: string, options?: { defaultValue?: string }) => string
+
+const FIELD_KIND_LABEL_KEYS: Record<string, string> = {
+  text: "fieldTypeText",
+  number: "fieldTypeNumber",
+  select: "fieldTypeSelect",
+  multi_select: "fieldTypeMultiSelect",
+  status: "fieldTypeStatus",
+  date: "fieldTypeDate",
+  people: "fieldTypePeople",
+  checkbox: "fieldTypeCheckbox",
+  url: "fieldTypeUrl",
+  email: "fieldTypeEmail",
+  phone: "fieldTypePhone",
+  long_text: "fieldTypeLongText",
+  attachment: "fieldTypeFiles",
+  person: "fieldTypePerson",
+  relation: "fieldTypeRelation",
+  formula: "fieldTypeFormula",
+  rollup: "fieldTypeRollup",
+  duration: "fieldTypeDuration",
+  rating: "fieldTypeRating",
+  autonumber: "fieldTypeId",
+  created_time: "fieldTypeCreatedTime",
+  created_by: "fieldTypeCreatedBy",
+  modified_time: "fieldTypeLastEditedTime",
+  modified_by: "fieldTypeLastEditedBy",
+}
+
+const FIELD_KIND_HINT_KEYS: Record<string, string> = {
+  text: "fieldHintText",
+  number: "fieldHintNumber",
+  select: "fieldHintSelect",
+  multi_select: "fieldHintMultiSelect",
+  status: "fieldHintStatus",
+  date: "fieldHintDate",
+  people: "fieldHintPeople",
+  checkbox: "fieldHintCheckbox",
+  url: "fieldHintUrl",
+  email: "fieldHintEmail",
+  phone: "fieldHintPhone",
+  long_text: "fieldHintLongText",
+  attachment: "fieldHintFiles",
+  person: "fieldHintPerson",
+  relation: "fieldHintRelation",
+  formula: "fieldHintFormula",
+  rollup: "fieldHintRollup",
+  duration: "fieldHintDuration",
+  rating: "fieldHintRating",
+  autonumber: "fieldHintId",
+  created_time: "fieldHintCreatedTime",
+  created_by: "fieldHintCreatedBy",
+  modified_time: "fieldHintLastEditedTime",
+  modified_by: "fieldHintLastEditedBy",
+}
+
+const FIELD_KIND_GROUP_KEYS: Record<FieldKindGroup, string> = {
+  Basic: "fieldGroupBasic",
+  Advanced: "fieldGroupAdvanced",
+  "About each row": "fieldGroupAboutEachRow",
+}
+
+export const fieldKindLabel = (kind: FieldKind, t?: Words) =>
+  t && kind.labelKey ? t(kind.labelKey, { defaultValue: kind.label }) : kind.label
+
+export const fieldKindHint = (kind: FieldKind, t?: Words) =>
+  t && kind.hintKey ? t(kind.hintKey, { defaultValue: kind.hint }) : kind.hint
+
+export const fieldKindGroupLabel = (group: FieldKindGroup, t?: Words) =>
+  t ? t(FIELD_KIND_GROUP_KEYS[group], { defaultValue: group }) : group
+
 const NUMERIC: SummaryFn[] = ["sum", "average", "median", "min", "max", "range"]
 const ANY: SummaryFn[] = ["count", "empty", "filled", "pct_empty", "pct_filled"]
 const TICKS: SummaryFn[] = ["checked", "unchecked"]
@@ -88,7 +159,16 @@ type KindIn = Omit<FieldKind, "stored" | "summaries" | "defaultSummary" | "group
 
 /** A kind whose cells are its own: text, a number, a box, a day, options. */
 function stored(group: FieldKindGroup, k: KindIn): FieldKind {
-  return { summaries: () => ANY, defaultSummary: () => "none", offered: true, ...k, group, stored: true }
+  return {
+    summaries: () => ANY,
+    defaultSummary: () => "none",
+    offered: true,
+    ...k,
+    labelKey: FIELD_KIND_LABEL_KEYS[k.id],
+    hintKey: FIELD_KIND_HINT_KEYS[k.id],
+    group,
+    stored: true,
+  }
 }
 
 /** A formula or a rollup, which reads as what it gives. */
@@ -96,6 +176,8 @@ function computed(k: Pick<FieldKind, "id" | "label" | "hint" | "glyph">): FieldK
   const result = (f: TableField) => computedOf(f).result
   return {
     ...k,
+    labelKey: FIELD_KIND_LABEL_KEYS[k.id],
+    hintKey: FIELD_KIND_HINT_KEYS[k.id],
     stored: false,
     options: false,
     cell: "computed",
@@ -117,6 +199,8 @@ function computed(k: Pick<FieldKind, "id" | "label" | "hint" | "glyph">): FieldK
 function fromRow(k: Pick<FieldKind, "id" | "label" | "hint" | "glyph"> & { filter: FilterKind; summaries?: SummaryFn[]; defaultSummary?: SummaryFn }): FieldKind {
   return {
     ...k,
+    labelKey: FIELD_KIND_LABEL_KEYS[k.id],
+    hintKey: FIELD_KIND_HINT_KEYS[k.id],
     stored: false,
     fromRow: true,
     options: false,

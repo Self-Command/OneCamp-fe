@@ -104,9 +104,9 @@ export function TabletRail({
   const moreCurrentTitle = moreCurrentLink ? (moreCurrentLink.titleKey ? i18nT(moreCurrentLink.titleKey, { defaultValue: moreCurrentLink.title }) : moreCurrentLink.title) : ""
 
   const countFor = (p: RailPlace): { badge?: string; dot?: boolean; spoken: string } => {
-    if (p.segment === "chat" && counts.dm > 0) return { badge: formatCount(counts.dm), spoken: `, ${counts.dm} unread` }
-    if (p.segment === "inbox" && counts.inbox > 0) return { badge: formatCount(counts.inbox), spoken: `, ${counts.inbox} new` }
-    if (p.segment === "channel" && counts.channel > 0) return { dot: true, spoken: ", unread" }
+    if (p.segment === "chat" && counts.dm > 0) return { badge: formatCount(counts.dm), spoken: i18nT("unreadCountSpoken", { value0: counts.dm }) }
+    if (p.segment === "inbox" && counts.inbox > 0) return { badge: formatCount(counts.inbox), spoken: i18nT("newCountSpoken", { value0: counts.inbox }) }
+    if (p.segment === "channel" && counts.channel > 0) return { dot: true, spoken: i18nT("unreadSpoken") }
     return { spoken: "" }
   }
 

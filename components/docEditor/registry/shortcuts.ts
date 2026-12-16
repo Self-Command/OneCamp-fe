@@ -10,6 +10,11 @@
 import { Extension, type Editor } from '@tiptap/core'
 import { allActions, blocksFor, type EditionGate } from './registry'
 import type { EditorKind, ShortcutRow, SurfaceAction } from './types'
+import { docCopyText } from '../docCopyKeys'
+
+type Word = (key: string, options?: { defaultValue?: string }) => string
+const word = (t: Word | undefined, key: string | undefined, fallback: string) =>
+  t && key ? t(key, { defaultValue: fallback }) : fallback
 
 /** The dialog's groups, in this order; any other after them. */
 export const SHORTCUT_GROUP_ORDER = ['Text', 'Blocks', 'Doc']
@@ -34,7 +39,16 @@ export function shortcutRowsFor(kind: EditorKind, gate: EditionGate): TableRow[]
   for (const a of actionsWithKeys(gate)) {
     if (listed.has(a.shortcut!)) continue
     listed.add(a.shortcut!)
-    rows.push({ keys: a.shortcut, label: a.shortcutLabel ?? a.label, group: 'Doc', order: a.shortcutOrder ?? a.order, source: `action:${a.id}`, at: rows.length })
+    rows.push({
+      keys: a.shortcut,
+      label: a.shortcutLabel ?? a.label,
+      labelKey: a.shortcutLabelKey ?? a.labelKey,
+      group: 'Doc',
+      groupKey: 'doc',
+      order: a.shortcutOrder ?? a.order,
+      source: `action:${a.id}`,
+      at: rows.length,
+    })
   }
   const g = (name: string) => {
     const i = SHORTCUT_GROUP_ORDER.indexOf(name)
@@ -66,6 +80,7 @@ export function chordGlyphs(chord: string): string[] {
 
 /** The dialog's shape: groups of rows, each row its ways (chords as keys, or text typed). */
 export interface DialogGroup {
+  key?: string
   title: string
   rows: Array<{ label: string; ways: string[][]; sequence?: boolean }>
 }
@@ -76,19 +91,26 @@ export interface DialogGroup {
  * Strikethrough) are more ways on that row, never a second row of the same
  * name. Keys first, then what can be typed, each way once. Pure.
  */
-export function shortcutDialogGroups(rows: TableRow[]): DialogGroup[] {
-  const groups: Array<{ title: string; rows: Array<{ label: string; sequence?: true; chords: string[]; typed: string[] }> }> = []
+export function shortcutDialogGroups(rows: TableRow[], t?: Word): DialogGroup[] {
+  const groups: Array<{
+    key: string
+    title: string
+    rows: Array<{ key: string; label: string; sequence?: true; chords: string[]; typed: string[] }>
+  }> = []
   for (const r of rows) {
-    let group = groups.find((x) => x.title === r.group)
-    if (!group) groups.push((group = { title: r.group, rows: [] }))
-    let row = group.rows.find((x) => x.label === r.label && !!x.sequence === !!r.sequence)
-    if (!row) group.rows.push((row = { label: r.label, ...(r.sequence ? { sequence: true as const } : {}), chords: [], typed: [] }))
+    const groupKey = r.groupKey ?? r.group
+    let group = groups.find((x) => x.key === groupKey)
+    if (!group) groups.push((group = { key: groupKey, title: word(t, r.groupKey, docCopyText(r.group, t)), rows: [] }))
+    const rowKey = r.labelKey ?? r.label
+    let row = group.rows.find((x) => x.key === rowKey && !!x.sequence === !!r.sequence)
+    if (!row) group.rows.push((row = { key: rowKey, label: word(t, r.labelKey, docCopyText(r.label, t)), ...(r.sequence ? { sequence: true as const } : {}), chords: [], typed: [] }))
     for (const c of r.keys ? [r.keys, ...(r.alt ?? [])] : []) if (!row.chords.includes(c)) row.chords.push(c)
     for (const t of r.typed ?? []) if (!row.typed.includes(t)) row.typed.push(t)
   }
   return groups.map((g) => ({
+    key: g.key,
     title: g.title,
-    rows: g.rows.map(({ label, sequence, chords, typed }) => ({ label, ways: [...chords.map(chordGlyphs), ...typed.map((t) => [t])], ...(sequence ? { sequence } : {}) })),
+    rows: g.rows.map(({ label, sequence, chords, typed }) => ({ label, ways: [...chords.map(chordGlyphs), ...typed.map((value) => [value])], ...(sequence ? { sequence } : {}) })),
   }))
 }
 

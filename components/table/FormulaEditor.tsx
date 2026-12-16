@@ -15,6 +15,8 @@ import { useFetch } from "@/hooks/useFetch"
 import { relationOf, tableFieldsKey, type TableField } from "@/services/tableService"
 import { previewFormula } from "@/services/tableCalls"
 import { FormulaAssist } from "@/components/table/FormulaAssist"
+import { useTranslation } from "@/lib/utils/i18n"
+import { fieldKindLabel } from "@/lib/fieldTypes/registry"
 
 export { highlightFormula } from "@/components/formula/FormulaEditor"
 
@@ -24,13 +26,14 @@ const HELP =
   "Fields go in braces, like {Price}; a linked table's, after the link: {Vendor}.{City}; a whole column, with ALL: {Price} / SUM(ALL({Price})) is a row's share. Use + − * / for numbers, & to join text, /* notes */ for yourself, and the functions below."
 
 /** A table's fields as a formula's inputs: a relation's linked table named for {Link}.{Field}. */
-const inputsOf = (fields: TableField[]): FormulaInput[] =>
-  fields.map((f) => ({ id: f.id, name: f.name, label: fieldKind(f.type).label, glyph: fieldKind(f.type).glyph, linked: f.type === "relation" ? relationOf(f).tableId : undefined }))
+const inputsOf = (fields: TableField[], t?: (key: string, options?: { defaultValue?: string }) => string): FormulaInput[] =>
+  fields.map((f) => ({ id: f.id, name: f.name, label: fieldKindLabel(fieldKind(f.type), t), glyph: fieldKind(f.type).glyph, linked: f.type === "relation" ? relationOf(f).tableId : undefined }))
 
 /** A linked table's fields, read as the caret reaches {Link}. */
 function useLinkedFields(tableId: string | undefined): FormulaInput[] {
+  const { t } = useTranslation()
   const { data } = useFetch<{ data: TableField[] }>(tableId ? tableFieldsKey(tableId) : "", undefined, undefined, { suppressErrorToast: true } as never)
-  return React.useMemo(() => inputsOf(data?.data ?? []), [data])
+  return React.useMemo(() => inputsOf(data?.data ?? [], t), [data, t])
 }
 
 export function FormulaEditor({
@@ -48,7 +51,8 @@ export function FormulaEditor({
   value: string
   onChange: (formula: string) => void
 }) {
-  const inputs = React.useMemo(() => inputsOf(fields), [fields])
+  const { t: i18nT } = useTranslation()
+  const inputs = React.useMemo(() => inputsOf(fields, i18nT), [fields, i18nT])
   const preview = React.useCallback((formula: string, id?: string) => previewFormula(tableId, formula, id), [tableId])
   const assist = React.useCallback((at: FormulaAt) => <FormulaAssist tableId={tableId} fieldId={fieldId} at={at} write={WRITE} />, [tableId, fieldId])
   return <Editor inputs={inputs} preview={preview} write={WRITE} help={HELP} useLinked={useLinkedFields} otherRows assist={assist} fieldId={fieldId} value={value} onChange={onChange} />

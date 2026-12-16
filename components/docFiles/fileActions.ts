@@ -15,15 +15,21 @@ import { downloadFile } from "@/lib/utils/file/downloadFile"
 import { colorDocs, versionFileKey } from "@/services/docFilesService"
 import type { TreeNodeJSON } from "@/types/docGraph"
 
+type Words = (key: string, options?: { defaultValue?: string; value0?: string }) => string
+
 /** Downloads one version of a file, by its attachment, through the doc's file route. */
-export async function downloadVersion(fileId: string, version: { attachment_id: string; name: string }): Promise<void> {
+export async function downloadVersion(fileId: string, version: { attachment_id: string; name: string }, t?: Words): Promise<void> {
   try {
     const res = await axiosInstance.get(versionFileKey(fileId, version.attachment_id), OWN_ERRORS)
     const url = (res.data as { url?: string })?.url
     if (!url) throw new Error("no address")
     await downloadFile(url, version.name)
   } catch (e) {
-    toast({ variant: "destructive", title: `${version.name} didn't download`, description: apiErrorMessage(e, "Try again in a moment.") })
+    toast({
+      variant: "destructive",
+      title: t ? t("fileNameDidnTDownload", { value0: version.name }) : `${version.name} didn't download`,
+      description: apiErrorMessage(e, t ? t("tryAgainInAMoment") : "Try again in a moment."),
+    })
   }
 }
 
@@ -31,28 +37,44 @@ export async function downloadVersion(fileId: string, version: { attachment_id: 
  * Opens a link's document in a new tab, never this one, and only an https
  * address the shared check passes (the server checked it too).
  */
-export function openLink(url: string | undefined | null): void {
+export function openLink(url: string | undefined | null, t?: Words): void {
   const link = checkLinkUrl(url ?? "")
   if (!link.ok) {
-    toast({ variant: "destructive", title: "That link can't be opened", description: link.problem })
+    toast({ variant: "destructive", title: t ? t("thatLinkCanTOpen") : "That link can't be opened", description: link.problem })
     return
   }
   window.open(link.url, "_blank", "noopener,noreferrer")
 }
 
 /** Copies a link's own address (not OneCamp's link to the row). */
-export async function copyLinkAddress(url: string): Promise<void> {
-  if (await copyToClipboard(url)) toast({ title: "Address copied" })
-  else toast({ variant: "destructive", title: "The address wasn't copied", description: "Your browser didn't allow it. Copy it from the link instead." })
+export async function copyLinkAddress(url: string, t?: Words): Promise<void> {
+  if (await copyToClipboard(url)) toast({ title: t ? t("addressCopied") : "Address copied" })
+  else
+    toast({
+      variant: "destructive",
+      title: t ? t("addressWasnTCopied") : "The address wasn't copied",
+      description: t ? t("browserDidnTAllowCopy") : "Your browser didn't allow it. Copy it from the link instead.",
+    })
 }
 
 /** Colours rows, and says so if the server refused (the rows are put back as it has them). */
-export function setColour(ids: string[], hue: CampHue | null, title?: string): void {
+export function setColour(ids: string[], hue: CampHue | null, title?: string, t?: Words): void {
   colorDocs(ids, hue).catch((e) =>
     toast({
       variant: "destructive",
-      title: ids.length > 1 ? "Their colour didn't change" : title?.trim() ? `“${title.trim()}” kept its colour` : "Its colour didn't change",
-      description: apiErrorMessage(e, "Try again in a moment."),
+      title:
+        ids.length > 1
+          ? t
+            ? t("theirColourDidnTChange")
+            : "Their colour didn't change"
+          : title?.trim()
+            ? t
+              ? t("nameKeptItsColour", { value0: title.trim() })
+              : `“${title.trim()}” kept its colour`
+            : t
+              ? t("itsColourDidnTChange")
+              : "Its colour didn't change",
+      description: apiErrorMessage(e, t ? t("tryAgainInAMoment") : "Try again in a moment."),
     }),
   )
 }

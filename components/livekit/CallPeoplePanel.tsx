@@ -56,7 +56,7 @@ function LetEveryone({ switches, onHold }: { switches: HoldSwitch[]; onHold: (wh
   
   const titleId = React.useId()
   const summaryId = React.useId()
-  const summary = heldSummary(switches.filter((s) => !s.on).map((s) => s.what))
+  const summary = heldSummary(switches.filter((s) => !s.on).map((s) => s.what), i18nT)
   return (
     <Popover>
       <PopoverTrigger asChild>
@@ -142,13 +142,13 @@ export default function CallPeoplePanel({
   const toolsId = React.useId()
   // Raised hands come first in the list, in the queue's order (peopleOf).
   const queue = people.filter((p) => p.hand !== null).map((p) => p.identity)
-  const tools = me && onAction ? callActions(me, { ...(settings ?? { locked: false, muteOnEntry: false }), hands: queue.length, held }) : []
+  const tools = me && onAction ? callActions(me, { ...(settings ?? { locked: false, muteOnEntry: false }), hands: queue.length, held }, i18nT) : []
   // One-shot actions are buttons; the lock and joining muted, which last, are switches.
   const lockable = tools.some((t) => t.action === "lock" || t.action === "unlock")
   const muteOnEntry = tools.some((t) => t.action === "mute_on_entry")
   const buttons = tools.filter((t) => t.action === "mute_all" || t.action === "ask_all_unmute" || t.action === "lower_all_hands")
   // What everyone who doesn't run the call may do: a switch each, on while they may (Meet's host management).
-  const letEveryone = me && onHold ? holdSwitches(me, held, hasChat) : []
+  const letEveryone = me && onHold ? holdSwitches(me, held, hasChat, i18nT) : []
   // Who waits in the lobby, for whoever may let them in.
   const act = me?.can.has("admit") ? onLobbyAction : undefined
   const lobbySection =
@@ -191,9 +191,9 @@ export default function CallPeoplePanel({
           {lockable ? (
             <ToolSwitch
               label={i18nT("lockTheCall")}
-              help="Nobody new can join"
+              help={i18nT("callNobodyNewCanJoin")}
               checked={!!settings?.locked}
-              onChange={(on) => onAction?.({ action: on ? "lock" : "unlock", label: on ? "Lock call" : "Unlock call" })}
+              onChange={(on) => onAction?.({ action: on ? "lock" : "unlock", label: on ? i18nT("callLock") : i18nT("callUnlock") })}
             />
           ) : null}
           {muteOnEntry && onMuteOnEntry ? <ToolSwitch label={i18nT("peopleJoinMuted")} checked={!!settings?.muteOnEntry} onChange={(on) => onMuteOnEntry(on)} /> : null}
@@ -202,10 +202,10 @@ export default function CallPeoplePanel({
       ) : null}
       <ul aria-labelledby={titleId} className="flex-1 space-y-0.5 overflow-y-auto p-2">
         {people.map((p) => {
-          const tags = personTags(p, held)
+          const tags = personTags(p, held, i18nT)
           const actions =
             me && onAction
-              ? personActions(me, { identity: p.identity, role: p.role, guest: p.guest, micOn: p.micOn, cameraOn: p.cameraOn, sharing: p.sharing, handUp: p.hand !== null, allowed: p.allowed }, spotlit, held)
+              ? personActions(me, { identity: p.identity, role: p.role, guest: p.guest, micOn: p.micOn, cameraOn: p.cameraOn, sharing: p.sharing, handUp: p.hand !== null, allowed: p.allowed }, spotlit, held, i18nT)
               : []
           const place = placeIn(queue, p.identity)
           return (
@@ -225,7 +225,7 @@ export default function CallPeoplePanel({
                 </span>
                 {p.feedback ? (
                   <span data-person-feedback="" className="mt-0.5 rounded-[6px] bg-white/[0.08] px-1.5 py-0.5 text-micro font-medium text-[#EEEEF0]">
-                    {feedbackLabel(p.feedback)}
+                    {feedbackLabel(p.feedback, i18nT)}
                   </span>
                 ) : null}
                 <QualityNote verdict={quality?.get(p.identity)} />
@@ -261,7 +261,8 @@ export default function CallPeoplePanel({
 
 /** Under a name: why the call is suffering for them, when it is. */
 function QualityNote({ verdict }: { verdict?: QualityVerdict }) {
-  const note = qualityNote(verdict)
+  const { t: i18nT } = useTranslation()
+  const note = qualityNote(verdict, i18nT)
   if (!note) return null
   return (
     <span data-person-quality="" title={note.detail} className="mt-0.5 inline-flex items-center gap-1 whitespace-nowrap text-micro font-medium text-[#F5B544]">

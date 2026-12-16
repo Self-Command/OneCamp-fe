@@ -128,6 +128,7 @@ function isPlainTodo(ctx: ActionContext): boolean {
 registerAction({
   id: "connected.todoToTask",
   label: "Make it a task",
+  labelKey: "docCopyShortcutTodoTask",
   icon: CircleCheck,
   group: "block",
   surfaces: ["blockMenu", "phoneBar"],
@@ -162,6 +163,7 @@ function childPageAt(ctx: ActionContext): { uuid: string; title: string } | null
 registerAction({
   id: "subpage.moveTo",
   label: "Move to…",
+  labelKey: "moveTo",
   icon: ArrowRightToLine,
   group: "move",
   order: 30,

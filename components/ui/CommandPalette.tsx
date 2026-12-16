@@ -143,22 +143,25 @@ const NO_RECENT: RecentItem[] = []
 // opens where the search page opens it (resultPath): in its DM or group, at
 // its thread. It used to open /app/chat/<its author>, a DM with yourself for
 // your own message and a one-to-one with the author for a group's.
-function makeSearchRecentItem(result: SearchResult, selfUUID: string): Omit<RecentItem, "timestamp"> | null {
+type Word = (key: string, options?: { defaultValue?: string }) => string
+
+function makeSearchRecentItem(result: SearchResult, selfUUID: string, translate?: Word): Omit<RecentItem, "timestamp"> | null {
+  const say = (key: string, english: string) => (translate ? translate(key, { defaultValue: english }) : english)
   const title = getTitle(result).slice(0, 60)
   switch (result.type) {
     case "task":
-      return { id: result.task.task_id, type: "task", title: title || "Task", path: `/app/task/${result.task.task_id}` }
+      return { id: result.task.task_id, type: "task", title: title || say("nounTask", "Task"), path: `/app/task/${result.task.task_id}` }
     case "channel":
-      return { id: result.channel.ch_id, type: "channel", title: title || "Channel", path: `/app/channel/${result.channel.ch_id}` }
+      return { id: result.channel.ch_id, type: "channel", title: title || say("nounChannel", "Channel"), path: `/app/channel/${result.channel.ch_id}` }
     case "doc":
-      return { id: result.doc.doc_uuid, type: "doc", title: title || "Untitled doc", path: `/app/doc/${result.doc.doc_uuid}` }
+      return { id: result.doc.doc_uuid, type: "doc", title: title || say("untitledDoc", "Untitled doc"), path: `/app/doc/${result.doc.doc_uuid}` }
     case "project":
-      return { id: result.project.project_id, type: "project", title: title || "Project", path: `/app/project/${result.project.project_id}` }
+      return { id: result.project.project_id, type: "project", title: title || say("nounProject", "Project"), path: `/app/project/${result.project.project_id}` }
     case "team":
-      return { id: result.team.team_id, type: "team", title: title || "Team", path: `/app/team/${result.team.team_id}` }
+      return { id: result.team.team_id, type: "team", title: title || say("team", "Team"), path: `/app/team/${result.team.team_id}` }
     case "chat": {
       const path = resultPath(result, selfUUID)
-      return path ? { id: result.chat.chat_id, type: "chat", title: title || "Message", path } : null
+      return path ? { id: result.chat.chat_id, type: "chat", title: title || say("message", "Message"), path } : null
     }
     default:
       return null
@@ -453,10 +456,10 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
   }, [setInputValue])
 
   const handleSearchSelect = React.useCallback((result: SearchResult) => {
-    const item = makeSearchRecentItem(result, selfId ?? "")
+    const item = makeSearchRecentItem(result, selfId ?? "", i18nT)
     if (item) dispatch(addRecentItem(item))
     runCommand(() => handleResultClick(result))
-  }, [runCommand, handleResultClick, dispatch, selfId])
+  }, [runCommand, handleResultClick, dispatch, selfId, i18nT])
 
   const handleRecentSelect = React.useCallback((item: RecentItem) => {
     runCommand(() => router.push(item.path))
@@ -1589,9 +1592,25 @@ const RECENT_KIND_LABEL: Record<RecentItem["type"], string> = {
   user: "Person",
 }
 
-function hitKindLabel(type: SearchResult["type"]): string {
-  const known: Record<string, string> = { post: "Message", chat: "Direct message", task: "Task", doc: "Doc", project: "Project", channel: "Channel", team: "Team", board: "Board", user: "Person", event: "Event", transcript: "Call", table: "Table", row: "Row" }
-  return known[type] ?? "Result"
+function hitKindLabel(type: SearchResult["type"], translate?: Word): string {
+  const known: Record<string, { english: string; key: string }> = {
+    post: { english: "Message", key: "message" },
+    chat: { english: "Direct message", key: "directMessage" },
+    task: { english: "Task", key: "nounTask" },
+    doc: { english: "Doc", key: "doc" },
+    project: { english: "Project", key: "nounProject" },
+    channel: { english: "Channel", key: "nounChannel" },
+    team: { english: "Team", key: "team" },
+    board: { english: "Board", key: "nounWhiteboard" },
+    user: { english: "Person", key: "nounPerson" },
+    event: { english: "Event", key: "nounEvent" },
+    transcript: { english: "Call", key: "callNoun" },
+    table: { english: "Table", key: "nounTable" },
+    row: { english: "Row", key: "tableRow" },
+  }
+  const item = known[type]
+  if (!item) return translate ? translate("searchResult", { defaultValue: "Result" }) : "Result"
+  return translate ? translate(item.key, { defaultValue: item.english }) : item.english
 }
 
 /** A palette place as the one mark reads it (components/ui/graphics/placeMark). */
@@ -1957,11 +1976,11 @@ const PaletteHitRows = React.memo(function PaletteHitRows({
           label={getHighlightedTitle(result)}
           meta={getContext(result)}
           href={href}
-          peek={{ title: getTitle(result), kind: hitKindLabel(result.type), meta: hitContextText(result, botKinds) || undefined, ...hitPeek(result) }}
+          peek={{ title: getTitle(result), kind: hitKindLabel(result.type, i18nT), meta: hitContextText(result, botKinds) || undefined, ...hitPeek(result) }}
         />
       )
     })
-  }, [hits, keys, selfId, onSelect, botKinds])
+  }, [hits, keys, selfId, onSelect, botKinds, i18nT])
 })
 
 /**
@@ -2210,7 +2229,7 @@ function ChoiceRows({ page, query, onDone }: { page: ChoicePage; query: string; 
       {choices.map((c, i) => {
         // A bot among the people wears its tag at the row's end, before "Current".
         const tag = c.mark ? paletteMarkTag(c.mark) : null
-        const current = c.current ? "Current" : undefined
+        const current = c.current ? i18nT("current") : undefined
         return (
           <PaletteRow
             key={c.value}
@@ -2259,7 +2278,7 @@ function ThemeRows({ query, onDone }: { query: string; onDone: () => void }) {
           }}
           icon={c.icon}
           label={c.label}
-          meta={(theme ?? "system") === c.value ? "Current" : undefined}
+          meta={(theme ?? "system") === c.value ? i18nT("current") : undefined}
           keys={String(i + 1)}
         />
       ))}
@@ -2268,9 +2287,10 @@ function ThemeRows({ query, onDone }: { query: string; onDone: () => void }) {
 }
 
 function PauseRows({ query, onDone }: { query: string; onDone: () => void }) {
+  const { t: i18nT } = useTranslation()
   const { pause } = usePauseNotifications()
   // The pause dialog's own presets, each saying when it ends.
-  const choices = filterChoices(pausePresets(new Date()), query)
+  const choices = filterChoices(pausePresets(new Date(), i18nT), query)
   return (
     <>
       {choices.map((c, i) => (
@@ -2283,7 +2303,7 @@ function PauseRows({ query, onDone }: { query: string; onDone: () => void }) {
           }}
           icon={<BellOff className="h-4 w-4" />}
           label={c.label}
-          meta={pauseEndsLine(c, clockTime) || undefined}
+          meta={pauseEndsLine(c, clockTime, i18nT) || undefined}
           keys={String(i + 1)}
         />
       ))}

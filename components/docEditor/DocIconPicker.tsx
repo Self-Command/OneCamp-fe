@@ -9,6 +9,7 @@ import { isStandardReaction } from "@/lib/utils/reaction/checker"
 import { cn } from "@/lib/utils/helpers/cn"
 import { docIconOf } from "@/lib/docLook"
 import DocGlyph, { GLYPHS, HUES, hueInk } from "./chrome/glyphs"
+import { COLOUR_LABEL_KEYS, type DocColour } from "@/lib/docColours"
 import { randomIcon, suggestIcons } from "./chrome/iconSuggest"
 
 type Tab = "emoji" | "icons"
@@ -106,8 +107,8 @@ export function DocIconPicker({ value, title, onPick, onRemove }: { value?: stri
                 type="button"
                 role="radio"
                 aria-checked={hue === h.name}
-                aria-label={h.label}
-                title={h.label}
+                aria-label={i18nT(COLOUR_LABEL_KEYS[h.name as DocColour], { defaultValue: h.label })}
+                title={i18nT(COLOUR_LABEL_KEYS[h.name as DocColour], { defaultValue: h.label })}
                 onClick={() => setHue(h.name)}
                 className={cn(
                   "size-5 rounded-sm outline-none ring-offset-2 ring-offset-[var(--pop)] transition-shadow focus-visible:ring-2 focus-visible:ring-brand",

@@ -315,7 +315,7 @@ function PollComposer({ board, frame, frameName, http, put, composing, onComposi
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (sending) return
-    const wrong = pollProblem(draft)
+  const wrong = pollProblem(draft, i18nT)
     if (wrong) return setProblem(wrong)
     if (isAppOffline()) return setProblem(i18nT("youReOfflineThePoll"))
     setSending(true)

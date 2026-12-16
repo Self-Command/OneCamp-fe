@@ -2,6 +2,10 @@ import { callLength } from "@/lib/calls/callLength"
 import { clockTime } from "@/lib/utils/date/clock"
 import type { CallTranscription } from "./callState"
 
+type Word = (key: string, options?: { defaultValue?: string; value0?: string | number }) => string
+const say = (translate: Word | undefined, key: string, english: string, value0?: string | number) =>
+  translate ? translate(key, { defaultValue: english, value0 }) : english
+
 /**
  * What the in-call assistant can hear (CALLS-05). It answers from the call's
  * transcript only: this screen's own lines since it came into the call, or,
@@ -39,10 +43,31 @@ export function hearingOf(t: CallTranscription, cameIn: number, onTurnOn?: () =>
  * state, never announced: it changes every minute), and whether it has heard
  * enough for the suggestions. Pure.
  */
-export function hearingLine(h: InCallHearing, now: number): { listening: boolean; state: string; detail: string; ready: boolean } {
-  if (!h.on) return { listening: false, state: h.onTurnOn ? "Not listening yet" : "Not listening", detail: "", ready: false }
+export function hearingLine(h: InCallHearing, now: number, translate?: Word): { listening: boolean; state: string; detail: string; ready: boolean } {
+  if (!h.on) {
+    return {
+      listening: false,
+      state: h.onTurnOn ? say(translate, "callHearingNotListeningYet", "Not listening yet") : say(translate, "callHearingNotListening", "Not listening"),
+      detail: "",
+      ready: false,
+    }
+  }
   const heard = now - (h.from ?? now)
-  if (h.kept && h.from !== undefined) return { listening: true, state: "Listening", detail: `transcript on since ${clockTime(h.from)}`, ready: heard >= READY_MS }
-  if (heard < READY_MS) return { listening: true, state: "Listening", detail: "just started", ready: false }
-  return { listening: true, state: "Listening", detail: `${callLength(heard / 1000)} heard`, ready: true }
+  if (h.kept && h.from !== undefined) {
+    return {
+      listening: true,
+      state: say(translate, "callHearingListening", "Listening"),
+      detail: say(translate, "callHearingTranscriptSince", `transcript on since ${clockTime(h.from)}`, clockTime(h.from)),
+      ready: heard >= READY_MS,
+    }
+  }
+  if (heard < READY_MS) {
+    return { listening: true, state: say(translate, "callHearingListening", "Listening"), detail: say(translate, "callHearingJustStarted", "just started"), ready: false }
+  }
+  return {
+    listening: true,
+    state: say(translate, "callHearingListening", "Listening"),
+    detail: say(translate, "callHearingHeard", `${callLength(heard / 1000)} heard`, callLength(heard / 1000)),
+    ready: true,
+  }
 }

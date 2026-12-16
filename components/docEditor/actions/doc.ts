@@ -18,7 +18,9 @@ import { copyDocLink } from "@/components/docEditor/docLink"
 registerAction({
   id: "doc.saveForLater",
   label: "Save for later",
+  labelKey: "saveForLater",
   labelFor: (ctx) => (ctx.state?.saved ? "Saved for later" : "Save for later"),
+  labelKeyFor: (ctx) => (ctx.state?.saved ? "savedForLater" : "saveForLater"),
   icon: Bookmark,
   iconFor: (ctx) => (ctx.state?.saved ? BookmarkCheck : Bookmark),
   group: "view",
@@ -36,6 +38,7 @@ registerAction({
 registerAction({
   id: "doc.remindMe",
   label: "Remind me…",
+  labelKey: "remindMe2",
   icon: CalendarClock,
   group: "view",
   order: 11,
@@ -47,7 +50,9 @@ registerAction({
 registerAction({
   id: "doc.focusMode",
   label: "Focus mode",
+  labelKey: "focusMode",
   labelFor: (ctx) => (ctx.state?.focusMode ? "Leave focus mode" : "Focus mode"),
+  labelKeyFor: (ctx) => (ctx.state?.focusMode ? "leaveFocusMode" : "focusMode"),
   icon: Minimize,
   group: "view",
   order: 20,
@@ -61,6 +66,7 @@ registerAction({
 registerAction({
   id: "doc.fullWidth",
   label: "Full width",
+  labelKey: "fullWidth",
   icon: Maximize2,
   group: "view",
   order: 30,
@@ -75,6 +81,7 @@ registerAction({
 registerAction({
   id: "doc.rename",
   label: "Edit doc title",
+  labelKey: "rename",
   icon: Pencil,
   group: "doc",
   order: 5,
@@ -88,6 +95,7 @@ registerAction({
 registerAction({
   id: "doc.share",
   label: "Share",
+  labelKey: "share",
   icon: Share2,
   group: "doc",
   order: 6,
@@ -103,6 +111,7 @@ registerAction({
 registerAction({
   id: "doc.comments",
   label: "Comments",
+  labelKey: "comments",
   icon: MessageCircle,
   group: "doc",
   order: 7,
@@ -115,6 +124,7 @@ registerAction({
 registerAction({
   id: "doc.history",
   label: "Version history",
+  labelKey: "versionHistory",
   icon: History,
   group: "doc",
   order: 10,
@@ -128,6 +138,7 @@ registerAction({
 registerAction({
   id: "doc.viewers",
   label: "Viewed by",
+  labelKey: "viewedBy",
   icon: Eye,
   group: "doc",
   order: 20,
@@ -140,12 +151,14 @@ registerAction({
 registerAction({
   id: "doc.copyLink",
   label: "Copy link",
+  labelKey: "copyLink",
   icon: Link2,
   group: "share",
   order: 10,
   surfaces: ["more", "palette", "phoneSheet"],
   shortcut: "Mod-l",
   shortcutLabel: "Copy the doc's link",
+  shortcutLabelKey: "docCopyLinkShortcut",
   shortcutOrder: 20,
   edition: "both",
   run: (ctx) => void copyDocLink(ctx.docId),
@@ -154,6 +167,7 @@ registerAction({
 registerAction({
   id: "doc.shortcuts",
   label: "Keyboard shortcuts",
+  labelKey: "keyboardShortcuts",
   icon: Keyboard,
   group: "help",
   order: 10,
@@ -161,6 +175,7 @@ registerAction({
   surfaces: ["more"],
   shortcut: "?",
   shortcutLabel: "These shortcuts",
+  shortcutLabelKey: "docTheseShortcuts",
   shortcutOrder: 90,
   edition: "both",
   run: (ctx) => ctx.bus.emit("toggle", { what: "shortcuts" }),

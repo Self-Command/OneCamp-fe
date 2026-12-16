@@ -15,7 +15,7 @@ import { useFocusTime } from "@/hooks/useFocusTime"
 import { useLogout } from "@/hooks/useLogout"
 import { usePost } from "@/hooks/usePost"
 import { formatSendAt } from "@/lib/messages/schedulePresets"
-import { pauseEndsLine, pauseLeftLabel, pausePresets } from "@/lib/notifications/pause"
+import { pauseDuration, pauseEndsLine, pausePresets } from "@/lib/notifications/pause"
 import { openUI } from "@/store/slice/uiSlice"
 import { clearUserEmojiStatus } from "@/store/slice/userSlice"
 import { GetEndpointUrl, PostEndpointUrl } from "@/services/endPoints"
@@ -123,23 +123,23 @@ export function ProfileMenuBody() {
         {focus.focusUntil ? (
           <DropdownMenuItem className="shell-menu-item" onSelect={() => void focus.end()}>
             <Focus aria-hidden="true" />
-            {i18nT("endFocusTime")}<span className="shell-menu-meta">{left} left</span>
+            {i18nT("endFocusTime")}<span className="shell-menu-meta">{i18nT("left2", { value0: left })}</span>
           </DropdownMenuItem>
         ) : (
           <DropdownMenuItem className="shell-menu-item" onSelect={() => void focus.start(60)}>
             <Focus aria-hidden="true" />
-            {i18nT("startFocusTime")}<span className="shell-menu-meta">1 h</span>
+            {i18nT("startFocusTime")}<span className="shell-menu-meta">{i18nT("oneHourCompact")}</span>
             <span data-kbd-hint="" className="kbd ml-1.5">F</span>
           </DropdownMenuItem>
         )}
         <DropdownMenuSub>
-          <DropdownMenuSubTrigger className="shell-menu-item" textValue={pausedUntil ? "Notifications paused" : "Pause notifications"}>
+          <DropdownMenuSubTrigger className="shell-menu-item" textValue={pausedUntil ? i18nT("notificationsPaused") : i18nT("pauseNotifications")}>
             <BellOff aria-hidden="true" />
             <span className="min-w-0 flex-1 truncate">{pausedUntil ? i18nT("notificationsPaused") : i18nT("pauseNotifications")}</span>
             {/* How long is left, as the hub's pill (pauseLeftLabel). */}
             {pausedUntil ? (
               <span data-pause-pill="" title={i18nT("pausedUntil", { value0: (formatSendAt(pausedUntil)) })} className="inline-flex h-5 items-center rounded-[10px] bg-camp-sun-tint px-2 text-micro font-medium tabular-nums text-camp-sun-ink">
-                {pauseLeftLabel(pausedUntil).replace("Paused · ", "")} left
+                {i18nT("pausePillLeft", { value0: pauseDuration(pausedUntil, new Date(), i18nT) })}
               </span>
             ) : null}
           </DropdownMenuSubTrigger>
@@ -152,10 +152,10 @@ export function ProfileMenuBody() {
             )}
             {/* The pause dialog's own presets (lib/notifications/pause), each
                 saying when it ends: "For 1 hour", until 8:10 PM. */}
-            {pausePresets(new Date()).map((p) => (
+            {pausePresets(new Date(), i18nT).map((p) => (
               <DropdownMenuItem key={p.label} className="shell-menu-item" onSelect={() => void pause(p.at)}>
                 {p.label}
-                <span className="shell-menu-meta tabular-nums">{pauseEndsLine(p, clockTime)}</span>
+                <span className="shell-menu-meta tabular-nums">{pauseEndsLine(p, clockTime, i18nT)}</span>
               </DropdownMenuItem>
             ))}
             <DropdownMenuItem className="shell-menu-item" onSelect={() => setPauseOpen(true)}>{i18nT("custom2")}</DropdownMenuItem>

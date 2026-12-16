@@ -100,7 +100,7 @@ export function CalendarOptionsDrawer({ drawerOpenState, setOpenState }: Calenda
         tellEventsChanged()
     }, [globalMutate])
     const google = useCalendarSync("google", onMoved)
-    const googleNext = syncNext("google", google.sync)
+    const googleNext = syncNext("google", google.sync, i18nT)
     // Outlook (B7): its own group under Google's once the server has said where it stands; its Disconnect,
     // which loses something, in the last group beside Google's (C7).
     const outlook = useCalendarSync("microsoft", onMoved)
@@ -195,7 +195,7 @@ export function CalendarOptionsDrawer({ drawerOpenState, setOpenState }: Calenda
             rows.addPerson({ id: await teammateCalendar(p.uuid), name: p.name })
             setAdding(false)
         } catch (err) {
-            setAddError(apiErrorMessage(err, "Their calendar couldn't be added."))
+            setAddError(apiErrorMessage(err, i18nT("theirCalendarCouldnTBe")))
         }
     }
     const others = [...rows.calendars, ...rows.mine.filter((c) => c.kind === "subscribed"), ...rows.people.map((p) => ({ id: p.id, name: p.name, kind: "person", access: "view" as const }))]
@@ -313,7 +313,7 @@ export function CalendarOptionsDrawer({ drawerOpenState, setOpenState }: Calenda
                                     <span className="min-w-0 flex-1">
                                         <span className="block text-body leading-5 text-foreground">{i18nT("googleCalendar")}</span>
                                         <span className={cn("mt-0.5 line-clamp-2 break-words text-xs", google.sync?.state === "broken" ? "text-danger-ink" : "text-muted-foreground")} role="status" data-google-account="">
-                                            {syncLine("google", gcalStatus?.data?.accountEmail, google.sync) || i18nT("connected")}
+                                            {syncLine("google", gcalStatus?.data?.accountEmail, google.sync, i18nT) || i18nT("connected")}
                                         </span>
                                     </span>
                                 </div>
@@ -337,10 +337,10 @@ export function CalendarOptionsDrawer({ drawerOpenState, setOpenState }: Calenda
                     {/* The same calendars as the computer's panel, under the same names (A6): yours, then others'. */}
                     <SheetCaption>{i18nT("myCalendars")}</SheetCaption>
                     <SheetGroup label={i18nT("myCalendars")} data-drawer-calendars="">
-                        {shownRow("onecamp", "Personal", { icon: CalendarDays, hue: OWN_HUE })}
+                        {shownRow("onecamp", i18nT("personal"), { icon: CalendarDays, hue: OWN_HUE })}
                         {rows.mine.filter((c) => c.kind !== "subscribed").map((c) => shownRow(c.id, c.name, { icon: CalendarDays, hue: rows.hueOf(c) }))}
                         {isConnected ? shownRow("google", "Google Calendar", { leading: <GoogleMark className="size-5 shrink-0" /> }) : null}
-                        {shownRow("tasks", "Assigned tasks", { icon: ListTodo, neutralTile: true })}
+                        {shownRow("tasks", i18nT("assignedTasks"), { icon: ListTodo, neutralTile: true })}
                     </SheetGroup>
                     <SheetCaption>{i18nT("otherCalendars")}</SheetCaption>
                     <SheetGroup label={i18nT("otherCalendars")} data-drawer-other-calendars="">
@@ -394,7 +394,7 @@ function OutlookRows({ outlook, link, onConflicts }: { outlook: ReturnType<typeo
     
     const off = outlook.sync?.available === false
     const profile = useFetchOnlyOnce<UserProfileInterface>(off ? GetEndpointUrl.SelfProfile : "")
-    const next = syncNext("microsoft", outlook.sync)
+    const next = syncNext("microsoft", outlook.sync, i18nT)
     const mark = <OutlookMark className="size-5 shrink-0" />
     if (outlook.failed || link.failed) {
         return (
@@ -427,7 +427,7 @@ function OutlookRows({ outlook, link, onConflicts }: { outlook: ReturnType<typeo
                 <span className="min-w-0 flex-1">
                     <span className="block text-body leading-5 text-foreground">{i18nT("outlookCalendar")}</span>
                     <span className={cn("mt-0.5 line-clamp-2 break-words text-xs", outlook.sync.state === "broken" ? "text-danger-ink" : "text-muted-foreground")} role="status" data-microsoft-account="">
-                        {syncLine("microsoft", outlook.sync.account, outlook.sync) || i18nT("connected")}
+                        {syncLine("microsoft", outlook.sync.account, outlook.sync, i18nT) || i18nT("connected")}
                     </span>
                 </span>
             </div>

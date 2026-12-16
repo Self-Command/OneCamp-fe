@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import { htmlToPreviewText } from "@/lib/utils/htmlToPreviewText"
 import { MessageActionSheet, type MessageSheetPreview } from "@/components/drawers/messageActionSheet"
@@ -32,6 +33,7 @@ interface Props {
 
 /** A message's actions on a phone: the v3 sheet (components/drawers/messageActionSheet). */
 export function ChannelMessageLongPressDrawer({ drawerOpenState, setOpenState, makeTask, onAddEmoji, copyTextToClipboard, postUUID, channelUUID, editMessage, deleteMessage, isAdmin, isOwner, handleEmojiClick, onReply, messageText, preview, inThread }: Props) {
+    const { t: i18nT } = useTranslation();
     const threadPath = `${app_channel_path}/${channelUUID}/${postUUID}`
     const pin = { conversation: { kind: "channel" as const, id: channelUUID }, messageId: postUUID }
     const unread = useSheetUnread(pin)
@@ -43,7 +45,7 @@ export function ChannelMessageLongPressDrawer({ drawerOpenState, setOpenState, m
             threadPath={threadPath}
             inThread={inThread}
             forwardPath={forwardPath({ kind: "channel", channelUUID, postUUID })}
-            laterTarget={{ itemType: "post", itemId: postUUID, link: threadPath, title: htmlToPreviewText(messageText) || "A message" }}
+            laterTarget={{ itemType: "post", itemId: postUUID, link: threadPath, title: htmlToPreviewText(messageText) || i18nT("aMessage") }}
             onReply={onReply}
             onAddEmoji={onAddEmoji}
             handleEmojiClick={handleEmojiClick}

@@ -37,18 +37,19 @@ type MarkChain = ReturnType<Editor["chain"]> & {
 }
 const marks = (ctx: ActionContext) => chain(ctx.editor!) as unknown as MarkChain
 
-const MARKS: Array<{ id: string; label: string; icon: typeof Bold; mark: string; toggle(c: MarkChain): MarkChain; phone?: boolean }> = [
-  { id: "text.bold", label: "Bold", icon: Bold, mark: "bold", toggle: (c) => c.toggleBold(), phone: true },
-  { id: "text.italic", label: "Italic", icon: Italic, mark: "italic", toggle: (c) => c.toggleItalic(), phone: true },
-  { id: "text.underline", label: "Underline", icon: Underline, mark: "underline", toggle: (c) => c.toggleUnderline() },
-  { id: "text.strike", label: "Strikethrough", icon: Strikethrough, mark: "strike", toggle: (c) => c.toggleStrike() },
-  { id: "text.code", label: "Inline code", icon: Code, mark: "code", toggle: (c) => c.toggleCode() },
+const MARKS: Array<{ id: string; label: string; labelKey: string; icon: typeof Bold; mark: string; toggle(c: MarkChain): MarkChain; phone?: boolean }> = [
+  { id: "text.bold", label: "Bold", labelKey: "shortcutBold", icon: Bold, mark: "bold", toggle: (c) => c.toggleBold(), phone: true },
+  { id: "text.italic", label: "Italic", labelKey: "shortcutItalic", icon: Italic, mark: "italic", toggle: (c) => c.toggleItalic(), phone: true },
+  { id: "text.underline", label: "Underline", labelKey: "actionUnderline", icon: Underline, mark: "underline", toggle: (c) => c.toggleUnderline() },
+  { id: "text.strike", label: "Strikethrough", labelKey: "actionStrikethrough", icon: Strikethrough, mark: "strike", toggle: (c) => c.toggleStrike() },
+  { id: "text.code", label: "Inline code", labelKey: "actionInlineCode", icon: Code, mark: "code", toggle: (c) => c.toggleCode() },
 ]
 
 MARKS.forEach((m, i) =>
   registerAction({
     id: m.id,
     label: m.label,
+    labelKey: m.labelKey,
     icon: m.icon,
     group: "marks",
     order: (i + 1) * 10,
@@ -65,6 +66,7 @@ MARKS.forEach((m, i) =>
 registerAction({
   id: "block.bulletList",
   label: "Bulleted list",
+  labelKey: "actionBulletedList",
   icon: List,
   group: "blocks",
   order: 10,
@@ -80,6 +82,7 @@ registerAction({
 registerAction({
   id: "block.todo",
   label: "To-do list",
+  labelKey: "actionTodoList",
   icon: ListTodo,
   group: "blocks",
   order: 20,
@@ -96,6 +99,7 @@ registerAction({
 registerAction({
   id: "block.indent",
   label: "Indent",
+  labelKey: "actionIndent",
   icon: IndentIncrease,
   group: "nest",
   order: 10,
@@ -110,6 +114,7 @@ registerAction({
 registerAction({
   id: "block.outdent",
   label: "Outdent",
+  labelKey: "actionOutdent",
   icon: IndentDecrease,
   group: "nest",
   order: 20,
@@ -124,6 +129,7 @@ registerAction({
 registerAction({
   id: "edit.undo",
   label: "Undo",
+  labelKey: "undo",
   icon: Undo2,
   group: "history",
   order: 10,
@@ -138,6 +144,7 @@ registerAction({
 registerAction({
   id: "edit.redo",
   label: "Redo",
+  labelKey: "actionRedo",
   icon: Redo2,
   group: "history",
   order: 20,
@@ -152,6 +159,7 @@ registerAction({
 registerAction({
   id: "insert.mention",
   label: "Mention someone",
+  labelKey: "mentionSomeone",
   icon: AtSign,
   group: "insert",
   order: 10,
@@ -166,6 +174,7 @@ registerAction({
 registerAction({
   id: "insert.image",
   label: "Insert image",
+  labelKey: "actionInsertImage",
   icon: ImageIcon,
   group: "insert",
   order: 20,
@@ -180,6 +189,7 @@ registerAction({
 registerAction({
   id: "text.comment",
   label: "Comment",
+  labelKey: "comment",
   icon: MessageSquarePlus,
   group: "comment",
   order: 10,
@@ -189,6 +199,7 @@ registerAction({
   // caret, or over a reader's selection, the page's keys run it (B7).
   shortcut: "Mod-Shift-m",
   shortcutLabel: "Comment on the selection",
+  shortcutLabelKey: "commentOnTheSelection",
   shortcutOrder: 22,
   edition: "both",
   // On what is selected, or the blocks the block menu stands for (its
