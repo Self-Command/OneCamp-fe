@@ -19,15 +19,15 @@ import { WeekHoursEditor } from "@/components/calendar/workingHours/weekHoursEdi
 
 /** The longest name a zone's column takes, in characters (the server's maxZoneLabel). */
 const MAX_ZONE_NAME = 24
-const CLOCKS: { value: "auto" | "12" | "24"; label: string }[] = [
-  { value: "auto", label: "Automatic" },
-  { value: "12", label: "12-hour" },
-  { value: "24", label: "24-hour" },
+const CLOCKS: { value: "auto" | "12" | "24"; key: string; label: string }[] = [
+  { value: "auto", key: "automatic", label: "Automatic" },
+  { value: "12", key: "twelveHour", label: "12-hour" },
+  { value: "24", key: "twentyFourHour", label: "24-hour" },
 ]
-const WEEK_STARTS: { value: "1" | "0" | "6"; label: string }[] = [
-  { value: "1", label: "Monday" },
-  { value: "0", label: "Sunday" },
-  { value: "6", label: "Saturday" },
+const WEEK_STARTS: { value: "1" | "0" | "6"; key: string; label: string }[] = [
+  { value: "1", key: "monday", label: "Monday" },
+  { value: "0", key: "sunday", label: "Sunday" },
+  { value: "6", key: "saturday", label: "Saturday" },
 ]
 
 /**
@@ -63,21 +63,21 @@ function OtherZones() {
           <ZonePicker
             tz={z.zone}
             label={i18nT("otherTimeZone", { value0: (i + 1) })}
-            onTz={(tz) => change(zones.map((o, j) => (j === i ? { ...o, zone: tz } : o)), `Other time zone: ${zoneCity(tz)}`)}
+            onTz={(tz) => change(zones.map((o, j) => (j === i ? { ...o, zone: tz } : o)), i18nT("otherTimeZoneChangedToast", { value0: zoneCity(tz) }))}
             className="-ml-2 w-fit max-w-full"
           />
           <ZoneName
             key={z.label ?? ""}
             zone={z}
-            onName={(label) => change(zones.map((o, j) => (j === i ? named(o, label) : o)), `Name: ${label || zoneCity(z.zone)}`)}
+            onName={(label) => change(zones.map((o, j) => (j === i ? named(o, label) : o)), i18nT("zoneNameChangedToast", { value0: label || zoneCity(z.zone) }))}
           />
-          <Button variant="ghost" size="icon-sm" aria-label={i18nT("remove2", { value0: (z.label || zoneCity(z.zone)) })} onClick={() => change(zones.filter((_, j) => j !== i), `Removed ${z.label || zoneCity(z.zone)}`)}>
+          <Button variant="ghost" size="icon-sm" aria-label={i18nT("remove2", { value0: (z.label || zoneCity(z.zone)) })} onClick={() => change(zones.filter((_, j) => j !== i), i18nT("zoneRemovedToast", { value0: z.label || zoneCity(z.zone) }))}>
             <X />
           </Button>
         </div>
       ))}
       {zones.length < MAX_OTHER_ZONES ? (
-        <ZonePicker tz="" adds="Add a time zone" onTz={(tz) => change([...zones, { zone: tz }], `Added ${zoneCity(tz)}`)} className="-ml-2 w-fit" />
+        <ZonePicker tz="" adds={i18nT("addATimeZone")} onTz={(tz) => change([...zones, { zone: tz }], i18nT("zoneAddedToast", { value0: zoneCity(tz) }))} className="-ml-2 w-fit" />
       ) : null}
       <p className="text-meta text-ink-3">{i18nT("shownBesideYoursOnYour")}</p>
       {save.status.error ? <p className="text-meta text-danger-ink">{save.status.error}</p> : null}
@@ -108,11 +108,6 @@ function ZoneName({ zone, onName }: { zone: OtherZone; onName: (label: string) =
   )
 }
 
-/** The words a change of working hours is offered back with. Pure. */
-function hoursWords(next: Week | null, before: Week | null): string {
-  return !next ? "Working hours: Off" : before ? "Working hours changed" : "Working hours: On"
-}
-
 /**
  * Your time zone, the day your week starts and your working hours (calendar
  * A3; Person Preferences zone, week_start and calendar.working_hours), saved
@@ -123,6 +118,8 @@ function hoursWords(next: Week | null, before: Week | null): string {
  */
 export function WorkingHoursSection() {
     const { t: i18nT } = useTranslation();
+    const clockOptions = CLOCKS.map((c) => ({ value: c.value, label: i18nT(c.key, { defaultValue: c.label }) }))
+    const weekStartOptions = WEEK_STARTS.map((w) => ({ value: w.value, label: i18nT(w.key, { defaultValue: w.label }) }))
   
   const [zone, setZone] = usePreference<string | null>("zone")
   const [weekStart, setWeekStart] = usePreference<number>("week_start")
@@ -136,15 +133,20 @@ export function WorkingHoursSection() {
   // the server would refuse it, so what's shown runs ahead of what's kept.
   const [draft, setDraft] = React.useState<Week | null | undefined>(undefined)
   const shown = draft === undefined ? hours : draft
-  const problem = shown ? weekProblem(shown) : null
+  const problem = shown ? weekProblem(shown, (key, options) => i18nT(key, options)) : null
   const guess = browserTZ()
 
   const keepHours = (next: Week | null) => {
     setDraft(next)
     if (next && weekProblem(next)) return
-    void keep(hoursSave, setHours, hoursWords(next, hours ?? null), next, hours ?? null).then((ok) => ok && setDraft(undefined))
+    const what = !next
+      ? i18nT("workingHoursOffToast")
+      : hours
+        ? i18nT("workingHoursChangedToast")
+        : i18nT("workingHoursOnToast")
+    void keep(hoursSave, setHours, what, next, hours ?? null).then((ok) => ok && setDraft(undefined))
   }
-  const keepZone = (tz: string) => void keep(zoneSave, setZone, `Time zone: ${zoneLabel(tz)}`, tz, zone ?? null)
+  const keepZone = (tz: string) => void keep(zoneSave, setZone, i18nT("timeZoneChangedToast", { value0: zoneLabel(tz) }), tz, zone ?? null)
   const order = weekOrder(typeof weekStart === "number" ? weekStart : 1)
 
   return (
@@ -159,7 +161,7 @@ export function WorkingHoursSection() {
               <ZonePicker tz={zone} onTz={keepZone} className="-ml-2 w-fit max-w-full" />
             ) : (
               <div className="flex flex-wrap items-center gap-2 text-ui-sm text-ink-2" data-zone-suggested="">
-                <span>{i18nT("yourTimeZoneLooksLike")}{" "}{zoneLabel(guess)}.</span>
+                <span>{i18nT("yourTimeZoneLooksLikeValue", { value0: zoneLabel(guess) })}</span>
                 <Button size="sm" variant="secondary" onClick={() => keepZone(guess)}>
                   {i18nT("useIt")}</Button>
                 <ZonePicker tz={guess} onTz={keepZone} label={i18nT("pickAnotherTimeZone")} className="w-fit max-w-full" />
@@ -177,8 +179,8 @@ export function WorkingHoursSection() {
             <SegmentedControl
               aria-labelledby="week-start-label"
               value={String(typeof weekStart === "number" ? weekStart : 1) as "1" | "0" | "6"}
-              onValueChange={(v) => void keep(startSave, setWeekStart, `Week starts on ${WEEK_STARTS.find((w) => w.value === v)?.label}`, Number(v), typeof weekStart === "number" ? weekStart : null)}
-              options={WEEK_STARTS}
+              onValueChange={(v) => void keep(startSave, setWeekStart, i18nT("weekStartsOnToast", { value0: weekStartOptions.find((w) => w.value === v)?.label ?? v }), Number(v), typeof weekStart === "number" ? weekStart : null)}
+              options={weekStartOptions}
               className="w-fit"
             />
           </div>
@@ -187,7 +189,7 @@ export function WorkingHoursSection() {
             <div id="clock-label" className="flex items-center gap-2 text-ui-sm font-medium text-ink">
               {i18nT("clock")}<SavedTick status={clockSave.status} />
             </div>
-            <SegmentedControl aria-labelledby="clock-label" value={clock ?? "auto"} onValueChange={(v) => void keep(clockSave, setClock, `Clock: ${CLOCKS.find((c) => c.value === v)?.label}`, v, clock ?? null)} options={CLOCKS} className="w-fit" />
+            <SegmentedControl aria-labelledby="clock-label" value={clock ?? "auto"} onValueChange={(v) => void keep(clockSave, setClock, i18nT("clockChangedToast", { value0: clockOptions.find((c) => c.value === v)?.label ?? v }), v, clock ?? null)} options={clockOptions} className="w-fit" />
             <p className="text-meta text-ink-3">{i18nT("onEveryDeviceAutomaticFollows")}</p>
           </div>
         </div>
@@ -214,7 +216,7 @@ export function WorkingHoursSection() {
                 ) : hoursSave.status.error ? (
                   <p className="text-meta text-danger-ink">{hoursSave.status.error}</p>
                 ) : zone ? (
-                  <p className="text-meta text-ink-3">{i18nT("in4")}{" "}{zoneLabel(zone)}.</p>
+                  <p className="text-meta text-ink-3">{i18nT("workingHoursUseZone", { value0: zoneLabel(zone) })}</p>
                 ) : (
                   <p className="text-meta text-ink-3">{i18nT("keepATimeZoneAbove")}</p>
                 )}

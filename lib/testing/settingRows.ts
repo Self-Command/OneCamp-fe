@@ -1,7 +1,10 @@
 import { readFileSync } from "node:fs"
+import { join, sep } from "node:path"
 import ts from "typescript"
 
 import { sourceFiles } from "@/lib/testing/sourceFiles"
+
+const EN = JSON.parse(readFileSync(join(process.cwd(), "lib/utils/i18n/locales/en/en.json"), "utf8")) as Record<string, string>
 
 // The settings rows the app draws (components/ui/settingsSection's SwitchRow
 // and SettingRow), read from the source: for lib/settingsFields.test.ts, which
@@ -59,10 +62,27 @@ export function settingRows(): SettingRowInSource[] {
           if (ts.isStringLiteral(init)) return init.text
           const e = ts.isJsxExpression(init) ? init.expression : undefined
           if (e && ts.isIdentifier(e)) return consts.get(e.text) ?? null
+          if (e && ts.isCallExpression(e)) {
+            const callee = e.expression.getText(sf)
+            if (callee === "i18nT" || callee === "t") {
+              const arg = e.arguments[0]
+              if (arg && ts.isStringLiteral(arg)) {
+                if (typeof EN[arg.text] === "string" && !/\{\{[^}]+\}\}/.test(EN[arg.text])) return EN[arg.text]
+                const opts = e.arguments[1]
+                if (opts && ts.isObjectLiteralExpression(opts)) {
+                  for (const prop of opts.properties) {
+                    if (ts.isPropertyAssignment(prop) && prop.name.getText(sf) === "defaultValue" && ts.isStringLiteral(prop.initializer)) {
+                      return prop.initializer.text
+                    }
+                  }
+                }
+              }
+            }
+          }
           return e && (ts.isStringLiteral(e) || ts.isNoSubstitutionTemplateLiteral(e)) ? e.text : null
         }
         const kind = node.tagName.getText(sf) as SettingRowInSource["kind"]
-        out.push({ kind, file, label: literal("label"), id: literal(kind === "SwitchRow" ? "id" : "controlId") })
+        out.push({ kind, file: file.split(sep).join("/"), label: literal("label"), id: literal(kind === "SwitchRow" ? "id" : "controlId") })
       }
       ts.forEachChild(node, visit)
     }

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n"
 
 import type { ReactNode } from "react"
 import { PageFrameHeader } from "@/components/ui/settingsPage"
@@ -20,8 +21,11 @@ export function SectionHeader({
   children?: ReactNode
   actions?: ReactNode
 }) {
+  const { t: i18nT } = useTranslation()
   const section = settingsSection(href)
   if (!section) return null
+  const title = section.labelKey ? i18nT(section.labelKey, { defaultValue: section.label }) : section.label
+  const description = section.descriptionKey ? i18nT(section.descriptionKey, { defaultValue: section.description }) : section.description
   // In a wrapper: a page spaces its blocks with space-y, which sets each
   // block's bottom margin, and the header's own margin would fight it.
   return (
@@ -29,8 +33,8 @@ export function SectionHeader({
     <PageFrameHeader
       hue={section.hue}
       icon={section.icon}
-      title={section.label}
-      description={children ?? section.description}
+      title={title}
+      description={children ?? description}
       actions={actions}
       className="!mb-0"
     />

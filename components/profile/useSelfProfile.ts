@@ -2,6 +2,7 @@
 
 import { useCallback } from "react"
 import { useDispatch } from "react-redux"
+import { useTranslation } from "@/lib/utils/i18n"
 import { useFetchOnlyOnce } from "@/hooks/useFetch"
 import { GetEndpointUrl } from "@/services/endPoints"
 import { updateUserInfoStatus } from "@/store/slice/userSlice"
@@ -20,6 +21,7 @@ import { saveProfile, type ProfileSaveOutcome } from "@/components/profile/saveP
  * presence store in place, so the sidebar's avatar and name follow at once.
  */
 export function useSelfProfile() {
+  const { t: i18nT } = useTranslation()
   const info = useFetchOnlyOnce<UserProfileInterface>(GetEndpointUrl.SelfProfile)
   const dispatch = useDispatch()
   const profile = info.data?.data
@@ -38,7 +40,11 @@ export function useSelfProfile() {
         user_status: p?.user_status || USER_STATUS_OFFLINE,
         ...changes,
       }
-      const outcome = await saveProfile(payload)
+      const outcome = await saveProfile(payload, {
+        handleTaken: i18nT("profileHandleTaken"),
+        tryAgain: i18nT("tryAgainInAMoment"),
+        couldNotSave: (reason) => i18nT("profileCouldnTSave", { value0: reason }),
+      })
       if (!outcome.ok) return outcome
       const next = {
         ...p,
@@ -63,7 +69,7 @@ export function useSelfProfile() {
       void mutate({ ...info.data, data: next } as UserProfileInterface, false)
       return outcome
     },
-    [info.data, mutate, dispatch],
+    [info.data, mutate, dispatch, i18nT],
   )
 
   return { profile, isLoading: !profile && !info.isError, error: info.isError, save, mutate }

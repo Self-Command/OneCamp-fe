@@ -23,6 +23,7 @@ import { AppLanguageCombobox } from "@/components/dialog/appLanguageCombobox"
 import { Check } from "@/lib/icons"
 import { normalizeHandle } from "@/lib/validation/names"
 import {
+  PROFILE_NAME_FIELD_KEYS,
   profileFormSchema,
   profileNameField,
   profileNamesPayload,
@@ -37,6 +38,8 @@ const NO_NAMES: SavedNames = { fullName: "", displayName: "", handle: "" }
 /** The fields, batched with the card's footer. `onSaved` runs after a save that held. */
 export function ProfileFieldsCard({ onSaved, onDirtyChange }: { onSaved?: () => void; onDirtyChange?: (dirty: boolean) => void }) {
     const { t: i18nT } = useTranslation();
+    const i18nRef = useRef(i18nT)
+    i18nRef.current = i18nT
   
   const { profile, save } = useSelfProfile()
   const [saving, setSaving] = useState(false)
@@ -70,7 +73,9 @@ export function ProfileFieldsCard({ onSaved, onDirtyChange }: { onSaved?: () => 
   // Built for what is saved at the moment it validates, which the profile
   // only says once it has loaded.
   const resolver = useMemo<Resolver<ProfileFormValues>>(
-    () => (values, context, options) => zodResolver(profileFormSchema(savedRef.current))(values, context, options),
+    () =>
+      (values, context, options) =>
+        zodResolver(profileFormSchema(savedRef.current, (key, opts) => i18nRef.current(key, opts)))(values, context, options),
     [],
   )
   const form = useForm<ProfileFormValues>({ resolver, defaultValues: defaults, mode: "onChange" })
@@ -195,17 +200,22 @@ const ProfileFieldRows = memo(function ProfileFieldRowsBody({
   onSubmit: (data: ProfileFormValues) => Promise<void>
 }) {
   const { t } = useTranslation()
+  const handleField = profileNameField("handle")
+  const handleLabel = t(PROFILE_NAME_FIELD_KEYS.handle.label, { defaultValue: handleField.label })
+  const handleHelp = t(PROFILE_NAME_FIELD_KEYS.handle.help, { defaultValue: handleField.help })
   const nameField = (name: "displayName" | "fullName", autoComplete: string) => (
     <FormField
       control={form.control}
       name={name}
       render={({ field }) => (
         <FormItem>
-          <FormLabel>{profileNameField(name).label}</FormLabel>
+          <FormLabel>{t(PROFILE_NAME_FIELD_KEYS[name].label, { defaultValue: profileNameField(name).label })}</FormLabel>
           <FormControl>
             <Input {...field} autoComplete={autoComplete} />
           </FormControl>
-          <FormDescription className="you-helper">{profileNameField(name).help}</FormDescription>
+          <FormDescription className="you-helper">
+            {t(PROFILE_NAME_FIELD_KEYS[name].help, { defaultValue: profileNameField(name).help })}
+          </FormDescription>
           <FormMessage />
         </FormItem>
       )}
@@ -228,7 +238,7 @@ const ProfileFieldRows = memo(function ProfileFieldRowsBody({
             name="handle"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>{profileNameField("handle").label}</FormLabel>
+                <FormLabel>{handleLabel}</FormLabel>
                 <div className="relative">
                   <span aria-hidden="true" className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-sm text-ink-3">
                     @
@@ -251,7 +261,7 @@ const ProfileFieldRows = memo(function ProfileFieldRowsBody({
                     />
                   )}
                 </div>
-                <FormDescription className="you-helper">{profileNameField("handle").help}</FormDescription>
+                <FormDescription className="you-helper">{handleHelp}</FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -315,6 +325,7 @@ export function AppearOnlineCard() {
   const { profile, save } = useSelfProfile()
   const { status, run } = useSaveStatus()
   const [optimistic, setOptimistic] = useState<boolean | null>(null)
+  const switchWords = { on: i18nT("uiOn"), off: i18nT("uiOff") }
   if (!profile) return null
   const online = optimistic ?? profile.user_status === USER_STATUS_ONLINE
   const change = async (next: boolean): Promise<boolean> => {
@@ -322,7 +333,7 @@ export function AppearOnlineCard() {
     const held = await run(async () => {
       const outcome = await save({ user_status: next ? USER_STATUS_ONLINE : USER_STATUS_OFFLINE })
       if (!outcome.ok) throw new Error(outcome.message)
-    }, switchOffer("Appear online", next, change))
+    }, switchOffer(i18nT("appearOnline"), next, change, switchWords))
     setOptimistic(null)
     return held
   }

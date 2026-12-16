@@ -29,7 +29,6 @@ vi.mock("@/hooks/useUserInfoState", () => ({ useUserInfoState: () => undefined }
 vi.mock("@/hooks/reactions/useEmojiMartData", () => ({ useEmojiMartData: () => ({ data: undefined }) }))
 vi.mock("@/hooks/useStatusIsExpired", () => ({ useStatusIsExpired: () => false }))
 vi.mock("react-redux", () => ({ useDispatch: () => vi.fn() }))
-vi.mock("@/lib/utils/i18n", () => ({ useTranslation: () => ({ t: (k: string) => k }) }))
 vi.mock("@/hooks/useConfirm", () => ({ useConfirm: () => vi.fn() }))
 vi.mock("next-themes", () => ({ useTheme: () => ({ theme: "light", setTheme }) }))
 vi.mock("@/components/activeTheme/activeTheme", () => ({

@@ -36,6 +36,23 @@ const THEMES = [
   { value: "dark", label: "Dark" },
   { value: "system", label: "Device" },
 ] as const
+const THEME_LABEL_KEYS: Record<string, string> = {
+  light: "light",
+  dark: "dark",
+  system: "device",
+}
+const ACCENT_LABEL_KEYS: Record<string, string> = {
+  blue: "accentBlue",
+  green: "accentGreen",
+  amber: "accentAmber",
+  rose: "accentRose",
+  violet: "accentViolet",
+  teal: "accentTeal",
+  orange: "accentOrange",
+  slate: "accentSlate",
+  zinc: "accentZinc",
+  stone: "accentStone",
+}
 
 /**
  * A 160×100 miniature of the app in a mode: the frame, a sheet, two rows and a
@@ -84,17 +101,20 @@ export function ThemePicker({ value, onChoose }: { value: string; onChoose: (v: 
       data-theme-picker=""
       className="you-themes"
     >
-      {THEMES.map((t) => (
-        <RadioGroupPrimitive.Item key={t.value} value={t.value} aria-label={t.label} className="you-theme group/theme">
-          <span className="you-theme-card">
-            <ThemeMiniature mode={t.value} />
-            <span aria-hidden="true" className="you-theme-check">
-              <Check className="size-3" />
+      {THEMES.map((t) => {
+        const label = i18nT(THEME_LABEL_KEYS[t.value], { defaultValue: t.label })
+        return (
+          <RadioGroupPrimitive.Item key={t.value} value={t.value} aria-label={label} className="you-theme group/theme">
+            <span className="you-theme-card">
+              <ThemeMiniature mode={t.value} />
+              <span aria-hidden="true" className="you-theme-check">
+                <Check className="size-3" />
+              </span>
             </span>
-          </span>
-          <span className="text-xs font-medium text-muted-foreground group-data-[state=checked]/theme:text-foreground">{t.label}</span>
-        </RadioGroupPrimitive.Item>
-      ))}
+            <span className="text-xs font-medium text-muted-foreground group-data-[state=checked]/theme:text-foreground">{label}</span>
+          </RadioGroupPrimitive.Item>
+        )
+      })}
     </RadioGroupPrimitive.Root>
   )
 }
@@ -114,14 +134,16 @@ export function AccentSwatches({ value, onChoose }: { value: string; onChoose: (
     <div role="radiogroup" aria-label={i18nT("accentColour")} data-accent-swatches="" className="you-swatches">
       {VALID_COLOR_THEMES.map((color) => {
         const on = value === color
+        const key = ACCENT_LABEL_KEYS[color]
+        const label = key ? i18nT(key, { defaultValue: accentName(color) }) : accentName(color)
         return (
           <button
             key={color}
             type="button"
             role="radio"
             aria-checked={on}
-            aria-label={accentName(color)}
-            title={accentName(color)}
+            aria-label={label}
+            title={label}
             data-accent={color}
             onClick={() => {
               if (!on) onChoose(color)
@@ -151,11 +173,15 @@ export function AppearanceSection() {
   const mode = theme === "dark" || theme === "light" ? theme : "system"
   const chooseTheme = (to: string, from = mode): Promise<boolean> => {
     setTheme(to)
-    return themeSave.run(async () => {}, { what: `Theme: ${themeName(to)}`, undo: () => chooseTheme(from) })
+    const key = THEME_LABEL_KEYS[to]
+    const label = key ? i18nT(key, { defaultValue: themeName(to) }) : themeName(to)
+    return themeSave.run(async () => {}, { what: i18nT("themeToast", { value0: label }), undo: () => chooseTheme(from) })
   }
   const chooseAccent = (to: string, from = activeTheme): Promise<boolean> => {
     crossfadeGlow(() => setActiveTheme(to))
-    return accentSave.run(async () => {}, { what: `Accent: ${accentName(to)}`, undo: () => chooseAccent(from) })
+    const key = ACCENT_LABEL_KEYS[to]
+    const label = key ? i18nT(key, { defaultValue: accentName(to) }) : accentName(to)
+    return accentSave.run(async () => {}, { what: i18nT("accentToast", { value0: label }), undo: () => chooseAccent(from) })
   }
   return (
     <SettingsSection title={i18nT("appearance")} description={i18nT("changesAsYouPickOn")}>
@@ -196,7 +222,9 @@ export function CalendarSection() {
   if (demoVisitor) {
     return (
       <SettingsSection title={i18nT("calendar")} description={i18nT("yourOneCampTasksOnYour")}>
-        <p data-demo-keeps="accounts" className="text-ui-sm text-ink-2 text-pretty">{DEMO_ACCOUNTS_LINE}</p>
+        <p data-demo-keeps="accounts" className="text-ui-sm text-ink-2 text-pretty">
+          {i18nT("profileDemoAccountsLine", { defaultValue: DEMO_ACCOUNTS_LINE })}
+        </p>
       </SettingsSection>
     )
   }
@@ -225,7 +253,8 @@ function ConnectedCalendarSection() {
     load()
   }, [load])
 
-  const say = (what: string, e: unknown) => setProblem(`${what} ${apiErrorMessage(e, i18nT("tryAgainInAMoment"))}`)
+  const say = (key: "calendarStartConnectFailed" | "calendarDisconnectFailed", e: unknown) =>
+    setProblem(i18nT(key, { value0: apiErrorMessage(e, i18nT("tryAgainInAMoment")) }))
 
   const connect = async () => {
     setProblem("")
@@ -233,7 +262,7 @@ function ConnectedCalendarSection() {
       const response = await axiosInstance.get(GetEndpointUrl.GoogleCalendarAuthUrl, OWN_ERRORS)
       if (response.data?.data) window.location.href = response.data.data
     } catch (e) {
-      say("Couldn't start connecting Google Calendar.", e)
+      say("calendarStartConnectFailed", e)
     }
   }
 
@@ -249,7 +278,7 @@ function ConnectedCalendarSection() {
           await axiosInstance.post(PostEndpointUrl.GoogleCalendarUnlink, undefined, OWN_ERRORS)
           setStatus({ isConnected: false, taskSyncEnabled: false })
         } catch (e) {
-          say("Couldn't disconnect Google Calendar.", e)
+          say("calendarDisconnectFailed", e)
         }
       },
     })
@@ -257,9 +286,10 @@ function ConnectedCalendarSection() {
   const toggleSync = async (enabled: boolean): Promise<boolean> => {
     setProblem("")
     setStatus((prev) => (prev && prev !== "failed" ? { ...prev, taskSyncEnabled: enabled } : prev))
+    const switchWords = { on: i18nT("uiOn"), off: i18nT("uiOff") }
     const held = await sync.run(
       () => axiosInstance.post(PeoplePost.UpdateGoogleCalendarSyncTask, { enabled }, OWN_ERRORS),
-      switchOffer("Put task due dates on my calendar", enabled, toggleSync),
+      switchOffer(i18nT("putTaskDueDatesOn"), enabled, toggleSync, switchWords),
     )
     if (!held) setStatus((prev) => (prev && prev !== "failed" ? { ...prev, taskSyncEnabled: !enabled } : prev))
     return held
@@ -275,7 +305,11 @@ function ConnectedCalendarSection() {
             <SettingsRowsSkeleton rows={1} control="button" />
           </div>
         ) : status === "failed" ? (
-          <SettingsCardError what="your Google Calendar connection" reason="Nothing has changed. This is usually a connection problem." onRetry={load} />
+          <SettingsCardError
+            title={i18nT("calendarLoadFailed")}
+            reason={i18nT("calendarLoadFailedReason")}
+            onRetry={load}
+          />
         ) : (
           <div data-connection-card="" className="set-row flex items-center gap-3">
             <span aria-hidden="true" className="you-conn-tile">
@@ -330,7 +364,9 @@ export function SigningInSection() {
   if (demoVisitor) {
     return (
       <SettingsSection title={i18nT("signInAndSecurity")}>
-        <p data-demo-keeps="sign-in" className="text-ui-sm text-ink-2 text-pretty">{DEMO_SIGN_IN_LINE}</p>
+        <p data-demo-keeps="sign-in" className="text-ui-sm text-ink-2 text-pretty">
+          {i18nT("profileDemoSignInLine", { defaultValue: DEMO_SIGN_IN_LINE })}
+        </p>
       </SettingsSection>
     )
   }

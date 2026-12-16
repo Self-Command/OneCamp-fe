@@ -64,7 +64,8 @@ export default function SettingsPage() {
             const access = sectionAccess(s, { can, capabilitiesKnown: !isLoading, ai })
             if (access === "hidden") return null
             if (access === "unknown") return <PhoneSettingsRowPending key={s.href} />
-            return <PhoneSettingsRow key={s.href} href={s.href} label={s.label} icon={s.icon} hue={s.hue} />
+            const label = s.labelKey ? i18nT(s.labelKey, { defaultValue: s.label }) : s.label
+            return <PhoneSettingsRow key={s.href} href={s.href} label={label} icon={s.icon} hue={s.hue} />
           })}
         </PhoneSettingsGroup>
         {isAdmin && (

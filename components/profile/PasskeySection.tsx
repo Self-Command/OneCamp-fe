@@ -66,7 +66,13 @@ export function PasskeySection() {
       await refresh()
     } catch (e) {
       // The server's refusals come with a response; the browser's don't.
-      const msg = (e as { response?: unknown })?.response ? apiErrorMessage(e) : passkeyErrorMessage(e)
+      const msg = (e as { response?: unknown })?.response
+        ? apiErrorMessage(e)
+        : passkeyErrorMessage(e, {
+            alreadyAdded: i18nT("passkeyAlreadyAdded"),
+            unsupportedAddress: i18nT("passkeyUnsupportedAddress"),
+            browserFailed: i18nT("passkeyBrowserFailed"),
+          })
       if (msg) setError(msg)
     } finally {
       setBusy(false)
@@ -76,7 +82,7 @@ export function PasskeySection() {
   return (
     <>
       {loadProblem !== null ? (
-        <SettingsCardError what="your passkeys" reason={loadProblem || undefined} onRetry={() => void refresh()} />
+        <SettingsCardError title={i18nT("couldnTLoadYourPasskeys")} reason={loadProblem || undefined} onRetry={() => void refresh()} />
       ) : (
         <div data-setting-row="" className="set-row space-y-2">
           <div className="flex items-center justify-between gap-6">

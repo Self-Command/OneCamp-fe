@@ -18,8 +18,10 @@ import { CAP_AGENT_MANAGE, CAP_WORKFLOW_MANAGE } from "@/services/capabilityServ
 export interface SettingsSection {
   href: string
   label: string
+  labelKey?: string
   /** One line: what is decided there, not what the page is called. */
   description: string
+  descriptionKey?: string
   icon: LucideIcon
   /** Its tile here, on its page and in every menu: its area's hue (lib/areas), else ink. */
   hue: MarkHue
@@ -31,28 +33,36 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
   {
     href: "/app/settings/notifications",
     label: "Notifications",
+    labelKey: "notifications",
     description: "Which emails you get, quiet hours, read receipts, and the daily note from OneCamp AI.",
+    descriptionKey: "settingsSectionNotificationsDescription",
     icon: Bell,
     hue: "ink",
   },
   {
     href: "/app/settings/connectors",
     label: "Connectors",
+    labelKey: "connectors",
     description: "Your Gmail, Google Calendar and GitHub accounts.",
+    descriptionKey: "settingsSectionConnectorsDescription",
     icon: Plug,
     hue: "ink",
   },
   {
     href: "/app/settings/emoji",
     label: "Custom emoji",
+    labelKey: "customEmoji",
     description: "Your workspace's own emoji: add one, and delete the ones you added.",
+    descriptionKey: "settingsSectionEmojiDescription",
     icon: Smile,
     hue: "ink",
   },
   {
     href: "/app/settings/workflows",
     label: "Workflows",
+    labelKey: "workflows",
     description: "Rules that act when something happens in a channel.",
+    descriptionKey: "settingsSectionWorkflowsDescription",
     icon: Zap,
     hue: "ink",
     capability: CAP_WORKFLOW_MANAGE,
@@ -60,7 +70,9 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
   {
     href: "/app/settings/agents",
     label: "Agents and skills",
+    labelKey: "agentsAndSkills",
     description: "Agents you build and sponsor, and the skills they share.",
+    descriptionKey: "settingsSectionAgentsDescription",
     icon: Sparkles,
     hue: AREA_HUE.agents,
     capability: CAP_AGENT_MANAGE,
@@ -70,6 +82,7 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
     href: "/app/settings/assistants",
     label: "Your AI assistants",
     description: "Connect ChatGPT, Claude or Grok Bot to work here as you, and disconnect them.",
+    descriptionKey: "settingsSectionAssistantsDescription",
     icon: Bot,
     hue: AREA_HUE.agents,
     ai: true,
@@ -77,7 +90,9 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
   {
     href: "/app/settings/api-tokens",
     label: "API tokens",
+    labelKey: "aPITokens",
     description: "Keys for scripts and outside tools that act as you, with a member's powers.",
+    descriptionKey: "settingsSectionApiTokensDescription",
     icon: Key,
     hue: "ink",
   },

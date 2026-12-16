@@ -72,7 +72,9 @@ export function ProfileIdentityBand() {
     )
   }
 
-  const name = displayNameOf(profile) || "You"
+  const savedName = displayNameOf(profile)
+  const name = savedName || "You"
+  const shownName = savedName || i18nT("you")
   const hue = personHue(name)
   const handle = handleOf(profile)
   const contact = [handle && `@${handle}`, profile.user_email_id].filter(Boolean).join(" · ")
@@ -89,7 +91,12 @@ export function ProfileIdentityBand() {
       return
     }
     if (exceedsUploadLimit(file.size, config.upload_limit_bytes)) {
-      setProblem(uploadLimitMessage(file.size, config.upload_limit_mb, file.name))
+      setProblem(
+        uploadLimitMessage(file.size, config.upload_limit_mb, file.name, {
+          named: (label, size, limit) => i18nT("profileUploadLimitNamed", { value0: label, value1: size, value2: limit }),
+          unnamed: (size, limit) => i18nT("profileUploadLimitUnnamed", { value0: size, value1: limit }),
+        }),
+      )
       return
     }
     const local = URL.createObjectURL(file)
@@ -216,7 +223,7 @@ export function ProfileIdentityBand() {
           />
         </div>
         <div className="min-w-0 space-y-1">
-          <p className="truncate text-title-1 font-semibold text-foreground">{name}</p>
+          <p className="truncate text-title-1 font-semibold text-foreground">{shownName}</p>
           {contact && <p className="truncate text-xs text-muted-foreground">{contact}</p>}
           <div className="flex flex-wrap items-center gap-2 pt-1">
             <button

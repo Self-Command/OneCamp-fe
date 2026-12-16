@@ -204,7 +204,10 @@ export function TwoFactorSection() {
 
     const enrolled = status.enrolled
     const lowOnCodes = enrolled && status.unusedRecoveryCodes <= LOW_RECOVERY_CODE_THRESHOLD
-    const left = `${status.unusedRecoveryCodes} recovery ${status.unusedRecoveryCodes === 1 ? "code" : "codes"} left`
+    const left =
+        status.unusedRecoveryCodes === 1
+            ? i18nT("oneRecoveryCodeLeft")
+            : i18nT("recoveryCodesLeft", { value0: status.unusedRecoveryCodes })
 
     // Closing the dialog: never while the codes are on screen (only Done, once
     // they are saved, leaves that step), otherwise back to the row.
@@ -338,7 +341,7 @@ export function TwoFactorSection() {
                     ) : view.name !== "summary" ? (
                         <>
                             <DialogHeader>
-                                <p data-step={step} className="text-2xs font-medium text-ink-3">{i18nT("step")}{" "}{step} {i18nT("of32")}</p>
+                                <p data-step={step} className="text-2xs font-medium text-ink-3">{i18nT("stepOf", { value0: step, value1: 3 })}</p>
                                 <DialogTitle>
                                     {step === 1 ? i18nT("scanThisCode") : step === 2 ? i18nT("enterTheCodeItShows") : i18nT("saveYourRecoveryCodes")}
                                 </DialogTitle>

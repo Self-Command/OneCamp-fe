@@ -36,23 +36,38 @@ export function weekOrder(start: number): number[] {
 }
 
 /** Why these hours can't be kept, in the settings' words; null when they can. */
-export function weekProblem(week: Week): string | null {
+export interface WorkingHoursProblemText {
+  (key: string, options: { defaultValue: string; value0?: number | string }): string
+}
+
+export function weekProblem(week: Week, t?: WorkingHoursProblemText): string | null {
   for (const spans of Object.values(week)) {
-    const problem = dayProblem(spans)
+    const problem = dayProblem(spans, t)
     if (problem) return problem
   }
-  return Object.values(week).some((spans) => spans.length) ? null : "Pick at least one day."
+  if (Object.values(week).some((spans) => spans.length)) return null
+  return t ? t("workingHoursPickDay", { defaultValue: "Pick at least one day." }) : "Pick at least one day."
 }
 
 /** Why one day's ranges can't be kept (a week's day or a page's date); null when they can. */
-export function dayProblem(spans: Span[]): string | null {
-  if (spans.length > MAX_SPANS) return `Up to ${MAX_SPANS} ranges a day.`
+export function dayProblem(spans: Span[], t?: WorkingHoursProblemText): string | null {
+  if (spans.length > MAX_SPANS) {
+    return t
+      ? t("workingHoursMaxRanges", { defaultValue: `Up to ${MAX_SPANS} ranges a day.`, value0: MAX_SPANS })
+      : `Up to ${MAX_SPANS} ranges a day.`
+  }
   const sorted = [...spans].sort((a, b) => minutes(a.start) - minutes(b.start))
   let last = -1
   for (const s of sorted) {
-    if (!s.start || !s.end) return "Pick a start and an end."
-    if (minutes(s.end) <= minutes(s.start)) return "Each range has to end after it starts."
-    if (minutes(s.start) < last) return "A day's ranges can't overlap."
+    if (!s.start || !s.end) return t ? t("workingHoursPickStartEnd", { defaultValue: "Pick a start and an end." }) : "Pick a start and an end."
+    if (minutes(s.end) <= minutes(s.start)) {
+      return t
+        ? t("workingHoursEndAfterStart", { defaultValue: "Each range has to end after it starts." })
+        : "Each range has to end after it starts."
+    }
+    if (minutes(s.start) < last) {
+      return t ? t("workingHoursNoOverlap", { defaultValue: "A day's ranges can't overlap." }) : "A day's ranges can't overlap."
+    }
     last = minutes(s.end)
   }
   return null

@@ -78,10 +78,22 @@ export function assertionToJSON(c: PublicKeyCredential) {
 }
 
 /** Words for a browser refusal; null when the person simply cancelled. */
-export function passkeyErrorMessage(e: unknown): string | null {
+export interface PasskeyErrorMessages {
+  alreadyAdded: string
+  unsupportedAddress: string
+  browserFailed: string
+}
+
+const DEFAULT_PASSKEY_ERROR_MESSAGES: PasskeyErrorMessages = {
+  alreadyAdded: "That passkey is already added on this device.",
+  unsupportedAddress: "Passkeys don't work on this address. Open OneCamp at its usual address and try again.",
+  browserFailed: "Your browser couldn't use a passkey. Try again, or use another way to sign in.",
+}
+
+export function passkeyErrorMessage(e: unknown, messages: PasskeyErrorMessages = DEFAULT_PASSKEY_ERROR_MESSAGES): string | null {
   const name = (e as { name?: string })?.name
   if (name === "NotAllowedError" || name === "AbortError") return null
-  if (name === "InvalidStateError") return "That passkey is already added on this device."
-  if (name === "SecurityError") return "Passkeys don't work on this address. Open OneCamp at its usual address and try again."
-  return "Your browser couldn't use a passkey. Try again, or use another way to sign in."
+  if (name === "InvalidStateError") return messages.alreadyAdded
+  if (name === "SecurityError") return messages.unsupportedAddress
+  return messages.browserFailed
 }

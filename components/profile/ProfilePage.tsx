@@ -68,10 +68,12 @@ const BELOW_DETAILS_IDS = [
  */
 export function ProfilePage() {
     const { t: i18nT } = useTranslation();
+    const title = place.labelKey ? i18nT(place.labelKey, { defaultValue: place.label }) : place.label;
+    const description = place.descriptionKey ? i18nT(place.descriptionKey, { defaultValue: place.description }) : place.description;
   
   return (
     <div data-drawn-in-passes="" className={SETTINGS_STACK}>
-      <div><PageFrameHeader hue={place.hue} icon={place.icon} title={place.label} description={place.description} className="!mb-0" /></div>
+      <div><PageFrameHeader hue={place.hue} icon={place.icon} title={title} description={description} className="!mb-0" /></div>
       <ProfileIdentityBand />
       <SettingsSection id="profile-details" title={i18nT("details")} description={i18nT("howPeopleHereSeeYou2")}>
         <ProfileFieldsCard />

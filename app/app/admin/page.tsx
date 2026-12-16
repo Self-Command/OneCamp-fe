@@ -172,6 +172,8 @@ const AdminPage = () => {
   const scrollRef = useRef<HTMLDivElement>(null)
   const shownTab = waitingOnRequestedTab ? requestedTab : activeTab
   const place = adminPlace(shownTab) ?? adminPlace("users")!
+  const placeLabel = place.labelKey ? i18nT(place.labelKey, { defaultValue: place.label }) : place.label
+  const placeDescription = place.descriptionKey ? i18nT(place.descriptionKey, { defaultValue: place.description }) : place.description
   const jumps = waitingOnRequestedTab ? null : jumpsFor(shownTab)
   // A search hit or a deep link with a #card scrolls to it and flashes it.
   useJumpFlash(shownTab)
@@ -203,7 +205,7 @@ const AdminPage = () => {
       const cleanUrl = window.location.pathname + `?tab=${shownTab}` + window.location.hash
       window.history.replaceState({}, document.title, cleanUrl)
     }
-  }, [searchParams, toast, shownTab])
+  }, [searchParams, toast, shownTab, i18nT])
 
   if (phoneList) return <SettingsPhoneList />
 
@@ -226,8 +228,8 @@ const AdminPage = () => {
               <PageFrameHeader
                 hue={place.hue}
                 icon={place.icon}
-                title={place.label}
-                description={place.description}
+                title={placeLabel}
+                description={placeDescription}
                 actions={jumps ? <SectionJumpMenu jumps={jumps} className="xl:hidden" /> : undefined}
               />
               <div className="min-w-0">

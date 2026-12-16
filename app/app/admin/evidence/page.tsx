@@ -60,6 +60,7 @@ function PackFrame({ children, action }: { children: ReactNode; action?: ReactNo
       const { t: i18nT } = useTranslation();
     
     const place = SETTINGS_PLACES.find((p) => p.key === "evidence")
+    const description = place?.descriptionKey ? i18nT(place.descriptionKey, { defaultValue: place.description }) : place?.description ?? i18nT("aRecordOfTheLog")
     return (
         <div className="h-full overflow-y-auto bg-background">
             <PageFrame className="print:max-w-none print:p-0">
@@ -67,7 +68,7 @@ function PackFrame({ children, action }: { children: ReactNode; action?: ReactNo
                     hue={place?.hue ?? "lake"}
                     icon={place?.icon ?? FileCheck2}
                     title={i18nT("evidencePack")}
-                    description={place?.description ?? i18nT("aRecordOfTheLog")}
+                    description={description}
                     breadcrumb={[{ label: i18nT("auditLog"), href: AUDIT_LOG_HREF }, { label: i18nT("evidencePack") }]}
                     actions={action}
                     className="ev-print-hide"

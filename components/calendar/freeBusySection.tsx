@@ -33,14 +33,15 @@ export function FreeBusySection() {
   const got = res.data?.data
   const workspace = got?.workspace !== false
   const shown = moved ?? (!!got && !got.hidden)
+  const switchWords = { on: i18nT("uiOn"), off: i18nT("uiOff") }
   // A held change is offered back (Undo), through this same save.
   const change = async (on: boolean): Promise<boolean> => {
     setMoved(on)
     const held = await save.run(async () => {
-      if (isAppOffline()) throw new Error("You're offline. This can't be saved now.")
+      if (isAppOffline()) throw new Error(i18nT("offlineCanTSaveNow"))
       const r = await axiosInstance.put(URL, { hidden: !on }, OWN_ERRORS)
       await res.mutate(r.data, { revalidate: false })
-    }, switchOffer("Show when you're busy", on, change))
+    }, switchOffer(i18nT("showWhenYouReBusy"), on, change, switchWords))
     // Held: the server's answer is in; not held: back as it was, and read again.
     if (!held) {
       setMoved(null)
@@ -62,7 +63,7 @@ export function FreeBusySection() {
           />
         </SettingsList>
       ) : res.isError ? (
-        <SettingsCardError what="your busy-times choice" onRetry={() => void res.mutate()} />
+        <SettingsCardError title={i18nT("couldnTLoadBusyTimesChoice")} onRetry={() => void res.mutate()} />
       ) : (
         <SettingsRowsSkeleton rows={1} />
       )}

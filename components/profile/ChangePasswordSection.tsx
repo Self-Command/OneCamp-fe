@@ -28,6 +28,13 @@ async function checkHasPassword(): Promise<boolean> {
 }
 
 const SEGMENT = ["", "bg-destructive", "bg-warning", "bg-success", "bg-success"] as const
+const STRENGTH_KEYS = [
+  "passwordStrengthTooShort",
+  "passwordStrengthWeak",
+  "passwordStrengthFair",
+  "passwordStrengthGood",
+  "passwordStrengthStrong",
+] as const
 
 /** The 4-segment meter and its word, under the new password. */
 export function StrengthMeter({ password }: { password: string }) {
@@ -44,7 +51,7 @@ export function StrengthMeter({ password }: { password: string }) {
       </div>
       <span className="w-16 text-right text-2xs font-medium text-muted-foreground">
         <span className="sr-only">{i18nT("passwordStrength")}{" "}</span>
-        {word}
+        {i18nT(STRENGTH_KEYS[score], { defaultValue: word })}
       </span>
     </div>
   )

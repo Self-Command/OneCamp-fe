@@ -24,7 +24,6 @@ const profile = {
 fetched.data.data = profile
 // The same answer on every render, as SWR gives.
 vi.mock("@/hooks/useFetch", () => ({ useFetchOnlyOnce: () => fetched }))
-vi.mock("@/lib/utils/i18n", () => ({ useTranslation: () => ({ t: (k: string) => k }) }))
 vi.mock("react-redux", () => ({ useDispatch: () => vi.fn() }))
 vi.mock("@/hooks/useConfirm", () => ({ useConfirm: () => confirm }))
 vi.mock("@/components/dialog/appLanguageCombobox", () => ({ AppLanguageCombobox: () => null }))
@@ -57,7 +56,7 @@ describe("saving a profile", () => {
   it("saves under names from before the rule, without sending the handle", async () => {
     const onSaved = open()
     await waitFor(() => expect((screen.getByLabelText("Handle") as HTMLInputElement).value).toBe("sam_1a2b3"))
-    fireEvent.change(screen.getByLabelText("jobTitle"), { target: { value: "Designer" } })
+    fireEvent.change(screen.getByLabelText("Job title"), { target: { value: "Designer" } })
     await save()
     expect(post).toHaveBeenCalledTimes(1)
     const payload = sent()
@@ -74,8 +73,8 @@ describe("saving a profile", () => {
     fetched.data.data = { ...profile, user_job_title: "Designer", user_hobbies: "Chess" }
     try {
       open()
-      await waitFor(() => expect((screen.getByLabelText("jobTitle") as HTMLInputElement).value).toBe("Designer"))
-      fireEvent.change(screen.getByLabelText("jobTitle"), { target: { value: "" } })
+      await waitFor(() => expect((screen.getByLabelText("Job title") as HTMLInputElement).value).toBe("Designer"))
+      fireEvent.change(screen.getByLabelText("Job title"), { target: { value: "" } })
       fireEvent.change(screen.getByLabelText("Hobbies"), { target: { value: "" } })
       await save()
       const payload = sent()
@@ -121,7 +120,7 @@ describe("saving a profile", () => {
     post.mockRejectedValue({ message: "Network Error" })
     const onSaved = open()
     await waitFor(() => expect((screen.getByLabelText("Handle") as HTMLInputElement).value).toBe("sam_1a2b3"))
-    fireEvent.change(screen.getByLabelText("jobTitle"), { target: { value: "Designer" } })
+    fireEvent.change(screen.getByLabelText("Job title"), { target: { value: "Designer" } })
     await save()
     expect(screen.getByRole("alert")).toHaveTextContent("Couldn't save your profile. The server could not be reached.")
     expect(onSaved).not.toHaveBeenCalled()
@@ -137,10 +136,10 @@ describe("the card's footer", () => {
     expect(screen.getByText(/Saved together/)).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Save" })).toBeDisabled()
     expect(screen.queryByRole("button", { name: "Reset" })).toBeNull()
-    fireEvent.change(screen.getByLabelText("jobTitle"), { target: { value: "Designer" } })
+    fireEvent.change(screen.getByLabelText("Job title"), { target: { value: "Designer" } })
     await waitFor(() => expect(screen.getByRole("button", { name: "Save" })).toBeEnabled())
     fireEvent.click(screen.getByRole("button", { name: "Reset" }))
-    await waitFor(() => expect((screen.getByLabelText("jobTitle") as HTMLInputElement).value).toBe(""))
+    await waitFor(() => expect((screen.getByLabelText("Job title") as HTMLInputElement).value).toBe(""))
   })
 
   it("marks a new handle that passes the rule with a check", async () => {

@@ -10,6 +10,7 @@ import { Plus, X } from "@/lib/icons"
 import { MAX_SPANS, copiedToWorkdays, withDay, withNewSpan, withSpan, withoutSpan, type Week } from "@/lib/calendar/workingHours"
 
 const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+const DAY_KEYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"]
 // A range's end as its TimeField writes it, in the person's clock.
 const words = (v: string, m = minutesOf(v) ?? 0) => clockTime(new Date(2000, 0, 1, Math.floor(m / 60), m % 60))
 
@@ -27,7 +28,7 @@ export function WeekHoursEditor({
   order,
   onWeek,
   readOnly,
-  switchLabel = (day) => `Work on ${day}s`,
+  switchLabel,
 }: {
   week: Week
   order: number[]
@@ -37,6 +38,8 @@ export function WeekHoursEditor({
   switchLabel?: (dayName: string) => string
 }) {
     const { t: i18nT } = useTranslation();
+    const dayLabel = (day: number) => i18nT(DAY_KEYS[day], { defaultValue: DAY_NAMES[day] });
+    const labelForDay = (day: number) => switchLabel ? switchLabel(DAY_NAMES[day]) : i18nT("workOnWeekday", { value0: dayLabel(day) });
   
   if (readOnly) {
     return (
@@ -45,7 +48,7 @@ export function WeekHoursEditor({
           const spans = week[String(day)] ?? []
           return (
             <div key={day} className="contents" data-hours-day={day}>
-              <dt className={spans.length ? "text-ink" : "text-ink-3"}>{DAY_NAMES[day]}</dt>
+              <dt className={spans.length ? "text-ink" : "text-ink-3"}>{dayLabel(day)}</dt>
               <dd className={spans.length ? "text-ink-2" : "text-ink-3"}>{spans.length ? spans.map((s) => `${words(s.start)} → ${words(s.end)}`).join(", ") : i18nT("offStatus")}</dd>
             </div>
           )
@@ -60,8 +63,8 @@ export function WeekHoursEditor({
           key={day}
           hours={week}
           k={String(day)}
-          name={DAY_NAMES[day]}
-          switchLabel={switchLabel(DAY_NAMES[day])}
+          name={dayLabel(day)}
+          switchLabel={labelForDay(day)}
           onToggle={(on) => onWeek(withDay(week, day, on))}
           onChange={onWeek}
           data-hours-day={String(day)}
@@ -69,7 +72,7 @@ export function WeekHoursEditor({
       ))}
       <div className="flex items-center gap-3 pt-1">
         <Button type="button" size="sm" variant="ghost" className="-ml-2 text-ink-2" onClick={() => onWeek(copiedToWorkdays(week, order.find((d) => (week[String(d)] ?? []).length) ?? 1))}>
-          {i18nT("copy2")}{" "}{DAY_NAMES[order.find((d) => (week[String(d)] ?? []).length) ?? 1]}{i18nT("sHoursToEveryWorking")}</Button>
+          {i18nT("copyDayHoursToWorkdays", { value0: dayLabel(order.find((d) => (week[String(d)] ?? []).length) ?? 1) })}</Button>
       </div>
     </>
   )
@@ -88,7 +91,7 @@ export function DayHours({
   k,
   name,
   switchLabel,
-  offWord = "Off",
+  offWord,
   onToggle,
   onChange,
   after,
@@ -141,7 +144,7 @@ export function DayHours({
           ))}
         </div>
       ) : (
-        <span className="flex h-8 items-center text-ui-sm text-ink-3">{offWord}</span>
+        <span className="flex h-8 items-center text-ui-sm text-ink-3">{offWord ?? i18nT("offStatus")}</span>
       )}
       {/* Row one's last column at every width: below sm a day's ranges take the full row beneath. */}
       {after ? <span className="col-start-4 row-start-1 flex">{after}</span> : null}

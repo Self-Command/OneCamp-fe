@@ -13,6 +13,18 @@ export type ProfileSaveOutcome =
   /** `field` names the field the refusal is about, when there is one. */
   | { ok: false; field: "handle" | null; message: string }
 
+export interface ProfileSaveMessages {
+  handleTaken: string
+  tryAgain: string
+  couldNotSave: (reason: string) => string
+}
+
+const DEFAULT_MESSAGES: ProfileSaveMessages = {
+  handleTaken: "That handle is taken. Try another.",
+  tryAgain: "Try again in a moment.",
+  couldNotSave: (reason) => `Couldn't save your profile. ${reason}`,
+}
+
 /**
  * Sends the profile and says a refusal where it can be fixed. Someone else's
  * handle is the one refusal with its own answer (409, "@x is taken. Try
@@ -22,14 +34,14 @@ export type ProfileSaveOutcome =
  * went while the person was still reading, and said nothing at all when the
  * server could not be reached.
  */
-export async function saveProfile(payload: UserProfileUpdateInterface): Promise<ProfileSaveOutcome> {
+export async function saveProfile(payload: UserProfileUpdateInterface, messages: ProfileSaveMessages = DEFAULT_MESSAGES): Promise<ProfileSaveOutcome> {
   try {
     await axiosInstance.post(PostEndpointUrl.UpdateUserProfile, payload, OWN_ERRORS)
     return { ok: true }
   } catch (e) {
     if (apiErrorStatus(e) === 409) {
-      return { ok: false, field: "handle", message: apiErrorMessage(e, "That handle is taken. Try another.") }
+      return { ok: false, field: "handle", message: apiErrorMessage(e, messages.handleTaken) }
     }
-    return { ok: false, field: null, message: `Couldn't save your profile. ${apiErrorMessage(e, "Try again in a moment.")}` }
+    return { ok: false, field: null, message: messages.couldNotSave(apiErrorMessage(e, messages.tryAgain)) }
   }
 }

@@ -78,8 +78,8 @@ export function ConfirmAlertDialog({
     onOpenChange,
     description,
     onConfirm,
-    confirmText = "Confirm",
-    cancelText = "Cancel",
+    confirmText,
+    cancelText,
     destructive = false,
     icon,
     requireText,
@@ -91,6 +91,8 @@ export function ConfirmAlertDialog({
     const [shake, setShake] = useState(false)
     const [typed, setTyped] = useState("")
     const [fieldShake, setFieldShake] = useState(false)
+    const confirmLabel = confirmText ?? i18nT("confirmActionLabel")
+    const cancelLabel = cancelText ?? i18nT("cancel")
     const action = useRef<HTMLButtonElement>(null)
     const fieldId = useId()
     const matches = !requireText || requireTextMatches(typed, requireText)
@@ -104,7 +106,7 @@ export function ConfirmAlertDialog({
     }
 
     const fail = (err: unknown) => {
-        setError(reasonOf(err))
+        setError(reasonOf(err, i18nT("tryAgainInAMoment")))
         pulse(setShake, 300)
     }
 
@@ -197,7 +199,7 @@ export function ConfirmAlertDialog({
                     </p>
                 )}
                 <AlertDialogFooter>
-                    <AlertDialogCancel disabled={busy}>{cancelText}</AlertDialogCancel>
+                    <AlertDialogCancel disabled={busy}>{cancelLabel}</AlertDialogCancel>
                     <AlertDialogAction
                         ref={action}
                         disabled={!matches}
@@ -213,7 +215,7 @@ export function ConfirmAlertDialog({
                     >
                         {/* Busy, the Button's own spinner turns before the label
                             (app/interaction.css): a second one here drew two. */}
-                        {confirmText}
+                        {confirmLabel}
                     </AlertDialogAction>
                 </AlertDialogFooter>
             </AlertDialogContent>

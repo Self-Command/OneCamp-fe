@@ -8,7 +8,7 @@ import { Tile } from "@/components/ui/graphics/Tile"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import type { MarkHue } from "@/components/ui/graphics/hues"
-import { SETTINGS_GROUP_LABEL, PROFILE_HREF, type SettingsGroupKey } from "@/lib/adminSections"
+import { SETTINGS_GROUP_LABEL, SETTINGS_GROUP_LABEL_KEYS, PROFILE_HREF, type SettingsGroupKey } from "@/lib/adminSections"
 import { useSettingsPlaces } from "@/components/navigationBar/desktop/SettingsNav"
 import { useFetchOnlyOnce } from "@/hooks/useFetch"
 import { useUserAvatar } from "@/hooks/useUserAvatar"
@@ -80,7 +80,7 @@ export function PhoneProfileCard() {
   if (!profile && self.isError) {
     return (
       <div data-profile-card="" className="rounded-[16px] bg-raised p-2 shadow-e1">
-        <ErrorState compact subject="your profile" onRetry={() => void self.mutate()} />
+        <ErrorState compact subject={i18nT("yourProfileSubject")} onRetry={() => void self.mutate()} />
       </div>
     )
   }
@@ -95,7 +95,7 @@ export function PhoneProfileCard() {
       </div>
     )
   }
-  const name = displayNameOf(profile) || profile.user_email_id || "You"
+  const name = displayNameOf(profile) || profile.user_email_id || i18nT("you")
   return (
     <Link
       href={PROFILE_HREF}
@@ -135,15 +135,17 @@ export function SettingsPhoneList() {
         {ADMIN_GROUPS.map((group) => {
           const rows = places.filter((p) => p.place.group === group)
           if (rows.length === 0) return null
+          const groupLabel = i18nT(SETTINGS_GROUP_LABEL_KEYS[group], { defaultValue: SETTINGS_GROUP_LABEL[group] })
           return (
-            <PhoneSettingsGroup key={group} label={SETTINGS_GROUP_LABEL[group]}>
-              {rows.map(({ place, pending }) =>
-                pending ? (
+            <PhoneSettingsGroup key={group} label={groupLabel}>
+              {rows.map(({ place, pending }) => {
+                const placeLabel = place.labelKey ? i18nT(place.labelKey, { defaultValue: place.label }) : place.label
+                return pending ? (
                   <PhoneSettingsRowPending key={place.key} />
                 ) : (
-                  <PhoneSettingsRow key={place.key} href={place.href} label={place.label} icon={place.icon} hue={place.hue} />
-                ),
-              )}
+                  <PhoneSettingsRow key={place.key} href={place.href} label={placeLabel} icon={place.icon} hue={place.hue} />
+                )
+              })}
             </PhoneSettingsGroup>
           )
         })}

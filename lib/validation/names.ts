@@ -31,6 +31,28 @@ export const NAME_RULES: Record<NameKind, Rule> = {
   label: { min: 1, max: 60, pattern: /^[^\p{Cc}]+$/u, allows: "" },
 }
 
+export interface NameProblemText {
+  empty: (what: string) => string
+  min: (what: string, min: number) => string
+  max: (what: string, max: number) => string
+  allows: (what: string, allows: string, kind: NameKind) => string
+  control: (what: string) => string
+  letterOrNumber: (what: string) => string
+  unseen: (what: string) => string
+  fallback: (what: string) => string
+}
+
+export const DEFAULT_NAME_PROBLEM_TEXT: NameProblemText = {
+  empty: (what) => `${what} can't be empty`,
+  min: (what, min) => `${what} needs at least ${min} characters`,
+  max: (what, max) => `${what} can be at most ${max} characters`,
+  allows: (what, allows) => `${what} can use ${allows}`,
+  control: (what) => `${what} can't contain control characters`,
+  letterOrNumber: (what) => `${what} needs at least one letter or number`,
+  unseen: (what) => `${what} has a character that can't be seen, or an accent on its own. Type it again without it.`,
+  fallback: (what) => `${what} can't be used`,
+}
+
 // Characters that can't be seen: format characters (a zero-width space or
 // joiner) and variation selectors.
 const UNSEEN = /[\p{Cf}\u{FE00}-\u{FE0F}\u{E0100}-\u{E01EF}]/u
@@ -66,23 +88,23 @@ export function isValidName(kind: NameKind, value: string): boolean {
 }
 
 /** A zod schema for a name; `what` starts the error, e.g. "Channel name". */
-export function nameSchema(kind: NameKind, what: string) {
+export function nameSchema(kind: NameKind, what: string, text: NameProblemText = DEFAULT_NAME_PROBLEM_TEXT) {
   const r = NAME_RULES[kind]
   const schema = z
     .string()
     .trim()
-    .refine((v) => [...v].length >= r.min, r.min === 1 ? `${what} can't be empty` : `${what} needs at least ${r.min} characters`)
-    .refine((v) => [...v].length <= r.max, `${what} can be at most ${r.max} characters`)
-    .refine((v) => v === "" || r.pattern.test(v), r.allows ? `${what} can use ${r.allows}` : `${what} can't contain control characters`)
+    .refine((v) => [...v].length >= r.min, r.min === 1 ? text.empty(what) : text.min(what, r.min))
+    .refine((v) => [...v].length <= r.max, text.max(what, r.max))
+    .refine((v) => v === "" || r.pattern.test(v), r.allows ? text.allows(what, r.allows, kind) : text.control(what))
   if (kind !== "person") return schema
   return schema
-    .refine((v) => v === "" || /[\p{L}\p{N}]/u.test(v), `${what} needs at least one letter or number`)
-    .refine((v) => v === "" || seenAsTyped(v.normalize("NFC")), `${what} has a character that can't be seen, or an accent on its own. Type it again without it.`)
+    .refine((v) => v === "" || /[\p{L}\p{N}]/u.test(v), text.letterOrNumber(what))
+    .refine((v) => v === "" || seenAsTyped(v.normalize("NFC")), text.unseen(what))
 }
 
 /** An optional field: empty, or a valid name. */
-export function optionalNameSchema(kind: NameKind, what: string) {
-  return z.union([z.string().trim().length(0), nameSchema(kind, what)]).optional()
+export function optionalNameSchema(kind: NameKind, what: string, text: NameProblemText = DEFAULT_NAME_PROBLEM_TEXT) {
+  return z.union([z.string().trim().length(0), nameSchema(kind, what, text)]).optional()
 }
 
 /** The rule's words for a name it refuses, or "" for one it accepts; `what` starts them. */
@@ -95,9 +117,9 @@ export function channelSlug(typed: string): string {
   return typed.toLowerCase().replace(/\s+/g, "-")
 }
 
-export function nameProblem(kind: NameKind, what: string, value: string): string {
-  const checked = nameSchema(kind, what).safeParse(value)
-  return checked.success ? "" : checked.error.issues[0]?.message || `${what} can't be used`
+export function nameProblem(kind: NameKind, what: string, value: string, text: NameProblemText = DEFAULT_NAME_PROBLEM_TEXT): string {
+  const checked = nameSchema(kind, what, text).safeParse(value)
+  return checked.success ? "" : checked.error.issues[0]?.message || text.fallback(what)
 }
 
 // A person's @handle: short, unique, lowercase, made from their name when they
@@ -116,22 +138,32 @@ export const HANDLE_RULE = {
  */
 export const RESERVED_HANDLES = ["everyone", "here", "channel", "all", "admin"]
 
+export interface HandleProblemText {
+  reserved: (handle: string) => string
+  invalid: (min: number, max: number, allows: string) => string
+}
+
+export const DEFAULT_HANDLE_PROBLEM_TEXT: HandleProblemText = {
+  reserved: (handle) => `@${handle} means a group of people in a mention, so it can't be anyone's handle. Try another.`,
+  invalid: (min, max, allows) => `A handle can use ${min} to ${max} ${allows}.`,
+}
+
 /** A handle as typed, in the form it is kept: trimmed, without a leading @, lowercase, in NFC. */
 export function normalizeHandle(value: string): string {
   return value.trim().replace(/^@/, "").toLowerCase().normalize("NFC")
 }
 
 /** Why a (normalized) handle can't be had, or "" when it can. */
-export function handleProblem(handle: string): string {
+export function handleProblem(handle: string, text: HandleProblemText = DEFAULT_HANDLE_PROBLEM_TEXT): string {
   if (RESERVED_HANDLES.includes(handle)) {
-    return `@${handle} means a group of people in a mention, so it can't be anyone's handle. Try another.`
+    return text.reserved(handle)
   }
   if (UNSEEN.test(handle)) {
-    return `A handle can use ${HANDLE_RULE.min} to ${HANDLE_RULE.max} ${HANDLE_RULE.allows}.`
+    return text.invalid(HANDLE_RULE.min, HANDLE_RULE.max, HANDLE_RULE.allows)
   }
   const n = [...handle].length
   if (n < HANDLE_RULE.min || n > HANDLE_RULE.max || !HANDLE_RULE.pattern.test(handle)) {
-    return `A handle can use ${HANDLE_RULE.min} to ${HANDLE_RULE.max} ${HANDLE_RULE.allows}.`
+    return text.invalid(HANDLE_RULE.min, HANDLE_RULE.max, HANDLE_RULE.allows)
   }
   return ""
 }

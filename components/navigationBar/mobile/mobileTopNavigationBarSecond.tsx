@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import {usePathname} from "next/navigation";
 import { PhoneConversationTitle } from "@/components/navigationBar/mobile/phoneConversationTitle";
@@ -9,11 +10,12 @@ import {
 import {MobileTopNavigationBarSecondDoc} from "@/components/navigationBar/mobile/mobileTopNavigationBarSecondDoc";
 import {MobileTopNavigationBarSecondBoard} from "@/components/navigationBar/mobile/mobileTopNavigationBarSecondBoard";
 import { Suspense } from "react";
-import { phoneSettingsTitle } from "@/lib/adminSections";
+import { phoneSettingsTitle, phoneSettingsTitleKey } from "@/lib/adminSections";
 import { AdminPhoneTitle } from "@/components/admin/AdminPhoneBar";
 import { projectRouteOf } from "@/lib/projectRoute";
 
 export function MobileTopNavigationBarSecond() {
+    const { t: i18nT } = useTranslation();
     const pathname = usePathname();
     const path = pathname.split('/');
 
@@ -24,7 +26,7 @@ export function MobileTopNavigationBarSecond() {
                 return "Home";
             case "admin":
                 // The section that is open, by its own name (lib/adminSections).
-                return <Suspense fallback="Admin"><AdminPhoneTitle/></Suspense>
+                return <Suspense fallback={i18nT("admin")}><AdminPhoneTitle/></Suspense>
             case "team":
                 if (path.length < 4)
                     return "Teams";
@@ -46,7 +48,7 @@ export function MobileTopNavigationBarSecond() {
                     return "Event";
                 break;
             case "profile":
-                return "Your profile";
+                return i18nT("yourProfile2");
             case "later":
                 return "Later";
             case "inbox":
@@ -70,13 +72,16 @@ export function MobileTopNavigationBarSecond() {
 
                 }
                 break
-            case "settings":
+            case "settings": {
                 // Each section by the name its page and the list of sections
                 // give it (lib/settingsSections), so the bar can't drift from
                 // them: it said "Agents & skills" over "Agents and skills", and
                 // "Settings" over "Your AI assistants", which had no case.
                 // Profile included: it said "Settings" over the profile page.
-                return phoneSettingsTitle(pathname, null);
+                const title = phoneSettingsTitle(pathname, null);
+                const key = phoneSettingsTitleKey(pathname, null);
+                return key ? i18nT(key, { defaultValue: title }) : title;
+            }
 
             case "tables":
                 if (path.length < 4)

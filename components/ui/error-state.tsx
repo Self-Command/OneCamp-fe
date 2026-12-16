@@ -48,16 +48,21 @@ export function ErrorState({
       // Names the likely cause and rules out the frightening one: "is my work gone?".
       description={detail ?? i18nT("nothingHasBeenLostThis")}
       className={cn(compact && "py-6 [&_[data-empty-illustration]>svg]:size-12", className)}
-      action={tryAgain(onRetry, retrying)}
+      action={tryAgain(onRetry, retrying, i18nT("tryAgain"), i18nT("retrying"))}
     />
   )
 }
 
-export const tryAgain = (onRetry?: () => void, retrying?: boolean) =>
+export const tryAgain = (
+  onRetry?: () => void,
+  retrying?: boolean,
+  retryLabel = "Try again",
+  retryingLabel = "Retrying…",
+) =>
   onRetry && (
     <Button type="button" variant="outline" size="sm" onClick={onRetry} disabled={retrying} className="gap-1.5">
       <RefreshCw className={retrying ? "h-3.5 w-3.5 animate-spin" : "h-3.5 w-3.5"} />
-      {retrying ? "Retrying…" : "Try again"}
+      {retrying ? retryingLabel : retryLabel}
     </Button>
   )
 

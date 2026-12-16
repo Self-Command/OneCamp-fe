@@ -58,10 +58,20 @@ export function approxDataUrlBytes(dataUrl: string): number {
  * "file too large" without either leaves the person guessing what to change.
  * `label` is an optional file name or description.
  */
-export function uploadLimitMessage(bytes: number, limitMb: number, label?: string): string {
+export interface UploadLimitMessages {
+  named: (label: string, size: string, limitMb: string) => string
+  unnamed: (size: string, limitMb: string) => string
+}
+
+export function uploadLimitMessage(bytes: number, limitMb: number, label?: string, messages?: UploadLimitMessages): string {
+  const size = formatFileSizeForAttachment(bytes)
+  const cleanLabel = label && label.trim() !== '' ? label.trim() : ''
+  if (messages) {
+    return cleanLabel ? messages.named(cleanLabel, size, String(limitMb)) : messages.unnamed(size, String(limitMb))
+  }
   const subject = label && label.trim() !== '' ? `${label.trim()} is` : 'That file is'
   // A size as the file's row says it ("645 bytes", "12.4 MB").
-  return `${subject} ${formatFileSizeForAttachment(bytes)}, over the ${limitMb} MB upload limit for this workspace.`
+  return `${subject} ${size}, over the ${limitMb} MB upload limit for this workspace.`
 }
 
 // --- Embedded payload handling -------------------------------------------------

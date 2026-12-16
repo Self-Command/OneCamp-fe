@@ -153,7 +153,7 @@ export function SettingsCardFooter({
   saving,
   onSave,
   onReset,
-  saveLabel = "Save",
+  saveLabel,
   saveDisabled,
   children,
 }: {
@@ -179,7 +179,7 @@ export function SettingsCardFooter({
           {i18nT("reset")}</Button>
       )}
       <Button type="button" size="sm" onClick={onSave} disabled={!dirty || saveDisabled} busy={saving}>
-        {saving ? i18nT("saving") : saveLabel}
+        {saving ? i18nT("saving") : saveLabel ?? i18nT("save")}
       </Button>
     </div>
   )
@@ -441,7 +441,7 @@ export function SettingsCardError({
     <div role="alert" data-card-error="" className="set-row flex flex-wrap items-center gap-x-3 gap-y-2">
       <AlertCircle className="size-4 shrink-0 text-danger-ink" aria-hidden="true" />
       <div className="min-w-0 flex-1 basis-56">
-        <p className="text-sm font-medium text-foreground">{title ?? <>{i18nT("couldnTLoad")}{" "}{what}.</>}</p>
+        <p className="text-sm font-medium text-foreground">{title ?? i18nT("couldnTLoadWhat", { value0: what })}</p>
         <p className="text-xs text-muted-foreground text-pretty">
           {reason ?? i18nT("nothingHasBeenLostThis2")}
         </p>

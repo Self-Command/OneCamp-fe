@@ -29,7 +29,7 @@ const CommandList = lazyPiece(() => loadList().then((m) => ({ default: m.Command
 export function ZonePicker({
   tz,
   onTz,
-  label = "Time zone",
+  label,
   adds,
   footer,
   className,
@@ -47,6 +47,8 @@ export function ZonePicker({
   
   const [open, setOpen] = React.useState(false)
   const [query, setQuery] = React.useState("")
+  const yourTimeZone = i18nT("yourTimeZone")
+  const allTimeZones = i18nT("allTimeZones")
   // Built when the list first opens, never on load.
   const named = React.useMemo(() => (open ? zoneRows() : []), [open])
   const items: CommandListItem[] = React.useMemo(() => {
@@ -60,7 +62,7 @@ export function ZonePicker({
         id: n.z,
         label: n.label,
         text: n.label,
-        group: i === 0 && !q ? "Your time zone" : q ? undefined : "All time zones",
+        group: i === 0 && !q ? yourTimeZone : q ? undefined : allTimeZones,
         trailing: (
           <span className="ml-auto flex shrink-0 items-center gap-1.5 text-meta text-ink-3 tabular-nums">
             {n.off}
@@ -68,7 +70,7 @@ export function ZonePicker({
           </span>
         ),
       }))
-  }, [named, query, tz])
+  }, [named, query, tz, yourTimeZone, allTimeZones])
   const listRef = React.useRef<{ onKeyDown: (e: React.KeyboardEvent) => boolean } | null>(null)
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -78,7 +80,7 @@ export function ZonePicker({
           variant="ghost"
           size="sm"
           className={cn("h-7 w-full justify-start gap-1.5 px-2 text-ui-sm font-medium text-ink-2", className)}
-          aria-label={adds ?? `${label}: ${zoneLabel(tz)}`}
+          aria-label={adds ?? i18nT("zonePickerAria", { value0: label ?? i18nT("timeZone"), value1: zoneLabel(tz) })}
           onPointerEnter={loadList}
           onFocus={loadList}
         >

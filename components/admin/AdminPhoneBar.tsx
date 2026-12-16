@@ -7,7 +7,7 @@ import { useAppRouter } from "@/lib/navigation/appRouter"
 import { ArrowLeft } from "@/lib/icons"
 import { Button } from "@/components/ui/button"
 import { goBack } from "@/lib/navigation/back"
-import { phoneSettingsTitle } from "@/lib/adminSections"
+import { phoneSettingsTitle, phoneSettingsTitleKey } from "@/lib/adminSections"
 
 /**
  * Admin on a phone (design v3, admin A1): the top bar names the section that
@@ -15,9 +15,12 @@ import { phoneSettingsTitle } from "@/lib/adminSections"
  * Every section said "Admin", so nothing on screen said which one it was.
  */
 export function AdminPhoneTitle() {
+  const { t: i18nT } = useTranslation()
   const pathname = usePathname() || ""
   const tab = useSearchParams()?.get("tab") ?? null
-  return <>{phoneSettingsTitle(pathname, tab)}</>
+  const title = phoneSettingsTitle(pathname, tab)
+  const key = phoneSettingsTitleKey(pathname, tab)
+  return <>{key ? i18nT(key, { defaultValue: title }) : title}</>
 }
 
 /**

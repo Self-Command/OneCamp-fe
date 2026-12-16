@@ -33,9 +33,9 @@ const SAVED_MS = 1900
  * when they say why, else what its answer means. It read the server's raw
  * text, its error key included, and a setting said "boom" (QA F-25).
  */
-export function reasonOf(err: unknown): string {
+export function reasonOf(err: unknown, fallback = "Try again in a moment."): string {
   if (typeof err === "string") return err
-  return apiErrorMessage(err, "Try again in a moment.") || "Try again in a moment."
+  return apiErrorMessage(err, fallback) || fallback
 }
 
 /** The toast's words for a saved change, and the caller's own way back (false: it didn't hold). */
@@ -46,8 +46,13 @@ export interface UndoOffer {
 }
 
 /** A switch's offer: "Read receipts: Off", and back is the other way. */
-export function switchOffer(label: string, next: boolean, change: (on: boolean) => unknown): UndoOffer {
-  return { what: `${label}: ${next ? "On" : "Off"}`, undo: () => change(!next) }
+export function switchOffer(
+  label: string,
+  next: boolean,
+  change: (on: boolean) => unknown,
+  words?: { on: string; off: string },
+): UndoOffer {
+  return { what: `${label}: ${next ? (words?.on ?? "On") : (words?.off ?? "Off")}`, undo: () => change(!next) }
 }
 
 /**
@@ -57,6 +62,7 @@ export function switchOffer(label: string, next: boolean, change: (on: boolean) 
  * resolves to whether the save held.
  */
 export function useSaveStatus() {
+  const { t: i18nT } = useTranslation()
   const [status, setStatus] = useState<SaveStatus>({ state: "idle", failures: 0 })
   const timer = useRef<number | undefined>(undefined)
   const mounted = useRef(true)
@@ -79,17 +85,28 @@ export function useSaveStatus() {
       timer.current = window.setTimeout(() => {
         if (mounted.current) setStatus((s) => ({ ...s, state: "idle" }))
       }, SAVED_MS)
-      if (offer && !undoing.current) void import("@/components/ui/undoToast").then((m) => m.offerBack(offer, undoing))
+      if (offer && !undoing.current)
+        void import("@/components/ui/undoToast").then((m) =>
+          m.offerBack(offer, undoing, {
+            undo: i18nT("undo"),
+            undone: i18nT("undone"),
+            couldnTUndoThat: i18nT("couldnTUndoThat"),
+            itsRowSaysWhy: i18nT("itsRowSaysWhy"),
+            undoDidnTFinish: i18nT("undoDidnTFinish"),
+            retry: i18nT("retry"),
+            tryAgainInAMoment: i18nT("tryAgainInAMoment"),
+          }),
+        )
       return true
     } catch (err) {
       // Said on the row, so no toast says it again (V-397); a row gone keeps it.
       if (mounted.current) {
         saysWriteFailure(err)
-        setStatus((s) => ({ state: "error", error: reasonOf(err), failures: s.failures + 1 }))
+        setStatus((s) => ({ state: "error", error: reasonOf(err, i18nT("tryAgainInAMoment")), failures: s.failures + 1 }))
       }
       return false
     }
-  }, [])
+  }, [i18nT])
 
   const clear = useCallback(() => {
     window.clearTimeout(timer.current)

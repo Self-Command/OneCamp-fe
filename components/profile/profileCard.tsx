@@ -150,7 +150,7 @@ export function ProfileCard(p: ProfileCardProps) {
           <>
             <div className="flex min-w-0 items-center gap-1.5">
               <h2 data-profile-name="" className="min-w-0 truncate text-title-3 font-semibold">
-                {p.name || "Unnamed"}
+                {p.name || i18nT("unnamed")}
               </h2>
               {p.tags}
               {p.state ? <span className="ml-auto shrink-0">{p.state}</span> : null}
@@ -170,7 +170,7 @@ export function ProfileCard(p: ProfileCardProps) {
                   <span className="flex min-w-0 max-w-full items-center gap-2">
                     {p.status.emoji ? <span aria-hidden className="text-ui">{p.status.emoji}</span> : null}
                     <span className="truncate">{p.status.text}</span>
-                    {p.status.until ? <span className="shrink-0 text-ui-sm text-ink-3">until {p.status.until}</span> : null}
+                    {p.status.until ? <span className="shrink-0 text-ui-sm text-ink-3">{i18nT("profileStatusUntil", { value0: p.status.until })}</span> : null}
                   </span>
                 ) : null}
               </p>

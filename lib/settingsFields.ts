@@ -19,6 +19,7 @@ import { flashCard } from "@/hooks/useJumpFlash"
 export interface SettingsField {
   place: string
   label: string
+  labelKey?: string
   /** The control's id; a switch without one of its own takes settingIdOf(label). */
   id: string
   /** On AI & agents: the card the row sits in, for the sub-page that shows it. */
@@ -26,8 +27,86 @@ export interface SettingsField {
   keywords?: string[]
 }
 
-const sw = (place: string, label: string, extra: Partial<SettingsField> = {}): SettingsField => ({ place, label, id: settingIdOf(label), ...extra })
-const row = (place: string, label: string, id: string, extra: Partial<SettingsField> = {}): SettingsField => ({ place, label, id, ...extra })
+export const SETTINGS_FIELD_LABEL_KEYS: Record<string, string> = {
+  "Appear online": "appearOnline",
+  "Put task due dates on my calendar": "putTaskDueDatesOn",
+  "Show when you're busy": "showWhenYouReBusy",
+  "Show me in Who knows": "showMeInWhoKnows",
+  "Send me the daily note": "sendMeTheDailyNote",
+  "Email me about activity": "emailMeAboutActivity",
+  "Only when I'm away": "onlyWhenIMAway",
+  "Activity digest": "activityDigest",
+  "Hold notifications during quiet hours": "holdNotificationsDuringQuietHours",
+  "Test notifications": "testNotifications",
+  "Push on this device": "pushOnThisDevice",
+  "Push to my phone while I'm in OneCamp": "settingsFieldPushToPhone",
+  "Send and see read receipts": "sendAndSeeReadReceipts",
+  "Record my views": "recordMyViews",
+  Keywords: "keywords",
+  VIPs: "vIPs",
+  "Resend API key": "resendAPIKey",
+  "Sender address": "senderAddress",
+  Subject: "subject",
+  "Largest file a member can upload": "largestFileAMemberCan",
+  "Who can join without an invitation": "whoCanJoinWithoutAn",
+  "Archive quiet channels": "archiveQuietChannels",
+  "Days without a message": "daysWithoutAMessage",
+  "Allow read receipts": "allowReadReceipts",
+  "Join and leave lines in large channels": "joinAndLeaveLinesIn",
+  "Link previews in messages": "linkPreviewsInMessages",
+  "Only admins add custom emoji": "onlyAdminsAddCustomEmoji",
+  "Turn off push notifications": "turnOffPushNotifications2",
+  "Members see when others are busy": "membersSeeWhenOthersAre",
+  "Members can show a calendar in another app": "membersCanShowACalendar",
+  "Allow guest links": "allowGuestLinks",
+  "Pages can be published to the web": "pagesCanBePublishedTo",
+  "Personal meeting rooms": "personalMeetingRooms",
+  "Point your identity provider here": "pointYourIdentityProviderHere",
+  "Members can export docs": "membersCanExportDocs",
+  "Longest a link lasts": "longestALinkLasts",
+  "Sites docs can embed": "sitesDocsCanEmbed",
+  "Days to keep": "daysToKeep",
+  Mode: "mode",
+  "Where it runs": "whereItRuns",
+  Provider: "provider",
+  Model: "model",
+  "Endpoint base URL": "endpointBaseURL",
+  Language: "language",
+  "API key": "aPIKey",
+  "Service account JSON": "serviceAccountJSON2",
+  "Per-person rate limit": "perPersonRateLimit",
+  "Context window": "contextWindow",
+  "Code analysis depth": "codeAnalysisDepth",
+  "Use web search": "useWebSearch",
+  "Use the code analysis sandbox": "useTheCodeAnalysisSandbox",
+  "Use code pull requests": "useCodePullRequests",
+  "If a change goes beyond the task": "ifAChangeGoesBeyond",
+  "Open a draft when it can't verify": "openADraftWhenIt",
+  "Allow any repository the agent can access": "allowAnyRepositoryTheAgent",
+  "Allow agents to ask each other": "allowAgentsToAskEach",
+  "Where it's allowed": "whereItSAllowed",
+  "How far a chain can go": "howFarAChainCan",
+  "Allow external agents to connect": "allowExternalAgentsToConnect",
+  "Sync issue updates": "syncIssueUpdates",
+  "Sync pull request updates": "syncPullRequestUpdates",
+  "Create tasks automatically": "createTasksAutomatically",
+  "Keep doc history for": "keepDocHistoryFor",
+}
+
+const sw = (place: string, label: string, extra: Partial<SettingsField> = {}): SettingsField => ({
+  place,
+  label,
+  labelKey: SETTINGS_FIELD_LABEL_KEYS[label],
+  id: settingIdOf(label),
+  ...extra,
+})
+const row = (place: string, label: string, id: string, extra: Partial<SettingsField> = {}): SettingsField => ({
+  place,
+  label,
+  labelKey: SETTINGS_FIELD_LABEL_KEYS[label],
+  id,
+  ...extra,
+})
 
 export const SETTINGS_FIELDS: SettingsField[] = [
   // You
@@ -120,7 +199,7 @@ export function fieldHits(query: string, open: SettingsPlace[]): SettingsHit[] {
     .slice(0, 8)
     .map((f) => {
       const place = byKey.get(f.place)!
-      return { place, field: { label: f.label, id: f.id, href: fieldHref(f, place.href) } }
+      return { place, field: { label: f.label, labelKey: f.labelKey, id: f.id, href: fieldHref(f, place.href) } }
     })
 }
 

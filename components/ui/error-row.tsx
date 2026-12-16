@@ -37,7 +37,7 @@ export function ErrorRow({
         {i18nT("couldnTLoad2", { value0: (subject) })}
         {detail ? <span className="block font-normal text-ink-3">{detail}</span> : null}
       </p>
-      {tryAgain(onRetry, retrying)}
+      {tryAgain(onRetry, retrying, i18nT("tryAgain"), i18nT("retrying"))}
     </div>
   )
 }

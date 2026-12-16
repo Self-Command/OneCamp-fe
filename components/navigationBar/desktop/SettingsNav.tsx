@@ -11,6 +11,7 @@ import { FEATURE_AI, FEATURE_CALLS, useFeatureState } from "@/hooks/useClientCon
 import { sectionAccess } from "@/lib/settingsSections"
 import {
   SETTINGS_GROUP_LABEL,
+  SETTINGS_GROUP_LABEL_KEYS,
   SETTINGS_PLACES,
   placeForLocation,
   searchSettings,
@@ -219,6 +220,16 @@ export function SettingsNav({ isAdmin }: { isAdmin: boolean }) {
             ) : (
               hits.map((hit, i) => {
                 const Icon = hit.place.icon
+                const placeLabel = hit.place.labelKey ? i18nT(hit.place.labelKey, { defaultValue: hit.place.label }) : hit.place.label
+                const detailLabel = hit.field
+                  ? hit.field.labelKey
+                    ? i18nT(hit.field.labelKey, { defaultValue: hit.field.label })
+                    : hit.field.label
+                  : hit.card
+                    ? hit.card.titleKey
+                      ? i18nT(hit.card.titleKey, { defaultValue: hit.card.title })
+                      : hit.card.title
+                    : null
                 return (
                   <button
                     key={`${hit.place.key}#${hit.field?.id ?? hit.card?.id ?? ""}`}
@@ -230,13 +241,13 @@ export function SettingsNav({ isAdmin }: { isAdmin: boolean }) {
                   >
                     <Icon className="size-4 shrink-0" aria-hidden="true" />
                     <span className="min-w-0 flex-1 truncate">
-                      {hit.field || hit.card ? (
+                      {detailLabel ? (
                         <>
-                          <span className="text-foreground">{hit.field?.label ?? hit.card?.title}</span>
-                          <span className="text-ink-3"> · {hit.place.label}</span>
+                          <span className="text-foreground">{detailLabel}</span>
+                          <span className="text-ink-3"> · {placeLabel}</span>
                         </>
                       ) : (
-                        hit.place.label
+                        placeLabel
                       )}
                     </span>
                   </button>
@@ -250,10 +261,11 @@ export function SettingsNav({ isAdmin }: { isAdmin: boolean }) {
             {GROUP_ORDER.map((group) => {
               const rows = places.filter((p) => p.place.group === group)
               if (rows.length === 0) return null
+              const groupLabel = i18nT(SETTINGS_GROUP_LABEL_KEYS[group], { defaultValue: SETTINGS_GROUP_LABEL[group] })
               return (
-                <div key={group} role="group" aria-label={SETTINGS_GROUP_LABEL[group]} className="flex flex-col gap-px">
+                <div key={group} role="group" aria-label={groupLabel} className="flex flex-col gap-px">
                   <p aria-hidden="true" className={cn("snav-sect text-2xs font-medium", group === "you" && "mt-1")}>
-                    {SETTINGS_GROUP_LABEL[group]}
+                    {groupLabel}
                   </p>
                   {rows.map(({ place, pending, locked }) => {
                     const Icon = place.icon
@@ -266,6 +278,7 @@ export function SettingsNav({ isAdmin }: { isAdmin: boolean }) {
                       )
                     }
                     const active = current?.key === place.key
+                    const placeLabel = place.labelKey ? i18nT(place.labelKey, { defaultValue: place.label }) : place.label
                     return (
                       <IntentLink
                         key={place.key}
@@ -277,7 +290,7 @@ export function SettingsNav({ isAdmin }: { isAdmin: boolean }) {
                         className="snav-row"
                       >
                         <Icon className="size-4 shrink-0" aria-hidden="true" />
-                        <span className="min-w-0 flex-1 truncate">{place.label}</span>
+                        <span className="min-w-0 flex-1 truncate">{placeLabel}</span>
                         {locked ? (
                           <>
                             <Lock className="size-3.5 shrink-0 text-ink-3" aria-hidden="true" />
@@ -321,13 +334,15 @@ export function SettingsRailItems({ isAdmin }: { isAdmin: boolean }) {
       {GROUP_ORDER.map((group) => {
         const rows = places.filter((p) => p.place.group === group && !p.pending)
         if (rows.length === 0) return null
+        const groupLabel = i18nT(SETTINGS_GROUP_LABEL_KEYS[group], { defaultValue: SETTINGS_GROUP_LABEL[group] })
         return (
-          <div key={group} role="group" aria-label={SETTINGS_GROUP_LABEL[group]} data-settings-rail-group={group} className="flex flex-col items-start gap-0.5">
+          <div key={group} role="group" aria-label={groupLabel} data-settings-rail-group={group} className="flex flex-col items-start gap-0.5">
             <span className="shell-rail-sep" aria-hidden="true" />
             {rows.map(({ place }) => {
               const Icon = place.icon
+              const placeLabel = place.labelKey ? i18nT(place.labelKey, { defaultValue: place.label }) : place.label
               return (
-                <RailItem key={place.key} href={place.href} title={place.label} active={current?.key === place.key}>
+                <RailItem key={place.key} href={place.href} title={placeLabel} active={current?.key === place.key}>
                   <Icon className="h-4 w-4" aria-hidden="true" />
                 </RailItem>
               )

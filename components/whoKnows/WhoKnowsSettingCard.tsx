@@ -31,9 +31,13 @@ export default function WhoKnowsSettingCard() {
 
   // A failure puts back the other side, never a value read here: the toast's
   // Undo calls this from the render the change was made in.
+  const switchWords = { on: i18nT("uiOn"), off: i18nT("uiOff") }
   const change = async (next: boolean): Promise<boolean> => {
     void mine.mutate({ data: { listed: next } }, { revalidate: false })
-    const held = await run(() => axiosInstance.put(WHO_KNOWS_PATHS.me, { listed: next }, OWN_ERRORS), switchOffer("Show me in Who knows", next, change))
+    const held = await run(
+      () => axiosInstance.put(WHO_KNOWS_PATHS.me, { listed: next }, OWN_ERRORS),
+      switchOffer(i18nT("showMeInWhoKnows"), next, change, switchWords),
+    )
     if (!held) void mine.mutate({ data: { listed: !next } }, { revalidate: false })
     return held
   }

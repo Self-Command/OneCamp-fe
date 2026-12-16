@@ -4,6 +4,7 @@
 // a delete the server kept (V-78).
 
 import * as React from "react"
+import { useTranslation } from "@/lib/utils/i18n"
 import { toast, useToast } from "@/hooks/use-toast"
 import { ToastAction } from "@/components/ui/toast"
 import { apiErrorMessage, apiErrorStatus } from "@/lib/utils/apiError"
@@ -11,18 +12,44 @@ import type { UndoOffer } from "@/components/ui/saveStatus"
 
 type Note = { title: string; description?: string }
 
+export interface UndoToastWords {
+  undo: string
+  undone: string
+  couldnTUndoThat: string
+  itsRowSaysWhy: string
+  undoDidnTFinish: string
+  retry: string
+  tryAgainInAMoment: string
+}
+
+const DEFAULT_WORDS: UndoToastWords = {
+  undo: "Undo",
+  undone: "Undone",
+  couldnTUndoThat: "Couldn't undo that",
+  itsRowSaysWhy: "Its row says why.",
+  undoDidnTFinish: "Undo didn't finish",
+  retry: "Retry",
+  tryAgainInAMoment: "Try again in a moment.",
+}
+
 // One go at undo: "Undone", or noteOf's reading of its answer (false: not
 // held), or why not. A retry-later answer (503: the server kept the work and
 // asks for another go, as a status whose restore didn't finish does) offers
 // Retry, which has the same go again.
-async function attempt(say: typeof toast, undo: () => unknown, onDone?: () => void, noteOf?: (r: unknown) => Note | undefined): Promise<void> {
+async function attempt(
+  say: typeof toast,
+  undo: () => unknown,
+  onDone?: () => void,
+  noteOf?: (r: unknown) => Note | undefined,
+  words: UndoToastWords = DEFAULT_WORDS,
+): Promise<void> {
   try {
     const r = await undo()
-    say(r === false ? { title: "Couldn't undo that", description: "Its row says why.", variant: "destructive" } : (noteOf?.(r) ?? { title: "Undone" }))
+    say(r === false ? { title: words.couldnTUndoThat, description: words.itsRowSaysWhy, variant: "destructive" } : (noteOf?.(r) ?? { title: words.undone }))
   } catch (e) {
-    const description = apiErrorMessage(e, "Try again in a moment.")
-    if (apiErrorStatus(e) === 503) sayRetry(say, "Undo didn't finish", description, () => attempt(say, undo, onDone, noteOf))
-    else say({ title: "Couldn't undo that", description, variant: "destructive" })
+    const description = apiErrorMessage(e, words.tryAgainInAMoment)
+    if (apiErrorStatus(e) === 503) sayRetry(say, words.undoDidnTFinish, description, () => attempt(say, undo, onDone, noteOf, words), false, words)
+    else say({ title: words.couldnTUndoThat, description, variant: "destructive" })
   } finally {
     onDone?.()
   }
@@ -33,7 +60,14 @@ async function attempt(say: typeof toast, undo: () => unknown, onDone?: () => vo
 // no timer: it goes with its Retry or its x (V-617). Pressed from the keyboard,
 // Retry hands the focus back to where it was as the toast came, never to the
 // page (DESIGN-BUILD-129's F2); a pointer's press moves none.
-function sayRetry(say: typeof toast, title: string, description: string, retry: () => unknown, stays?: boolean) {
+function sayRetry(
+  say: typeof toast,
+  title: string,
+  description: string,
+  retry: () => unknown,
+  stays?: boolean,
+  words: UndoToastWords = DEFAULT_WORDS,
+) {
   const from = document.activeElement
   return say({
     title,
@@ -42,13 +76,13 @@ function sayRetry(say: typeof toast, title: string, description: string, retry: 
     duration: stays ? Infinity : undefined,
     action: (
       <ToastAction
-        altText="Retry"
+        altText={words.retry}
         onClick={(e) => {
           if (!e.detail && from instanceof HTMLElement) from.focus()
           void retry()
         }}
       >
-        Retry
+        {words.retry}
       </ToastAction>
     ),
   })
@@ -61,33 +95,52 @@ function sayRetry(say: typeof toast, title: string, description: string, retry: 
  * paste's new rows): it waits for the person, with no timer.
  */
 export function offerRetry(title: string, description: string, retry: () => unknown, stays?: boolean) {
-  return sayRetry(toast, title, description, retry, stays)
+  return sayRetry(toast, title, description, retry, stays, DEFAULT_WORDS)
 }
 
 // action names what Undo takes back when the title alone doesn't ("Undo fill").
-function show(say: typeof toast, title: string, undo: () => unknown, description?: string, onDone?: () => void, noteOf?: (r: unknown) => Note | undefined, action = "Undo") {
+function show(
+  say: typeof toast,
+  title: string,
+  undo: () => unknown,
+  description?: string,
+  onDone?: () => void,
+  noteOf?: (r: unknown) => Note | undefined,
+  action?: string,
+  words: UndoToastWords = DEFAULT_WORDS,
+) {
+  const actionLabel = action ?? words.undo
   say({
     title,
     description,
     duration: 8000,
     action: (
-      <ToastAction altText={action} onClick={() => attempt(say, undo, onDone, noteOf)}>
-        {action}
+      <ToastAction altText={actionLabel} onClick={() => attempt(say, undo, onDone, noteOf, words)}>
+        {actionLabel}
       </ToastAction>
     ),
   })
 }
 
 /** A saved setting offered back (useSaveStatus); its undo is never offered back itself. */
-export function offerBack({ what, description, undo }: UndoOffer, undoing: { current: boolean }) {
-  show(toast, what, async () => {
-    undoing.current = true
-    try {
-      return await undo()
-    } finally {
-      undoing.current = false
-    }
-  }, description)
+export function offerBack({ what, description, undo }: UndoOffer, undoing: { current: boolean }, words: UndoToastWords = DEFAULT_WORDS) {
+  show(
+    toast,
+    what,
+    async () => {
+      undoing.current = true
+      try {
+        return await undo()
+      } finally {
+        undoing.current = false
+      }
+    },
+    description,
+    undefined,
+    undefined,
+    words.undo,
+    words,
+  )
 }
 
 /** A delete's toast with Undo, from restoreService's offerUndo once this chunk has loaded. */
@@ -97,6 +150,21 @@ export function showUndo(title: string, undo: () => unknown, description?: strin
 
 /** offer(title, undo, description?, action?) for a page, with onDone after every Undo. */
 export function useUndoToast(onDone?: () => void, noteOf?: (r: unknown) => Note | undefined) {
+  const { t: i18nT } = useTranslation()
   const { toast: say } = useToast()
-  return React.useCallback((title: string, undo: () => unknown, description?: string, action?: string) => show(say, title, undo, description, onDone, noteOf, action), [say, onDone, noteOf])
+  return React.useCallback(
+    (title: string, undo: () => unknown, description?: string, action?: string) => {
+      const words: UndoToastWords = {
+        undo: i18nT("undo"),
+        undone: i18nT("undone"),
+        couldnTUndoThat: i18nT("couldnTUndoThat"),
+        itsRowSaysWhy: i18nT("itsRowSaysWhy"),
+        undoDidnTFinish: i18nT("undoDidnTFinish"),
+        retry: i18nT("retry"),
+        tryAgainInAMoment: i18nT("tryAgainInAMoment"),
+      }
+      return show(say, title, undo, description, onDone, noteOf, action, words)
+    },
+    [say, onDone, noteOf, i18nT],
+  )
 }
