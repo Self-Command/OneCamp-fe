@@ -1,6 +1,9 @@
+"use client"
+
 import type { ReactNode } from "react"
 import { SignalDot } from "@/components/projectUpdates/HealthPill"
 import { landsDay, landsWords } from "@/lib/work/forecast"
+import { useTranslation } from "@/lib/utils/i18n"
 
 /**
  * A project's forecast as it is said everywhere (linear-20): "Lands ~25 Nov", and, held up, the at-risk dot and
@@ -23,13 +26,14 @@ import { landsDay, landsWords } from "@/lib/work/forecast"
  * trails after it rather than opening a hole before it.
  */
 export function ForecastFace({ day, held, pace, fit = false, after }: { day: string; held: boolean; pace?: ReactNode; fit?: boolean; after?: ReactNode }) {
+  const { t: i18nT } = useTranslation()
   const mark = held ? <SignalDot health="at_risk" /> : pace
   if (!fit)
     return (
       <>
         {mark}
-        <span className="whitespace-nowrap tabular-nums">{landsWords(day)}</span>
-        {held && <span className="shrink-0 text-ink-2">· held up</span>}
+        <span className="whitespace-nowrap tabular-nums">{i18nT("forecastLandsPrefix")}{landsDay(day)}</span>
+        {held && <span className="shrink-0 text-ink-2">{i18nT("heldUpDot")}</span>}
         {after}
       </>
     )
@@ -38,13 +42,13 @@ export function ForecastFace({ day, held, pace, fit = false, after }: { day: str
       {mark}
       <span
         data-forecast-words=""
-        title={`${landsWords(day)}${held ? " · held up" : ""}`}
+        title={`${i18nT("forecastLandsPrefix")}${landsDay(day)}${held ? ` ${i18nT("heldUpDot")}` : ""}`}
         className="inline-flex h-[1lh] min-w-0 flex-row-reverse flex-wrap content-start justify-end overflow-y-clip tabular-nums"
       >
-        <span className="order-2 whitespace-pre">Lands </span>
+        <span className="order-2 whitespace-pre">{i18nT("forecastLandsPrefix")}</span>
         {/* Held up, the date carries the " · " before "held up", so it gives with the date. */}
         <span className="order-1 whitespace-pre">{held ? `${landsDay(day)} · ` : landsDay(day)}</span>
-        {held && <span className="whitespace-nowrap text-ink-2">held up</span>}
+        {held && <span className="whitespace-nowrap text-ink-2">{i18nT("heldUp")}</span>}
         {after && <span className="-order-1 whitespace-nowrap">{after}</span>}
       </span>
     </>

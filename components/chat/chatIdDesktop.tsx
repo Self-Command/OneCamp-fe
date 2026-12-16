@@ -1,3 +1,5 @@
+"use client";
+
 import { useOpenBeside } from "@/hooks/useOpenBeside";
 import { dmComposerPlaceholder } from "@/lib/utils/composerPlaceholders";
 import { PinnedMenuItem } from "@/components/conversation/pins/PinnedMenuItem";
@@ -40,8 +42,10 @@ import { FeatureGate } from "@/components/common/withFeature"
 import { FEATURE_AI, FEATURE_CALLS } from "@/hooks/useClientConfig"
 import { userDisplayName } from "@/lib/utils/userDisplayName"
 import { AGENT_PEER_LINE, isAgentPeer, mayCallPeer } from "@/lib/botCopy"
+import { useTranslation } from "@/lib/utils/i18n"
 
 export const ChatIdDesktop = ({chatId, handleSend}: {chatId: string, handleSend: (latestContent?: string) => boolean | void}) => {
+    const { t: i18nT } = useTranslation()
     const dispatch = useDispatch()
     const list = useDmList(chatId)
     // The first of the DM's readers to ask: it takes the answer read before the open, if any (lib/conversation/warmNext).
@@ -129,15 +133,15 @@ export const ChatIdDesktop = ({chatId, handleSend}: {chatId: string, handleSend:
                         </FeatureGate>
                     )}
                     {/* Search in this conversation (QA F-15). */}
-                    <WithTooltip label="Search in this conversation">
+                    <WithTooltip label={i18nT("shortcutSearchInConversation")}>
                         <Button asChild size='icon' variant='ghost' className={HEADER_ICON}>
-                            <Link href={searchWithinHref({ kind: "dm", id: chatId })} aria-label={`Search in your messages with ${userDisplayName(otherUserInfo.data?.data) || "them"}`}><Search aria-hidden='true' /></Link>
+                            <Link href={searchWithinHref({ kind: "dm", id: chatId })} aria-label={i18nT("chatSearchAria", { value0: userDisplayName(otherUserInfo.data?.data) || i18nT("chatThem") })}><Search aria-hidden='true' /></Link>
                         </Button>
                     </WithTooltip>
                     <DropdownMenu modal={false}>
-                        <WithTooltip label="More conversation actions">
+                        <WithTooltip label={i18nT("conversationMoreActions")}>
                             <DropdownMenuTrigger asChild>
-                                <Button size='icon' variant='ghost' aria-label="More conversation actions" className={HEADER_ICON}><MoreHorizontal aria-hidden='true' /></Button>
+                                <Button size='icon' variant='ghost' aria-label={i18nT("conversationMoreActions")} className={HEADER_ICON}><MoreHorizontal aria-hidden='true' /></Button>
                             </DropdownMenuTrigger>
                         </WithTooltip>
                         <DropdownMenuContent align="end" className="pop-surface w-64 p-1">
@@ -149,19 +153,19 @@ export const ChatIdDesktop = ({chatId, handleSend}: {chatId: string, handleSend:
                                         dispatch(openUI({ key: 'extractTasks', data: { sourceType: 'dm', sourceId: getGroupingId(selfUUID, chatId) } }))
                                     }}
                                 >
-                                    <Spark size={14} className="text-agent" /> Create tasks from this chat
+                                    <Spark size={14} className="text-agent" /> {i18nT("createTasksFromChat")}
                                 </DropdownMenuItem>
                                 <DropdownMenuSeparator />
                             </FeatureGate>
                             <NotificationSubmenu value={notification.level} onChange={notification.choose} busy={notification.busy} />
                             {!isBotPeer && selfProfile.data?.data?.user_uuid && (
                                 <DropdownMenuItem onClick={() => dispatch(openUI({ key: 'editDmMember', data: { grpId: getGroupingId(selfProfile.data!.data.user_uuid, chatId), kind: 'dm', adding: true } }))}>
-                                    <UserPlus className="text-ink-3" aria-hidden="true" /> Add people
+                                    <UserPlus className="text-ink-3" aria-hidden="true" /> {i18nT("addPeople")}
                                 </DropdownMenuItem>
                             )}
                             {selfProfile.data?.data?.user_uuid && (
                                 <DropdownMenuItem onClick={() => dispatch(openUI({ key: 'editDmMember', data: { grpId: getGroupingId(selfProfile.data!.data.user_uuid, chatId), kind: 'dm' } }))}>
-                                    <Users className="text-ink-3" aria-hidden="true" /> Details
+                                    <Users className="text-ink-3" aria-hidden="true" /> {i18nT("details")}
                                 </DropdownMenuItem>
                             )}
                             <PinnedMenuItem

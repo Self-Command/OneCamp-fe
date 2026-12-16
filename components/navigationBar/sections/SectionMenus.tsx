@@ -158,15 +158,27 @@ function Armed({ button, menu }: { button: Trigger; menu: (trigger: Trigger) => 
 }
 
 /** A conversation row's "..." (left of its split button, if any): Move to section. */
+function MoveToSectionButton({ title, second }: { title: string; second: boolean }) {
+  const { t: i18nT } = useTranslation()
+  return (
+    <button
+      type="button"
+      aria-label={i18nT("moreFor", { value0: title })}
+      title={i18nT("moveToSection")}
+      {...ix("icon")}
+      className="shell-split-btn"
+      data-second={second ? "" : undefined}
+    >
+      <MoreHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+    </button>
+  )
+}
+
 const rowMore: RowExtra = (ch, second) => {
   const conv = aboutOf(ch)?.conv
   return conv ? (
     <Armed
-      button={
-        <button type="button" aria-label={`More for ${ch.title}`} title="Move to section" {...ix("icon")} className="shell-split-btn" data-second={second ? "" : undefined}>
-          <MoreHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-        </button>
-      }
+      button={<MoveToSectionButton title={ch.title} second={second} />}
       menu={(trigger) => <RowSectionMenu conv={conv} title={ch.title} trigger={trigger} />}
     />
   ) : null
@@ -274,9 +286,10 @@ export const LaidSections = memo(function LaidSections({ laid, Section, open, se
   open: boolean
   setOpen(open: boolean): void
 }) {
+  const { t: i18nT } = useTranslation()
   return laid.sections.map(({ section: s, title, rows }) =>
     s.chat_section_rule === "starred" ? (
-      <Section key="starred" title="Starred" open={open} setOpen={setOpen} rows={rows} cap={5} extras={extrasFor(s, title)} />
+      <Section key="starred" title={i18nT("starred")} open={open} setOpen={setOpen} rows={rows} cap={5} extras={extrasFor(s, title)} />
     ) : (
       <Section key={s.chat_section_uuid} title={title} open={!s.chat_section_collapsed} setOpen={foldOf(s.chat_section_uuid)} rows={rows} cap={10} extras={extrasFor(s, title)} />
     ),
@@ -284,11 +297,15 @@ export const LaidSections = memo(function LaidSections({ laid, Section, open, se
 })
 
 /** Where a conversation can go: Starred (channels), the person's own sections, back to its list. */
-function places(kit: SectionKit, conv: Conv) {
+function places(
+  kit: SectionKit,
+  conv: Conv,
+  words: { starred?: string; channels?: string; directMessages?: string } = {},
+) {
   const out: { to: Target; label: string }[] = []
-  if (conv.kind === "channel") out.push({ to: "starred", label: "Starred" })
+  if (conv.kind === "channel") out.push({ to: "starred", label: words.starred ?? "Starred" })
   for (const s of kit.sections) if (!s.chat_section_rule) out.push({ to: s.chat_section_uuid, label: s.chat_section_name })
-  out.push({ to: "", label: conv.kind === "channel" ? "Channels" : "Direct messages" })
+  out.push({ to: "", label: conv.kind === "channel" ? words.channels ?? "Channels" : words.directMessages ?? "Direct messages" })
   return out
 }
 
@@ -385,7 +402,7 @@ export function RowSectionMenu({ conv: key, title, trigger }: { conv: string; ti
         <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
         <DropdownMenuContent side="right" align="start" aria-label={i18nT("move2", { value0: (title) })} className="shell-menu shell-pop w-56">
           <DropdownMenuLabel className="text-2xs font-medium text-ink-3">{i18nT("moveToSection")}</DropdownMenuLabel>
-          {places(kit, conv).map((p) => (
+          {places(kit, conv, { starred: i18nT("starred"), channels: i18nT("channels"), directMessages: i18nT("directMessages") }).map((p) => (
             <DropdownMenuCheckboxItem key={p.to || "home"} checked={p.to === here} disabled={p.to === here} onSelect={() => move(p.to)} className="shell-menu-item">
               {p.label}
             </DropdownMenuCheckboxItem>
@@ -572,7 +589,7 @@ function MoveToSectionSheet({ conv: key, title, onClose }: { conv: string; title
       }
     >
       <div role="radiogroup" aria-label={i18nT("sections")} className="flex flex-col gap-1">
-        {places(kit, conv).map((p) => (
+        {places(kit, conv, { starred: i18nT("starred"), channels: i18nT("channels"), directMessages: i18nT("directMessages") }).map((p) => (
           <button
             key={p.to || "home"}
             type="button"

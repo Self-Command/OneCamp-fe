@@ -259,7 +259,27 @@ export function RelationPicker({
       <HitKindWord kind={ref.type} />
     ) : undefined,
   }))
-  const placeholder = rowsOf ? `Link a row from ${tableName || "the table"}` : `Search ${target === "any" ? "tasks, docs and people" : target + "s"}`
+  const placeholder = rowsOf
+    ? i18nT("linkRowFromTable", { table: tableName || i18nT("theTable") })
+    : i18nT(
+        target === "any"
+          ? "searchRelationAny"
+          : target === "task"
+            ? "searchRelationTask"
+            : target === "doc"
+              ? "searchRelationDoc"
+              : target === "board"
+                ? "searchRelationBoard"
+                : target === "user"
+                  ? "searchRelationUser"
+                  : target === "project"
+                    ? "searchRelationProject"
+                    : target === "channel"
+                      ? "searchRelationChannel"
+                      : target === "call"
+                        ? "searchRelationCall"
+                        : "searchRelationTable",
+      )
   const q = query.trim()
   const emptyText = failed ? (
     // Said in place (role alert, once), so the request's own toast stays quiet (lib/http/loadFailure).
@@ -270,17 +290,17 @@ export function RelationPicker({
         {i18nT("tryAgain")}</Button>
     </span>
   ) : offline ? (
-    "You're offline. This list comes back when you're online."
+    i18nT("pickerOffline")
   ) : loading ? null : !q && !listsFirst ? (
-    "Type to search"
+    i18nT("pickerTypeToSearch")
   ) : rowsOf && !q ? (
-    "That table has no rows yet"
+    i18nT("pickerNoRowsYet")
   ) : calls && !q ? (
-    "No calls to link yet"
+    i18nT("pickerNoCallsYet")
   ) : calls ? (
-    `Nothing matches “${q}”. Only your ${SEARCHED_CALLS} newest calls are searched.`
+    i18nT("pickerNoCallMatches", { query: q, count: SEARCHED_CALLS })
   ) : (
-    `Nothing matches “${q}”`
+    i18nT("pickerNoMatches", { query: q })
   )
 
   return (

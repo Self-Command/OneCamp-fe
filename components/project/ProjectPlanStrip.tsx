@@ -47,9 +47,9 @@ export function ProjectPlanStrip({ projectId, className }: { projectId: string; 
         canEdit={canEdit}
         canLead={canLead}
         projectId={projectId}
-        membersError={(again) => <ErrorState compact subject="the project's members" onRetry={again} />}
+        membersError={(again) => <ErrorState compact subject="the project's members" subjectKey="errorLoadTheProjectSMembers" onRetry={again} />}
         registry={registry}
-        registryError={failed ? <ErrorState compact subject="the workspace's statuses and labels" onRetry={retry} /> : null}
+        registryError={failed ? <ErrorState compact subject="the workspace's statuses and labels" subjectKey="errorLoadTheWorkspaceSStatusesAndLabels" onRetry={retry} /> : null}
         open={open}
         onOpen={setOpen}
         onPick={pick}

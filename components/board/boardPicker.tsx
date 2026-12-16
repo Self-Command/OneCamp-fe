@@ -122,7 +122,7 @@ export default function BoardPicker({
       <SearchInput value={search} onValueChange={setSearch} aria-label={words.search} placeholder={words.search} />
       <div className="mt-3 flex max-h-[min(50vh,420px)] flex-col gap-0.5 overflow-y-auto">
         {isError ? (
-          <ErrorState subject="your boards" onRetry={() => void mutate()} compact />
+          <ErrorState subject="your boards" subjectKey="errorLoadYourBoards" onRetry={() => void mutate()} compact />
         ) : isLoading && !data ? (
           <ListSkeleton rows={4} showAvatar={false} />
         ) : boards.length === 0 ? (

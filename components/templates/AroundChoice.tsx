@@ -1,4 +1,7 @@
+"use client"
+
 import { NO_PROJECT_TEAM } from "@/hooks/useProjectTeams"
+import { useTranslation } from "@/lib/utils/i18n"
 
 /**
  * A table template can also make the project and the channel around its
@@ -22,8 +25,9 @@ export default function AroundChoice({
   team: string
   onTeam: (team: string) => void
 }) {
+  const { t: i18nT } = useTranslation()
   const none = !teams?.length
-  const reason = failed ? "Your teams didn't load; try again later." : teams && none ? NO_PROJECT_TEAM : ""
+  const reason = failed ? i18nT("teamsLoadFailedLater") : teams && none ? NO_PROJECT_TEAM : ""
   return (
     <div data-template-around>
       <label className={`flex min-h-11 items-center gap-2 text-ui-sm${none ? " text-muted-foreground" : ""}`}>
@@ -34,12 +38,12 @@ export default function AroundChoice({
           disabled={none}
           onChange={(e) => onTeam(e.target.checked && teams ? teams[0].team_uuid : "")}
         />
-        Also make a project and a channel
+        {i18nT("alsoMakeProjectChannel")}
       </label>
       {reason && <p className="text-ui-sm text-muted-foreground">{reason}</p>}
       {!!team && teams && teams.length > 1 && (
         <label className="flex items-center gap-3 text-ui-sm text-muted-foreground">
-          Team
+          {i18nT("team")}
           <select value={team} onChange={(e) => onTeam(e.target.value)} className="h-11 min-w-0 flex-1 rounded-md border bg-background px-2 text-ink">
             {teams.map((t) => (
               <option key={t.team_uuid} value={t.team_uuid}>

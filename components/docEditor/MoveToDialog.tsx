@@ -454,7 +454,7 @@ function ChooseLevel({
         </div>
       ) : level.isError && !level.data ? (
         // A failed read of this level, said with Try again: "Nothing to move into here." said it was empty (UX review A27).
-        <ErrorState compact subject="the pages and folders here" onRetry={() => void level.mutate()} className="rounded-xl bg-sunken px-3" />
+        <ErrorState compact subject="the pages and folders here" subjectKey="errorLoadThePagesAndFoldersHere" onRetry={() => void level.mutate()} className="rounded-xl bg-sunken px-3" />
       ) : places.length === 0 ? (
         <p className="rounded-xl bg-sunken px-3 py-6 text-center text-ui-sm text-ink-3">{i18nT("nothingToMoveIntoHere")}</p>
       ) : (

@@ -7,7 +7,12 @@ import type { CalendarSpan } from "@/lib/calendar/route"
 type Choices = Partial<ViewChoices>
 const weeks = (s: CalendarSpan) => s[1] === "w"
 const daysOf = (s: CalendarSpan) => +s[0] * (weeks(s) ? 7 : 1)
-export const spanWords = (s: CalendarSpan) => `${s[0]} ${weeks(s) ? "weeks" : "days"}`
+export const spanWords = (s: CalendarSpan, t?: (key: string, options?: { defaultValue?: string; value0?: string | number }) => string) => {
+  const english = `${s[0]} ${weeks(s) ? "weeks" : "days"}`
+  return typeof t === "function"
+    ? t(weeks(s) ? "calendarSpanWeeks" : "calendarSpanDays", { defaultValue: english, value0: s[0] })
+    : english
+}
 
 /** The days a view shows around its date, from the first midnight to the last moment. Pure. */
 export function shownRange(view: CalendarView, at: Date, { span = "4d", weekStartsOn = WEEK_STARTS_ON, weekends }: Choices) {

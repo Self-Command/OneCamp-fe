@@ -2,6 +2,15 @@ import type { HTMLAttributes } from "react"
 import { cn } from "@/lib/utils/helpers/cn"
 import { ix } from "@/lib/ui/interactive"
 import { healthOf } from "@/lib/projectUpdates"
+import { useTranslation } from "@/lib/utils/i18n"
+
+const HEALTH_KEYS: Record<string, string> = {
+  on_track: "healthOnTrack",
+  at_risk: "healthAtRisk",
+  off_track: "healthOffTrack",
+  on_hold: "healthOnHold",
+  done: "healthDone",
+}
 
 /**
  * Where a project stands: a dot in its colour and the word. It was a tinted
@@ -59,6 +68,7 @@ export function HealthWord({
   canWrite?: boolean
   className?: string
 }) {
+  const { t: i18nT } = useTranslation()
   const none = !health
   const h = none ? null : healthOf(health)
   const body = (
@@ -69,7 +79,7 @@ export function HealthWord({
         <span aria-hidden="true" data-health-dot="none" className="size-2 shrink-0 rounded-full border border-dashed border-ink-4" />
       )}
       <span className={cn("text-xs font-[510]", none ? "text-ink-3" : "text-foreground")}>
-        {none ? (canWrite ? "Write the first update" : "No update yet") : h!.label}
+        {none ? (canWrite ? i18nT("writeFirstUpdate") : i18nT("noUpdateYet")) : i18nT(HEALTH_KEYS[h!.value] ?? h!.value)}
       </span>
     </>
   )

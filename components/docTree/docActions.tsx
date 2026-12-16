@@ -21,12 +21,31 @@ import { deleteDoc, duplicateDoc, restoreDoc } from "@/services/docGraphService"
 import { openUI } from "@/store/slice/uiSlice"
 import type { Place } from "@/types/docGraph"
 import { app_doc_path } from "@/types/paths"
+import { useTranslation } from "@/lib/utils/i18n"
 
 /** The doc a menu acts on. An empty title is shown as its placeholder. */
 export interface DocRef {
   id: string
   title: string
   icon?: string
+}
+
+function OpenCopyAction({ onOpen }: { onOpen: () => void }) {
+  const { t: i18nT } = useTranslation()
+  return (
+    <ToastAction altText={i18nT("openCopy")} onClick={onOpen}>
+      {i18nT("open")}
+    </ToastAction>
+  )
+}
+
+function UndoTrashAction({ onUndo }: { onUndo: () => void }) {
+  const { t: i18nT } = useTranslation()
+  return (
+    <ToastAction altText={i18nT("undoBringBack")} onClick={onUndo}>
+      {i18nT("undo")}
+    </ToastAction>
+  )
 }
 
 /** A doc's name in a sentence ("Moved “Launch plan” to the trash"); "Untitled" stays a placeholder (D-6). */
@@ -90,9 +109,7 @@ export async function duplicate(d: DocRef, open: (href: string) => void, opts?: 
     toast({
       title,
       action: (
-        <ToastAction altText="Open the copy" onClick={() => open(href)}>
-          Open
-        </ToastAction>
+        <OpenCopyAction onOpen={() => open(href)} />
       ),
     })
   }
@@ -164,9 +181,7 @@ export async function trash(
     title: `Moved ${named(d)} to the trash${pagesInside(gone.count, "with")}`,
     description: pagesThatStayed(gone.kept, d),
     action: (
-      <ToastAction altText="Undo: bring it back" onClick={() => void undo()}>
-        Undo
-      </ToastAction>
+      <UndoTrashAction onUndo={() => void undo()} />
     ),
   })
   return { undo }

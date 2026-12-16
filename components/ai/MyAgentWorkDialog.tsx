@@ -97,7 +97,7 @@ const MyAgentWorkDialog: React.FC<{ open: boolean; onOpenChange: (v: boolean) =>
         </DialogHeader>
 
         {failed && !items?.length ? (
-          <ErrorState subject="your agents' work" onRetry={() => void load()} retrying={loading} />
+          <ErrorState subject="your agents' work" subjectKey="errorLoadYourAgentsWork" onRetry={() => void load()} retrying={loading} />
         ) : items === null ? (
           // Content-shaped, not a spinner: the list keeps its size, so nothing
           // jumps under a thumb when the data lands.

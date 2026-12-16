@@ -229,6 +229,7 @@ export default function TemplatesPage() {
         // about the request.
         <ErrorState
           subject="templates"
+          subjectKey="templates"
           onRetry={retry}
           className="rounded-2xl border border-border/60 px-6 py-16"
         />

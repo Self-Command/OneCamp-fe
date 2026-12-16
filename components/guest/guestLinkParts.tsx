@@ -5,6 +5,8 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { ChevronDown } from "@/lib/icons"
 import type { GuestCapability } from "@/services/guestService"
 
+type Words = (key: string, options?: { defaultValue?: string; value0?: string | number }) => string
+
 // The share card's small parts (components/guest/GuestLinkSection), which a
 // board link's own controls (components/guest/boardLinkControls, which the
 // card imports) and a board's guest invites (components/dialog/boardGuestInvite)
@@ -24,19 +26,35 @@ const EXPIRY_OPTIONS = [
   { label: "Does not expire", hours: NEVER },
 ]
 
+const expiryLabel = (hours: number, english: string, t?: Words) => {
+  if (typeof t !== "function") return english
+  if (hours === NEVER) return t("doesNotExpire", { defaultValue: english })
+  if (hours === 24) return t("guestExpiry1Day", { defaultValue: english })
+  if (hours === 365 * 24) return t("guestExpiry1Year", { defaultValue: english })
+  const days = hours / 24
+  if ([7, 14, 30, 90].includes(days)) return t(`guestExpiry${days}Days`, { defaultValue: english })
+  return t("guestExpiryDays", { defaultValue: english, value0: days })
+}
+
 /** The lifetimes allowed under guest.link.max_days (0: no limit). Pure. */
-export function expiryOptions(maxDays: number | undefined): { label: string; hours: number }[] {
-  if (!maxDays || maxDays <= 0) return EXPIRY_OPTIONS
+export function expiryOptions(maxDays: number | undefined, t?: Words): { label: string; hours: number }[] {
+  if (!maxDays || maxDays <= 0) return EXPIRY_OPTIONS.map((o) => ({ ...o, label: expiryLabel(o.hours, o.label, t) }))
   const most = maxDays * 24
-  const within = EXPIRY_OPTIONS.filter((o) => o.hours !== NEVER && o.hours <= most)
-  if (!within.some((o) => o.hours === most)) within.push({ label: maxDays === 1 ? "1 day" : maxDays === 365 ? "1 year" : `${maxDays} days`, hours: most })
+  const within = EXPIRY_OPTIONS.filter((o) => o.hours !== NEVER && o.hours <= most).map((o) => ({ ...o, label: expiryLabel(o.hours, o.label, t) }))
+  if (!within.some((o) => o.hours === most)) {
+    const english = maxDays === 1 ? "1 day" : maxDays === 365 ? "1 year" : `${maxDays} days`
+    within.push({ label: expiryLabel(most, english, t), hours: most })
+  }
   return within
 }
 
 /** The limit in words, or "". Pure. */
-export function capLine(maxDays: number | undefined): string {
+export function capLine(maxDays: number | undefined, t?: Words): string {
   if (!maxDays || maxDays <= 0) return ""
-  return `Links in this workspace last at most ${maxDays === 1 ? "1 day" : maxDays === 365 ? "1 year" : `${maxDays} days`}.`
+  const english = maxDays === 1 ? "1 day" : maxDays === 365 ? "1 year" : `${maxDays} days`
+  const period = typeof t === "function" ? expiryLabel(maxDays * 24, english, t) : english
+  const full = `Links in this workspace last at most ${english}.`
+  return typeof t === "function" ? t("guestCapLine", { defaultValue: full, value0: period }) : full
 }
 
 /** The chosen lifetime if offered, else the longest. Pure. */

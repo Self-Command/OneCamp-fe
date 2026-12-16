@@ -273,7 +273,7 @@ function ReviewDialog({ project, onClose }: { project: ImportReviewProject; onCl
 
   let body: React.ReactNode
   if (loading && people.length === 0) body = <PeopleSkeleton />
-  else if (failed) body = <ErrorState compact subject="who was added" onRetry={() => void load()} retrying={loading} />
+  else if (failed) body = <ErrorState compact subject="who was added" subjectKey="errorLoadWhoWasAdded" onRetry={() => void load()} retrying={loading} />
   else if (people.length === 0) body = <p className="py-6 text-center text-ui text-ink-2">{i18nT("noOneIsLeftTo")}</p>
   else
     body = (

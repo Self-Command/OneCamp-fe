@@ -63,7 +63,7 @@ export function DocMobileThread({ docId, threadId }: { docId: string; threadId: 
         body = t.isDeleted ? (
             <EmptyState icon={MessageSquare} title={i18nT("thisDocWasDeleted")} description={i18nT("itsCommentsComeBackIf")} className="py-8" />
         ) : (
-            <ErrorState subject="this thread" detail={t.errorDetail} onRetry={() => void t.mutate()} className="py-8" />
+            <ErrorState subject="this thread" subjectKey="errorLoadThisThread" detail={t.errorDetail} onRetry={() => void t.mutate()} className="py-8" />
         )
     } else if (!thread && t.status === "loading") {
         body = <ThreadsSkeleton cards={1} />

@@ -427,7 +427,7 @@ export const RecordingPlayerDialog = () => {
                              ) : refused ? (
                                 <CallRefused kind={refused} className="absolute inset-0" />
                              ) : transcriptFailed ? (
-                                <ErrorState compact subject="the transcript" className="absolute inset-0" onRetry={() => void transcriptInfo.mutate()} />
+                                <ErrorState compact subject="the transcript" subjectKey="errorLoadTheTranscript" className="absolute inset-0" onRetry={() => void transcriptInfo.mutate()} />
                              ) : shownLines.length === 0 ? (
                                 <div className="absolute inset-0 flex justify-center items-center text-muted-foreground text-sm">
                                     {i18nT("noTranscriptAvailable")}</div>
@@ -467,7 +467,8 @@ export const RecordingPlayerDialog = () => {
  * loads nothing new.
  */
 function CallRefused({ kind, noun = "call", className }: { kind: Exclude<LoadFailure, "failed">; noun?: "call" | "recording"; className?: string }) {
-    const words = failureWords(kind, noun)
+    const { t: i18nT } = useTranslation()
+    const words = failureWords(kind, i18nT(noun === "recording" ? "nounRecording" : "nounCall", { defaultValue: noun }), i18nT)
     return (
         <>
             <SaysLoadFailure />

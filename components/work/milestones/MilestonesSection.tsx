@@ -92,7 +92,7 @@ export function MilestonesSection({ projectId }: { projectId: string }) {
       </div>
       {milestones === undefined ? (
         read.isError ? (
-          <ErrorState compact subject="the milestones" onRetry={() => void read.mutate()} />
+          <ErrorState compact subject="the milestones" subjectKey="errorLoadTheMilestones" onRetry={() => void read.mutate()} />
         ) : (
           <div role="status" aria-label={i18nT("loadingMilestones")} className="mt-2">
             <MilestoneRowsLoading />

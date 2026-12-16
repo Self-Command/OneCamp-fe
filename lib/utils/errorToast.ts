@@ -12,6 +12,11 @@ interface ErrorCopy {
   description: string
 }
 
+interface ErrorCopyKeys {
+  titleKey?: string
+  descriptionKey?: string
+}
+
 const BY_STATUS: Record<number, ErrorCopy> = {
   400: { title: "That didn't work", description: "Something in the request wasn't accepted. Check it and try again." },
   403: { title: "Not allowed", description: "You don't have permission to do that." },
@@ -23,6 +28,18 @@ const BY_STATUS: Record<number, ErrorCopy> = {
 
 const SERVER_TROUBLE: ErrorCopy = { title: "Something went wrong", description: "The server hit a problem. Try again in a moment." }
 const UNKNOWN: ErrorCopy = { title: "Something went wrong", description: "Try again in a moment." }
+
+const BY_STATUS_KEYS: Record<number, ErrorCopyKeys> = {
+  400: { titleKey: "errorTitleBadRequest", descriptionKey: "errorDescBadRequest" },
+  403: { titleKey: "errorTitleForbidden", descriptionKey: "errorDescForbidden" },
+  404: { titleKey: "errorTitleNotFound", descriptionKey: "errorDescNotFound" },
+  409: { titleKey: "errorTitleConflict", descriptionKey: "errorDescConflict" },
+  413: { titleKey: "errorTitleTooLarge", descriptionKey: "errorDescTooLarge" },
+  429: { titleKey: "errorTitleTooManyRequests", descriptionKey: "errorDescTooManyRequests" },
+}
+
+const SERVER_TROUBLE_KEYS: ErrorCopyKeys = { titleKey: "somethingWentWrong", descriptionKey: "errorDescServerTrouble" }
+const UNKNOWN_KEYS: ErrorCopyKeys = { titleKey: "somethingWentWrong", descriptionKey: "tryAgainInAMoment" }
 
 // Server messages that say only "no", in the dozen spellings handlers use. The
 // status's own words say it better ("You don't have permission to do that").
@@ -84,6 +101,22 @@ export function errorToastCopy(status: number | undefined, serverMsg: unknown, c
 }
 
 /**
+ * The fixed client-side copy with the catalog keys that name it, for the toast
+ * renderer to resolve in the reader's language. The English words stay on the
+ * toast as the fallback and for the existing pure callers.
+ */
+export function errorToastCopyKeys(status: number | undefined, serverMsg: unknown, code?: unknown): ErrorCopy & ErrorCopyKeys {
+  const base = errorToastCopy(status, serverMsg, code)
+  const baseKeys = status && BY_STATUS_KEYS[status] ? BY_STATUS_KEYS[status] : status && status >= 500 ? SERVER_TROUBLE_KEYS : UNKNOWN_KEYS
+  const msg = typeof serverMsg === "string" ? serverMsg.trim() : ""
+  if (!saysWhy(msg, status ?? 0)) return { ...base, ...baseKeys }
+  return {
+    ...base,
+    titleKey: code === "demo" ? "errorTitleDemoShared" : status === 503 ? "errorTitleUnavailableNow" : baseKeys.titleKey,
+  }
+}
+
+/**
  * A refused write's copy on the client's own toast: errorToastCopy's, under the words its caller gave for what didn't
  * happen (usePost's failureTitle, carried on the request: "Couldn't rename “Launch plan”"), the reason left under it.
  * The demo explaining itself keeps its own title. A rename refused after its panel closed read "Something went wrong",
@@ -92,6 +125,17 @@ export function errorToastCopy(status: number | undefined, serverMsg: unknown, c
 export function refusedWriteCopy(status: number | undefined, serverMsg: unknown, code?: unknown, failureTitle?: string): ErrorCopy {
   const copy = errorToastCopy(status, serverMsg, code)
   return failureTitle && code !== "demo" ? { ...copy, title: failureTitle } : copy
+}
+
+/** refusedWriteCopy with the catalog keys for the copy this client wrote itself. */
+export function refusedWriteCopyKeys(
+  status: number | undefined,
+  serverMsg: unknown,
+  code?: unknown,
+  failureTitle?: string,
+): ErrorCopy & ErrorCopyKeys {
+  const copy = errorToastCopyKeys(status, serverMsg, code)
+  return failureTitle && code !== "demo" ? { ...copy, title: failureTitle, titleKey: undefined } : copy
 }
 
 /** Whether a failed request is the demo explaining itself, whose words are best left as they are. Pure. */

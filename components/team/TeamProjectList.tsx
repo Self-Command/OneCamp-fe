@@ -1,3 +1,5 @@
+"use client";
+
 import { SearchInput } from "@/components/ui/search-input";
 import {Separator} from "@/components/ui/separator";
 import {ListSkeleton} from "@/components/ui/ListSkeleton";
@@ -12,8 +14,10 @@ import {useDispatch} from "react-redux";
 import {TeamProjectInfo} from "@/components/team/TeamProjectInfo";
 import {openUI} from "@/store/slice/uiSlice";
 import {useArchiveProject} from "@/hooks/useArchiveProject";
+import { useTranslation } from "@/lib/utils/i18n";
 
 export const TeamProjectList = ({teamId}:{teamId: string}) => {
+    const { t: i18nT } = useTranslation()
 
 
     const dispatch = useDispatch()
@@ -50,27 +54,27 @@ export const TeamProjectList = ({teamId}:{teamId: string}) => {
     return (
 
         <div className="flex-1 min-h-0 flex flex-col gap-y-4 w-full">
-            <SearchInput placeholder="Search projects…" value={query} onValueChange={setQuery} className="mb-4 flex-shrink-0" />
+            <SearchInput placeholder={i18nT("teamSearchProjects")} value={query} onValueChange={setQuery} className="mb-4 flex-shrink-0" />
 
             <div className="flex-1 overflow-y-auto space-y-1 pr-1 custom-scrollbar">
                 {teamProjectList.isLoading ? (
                     <ListSkeleton rows={4} showAvatar={false} className="px-0 py-2" />
                 ) : teamProjectList.isError && !teamProjectList.data ? (
                     // A failed read, said as one: "No projects yet" told a team with projects it had none.
-                    <ErrorState compact subject="the team's projects" onRetry={() => void teamProjectList.mutate()} />
+                    <ErrorState compact subject="the team's projects" subjectKey="errorLoadTheTeamSProjects" onRetry={() => void teamProjectList.mutate()} />
                 ) : (teamProjectList.data?.data.team_projects?.length || 0) === 0 ? (
                     <div className="flex flex-col items-center justify-center py-12 text-center">
                         <div className="bg-primary/10 p-3 rounded-full mb-4">
                             <Search className="h-6 w-6 text-primary" />
                         </div>
-                        <h3 className="text-lg font-semibold">No projects yet</h3>
+                        <h3 className="text-lg font-semibold">{i18nT("noProjectsYet")}</h3>
                         <p className="text-sm text-muted-foreground mt-1 max-w-xs">
-                            Get started by creating a new project.
+                            {i18nT("teamGetStartedNewProject")}
                         </p>
                     </div>
                 ) : filteredProject.length === 0 ? (
                     <div className="text-center py-8 text-muted-foreground text-sm italic">
-                        No projects match your search.
+                        {i18nT("teamNoProjectMatches")}
                     </div>
                 ) : (filteredProject.map((project, i) => {
 

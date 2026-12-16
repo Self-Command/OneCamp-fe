@@ -115,7 +115,12 @@ const ModelLimitsEditor: React.FC<{
     if (bad) {
       toast({
         title: i18nT("checkThoseNumbers"),
-        description: `Context window: 0 or ${MODEL_LIMIT_BOUNDS.contextWindow.min}–${MODEL_LIMIT_BOUNDS.contextWindow.max}. Max output: 0 or ${MODEL_LIMIT_BOUNDS.maxOutput.min}–${MODEL_LIMIT_BOUNDS.maxOutput.max}.`,
+        description: i18nT("modelLimitsRange", {
+          contextMin: MODEL_LIMIT_BOUNDS.contextWindow.min,
+          contextMax: MODEL_LIMIT_BOUNDS.contextWindow.max,
+          outputMin: MODEL_LIMIT_BOUNDS.maxOutput.min,
+          outputMax: MODEL_LIMIT_BOUNDS.maxOutput.max,
+        }),
         variant: "destructive",
       })
       return
@@ -129,8 +134,8 @@ const ModelLimitsEditor: React.FC<{
         title: i18nT("limitsSaved"),
         description:
           w === 0
-            ? `${model.label || model.model} now uses the workspace context window.`
-            : `${model.label || model.model} now uses a ${formatTokens(w)} context window.`,
+            ? i18nT("modelUsesWorkspaceWindow", { model: model.label || model.model })
+            : i18nT("modelUsesWindow", { model: model.label || model.model, window: formatTokens(w) }),
       })
     } catch (e) {
       toast({ title: i18nT("couldnTSaveTheLimits"), description: apiErrorMessage(e), variant: "destructive" })
@@ -142,7 +147,7 @@ const ModelLimitsEditor: React.FC<{
   return (
     <div className="mt-3 space-y-2 border-t border-border pt-3">
       <p className="text-xs text-muted-foreground">
-        {i18nT("leaveBlankToInheritThe")}{formatTokens(workspaceWindow)}{i18nT("setTheseWhenThisModel")}{" "}<em>run</em> {i18nT("atTheWrongSize")}</p>
+        {i18nT("leaveBlankToInheritThe")}{formatTokens(workspaceWindow)}{i18nT("setTheseWhenThisModel")}{" "}<em>{i18nT("runVerb")}</em> {i18nT("atTheWrongSize")}</p>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
         <div className="flex-1 space-y-1">
           <Label className="text-xs" htmlFor={`win-${model.id}`}>
@@ -168,7 +173,7 @@ const ModelLimitsEditor: React.FC<{
         </div>
         <div className="flex shrink-0 gap-2">
           <Button size="sm" variant="outline" onClick={detect} disabled={saving || detecting}>
-            {detecting ? i18nT("detecting") : "Detect"}
+            {detecting ? i18nT("detecting") : i18nT("modelLimitsDetect")}
           </Button>
           <Button size="sm" onClick={save} disabled={detecting} busy={saving}>
             {saving ? i18nT("saving") : i18nT("save")}
@@ -212,7 +217,7 @@ const AuthorizedModelsSection: React.FC<{ config: AIConfig }> = ({ config }) => 
       setModels(await getAuthorizedModels(OWN_ERRORS))
       setLoadFailed(null)
     } catch (e) {
-      setLoadFailed(apiErrorMessage(e, "Nothing has been lost. This is usually a connection problem: try again in a moment."))
+      setLoadFailed(apiErrorMessage(e, i18nT("nothingHasBeenLostThis"), i18nT))
     } finally {
       setLoading(false)
     }
@@ -282,7 +287,7 @@ const AuthorizedModelsSection: React.FC<{ config: AIConfig }> = ({ config }) => 
     <SettingsSection
       level={3}
       title={i18nT("memberSelectableModels")}
-      description={`Models members can choose for their own AI assistant, besides the workspace default (${config.chat_model || "not set"}). Revoking one puts the members on it back on the default.`}
+      description={i18nT("memberSelectableModelsDesc", { default: config.chat_model || i18nT("notSet") })}
     >
       {/* One list: the form to add one is its first row, each model a row. */}
       <div className="divide-y divide-border rounded-lg border border-border">
@@ -324,7 +329,7 @@ const AuthorizedModelsSection: React.FC<{ config: AIConfig }> = ({ config }) => 
           <Skeleton className="h-3.5 w-1/3 rounded" />
         </div>
       ) : loadFailed && models.length === 0 ? (
-        <ErrorState compact subject="the authorised models" detail={loadFailed} onRetry={() => void load()} />
+        <ErrorState compact subject="the authorised models" subjectKey="errorLoadTheAuthorisedModels" detail={loadFailed} onRetry={() => void load()} />
       ) : models.length === 0 ? (
         <EmptyState
           icon={Sparkles}
@@ -364,13 +369,13 @@ const AuthorizedModelsSection: React.FC<{ config: AIConfig }> = ({ config }) => 
                     aria-label={i18nT("editTokenLimitsFor", { value0: (m.label || m.model) })}
                   >
                     <SlidersHorizontal className="h-3.5 w-3.5" />
-                    {m.context_window_tokens > 0 ? i18nT("context", { value0: (formatTokens(m.context_window_tokens)) }) : "Limits"}
+                    {m.context_window_tokens > 0 ? i18nT("context", { value0: (formatTokens(m.context_window_tokens)) }) : i18nT("modelLimits")}
                   </Button>
                   <InstantSwitch
                     checked={m.enabled}
                     disabled={busy}
                     onSave={(v) => handleToggle(m, v)}
-                    what={(v) => `${m.label || m.model} is ${v ? "offered" : "no longer offered"}`}
+                    what={(v) => (v ? i18nT("modelOfferedState", { model: m.label || m.model }) : i18nT("modelNoLongerOffered", { model: m.label || m.model }))}
                     aria-label={i18nT("offer", { value0: (m.label || m.model) })}
                   />
                   <Button

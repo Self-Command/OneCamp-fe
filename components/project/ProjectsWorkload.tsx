@@ -221,7 +221,7 @@ export function ProjectsWorkload({ projects, compact = false, tools }: { project
       <div className={frame}>
         {toolsRow()}
         <WorkState>
-          <ErrorState subject="the workload" onRetry={() => void mutate()} />
+          <ErrorState subject="the workload" subjectKey="errorLoadTheWorkload" onRetry={() => void mutate()} />
         </WorkState>
       </div>
     )
@@ -248,9 +248,9 @@ export function ProjectsWorkload({ projects, compact = false, tools }: { project
   const tabStop = active && filled.includes(active) ? active : (filled[0] ?? null)
 
   const explainer = [
-    measure === "hours" ? "A task's estimate is spread over the working days it runs." : "A task counts in each week it runs, from its start to its due date.",
-    data?.truncated ? "Only the latest-due 5,000 tasks are counted." : "",
-    unestimated > 0 ? `${unestimated} ${unestimated === 1 ? "task has" : "tasks have"} no estimate yet, so ${unestimated === 1 ? "it isn't" : "they aren't"} counted.` : "",
+    i18nT(measure === "hours" ? "workloadExplainerHours" : "workloadExplainerTasks"),
+    data?.truncated ? i18nT("workloadTruncated") : "",
+    unestimated > 0 ? i18nT("workloadUnestimated", { count: unestimated }) : "",
   ]
     .filter(Boolean)
     .join(" ")
@@ -259,8 +259,8 @@ export function ProjectsWorkload({ projects, compact = false, tools }: { project
   const overLine = overs.length
     ? {
         key: overs[0].r.key,
-        name: displayNameOf(overs[0].r.person) || "Someone",
-        when: overs[0].w === 0 ? "this week" : "next week",
+        name: displayNameOf(overs[0].r.person) || i18nT("someone"),
+        when: i18nT(overs[0].w === 0 ? "thisWeek" : "nextWeekLower"),
         value: formatLoad(overs[0].r.loads[overs[0].w] ?? 0, measure),
         capacity: formatLoad(overs[0].r.capacities[overs[0].w] ?? 0, measure),
         more: overs.length - 1,
@@ -297,7 +297,7 @@ export function ProjectsWorkload({ projects, compact = false, tools }: { project
             {(["room", "full", "over"] as const).map((l) => (
               <span key={l} className="flex items-center gap-1.5">
                 <span data-swatch="" className="size-2 rounded-[2px]" style={{ background: FILL[l] }} />
-                {l === "room" ? "Room" : l === "full" ? "Full" : "Over"}
+                {i18nT(l === "room" ? "workloadRoom" : l === "full" ? "workloadFull" : "workloadOver")}
               </span>
             ))}
           </div>
@@ -408,7 +408,13 @@ export function ProjectsWorkload({ projects, compact = false, tools }: { project
                         row={row}
                         tasks={tasks}
                         week={i}
-                        when={i < 2 ? weekLabel(weeks[i], i, today).toLowerCase() : `the week of ${weekLabel(weeks[i], i, today)}`}
+                        when={
+                          i === 0
+                            ? i18nT("thisWeek")
+                            : i === 1
+                              ? i18nT("nextWeekLower")
+                              : i18nT("weekOfDate", { date: weekLabel(weeks[i], i, today) })
+                        }
                         cell={`${r}:${i + 1}`}
                         id={`${row.key}:${i + 1}`}
                         tabStop={tabStop}
@@ -493,12 +499,16 @@ function Capacity({
   const current = hours ? person.hours : person.capacity
   const isSet = hours ? person.hours_set : person.capacity_set
   const max = hours ? 168 : 100
-  const unit = hours ? "hours" : "tasks"
+  const unit = hours ? i18nT("hours") : i18nT("tasks")
   const [open, setOpen] = useState(false)
   const [value, setValue] = useState(String(current))
   const id = useId()
-  const label = hours ? `${current}h / wk` : `${current} / wk`
-  const sentence = hours ? `${displayNameOf(person)} works ${current} hours a week` : `${displayNameOf(person)} takes on ${current} tasks a week`
+  const label = hours
+    ? i18nT("capacityLabelHours", { count: current })
+    : i18nT("capacityLabelTasks", { count: current })
+  const sentence = hours
+    ? i18nT("capacityWorksHours", { name: displayNameOf(person), count: current })
+    : i18nT("capacityTakesTasks", { name: displayNameOf(person), count: current })
   if (!person.can_edit_capacity) {
     return (
       <span className="shrink-0 text-xs tabular-nums text-muted-foreground" title={i18nT("theyOrAWorkspaceAdmin", { value0: (sentence) })}>
@@ -596,8 +606,11 @@ function WeekCell({ row, tasks, week, when, ...rest }: CellProps & { tasks: Work
   const away = row.awayDays[week] ?? 0
   const value = row.loads[week] ?? 0
   const load = loadOf(value, capacity)
-  const count = `${tasks.length} ${tasks.length === 1 ? "task" : "tasks"}`
-  const amount = measure === "hours" ? `${formatLoad(value, measure)} estimated across ${count}` : count
+  const count = i18nT(tasks.length === 1 ? "taskCountOne" : "taskCountMany", { value0: tasks.length })
+  const amount =
+    measure === "hours"
+      ? i18nT("workloadEstimatedAcross", { hours: formatLoad(value, measure), count: tasks.length })
+      : count
   if (tasks.length === 0) {
     // A week off says so; otherwise there's nothing to show.
     return away >= 5 ? (
@@ -617,7 +630,7 @@ function WeekCell({ row, tasks, week, when, ...rest }: CellProps & { tasks: Work
       label={cellLabel(row, week, when, measure)}
       summary={
         capacity === null ? (
-          `${amount} nobody has`
+          i18nT("workloadNobodyHas", { amount })
         ) : (
           <>
             {amount}{i18nT("againstThe")}{" "}{measure === "hours" ? i18nT("hoursTheyWork", { value0: (capacity) }) : i18nT("theyTakeOn", { value0: (capacity) })}{" "}
@@ -636,7 +649,7 @@ function WeekCell({ row, tasks, week, when, ...rest }: CellProps & { tasks: Work
       {measure === "hours" && value === 0 ? <Unestimated tasks={tasks.length} /> : formatLoad(value, measure)}
       {away > 0 && (
         <span aria-hidden className="absolute right-0.5 top-0 text-2xs font-normal text-muted-foreground">
-          {away >= 5 ? "off" : `−${away}d`}
+          {away >= 5 ? i18nT("workloadOff") : i18nT("workloadAwayDays", { count: away })}
         </span>
       )}
     </TasksPopover>
@@ -648,9 +661,12 @@ function OverdueCell({ row, weeks, ...rest }: CellProps & { weeks: Date[] }) {
   
   const tasks = row.overdue
   if (tasks.length === 0) return <Empty />
-  const who = row.person ? row.person.user_name : "Nobody"
-  const count = `${tasks.length} ${tasks.length === 1 ? "task" : "tasks"}`
-  const hours = rest.measure === "hours" ? ` (${formatLoad(row.overdueLoad, "hours")} estimated)` : ""
+  const who = row.person ? row.person.user_name : i18nT("nobody")
+  const count = i18nT(tasks.length === 1 ? "taskCountOne" : "taskCountMany", { value0: tasks.length })
+  const hours =
+    rest.measure === "hours"
+      ? i18nT("workloadEstimatedHours", { hours: formatLoad(row.overdueLoad, "hours") })
+      : ""
   return (
     <TasksPopover
       {...rest}
@@ -660,7 +676,7 @@ function OverdueCell({ row, weeks, ...rest }: CellProps & { weeks: Date[] }) {
       weeks={weeks}
       title={i18nT("overdue4")}
       label={i18nT("overdue3", { value0: (who), value1: (count), value2: (hours) })}
-      summary={`${count} open, due before this week${hours}`}
+      summary={i18nT("overdueWorkSummary", { count: tasks.length, hours })}
       hint={i18nT("bringOneToNextWeek")}
       kind="overdue"
       meter={null}
@@ -705,7 +721,8 @@ function TasksPopover({
   meter: { load: Load; share: number } | null
   children: ReactNode
 }) {
-  const who = row.person ? row.person.user_name : "Nobody"
+  const { t: i18nT } = useTranslation()
+  const who = row.person ? row.person.user_name : i18nT("nobody")
   return (
     <Popover>
       <PopoverTrigger asChild>
@@ -742,7 +759,7 @@ function TasksPopover({
           <span className="relative leading-4">
             {children}
             {/* Over says so in words too, beside its number. */}
-            {meter?.load === "over" ? <span className="font-[450]"> over</span> : null}
+            {meter?.load === "over" ? <span className="font-[450]">{i18nT("workloadOverSuffix")}</span> : null}
           </span>
         </button>
       </PopoverTrigger>
@@ -785,7 +802,7 @@ function TaskLine({
   
   const span = spanOf(t)
   const by = weeks ? weeksToNextWeek(t, weeks) : 1
-  const move = weeks ? "Bring it to next week" : "A week later"
+  const move = i18nT(weeks ? "bringToNextWeek" : "aWeekLaterMove")
   return (
     <li className="flex items-start gap-2 px-3 py-1.5 hover:bg-muted/50">
       <span aria-hidden className={cn("mt-1.5 h-2 w-2 shrink-0 rounded-full", dotColor(t, STATUSES))} />
@@ -873,7 +890,7 @@ function GiveTo({ t, week, people, measure, onGive }: { t: WorkloadTask; week: n
                         load === "over" ? "text-danger-ink" : load === "full" ? "text-foreground" : "text-muted-foreground",
                       )}
                     >
-                      {(r.awayDays[week] ?? 0) >= 5 ? "away" : `${formatLoad(n, measure)}/${measure === "hours" ? `${cap}h` : cap}`}
+                      {(r.awayDays[week] ?? 0) >= 5 ? i18nT("workloadAwayTag") : `${formatLoad(n, measure)}/${measure === "hours" ? `${cap}h` : cap}`}
                     </span>
                   </CommandItem>
                 )

@@ -78,7 +78,7 @@ const AgentActiveWorkPanel: React.FC<{ title?: string; className?: string }> = (
 
   // No flash on first load; hide entirely when there's no active work so the
   // panel only appears when a teammate is actually busy or blocked.
-  if (failed && !items?.length) return <ErrorState compact className={className} subject="the agents at work now" onRetry={() => void load()} retrying={loading} />
+  if (failed && !items?.length) return <ErrorState compact className={className} subject="the agents at work now" subjectKey="errorLoadTheAgentsAtWorkNow" onRetry={() => void load()} retrying={loading} />
   if (items === null) return null
   if (items.length === 0) return null
 

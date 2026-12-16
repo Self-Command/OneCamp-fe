@@ -62,15 +62,24 @@ const AiUsageIndicator: React.FC<{ refreshSignal?: number; variant?: "inline" | 
   const pct = hasCap ? Math.min(100, Math.round((used / limit) * 100)) : 0
   const near = hasCap && pct >= 80
   const title = hasCap
-    ? `Your AI usage today: ${used.toLocaleString()} / ${limit.toLocaleString()} tokens (${pct}%). Resets at midnight UTC.`
-    : `Your AI usage today: ${used.toLocaleString()} tokens. Resets at midnight UTC.`
+    ? i18nT("aiUsageCap", {
+        defaultValue: `Your AI usage today: ${used.toLocaleString()} / ${limit.toLocaleString()} tokens (${pct}%). Resets at midnight UTC.`,
+        value0: used.toLocaleString(),
+        value1: limit.toLocaleString(),
+        value2: pct,
+      })
+    : i18nT("aiUsageNoCap", {
+        defaultValue: `Your AI usage today: ${used.toLocaleString()} tokens. Resets at midnight UTC.`,
+        value0: used.toLocaleString(),
+      })
 
   if (variant === "menu") {
     return (
       <div className="px-2 pb-2 pt-1.5" title={title} data-ai-usage="">
         <p className={`text-meta tabular-nums ${near ? "text-warning-ink" : "text-ink-2"}`}>
           {fmtTokens(used)}
-          {hasCap ? i18nT("of2", { value0: (fmtTokens(limit)) }) : ""} today
+          {hasCap ? i18nT("of2", { value0: (fmtTokens(limit)) }) : ""}
+          {i18nT("aiUsageTodaySuffix", { defaultValue: " today" })}
         </p>
         {hasCap ? (
           <span className="mt-1.5 block h-1 w-16 overflow-hidden rounded-full bg-press" aria-hidden>
@@ -93,7 +102,8 @@ const AiUsageIndicator: React.FC<{ refreshSignal?: number; variant?: "inline" | 
       aria-label={title}
     >
       {fmtTokens(used)}
-      {hasCap ? `/${fmtTokens(limit)}` : ""} today
+      {hasCap ? `/${fmtTokens(limit)}` : ""}
+      {i18nT("aiUsageTodaySuffix", { defaultValue: " today" })}
     </span>
   )
 }

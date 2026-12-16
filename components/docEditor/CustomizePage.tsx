@@ -17,10 +17,10 @@ import { useBacklinksShown } from "./chrome/backlinksPref"
 import { usePageFacts } from "./chrome/pageFacts"
 import { useDoc } from "./chrome/useDoc"
 
-const FONTS: { value: "" | "serif" | "mono"; label: string; family: string }[] = [
-  { value: "", label: "Default", family: "var(--font-sans)" },
-  { value: "serif", label: "Serif", family: 'ui-serif, "Iowan Old Style", Charter, Georgia, serif' },
-  { value: "mono", label: "Mono", family: "var(--font-mono), ui-monospace, monospace" },
+const FONTS: { value: "" | "serif" | "mono"; label: string; labelKey?: string; family: string }[] = [
+  { value: "", label: "Default", labelKey: "default2", family: "var(--font-sans)" },
+  { value: "serif", label: "Serif", labelKey: "fontSerif", family: 'ui-serif, "Iowan Old Style", Charter, Georgia, serif' },
+  { value: "mono", label: "Mono", labelKey: "fontMono", family: "var(--font-mono), ui-monospace, monospace" },
 ]
 
 function Row({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
@@ -101,7 +101,7 @@ export default function CustomizePage({ docId, onClose }: { docId: string; onClo
               <span aria-hidden="true" className="text-2xl" style={{ fontFamily: f.family }}>
                 Ag
               </span>
-              <span className="text-meta">{f.label}</span>
+              <span className="text-meta">{f.labelKey ? i18nT(f.labelKey, { defaultValue: f.label }) : f.label}</span>
             </RadioGroupPrimitive.Item>
           ))}
         </RadioGroupPrimitive.Root>

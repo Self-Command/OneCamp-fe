@@ -110,7 +110,7 @@ export function ProjectUpdates({ projectId, projectName }: { projectId: string; 
         </div>
       ) : isError ? (
         <WorkState>
-          <ErrorState subject="this project's updates" onRetry={() => void retry()} />
+          <ErrorState subject="this project's updates" subjectKey="errorLoadThisProjectSUpdates" onRetry={() => void retry()} />
         </WorkState>
       ) : updates.length === 0 ? (
         canPost ? (

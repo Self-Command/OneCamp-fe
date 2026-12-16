@@ -205,7 +205,7 @@ export const ImportErrorsDialog: React.FC<Props> = ({ jobId, open, onOpenChange 
           {loading && rows.length === 0 ? (
             <ErrorRowsSkeleton />
           ) : failed === "first" ? (
-            <ErrorState compact subject="the error log" onRetry={() => void load(0)} retrying={loading} />
+            <ErrorState compact subject="the error log" subjectKey="errorLoadTheErrorLog" onRetry={() => void load(0)} retrying={loading} />
           ) : rows.length === 0 ? (
             <EmptyLog choice={severity} />
           ) : (

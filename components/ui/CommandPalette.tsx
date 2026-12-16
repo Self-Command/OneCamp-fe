@@ -219,6 +219,14 @@ function aiSourceIcon(source: UnifiedSource) {
 
 type Hold = ReturnType<typeof holdStore>
 const NO_BACK: Partial<ReturnFocus> = {}
+const GROUP_LABEL_KEYS: Record<string, string> = {
+  Navigate: "navGroupNavigate",
+  Create: "create",
+  Settings: "settings",
+  Admin: "admin",
+  View: "view",
+}
+const groupLabel = (group: string, t: (key: string) => string) => (GROUP_LABEL_KEYS[group] ? t(GROUP_LABEL_KEYS[group]) : group)
 
 /**
  * Its close focus (components/ui/returnFocus) and the hold its sweep follows
@@ -491,7 +499,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
 
   const splitRun = useSplitActions()
 
-  const commands: PaletteCommand[] = React.useMemo(() => {
+  const commands: PaletteCommand[] = (() => {
     const base: PaletteCommand[] = [
       // Navigation
       {
@@ -554,7 +562,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       },
       {
         id: "nav-boards",
-        label: "Boards",
+        label: i18nT("whiteboardsNav"),
         keywords: ["boards", "canvas", "whiteboard", "diagram", "miro"],
         // The board glyph the sidebar's Boards and every board row use; it was
         // the page glyph, so Boards read as a second Docs.
@@ -612,7 +620,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       },
       {
         id: "nav-recordings",
-        label: "Recordings",
+        label: i18nT("meetingNotesNav"),
         keywords: ["recordings", "calls", "videos"],
         icon: <Monitor className="h-4 w-4" />,
         group: "Navigate",
@@ -620,7 +628,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       },
       {
         id: "nav-search",
-        label: "Search everything",
+        label: i18nT("searchEverythingCommand"),
         keywords: ["search", "find", "global"],
         icon: <Search className="h-4 w-4" />,
         group: "Navigate",
@@ -683,7 +691,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       },
       {
         id: "create-event",
-        label: "Create calendar event",
+        label: i18nT("createCalendarEventCommand"),
         keywords: ["new event", "add event", "meeting"],
         icon: <Plus className="h-4 w-4" />,
         group: "Create",
@@ -691,7 +699,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       },
       {
         id: "create-dm",
-        label: "Start a direct message",
+        label: i18nT("startDirectMessageCommand"),
         keywords: ["new dm", "start chat", "message"],
         icon: <Plus className="h-4 w-4" />,
         group: "Create",
@@ -700,7 +708,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       {
         id: "start-instant-meeting",
         featureKey: FEATURE_CALLS,
-        label: "Start instant meeting",
+        label: i18nT("startInstantMeetingCommand"),
         keywords: ["meeting", "meet", "call", "video", "guest", "instant", "invite"],
         icon: <Plus className="h-4 w-4" />,
         group: "Create",
@@ -719,7 +727,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       // GitHub
       {
         id: "github-integrations",
-        label: "GitHub integrations",
+        label: i18nT("githubIntegrationsCommand"),
         keywords: ["github", "git", "repos", "integrations"],
         icon: <GitBranch className="h-4 w-4" />,
         group: "GitHub",
@@ -730,7 +738,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       {
         id: "ai-ask",
         featureKey: FEATURE_AI,
-        label: "Ask AI Second Brain",
+        label: i18nT("askAiSecondBrainCommand"),
         keywords: ["ai", "ask", "second brain", "gpt"],
         icon: <Sparkles className="h-4 w-4" />,
         group: "AI",
@@ -739,7 +747,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       {
         id: "ai-memory",
         featureKey: FEATURE_AI,
-        label: "Workspace Memory",
+        label: i18nT("workspaceMemoryCommand"),
         keywords: ["ai", "memory", "decisions", "commitments", "open questions", "knowledge"],
         icon: <Sparkles className="h-4 w-4" />,
         group: "AI",
@@ -748,7 +756,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       {
         id: "ai-extract-tasks",
         featureKey: FEATURE_AI,
-        label: "Create tasks from a conversation",
+        label: i18nT("createTasksFromConversationCommand"),
         keywords: ["tasks", "action items", "extract", "todo", "follow up", "ai", "convert", "meeting notes"],
         icon: <Sparkles className="h-4 w-4" />,
         group: "AI",
@@ -820,7 +828,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       {
         id: "agents",
         featureKey: FEATURE_AI,
-        label: "AI agents",
+        label: i18nT("aiAgentsCommand"),
         keywords: ["agents", "ai agent", "automation", "bot", "assistant", "build agent"],
         icon: <Sparkles className="h-4 w-4" />,
         group: "Settings",
@@ -830,7 +838,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       {
         id: "my-assistants",
         featureKey: FEATURE_AI,
-        label: "Connect your AI assistant",
+        label: i18nT("connectYourAssistantsCommand"),
         keywords: ["assistant", "chatgpt", "claude", "grok", "muse", "cursor", "connect", "mcp", "my ai", "disconnect"],
         icon: <Bot className="h-4 w-4" />,
         group: "Settings",
@@ -885,7 +893,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       },
       {
         id: "admin-teams",
-        label: "Manage teams",
+        label: i18nT("manageTeamsCommand"),
         keywords: ["teams", "groups"],
         icon: <ClipboardList className="h-4 w-4" />,
         group: "Admin",
@@ -894,7 +902,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       },
       {
         id: "admin-webhooks",
-        label: "Manage webhooks",
+        label: i18nT("manageWebhooksCommand"),
         keywords: ["webhooks", "integrations", "api"],
         icon: <Zap className="h-4 w-4" />,
         group: "Admin",
@@ -922,7 +930,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       },
       {
         id: "view-focus",
-        label: "Focus: this view alone",
+        label: i18nT("focusThisViewCommand"),
         keywords: ["focus", "maximize", "zen", "one view", "split"],
         icon: <Maximize2 className="h-4 w-4" />,
         group: "View",
@@ -931,7 +939,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       },
       {
         id: "view-move-left",
-        label: "Move this view left",
+        label: i18nT("moveViewLeftCommand"),
         keywords: ["move", "rearrange", "reorder", "left", "split", "side by side", "pane"],
         icon: <ArrowLeft className="h-4 w-4" />,
         group: "View",
@@ -940,7 +948,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       },
       {
         id: "view-move-right",
-        label: "Move this view right",
+        label: i18nT("moveViewRightCommand"),
         keywords: ["move", "rearrange", "reorder", "right", "split", "side by side", "pane"],
         icon: <ArrowRight className="h-4 w-4" />,
         group: "View",
@@ -976,7 +984,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       // messages, while Change theme… sat in Suggested, out of reach.
       {
         id: "page-theme",
-        label: "Change theme…",
+        label: i18nT("changeThemeCommand"),
         keywords: ["theme", "dark", "light", "dark mode", "light mode", "colour", "color", "appearance", "night"],
         icon: <Moon className="h-4 w-4" />,
         group: "Settings",
@@ -1004,7 +1012,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
       if (cmd.featureKey && features?.[cmd.featureKey] !== true) return false
       return true
     })
-  }, [router, dispatch, isAdmin, can, features, pathname, splitRun, splitOn, sideBySide, isPhone])
+  })()
 
   // What the open surfaces offer (lib/ui/paletteEntries): the open doc's
   // actions (Version history, Full width, Export…), the open task's (its
@@ -1108,7 +1116,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
     rows.push({ id: "page-pause", label: i18nT("pauseNotifications2"), icon: <BellOff className="h-4 w-4" />, run: () => pushPage("pause") })
     const invite = byId("invite-people")
     if (invite) rows.push({ id: invite.id, label: invite.label, icon: <UserPlus className="h-4 w-4" />, run: () => runCommand(invite.action) })
-    rows.push({ id: "page-theme", label: "Change theme…", icon: <Moon className="h-4 w-4" />, run: () => pushPage("theme") })
+    rows.push({ id: "page-theme", label: i18nT("changeThemeCommand"), icon: <Moon className="h-4 w-4" />, run: () => pushPage("theme") })
     return rows
   }, [commands, runCommand, pushPage])
 
@@ -1138,9 +1146,9 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
           onSelect={() => (cmd.page ? pushPage(cmd.page) : runCommand(cmd.action))}
           icon={commandMark(cmd.id, cmd.icon)}
           label={highlight(cmd.label, query)}
-          meta={cmd.group}
+          meta={groupLabel(cmd.group, i18nT)}
           keys={cmd.keys ?? commandKeys(cmd.id)}
-          peek={{ title: cmd.label, kind: cmd.group }}
+          peek={{ title: cmd.label, kind: groupLabel(cmd.group, i18nT) }}
         />
       ))}
     </CommandGroup>
@@ -1360,23 +1368,23 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
   const footer =
     mode === "ask" ? (
       <>
-        <span><kbd className="kbd">⏎</kbd> ask</span>
+        <span><kbd className="kbd">⏎</kbd> {i18nT("footerAsk")}</span>
         <span><kbd className="kbd">{modKey}</kbd><kbd className="kbd">⏎</kbd> {i18nT("continueInTheAIPanel")}</span>
         <span className="ml-auto"><kbd className="kbd">Tab</kbd> {i18nT("backToSearch")}</span>
       </>
     ) : page ? (
       <>
-        <span><kbd className="kbd">⌫</kbd> back</span>
-        <span><kbd className="kbd">1</kbd>–<kbd className="kbd">9</kbd> choose</span>
-        <span className="ml-auto"><kbd className="kbd">Esc</kbd> close</span>
+        <span><kbd className="kbd">⌫</kbd> {i18nT("footerBack")}</span>
+        <span><kbd className="kbd">1</kbd>–<kbd className="kbd">9</kbd> {i18nT("footerChoose")}</span>
+        <span className="ml-auto"><kbd className="kbd">Esc</kbd> {i18nT("footerClose")}</span>
       </>
     ) : (
       <>
-        <span><kbd className="kbd">↑</kbd><kbd className="kbd">↓</kbd> move</span>
-        <span><kbd className="kbd">⏎</kbd> open</span>
+        <span><kbd className="kbd">↑</kbd><kbd className="kbd">↓</kbd> {i18nT("footerMove")}</span>
+        <span><kbd className="kbd">⏎</kbd> {i18nT("footerOpen")}</span>
         {splitOn && <span><kbd className="kbd">{modKey}</kbd><kbd className="kbd">⏎</kbd> {i18nT("openBeside")}</span>}
         {scope && <span><kbd className="kbd">⌫</kbd> {i18nT("searchEverything")}</span>}
-        <span className="ml-auto"><kbd className="kbd">Esc</kbd> close</span>
+        <span className="ml-auto"><kbd className="kbd">Esc</kbd> {i18nT("footerClose")}</span>
       </>
     )
 
@@ -1413,7 +1421,9 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
             <div className="palette-input-row" data-mode={mode}>
               {page ? (
                 <>
-                  <span className="palette-crumb">{pageCrumb(page)}</span>
+                  <span className="palette-crumb">
+                    {typeof page === "string" ? i18nT(page === "theme" ? "theme" : "pauseNotifications") : pageCrumb(page)}
+                  </span>
                   <ChevronRight className="h-3.5 w-3.5 shrink-0 text-ink-3" aria-hidden="true" />
                 </>
               ) : mode === "ask" ? (
@@ -1454,7 +1464,19 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
                   }
                   setInputValue(v)
                 }}
-                placeholder={page ? pagePlaceholder(page) : mode === "ask" ? "Ask about your workspace…" : scope ? i18nT("search4", { value0: (scopeWords(scope).plural) }) : aiAvailable ? "Search, jump, or ask…" : "Search or jump to…"}
+                placeholder={
+                  page
+                    ? typeof page === "string"
+                      ? i18nT(page === "theme" ? "paletteChooseTheme" : "palettePauseFor")
+                      : pagePlaceholder(page)
+                    : mode === "ask"
+                      ? i18nT("paletteAsk")
+                      : scope
+                        ? i18nT("search4", { value0: scopeWords(scope).plural })
+                        : aiAvailable
+                          ? i18nT("paletteSearchAsk")
+                          : i18nT("paletteSearchJump")
+                }
                 // A placeholder wider than the field (a page's beside its chip and Cancel at 390) ends in an
                 // ellipsis rather than stopping mid-word: one rule for every page and mode.
                 className="palette-input text-ellipsis"
@@ -1910,13 +1932,14 @@ const PaletteHitRows = React.memo(function PaletteHitRows({
   selfId: string | undefined
   onSelect: (result: SearchResult) => void
 }) {
+  const { t: i18nT } = useTranslation()
   const botKinds = useBotKindMap()
   const keys = React.useMemo(() => searchResultKeys(hits), [hits])
   return React.useMemo(() => {
     if (hits.length === 0) {
       return (
         <div role="status" className="px-3 py-2 text-sm text-ink-3">
-          Searching…
+          {i18nT("searching")}
         </div>
       )
     }
@@ -2002,7 +2025,7 @@ function Keys({ keys }: { keys: string }) {
     return (
       <span data-kbd-hint="" className="palette-keys" aria-label={i18nT("gThen", { value0: (parts[1]) })}>
         <kbd className="kbd">G</kbd>
-        <span className="text-3xs text-ink-3">then</span>
+        <span className="text-3xs text-ink-3">{i18nT("keyThen")}</span>
         <kbd className="kbd">{parts[1]}</kbd>
       </span>
     )
@@ -2119,11 +2142,10 @@ interface ChoicePage {
 
 type PalettePage = "theme" | "pause" | ChoicePage
 
-const PAGE_CRUMB: Record<"theme" | "pause", string> = { theme: "Theme", pause: "Pause notifications" }
 const PAGE_PLACEHOLDER: Record<"theme" | "pause", string> = { theme: "Choose a theme…", pause: "Pause for…" }
 
 function pageCrumb(page: PalettePage): string {
-  return typeof page === "string" ? PAGE_CRUMB[page] : page.label.replace(/…$/, "")
+  return typeof page === "string" ? "" : page.label.replace(/…$/, "")
 }
 
 function pagePlaceholder(page: PalettePage): string {

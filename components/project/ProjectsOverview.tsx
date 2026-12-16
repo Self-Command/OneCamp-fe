@@ -77,6 +77,15 @@ const isFilter = (v: unknown): v is OverviewFilter => v === "all" || v === "atte
 type Grouping = "auto" | "team" | "health" | "none"
 const isGrouping = (v: unknown): v is Grouping => v === "auto" || v === "team" || v === "health" || v === "none"
 const href = (p: ProjectOverview) => `${app_project_path}/${p.project_uuid}`
+const HEALTH_LABEL_KEYS: Record<string, string> = {
+  on_track: "healthOnTrack",
+  at_risk: "healthAtRisk",
+  off_track: "healthOffTrack",
+  on_hold: "healthOnHold",
+  done: "healthDone",
+  "": "noUpdate",
+}
+const healthLabel = (health: string, t: (key: string) => string) => (health ? t(HEALTH_LABEL_KEYS[health] ?? health) : t("noUpdate"))
 
 const DAY = 86_400_000
 /** No update for this long counts as needing attention: a project gone quiet. */
@@ -88,19 +97,26 @@ const STALE_DAYS = 14
  * nobody has written about in two weeks. None when it is fine, so the dot
  * never shows without a reason.
  */
-export function attentionOf(p: ProjectOverview, now = Date.now()): { tone: "danger" | "sun"; reason: string } | null {
+export function attentionOf(
+  p: ProjectOverview,
+  now = Date.now(),
+  t?: (key: string, options?: Record<string, string | number>) => string,
+): { tone: "danger" | "sun"; reason: string } | null {
   const reasons: string[] = []
   let tone: "danger" | "sun" = "sun"
   if (p.overdue > 0) {
-    reasons.push(`${p.overdue} ${p.overdue === 1 ? "task" : "tasks"} overdue`)
+    reasons.push(t ? t("overdueTaskCount", { count: p.overdue }) : `${p.overdue} ${p.overdue === 1 ? "task" : "tasks"} overdue`)
     tone = "danger"
   }
   if (p.health === "off_track") {
-    reasons.push("Off track")
+    reasons.push(t ? t("healthOffTrack") : "Off track")
     tone = "danger"
-  } else if (p.health === "at_risk") reasons.push("At risk")
+  } else if (p.health === "at_risk") reasons.push(t ? t("healthAtRisk") : "At risk")
   const updated = p.updated_at ? Date.parse(p.updated_at) : NaN
-  if (Number.isFinite(updated) && now - updated > STALE_DAYS * DAY) reasons.push(`No update for ${Math.floor((now - updated) / DAY)} days`)
+  if (Number.isFinite(updated) && now - updated > STALE_DAYS * DAY) {
+    const days = Math.floor((now - updated) / DAY)
+    reasons.push(t ? t("noUpdateForDays", { count: days }) : `No update for ${days} days`)
+  }
   return reasons.length ? { tone, reason: reasons.join(" · ") } : null
 }
 
@@ -109,14 +125,14 @@ function Counts({ p }: { p: ProjectOverview }) {
     const { t: i18nT } = useTranslation();
   
   if (p.open + p.done === 0) return <span className="text-ink-3">{i18nT("noTasksYet")}</span>
-  if (p.open === 0) return <span className="text-ink-2">{i18nT("all")}{" "}{p.done} done</span>
+  if (p.open === 0) return <span className="text-ink-2">{i18nT("allTasksDone", { count: p.done })}</span>
   return (
     <span className="text-ink-2">
-      {p.open} open
+      {i18nT("openTaskCount", { count: p.open })}
       {p.overdue > 0 && (
         <>
           <span className="text-ink-4"> · </span>
-          <span className="text-danger-ink">{p.overdue} late</span>
+          <span className="text-danger-ink">{i18nT("lateTaskCount", { count: p.overdue })}</span>
         </>
       )}
     </span>
@@ -195,7 +211,7 @@ function Ends({ p, now, before }: { p: ProjectOverview; now: Date; before?: Reac
 function AttentionDot({ p }: { p: ProjectOverview }) {
     const { t: i18nT } = useTranslation();
   
-  const a = attentionOf(p)
+  const a = attentionOf(p, Date.now(), i18nT)
   if (!a) return null
   return (
     <span
@@ -370,6 +386,7 @@ function MobileRow({ p, now, next, forecasts }: { p: ProjectOverview; now: Date;
 
 /** The quiet column header (W39): 32 px, 12/510 ink-3, sticky, a hairline under it; a sortable one shows its chevron on hover. */
 function Header({ sort, onSort }: { sort: Sort; onSort: (s: Sort) => void }) {
+  const { t: i18nT } = useTranslation()
   const head = (label: string, s?: Sort, gives?: string) =>
     s ? (
       <button
@@ -387,12 +404,12 @@ function Header({ sort, onSort }: { sort: Sort; onSort: (s: Sort) => void }) {
   return (
     <div role="row" data-projects-head="" className={cn(COLUMNS, "sticky top-0 z-10 h-8 border-b border-line bg-sheet text-xs font-[510] text-ink-3")}>
       <span />
-      {head("Project", "name")}
-      {head("Health", "attention", GIVES.health)}
-      {head("Progress", "progress")}
-      {head("Target", "target", GIVES.target)}
-      {head("Forecast", undefined, GIVES.forecast)}
-      {head("Tasks", "updated", GIVES.tasks)}
+      {head(i18nT("project"), "name")}
+      {head(i18nT("health"), "attention", GIVES.health)}
+      {head(i18nT("progress2"), "progress")}
+      {head(i18nT("target"), "target", GIVES.target)}
+      {head(i18nT("forecastColumn"), undefined, GIVES.forecast)}
+      {head(i18nT("tasks"), "updated", GIVES.tasks)}
     </div>
   )
 }
@@ -666,7 +683,7 @@ export function ProjectsOverview() {
   if (facets.health.length)
     chips.push({
       key: "health",
-      text: i18nT("healthIs", { value0: (facets.health.map((h) => HEALTH_FACETS.find((x) => x.value === h)?.label ?? h).join(", ")) }),
+      text: i18nT("healthIs", { value0: (facets.health.map((h) => healthLabel(h, i18nT)).join(", ")) }),
       clear: () => setFacets({ ...facets, health: [] }),
     })
   if (facets.teams.length)
@@ -717,7 +734,7 @@ export function ProjectsOverview() {
   const groups = useMemo(() => {
     const by = grouping === "auto" ? (teams.length > 1 ? "team" : "none") : grouping
     if (by === "none") return [{ key: "all", name: "", items: shown }]
-    const keyOf = (p: ProjectOverview) => (by === "team" ? p.project_team?.team_name || "No team" : (p.health ?? ""))
+    const keyOf = (p: ProjectOverview) => (by === "team" ? p.project_team?.team_name || i18nT("noTeam") : (p.health ?? ""))
     const map = new Map<string, ProjectOverview[]>()
     for (const p of shown) map.set(keyOf(p), [...(map.get(keyOf(p)) ?? []), p])
     const order = by === "health" ? ["off_track", "at_risk", "", "on_hold", "on_track", "done"] : [...map.keys()].sort()
@@ -725,10 +742,10 @@ export function ProjectsOverview() {
       .filter((k) => map.has(k))
       .map((k) => ({
         key: k,
-        name: by === "health" ? (HEALTHS.find((h) => h.value === k)?.label ?? "No update yet") : k,
+        name: by === "health" ? healthLabel(k, i18nT) : k,
         items: map.get(k)!,
       }))
-  }, [grouping, teams.length, shown])
+  }, [grouping, teams.length, shown, i18nT])
 
   let body: ReactNode
   if (view === "goals") {
@@ -743,7 +760,7 @@ export function ProjectsOverview() {
   } else if (isError && !projects) {
     body = (
       <WorkState>
-        <ErrorState subject="your projects" onRetry={() => void mutate()} />
+        <ErrorState subject="your projects" subjectKey="errorLoadYourProjects" onRetry={() => void mutate()} />
       </WorkState>
     )
   } else if (isLoading && projects === undefined) {
@@ -833,10 +850,14 @@ export function ProjectsOverview() {
     <p data-overview-meta="" className="h-[18px] text-xs leading-[18px] text-ink-2">
       {projects && (
         <>
-          <CountTick value={all.length} className="font-[510] text-foreground" /> {all.length === 1 ? "project" : "projects"}
+          <span className="inline-flex items-center gap-1">
+            <CountTick value={all.length} className="font-[510] text-foreground" /> {i18nT("projectCount", { count: all.length })}
+          </span>
           <span className="px-1.5 text-ink-4">·</span>
-          <CountTick value={overdue} className={cn("font-[510]", overdue > 0 ? "text-danger-ink" : "text-foreground")} />{" "}
-          <span className={cn(overdue > 0 && "text-danger-ink")}>{overdue === 1 ? "task" : "tasks"} {i18nT("overdue4")}</span>
+          <span className={cn("inline-flex items-center gap-1", overdue > 0 && "text-danger-ink")}>
+            <CountTick value={overdue} className={cn("font-[510]", overdue > 0 ? "text-danger-ink" : "text-foreground")} />{" "}
+            {i18nT("overdueTaskCount", { count: overdue })}
+          </span>
         </>
       )}
     </p>

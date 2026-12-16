@@ -95,7 +95,7 @@ export default function RingPeople({ channelId, session, selfId }: { channelId: 
   // The failure first, as the Details sheet says this read: SWR's own retries
   // load again with nothing held, and Try again shows Retrying meanwhile.
   if (!members.data && members.isError) {
-    list = <ErrorState subject="this channel's members" onRetry={() => void members.mutate()} retrying={members.isLoading} compact className="mt-2.5" />
+    list = <ErrorState subject="this channel's members" subjectKey="thisChannelSMembersLower" onRetry={() => void members.mutate()} retrying={members.isLoading} compact className="mt-2.5" />
   } else if (!members.data && members.isLoading) {
     list = (
       <div role="status" aria-label={i18nT("loadingThisChannelSMembers")} className="mt-2.5 flex flex-col gap-2">
@@ -138,7 +138,7 @@ export default function RingPeople({ channelId, session, selfId }: { channelId: 
     <InvitePanel
       label={i18nT("ringPeopleFromThisChannel")}
       icon={Phone}
-      word="Ring"
+      word={i18nT("ringPill")}
       title={i18nT("ringPeople")}
       description={i18nT("ringMembersOfThisChannel", { value0: (RING_MAX) })}
       open={open}
@@ -155,7 +155,7 @@ export default function RingPeople({ channelId, session, selfId }: { channelId: 
       }
       actions={
         <Button size="sm" onClick={() => void ring()} busy={busy} disabled={!picked.length}>
-          {picked.length ? i18nT("ring", { value0: (picked.length) }) : "Ring"}
+          {picked.length ? i18nT("ring", { value0: (picked.length) }) : i18nT("ringPill")}
         </Button>
       }
     />

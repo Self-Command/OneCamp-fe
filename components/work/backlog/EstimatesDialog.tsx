@@ -114,7 +114,7 @@ export default function EstimatesDialog({ projectId, onClose, onSaved }: { proje
           ) : null}
         </div>
       ) : read.isError ? (
-        <ErrorState compact subject="the project's estimates" onRetry={() => void read.mutate()} />
+        <ErrorState compact subject="the project's estimates" subjectKey="errorLoadTheProjectSEstimates" onRetry={() => void read.mutate()} />
       ) : (
         <div role="status" aria-label={i18nT("loadingTheProjectSEstimates")}>
           <SkeletonRows rows={5} />

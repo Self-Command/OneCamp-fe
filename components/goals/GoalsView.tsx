@@ -110,7 +110,7 @@ export function GoalsView({ compact }: { compact: boolean }) {
   if (isError && !goals) {
     body = (
       <WorkState>
-        <ErrorState subject="the goals" onRetry={() => void refresh()} />
+        <ErrorState subject="the goals" subjectKey="errorLoadTheGoals" onRetry={() => void refresh()} />
       </WorkState>
     )
   } else if (isLoading && goals === undefined) {

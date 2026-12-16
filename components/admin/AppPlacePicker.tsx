@@ -120,7 +120,7 @@ export function AppPlacePicker({
           items={items}
           label={kind === "doc" ? i18nT("docs") : i18nT("tables")}
           query={query}
-          empty={searchFailed ? <ErrorState compact subject="the docs" onRetry={retry} /> : <span className="px-2 py-3 text-sm text-muted-foreground">{empty}</span>}
+          empty={searchFailed ? <ErrorState compact subject="the docs" subjectKey="errorLoadTheDocs" onRetry={retry} /> : <span className="px-2 py-3 text-sm text-muted-foreground">{empty}</span>}
           onSelect={(item) => {
             const s = shown.find((x) => x.id === item.id)
             if (s && !isAdded(kind, s.id)) onPick({ kind, id: s.id, title: s.title })

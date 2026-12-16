@@ -54,17 +54,28 @@ import {
 import { appMutate as globalMutate } from "@/lib/swrMutate";
 import { SPEECH_SERVICE_NAME } from "@/lib/calls/speechServices"
 
+type Words = (key: string, options?: Record<string, string | number>) => string
+
 // Where a value comes from when it isn't saved here: the stored setting wins,
 // then the server's environment, then the built-in default.
 const SOURCE_NOTE: Partial<Record<string, string>> = {
     env: "From the server's environment until you change it here.",
     default: "The default until you change it here.",
 }
+const SOURCE_NOTE_KEYS: Partial<Record<string, string>> = {
+    env: "sttSourceEnv",
+    default: "sttSourceDefault",
+}
 
 const MODE_LABEL: Record<TranscriptionMode, string> = {
     frontend: "Browser",
     backend: "Server",
     off: "Off",
+}
+const MODE_LABEL_KEYS: Record<TranscriptionMode, string> = {
+    frontend: "browser",
+    backend: "transcriptionModeServer",
+    off: "uiOff",
 }
 
 const MODE_OPTIONS = (Object.keys(MODE_LABEL) as TranscriptionMode[]).map((value) => ({ value, label: MODE_LABEL[value] }))
@@ -90,12 +101,23 @@ export const MODE_DESCRIPTION: Record<TranscriptionMode, string> = {
     backend: "An agent on the server transcribes every speaker with the speech-to-text model below while captions are on in a call. Better quality, and nobody is left out. The bundled server keeps the audio on this machine; a cloud provider bills per minute.",
     off: "No live captions, and no transcript is kept for any call.",
 }
+const MODE_DESCRIPTION_KEYS: Record<TranscriptionMode, string> = {
+    frontend: "transcriptionModeBrowserDesc",
+    backend: "transcriptionModeServerDesc",
+    off: "transcriptionModeOffDesc",
+}
 
 const PROVIDER_LABEL: Record<STTProvider, string> = {
     local: "Self-hosted (runs on this server)",
     deepgram: "Deepgram",
     google: "Google Cloud Speech-to-Text",
     openai: "OpenAI-compatible (Whisper, Groq or your own)",
+}
+const STT_PROVIDER_LABEL_KEYS: Record<STTProvider, string> = {
+    local: "sttProviderLocal",
+    deepgram: "sttProviderDeepgram",
+    google: "sttProviderGoogle",
+    openai: "sttProviderOpenAI",
 }
 
 // Shown under the picker. Only the bundled option keeps the audio on the
@@ -108,6 +130,12 @@ const PROVIDER_NOTE: Record<STTProvider, React.ReactNode> = {
     google: "Meeting audio is sent to Google Cloud and billed per minute.",
     openai: "Meeting audio is sent to the endpoint you enter below. Billing depends on who runs it.",
 }
+const STT_PROVIDER_NOTE_KEYS: Record<STTProvider, string> = {
+    local: "sttProviderLocalNote",
+    deepgram: "sttProviderDeepgramNote",
+    google: "sttProviderGoogleNote",
+    openai: "sttProviderOpenAINote",
+}
 
 /** Where the model runs: the bundled server, or a provider elsewhere. */
 type Where = "server" | "provider"
@@ -115,6 +143,10 @@ const WHERE_OPTIONS = [
     { value: "server", label: "On this server" },
     { value: "provider", label: "Provider" },
 ] as const
+const WHERE_OPTION_KEYS = {
+    server: "sttWhereServer",
+    provider: "provider",
+} as const
 /** The providers somewhere else, for the picker: every one but the bundled server. */
 const CLOUD_PROVIDERS = (Object.keys(PROVIDER_LABEL) as STTProvider[]).filter((p) => p !== "local")
 
@@ -132,14 +164,14 @@ const MODEL_PLACEHOLDER: Record<STTProvider, string> = {
 }
 
 /** Where a value comes from when that isn't here, after a help line drawn on its own. */
-const sourceNote = (source: string | undefined) => {
-    const note = source ? SOURCE_NOTE[source] : undefined
+const sourceNote = (source: string | undefined, t?: Words) => {
+    const note = source ? (t && SOURCE_NOTE_KEYS[source] ? t(SOURCE_NOTE_KEYS[source]) : SOURCE_NOTE[source]) : undefined
     return note ? ` ${note}` : null
 }
 
 /** A help line, with where the value comes from when that isn't here. */
-const withSource = (help: string, source: string | undefined) =>
-    [help, source ? SOURCE_NOTE[source] : undefined].filter(Boolean).join(" ")
+const withSource = (help: string, source: string | undefined, t?: Words) =>
+    [help, source ? (t && SOURCE_NOTE_KEYS[source] ? t(SOURCE_NOTE_KEYS[source]) : SOURCE_NOTE[source]) : undefined].filter(Boolean).join(" ")
 
 /**
  * Where call audio goes, by the server's word for it (zoom-09 C2), as the
@@ -157,6 +189,37 @@ const WHERE_TODAY: Record<string, string> = {
 }
 const WHERE_NAME: Record<string, string> = { browser: "Google or Microsoft", ...SPEECH_SERVICE_NAME, custom: "your endpoint" }
 const NOT_SAVED = "Your choice wasn't saved. Try again in a moment."
+
+function modeDescription(mode: TranscriptionMode, t?: Words): string {
+    return t ? t(MODE_DESCRIPTION_KEYS[mode]) : MODE_DESCRIPTION[mode]
+}
+
+function providerNote(provider: STTProvider, t?: Words): React.ReactNode {
+    return t ? t(STT_PROVIDER_NOTE_KEYS[provider]) : PROVIDER_NOTE[provider]
+}
+
+function whereToday(where: string, t?: Words): string {
+    if (!t) return WHERE_TODAY[where] ?? WHERE_TODAY[""]
+    switch (where) {
+        case "server":
+            return t("sttAudioStaysHere")
+        case "browser":
+            return t("sttAudioLeavesBrowser")
+        case "custom":
+            return t("sttAudioLeavesCustom")
+        case "":
+            return t("sttAudioOff")
+        default:
+            return t("sttAudioLeavesTo", { name: SPEECH_SERVICE_NAME[where] ?? where })
+    }
+}
+
+function whereName(where: string, t?: Words): string {
+    if (!t) return WHERE_NAME[where] ?? where
+    if (where === "browser") return t("sttGoogleOrMicrosoft")
+    if (where === "custom") return t("sttYourEndpoint")
+    return SPEECH_SERVICE_NAME[where] ?? where
+}
 
 /**
  * Where call audio would go with these settings, by the server's own rule
@@ -189,17 +252,25 @@ type ConfigWithAgent = TranscriptionConfig & { where?: string; agent?: { running
  * alone. When the card already says captions are off because it isn't running
  * (`saidAbove`), with the command, this keeps the state and points up. Pure.
  */
-export function agentStatus(agent: ConfigWithAgent["agent"], saidAbove = false): { running: boolean; label: string; detail: string } | null {
+export function agentStatus(agent: ConfigWithAgent["agent"], saidAbove = false, t?: Words): { running: boolean; label: string; detail: string } | null {
     if (!agent) return null
     if (agent.running) {
-        return { running: true, label: "Running", detail: "The transcriber is connected and joins calls when captions are turned on." }
+        return {
+            running: true,
+            label: t ? t("running2") : "Running",
+            detail: t ? t("sttTranscriberRunningDetail") : "The transcriber is connected and joins calls when captions are turned on.",
+        }
     }
     return {
         running: false,
-        label: "Not running",
+        label: t ? t("notRunning") : "Not running",
         detail: saidAbove
-            ? "Captions are off until it starts; the command is above."
-            : "No transcriber is connected, so calls get no captions and no transcript in this mode. Start it on the server.",
+            ? t
+                ? t("sttTranscriberDownAbove")
+                : "Captions are off until it starts; the command is above."
+            : t
+              ? t("sttTranscriberDownDetail")
+              : "No transcriber is connected, so calls get no captions and no transcript in this mode. Start it on the server.",
     }
 }
 
@@ -256,9 +327,9 @@ export default function TranscriptionSettingsCard() {
     // Stable (confirm is), so the read below asks with it.
     const acknowledge = useCallback(function ask(where: string, req: Parameters<typeof updateTranscriptionConfig>[0], saved: (c: TranscriptionConfig) => void) {
         confirm({
-            title: "Send call audio off this server?",
-            description: `${WHERE_TODAY[where] ?? `Call audio leaves this server and goes to ${where}.`} Everyone in a call is told when captions come on. This is recorded in the audit log under your name.`,
-            confirmText: `Send call audio to ${WHERE_NAME[where] ?? where}`,
+            title: i18nT("sttSendAudioOffTitle"),
+            description: i18nT("sttSendAudioOffDesc", { where: whereToday(where, i18nT) }),
+            confirmText: i18nT("sttSendAudioConfirm", { where: whereName(where, i18nT) }),
             onConfirm: async () => {
                 try {
                     const c = await updateTranscriptionConfig({ ...req, acknowledge_where: where })
@@ -272,11 +343,12 @@ export default function TranscriptionSettingsCard() {
                         return
                     }
                     saysWriteFailure(e)
-                    throw new Error(apiErrorStatus(e) === 503 ? NOT_SAVED : saidHere(e, NOT_SAVED))
+                    const notSaved = i18nT("sttChoiceNotSaved", { defaultValue: NOT_SAVED })
+                    throw new Error(apiErrorStatus(e) === 503 ? notSaved : saidHere(e, notSaved))
                 }
             },
         })
-    }, [confirm])
+    }, [confirm, i18nT])
 
     const load = useCallback(async () => {
         let c: Awaited<ReturnType<typeof getTranscriptionConfig>> | undefined
@@ -323,7 +395,7 @@ export default function TranscriptionSettingsCard() {
                 if (there) acknowledge(there, { mode: next }, modeAcknowledged)
                 throw e
             }
-        }, { what: `Transcription: ${MODE_LABEL[next]}`, undo: () => saveMode(before) })
+        }, { what: i18nT("transcriptionChangeWhat", { mode: i18nT(MODE_LABEL_KEYS[next]) }), undo: () => saveMode(before) })
         // A refusal slides the choice back; its reason is under the label.
         if (!ok) setMode(before)
         return ok
@@ -446,7 +518,7 @@ export default function TranscriptionSettingsCard() {
                 toast({ title: i18nT("theTestFailed"), description: res?.message, variant: "destructive" })
             }
         } catch (e) {
-            const msg = apiErrorMessage(e, "Try again in a moment.")
+            const msg = apiErrorMessage(e, i18nT("tryAgainInAMoment"), i18nT)
             setTestResult({ ok: false, provider: sttProvider, message: msg })
             saysWriteFailure(e)
             toast({ title: i18nT("couldnTRunTheTest"), description: msg, variant: "destructive" })
@@ -459,7 +531,7 @@ export default function TranscriptionSettingsCard() {
     const where: Where = sttProvider === "local" ? "server" : "provider"
     // The cause and its command are said once, where the card says captions are off.
     const transcriberDown = config?.captions_off_reason === "transcriber_not_running"
-    const agent = agentStatus(config?.agent, transcriberDown)
+    const agent = agentStatus(config?.agent, transcriberDown, i18nT)
     const pickWhere = (next: Where) => {
         if (next === where) return
         setSttProvider(next === "server" ? "local" : config && config.stt_provider !== "local" ? config.stt_provider : CLOUD_PROVIDERS[0])
@@ -501,7 +573,7 @@ export default function TranscriptionSettingsCard() {
                         <SettingRow
                             label={i18nT("mode")}
                             controlId="transcription-mode"
-                            description={withSource(MODE_DESCRIPTION[mode], config.mode_source)}
+                            description={withSource(modeDescription(mode, i18nT), config.mode_source, i18nT)}
                             status={modeStatus}
                         >
                             <SegmentedControl
@@ -510,7 +582,7 @@ export default function TranscriptionSettingsCard() {
                                 aria-describedby="transcription-mode-desc"
                                 value={mode}
                                 onValueChange={pickMode}
-                                options={MODE_OPTIONS}
+                                options={MODE_OPTIONS.map((option) => ({ value: option.value, label: i18nT(MODE_LABEL_KEYS[option.value]) }))}
                                 disabled={savingMode}
                             />
                         </SettingRow>
@@ -522,7 +594,7 @@ export default function TranscriptionSettingsCard() {
                                     {config.audio_leaves_server ? <Send className="size-4" /> : <HardDrive className="size-4" />}
                                 </span>
                                 <div className="min-w-0 flex-1 space-y-2">
-                                    <p className="text-xs text-foreground text-pretty">{WHERE_TODAY[config.where] ?? WHERE_TODAY[""]}</p>
+                                    <p className="text-xs text-foreground text-pretty">{whereToday(config.where, i18nT)}</p>
                                     {transcriberDown ? (
                                         <>
                                             <p className="text-xs text-danger-ink text-pretty">{i18nT("captionsAreOffTheTranscriber")}</p>
@@ -568,8 +640,8 @@ export default function TranscriptionSettingsCard() {
                                     controlId="stt-where"
                                     description={
                                         <>
-                                            {PROVIDER_NOTE[sttProvider]}
-                                            {sourceNote(config.stt_provider_source)}
+                                            {providerNote(sttProvider, i18nT)}
+                                            {sourceNote(config.stt_provider_source, i18nT)}
                                         </>
                                     }
                                 >
@@ -579,7 +651,7 @@ export default function TranscriptionSettingsCard() {
                                         aria-describedby="stt-where-desc"
                                         value={where}
                                         onValueChange={(v) => pickWhere(v as Where)}
-                                        options={WHERE_OPTIONS}
+                                        options={WHERE_OPTIONS.map((option) => ({ value: option.value, label: i18nT(WHERE_OPTION_KEYS[option.value]) }))}
                                         disabled={busy}
                                     />
                                 </SettingRow>
@@ -607,7 +679,7 @@ export default function TranscriptionSettingsCard() {
                                             <HardDrive className="size-4" />
                                         </span>
                                         <div className="min-w-0 flex-1 space-y-2">
-                                            <p className="text-xs text-muted-foreground text-pretty">{LOCAL_RAM_HINT}{transcriberDown ? null : i18nT("startItOnTheServer")}</p>
+                                            <p className="text-xs text-muted-foreground text-pretty">{i18nT("sttLocalRamHint", { defaultValue: LOCAL_RAM_HINT })}{transcriberDown ? null : i18nT("startItOnTheServer")}</p>
                                             {transcriberDown ? null : <CodeRow value="make stt_up" label={i18nT("startCommand")} className="max-w-xs" />}
                                         </div>
                                     </div>
@@ -624,7 +696,7 @@ export default function TranscriptionSettingsCard() {
                                             <SelectContent>
                                                 {CLOUD_PROVIDERS.map((p) => (
                                                     <SelectItem key={p} value={p}>
-                                                        {PROVIDER_LABEL[p]}
+                                                        {i18nT(STT_PROVIDER_LABEL_KEYS[p])}
                                                     </SelectItem>
                                                 ))}
                                             </SelectContent>
@@ -642,7 +714,7 @@ export default function TranscriptionSettingsCard() {
                                         aria-describedby="stt-model-desc"
                                         value={model}
                                         onChange={(e) => setModel(e.target.value)}
-                                        placeholder={MODEL_PLACEHOLDER[sttProvider]}
+                                        placeholder={sttProvider === "google" ? i18nT("sttProviderDefaultModel") : MODEL_PLACEHOLDER[sttProvider]}
                                         disabled={busy}
                                         className={CONTROL}
                                         spellCheck={false}
@@ -699,8 +771,9 @@ export default function TranscriptionSettingsCard() {
                                         label={i18nT("aPIKey")}
                                         controlId="stt-api-key"
                                         description={withSource(
-                                            config.has_stt_api_key ? "Saved. Leave it blank to keep it." : "Not set yet.",
+                                            config.has_stt_api_key ? i18nT("savedLeaveItBlankTo") : i18nT("notSetYet"),
                                             config.stt_api_key_source,
+                                            i18nT,
                                         )}
                                     >
                                         <div className="grid gap-1">
@@ -728,9 +801,10 @@ export default function TranscriptionSettingsCard() {
                                         controlId="stt-google-json"
                                         description={withSource(
                                             config.has_google_credentials
-                                                ? "Saved. Leave it blank to keep it, or paste new JSON to replace it."
-                                                : "Not set yet. Paste the key file Google gives you for a service account.",
+                                                ? i18nT("sttGoogleCredsSavedHelp")
+                                                : i18nT("sttGoogleCredsNotSetHelp"),
                                             config.google_source,
+                                            i18nT,
                                         )}
                                     >
                                         <Textarea

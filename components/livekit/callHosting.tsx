@@ -89,6 +89,7 @@ export function actionDone(action: CallAction, name: string | undefined, affecte
  * actions.
  */
 export function useHostActions(sessionId: string | undefined) {
+  const { t: i18nT } = useTranslation()
   const confirm = useConfirm()
   const send = React.useCallback(
     async (
@@ -118,29 +119,29 @@ export function useHostActions(sessionId: string | undefined) {
       } catch (e) {
         const code = apiErrorCode(e)
         if (code === "not_waiting") {
-          callToast({ title: `${opts.name ?? "They"} had already stopped waiting` })
+          callToast({ title: i18nT("personAlreadyStoppedWaiting", { name: opts.name ?? i18nT("theyLower") }) })
           return false
         }
         if (code === "not_in_call" && opts.identity) {
-          callToast({ title: `${opts.name ?? "They"} had already left the call` })
+          callToast({ title: i18nT("personAlreadyLeftCall", { name: opts.name ?? i18nT("theyLower") }) })
           return false
         }
-        showCallFailure({ title: "That didn't happen", description: apiErrorMessage(e, "Try again in a moment.") })
+        showCallFailure({ title: i18nT("thatDidntHappen"), description: apiErrorMessage(e, i18nT("tryAgainInAMoment"), i18nT) })
         return false
       }
     },
-    [sessionId],
+    [sessionId, i18nT],
   )
 
   const run = React.useCallback(
     (a: PersonAction, target?: { identity: string; name: string; guest?: boolean }) => {
       if (a.action === "remove" && target) {
         confirm({
-          title: `Remove ${target.name} from the call?`,
+          title: i18nT("removePersonFromCallTitle", { name: target.name }),
           description: target.guest
-            ? `${target.name} is disconnected at once and told why. A guest can open their link again; to keep them out, lock the call or make a new link and turn off the old one.`
-            : `${target.name} is disconnected at once, told why, and can't rejoin this call while it lasts.`,
-          confirmText: "Remove from call",
+            ? i18nT("removeGuestFromCallDesc", { name: target.name })
+            : i18nT("removeMemberFromCallDesc", { name: target.name }),
+          confirmText: i18nT("removeFromCall"),
           destructive: true,
           onConfirm: () => send("remove", { identity: target.identity, name: target.name }),
         })
@@ -148,18 +149,18 @@ export function useHostActions(sessionId: string | undefined) {
       }
       void send(a.action, { identity: target?.identity, source: a.source, what: a.what, on: a.on, name: target?.name })
     },
-    [confirm, send],
+    [confirm, send, i18nT],
   )
 
   const endForEveryone = React.useCallback(() => {
     confirm({
-      title: "End the call for everyone?",
-      description: "Everyone in it is disconnected at once and told you ended it. Anyone can start a new call afterwards.",
-      confirmText: "End for everyone",
+      title: i18nT("endCallForEveryoneTitle"),
+      description: i18nT("endCallForEveryoneDesc"),
+      confirmText: i18nT("endForEveryone"),
       destructive: true,
       onConfirm: () => send("end"),
     })
-  }, [confirm, send])
+  }, [confirm, send, i18nT])
 
   const setMuteOnEntry = React.useCallback((on: boolean) => send("mute_on_entry", { on }), [send])
   // Holds one thing for everyone who doesn't run the call, or lets them again (meet-12).

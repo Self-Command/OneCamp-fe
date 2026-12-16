@@ -75,13 +75,19 @@ function RuleRow({ rule, names, canManage, onToggle, onEdit, onHistory, onDelete
           ) : (
             <StateWord tone={rule.is_active ? "success" : "neutral"}>{rule.is_active ? i18nT("onEnabled") : i18nT("offStatus")}</StateWord>
           )}
-          <span className="tabular-nums">{rule.run_count.toLocaleString("en")} {rule.run_count === 1 ? "run" : "runs"}</span>
-          {rule.last_run_at && <span className="tabular-nums">last {relativeTime(rule.last_run_at)}</span>}
-          {rule.is_active && rule.next_run_at && <span className="tabular-nums" data-rule-next="">next {nextLabel(rule.next_run_at)}</span>}
+          <span className="tabular-nums">{i18nT("runCount", { count: rule.run_count, formatted: rule.run_count.toLocaleString("en") })}</span>
+          {rule.last_run_at && <span className="tabular-nums">{i18nT("lastRunRelative", { time: relativeTime(rule.last_run_at) })}</span>}
+          {rule.is_active && rule.next_run_at && <span className="tabular-nums" data-rule-next="">{i18nT("nextRunRelative", { time: nextLabel(rule.next_run_at) })}</span>}
         </span>
       </button>
       <div className="flex shrink-0 items-center gap-1">
-        {canManage && <Switch checked={rule.is_active} onCheckedChange={onToggle} aria-label={`${rule.is_active ? "Turn off" : "Turn on"} ${rule.name}`} />}
+        {canManage && (
+          <Switch
+            checked={rule.is_active}
+            onCheckedChange={onToggle}
+            aria-label={rule.is_active ? i18nT("turnOffRuleAria", { name: rule.name }) : i18nT("turnOnRuleAria", { name: rule.name })}
+          />
+        )}
         <RowMenu label={i18nT("moreFor", { value0: (rule.name) })} items={[
           ...(canManage ? [{ label: i18nT("edit"), icon: Pencil, onSelect: onEdit }] : []),
           { label: i18nT("history"), icon: History, onSelect: onHistory },

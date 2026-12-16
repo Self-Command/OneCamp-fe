@@ -51,6 +51,7 @@ export function WhoKnowsStrip({ words }: { words: string }) {
     content = (
       <ErrorRow
         subject="who knows about this"
+        subjectKey="errorLoadWhoKnowsAboutThis"
         className="my-auto px-2 py-1.5"
         retrying={retrying}
         onRetry={() => {

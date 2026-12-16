@@ -1,14 +1,18 @@
+"use client"
+
 import { Skeleton } from "@/components/ui/skeleton"
 import { fieldRow } from "@/lib/ui/fieldRowGrid"
 import { cn } from "@/lib/utils/helpers/cn"
+import { useTranslation } from "@/lib/utils/i18n"
 
 /**
  * The event panel's shape while its event is read: a title, its calendar, three facts. It lives beside the shell, not
  * in the panel's own code, so the right panel draws it while that code comes too (V-180: a cold open drew nothing).
  */
 export function EventPanelSkeleton() {
+    const { t: i18nT } = useTranslation()
     return (
-        <div role="status" aria-label="Loading the event">
+        <div role="status" aria-label={i18nT("loadingEvent")}>
             <Skeleton className="h-7 w-3/5" />
             <Skeleton className="mt-3 h-4 w-28" />
             <div className="mt-6 space-y-2" aria-hidden="true">

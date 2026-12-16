@@ -131,7 +131,7 @@ export function ImportInviteDialog({ jobId, label, open, onOpenChange }: Props) 
             ))}
           </ul>
         ) : isError && !data ? (
-          <ErrorState compact subject="the people from this import" onRetry={() => void mutate()} />
+          <ErrorState compact subject="the people from this import" subjectKey="errorLoadThePeopleFromThisImport" onRetry={() => void mutate()} />
         ) : run ? (
           <ul className="space-y-2 text-sm" aria-label={i18nT("whatHappened")}>
             {inviteSummary(run, data?.email).map((line) => (

@@ -1,3 +1,5 @@
+"use client"
+
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import { useListMoving } from "@/lib/ui/scrollState"
@@ -10,7 +12,6 @@ import { ArrowDown, Loader2 } from "@/lib/icons";
 import { arrivedKeys } from "@/components/message/arrival";
 import { onEscape } from "@/lib/keys/onEscape";
 import { RowBoundary } from "@/components/message/rowBoundary";
-import { RollingCount } from "@/components/message/rollingCount";
 import { changedAtStart } from "@/components/message/listShift";
 import { rowMeta } from "@/components/message/rowMeta";
 import { followAfterScroll, READER_INPUT_MS } from "@/components/message/followEnd";
@@ -21,6 +22,7 @@ import { ErrorState } from "@/components/ui/error-state";
 import { highlightMessage, messageDomId, registerMessageJumper } from "@/lib/utils/scrollToMessage";
 import { useMountedRows } from "@/components/message/mountedRows";
 import { clockTime } from "@/lib/utils/date/clock";
+import { useTranslation } from "@/lib/utils/i18n";
 
 interface MessageRowProps<T> extends RowMeta {
     data: T
@@ -204,6 +206,7 @@ export const MessageListVirtua = <T,>({
                                            */
                                           idOf?: (item: T) => string | undefined,
                                       }) => {
+    const { t: i18nT } = useTranslation()
     const scrollerRef = useRef<HTMLDivElement>(null)
     useListMoving(scrollerRef)
     const contentRef = useRef<HTMLDivElement>(null)
@@ -347,7 +350,7 @@ export const MessageListVirtua = <T,>({
             ? "start"
             : null
     const startNode = useMemo(() => heading === "failed"
-        ? <div data-older-failed=""><ErrorState compact subject="older messages" onRetry={retryOlder} /></div>
+        ? <div data-older-failed=""><ErrorState compact subject="older messages" subjectKey="errorLoadOlderMessages" onRetry={retryOlder} /></div>
         : heading === "start"
             ? <div data-conversation-start="">{start}</div>
             : null, [heading, retryOlder, start])
@@ -700,7 +703,7 @@ export const MessageListVirtua = <T,>({
             // Named for its conversation, so two side by side (split view)
             // are told apart.
             role="region"
-            aria-label={label ?? "Messages"}
+            aria-label={label ?? i18nT("messages")}
             tabIndex={0}
             data-message-viewport=""
             onKeyDown={onViewportKey}
@@ -751,7 +754,7 @@ export const MessageListVirtua = <T,>({
                 />
             )}
             {olderMessageLoading && !showDay && (
-                <div className="pointer-events-none sticky top-2.5 z-[var(--z-sticky)] flex h-0 justify-center overflow-visible" role="status" aria-label="Loading older messages">
+                <div className="pointer-events-none sticky top-2.5 z-[var(--z-sticky)] flex h-0 justify-center overflow-visible" role="status" aria-label={i18nT("loadingOlderMessages")}>
                     <span className="flex h-6 items-center rounded-xl bg-sheet px-2.5 shadow-e1">
                         <Loader2 className="size-3 animate-spin text-ink-3" />
                     </span>
@@ -767,8 +770,8 @@ export const MessageListVirtua = <T,>({
             {items.length === 0 && !olderMessageLoading && !newMessageLoading && (
                 empty ?? (
                     <div className="flex h-full flex-col justify-end px-5 pb-6">
-                        <p className="text-heading text-ink">No messages yet</p>
-                        <p className="text-ui text-ink-2">What you write below starts the conversation.</p>
+                        <p className="text-heading text-ink">{i18nT("noMessagesYet2")}</p>
+                        <p className="text-ui text-ink-2">{i18nT("whatYouWriteBelowStarts")}</p>
                     </div>
                 )
             )}
@@ -889,17 +892,19 @@ export const MessageListVirtua = <T,>({
                         </span>
                         {unseen > 0 ? (
                             <span className="flex items-center gap-1.5">
-                                <span><RollingCount value={unseen} /> new{unseenForMe > 0 ? "" : unseen === 1 ? " message" : " messages"}</span>
+                                <span>
+                                    {i18nT(unseen === 1 ? "unreadCountOne" : "unreadCountMany", { value0: unseen })}
+                                </span>
                                 {unseenForMe > 0 && (
                                     <>
                                         <span aria-hidden="true" className="text-ink-3">·</span>
                                         <span aria-hidden="true" className="size-1.5 rounded-full bg-brand" />
-                                        <span>{unseenForMe} {unseenForMe === 1 ? "mentions" : "mention"} you</span>
+                                        <span>{i18nT(unseenForMe === 1 ? "unreadMentionsOne" : "unreadMentionsMany", { value0: unseenForMe })}</span>
                                     </>
                                 )}
                             </span>
                         ) : (
-                            "Jump to latest"
+                            i18nT("jumpToLatest")
                         )}
                     </button>
                 </div>
@@ -915,16 +920,26 @@ export const MessageListVirtua = <T,>({
  * A phone says it short; no phrase wraps; a finger's reach is 44px (phone.css F3).
  */
 function UnreadBanner({ count, since, onJump, onMarkRead, pillRef }: { count: number; since?: string; onJump: () => void; onMarkRead?: () => void; pillRef: React.Ref<HTMLDivElement> }) {
-    const time = since ? ` since ${clockTime(new Date(since))}` : ""
+    const { t: i18nT } = useTranslation()
+    const sinceTime = since ? clockTime(new Date(since)) : undefined
+    const countOne = count === 1
     return (
         <div className="sticky top-0 z-[var(--z-sticky)] h-0 overflow-visible" data-unread-banner="">
             <div role="status" className="absolute inset-x-0 top-2.5 flex justify-center px-4">
                 <div ref={pillRef} className="flex min-h-8 flex-wrap items-center justify-center gap-x-1 whitespace-nowrap rounded-xl bg-sheet py-1 pl-3 pr-1 text-ui-sm text-ink shadow-e2 ring-1 ring-line">
-                    <span className="font-medium tabular-nums sm:hidden">{count} new{time}</span>
-                    <span className="hidden font-medium tabular-nums sm:inline">{count} new {count === 1 ? "message" : "messages"}{time}</span>
-                    <button type="button" onClick={onJump} {...ix("button")} data-touch-target="" className="ml-1 h-6 rounded-md px-2 font-medium text-brand-text">Jump</button>
+                    <span className="font-medium tabular-nums sm:hidden">
+                        {sinceTime
+                            ? i18nT("unreadShortSince", { value0: count, value1: sinceTime })
+                            : i18nT("unreadShort", { value0: count })}
+                    </span>
+                    <span className="hidden font-medium tabular-nums sm:inline">
+                        {sinceTime
+                            ? i18nT(countOne ? "unreadCountSinceOne" : "unreadCountSinceMany", { value0: count, value1: sinceTime })
+                            : i18nT(countOne ? "unreadCountOne" : "unreadCountMany", { value0: count })}
+                    </span>
+                    <button type="button" onClick={onJump} {...ix("button")} data-touch-target="" className="ml-1 h-6 rounded-md px-2 font-medium text-brand-text">{i18nT("unreadJump")}</button>
                     {onMarkRead && (
-                        <button type="button" onClick={onMarkRead} {...ix("button")} data-touch-target="" className="h-6 rounded-md px-2 font-medium text-ink-2">Mark as read</button>
+                        <button type="button" onClick={onMarkRead} {...ix("button")} data-touch-target="" className="h-6 rounded-md px-2 font-medium text-ink-2">{i18nT("markAsRead")}</button>
                     )}
                 </div>
             </div>
@@ -940,6 +955,7 @@ function UnreadBanner({ count, since, onJump, onMarkRead, pillRef }: { count: nu
  * reader has reached the end it quiets to 60%, never vanishing under them.
  */
 function UnreadDivider({ count, seen }: { count: number; seen: boolean }) {
+    const { t: i18nT } = useTranslation()
     const [quiet, setQuiet] = useState(false)
     useEffect(() => {
         if (!seen) return
@@ -947,10 +963,10 @@ function UnreadDivider({ count, seen }: { count: number; seen: boolean }) {
         return () => window.clearTimeout(t)
     }, [seen])
     return (
-        <div data-unread-line="" className="flex items-center gap-2.5 pb-1 pl-5 pr-6 pt-2" role="separator" aria-label={count > 10 ? `${count} new messages` : "New messages"}>
+        <div data-unread-line="" className="flex items-center gap-2.5 pb-1 pl-5 pr-6 pt-2" role="separator" aria-label={count > 10 ? i18nT("unreadNewMessagesCount", { value0: count }) : i18nT("unreadNewMessages")}>
             <div className="h-px flex-1 origin-right bg-brand/45 animate-line-draw" />
             <span className={cn("text-micro font-semibold leading-none tracking-[0.02em] text-brand-text transition-opacity duration-[600ms]", quiet && "opacity-60")}>
-                NEW{count > 10 ? <span className="tabular-nums"> · {count}</span> : null}
+                {i18nT("unreadNewLabel")}{count > 10 ? <span className="tabular-nums"> · {count}</span> : null}
             </span>
         </div>
     )
@@ -962,11 +978,12 @@ function UnreadDivider({ count, seen }: { count: number; seen: boolean }) {
  * brand, so the copies read as what they are without a box around each one.
  */
 function SharedHistoryHeading() {
+    const { t: i18nT } = useTranslation()
     return (
-        <div data-shared-history="" role="separator" aria-label="Shared from the earlier conversation" className="relative flex w-full justify-center pb-1.5 pt-2.5">
+        <div data-shared-history="" role="separator" aria-label={i18nT("sharedFromEarlier")} className="relative flex w-full justify-center pb-1.5 pt-2.5">
             <div aria-hidden="true" className="absolute inset-x-5 top-[calc(50%+2px)] h-px bg-brand/30" />
             <span className="relative flex h-6 items-center rounded-xl bg-sheet px-2.5 text-meta font-medium text-brand-text shadow-e1">
-                Shared from the earlier conversation
+                {i18nT("sharedFromEarlier")}
             </span>
         </div>
     )
@@ -978,6 +995,7 @@ function SharedHistoryHeading() {
  * rolls when the day under it changes.
  */
 function DayPill({ label, floating = false, loading = false, days = [], onJump }: { label: string; floating?: boolean; loading?: boolean; days?: { label: string; index: number }[]; onJump?: (index: number) => void }) {
+    const { t: i18nT } = useTranslation()
     const [open, setOpen] = useState(false)
     const pill = cn(
         "pointer-events-auto relative flex h-6 items-center gap-1.5 rounded-xl bg-sheet px-2.5 text-meta font-medium text-ink-2 shadow-e1",
@@ -987,11 +1005,11 @@ function DayPill({ label, floating = false, loading = false, days = [], onJump }
     return (
         <div className="relative">
             <button type="button" className={pill} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)} onBlur={(e) => { if (!e.currentTarget.parentElement?.contains(e.relatedTarget as Node)) setOpen(false) }}>
-                {loading ? <Loader2 className="size-3 animate-spin text-ink-3" aria-label="Loading older messages" /> : <span key={label} className="animate-count-in">{label}</span>}
+                {loading ? <Loader2 className="size-3 animate-spin text-ink-3" aria-label={i18nT("loadingOlderMessages")} /> : <span key={label} className="animate-count-in">{label}</span>}
             </button>
             {open && days.length > 0 && (
                 <div role="menu" className="pop-surface pointer-events-auto absolute left-1/2 top-8 z-[var(--z-dropdown)] w-48 -translate-x-1/2 p-1 animate-pop-in">
-                    <p className="px-2 pb-1 pt-1.5 text-meta font-medium text-ink-3">Jump to</p>
+                    <p className="px-2 pb-1 pt-1.5 text-meta font-medium text-ink-3">{i18nT("jumpTo2")}</p>
                     {days.slice().reverse().map((d) => (
                         <button
                             key={d.index}

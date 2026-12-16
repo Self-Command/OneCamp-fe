@@ -192,7 +192,7 @@ function CycleRow({
         <div className="mt-2 grid gap-2 border-t border-line pt-2" role="group" aria-label={i18nT("delete2", { value0: (cycleLabel(cycle)) })}>
           <p className="text-xs text-ink-2">
             <span className="font-medium text-foreground">{i18nT("delete")}{" "}{cycleLabel(cycle)}?</span>{" "}
-            {p.total > 0 ? i18nT("itsInTheProjectIn", { value0: (p.total), value1: ((p.total === 1 ? i18nT("itsInTheProjectInTaskStays") : i18nT("itsInTheProjectInTasksStay"))) }) : i18nT("itHasNoTasks")}
+            {p.total > 0 ? i18nT("itsInTheProjectIn", { count: p.total }) : i18nT("itHasNoTasks")}
           </p>
           <div className="flex justify-end gap-1.5">
             <Button size="sm" variant="ghost" className="h-7" onClick={() => setDeleting(false)}>{i18nT("cancel")}</Button>
@@ -208,10 +208,10 @@ function CycleRow({
           <p className="text-xs text-ink-2">
             <span className="font-medium text-foreground">{i18nT("complete")}{" "}{cycleLabel(cycle)}?</span>{" "}
             {open === 0
-              ? i18nT("allDone", { value0: (p.done), value1: ((p.done === 1 ? i18nT("allDoneTaskIs") : i18nT("allDoneTasksAre"))) })
+              ? i18nT("allDone", { count: p.done })
               : carry
-                ? i18nT("unfinishedTo", { value0: (open), value1: ((open === 1 ? i18nT("unfinishedToTaskMoves") : i18nT("unfinishedToTasksMove"))), value2: ((next ? cycleLabel(next) : i18nT("unfinishedToANewCycle"))) })
-                : i18nT("unfinishedInTheProjectIn", { value0: (open), value1: ((open === 1 ? i18nT("unfinishedInTheProjectInTaskStays") : i18nT("unfinishedInTheProjectInTasksStay"))) })}
+                ? i18nT("unfinishedTo", { count: open, target: next ? cycleLabel(next) : i18nT("unfinishedToANewCycle") })
+                : i18nT("unfinishedInTheProjectIn", { count: open })}
           </p>
           {open > 0 && (
             <label className="flex items-center gap-2 text-xs">

@@ -226,6 +226,7 @@ function MCPServerCard() {
                 <ErrorState
                     compact
                     subject="the external agent access setting"
+                    subjectKey="errorLoadTheExternalAgentAccessSetting"
                     detail={failure}
                     retrying={retrying}
                     onRetry={() => {

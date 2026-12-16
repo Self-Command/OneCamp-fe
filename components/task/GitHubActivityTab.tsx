@@ -118,6 +118,7 @@ export default function GitHubActivityTab({ taskUUID }: Props) {
     return (
       <ErrorState
         subject="the GitHub activity"
+        subjectKey="errorLoadTheGitHubActivity"
         onRetry={() => void activitiesRes.mutate()}
         className="py-8"
       />

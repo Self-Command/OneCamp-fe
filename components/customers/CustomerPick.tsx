@@ -73,6 +73,7 @@ export function CustomerPick({
                 <ErrorState
                   compact
                   subject="the customers"
+                  subjectKey="errorLoadTheCustomers"
                   onRetry={() => {
                     setFailed(false)
                     setTries((n) => n + 1)

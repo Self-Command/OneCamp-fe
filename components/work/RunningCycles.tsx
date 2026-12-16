@@ -39,7 +39,7 @@ export function RunningCycles({ compact }: { compact?: boolean }) {
   if (isError && list === undefined) {
     return (
       <WorkState>
-        <ErrorState subject="the running cycles" onRetry={() => void mutate()} />
+        <ErrorState subject="the running cycles" subjectKey="errorLoadTheRunningCycles" onRetry={() => void mutate()} />
       </WorkState>
     )
   }

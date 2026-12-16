@@ -95,7 +95,7 @@ export function ImportSheetDialog({ into, onClose, onDone }: { into?: ImportTarg
     async (next: ContentIOJob) => {
       setJob(next)
       if (next.status === "failed") {
-        setError(next.error || "The file couldn't be imported.")
+        setError(next.error || i18nT("importFileFailed"))
         setPhase("failed")
       } else if (next.status === "done") {
         setPhase("done")
@@ -103,7 +103,7 @@ export function ImportSheetDialog({ into, onClose, onDone }: { into?: ImportTarg
       } else if (next.status === "ready") {
         const read = readPreview(next.preview ?? (await getJob(next.id)).preview)
         if (!read) {
-          setError("The file was read, but what it holds couldn't be shown. Try again.")
+          setError(i18nT("importPreviewFailed"))
           setPhase("failed")
           return
         }
@@ -144,7 +144,7 @@ export function ImportSheetDialog({ into, onClose, onDone }: { into?: ImportTarg
       const first = into ? { zone: browserTZ(), sheets: [{ index: 0, into: into.id }] } : { zone: browserTZ() }
       await land(await startImport(file, "", caps, "table", first))
     } catch (err) {
-      setError(apiErrorMessage(err, i18nT("theFileCouldnTBe")))
+      setError(apiErrorMessage(err, i18nT("theFileCouldnTBe"), i18nT))
       setPhase("pick")
     } finally {
       writing.current = false
@@ -160,7 +160,7 @@ export function ImportSheetDialog({ into, onClose, onDone }: { into?: ImportTarg
     try {
       await land(await chooseImport(job.id, next, confirm))
     } catch (err) {
-      setError(apiErrorMessage(err, i18nT("theImportCouldnTGo")))
+      setError(apiErrorMessage(err, i18nT("theImportCouldnTGo"), i18nT))
       setPhase("choosing")
     } finally {
       writing.current = false
@@ -185,7 +185,7 @@ export function ImportSheetDialog({ into, onClose, onDone }: { into?: ImportTarg
         <>
           <Button variant="ghost" onClick={onClose}>
             {i18nT("closeAction")}</Button>
-          {opened ? <Button onClick={open}>{i18nT("open")}{" "}{opened.title || "table"}</Button> : null}
+          {opened ? <Button onClick={open}>{i18nT("open")}{" "}{opened.title || i18nT("tableLower")}</Button> : null}
         </>
       )
     ) : (
@@ -411,7 +411,7 @@ function Imported({ job }: { job: ContentIOJob }) {
   return (
     <div className="flex flex-col gap-2 text-ui text-ink" role="status">
       <p>
-        {formatLocale(made, {})} {made === 1 ? "row" : "rows"} imported
+        {i18nT("rowsImported", { count: made, formatted: formatLocale(made, {}) })}
         {job.created?.length ? i18nT("into2", { value0: ((job.created.length === 1 ? i18nT("into2ANewTable") : i18nT("into2NewTables", { value0: (job.created.length) }))) }) : job.show ? i18nT("into2", { value0: (job.show.title) }) : ""}.
       </p>
       {!!job.skipped?.length && (

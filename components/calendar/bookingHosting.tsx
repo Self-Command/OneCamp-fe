@@ -68,7 +68,7 @@ export function BookingHosting() {
       <h2 className="px-1 text-ui font-semibold text-ink-2">{i18nT("pagesYouHost")}</h2>
       <div className="rounded-[16px] bg-sheet p-2 shadow-e1 ring-1 ring-line">
         {isError && !data ? (
-          <ErrorState compact subject="pages you host" onRetry={() => void mutate()} />
+          <ErrorState compact subject="pages you host" subjectKey="pagesYouHost" onRetry={() => void mutate()} />
         ) : (
           <ul className="grid">
             {rows.map((r) => {

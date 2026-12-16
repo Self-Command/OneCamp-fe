@@ -45,7 +45,7 @@ export default function DocTrashPage() {
 
   let body: React.ReactNode
   if (list.isLoading && list.items.length === 0) body = <DocRowsSkeleton rows={6} />
-  else if (list.isError) body = <ErrorState subject="the trash" onRetry={list.retry} className="pt-10" />
+  else if (list.isError) body = <ErrorState subject="the trash" subjectKey="errorLoadTheTrash" onRetry={list.retry} className="pt-10" />
   else if (list.items.length === 0)
     body = (
       <EmptyState

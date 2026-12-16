@@ -96,17 +96,17 @@ const DEFAULTS: Preferences = {
 }
 
 /** An event's switch: one of the on/off keys. */
-type EmailEvent = { key: { [K in Key]: Preferences[K] extends boolean ? K : never }[Key]; label: string; help: string }
+type EmailEvent = { key: { [K in Key]: Preferences[K] extends boolean ? K : never }[Key]; label: string; help: string; labelKey: string; helpKey: string }
 
 /** The events, in the order people think of them. */
 export const EMAIL_EVENTS = [
-  { key: "email_dms", label: "Direct messages", help: "A 1:1 chat, or a message in a group you're in." },
-  { key: "email_mentions", label: "Mentions", help: "You're @-mentioned in a channel, post, comment or task." },
-  { key: "email_task_assigned", label: "Task assignments", help: "A task is assigned to you, or one of yours is set Urgent or its SLA is at risk or missed." },
-  { key: "email_task_status", label: "Task status changes", help: "A task you own or watch changes status." },
-  { key: "email_comments", label: "Comments and replies", help: "On posts, docs, tasks or threads you're part of." },
-  { key: "email_calls", label: "Calls", help: "A call starts in a channel or chat you're in." },
-  { key: "email_channel_invites", label: "Channel and project invites", help: "You're added to a new space." },
+  { key: "email_dms", label: "Direct messages", labelKey: "directMessages", help: "A 1:1 chat, or a message in a group you're in.", helpKey: "notifEmailDmsHelp" },
+  { key: "email_mentions", label: "Mentions", labelKey: "mentions", help: "You're @-mentioned in a channel, post, comment or task.", helpKey: "notifEmailMentionsHelp" },
+  { key: "email_task_assigned", label: "Task assignments", labelKey: "notifEmailTaskAssigned", help: "A task is assigned to you, or one of yours is set Urgent or its SLA is at risk or missed.", helpKey: "notifEmailTaskAssignedHelp" },
+  { key: "email_task_status", label: "Task status changes", labelKey: "notifEmailTaskStatus", help: "A task you own or watch changes status.", helpKey: "notifEmailTaskStatusHelp" },
+  { key: "email_comments", label: "Comments and replies", labelKey: "notifEmailComments", help: "On posts, docs, tasks or threads you're part of.", helpKey: "notifEmailCommentsHelp" },
+  { key: "email_calls", label: "Calls", labelKey: "calls", help: "A call starts in a channel or chat you're in.", helpKey: "notifEmailCallsHelp" },
+  { key: "email_channel_invites", label: "Channel and project invites", labelKey: "notifEmailChannelInvites", help: "You're added to a new space.", helpKey: "notifEmailChannelInvitesHelp" },
 ] as const satisfies ReadonlyArray<EmailEvent>
 
 /**
@@ -115,10 +115,10 @@ export const EMAIL_EVENTS = [
  * by email is your own ask, on the event or as a default, so it has no switch.
  */
 export const CALENDAR_EMAIL_EVENTS = [
-  { key: "email_calendar_invites", label: "Invitations and bookings", help: "You're invited to an event, or someone books time with you." },
-  { key: "email_calendar_changes", label: "Changes and cancellations", help: "An event you're in moves, changes or is cancelled." },
-  { key: "email_calendar_answers", label: "Replies to my events", help: "Someone answers an invitation you sent." },
-  { key: "email_calendar_recaps", label: "Meeting recaps", help: "The recap of an event's call, unless it came to a chat you're in." },
+  { key: "email_calendar_invites", label: "Invitations and bookings", labelKey: "notifEmailCalendarInvites", help: "You're invited to an event, or someone books time with you.", helpKey: "notifEmailCalendarInvitesHelp" },
+  { key: "email_calendar_changes", label: "Changes and cancellations", labelKey: "notifEmailCalendarChanges", help: "An event you're in moves, changes or is cancelled.", helpKey: "notifEmailCalendarChangesHelp" },
+  { key: "email_calendar_answers", label: "Replies to my events", labelKey: "notifEmailCalendarAnswers", help: "Someone answers an invitation you sent.", helpKey: "notifEmailCalendarAnswersHelp" },
+  { key: "email_calendar_recaps", label: "Meeting recaps", labelKey: "meetingRecaps", help: "The recap of an event's call, unless it came to a chat you're in.", helpKey: "notifEmailCalendarRecapsHelp" },
 ] as const satisfies ReadonlyArray<EmailEvent>
 
 /** The events' groups, in order: the first under the switch above it, the rest under their names. */
@@ -128,15 +128,15 @@ const EMAIL_GROUPS: ReadonlyArray<{ title?: string; events: ReadonlyArray<EmailE
 ]
 
 const DIGEST_OPTIONS = [
-  { value: "off", label: "Off" },
-  { value: "daily", label: "Daily" },
-  { value: "weekly", label: "Weekly" },
+  { value: "off", label: "Off", labelKey: "uiOff" },
+  { value: "daily", label: "Daily", labelKey: "digestDaily" },
+  { value: "weekly", label: "Weekly", labelKey: "digestWeekly" },
 ] as const
 
-const DIGEST_LINE: Record<Preferences["email_digest_frequency"], string> = {
-  off: "No digest. The emails above still arrive as things happen.",
-  daily: "Arrives each morning: overdue commitments and questions still waiting on you.",
-  weekly: "Arrives on Mondays: the week's overdue commitments and questions still waiting on you.",
+const DIGEST_LINE: Record<Preferences["email_digest_frequency"], { text: string; key: string }> = {
+  off: { text: "No digest. The emails above still arrive as things happen.", key: "digestLineOff" },
+  daily: { text: "Arrives each morning: overdue commitments and questions still waiting on you.", key: "digestLineDaily" },
+  weekly: { text: "Arrives on Mondays: the week's overdue commitments and questions still waiting on you.", key: "digestLineWeekly" },
 }
 
 const TEXT_DEBOUNCE_MS = 600
@@ -275,16 +275,16 @@ export function NotificationPreferencesCard() {
   if (!server) {
     if (isError && !isLoading) {
       return (
-        <SettingsSection id="notifications-email" title={i18nT("email")} description="Which activity reaches your inbox.">
+        <SettingsSection id="notifications-email" title={i18nT("email")} description={i18nT("notifEmailDesc")}>
           <SettingsList>
-            <SettingsCardError what="your notification settings" onRetry={() => void mutate()} />
+            <SettingsCardError what={i18nT("yourNotificationSettings")} onRetry={() => void mutate()} />
           </SettingsList>
         </SettingsSection>
       )
     }
     return (
       <div role="status" aria-label={i18nT("loadingYourNotificationSettings")}>
-        <SettingsSection id="notifications-email" title={i18nT("email")} description="Which activity reaches your inbox.">
+        <SettingsSection id="notifications-email" title={i18nT("email")} description={i18nT("notifEmailDesc")}>
           <SettingsList>
             <SettingsRowsSkeleton rows={4} />
           </SettingsList>
@@ -299,7 +299,7 @@ export function NotificationPreferencesCard() {
 
   return (
     <div className="space-y-8">
-      <SettingsSection id="notifications-email" title={i18nT("email")} description="Which activity reaches your inbox. Saved as you change it.">
+      <SettingsSection id="notifications-email" title={i18nT("email")} description={i18nT("notifEmailDescSaved")}>
         {!supported && (
           <div role="status" className="you-note">
             <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning-ink" aria-hidden="true" />
@@ -348,15 +348,15 @@ export function NotificationPreferencesCard() {
                 >
                   {group.title && (
                     <h3 id={`email-group-${group.title}`} className="you-event-group">
-                      {group.title}
+                      {i18nT("calendar")}
                     </h3>
                   )}
                   {group.events.map((ev) => (
                     <SwitchRow
                       key={ev.key}
                       id={ev.key}
-                      label={ev.label}
-                      description={ev.help}
+                      label={i18nT(ev.labelKey)}
+                      description={i18nT(ev.helpKey)}
                       checked={working[ev.key]}
                       disabled={masterOff}
                       status={statuses[ev.key]}
@@ -375,7 +375,7 @@ export function NotificationPreferencesCard() {
           <SettingRow
             label={i18nT("activityDigest")}
             controlId="digest"
-            description={masterOff ? i18nT("noDigestWhileEmailIs") : (DIGEST_LINE[working.email_digest_frequency] ?? DIGEST_LINE.off)}
+            description={masterOff ? i18nT("noDigestWhileEmailIs") : i18nT((DIGEST_LINE[working.email_digest_frequency] ?? DIGEST_LINE.off).key)}
             status={statuses.email_digest_frequency}
             disabled={masterOff}
           >
@@ -386,7 +386,7 @@ export function NotificationPreferencesCard() {
               disabled={masterOff}
               aria-label={i18nT("activityDigest")}
               aria-describedby="digest-desc"
-              options={DIGEST_OPTIONS}
+              options={DIGEST_OPTIONS.map((option) => ({ value: option.value, label: i18nT(option.labelKey) }))}
             />
           </SettingRow>
         </SettingsList>

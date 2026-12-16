@@ -104,7 +104,7 @@ export default function DocAiActivityDialog({ docId, onClose }: { docId: string;
             {i18nT("aIEditsAcceptedHereWhat")}</DialogDescription>
         </DialogHeader>
         {failed ? (
-          <ErrorState compact subject="this doc's AI activity" onRetry={load} retrying={loading} />
+          <ErrorState compact subject="this doc's AI activity" subjectKey="errorLoadThisDocSAIActivity" onRetry={load} retrying={loading} />
         ) : items === null ? (
           <div role="status" aria-label={i18nT("loadingThisDocSAI")}>
             <SkeletonRows rows={3} />

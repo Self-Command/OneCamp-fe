@@ -1,4 +1,7 @@
+"use client"
+
 import { useId, useState, type ComponentType } from "react"
+import { useTranslation } from "@/lib/utils/i18n"
 import { sectionTitle } from "@/lib/ui/fieldRow"
 import { readArtefacts } from "@/lib/calls/callArtefacts"
 import { CallArtefacts, type CallArtefactsProps } from "@/components/recording/callArtefactList"
@@ -29,6 +32,7 @@ export type RecapToGuestsProps = { on: boolean; set: (on: boolean) => Promise<un
 
 /** The organiser's switch: on as the event has it, saved as it flips, back as it was when the save fails. */
 function RecapToGuests({ on, set, Toggle }: RecapToGuestsProps) {
+  const { t: i18nT } = useTranslation()
   const [now, setNow] = useState(on)
   const helpId = useId()
   const flip = async (next: boolean) => {
@@ -42,12 +46,12 @@ function RecapToGuests({ on, set, Toggle }: RecapToGuestsProps) {
   return (
     <div className="flex items-start justify-between gap-3 rounded-lg border border-border/60 px-3 py-2.5">
       <div className="flex min-w-0 flex-col gap-0.5">
-        <span className="text-sm text-foreground">Send the recap to guests</span>
+        <span className="text-sm text-foreground">{i18nT("eventSendRecapToGuests")}</span>
         <span id={helpId} className="text-xs text-muted-foreground">
-          Guests by email get each call&apos;s recap and action items, never its transcript or recording.
+          {i18nT("eventRecapGuestsDescription")}
         </span>
       </div>
-      <Toggle aria-label="Send the recap to guests" aria-describedby={helpId} checked={now} onCheckedChange={(v) => void flip(v)} />
+      <Toggle aria-label={i18nT("eventSendRecapToGuests")} aria-describedby={helpId} checked={now} onCheckedChange={(v) => void flip(v)} />
     </div>
   )
 }

@@ -1,4 +1,7 @@
+"use client"
+
 import { SaysLoadFailure } from "@/lib/http/loadFailure"
+import { useTranslation } from "@/lib/utils/i18n"
 
 /**
  * Outlook off until the admin adds a free Microsoft app (B7), in one line:
@@ -8,12 +11,13 @@ import { SaysLoadFailure } from "@/lib/http/loadFailure"
  * panel and the phone's options both say it.
  */
 export function OutlookOff({ admin }: { admin: boolean }) {
-  if (!admin) return <>Your admin turns Outlook on by adding a free Microsoft app.</>
+  const { t: i18nT } = useTranslation()
+  if (!admin) return <>{i18nT("outlookOffAdmin")}</>
   return (
     <>
-      Add a free Microsoft app in{" "}
+      {i18nT("outlookOffAddApp")}{" "}
       <a href="/app/admin?tab=integrations#integrations-oauth-microsoft" className="rounded-sm font-medium text-brand-text underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand">
-        Admin, Integrations<span aria-hidden="true"> →</span>
+        {i18nT("outlookOffAdminIntegrations")}<span aria-hidden="true"> →</span>
       </a>
     </>
   )
@@ -25,9 +29,10 @@ export function OutlookOff({ admin }: { admin: boolean }) {
  * toast quiet while the line is on screen.
  */
 export function OutlookUnloaded() {
+  const { t: i18nT } = useTranslation()
   return (
     <>
-      Outlook Calendar couldn&apos;t load
+      {i18nT("outlookCalendarLoadFailed")}
       <SaysLoadFailure />
     </>
   )

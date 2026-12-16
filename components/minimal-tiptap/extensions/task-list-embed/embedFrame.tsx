@@ -7,6 +7,16 @@ import { SaysLoadFailure } from "@/lib/http/loadFailure"
 import { cn } from "@/lib/utils/helpers/cn"
 import type { useProjectBoard } from "@/hooks/useProjectBoard"
 import type { LiveEntityState } from "@/lib/liveEntity/types"
+import { useTranslation } from "@/lib/utils/i18n"
+
+function EmbedRetry({ retry }: { retry: () => void }) {
+  const { t: i18nT } = useTranslation()
+  return (
+    <Button size="sm" variant="secondary" onClick={retry}>
+      {i18nT("tryAgain")}
+    </Button>
+  )
+}
 
 /** A frame for the embed: its head, then what it shows. */
 export function EmbedFrame({ selected, head, children }: { selected: boolean; head: React.ReactNode; children: React.ReactNode }) {
@@ -83,7 +93,7 @@ export function embedNote({
   if (read.state === "gone") return <EmbedNote>{words.gone}</EmbedNote>
   if (read.failed)
     return (
-      <EmbedNote action={<Button size="sm" variant="secondary" onClick={read.retry}>Try again</Button>}>
+      <EmbedNote action={<EmbedRetry retry={read.retry} />}>
         <SaysLoadFailure />
         {words.failed}
       </EmbedNote>

@@ -159,6 +159,12 @@ export const KEPT_NOTE = {
   sort: "Sorted elsewhere by the view",
 } as const
 
+export const KEPT_NOTE_KEYS: Record<keyof typeof KEPT_NOTE, string> = {
+  filter: "tableKeptFilter",
+  search: "tableKeptSearch",
+  sort: "tableKeptSort",
+}
+
 /**
  * The rows a view shows, with one row (just added) kept last, where it was
  * added, whatever the view's filter, search or sort say, and why it's out of

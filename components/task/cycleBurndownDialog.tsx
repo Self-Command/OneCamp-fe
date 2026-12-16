@@ -70,7 +70,7 @@ export function CycleBurndown({ projectId, cycleId }: { projectId: string; cycle
 
   if (!view) {
     return isError ? (
-      <ErrorState subject="the burndown" onRetry={() => void mutate()} />
+      <ErrorState subject="the burndown" subjectKey="errorLoadTheBurndown" onRetry={() => void mutate()} />
     ) : (
       <div className="grid gap-3" aria-busy>
         <Skeleton className="h-12" />

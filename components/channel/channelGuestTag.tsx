@@ -1,4 +1,7 @@
+"use client"
+
 import { cn } from "@/lib/utils/helpers/cn"
+import { useTranslation } from "@/lib/utils/i18n"
 
 /**
  * A channel that people outside the workspace can read (the server's
@@ -12,14 +15,15 @@ import { cn } from "@/lib/utils/helpers/cn"
  * it is false, and live updates never carry it: missing is false.
  */
 export function ChannelGuestTag({ className }: { className?: string }) {
+  const { t: i18nT } = useTranslation()
   return (
     <span
       data-channel-guests=""
-      title="People outside the workspace can read this channel through a guest link"
+      title={i18nT("channelGuestTagTitle")}
       className={cn("tag text-3xs shrink-0 bg-camp-sun-tint text-camp-sun-ink", className)}
     >
-      <span aria-hidden="true">Guests</span>
-      <span className="sr-only">Open to guests</span>
+      <span aria-hidden="true">{i18nT("guests")}</span>
+      <span className="sr-only">{i18nT("channelOpenToGuests")}</span>
     </span>
   )
 }

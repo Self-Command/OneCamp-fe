@@ -156,10 +156,10 @@ function WhileYouWereAwayCard({
       setError(
         e?.response?.data?.err ||
           e?.message ||
-          "Could not build your recap. Please try again.",
+          i18nT("awayRecapFailed", { defaultValue: "Could not build your recap. Please try again." }),
       )
     }
-  }, [catchUp])
+  }, [catchUp, i18nT])
 
   if (ai === "unavailable" || dismissed) return null
   // Genuinely caught up, or a trivial backlog: no card. Consistent with the
@@ -184,7 +184,10 @@ function WhileYouWereAwayCard({
         {/* Short enough for its column, and never cut: beside Catch me up
             it read "12 unread messages across 3 conversa…" (QA SH-19). */}
         <span id="away-recap-heading" className="min-w-0 line-clamp-2 text-ui font-book">
-          {unreadTotal} {i18nT("unreadIn")}{" "}{conversationCount} {conversationCount === 1 ? "conversation" : "conversations"}
+          {unreadTotal} {i18nT("unreadIn")}{" "}{conversationCount}{" "}
+          {i18nT(conversationCount === 1 ? "awayConversationOne" : "awayConversationMany", {
+            defaultValue: conversationCount === 1 ? "conversation" : "conversations",
+          })}
         </span>
         <span className="flex items-center gap-1">
           {!summary ? (
@@ -207,7 +210,11 @@ function WhileYouWereAwayCard({
             </div>
           ) : isLoading ? (
             <p role="status" className="hub-shimmer text-ui">
-              {i18nT("reading")}{" "}{conversationCount} {conversationCount === 1 ? "conversation" : "conversations"}…
+              {i18nT("reading")}{" "}{conversationCount}{" "}
+              {i18nT(conversationCount === 1 ? "awayConversationOne" : "awayConversationMany", {
+                defaultValue: conversationCount === 1 ? "conversation" : "conversations",
+              })}
+              …
             </p>
           ) : null}
           {error ? (

@@ -397,7 +397,7 @@ const GitHubIntegrationCard = () => {
         <ConnectionSkeleton label={i18nT("loadingTheGitHubConnection")} />
       ) : isError ? (
         <div className="cx-int-note">
-          <ErrorState compact subject="the GitHub connection status" detail={apiErrorMessage(isError) || undefined} onRetry={() => void mutate()} />
+          <ErrorState compact subject="the GitHub connection status" subjectKey="errorLoadTheGitHubConnectionStatus" detail={apiErrorMessage(isError) || undefined} onRetry={() => void mutate()} />
         </div>
       ) : !isConnected ? (
         // After the failure branch: isConnected is `status?.connected || false`,
@@ -485,7 +485,7 @@ const GitHubIntegrationCard = () => {
             <div className="space-y-1.5">
               <Label htmlFor="github-link-project" className="text-sm font-medium">{i18nT("project")}</Label>
               {projectsFailed ? (
-                <ErrorState compact subject="your projects" onRetry={() => void readProjects()} />
+                <ErrorState compact subject="your projects" subjectKey="errorLoadYourProjects" onRetry={() => void readProjects()} />
               ) : (
                 <Select
                   value={selectedProjectId}

@@ -116,16 +116,16 @@ export function watchStrain(
  * last: it is the cheapest, and it is what lets people see someone in a
  * dark room. After that the person is asked. Pure.
  */
-export function lighter(e: CallEffects, studioActing = false): { next: CallEffects; said: string } | null {
-  if (studioActing && e.studio) return { next: { ...e, studio: false }, said: "Your computer is busy, so Studio sound is off for now." }
-  if (e.touchUp === "smooth") return { next: { ...e, touchUp: "subtle" }, said: "Your computer is busy, so your touch-up is subtler for now." }
-  if (e.touchUp === "subtle") return { next: { ...e, touchUp: "off" }, said: "Your computer is busy, so touch-up is off for now." }
+export function lighter(e: CallEffects, studioActing = false): { next: CallEffects; said: string; saidKey?: string } | null {
+  if (studioActing && e.studio) return { next: { ...e, studio: false }, said: "Your computer is busy, so Studio sound is off for now.", saidKey: "lighterStudio" }
+  if (e.touchUp === "smooth") return { next: { ...e, touchUp: "subtle" }, said: "Your computer is busy, so your touch-up is subtler for now.", saidKey: "lighterTouchSubtle" }
+  if (e.touchUp === "subtle") return { next: { ...e, touchUp: "off" }, said: "Your computer is busy, so touch-up is off for now.", saidKey: "lighterTouchOff" }
   if (e.background.kind === "blur" && e.background.strength === "strong") {
-    return { next: { ...e, background: { kind: "blur", strength: "light" } }, said: "Your computer is busy, so your background blur is lighter for now." }
+    return { next: { ...e, background: { kind: "blur", strength: "light" } }, said: "Your computer is busy, so your background blur is lighter for now.", saidKey: "lighterBlur" }
   }
   if (e.noise === "strong") {
-    return { next: { ...e, noise: "standard" }, said: "Your computer is busy, so strong noise reduction is off for now. Your browser's own is on." }
+    return { next: { ...e, noise: "standard" }, said: "Your computer is busy, so strong noise reduction is off for now. Your browser's own is on.", saidKey: "lighterNoise" }
   }
-  if (e.lowLight) return { next: { ...e, lowLight: false }, said: "Your computer is busy, so low light is off for now." }
+  if (e.lowLight) return { next: { ...e, lowLight: false }, said: "Your computer is busy, so low light is off for now.", saidKey: "lighterLowLight" }
   return null
 }

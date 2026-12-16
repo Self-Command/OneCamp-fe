@@ -15,16 +15,20 @@ import { useSaysLoadFailure } from "@/lib/http/loadFailure"
  */
 export function ErrorRow({
   subject,
+  subjectKey,
   onRetry,
   retrying,
   className,
   detail,
+  detailKey,
 }: {
   subject: string
+  subjectKey?: string
   onRetry?: () => void
   retrying?: boolean
   className?: string
   detail?: React.ReactNode
+  detailKey?: string
 }) {
     const { t: i18nT } = useTranslation();
   
@@ -34,8 +38,12 @@ export function ErrorRow({
     <div className={cn("flex min-w-0 items-center gap-3 [&>button]:shrink-0", className)}>
       <SpotError size={32} className="shrink-0" />
       <p className="min-w-0 flex-1 text-pretty text-meta font-medium text-ink-2">
-        {i18nT("couldnTLoad2", { value0: (subject) })}
-        {detail ? <span className="block font-normal text-ink-3">{detail}</span> : null}
+        {i18nT("couldnTLoad2", { value0: subjectKey ? i18nT(subjectKey, { defaultValue: subject }) : subject })}
+        {detail ? (
+          <span className="block font-normal text-ink-3">
+            {detailKey && typeof detail === "string" ? i18nT(detailKey, { defaultValue: detail }) : detail}
+          </span>
+        ) : null}
       </p>
       {tryAgain(onRetry, retrying, i18nT("tryAgain"), i18nT("retrying"))}
     </div>

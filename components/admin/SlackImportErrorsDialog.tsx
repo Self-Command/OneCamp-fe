@@ -88,7 +88,7 @@ export const SlackImportErrorsDialog: React.FC<Props> = ({ jobId, open, onOpenCh
           {loading && items.length === 0 ? (
             <ErrorRowsSkeleton />
           ) : failed === "first" ? (
-            <ErrorState compact subject="the error log" onRetry={() => void fetchPage(0)} retrying={loading} />
+            <ErrorState compact subject="the error log" subjectKey="errorLoadTheErrorLog" onRetry={() => void fetchPage(0)} retrying={loading} />
           ) : items.length === 0 ? (
             <EmptyLog choice={filter} />
           ) : (

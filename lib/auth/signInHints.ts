@@ -21,6 +21,21 @@ export const SIGN_IN_LABELS = {
   directoryTab: "Company directory",
 } as const
 
+export const SIGN_IN_LABEL_KEYS: Record<keyof typeof SIGN_IN_LABELS, string> = {
+  google: "authContinueWithGoogle",
+  github: "authContinueWithGitHub",
+  sso: "authContinueWithSingleSignOn",
+  oidc: "authSingleSignOnOidc",
+  saml: "authSingleSignOnSaml",
+  accountTab: "authOneCampAccount",
+  directoryTab: "authCompanyDirectory",
+}
+
+export interface OtherWayInHintSpec {
+  key: string
+  control?: keyof typeof SIGN_IN_LABELS
+}
+
 /** Which ways in this workspace has turned on, as /auth/providers says. */
 export interface WaysIn {
   google: boolean
@@ -54,5 +69,25 @@ export function otherWayInHint(method: string, on: WaysIn): string {
         : off("your company directory")
     default:
       return ""
+  }
+}
+
+/** The catalog key and control label for an account's other way in; null when unknown. */
+export function otherWayInHintSpec(method: string, on: WaysIn): OtherWayInHintSpec | null {
+  switch (method) {
+    case "google":
+      return on.google ? { key: "authHintGoogleInUse", control: "google" } : { key: "authHintGoogleOff" }
+    case "github":
+      return on.github ? { key: "authHintGitHubInUse", control: "github" } : { key: "authHintGitHubOff" }
+    case "oidc":
+      if (!on.oidc) return { key: "authHintSingleSignOnOff" }
+      return { key: "authHintCompanySsoInUse", control: on.saml ? "oidc" : "sso" }
+    case "saml":
+      if (!on.saml) return { key: "authHintSingleSignOnOff" }
+      return { key: "authHintCompanySsoInUse", control: on.oidc ? "saml" : "sso" }
+    case "ldap":
+      return on.ldap ? { key: "authHintDirectoryInUse", control: "directoryTab" } : { key: "authHintCompanyDirectoryOff" }
+    default:
+      return null
   }
 }

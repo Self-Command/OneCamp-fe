@@ -17,6 +17,9 @@ import { useSaysLoadFailure } from "@/lib/http/loadFailure"
 export function ErrorState({
   /** What failed, in the user's words: "tables", "your boards", "this channel". */
   subject,
+  /** The catalog key for `subject`, while `subject` stays the English fallback. */
+  subjectKey,
+  subjectParams,
   /** SWR's mutate for the failed key; omit only when nothing can be retried. */
   onRetry,
   /** Set while a retry is in flight, so it can't be fired twice. */
@@ -24,8 +27,12 @@ export function ErrorState({
   className,
   compact,
   detail,
+  /** The catalog key for a string `detail`, while `detail` stays the English fallback. */
+  detailKey,
 }: {
   subject: string
+  subjectKey?: string
+  subjectParams?: Record<string, string | number>
   onRetry?: () => void
   retrying?: boolean
   className?: string
@@ -33,6 +40,7 @@ export function ErrorState({
   compact?: boolean
   /** The server's own reason ("You don't have permission to do that."), said in place of the guess about the connection. */
   detail?: React.ReactNode
+  detailKey?: string
 }) {
     const { t: i18nT } = useTranslation();
   
@@ -44,9 +52,15 @@ export function ErrorState({
       role="alert"
       // The app's one error mark, as on the crash screens.
       illustration={<SpotError />}
-      title={i18nT("couldnTLoad2", { value0: (subject) })}
+      title={i18nT("couldnTLoad2", {
+        value0: subjectKey ? i18nT(subjectKey, { defaultValue: subject, ...subjectParams }) : subject,
+      })}
       // Names the likely cause and rules out the frightening one: "is my work gone?".
-      description={detail ?? i18nT("nothingHasBeenLostThis")}
+      description={
+        detailKey && typeof detail === "string"
+          ? i18nT(detailKey, { defaultValue: detail })
+          : detail ?? i18nT("nothingHasBeenLostThis")
+      }
       className={cn(compact && "py-6 [&_[data-empty-illustration]>svg]:size-12", className)}
       action={tryAgain(onRetry, retrying, i18nT("tryAgain"), i18nT("retrying"))}
     />

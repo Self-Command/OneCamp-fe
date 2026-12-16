@@ -99,7 +99,7 @@ export function ShareMilestoneDialog({
             <p className="text-meta font-medium text-ink-3">{i18nT("shareWith")}</p>
             {projects === undefined ? (
               isError ? (
-                <ErrorState compact subject="your projects" onRetry={() => void mutate()} />
+                <ErrorState compact subject="your projects" subjectKey="errorLoadYourProjects" onRetry={() => void mutate()} />
               ) : (
                 <ChoiceRowsLoading />
               )

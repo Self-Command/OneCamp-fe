@@ -391,7 +391,7 @@ export function DataTableChart({ tableId, fields, rules, answers, using, look: k
                     ) : failed?.kind === "refused" ? (
                         <TableViewState kind="refused" why={failed.why} />
                     ) : failed?.why ? (
-                        <ErrorState compact subject="this chart" detail={failed.why} onRetry={() => setAttempt((n) => n + 1)} retrying={loading} />
+                        <ErrorState compact subject="this chart" subjectKey="errorLoadThisChart" detail={failed.why} onRetry={() => setAttempt((n) => n + 1)} retrying={loading} />
                     ) : failed || (stale && !shown) ? (
                         // A failed read, or an answer with nothing to draw from: the shared state, with Try again.
                         <LoadFailureState kind="failed" noun="chart" onRetry={() => setAttempt((n) => n + 1)} retrying={loading} />

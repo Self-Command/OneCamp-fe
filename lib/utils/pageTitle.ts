@@ -57,16 +57,32 @@ const SUBPAGES: Record<string, string> = {
 export interface TitleWhere {
   tab?: string | null
   label?: string | null
+  /** The settings/admin place's name, already resolved for the reader's language. */
+  placeLabel?: string | null
 }
 
-export function pageTitle(pathname: string, lookups: TitleLookups = {}, unread = 0, where: TitleWhere = {}): string {
+export interface TitleWords {
+  sections?: Record<string, string>
+  subpages?: Record<string, string>
+  groupChat?: string
+  settingsSuffix?: string
+}
+
+export function pageTitle(
+  pathname: string,
+  lookups: TitleLookups = {},
+  unread = 0,
+  where: TitleWhere = {},
+  words: TitleWords = {},
+): string {
   const path = (pathname || "").split(/[?#]/)[0]
   const seg = path.split("/").filter(Boolean)
   // seg[0] is "app"; seg[1] the section; seg[2] an id, or "group" for a group DM.
   const section = seg[1] || ""
   const id = seg[2] || ""
   const subpage = SUBPAGES[`${section}/${id}`]
-  let label = subpage || SECTIONS[section] || ""
+  const subpageLabel = subpage ? words.subpages?.[`${section}/${id}`] || subpage : ""
+  let label = subpageLabel || words.sections?.[section] || SECTIONS[section] || ""
   if (id && !subpage) {
     const named: Record<string, string | undefined> = {
       channel: lookups.channels?.[id] && `#${lookups.channels[id]}`,
@@ -74,7 +90,7 @@ export function pageTitle(pathname: string, lookups: TitleLookups = {}, unread =
       team: lookups.teams?.[id],
       doc: lookups.docs?.[id],
       board: lookups.boards?.[id],
-      chat: id === "group" ? "Group chat" : lookups.people?.[id],
+      chat: id === "group" ? words.groupChat || "Group chat" : lookups.people?.[id],
       user: lookups.people?.[id],
     }
     label = lookups.own?.trim() || named[section]?.trim() || label
@@ -83,7 +99,7 @@ export function pageTitle(pathname: string, lookups: TitleLookups = {}, unread =
   // was "Settings", and every admin page "OneCamp".
   if (section === "settings" || section === "admin") {
     const place = placeForLocation(path, where.tab ?? null)
-    if (place) label = `${place.label} · Settings`
+    if (place) label = `${where.placeLabel?.trim() || place.label} · ${words.settingsSuffix || "Settings"}`
   }
   if (where.label?.trim()) label = where.label.trim()
   const count = unread > 0 ? `(${unread > 99 ? "99+" : unread}) ` : ""

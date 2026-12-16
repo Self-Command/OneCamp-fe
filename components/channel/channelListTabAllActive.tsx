@@ -107,7 +107,7 @@ export const ChannelListTabAllActive = ({ searchQuery }: { searchQuery: string }
                         <ChannelListSkeleton />
                     ) : isError ? (
                         <ChannelListState>
-                            <ErrorState subject="the channels you could join" onRetry={() => void mutate()} />
+                            <ErrorState subject="the channels you could join" subjectKey="errorLoadTheChannelsYouCouldJoin" onRetry={() => void mutate()} />
                         </ChannelListState>
                     ) : (
                         <ChannelListState>

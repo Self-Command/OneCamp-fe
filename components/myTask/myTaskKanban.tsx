@@ -118,9 +118,9 @@ export const MyTaskKanban = ({ className }: { className?: string } = {}) => {
                 <div className="flex flex-wrap items-center gap-1.5">
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="sm" className="text-ui-sm" aria-label="Display">
+                            <Button variant="ghost" size="sm" className="text-ui-sm" aria-label={t("display")}>
                                 <SlidersHorizontal className="size-3.5" />
-                                <span className="hidden sm:inline">Display</span>
+                                <span className="hidden sm:inline">{t("display")}</span>
                             </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="w-[200px]">
@@ -140,9 +140,9 @@ export const MyTaskKanban = ({ className }: { className?: string } = {}) => {
                             ))}
                         </DropdownMenuContent>
                     </DropdownMenu>
-                    <Button size="sm" className="text-ui-sm" aria-label="New task" onClick={() => dispatch(openUI({ key: "createTask", data: { assignToMe: true } }))}>
+                    <Button size="sm" className="text-ui-sm" aria-label={t("newTask")} onClick={() => dispatch(openUI({ key: "createTask", data: { assignToMe: true } }))}>
                         <Plus className="size-3.5" />
-                        <span className="hidden sm:inline">New task</span>
+                        <span className="hidden sm:inline">{t("newTask")}</span>
                         <span className="kbd hidden sm:inline-flex" aria-hidden="true">C</span>
                     </Button>
                 </div>
@@ -155,7 +155,7 @@ export const MyTaskKanban = ({ className }: { className?: string } = {}) => {
                 </div>
             ) : failed ? (
                 <WorkState>
-                    <ErrorState subject="your tasks" onRetry={() => void userInfo.mutate()} />
+                    <ErrorState subject="your tasks" subjectKey="yourTasks" onRetry={() => void userInfo.mutate()} />
                 </WorkState>
             ) : noTasks ? (
                 <WorkState>

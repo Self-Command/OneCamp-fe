@@ -1,3 +1,5 @@
+"use client";
+
 import { Pencil } from "@/lib/icons";
 import { PageHeader } from "@/components/ui/pageHeader"
 import {useDispatch} from "react-redux";
@@ -11,12 +13,14 @@ import {TeamMemberCard} from "@/components/team/TeamMemberCard";
 import dynamic from "next/dynamic";
 import { SpaceDocsCardFallback } from "@/components/docTree/SpaceDocsCard";
 import { TeamCalendarButton } from "@/components/team/teamCalendarButton";
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The team's docs: the pages made in its space (docs programme B5), a chunk
 // of their own. Its card's heading stands in while it arrives.
 const SpaceDocs = dynamic(() => import("@/components/docTree/SpaceDocs"), { loading: () => <SpaceDocsCardFallback /> });
 
 export const TeamDesktop = ({teamId}:{teamId: string})=> {
+    const { t: i18nT } = useTranslation()
 
     const teamInfo = useFetch<TeamInfoRawInterface>(teamId ? GetEndpointUrl.GetTeamInfo + '/' + teamId :'')
 
@@ -26,13 +30,13 @@ export const TeamDesktop = ({teamId}:{teamId: string})=> {
         <div className="flex-1 min-h-0 flex flex-col h-full w-full">
             {/* Header */}
             <PageHeader
-                eyebrow="Team"
+                eyebrow={i18nT("team")}
                 className="px-8 pt-8"
                 title={teamInfo.data?.data.team_name || "\u00a0"}
                 actions={teamInfo.data?.data && (<>
                                 {/* Its own calendar, once the team itself read: whoever may read the team may read it (gcal-14). */}
                                 <TeamCalendarButton teamId={teamId} />
-                                {teamInfo.data.data.team_is_admin && <Button aria-label="Rename team" 
+                                {teamInfo.data.data.team_is_admin && <Button aria-label={i18nT("renameTeam")}
                                     size='icon' 
                                     variant='ghost' 
                                     className="h-8 w-8 text-muted-foreground hover:text-primary"

@@ -220,7 +220,7 @@ const AgentOutcomeBadge: React.FC<{ outcome?: AgentOutcome }> = ({ outcome }) =>
       <Badge
         variant="secondary"
         className="text-2xs text-muted-foreground"
-        title={i18nT("proposalExpiredWithNobodyDeciding", { value0: (outcome.expired), value1: ((outcome.expired === 1 ? "" : i18nT("proposalExpiredWithNobodyDecidingS"))) })}
+        title={i18nT("proposalExpiredWithNobodyDeciding", { count: outcome.expired })}
       >
         {i18nT("proposalsIgnored")}</Badge>
     )
@@ -231,7 +231,7 @@ const AgentOutcomeBadge: React.FC<{ outcome?: AgentOutcome }> = ({ outcome }) =>
     <Badge
       variant="secondary"
       className={cn("text-2xs", tone)}
-      title={i18nT("peopleApprovedOfThingThis", { value0: (outcome.approved), value1: (outcome.decided), value2: ((outcome.decided === 1 ? "" : i18nT("peopleApprovedOfThingThisS"))) })}
+      title={i18nT("peopleApprovedOfThingThis", { count: outcome.decided, approved: outcome.approved })}
     >
       {outcome.approved}/{outcome.decided} kept
     </Badge>
@@ -329,7 +329,7 @@ const AgentsCard = ({
           // Agent rows are a name with its badges, who it acts as, and its tools.
           <SectionListSkeleton label={i18nT("loadingAgents")} rows={2} lines={3} trailing="switch" />
         ) : isError ? (
-          <ErrorState compact subject="the agents" detail={apiErrorMessage(isError, "Try again in a moment.")} onRetry={() => void mutate()} />
+          <ErrorState compact subject="the agents" subjectKey="errorLoadTheAgents" detail={apiErrorMessage(isError, "Try again in a moment.")} onRetry={() => void mutate()} />
         ) : agents.length === 0 ? (
           <div className="set-card">
             <EmptyState

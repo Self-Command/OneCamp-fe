@@ -168,7 +168,7 @@ export const MyTaskList = ({ searchQuery }: { searchQuery: string }) => {
     if (userInfo.isError) {
         return (
             <div className="flex flex-col items-center justify-center py-20 px-4 w-full h-full min-h-[50vh]">
-                <ErrorState subject="your tasks" onRetry={() => void userInfo.mutate()} />
+                <ErrorState subject="your tasks" subjectKey="yourTasks" onRetry={() => void userInfo.mutate()} />
             </div>
         )
     }

@@ -5,10 +5,17 @@ import { Button } from "@/components/ui/button"
 import { toast } from "@/hooks/use-toast"
 import { askPush } from "@/lib/push/askPush"
 
-const said = (answer: string) => {
+type Words = (key: string, options?: { defaultValue?: string }) => string
+
+const said = (answer: string, t?: Words) => {
+  const say = (key: string, english: string) => (t ? t(key, { defaultValue: english }) : english)
   if (answer === "denied")
-    toast({ title: "Notifications are blocked here", description: "Allow them for this site in your browser's settings, then come back.", variant: "destructive" })
-  else if (answer === "granted") toast({ title: "Push is on for this device" })
+    toast({
+      title: say("notificationsAreBlockedHere", "Notifications are blocked here"),
+      description: say("allowThemForThisSite", "Allow them for this site in your browser's settings, then come back."),
+      variant: "destructive",
+    })
+  else if (answer === "granted") toast({ title: say("pushIsOnForThis", "Push is on for this device") })
 }
 
 /**
@@ -20,7 +27,7 @@ export function PushTurnOn({ id, label }: { id?: string; label: string }) {
     const { t: i18nT } = useTranslation();
   
   return (
-    <Button id={id} type="button" size="sm" aria-label={label} onClick={() => void askPush().then(said)}>
+    <Button id={id} type="button" size="sm" aria-label={label} onClick={() => void askPush().then((answer) => said(answer, i18nT))}>
       {i18nT("turnOn")}</Button>
   )
 }

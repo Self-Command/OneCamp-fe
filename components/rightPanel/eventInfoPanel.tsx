@@ -1,3 +1,5 @@
+"use client";
+
 import { avatarSeed } from "@/lib/utils/getAvatarColor";
 import { displayNameOf } from "@/lib/personName"
 import React, { Suspense, useState } from 'react';
@@ -66,6 +68,7 @@ import { lazyPiece } from "@/lib/lazy/lazyPiece";
 import { deletedTitle, offerUndo, restoreBy } from "@/services/restoreService";
 import { useAppRouter } from "@/lib/navigation/appRouter";
 import type { CallToDelete } from "@/components/recording/callArtefactList";
+import { useTranslation } from "@/lib/utils/i18n";
 
 // lib/calendar/liveEvent's CALENDAR_CHANGED_EVENT, written here so the panel's chunk holds none of the calendar's
 // cache code (MAIN size ruling, gcal-10; liveEvent.test.ts holds the two equal, eventListsGuard.test.ts the import out).
@@ -106,6 +109,7 @@ interface EventInfoPanelProps {
 
 export default function EventInfoPanel({ eventUUID, onClose, editRequest }: EventInfoPanelProps) {
     const post = usePost();
+    const { t: i18nT } = useTranslation();
     const router = useAppRouter();
     const { copy } = useCopyToClipboard();
     const [isEditing, setIsEditing] = useState(false);
@@ -241,11 +245,11 @@ export default function EventInfoPanel({ eventUUID, onClose, editRequest }: Even
                 <EventPanelFrame inPanel={inPanel}>
                     <EmptyState
                         illustration={<SpotError />}
-                        title="This event isn't available"
-                        description="It may have been deleted, or you're no longer one of its guests."
+                        title={i18nT("eventUnavailableTitle")}
+                        description={i18nT("eventUnavailableDescription")}
                         action={
                             <Button variant="outline" size="sm" onClick={close}>
-                                Close
+                                {i18nT("uiClose")}
                             </Button>
                         }
                         className="pt-10"
@@ -258,6 +262,7 @@ export default function EventInfoPanel({ eventUUID, onClose, editRequest }: Even
                 {isError || slow ? (
                     <ErrorState
                         subject="this event"
+                        subjectKey="errorLoadThisEvent"
                         detail={isError ? undefined : SLOW_LINE}
                         onRetry={() => {
                             readAgain();
@@ -374,7 +379,7 @@ export default function EventInfoPanel({ eventUUID, onClose, editRequest }: Even
                 apiEndpoint: (CalendarPost.LeaveEvent + `/${event?.event_uuid}`) as string,
                 payload: {},
                 showErrorToast: true,
-                failureTitle: "Couldn't leave the event",
+                failureTitle: i18nT("eventCouldnTLeave"),
             });
             closeGone();
         } catch {
@@ -386,9 +391,9 @@ export default function EventInfoPanel({ eventUUID, onClose, editRequest }: Even
         dispatch(openUI({
             key: 'confirmAlert',
             data: {
-                title: "Leave this event?",
-                description: "You're taken off its guest list. You can join again if you're invited.",
-                confirmText: "Leave event",
+                title: i18nT("eventLeaveTitle"),
+                description: i18nT("eventLeaveDescription"),
+                confirmText: i18nT("eventLeaveAction"),
                 destructive: true,
                 onConfirm: executeLeave
             }
@@ -400,7 +405,7 @@ export default function EventInfoPanel({ eventUUID, onClose, editRequest }: Even
     // it; an instance asks its scope first, and a booked meeting names its guest, each then offering the Trash.
     const handleDelete = async () => {
         const parts = await deleting().catch(() => null);
-        if (!parts) return void toast({ title: `Couldn't delete “${event.event_title}”`, description: "Check your connection and try again.", variant: "destructive" });
+        if (!parts) return void toast({ title: i18nT("eventDeleteFailed", { value0: event.event_title }), description: i18nT("checkYourConnectionAndTry"), variant: "destructive" });
         const [{ deleteEvent, trashRoute }, { toastAction }] = parts;
         await deleteEvent(
             {
@@ -478,8 +483,8 @@ export default function EventInfoPanel({ eventUUID, onClose, editRequest }: Even
             const res = await post.makeRequest<unknown, { asked?: number }>(nudgeGuestsRequest(event.event_uuid));
             const asked = res?.asked ?? 0;
             toast(asked
-                ? { title: `Asked ${asked} guest${asked === 1 ? "" : "s"} again` }
-                : { title: "Nobody else to ask", description: "Everyone has answered, or was asked in the last day." });
+                ? { title: i18nT(asked === 1 ? "eventAskedGuestAgain" : "eventAskedGuestsAgain", { value0: asked }) }
+                : { title: i18nT("eventNoOneElseToAsk"), description: i18nT("eventEveryoneAnswered") });
             await mutate();
         } catch {
             // The toast said why.
@@ -488,7 +493,7 @@ export default function EventInfoPanel({ eventUUID, onClose, editRequest }: Even
     const copyLink = async (email: string, name: string) => {
         try {
             const res = await post.makeRequest<{ email: string }, { url?: string }>(guestLinkRequest(event.event_uuid, email));
-            if (res?.url) void copy(res.url, `${name}'s answer link. Anyone with it can answer as them.`);
+            if (res?.url) void copy(res.url, i18nT("eventAnswerLinkHint", { value0: name }));
         } catch {
             // The toast said why.
         }
@@ -496,7 +501,7 @@ export default function EventInfoPanel({ eventUUID, onClose, editRequest }: Even
     // The organiser's "Email me when guests answer" is the series', for an instance of one.
     const setEmailOnAnswers = async (on: boolean) => {
         if (!apiEvent) return;
-        const failureTitle = "Couldn't change how you hear of answers";
+        const failureTitle = i18nT("eventCouldnTChangeAnswerEmail");
         try {
             const target = isInstanceId(apiEvent.id)
                 ? await post.makeRequest<unknown, ApiEvent>({ ...readApiEventRequest(seriesIdOf(apiEvent.id)), quiet: false, showErrorToast: true, failureTitle })
@@ -564,15 +569,15 @@ export default function EventInfoPanel({ eventUUID, onClose, editRequest }: Even
     // (PTC-53), the app bar's.
     const viewActions: EventAction[] = [
         ...(callChoice === "remove"
-            ? [{ label: "Remove call", icon: VideoOff, onSelect: callActions.remove, destructive: true }]
+            ? [{ label: i18nT("removeCall"), icon: VideoOff, onSelect: callActions.remove, destructive: true }]
             : callChoice === "add"
-              ? [{ label: "Add a guest link", icon: Video, onSelect: () => void callActions.add() }]
+              ? [{ label: i18nT("addAGuestLink"), icon: Video, onSelect: () => void callActions.add() }]
               : []),
         // The assistant's actions only while it is on: off, their dialogs draw nothing.
         ...(aiOn && (isCreator || isParticipant)
             ? [
                   {
-                      label: "Prep brief",
+                      label: i18nT("prepBrief"),
                       icon: Sparkles,
                       onSelect: () => {
                           setPrepUsed(true);
@@ -583,15 +588,15 @@ export default function EventInfoPanel({ eventUUID, onClose, editRequest }: Even
             : []),
         ...(isCreator
             ? [
-                  ...(aiOn ? [{ label: "Find a better time", icon: CalendarClock, onSelect: findBetterTime }] : []),
-                  { label: "Delete event", icon: Trash2, onSelect: handleDelete, destructive: true },
-                  { label: "Edit event", icon: Edit2, onSelect: startEditing, main: true },
+                  ...(aiOn ? [{ label: i18nT("findABetterTime"), icon: CalendarClock, onSelect: findBetterTime }] : []),
+                  { label: i18nT("eventDelete"), icon: Trash2, onSelect: handleDelete, destructive: true },
+                  { label: i18nT("editEvent"), icon: Edit2, onSelect: startEditing, main: true },
               ]
             : isParticipant
               ? [
                     // A guest the organiser lets change the event edits it too (mayEdit).
-                    ...(mayEdit ? [{ label: "Edit event", icon: Edit2, onSelect: startEditing, main: true }] : []),
-                    { label: "Leave event", icon: LogOut, onSelect: handleLeave, destructive: true },
+                    ...(mayEdit ? [{ label: i18nT("editEvent"), icon: Edit2, onSelect: startEditing, main: true }] : []),
+                    { label: i18nT("eventLeaveAction"), icon: LogOut, onSelect: handleLeave, destructive: true },
                 ]
               : []),
     ];
@@ -600,10 +605,10 @@ export default function EventInfoPanel({ eventUUID, onClose, editRequest }: Even
     const actions = isEditing ? (
         <>
             <Button variant="ghost" size="sm" className="h-8" onClick={stopEditing}>
-                Cancel
+                {i18nT("cancel")}
             </Button>
             <Button size="sm" className="h-8" onClick={() => void saveDraft()} disabled={!draft} busy={saving}>
-                {saving ? "Saving…" : "Save"}
+                {saving ? i18nT("saving") : i18nT("save")}
             </Button>
         </>
     ) : inPanel ? (
@@ -634,7 +639,7 @@ export default function EventInfoPanel({ eventUUID, onClose, editRequest }: Even
                     <YourAnswer
                         answer={guestView.mine}
                         note={guestView.faces.find((f) => f.key === currentUserUUID)?.note}
-                        organiserName={displayNameOf(event.event_created_by) || "the organiser"}
+                        organiserName={displayNameOf(event.event_created_by) || i18nT("eventTheOrganiser")}
                         onAnswer={answer}
                         proposal={guestView.myProposal}
                         // A time is proposed for one event: a whole series (opened by its own id) takes none.
@@ -652,11 +657,11 @@ export default function EventInfoPanel({ eventUUID, onClose, editRequest }: Even
                         <h2 className="text-xl font-medium tracking-tight text-foreground text-balance sm:text-2xl">{event.event_title}</h2>
                         <p className="mt-2 flex items-center gap-1.5 text-sm text-foreground">
                             {onGoogle ? <Suspense fallback={null}><GoogleMark className="size-3.5 shrink-0" /></Suspense> : <IdentityMark variant="dot" hue={isCampHue(event.calendar_hue) ? event.calendar_hue : OWN_HUE} />}
-                            {onGoogle ? "Google Calendar" : event.calendar_name || "Personal event"}
+                            {onGoogle ? "Google Calendar" : event.calendar_name || i18nT("eventPersonal")}
                         </p>
                         {readOnly ? (
                             <p className="mt-1 text-meta text-ink-3" data-event-read-only="">
-                                From a calendar you subscribe to: it changes only where it&apos;s published.
+                                {i18nT("eventSubscribedReadOnly")}
                             </p>
                         ) : null}
                         {/* Its first action, while there is a call to join
@@ -665,15 +670,15 @@ export default function EventInfoPanel({ eventUUID, onClose, editRequest }: Even
                             <Button asChild size="sm" variant={join === "primary" ? "default" : "secondary"} className="mt-4 pointer-coarse:h-11">
                                 <a href={callLink} {...(call?.own ? {} : { target: "_blank", rel: "noopener noreferrer" })}>
                                     <Video />
-                                    Join call
+                                    {i18nT("joinCall")}
                                 </a>
                             </Button>
                         ) : null}
                         {skipLobby !== null ? (
                             <div className="mt-3" data-event-call-lobby="">
                                 <EventOptionCheckbox
-                                    label="Invited guests skip the lobby"
-                                    hint="Guests you invited by email come straight in with their own link. When it's off, they knock and wait to be let in."
+                                    label={i18nT("eventSkipLobbyLabel")}
+                                    hint={i18nT("eventSkipLobbyHint")}
                                     checked={skipAsked ?? skipLobby}
                                     pending={skipAsked !== null}
                                     onChange={(on) => void setSkipLobby(on)}
@@ -683,21 +688,21 @@ export default function EventInfoPanel({ eventUUID, onClose, editRequest }: Even
 
                         <dl className="mt-6">
                             <div className={fieldRow()}>
-                                <dt className={fieldLabel}>Date</dt>
+                                <dt className={fieldLabel}>{i18nT("date")}</dt>
                                 <dd className="flex min-h-8 min-w-0 items-center truncate text-sm text-foreground">
                                     {isSameDay(start, lastMoment) ? format(start, "EEEE d MMMM yyyy") : `${format(start, "EEE d MMM")} to ${format(lastMoment, "EEE d MMM yyyy")}`}
                                 </dd>
                             </div>
                             <div className={fieldRow()}>
-                                <dt className={fieldLabel}>Time</dt>
+                                <dt className={fieldLabel}>{i18nT("time")}</dt>
                                 <dd className="flex min-h-8 min-w-0 items-center truncate text-sm tabular-nums text-foreground">
-                                    {allDay ? "All day" : isSameDay(start, end) ? `${clockTime(start)} to ${clockTime(end)}` : `${shortDateTime(start)} to ${shortDateTime(end)}`}
+                                    {allDay ? i18nT("allDay") : isSameDay(start, end) ? `${clockTime(start)} to ${clockTime(end)}` : `${shortDateTime(start)} to ${shortDateTime(end)}`}
                                 </dd>
                             </div>
                             {event.event_location ? <EventFormView.View fallback={null} render={(m) => <m.EventExtra place={event.event_location} />} /> : null}
                             {apiEvent?.rooms?.length ? (
                                 <div className={fieldRow()} data-event-rooms="">
-                                    <dt className={fieldLabel}>Rooms</dt>
+                                    <dt className={fieldLabel}>{i18nT("rooms")}</dt>
                                     <dd className="flex min-h-8 min-w-0 items-center truncate text-sm text-foreground">
                                         {apiEvent.rooms.map((r) => r.name).join(", ")}
                                     </dd>
@@ -705,16 +710,16 @@ export default function EventInfoPanel({ eventUUID, onClose, editRequest }: Even
                             ) : null}
                             {apiEvent?.recurrence ? (
                                 <div className={fieldRow()} data-event-repeats="">
-                                    <dt className={fieldLabel}>Repeats</dt>
+                                    <dt className={fieldLabel}>{i18nT("eventRepeats")}</dt>
                                     <dd className="flex min-h-8 min-w-0 items-center truncate text-sm text-foreground">
-                                        {apiEvent.recurrence.text || "Repeats"}
+                                        {apiEvent.recurrence.text || i18nT("eventRepeats")}
                                     </dd>
                                 </div>
                             ) : null}
                             {/* Made private (V-643, gcal-1a): one line, as its card says it. */}
                             {visibility === "private" ? (
                                 <div className={fieldRow()} data-event-visibility="">
-                                    <dt className={fieldLabel}>Visibility</dt>
+                                    <dt className={fieldLabel}>{i18nT("visibility")}</dt>
                                     <dd className="flex min-h-8 min-w-0 items-center">
                                         <VisibilityLine visibility={visibility} />
                                     </dd>
@@ -724,7 +729,7 @@ export default function EventInfoPanel({ eventUUID, onClose, editRequest }: Even
                                 none for a guest who said no, as nobody is reminded of those. */}
                             {event.event_reminders && !onGoogle && !ended && (isCreator || guestView.mine !== "declined") ? (
                                 <div className={fieldRow()} data-event-reminders="">
-                                    <dt className={fieldLabel}>Reminders</dt>
+                                    <dt className={fieldLabel}>{i18nT("reminders")}</dt>
                                     <dd className="flex min-h-8 min-w-0 items-center">
                                         <Reminders.View
                                             render={(m) => (
@@ -744,28 +749,32 @@ export default function EventInfoPanel({ eventUUID, onClose, editRequest }: Even
                             ) : null}
                             {event.event_is_focus && (
                                 <div className={fieldRow()}>
-                                    <dt className={fieldLabel}>Focus time</dt>
-                                    <dd className="flex min-h-8 min-w-0 items-center truncate text-sm text-foreground">Pauses {displayNameOf(event.event_created_by) || "its owner"}&apos;s notifications</dd>
+                                    <dt className={fieldLabel}>{i18nT("focusTime")}</dt>
+                                    <dd className="flex min-h-8 min-w-0 items-center truncate text-sm text-foreground">
+                                        {i18nT("eventPausesOwnerNotifications", { value0: displayNameOf(event.event_created_by) || i18nT("eventItsOwner") })}
+                                    </dd>
                                 </div>
                             )}
                             {event.event_is_away && (
                                 <div className={fieldRow()}>
-                                    <dt className={fieldLabel}>Away</dt>
-                                    <dd className="flex min-h-8 min-w-0 items-center truncate text-sm text-foreground">Out of {displayNameOf(event.event_created_by) || "its owner"}&apos;s workload</dd>
+                                    <dt className={fieldLabel}>{i18nT("away")}</dt>
+                                    <dd className="flex min-h-8 min-w-0 items-center truncate text-sm text-foreground">
+                                        {i18nT("eventOutOfOwnerWorkload", { value0: displayNameOf(event.event_created_by) || i18nT("eventItsOwner") })}
+                                    </dd>
                                 </div>
                             )}
                             {event.event_created_by && (
                                 <div className={fieldRow()}>
-                                    <dt className={fieldLabel}>Organiser</dt>
+                                    <dt className={fieldLabel}>{i18nT("organiser")}</dt>
                                     <dd className="flex min-h-8 min-w-0 items-center gap-2 text-sm text-foreground">
                                         <IdentityMark
                                             variant="avatar"
                                             size={20}
                                             id={avatarSeed(event.event_created_by)}
-                                            label={displayNameOf(event.event_created_by) || "Unknown"}
+                                            label={displayNameOf(event.event_created_by) || i18nT("unknown")}
                                             src={event.event_created_by.user_profile_object_key ? `${GetEndpointUrl.PublicAttachmentURL}?objKey=${event.event_created_by.user_profile_object_key}` : undefined}
                                         />
-                                        <span className="truncate">{displayNameOf(event.event_created_by) || "Unknown"}</span>
+                                        <span className="truncate">{displayNameOf(event.event_created_by) || i18nT("unknown")}</span>
                                     </dd>
                                 </div>
                             )}
@@ -785,7 +794,7 @@ export default function EventInfoPanel({ eventUUID, onClose, editRequest }: Even
                         <RescheduleOffer guests={declined} onFind={aiOn ? findBetterTime : undefined} />
 
                         <section className="mt-6 space-y-2">
-                            <h3 className={sectionTitle}>Notes</h3>
+                            <h3 className={sectionTitle}>{i18nT("notes")}</h3>
                             {event.event_description && !isRichNotes(event.event_description) ? (
                                 // Typed into a plain field: its own line breaks.
                                 <p className="whitespace-pre-line break-words text-sm leading-relaxed text-foreground">{event.event_description}</p>
@@ -797,7 +806,7 @@ export default function EventInfoPanel({ eventUUID, onClose, editRequest }: Even
                                     className="text-sm leading-relaxed text-foreground max-w-none [&_a]:text-primary [&_a]:underline [&_a]:break-all"
                                 />
                             ) : (
-                                <p className="text-sm text-muted-foreground">No notes.</p>
+                                <p className="text-sm text-muted-foreground">{i18nT("eventNoNotes")}</p>
                             )}
                         </section>
                         {apiEvent?.files?.length ? <EventFormView.View fallback={null} render={(m) => <m.EventExtra files={apiEvent.files} />} /> : null}
@@ -883,12 +892,13 @@ interface EventAction extends EventMenuItem {
  * of its own it sat under the bar's, alone when there was no Edit (DB-48).
  */
 function PhoneEventMenu({ actions }: { actions: EventAction[] }) {
+    const { t: i18nT } = useTranslation();
     if (!actions.length) return null;
     return (
         <PhoneBarActions>
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon" aria-label="More actions">
+                    <Button variant="ghost" size="icon" aria-label={i18nT("moreActions")}>
                         <Ellipsis />
                     </Button>
                 </DropdownMenuTrigger>

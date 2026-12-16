@@ -23,43 +23,52 @@ export function MobileTopNavigationBarSecond() {
     const renderPageName = () => {
         switch (path[2]) {
             case "home":
-                return "Home";
+                return i18nT("home");
             case "admin":
                 // The section that is open, by its own name (lib/adminSections).
                 return <Suspense fallback={i18nT("admin")}><AdminPhoneTitle/></Suspense>
             case "team":
                 if (path.length < 4)
-                    return "Teams";
+                    return i18nT("teams");
                 if (path.length < 5)
                     return <MobileTopNavigationBarSecondTeam teamId={path[3]}/>
                 break;
             case "ai":
                 if (path[3] === "memory")
-                    return "Memory";
+                    return i18nT("memory");
                 // Its name everywhere else: the top bar's button, the panel,
                 // Home's "Ask OneCamp AI".
                 return "OneCamp AI"
             case "calendar":
                 if (path.length < 4)
-                    return "Calendar";
+                    return i18nT("calendar");
                 if (path[3] === "booking")
-                    return "Booking pages";
+                    return i18nT("bookingPages");
                 if (path.length < 6)
-                    return "Event";
+                    return i18nT("event");
                 break;
             case "profile":
                 return i18nT("yourProfile2");
             case "later":
-                return "Later";
+                return i18nT("later");
             case "inbox":
-                return "Inbox";
+                return i18nT("inbox");
             case "mail":
-                return "Mail";
+                return i18nT("mail");
             case "create":
-
-                // Sentence case: "New task", not "Create Task".
-                if (path.length < 5)
-                    return `New ${path[3]}`
+                if (path.length < 5) {
+                    const createKeys: Record<string, string> = {
+                        task: "newTask",
+                        project: "newProject",
+                        team: "newTeam",
+                        doc: "newDoc",
+                        board: "newBoard",
+                        channel: "newChannel",
+                    }
+                    const createKey = createKeys[path[3]]
+                    // Sentence case: "New task", not "Create Task".
+                    return createKey ? i18nT(createKey) : `New ${path[3]}`
+                }
                 break
             case "meet":
                 switch (path[3]) {
@@ -85,31 +94,33 @@ export function MobileTopNavigationBarSecond() {
 
             case "tables":
                 if (path.length < 4)
-                    return "Tables";
-                return "Table";
+                    return i18nT("tables");
+                return i18nT("table");
 
             case "templates":
-                return "Templates";
+                return i18nT("templates");
 
             case "goals":
-                return path.length < 4 ? "Goals" : "Goal";
+                return path.length < 4 ? i18nT("goals") : i18nT("goal");
 
             case "posts":
-                return "Your posts"
+                return i18nT("yourPosts")
 
             case "recordings":
                 return "Recordings"
             case "search":
-                return "Search";
+                return i18nT("search");
             case "project": {
                 const route = projectRouteOf(pathname)
-                if (route)
-                    return route.page ?? (route.id ? <MobileTopNavigationBarSecondProject projectUUID={route.id}/> : "Projects")
+                if (route) {
+                    if (route.page === "Dashboards") return i18nT("dashboards")
+                    return route.page ?? (route.id ? <MobileTopNavigationBarSecondProject projectUUID={route.id}/> : i18nT("projects"))
+                }
                 break
             }
             case "channel":
                 if (path.length < 4)
-                    return "Channels";
+                    return i18nT("channels");
                 if (path.length < 5)
                     return <PhoneConversationTitle kind="channel" id={path[3]}/>
                 if (path.length < 6) {
@@ -118,33 +129,33 @@ export function MobileTopNavigationBarSecond() {
                         return "Recordings"
                     }
 
-                    return "Thread"
+                    return i18nT("thread")
                 }
                 break;
             case "myTask":
                 if (path.length < 4)
-                    return "My tasks";
+                    return i18nT("myTasks");
                 if (path.length < 5)
                     return
                 break;
             case "task":
-                return "Task"
+                return i18nT("task")
 
 
             case "doc":
                 if (path.length < 4)
-                    return "Docs";
+                    return i18nT("docs");
                 // The docs' trash is a page of its own, not a doc.
                 if (path[3] === "trash")
-                    return "Trash";
+                    return i18nT("trash");
                 if (path.length < 5)
                     return <MobileTopNavigationBarSecondDoc docId={path[3]}/>;
                 if (path.length < 6)
                     // A doc's comments page lists all of them, and names the doc.
-                    return <MobileTopNavigationBarSecondDoc docId={path[3]} page="Comments"/>;
+                    return <MobileTopNavigationBarSecondDoc docId={path[3]} page={i18nT("comments")}/>;
                 if (path.length < 7)
                     // One thread of them, or a new one (B7).
-                    return path[5] === "new" ? "New comment" : "Thread";
+                    return path[5] === "new" ? i18nT("newComment") : i18nT("thread");
                 break;
             case "board":
                 if (path.length < 4)
@@ -153,7 +164,7 @@ export function MobileTopNavigationBarSecond() {
                     return <MobileTopNavigationBarSecondBoard boardId={path[3]}/>;
                 break;
             case "calls":
-                return "Calls"
+                return i18nT("calls")
 
             case "user":
                 if (path.length > 4)
@@ -161,10 +172,10 @@ export function MobileTopNavigationBarSecond() {
                 // Without this, the case fell through to "chat" below, which asked
                 // the chat lookup to name a conversation using a user id. It found
                 // nothing, so a profile arrived with an empty title bar.
-                return "Profile";
+                return i18nT("profile");
             case "chat":
                 if (path.length < 4)
-                    return "Direct messages";
+                    return i18nT("directMessages");
 
                 if (path[3] == 'group') {
 
@@ -174,7 +185,7 @@ export function MobileTopNavigationBarSecond() {
                         if(path[5] == "recording") {
                             return "Recordings"
                         }
-                        return "Thread"
+                        return i18nT("thread")
 
                     }
                 }
@@ -185,12 +196,12 @@ export function MobileTopNavigationBarSecond() {
                     if(path[4] == "recording") {
                         return "Recordings"
                     }
-                    return "Thread"
+                    return i18nT("thread")
                 }
                 break;
 
             case "forward":
-                return "Forward message";
+                return i18nT("mobileForwardMessage");
 
 
             default:

@@ -477,6 +477,7 @@ const ImportCard: React.FC<{ firstRun?: boolean; onStarted?: () => void }> = ({ 
         <ErrorState
           compact
           subject="the import history"
+          subjectKey="errorLoadTheImportHistory"
           detail={apiErrorStatus(jobsFetch.isError) ? apiErrorMessage(jobsFetch.isError) : undefined}
           onRetry={() => void refetchJobs()}
         />
@@ -508,13 +509,7 @@ const ImportCard: React.FC<{ firstRun?: boolean; onStarted?: () => void }> = ({ 
       title={i18nT("importFromOtherTools")}
       description={
         <>
-          Airtable, Asana, Basecamp, ClickUp, Google Sheets, Jira, Linear, Miro, monday.com, Notion, Todoist and Trello. Projects,
-          tasks, subtasks, comments, files, people and custom fields come across, into the source&apos;s own teams or a team named
-          after it. Notion&apos;s pages come across as docs, in their tree, and its databases as tables; an Airtable base comes
-          across as tables, with its fields, links, rollups, formulas and views, and a Google Sheets spreadsheet as tables, one a
-          sheet, with its dropdowns, people and links. Miro&apos;s boards come across drawn, as boards.
-          Importing the same workspace again brings only what is new, without copies. A CSV of tasks, from any of them or
-          a spreadsheet, comes across as a project.
+          {i18nT("importCardFormatsDescription")}
           {!isMqttHealthy && <span className="ml-1 text-warning-ink">{i18nT("liveUpdatesAreOffSo")}</span>}
         </>
       }
@@ -534,6 +529,7 @@ const ImportCard: React.FC<{ firstRun?: boolean; onStarted?: () => void }> = ({ 
             <ErrorState
               compact
               subject="the tools you can import from"
+              subjectKey="errorLoadTheToolsYouCanImportFrom"
               detail={apiErrorStatus(providersError) ? apiErrorMessage(providersError) : undefined}
               onRetry={() => void refetchProviders()}
             />

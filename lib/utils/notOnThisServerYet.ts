@@ -19,10 +19,20 @@ import { saysWhy } from "./errorToast"
  * @param error the value from a catch block, for the server's own words
  * @param what the feature, as a sentence's subject ("Write this up", "Previewing a version")
  */
-export function notOnThisServerYet(status: number, error: unknown, what: string): string | undefined {
+export function notOnThisServerYet(
+  status: number,
+  error: unknown,
+  what: string,
+  t?: (key: string, options?: { defaultValue?: string; value0?: string | number }) => string,
+): string | undefined {
   if (status !== 404 && status !== 405) return undefined
   // chi's own answer is text ("404 page not found") or nothing; a handler's is the JSON envelope.
   const data = (error as { response?: { data?: unknown } } | null | undefined)?.response?.data
   const msg = typeof data === "object" && data !== null ? (data as { msg?: unknown }).msg : undefined
-  return typeof msg === "string" && saysWhy(msg, status) ? undefined : `${what} isn't available on this server yet.`
+  const english = `${what} isn't available on this server yet.`
+  return typeof msg === "string" && saysWhy(msg, status)
+    ? undefined
+    : typeof t === "function"
+      ? t("notOnThisServerYet", { defaultValue: english, value0: what })
+      : english
 }

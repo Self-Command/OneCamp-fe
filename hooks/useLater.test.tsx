@@ -80,6 +80,12 @@ describe("Later's remind()", () => {
     await vi.runOnlyPendingTimersAsync()
     expect(failed).toBeInstanceOf(Error)
     expect(updates).toEqual([{ id: "l-1", remind_at: AT.toISOString() }])
-    expect(toasts).toEqual([{ variant: "destructive", ...errorToastCopy(500, "The disk is full") }])
+    expect(toasts).toEqual([
+      expect.objectContaining({
+        variant: "destructive",
+        ...errorToastCopy(500, "The disk is full"),
+        titleKey: "somethingWentWrong",
+      }),
+    ])
   })
 })

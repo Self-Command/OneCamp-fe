@@ -659,7 +659,7 @@ function WorkspaceMemoryPanel({
           <SkeletonList />
         ) : loadFailed ? (
           <div className="flex max-w-3xl justify-center pt-4 md:pt-10">
-            <ErrorState subject="workspace memory" onRetry={() => void load()} />
+            <ErrorState subject="workspace memory" subjectKey="workspaceMemory" onRetry={() => void load()} />
           </div>
         ) : visible.length === 0 ? (
           <EmptyState tab={tab} hasAny={total > 0} statusView={statusView} />

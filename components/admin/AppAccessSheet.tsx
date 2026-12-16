@@ -65,7 +65,7 @@ export default function AppAccessSheet({ appId, appName, onClose }: { appId: str
         {access ? (
           <AccessBody appId={appId} access={access} draft={draft} writer={writer} onChanged={() => void mutate()} />
         ) : isError ? (
-          <ErrorState compact className="mt-6" subject="the app's access" detail={apiErrorMessage(isError) || undefined} onRetry={() => void mutate()} />
+          <ErrorState compact className="mt-6" subject="the app's access" subjectKey="errorLoadTheAppSAccess" detail={apiErrorMessage(isError) || undefined} onRetry={() => void mutate()} />
         ) : (
           <AccessSkeleton loading={isLoading} />
         )}
@@ -227,7 +227,7 @@ function ScopesSection({ appId, draft }: { appId: string; draft: ScopeDraft }) {
   return (
     <SettingsSection level={3} title={<span id={labelId}>{i18nT("whatItMayDo")}</span>} description={i18nT("itsTokensMayCarryThese")}>
       {isError ? (
-        <ErrorState compact subject="the scopes" onRetry={() => void mutate()} />
+        <ErrorState compact subject="the scopes" subjectKey="errorLoadTheScopes" onRetry={() => void mutate()} />
       ) : available.length === 0 ? (
         <Skeleton className="h-24 w-full rounded-lg" />
       ) : (

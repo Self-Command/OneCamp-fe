@@ -107,7 +107,7 @@ export function TypeChip({ chip, projectId, type, open, onOpenChange, onPick }: 
             {types ? (
               i18nT("thisProjectHasNoTypes")
             ) : read.isError ? (
-              <ErrorState compact subject="this project's types" onRetry={() => void read.mutate()} className="px-2" />
+              <ErrorState compact subject="this project's types" subjectKey="errorLoadThisProjectSTypes" onRetry={() => void read.mutate()} className="px-2" />
             ) : (
               i18nT("loadingTypes")
             )}

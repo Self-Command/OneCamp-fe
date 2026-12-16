@@ -191,8 +191,8 @@ export function RecordPanel({
   const rowEdits = row ? commit.edits.get(row.id) : undefined
   const values = React.useMemo(() => (row ? shownValues(row, rowEdits) : {}), [row, rowEdits])
   const ctx = React.useMemo<CellContext>(
-    () => ({ options: optionIndexOf(fields), tinted: tintedFields(fields), rowHeight: "medium", panel: true, tableId, openCall }),
-    [fields, tableId, openCall],
+    () => ({ options: optionIndexOf(fields), tinted: tintedFields(fields), rowHeight: "medium", panel: true, tableId, openCall, i18nT }),
+    [fields, tableId, openCall, i18nT],
   )
   const panelRef = React.useRef<HTMLDivElement>(null)
   // A cell a new comment goes on, and each cell's count of open comments.

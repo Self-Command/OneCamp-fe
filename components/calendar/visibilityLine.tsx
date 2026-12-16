@@ -1,6 +1,9 @@
+"use client"
+
 import type { ComponentProps } from "react"
 import { Lock } from "@/lib/icons"
 import { cn } from "@/lib/utils/helpers/cn"
+import { useTranslation } from "@/lib/utils/i18n"
 
 /**
  * A line led by a lock: what the reader may not change or see beyond, said as
@@ -25,10 +28,11 @@ export function LockLine({ children, className, ...props }: ComponentProps<"span
  * reads of the event.
  */
 export function VisibilityLine({ visibility, className }: { visibility?: string; className?: string }) {
+  const { t: i18nT } = useTranslation()
   if (visibility !== "private") return null
   return (
     <LockLine data-visibility-line="private" className={className}>
-      Private
+      {i18nT("private")}
     </LockLine>
   )
 }

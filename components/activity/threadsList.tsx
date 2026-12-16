@@ -104,10 +104,14 @@ export default function ThreadsList({ unreadOnly, onShowAll, pane }: { unreadOnl
             } catch (error) {
                 void mutate()
                 setOlder((prev) => ({ ...prev, threads: withRead({ threads: prev.threads, unread: 0 }, t.root, !read).threads }))
-                toast({ title: read ? "Couldn't mark it read" : i18nT("couldnTMarkItUnread"), description: apiErrorMessage(error, i18nT("tryAgainInAMoment")), variant: "destructive" })
+                toast({
+                    title: read ? i18nT("threadMarkReadFailed", { defaultValue: "Couldn't mark it read" }) : i18nT("couldnTMarkItUnread"),
+                    description: apiErrorMessage(error, i18nT("tryAgainInAMoment"), i18nT),
+                    variant: "destructive",
+                })
             }
         },
-        [first, mutate, toast],
+        [first, mutate, toast, i18nT],
     )
 
     const targetOf = useCallback((t: FollowedThread): PanelTarget | null => (pane ? threadTarget(t, me) : null), [pane, me])
@@ -127,10 +131,13 @@ export default function ThreadsList({ unreadOnly, onShowAll, pane }: { unreadOnl
         <ActivityFeedFrame
             actions={densitySwitch}
             loading={!isError && !first && isLoading}
-            loadingLabel="Loading threads"
+            loadingLabel={i18nT("loadingThreads")}
             state={
                 isError && !first ? (
-                    <HubError text="Your threads aren't loading. Nothing has been lost." onRetry={() => void mutate()} />
+                    <HubError
+                        text={i18nT("threadsLoadFailed", { defaultValue: "Your threads aren't loading. Nothing has been lost." })}
+                        onRetry={() => void mutate()}
+                    />
                 ) : first && visible.length === 0 && unreadOnly && all.length > 0 ? (
                     <HubEmpty
                         spot="check"

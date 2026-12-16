@@ -125,7 +125,7 @@ const TeamsCard = () => {
     let state: ReactNode = undefined
     // Before the empty branch: a failed request leaves the list empty too.
     if (allTeams.length === 0 && teamList.isError) {
-        state = <ErrorState subject="the teams" onRetry={() => void teamList.mutate()} />
+        state = <ErrorState subject="the teams" subjectKey="errorLoadTheTeams" onRetry={() => void teamList.mutate()} />
     } else if (loaded && filteredTeams.length === 0) {
         state = normalisedSearch ? (
             <PeopleNoMatch

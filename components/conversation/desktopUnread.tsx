@@ -10,6 +10,7 @@ import { DropdownMenuItem } from "@/components/ui/dropdown-menu"
 import { rowConversation } from "@/lib/conversation/pins"
 import { isThread, type Target } from "@/lib/conversation/types"
 import { Mail } from "@/lib/icons"
+import { useTranslation } from "@/lib/utils/i18n"
 
 // Mark unread on a computer: Alt-click (D-SD3) and the More menu's row (chat B27). A conversation's list
 // (baseMessageCard) takes it from here; its thread panel hands it to messageContent through UnreadSlot.
@@ -21,15 +22,22 @@ export function unreadScopeOf(target: Target | null, messageId?: string): Unread
 }
 
 /** Alt-click marks a message unread (the click's rules are the chunk's); with nowhere to mark, nothing loads. */
-export function unreadOnAlt(e: MouseEvent, target: Target | null, dispatch: UnreadKit["dispatch"], messageId?: string) {
+export function unreadOnAlt(
+  e: MouseEvent,
+  target: Target | null,
+  dispatch: UnreadKit["dispatch"],
+  messageId?: string,
+  i18nT?: (key: string, options?: { defaultValue?: string }) => string,
+) {
   const scope = e.altKey ? unreadScopeOf(target, messageId) : null
-  if (scope) unreadWork(dispatch, (m, kit) => m.unreadOnAltClick(kit, scope, messageId, e))
+  if (scope) unreadWork(dispatch, (m, kit) => m.unreadOnAltClick(kit, scope, messageId, e), i18nT)
 }
 
 export function useUnreadOnAltClick(messageId?: string) {
+  const { t: i18nT } = useTranslation()
   const target = useComposerTarget()
   const dispatch = useDispatch()
-  return (e: MouseEvent) => unreadOnAlt(e, target, dispatch, messageId)
+  return (e: MouseEvent) => unreadOnAlt(e, target, dispatch, messageId, i18nT)
 }
 
 /** The Mark unread row's rule: its words and work where the menu draws it, null where it draws nothing. */

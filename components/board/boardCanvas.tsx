@@ -357,8 +357,8 @@ function BoardCanvas({
           }
         } catch {
           toast({
-            title: "Could not add library",
-            description: "This library link could not be loaded.",
+            title: i18nT("boardLibraryAddFailed"),
+            description: i18nT("boardLibraryAddDesc"),
             variant: "destructive",
           })
         } finally {
@@ -372,7 +372,7 @@ function BoardCanvas({
     return () => {
       cancelled = true
     }
-  }, [api, toast])
+  }, [api, toast, i18nT])
 
   // -------------------------------------------------------------------------
   // Seed the scene from the shared doc and subscribe to remote element/file
@@ -557,8 +557,8 @@ function BoardCanvas({
               // the user once; they can remove and re-add to try again.
               saysWriteFailure(error)
               toast({
-                title: "Image upload failed",
-                description: "The image could not be saved to the board. Please try again.",
+                title: i18nT("boardImageUploadFailed"),
+                description: i18nT("boardImageUploadFailedDesc"),
                 variant: "destructive",
               })
             })
@@ -594,8 +594,8 @@ function BoardCanvas({
       if (live >= BOARD_WARN_ELEMENTS && !warnedSizeRef.current) {
         warnedSizeRef.current = true
         toast({
-          title: "This board is getting large",
-          description: `It has about ${live} elements. Very large boards can slow down. Consider splitting it into multiple boards.`,
+          title: i18nT("boardGettingLarge"),
+          description: i18nT("boardGettingLargeDesc", { count: live }),
         })
       } else if (live < BOARD_WARN_ELEMENTS && warnedSizeRef.current) {
         warnedSizeRef.current = false
@@ -605,7 +605,7 @@ function BoardCanvas({
       scheduleThumbnail()
 
     },
-    [editable, yDoc, yElements, yAuthors, who, privateHolds, yFiles, boardId, toast, clientConfig.upload_limit_bytes, clientConfig.upload_limit_mb, scheduleThumbnail, persistViewport],
+    [editable, yDoc, yElements, yAuthors, who, privateHolds, yFiles, boardId, toast, i18nT, clientConfig.upload_limit_bytes, clientConfig.upload_limit_mb, scheduleThumbnail, persistViewport],
   )
 
   // -------------------------------------------------------------------------

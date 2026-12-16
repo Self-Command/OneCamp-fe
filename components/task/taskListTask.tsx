@@ -1,3 +1,5 @@
+"use client"
+
 import Link from "next/link"
 import { useAppRouter } from "@/lib/navigation/appRouter"
 import React, { useCallback, useContext, useRef, useState, Suspense } from "react"
@@ -23,6 +25,7 @@ import { TaskAvatar } from "@/components/task/taskRowParts"
 import { ReorderHold } from "@/components/task/reorderSlot"
 import { lazyPiece } from "@/lib/lazy/lazyPiece"
 import { DemandSlot } from "@/components/customers/demandSlot"
+import { useTranslation } from "@/lib/utils/i18n"
 
 const TaskTypeGlyph = lazyPiece(() => import("@/components/task/TaskTypeGlyph"))
 const SlaChip = lazyPiece(() => import("@/components/task/SlaChip"))
@@ -73,6 +76,7 @@ export const TaskListTask = React.memo(function TaskListTask({
   /** The assignee on line two: not on My Tasks, where every task is yours. */
   showAssignee?: boolean
 }) {
+  const { t: i18nT } = useTranslation()
   const router = useAppRouter()
   const taskHref = `${app_task_path}/${taskInfo.task_uuid}`
   const isCompleted = taskInfo.task_status === "done"
@@ -175,11 +179,11 @@ export const TaskListTask = React.memo(function TaskListTask({
           <div className="absolute inset-y-0 right-0 flex" style={{ width: ACTIONS_W }} data-swipe-actions="" aria-hidden={!open}>
             <button type="button" tabIndex={open ? 0 : -1} onClick={() => router.push(taskHref)} className="hue-sun flex w-[72px] flex-col items-center justify-center gap-1 bg-hue-tint text-micro text-hue-ink">
               <CalendarDays className="size-5" aria-hidden="true" />
-              Due
+              {i18nT("due")}
             </button>
             <button type="button" tabIndex={open ? 0 : -1} onClick={() => router.push(taskHref)} className="flex w-[72px] flex-col items-center justify-center gap-1 bg-press text-micro text-ink-2">
               <MoreHorizontal className="size-5" aria-hidden="true" />
-              More
+              {i18nT("more")}
             </button>
           </div>
         </>

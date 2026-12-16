@@ -6,6 +6,7 @@ import { publishedSwitch } from "@/lib/calls/deviceSwitch"
 import { callToast } from "./callSurface"
 import { IdentityMark } from "@/components/ui/graphics/IdentityMark"
 import { avatarSeed } from "@/lib/utils/getAvatarColor"
+import { useTranslation } from "@/lib/utils/i18n"
 
 /**
  * "Asked to unmute": the one notice with a button, Unmute, which turns your
@@ -23,9 +24,16 @@ export function askToUnmute(room: Room, title: string, detail?: string, by?: str
     tone: "person",
     icon: by ? <IdentityMark variant="avatar" size={24} id={avatarSeed(by)} label={by} /> : undefined,
     action: (
-      <ToastAction altText="Unmute your microphone" onClick={() => void publishedSwitch(room, "microphone")?.to(true)}>
-        Unmute
-      </ToastAction>
+      <UnmuteAction room={room} />
     ),
   })
+}
+
+function UnmuteAction({ room }: { room: Room }) {
+  const { t: i18nT } = useTranslation()
+  return (
+    <ToastAction altText={i18nT("unmuteMicAria")} onClick={() => void publishedSwitch(room, "microphone")?.to(true)}>
+      {i18nT("unmute")}
+    </ToastAction>
+  )
 }

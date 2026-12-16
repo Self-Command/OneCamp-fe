@@ -15,7 +15,7 @@ import type { BlockMenuRequest } from "@/components/minimal-tiptap/extensions/bl
 import { blocksOf, chosenLabel, menuRows, searchRows, type MenuRow } from "./blockMenuRows"
 
 /** A menu row as the shared command list draws it: its icon, its keys, a chevron to a list, a check. */
-function itemOf(row: MenuRow): CommandListItem {
+function itemOf(row: MenuRow, currentLabel: string): CommandListItem {
   const Icon = row.icon
   return {
     id: row.id,
@@ -30,7 +30,7 @@ function itemOf(row: MenuRow): CommandListItem {
     trailing: row.list ? (
       <ChevronRight aria-hidden="true" className="size-3.5 shrink-0 text-ink-3" />
     ) : row.checked ? (
-      <Check aria-label="Current" className="size-3.5 shrink-0 text-ink-2" />
+      <Check aria-label={currentLabel} className="size-3.5 shrink-0 text-ink-2" />
     ) : undefined,
   }
 }
@@ -171,7 +171,7 @@ export default function BlockMenuPopover({ editor, docId, request, onClose }: { 
           <CommandList
             ref={mainList}
             label={i18nT("blockActions")}
-            items={shown.map(itemOf)}
+            items={shown.map((row) => itemOf(row, i18nT("current")))}
             query={query}
             activeIndex={active}
             onActiveIndexChange={(i) => {
@@ -197,7 +197,7 @@ export default function BlockMenuPopover({ editor, docId, request, onClose }: { 
             <CommandList
               ref={sideList}
               label={list.kind === "turn" ? i18nT("turnInto") : i18nT("textDirection")}
-              items={listRows.map(itemOf)}
+              items={listRows.map((row) => itemOf(row, i18nT("current")))}
               activeIndex={listActive}
               onActiveIndexChange={setListActive}
               onSelect={(item) => pick(listRows.find((r) => r.id === item.id))}

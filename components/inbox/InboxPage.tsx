@@ -716,7 +716,7 @@ function Message({ m, gmailUrl }: { m: InboxMessage; gmailUrl: string }) {
         {(m.truncated || (m.attachments ?? 0) > 0) && (
           <p className="mt-3 text-meta text-ink-3">
             {m.truncated ? i18nT("thisEmailIsLongAnd") : ""}
-            {(m.attachments ?? 0) > 0 ? i18nT("attachment", { value0: (m.attachments), value1: ((m.attachments === 1 ? "" : i18nT("attachmentS"))) }) : ""}
+            {(m.attachments ?? 0) > 0 ? i18nT("attachment", { count: m.attachments }) : ""}
             <a href={gmailUrl} target="_blank" rel="noopener noreferrer" className="underline">
               {i18nT("openInGmail2")}</a>
           </p>

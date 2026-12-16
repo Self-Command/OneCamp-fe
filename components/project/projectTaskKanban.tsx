@@ -1,3 +1,5 @@
+"use client"
+
 import { useCallback, useMemo, useState } from "react"
 import { Button } from "@/components/ui/button"
 import {
@@ -29,6 +31,7 @@ import { HiddenColumnsHint } from "@/components/task/HiddenColumnsHint"
 import { useProjectTaskColumn } from "@/hooks/useProjectTaskColumn"
 import { useDebounce } from "@/hooks/useDebounce"
 import dynamic from "next/dynamic"
+import { useTranslation } from "@/lib/utils/i18n"
 
 const ProjectStatusesDialog = dynamic(() => import("@/components/project/ProjectStatusesDialog").then((m) => m.ProjectStatusesDialog), { loading: () => null })
 const ProjectFieldsDialog = dynamic(() => import("@/components/project/ProjectFieldsDialog").then((m) => m.ProjectFieldsDialog), { loading: () => null })
@@ -330,7 +333,7 @@ export const ProjectTaskKanban = ({ projectId = "", className }: { projectId?: s
                 </div>
             ) : failed ? (
                 <WorkState className="px-4 sm:px-0">
-                    <ErrorState subject="this project's board" onRetry={() => void projectInfo.mutate()} />
+                    <ErrorState subject="this project's board" subjectKey="errorLoadThisProjectSBoard" onRetry={() => void projectInfo.mutate()} />
                 </WorkState>
             ) : noTasks ? (
                 <WorkState className="px-4 sm:px-0">
@@ -442,44 +445,45 @@ function BoardDisplayMenu({
     /** The tag filter is the board's own, so the report can't keep it. */
     tagsLeftOut: boolean
 }) {
+    const { t: i18nT } = useTranslation()
     return (
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="sm" className="extend-touch-target text-ui-sm" aria-label="Display">
+                <Button variant="ghost" size="sm" className="extend-touch-target text-ui-sm" aria-label={i18nT("display")}>
                     <SlidersHorizontal className="size-3.5" />
-                    <span className="hidden sm:inline">Display</span>
+                    <span className="hidden sm:inline">{i18nT("display")}</span>
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-[200px]">
                 {/* Insights (B9-b1): the project's report, narrowed to this board's filters and search. First, so it
                     shows without scrolling: the menu runs past the fold at 1280x860 with a project's statuses. */}
-                <InsightsMenuItem href={insights} note={tagsLeftOut ? "without the tag filter" : undefined} />
+                <InsightsMenuItem href={insights} note={tagsLeftOut ? i18nT("projectInsightsNoTags") : undefined} />
                 <DropdownMenuSeparator />
-                <DropdownMenuLabel>Group by</DropdownMenuLabel>
+                <DropdownMenuLabel>{i18nT("groupBy")}</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 {(["status", "assignee", "type"] as const).map((g) => (
                     <DropdownMenuCheckboxItem key={g} checked={grouping === g} onCheckedChange={() => onGrouping(g)}>
-                        {g === "status" ? "Status" : g === "assignee" ? "Assignee" : "Type"}
+                        {i18nT(g === "status" ? "status" : g === "assignee" ? "assignee" : "type3")}
                     </DropdownMenuCheckboxItem>
                 ))}
                 {grouping === "status" && (
                     <>
                         <DropdownMenuSeparator />
-                        <DropdownMenuLabel>Rows</DropdownMenuLabel>
+                        <DropdownMenuLabel>{i18nT("rows")}</DropdownMenuLabel>
                         {(["none", "assignee", "priority"] as const).map((l) => (
                             <DropdownMenuCheckboxItem key={l} checked={laneBy === l} onCheckedChange={() => onLaneBy(l)}>
-                                {l === "none" ? "None" : l === "assignee" ? "Assignee" : "Priority"}
+                                {i18nT(l === "none" ? "uiNone" : l === "assignee" ? "assignee" : "priority")}
                             </DropdownMenuCheckboxItem>
                         ))}
                     </>
                 )}
                 {(grouping !== "status" || laneBy !== "none") && (
                     <DropdownMenuCheckboxItem checked={hideEmpty} onCheckedChange={(v) => onHideEmpty(Boolean(v))}>
-                        {grouping === "assignee" || laneBy === "assignee" ? "Hide people with no tasks" : grouping === "type" ? "Hide types with no tasks" : "Hide empty rows"}
+                        {i18nT(grouping === "assignee" || laneBy === "assignee" ? "hidePeopleNoTasks" : grouping === "type" ? "hideTypesNoTasks" : "hideEmptyRows")}
                     </DropdownMenuCheckboxItem>
                 )}
                 <DropdownMenuSeparator />
-                <DropdownMenuLabel>Toggle columns</DropdownMenuLabel>
+                <DropdownMenuLabel>{i18nT("toggleColumns")}</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 {statusOptions.map((column) => (
                     <DropdownMenuCheckboxItem
@@ -494,8 +498,8 @@ function BoardDisplayMenu({
                 {onManageStatuses && onManageFields && (
                     <>
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem onSelect={onManageStatuses}>Manage statuses…</DropdownMenuItem>
-                        <DropdownMenuItem onSelect={onManageFields}>Manage fields…</DropdownMenuItem>
+                        <DropdownMenuItem onSelect={onManageStatuses}>{i18nT("manageStatuses")}</DropdownMenuItem>
+                        <DropdownMenuItem onSelect={onManageFields}>{i18nT("manageFields")}</DropdownMenuItem>
                     </>
                 )}
             </DropdownMenuContent>

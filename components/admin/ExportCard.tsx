@@ -131,6 +131,7 @@ export default function ExportCard() {
         <ErrorState
           compact
           subject="the exports"
+          subjectKey="errorLoadTheExports"
           detail={apiErrorStatus(list.isError) ? apiErrorMessage(list.isError) : undefined}
           onRetry={() => void mutate()}
         />

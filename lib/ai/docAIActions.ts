@@ -67,6 +67,25 @@ export const DOC_AI_ACTIONS: Record<DocAIActionId, DocAIActionDef> = {
   action_items: def("action_items", "Find action items", "tasks", ["action items", "tasks", "todo", "to-do", "follow-ups"]),
 }
 
+export const DOC_AI_ACTION_KEYS: Record<DocAIActionId, string> = {
+  edit: "docAiEditWithAi",
+  improve: "docAiImproveWriting",
+  fix: "docAiFixSpellingGrammar",
+  shorter: "docAiMakeShorter",
+  longer: "docAiMakeLonger",
+  tone: "docAiChangeTone",
+  translate: "docAiTranslate",
+  simplify: "docAiSimplifyLanguage",
+  explain: "docAiExplain",
+  summarize: "docAiSummarise",
+  continue: "docAiContinueWriting",
+  write: "docAiWrite",
+  draft: "docAiDraft",
+  draft_from_tasks: "docAiDraftFromOpenTasks",
+  ask: "docAiAskAboutThisDoc",
+  action_items: "docAiFindActionItems",
+}
+
 /** The tones "Change tone" offers, as the server names them. */
 export const DOC_AI_TONES = [
   { id: "professional", label: "Professional" },
@@ -76,8 +95,24 @@ export const DOC_AI_TONES = [
   { id: "friendly", label: "Friendly" },
 ] as const
 
+export const DOC_AI_TONE_KEYS: Record<(typeof DOC_AI_TONES)[number]["id"], string> = {
+  professional: "docAiToneProfessional",
+  casual: "docAiToneCasual",
+  direct: "docAiToneDirect",
+  confident: "docAiToneConfident",
+  friendly: "docAiToneFriendly",
+}
+
+export const DOC_AI_GROUP_KEYS: Record<string, string> = {
+  Edit: "docAiGroupEdit",
+  Ask: "docAiGroupAsk",
+  Start: "docAiGroupStart",
+  Write: "docAiGroupWrite",
+  "This doc": "docAiGroupThisDoc",
+}
+
 /** The languages "Translate" offers first; any other can be typed (lib/ai/languages). */
-export { AI_LANGUAGES as DOC_AI_LANGUAGES } from "@/lib/ai/languages"
+export { AI_LANGUAGES as DOC_AI_LANGUAGES, AI_LANGUAGE_KEYS as DOC_AI_LANGUAGE_KEYS } from "@/lib/ai/languages"
 
 /** Where the bar was opened, as far as its offer depends on it. */
 interface DocAIPlace {
@@ -161,7 +196,32 @@ export function matchOffer(groups: Array<{ group: string; actions: DocAIActionDe
 }
 
 /** What the bar says while an action works, before its first word. */
-export function workingLabel(id: DocAIActionId): string {
+type Words = (key: string, options?: { defaultValue?: string; value0?: string | number; value1?: string | number }) => string
+
+const say = (t: Words | undefined, key: string, english: string, values?: { value0?: string | number; value1?: string | number }) =>
+  typeof t === "function" ? t(key, { defaultValue: english, ...values }) : english
+
+const WORKING_KEYS: Record<string, string> = {
+  edit: "docAiWorkingRewriting",
+  improve: "docAiWorkingRewriting",
+  simplify: "docAiWorkingRewriting",
+  tone: "docAiWorkingRewriting",
+  fix: "docAiWorkingChecking",
+  shorter: "docAiWorkingShortening",
+  longer: "docAiWorkingLengthening",
+  translate: "docAiWorkingTranslating",
+  explain: "docAiWorkingExplaining",
+  summarize: "docAiWorkingSummarising",
+  ask: "docAiWorkingReadingDoc",
+  action_items: "docAiWorkingFindingTasks",
+  write: "docAiWorkingWriting",
+  draft: "docAiWorkingWriting",
+  draft_from_tasks: "docAiWorkingWriting",
+  continue: "docAiWorkingWriting",
+}
+
+export function workingLabel(id: DocAIActionId, t?: Words): string {
+  const english = (() => {
   switch (id) {
     case "edit":
     case "improve":
@@ -187,6 +247,8 @@ export function workingLabel(id: DocAIActionId): string {
     default:
       return "Writing"
   }
+  })()
+  return say(typeof t === "function" ? t : undefined, WORKING_KEYS[id] ?? "docAiWorkingWriting", english)
 }
 
 /** A model as the bar names it. */
@@ -202,18 +264,23 @@ export interface DocAIModel {
  * Where the text goes, said before it goes: "Runs on your server · qwen3 4B",
  * or "Sent to OpenAI · gpt-4.1-mini". Pure.
  */
-export function modelLine(model: DocAIModel | null | undefined): string {
+export function modelLine(model: DocAIModel | null | undefined, t?: Words): string {
   if (!model || !model.label) return ""
-  if (model.local) return `Runs on your server · ${model.label}`
-  return `Sent to ${model.provider_label || "a hosted model"} · ${model.label}`
+  if (model.local) return say(t, "docAiRunsOnServer", `Runs on your server · ${model.label}`, { value0: model.label })
+  return say(t, "docAiSentToProvider", `Sent to ${model.provider_label || "a hosted model"} · ${model.label}`, {
+    value0: model.provider_label || (t ? t("docAiAHostedModel", { defaultValue: "a hosted model" }) : "a hosted model"),
+    value1: model.label,
+  })
 }
 
 /** After this long without a first word, the bar says the model is still at it. */
 export const STILL_WRITING_MS = 8000
 
 /** What the bar says when a first word is slow: the kind of model sets the expectation. Pure. */
-export function stillWorkingLine(model: DocAIModel | null | undefined): string {
-  return model?.local ? "Still writing · local model" : "Still writing"
+export function stillWorkingLine(model: DocAIModel | null | undefined, t?: Words): string {
+  return model?.local
+    ? say(t, "docAiStillWritingLocal", "Still writing · local model")
+    : say(t, "docAiStillWriting", "Still writing")
 }
 
 /** Whether typed words read as a question rather than something to write. Pure. */

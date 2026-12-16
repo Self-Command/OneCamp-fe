@@ -124,7 +124,7 @@ export function BulkTaskBar({
   // Why the rest can't change, by each project's rule (PROJECTS-23); a
   // project's list reads its project's from the page's own read.
   const listProject = listProjectId ? (cache.get(`${GetEndpointUrl.GetProjectInfo}/${listProjectId}`)?.data as ProjectInfoRawInterface | undefined)?.data : undefined
-  const words = readOnlyWords(selected.filter((t) => !canEdit(t)), editable.length, listProject)
+  const words = readOnlyWords(selected.filter((t) => !canEdit(t)), editable.length, listProject, i18nT)
   const { line, why } = words ?? {}
   // Delete is offered for, and runs on, only the tasks the reader may delete,
   // by one task's rule (lib/work/canDelete: the panel's and the phone menu's),
@@ -151,19 +151,62 @@ export function BulkTaskBar({
     const run = async (change: BulkChange, done: string) => {
       onPicker(null)
       const r = await bulk(targets, change)
-      report(r, done)
+      report(r, done, i18nT)
     }
+    const count = tasksCount(n, i18nT)
     return {
-      status: (value: string) => run({ field: "status", value, options }, `${moved(n)} to ${options.find((o) => o.value === value)?.label ?? value}`),
-      priority: (value: string) => run({ field: "priority", value }, prioritySaid(n, value)),
+      status: (value: string) =>
+        run(
+          { field: "status", value, options },
+          i18nT("bulkMovedTo", {
+            defaultValue: `${moved(n)} to ${options.find((o) => o.value === value)?.label ?? value}`,
+            value0: count,
+            value1: options.find((o) => o.value === value)?.label ?? value,
+          }),
+        ),
+      priority: (value: string) => run({ field: "priority", value }, prioritySaid(n, value, i18nT)),
       assignee: (user: UserProfileDataInterface | null) =>
-        run({ field: "assignee", user }, user ? `Assigned ${tasksCount(n)} to ${displayNameOf(user)}` : `Unassigned ${tasksCount(n)}`),
+        run(
+          { field: "assignee", user },
+          user
+            ? i18nT("bulkAssignedTo", { defaultValue: `Assigned ${count} to ${displayNameOf(user)}`, value0: count, value1: displayNameOf(user) })
+            : i18nT("bulkUnassigned", { defaultValue: `Unassigned ${count}`, value0: count }),
+        ),
       /** An ISO time, or "" to take the due date off. */
-      due: (value: string) => run({ field: "due", value }, value ? `Set ${tasksCount(n)} due ${shortDate(new Date(value))}` : `Took the due date off ${tasksCount(n)}`),
-      cycle: (value: string) => run({ field: "cycle", value }, `${moved(n)} to ${cycles?.find((c) => c.id === value)?.label ?? "the backlog"}`),
+      due: (value: string) =>
+        run(
+          { field: "due", value },
+          value
+            ? i18nT("bulkSetDue", {
+                defaultValue: `Set ${count} due ${shortDate(new Date(value))}`,
+                value0: count,
+                value1: shortDate(new Date(value)),
+              })
+            : i18nT("bulkTookDueOff", { defaultValue: `Took the due date off ${count}`, value0: count }),
+        ),
+      cycle: (value: string) =>
+        run(
+          { field: "cycle", value },
+          i18nT("bulkMovedTo", {
+            defaultValue: `${moved(n)} to ${cycles?.find((c) => c.id === value)?.label ?? "the backlog"}`,
+            value0: count,
+            value1: cycles?.find((c) => c.id === value)?.label ?? i18nT("bulkTheBacklog", { defaultValue: "the backlog" }),
+          }),
+        ),
       milestone: (value: string, name: string) =>
-        run({ field: "milestone", value }, value ? `Put ${tasksCount(n)} in ${name}` : `Took ${tasksCount(n)} out of their milestone`),
-      tag: (tag: string, add: boolean) => run({ field: "tags", tag, add }, add ? `Tagged ${tasksCount(n)} “${tag}”` : `Took “${tag}” off ${tasksCount(n)}`),
+        run(
+          { field: "milestone", value },
+          value
+            ? i18nT("bulkPutInMilestone", { defaultValue: `Put ${count} in ${name}`, value0: count, value1: name })
+            : i18nT("bulkTookOutOfMilestone", { defaultValue: `Took ${count} out of their milestone`, value0: count }),
+        ),
+      tag: (tag: string, add: boolean) =>
+        run(
+          { field: "tags", tag, add },
+          add
+            ? i18nT("bulkTagged", { defaultValue: `Tagged ${count} “${tag}”`, value0: count, value1: tag })
+            : i18nT("bulkTookTagOff", { defaultValue: `Took “${tag}” off ${count}`, value0: count, value1: tag }),
+        ),
     }
   }
   const change = changesFor(editable)
@@ -196,10 +239,17 @@ export function BulkTaskBar({
         const relate = (task: string, blocker: string) => relateTasks(project ?? "", () => {}, task, blocker)
         const done = await Promise.all(targets.map((t) => (blocking ? relate(other, t.task_uuid) : relate(t.task_uuid, other))))
         revalidateTaskKeys(project ?? "")
-        const name = tasks.find((t) => t.task_uuid === other)?.task_name ?? "the task"
+        const name = tasks.find((t) => t.task_uuid === other)?.task_name ?? i18nT("bulkTheTask", { defaultValue: "the task" })
         // A relation that fails says so in its own toast; this one counts only those that saved.
         const saved = done.filter(Boolean).length
-        if (saved > 0) toast({ title: blocking ? `${tasksCount(saved)} now blocking “${name}”` : `${tasksCount(saved)} now blocked by “${name}”` })
+        if (saved > 0) {
+          const savedCount = tasksCount(saved, i18nT)
+          toast({
+            title: blocking
+              ? i18nT("bulkNowBlocking", { defaultValue: `${savedCount} now blocking “${name}”`, value0: savedCount, value1: name })
+              : i18nT("bulkNowBlockedBy", { defaultValue: `${savedCount} now blocked by “${name}”`, value0: savedCount, value1: name }),
+          })
+        }
       }
       return {
         words: workWords.PALETTE_WORDS,
@@ -234,7 +284,11 @@ export function BulkTaskBar({
                 const me = (await readInto<UserProfileInterface>(rowsCache, GetEndpointUrl.SelfProfile)).data?.user_uuid
                 const who = (await people()).find((m) => m.user_uuid === me)
                 if (who) void to.assignee(who)
-                else toast({ title: "You aren't one of this project's people", description: "Ask a project admin to add you, then take it." })
+                else
+                  toast({
+                    title: i18nT("bulkNotProjectMember", { defaultValue: "You aren't one of this project's people" }),
+                    description: i18nT("bulkAskAdminToAdd", { defaultValue: "Ask a project admin to add you, then take it." }),
+                  })
               }
             : undefined,
         relatable,
@@ -244,8 +298,22 @@ export function BulkTaskBar({
         // The person's own Later, with a reminder: anyone who sees a task may.
         onRemind: (at) =>
           void Promise.all(seen.map((t) => later.save({ item_type: "task", item_id: t.task_uuid, link: taskPageUrl(t.task_key, t.task_uuid), title: t.task_name, context: t.task_project?.project_name, remind_at: at }, { quiet: true }))).then(
-            () => toast({ title: seen.length === 1 ? "You'll be reminded" : `You'll be reminded about ${tasksCount(seen.length)}` }),
-            () => toast({ variant: "destructive", title: "The reminder wasn't set", description: i18nT("tryAgainInAMoment") }),
+            () =>
+              toast({
+                title:
+                  seen.length === 1
+                    ? i18nT("bulkRemindOne", { defaultValue: "You'll be reminded" })
+                    : i18nT("bulkRemindMany", {
+                        defaultValue: `You'll be reminded about ${tasksCount(seen.length)}`,
+                        value0: tasksCount(seen.length, i18nT),
+                      }),
+              }),
+            () =>
+              toast({
+                variant: "destructive",
+                title: i18nT("bulkReminderNotSet", { defaultValue: "The reminder wasn't set" }),
+                description: i18nT("tryAgainInAMoment"),
+              }),
           ),
         // The copies' lines are made in the actions' chunk (selectionCopy), where the branch name's rule is.
         copied: seen.map((t) => ({ taskUUID: t.task_uuid, taskName: t.task_name, link: taskPageUrl(t.task_key, t.task_uuid) })),
@@ -272,7 +340,10 @@ export function BulkTaskBar({
     }
     const stop = offerPaletteEntries({
       id: "tasks",
-      group: count > 0 ? `${tasksCount(count)} selected` : "This task",
+      group:
+        count > 0
+          ? i18nT("bulkSelectedCount", { defaultValue: `${tasksCount(count)} selected`, value0: tasksCount(count, i18nT) })
+          : i18nT("bulkThisTask", { defaultValue: "This task" }),
       lead: true,
       load: loadTaskActions,
       entries: (code) => {
@@ -302,7 +373,13 @@ export function BulkTaskBar({
         else toast(editable.length === 0 && line ? { title: line, description: why } : { title: i18nT("pickTasksFromOneProject") })
       } else if (command === "copy-link" || command === "copy-branch") void loadTaskActions().then((code) => code.selectionCopy(s, command))
       else if (s.onDelete) s.onDelete()
-      else toast({ title: selected.length === 1 ? "You can't delete this task" : "You can't delete these tasks" })
+      else
+        toast({
+          title:
+            selected.length === 1
+              ? i18nT("bulkCantDeleteOne", { defaultValue: "You can't delete this task" })
+              : i18nT("bulkCantDeleteMany", { defaultValue: "You can't delete these tasks" }),
+        })
       return
     }
     openPalette({ entry: `tasks:${command}` })
@@ -319,7 +396,7 @@ export function BulkTaskBar({
     >
       <div
         role="toolbar"
-        aria-label={i18nT("selected2", { value0: (tasksCount(selected.length)) })}
+        aria-label={i18nT("selected2", { value0: tasksCount(selected.length, i18nT) })}
         // A floating bar's material (design v3: --pop and e3, no border, no blur: PTC-34).
         className="pointer-events-auto flex max-w-[calc(100%-2rem)] items-center gap-1 overflow-x-auto rounded-xl bg-pop p-1.5 pl-3 shadow-e3 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2"
       >
@@ -408,7 +485,7 @@ export function BulkTaskBar({
             variant="ghost"
             size="sm"
             className="h-8 gap-1.5 px-2 text-danger-ink hover:text-danger-ink"
-            aria-label={deletable.length < selected.length ? i18nT("deleteTheYouMayDelete", { value0: (tasksCount(deletable.length)) }) : undefined}
+            aria-label={deletable.length < selected.length ? i18nT("deleteTheYouMayDelete", { value0: tasksCount(deletable.length, i18nT) }) : undefined}
             onClick={() => {
               const these = deletable
               onPicker(null)
@@ -431,12 +508,12 @@ export function BulkTaskBar({
 
 const moved = (n: number) => (n === 1 ? "Moved 1 task" : `Moved ${n} tasks`)
 
-function report(r: BulkResult, done: string) {
+function report(r: BulkResult, done: string, t: (key: string, options?: { defaultValue?: string }) => string) {
   if (r.failed > 0) {
     toast({
       variant: "destructive",
-      title: notDone(r.failed, r.changed, "changed"),
-      description: whyNotDone(r.error),
+      title: notDone(r.failed, r.changed, "changed", t),
+      description: whyNotDone(r.error, t),
     })
     return
   }
@@ -458,7 +535,7 @@ function MilestoneList({ projectId, onPick }: { projectId: string; onPick: (id: 
     const { t: i18nT } = useTranslation();
   
   const { read, milestones } = useProjectMilestones(projectId)
-  if (read.isError && milestones === undefined) return <ErrorState compact subject="the milestones" onRetry={() => void read.mutate()} />
+  if (read.isError && milestones === undefined) return <ErrorState compact subject="the milestones" subjectKey="errorLoadTheMilestones" onRetry={() => void read.mutate()} />
   if (milestones === undefined)
     return (
       <div role="status" aria-label={i18nT("readingTheMilestones")} className="p-2">

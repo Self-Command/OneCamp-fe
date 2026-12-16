@@ -18,6 +18,7 @@ import { MEMORY_KIND_ICON } from "@/lib/ui/memoryKindIcon"
 import { removeHtmlTags } from "@/lib/utils/removeHtmlTags"
 import { captureMemory, type MemoryKind } from "@/services/memoryService"
 import { saysWriteFailure } from "@/lib/http/writeSaid"
+import { useTranslation } from "@/lib/utils/i18n"
 
 type CaptureKind = Exclude<MemoryKind, "glossary">
 
@@ -27,10 +28,16 @@ const KINDS: { kind: CaptureKind; label: string; hint: string; Icon: ComponentTy
   { kind: "question", label: "Open question", hint: "Something still unresolved", Icon: MEMORY_KIND_ICON.question },
 ]
 
-const errMessage = (e: unknown): string => {
+const KIND_KEYS: Record<CaptureKind, { label: string; hint: string; captured: string }> = {
+  decision: { label: "memoryKindDecision", hint: "memoryKindDecisionHint", captured: "memoryCapturedDecision" },
+  commitment: { label: "memoryKindCommitment", hint: "memoryKindCommitmentHint", captured: "memoryCapturedCommitment" },
+  question: { label: "memoryKindQuestion", hint: "memoryKindQuestionHint", captured: "memoryCapturedQuestion" },
+}
+
+const errMessage = (e: unknown, t: (key: string, options?: { defaultValue?: string }) => string): string => {
   if (axios.isAxiosError(e)) return e.response?.data?.msg || e.response?.data?.message || e.message
   if (e instanceof Error) return e.message
-  return "Couldn't save to memory"
+  return t("memorySaveFailed", { defaultValue: "Couldn't save to memory" })
 }
 
 export interface SaveToMemoryKindsProps {
@@ -45,6 +52,7 @@ export interface SaveToMemoryKindsProps {
 }
 
 export default function SaveToMemoryKinds({ messageText, channelUUID, chatGrpID, sourceType, sourceUUID }: SaveToMemoryKindsProps) {
+  const { t: i18nT } = useTranslation()
   const { toast } = useToast()
   const [saving, setSaving] = useState<CaptureKind | null>(null)
 
@@ -59,13 +67,16 @@ export default function SaveToMemoryKinds({ messageText, channelUUID, chatGrpID,
         ...(channelUUID ? { channel_uuid: channelUUID } : {}),
         ...(chatGrpID ? { chat_grp_id: chatGrpID } : {}),
       })
-      toast({ title: "Saved to memory", description: `Captured as a ${kind}.` })
+      toast({
+        title: i18nT("savedToMemory"),
+        description: i18nT(KIND_KEYS[kind].captured, { defaultValue: `Captured as a ${kind}.` }),
+      })
     } catch (e: unknown) {
-      const msg = errMessage(e)
+      const msg = errMessage(e, i18nT)
       saysWriteFailure(e)
       toast({
-        title: msg.includes("not enabled") ? "Workspace Memory is off" : "Couldn't save",
-        description: msg.includes("not enabled") ? "An admin can enable it in AI settings." : msg,
+        title: msg.includes("not enabled") ? i18nT("workspaceMemoryIsOff") : i18nT("couldnTSave"),
+        description: msg.includes("not enabled") ? i18nT("anAdminCanEnableIt") : msg,
         variant: "destructive",
       })
     } finally {
@@ -77,8 +88,8 @@ export default function SaveToMemoryKinds({ messageText, channelUUID, chatGrpID,
     <DropdownMenuItem key={kind} disabled={!!saving} onSelect={() => void pick(kind)} className="h-auto items-start py-1.5">
       <Icon className="mt-0.5 text-ink-3" />
       <span className="min-w-0">
-        <span className="block text-ui-sm">{label}</span>
-        <span className="block text-meta text-ink-3">{hint}</span>
+        <span className="block text-ui-sm">{i18nT(KIND_KEYS[kind].label, { defaultValue: label })}</span>
+        <span className="block text-meta text-ink-3">{i18nT(KIND_KEYS[kind].hint, { defaultValue: hint })}</span>
       </span>
     </DropdownMenuItem>
   ))

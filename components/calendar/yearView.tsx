@@ -140,7 +140,22 @@ export const YearView = memo(function YearView({ year, byDay, today, weekStartsO
                     data-away={away || undefined}
                     tabIndex={key === tabDay ? 0 : -1}
                     aria-current={key === today ? "date" : undefined}
-                    aria-label={`${format(day, "EEEE d MMMM")}: ${items.length ? `${items.length} ${items.length === 1 ? "item" : "items"}` : "nothing on"}${away ? ", away" : ""}`}
+                    aria-label={i18nT("yearDayAria", {
+                      defaultValue: `${format(day, "EEEE d MMMM")}: ${
+                        items.length
+                          ? i18nT(items.length === 1 ? "calendarItemCountOne" : "calendarItemCountMany", {
+                              defaultValue: items.length === 1 ? "item" : "items",
+                            })
+                          : i18nT("yearDayNothingOn", { defaultValue: "nothing on" })
+                      }${away ? i18nT("yearDayAway", { defaultValue: ", away" }) : ""}`,
+                      value0: format(day, "EEEE d MMMM"),
+                      value1: items.length
+                        ? i18nT(items.length === 1 ? "calendarItemCountOne" : "calendarItemCountMany", {
+                            defaultValue: items.length === 1 ? "item" : "items",
+                          })
+                        : i18nT("yearDayNothingOn", { defaultValue: "nothing on" }),
+                      value2: away ? i18nT("yearDayAway", { defaultValue: ", away" }) : "",
+                    })}
                     onClick={() => onDay(day)}
                     className={cn(DAY_CELL_BASE, "mx-auto", !heat && isWeekend(day) && "text-ink-3", HEAT[heat], key === today && DAY_CELL_TODAY, away && AWAY)}
                   >

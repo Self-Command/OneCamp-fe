@@ -32,7 +32,7 @@ export function ReadReceiptsCard() {
           label={i18nT("sendAndSeeReadReceipts")}
           description={allowed ? i18nT("othersSeeSeenOnceYou") : i18nT("yourWorkspaceHasTurnedRead")}
           checked={allowed && !!value}
-          locked={allowed ? undefined : "Your workspace has turned read receipts off."}
+          locked={allowed ? undefined : i18nT("yourWorkspaceHasTurnedRead")}
           status={status}
           onChange={(v) => void change(v)}
         />

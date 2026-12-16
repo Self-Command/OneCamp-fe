@@ -133,7 +133,7 @@ export function RowHistory({
           ) : null}
           {failed ? (
             // Try again reads it once more (clearing the failure lets the read above run): it stuck until the row changed.
-            <ErrorState compact subject="the row's history" detail={failed} onRetry={() => setFailed(null)} />
+            <ErrorState compact subject="the row's history" subjectKey="errorLoadTheRowSHistory" detail={failed} onRetry={() => setFailed(null)} />
           ) : items === null ? (
             <Loader2 className="size-3.5 animate-spin text-ink-3" aria-label={i18nT("readingTheHistory")} />
           ) : items.length === 0 ? (

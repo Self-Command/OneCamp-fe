@@ -235,7 +235,7 @@ describe("Why am I seeing this?", () => {
   )
 
   it("every cause's words differ", () => {
-    const all = ["chat.dm", "chat.mention", "chat.reply_to_you", "chat.reply", "chat.team", "chat.keyword", "chat.broadcast", "chat.message", "chat.reaction", "chat.call"].map(causeWords)
+    const all = ["chat.dm", "chat.mention", "chat.reply_to_you", "chat.reply", "chat.team", "chat.keyword", "chat.broadcast", "chat.message", "chat.reaction", "chat.call"].map((cause) => causeWords(cause))
     expect(new Set(all).size).toBe(all.length)
   })
 

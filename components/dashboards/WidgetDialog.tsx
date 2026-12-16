@@ -50,7 +50,7 @@ function GoalPick({ value, onChange }: { value: string; onChange: (v: string) =>
   const { goals, isLoading, isError, refresh } = useGoals()
   const open = (goals ?? []).filter((g) => g.status === "open" || g.id === value)
   // A failed read of the goals, said with Try again: "No open goals" said there were none (UX review A27).
-  if (isError && !goals) return <ErrorState compact subject="goals" onRetry={() => void refresh()} />
+  if (isError && !goals) return <ErrorState compact subject="goals" subjectKey="goals" onRetry={() => void refresh()} />
   return (
     <Select value={value} onValueChange={onChange}>
       <SelectTrigger id="widget-goal" aria-label={i18nT("goal")}>
@@ -126,7 +126,7 @@ function ViewPick({ project, list, onList, value, onChange }: { project?: string
         <Label htmlFor="widget-view">{i18nT("savedView")}</Label>
         {isError ? (
           // A failed read of the list's views, said with Try again: "No saved views in this list yet." said there were none.
-          <ErrorState compact subject="the saved views" onRetry={() => void refresh()} />
+          <ErrorState compact subject="the saved views" subjectKey="errorLoadTheSavedViews" onRetry={() => void refresh()} />
         ) : (
         <Select value={value} onValueChange={onChange} disabled={none}>
           <SelectTrigger id="widget-view" aria-label={i18nT("savedView")}>

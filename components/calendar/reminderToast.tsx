@@ -94,11 +94,17 @@ function ReminderBody({ when, where, choices, onSnooze }: { when?: string; where
               <button
                 key={c.until}
                 type="button"
-                aria-label={c.name}
+                aria-label={i18nT(
+                    c.until === "5m" ? "snoozeFor5Min" : c.until === "1m" ? "snoozeUntilMinuteBefore" : "snoozeUntilStart",
+                  { defaultValue: c.name },
+                )}
                 onClick={() => onSnooze(c)}
                 className="rounded-sm font-medium text-ink-2 underline-offset-2 outline-none hover:text-ink hover:underline focus-visible:ring-2 focus-visible:ring-brand"
               >
-                {c.label}
+                {i18nT(
+                  c.until === "5m" ? "t5Min" : c.until === "1m" ? "t1MinBefore" : "atTheStart",
+                  { defaultValue: c.label },
+                )}
               </button>
             ))}
           </span>
@@ -118,16 +124,20 @@ function ReminderBody({ when, where, choices, onSnooze }: { when?: string; where
 }
 
 /** Opens the event: its own page, which on a computer opens it beside the calendar. */
-const openAction = (ref: string) => (
-  <ToastAction asChild altText="Open the event">
+const openAction = (ref: string, i18nT?: (key: string, options?: { defaultValue?: string; value0?: string | number }) => string) => (
+  <ToastAction asChild altText={i18nT ? i18nT("openEventAria", { defaultValue: "Open the event" }) : "Open the event"}>
     <Link href={`/app/calendar/event/${encodeURIComponent(ref)}`} data-reminder-open="">
-      Open
+      {i18nT ? i18nT("open", { defaultValue: "Open" }) : "Open"}
     </Link>
   </ToastAction>
 )
 
 /** Shows a reminder once, unless it is a replay. */
-export async function showReminder(notice: ReminderNotice, now: number = Date.now()): Promise<void> {
+export async function showReminder(
+  notice: ReminderNotice,
+  now: number = Date.now(),
+  i18nT?: (key: string, options?: { defaultValue?: string; value0?: string | number }) => string,
+): Promise<void> {
   const id = notice.notice_id ?? ""
   const data = notice.data ?? {}
   if (!id || seen.has(id) || !isReminder(data)) return
@@ -143,15 +153,30 @@ export async function showReminder(notice: ReminderNotice, now: number = Date.no
       const res = await axiosInstance.post(`${req.apiEndpoint}${req.appendToUrl}`, req.payload, OWN_ERRORS)
       shown?.dismiss()
       const at = res.data?.data?.at as string | undefined
-      toast({ title: at ? `Snoozed until ${clockTime(at)}` : "Snoozed" })
+      toast({
+        title: at
+          ? i18nT
+            ? i18nT("snoozedUntil", { value0: clockTime(at), defaultValue: "Snoozed until {{value0}}" })
+            : `Snoozed until ${clockTime(at)}`
+          : i18nT
+            ? i18nT("snoozedAction", { defaultValue: "Snoozed" })
+            : "Snoozed",
+      })
     } catch (err) {
-      toast({ title: apiErrorMessage(err, "Couldn't snooze it. Try again."), variant: "destructive" })
+      toast({
+        title: apiErrorMessage(
+          err,
+          i18nT ? i18nT("couldnTSnoozeItTry", { defaultValue: "Couldn't snooze it. Try again." }) : "Couldn't snooze it. Try again.",
+          i18nT,
+        ),
+        variant: "destructive",
+      })
     }
   }
   const choices = ref ? snoozeChoices(data, now) : []
   const body = (where?: string) => <ReminderBody when={data.body} where={where} choices={choices} onSnooze={(c) => void snooze(c)} />
   const look = { title: data.title, duration: SHOWN_MS, tone: "info" as const, icon: <Bell className="size-3.5" /> }
-  shown = toast({ ...look, description: body(), ...(ref ? { action: openAction(ref) } : {}) })
+  shown = toast({ ...look, description: body(), ...(ref ? { action: openAction(ref, i18nT) } : {}) })
   if (!ref) return
   // Join in Open's place when the event has a call (NR-9), and where it is beside when.
   try {
@@ -169,13 +194,13 @@ export async function showReminder(notice: ReminderNotice, now: number = Date.no
       open: true,
       description: body(link && where === link ? undefined : where),
       action: link ? (
-        <ToastAction asChild altText="Join the call">
+        <ToastAction asChild altText={i18nT ? i18nT("joinTheCall", { defaultValue: "Join the call" }) : "Join the call"}>
           <a href={link} {...(call?.own ? {} : { target: "_blank", rel: "noopener noreferrer" })} data-reminder-join="" className="pointer-coarse:h-11">
-            Join
+            {i18nT ? i18nT("join", { defaultValue: "Join" }) : "Join"}
           </a>
         </ToastAction>
       ) : (
-        openAction(ref)
+        openAction(ref, i18nT)
       ),
     })
   } catch {

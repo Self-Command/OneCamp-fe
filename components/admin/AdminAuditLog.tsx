@@ -700,7 +700,7 @@ export default function AdminAuditLog({ pageSize = PAGE }: { pageSize?: number }
             {loading && entries.length === 0 ? (
                 <AuditSkeleton />
             ) : failed && entries.length === 0 ? (
-                <ErrorState compact subject="the audit log" detail={failure} onRetry={() => load(filter)} retrying={loading} />
+                <ErrorState compact subject="the audit log" subjectKey="errorLoadTheAuditLog" detail={failure} onRetry={() => load(filter)} retrying={loading} />
             ) : entries.length === 0 && filtered ? (
                 <EmptyState
                     illustration={<SpotSearch hue={ADMIN_GROUP_HUE.workspace} />}

@@ -39,7 +39,7 @@ export default function TaskSubTaskAssignee({ userProfile, assigneeUpdate, taskP
                         <Button
                             variant="ghost"
                             size="icon"
-                            aria-label={userProfile ? `Assigned to ${displayNameOf(userProfile)}. Change` : "Assign this subtask"}
+                            aria-label={userProfile ? t("assignedToChange", { value0: displayNameOf(userProfile) }) : t("assignSubtask")}
                             className="size-6 rounded-full !p-0"
                         >
                             {userProfile ? (
@@ -62,7 +62,7 @@ export default function TaskSubTaskAssignee({ userProfile, assigneeUpdate, taskP
                     {/* Nobody, as a row to choose, checked while no one is: the trigger's dashed ring. */}
                     <ComboboxItem value={NOBODY} keywords={["No one", "nobody", "unassign"]} checked={!userProfile} onSelect={() => userProfile && assigneeUpdate(undefined)} className="text-muted-foreground">
                         <NobodyMark />
-                        <span className="min-w-0 flex-1 truncate">No one</span>
+                        <span className="min-w-0 flex-1 truncate">{t("noOne")}</span>
                     </ComboboxItem>
                     {taskProjectMembers?.map((member: UserProfileDataInterface) => (
                         <ComboboxItem

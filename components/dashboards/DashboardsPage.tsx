@@ -169,7 +169,7 @@ function DashboardView({ id, compact, onGone }: { id: string; compact: boolean; 
   if (one.isError && !dashboard) {
     return (
       <WorkState>
-        <ErrorState subject="this dashboard" onRetry={() => void one.refresh()} />
+        <ErrorState subject="this dashboard" subjectKey="errorLoadThisDashboard" onRetry={() => void one.refresh()} />
       </WorkState>
     )
   }
@@ -380,7 +380,7 @@ export function DashboardsPage() {
   if (isError && !lists) {
     body = (
       <WorkState>
-        <ErrorState subject="dashboards" onRetry={() => void refresh()} />
+        <ErrorState subject="dashboards" subjectKey="dashboards" onRetry={() => void refresh()} />
       </WorkState>
     )
   } else if (isLoading && !lists) {

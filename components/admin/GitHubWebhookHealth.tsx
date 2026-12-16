@@ -110,7 +110,7 @@ const GitHubWebhookHealth: React.FC = () => {
       ) : isError ? (
         // In place, in the compact form every section's failed read takes:
         // the section around it still works.
-        <ErrorState compact subject="the webhook deliveries" detail={apiErrorMessage(isError) || undefined} onRetry={() => void mutate()} />
+        <ErrorState compact subject="the webhook deliveries" subjectKey="errorLoadTheWebhookDeliveries" detail={apiErrorMessage(isError) || undefined} onRetry={() => void mutate()} />
       ) : (
         <>
           <p className="text-sm">{deliverySentence(h)}</p>

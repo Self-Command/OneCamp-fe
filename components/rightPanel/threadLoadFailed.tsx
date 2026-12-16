@@ -41,5 +41,5 @@ export function ThreadLoadFailed({ error, onRetry, retrying, onClose }: {
             />
         )
     }
-    return <ErrorState subject="this thread" onRetry={onRetry} retrying={retrying} className="m-auto" />
+    return <ErrorState subject="this thread" subjectKey="errorLoadThisThread" onRetry={onRetry} retrying={retrying} className="m-auto" />
 }

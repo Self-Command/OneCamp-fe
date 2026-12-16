@@ -1,5 +1,8 @@
+"use client";
+
 import React from "react";
 import { cn } from "@/lib/utils/helpers/cn";
+import { useTranslation } from "@/lib/utils/i18n";
 
 interface CallActiveIndicatorProps {
     /** 'sm' for list/sidebar items, 'md' for detail views */
@@ -36,13 +39,14 @@ CallActiveIndicator.displayName = "CallActiveIndicator";
  * outside the sidebar; in a dense list the dot stands still.
  */
 export function LivePill({ pulse = true, className }: { pulse?: boolean; className?: string }) {
+    const { t: i18nT } = useTranslation();
     return (
         <span
             data-live-pill=""
             className={cn("inline-flex h-[18px] items-center gap-1 rounded-[9px] bg-camp-moss-tint px-1.5 text-micro font-semibold leading-none text-camp-moss-ink", className)}
         >
             <span className={cn("hub-live-dot", !pulse && "after:hidden")} aria-hidden />
-            Live
+            {i18nT("callLive")}
         </span>
     );
 }

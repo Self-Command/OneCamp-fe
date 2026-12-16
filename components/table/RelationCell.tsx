@@ -15,6 +15,7 @@ import { relationWrite, RelationRef } from "@/services/tableService"
 import type { RelationTarget } from "@/lib/fieldTypes/types"
 import { cellPickers, PickerLoading } from "./cellPickerPart"
 import { relationAdd, relationMarkup } from "@/components/table/relationFace"
+import { useTranslation } from "@/lib/utils/i18n"
 
 /**
  * A relation cell (content.md T12): the linked records as raised chips on e1
@@ -49,6 +50,7 @@ export function RelationCell({
   /** Opens a linked call (the tables page's opener, CellContext.openCall); without one, a call's chip is its name. */
   openCall?: (id: string) => void
 }) {
+  const { t: i18nT } = useTranslation()
   const rowsOf = target === "table" ? tableId : undefined
   const refs: RelationRef[] = Array.isArray(value) ? (value as RelationRef[]) : []
   const [open, setOpen] = React.useState(false)
@@ -73,8 +75,9 @@ export function RelationCell({
     people,
     remove,
     openCall,
+    i18nT,
     add: readOnly ? null : (
-      <LazyPopover open={open} onOpenChange={setOpen} trigger={relationAdd(refs, people)}>
+      <LazyPopover open={open} onOpenChange={setOpen} trigger={relationAdd(refs, people, i18nT)}>
         <PopoverContent align="start" sideOffset={2} className="w-auto bg-transparent p-0 shadow-none" onOpenAutoFocus={(e) => e.preventDefault()}>
           <cellPickers.View
             fallback={<PickerLoading />}

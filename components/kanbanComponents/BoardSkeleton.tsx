@@ -1,4 +1,7 @@
+"use client"
+
 import { Skeleton } from "@/components/ui/skeleton"
+import { useTranslation } from "@/lib/utils/i18n"
 
 /**
  * A board while its tasks load, in the board's own shape (Container.tsx):
@@ -7,8 +10,9 @@ import { Skeleton } from "@/components/ui/skeleton"
  * empty while the fetch ran, the same as a board with no tasks.
  */
 export function BoardSkeleton({ columns = 4 }: { columns?: number }) {
+  const { t: i18nT } = useTranslation()
   return (
-    <div role="status" aria-label="Loading the board" data-board-skeleton="" className="flex h-full gap-2 overflow-hidden px-4 pb-4 sm:gap-3 sm:px-0">
+    <div role="status" aria-label={i18nT("loadingBoard")} data-board-skeleton="" className="flex h-full gap-2 overflow-hidden px-4 pb-4 sm:gap-3 sm:px-0">
       {Array.from({ length: columns }, (_, c) => (
         <div key={c} aria-hidden="true" className="flex w-[calc(100vw-56px)] shrink-0 flex-col rounded-lg bg-sunken sm:w-auto sm:min-w-[264px] sm:max-w-[320px] sm:flex-1 sm:basis-0 dark:bg-white/[.02]">
           <div className="flex h-10 items-center gap-2 px-3">

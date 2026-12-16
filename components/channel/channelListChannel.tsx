@@ -1,3 +1,5 @@
+"use client";
+
 import React from "react";
 import { getLastMessagePreview } from "@/lib/utils/lastMessagePreview";
 import { formatListTimestamp } from "@/lib/utils/date/formatTimeForPostOrComment";
@@ -7,6 +9,7 @@ import { CallActiveIndicator } from "@/components/callIndicator/CallActiveIndica
 import { ListRow, UnreadBadge } from "@/components/ui/listRow";
 import { AttachmentMediaReq } from "@/types/attachment";
 import { ChannelGuestTag } from "@/components/channel/channelGuestTag";
+import { useTranslation } from "@/lib/utils/i18n";
 
 interface DmItemProps {
     channelId: string;
@@ -39,6 +42,7 @@ export const ChannelListChannel: React.FC<DmItemProps> = React.memo(
         isCallActive,
         hasGuestAccess = false,
     }) => {
+        const { t: i18nT } = useTranslation();
         const message = getLastMessagePreview(lastUserMessage, lastAttachments);
 
         const hasUnread = unseenMessageCount > 0;
@@ -67,7 +71,7 @@ export const ChannelListChannel: React.FC<DmItemProps> = React.memo(
                 {message}
             </>
         ) : (
-            <span className="text-muted-foreground/70">No messages yet</span>
+            <span className="text-muted-foreground/70">{i18nT("noMessagesYet2")}</span>
         );
 
         return (

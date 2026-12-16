@@ -1,3 +1,5 @@
+"use client"
+
 import { CommandList, CommandTile, fuzzyMatch, type CommandListHandle, type CommandListItem } from "@/components/ui/CommandList"
 import { SuggestionKeyDownProps, SuggestionProps } from "@tiptap/suggestion"
 import React, { forwardRef, useImperativeHandle, useRef } from "react"
@@ -6,6 +8,7 @@ import { busFor } from "@/components/docEditor/registry/commandBus"
 import { storedRecents } from "@/lib/utils/storedRecents"
 import { Code, Sparkles, Bold, Italic, Strikethrough } from "@/lib/icons";
 import { Underline as UnderlineIcon, Eraser } from "@/lib/icons";
+import { useTranslation } from "@/lib/utils/i18n";
 
 export interface SlashCommandItem {
   id: string
@@ -362,6 +365,7 @@ const recentBlocks = storedRecents<string>("onecamp-slash-recent", 3, {
  * doc it offers "Ask AI to write …" instead of an empty box.
  */
 const SlashCommandList = forwardRef<SlashRef, SlashProps>((props, ref) => {
+  const { t: i18nT } = useTranslation()
   const listRef = useRef<CommandListHandle>(null)
   const query = (props.query || "").replace(/^\//, "")
   const slash = props.editor?.extensionManager?.extensions?.find((e: { name: string }) => e.name === "slash-command")?.options
@@ -465,10 +469,10 @@ const SlashCommandList = forwardRef<SlashRef, SlashProps>((props, ref) => {
             <CommandTile className="bg-agent-muted text-agent-ink ring-0">
               <Sparkles />
             </CommandTile>
-            <span className="min-w-0 truncate">Ask AI to write “{query}”</span>
+            <span className="min-w-0 truncate">{i18nT("slashAskAiWrite", { value0: query })}</span>
           </button>
         ) : (
-          <span className="text-ink-3">No {commands ? "command" : "block"} called “{query}”</span>
+          <span className="text-ink-3">{i18nT(commands ? "slashNoCommand" : "slashNoBlock", { value0: query })}</span>
         )
       }
     />

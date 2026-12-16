@@ -256,7 +256,7 @@ export const ProjectTaskTable = ({ projectId, onLayout }: ProjectTaskTableProps)
             />
             {failed ? (
                 <WorkState>
-                    <ErrorState subject="this project's tasks" onRetry={() => void pages.first?.mutate()} />
+                    <ErrorState subject="this project's tasks" subjectKey="errorLoadThisProjectSTasks" onRetry={() => void pages.first?.mutate()} />
                 </WorkState>
             ) : (
                 <DemandContext.Provider value={demand}>

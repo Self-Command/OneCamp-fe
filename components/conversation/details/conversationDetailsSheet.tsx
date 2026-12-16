@@ -75,7 +75,10 @@ export default function ConversationDetailsSheet({ place, adding = false, open, 
     const people = useMemo(() => info.data?.data?.dm_participants ?? [], [info.data])
     const others = people.filter((p) => p.user_uuid !== self)
     const name = info.data?.data?.dm_name ?? ""
-    const title = place.kind === "group" ? name || others.map((p) => displayNameOf(p)).join(", ") || "Group" : displayNameOf(others[0]) || "Conversation"
+    const title =
+      place.kind === "group"
+        ? name || others.map((p) => displayNameOf(p)).join(", ") || i18nT("members2Group")
+        : displayNameOf(others[0]) || i18nT("shortcutGroupConversation")
 
     const [addingOpen, setAddingOpen] = useState(adding)
     const [leaving, setLeaving] = useState(false)
@@ -86,7 +89,9 @@ export default function ConversationDetailsSheet({ place, adding = false, open, 
     const added = (opened: Opened) => {
         close()
         router.push(`${app_grp_chat_path}/${opened.id}`)
-        const sharing = opened.sharing ? ` Sharing ${opened.sharing.toLocaleString("en-GB")} earlier ${opened.sharing === 1 ? "message" : "messages"} with them.` : ""
+        const sharing = opened.sharing
+            ? i18nT("sharingEarlierMessages", { count: opened.sharing, formatted: opened.sharing.toLocaleString("en-GB") })
+            : ""
         toast(opened.existed
             ? { title: i18nT("thereSAGroupOf"), description: i18nT("itSOpenNow", { value0: (sharing) }) }
             : { title: i18nT("groupStarted"), description: sharing.trim() || i18nT("theyLlSeeWhatS") })
@@ -100,7 +105,7 @@ export default function ConversationDetailsSheet({ place, adding = false, open, 
             toast({ title: next ? i18nT("named", { value0: (next) }) : i18nT("nameTakenAway") })
             return true
         } catch (e) {
-            toast({ title: i18nT("theNameWasnTSaved"), description: apiErrorMessage(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
+            toast({ title: i18nT("theNameWasnTSaved"), description: apiErrorMessage(e, i18nT("tryAgainInAMoment"), i18nT), variant: "destructive" })
             return false
         }
     }
@@ -108,7 +113,7 @@ export default function ConversationDetailsSheet({ place, adding = false, open, 
     const made = (opened: Opened, channelName: string) => {
         close()
         router.push(`${app_channel_path}/${opened.id}`)
-        toast({ title: `#${channelName} is ready`, description: opened.sharing ? i18nT("thisConversationSHistoryIs") : i18nT("thisConversationStaysWithA") })
+        toast({ title: i18nT("channelReady", { name: channelName }), description: opened.sharing ? i18nT("thisConversationSHistoryIs") : i18nT("thisConversationStaysWithA") })
     }
 
     // Out of the sidebar and the chat list, and away from the conversation
@@ -128,7 +133,7 @@ export default function ConversationDetailsSheet({ place, adding = false, open, 
         try {
             await leaveGroup(place.id)
         } catch (e) {
-            toast({ title: i18nT("youReStillInThe"), description: apiErrorMessage(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
+            toast({ title: i18nT("youReStillInThe"), description: apiErrorMessage(e, i18nT("tryAgainInAMoment"), i18nT), variant: "destructive" })
             return
         } finally {
             setLeaving(false)
@@ -141,14 +146,14 @@ export default function ConversationDetailsSheet({ place, adding = false, open, 
         try {
             await setHidden(place, true)
         } catch (e) {
-            toast({ title: i18nT("itWasnTHidden"), description: apiErrorMessage(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
+            toast({ title: i18nT("itWasnTHidden"), description: apiErrorMessage(e, i18nT("tryAgainInAMoment"), i18nT), variant: "destructive" })
             return
         }
         dropFromSidebar()
         toast({
             title: i18nT("conversationHidden"),
             description: i18nT("itComesBackWhenSomeone"),
-            action: <ToastAction altText="Show it again" onClick={() => void unhide()}>{i18nT("undo")}</ToastAction>,
+            action: <ToastAction altText={i18nT("showItAgainAction")} onClick={() => void unhide()}>{i18nT("undo")}</ToastAction>,
         })
     }
     const unhide = async () => {
@@ -157,7 +162,7 @@ export default function ConversationDetailsSheet({ place, adding = false, open, 
             void appMutate(GetEndpointUrl.SelfProfileSideNav)
             void appMutate(GetEndpointUrl.GetUserLatestChatList)
         } catch (e) {
-            toast({ title: i18nT("itSStillHidden"), description: apiErrorMessage(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
+            toast({ title: i18nT("itSStillHidden"), description: apiErrorMessage(e, i18nT("tryAgainInAMoment"), i18nT), variant: "destructive" })
         }
     }
 
@@ -179,7 +184,7 @@ export default function ConversationDetailsSheet({ place, adding = false, open, 
                         </span>
                         <div className="min-w-0 flex-1">
                             <DialogPrimitive.Title className="truncate text-heading text-ink">{title}</DialogPrimitive.Title>
-                            <p className="text-meta text-ink-3">{people.length ? `${people.length} ${people.length === 1 ? "person" : "people"}` : place.kind === "group" ? "Group" : i18nT("directMessage")}</p>
+                            <p className="text-meta text-ink-3">{people.length ? i18nT("peopleCount", { count: people.length }) : place.kind === "group" ? i18nT("members2Group") : i18nT("directMessage")}</p>
                         </div>
                         <DialogPrimitive.Close asChild>
                             <Button variant="ghost" size="icon" aria-label={i18nT("closeDetails")}><X /></Button>
@@ -222,7 +227,7 @@ export default function ConversationDetailsSheet({ place, adding = false, open, 
                                     <ListSkeleton className="px-0 py-2" />
                                 ) : info.isError && !info.data ? (
                                     // Its people couldn't be read: said, with Try again, not an empty list under "People".
-                                    <ErrorState compact subject="its people" onRetry={() => void info.mutate()} />
+                                    <ErrorState compact subject="its people" subjectKey="errorLoadItsPeople" onRetry={() => void info.mutate()} />
                                 ) : (
                                     people.map((p) => <PersonRow key={p.user_uuid} user={p} isSelf={p.user_uuid === self} />)
                                 )}
@@ -251,9 +256,9 @@ export default function ConversationDetailsSheet({ place, adding = false, open, 
                                         ? i18nT("aGroupNeedsAtLeast")
                                         : i18nT("itsMessagesAndNotificationsStop")}
                                     disabled={people.length <= MIN_GROUP_PEOPLE}
-                                    question="Leave this conversation?"
-                                    warning="To come back, someone starts a group with all of you again."
-                                    confirmLabel="Leave"
+                                    question={i18nT("leaveConversationQuestion")}
+                                    warning={i18nT("leaveConversationWarning")}
+                                    confirmLabel={i18nT("leave")}
                                     busy={leaving}
                                     onConfirm={() => void leave()}
                                 />
@@ -268,6 +273,7 @@ export default function ConversationDetailsSheet({ place, adding = false, open, 
 
 /** One of its people: their face, name and address, "you" for the reader. */
 function PersonRow({ user, isSelf }: { user: UserProfileDataInterface; isSelf: boolean }) {
+    const { t: i18nT } = useTranslation()
     const name = displayNameOf(user)
     const second = user.is_bot ? "" : addressOrHandleOf(user)
     return (
@@ -277,7 +283,7 @@ function PersonRow({ user, isSelf }: { user: UserProfileDataInterface; isSelf: b
                 <div className="flex min-w-0 items-center gap-1.5">
                     <span className="truncate text-ui font-medium text-ink">{name}</span>
                     {user.is_bot && <BotTag userUUID={user.user_uuid} />}
-                    {isSelf && <span className="text-meta text-ink-3">you</span>}
+                    {isSelf && <span className="text-meta text-ink-3">{i18nT("youLower")}</span>}
                 </div>
                 {second && <p className="truncate text-meta text-ink-3">{second}</p>}
             </div>
@@ -293,7 +299,12 @@ function GroupNameRow({ name, onRename }: { name: string; onRename: (next: strin
     const [value, setValue] = useState(name)
     const [saving, setSaving] = useState(false)
     const next = value.trim().replace(/\s+/g, " ")
-    const problem = [...next].length > MAX_GROUP_NAME ? `A name can be at most ${MAX_GROUP_NAME} characters.` : /\p{Cc}/u.test(next) ? "A name can't hold that character." : ""
+    const problem =
+        [...next].length > MAX_GROUP_NAME
+            ? i18nT("groupNameTooLong", { count: MAX_GROUP_NAME })
+            : /\p{Cc}/u.test(next)
+                ? i18nT("groupNameBadChar")
+                : ""
 
     const cancel = () => {
         setEditing(false)
@@ -387,12 +398,12 @@ function PrivateChannelRow({ place, people, open, onOpen, onCancel, onMade }: {
             const opened = await makePrivateChannel(place, next, history, (people ?? []).map((p) => p.user_uuid))
             onMade(opened, next)
         } catch (e) {
-            setError(apiErrorMessage(e, i18nT("theChannelWasnTMade")))
+            setError(apiErrorMessage(e, i18nT("theChannelWasnTMade"), i18nT))
         } finally {
             setBusy(false)
         }
     }
-    const hint = problem || (taken ? `#${next} is taken. Try another name.` : free ? `#${next} is free.` : "")
+    const hint = problem || (taken ? i18nT("channelNameTaken", { name: next }) : free ? i18nT("channelNameFree", { name: next }) : "")
     return (
         <div data-private-channel="" className="space-y-3 px-3 py-3">
             <div className="space-y-2">

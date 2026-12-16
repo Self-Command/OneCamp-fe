@@ -695,7 +695,7 @@ function Snapshots({ deps, home, onBack, onClose, onDone }: { deps: BaseDeps; ho
       const taken = dataOf<Snapshot & { skipped: number }>(await deps.call.post(at, { name: name.trim() }, deps.own))
       deps.toast({
         title: i18nT("snapshotTaken", { value0: (taken.name) }),
-        description: taken.skipped ? i18nT("youCanOnlyViewLeft", { value0: (plural(taken.skipped, i18nT("youCanOnlyViewLeftTable"), i18nT("youCanOnlyViewLeftTables"))), value1: ((taken.skipped === 1 ? i18nT("youCanOnlyViewLeftWas") : i18nT("youCanOnlyViewLeftWere"))) }) : undefined,
+        description: taken.skipped ? i18nT("youCanOnlyViewLeft", { count: taken.skipped }) : undefined,
       })
       setName("")
       void read()

@@ -1,3 +1,5 @@
+"use client"
+
 import type { MouseEvent, ReactNode } from "react"
 import Link from "next/link"
 import { IntentLink } from "@/components/navigationBar/desktop/IntentLink"
@@ -9,6 +11,7 @@ import { shortDateTime } from "@/lib/utils/date/shortDate"
 import { app_doc_path } from "@/types/paths"
 import { callLength } from "@/lib/calls/callLength"
 import type { CallArtefact } from "@/lib/calls/callArtefacts"
+import { useTranslation } from "@/lib/utils/i18n"
 
 /**
  * The one list of what calls kept: an event's "Recordings & notes" (components/calendar/eventRecordings) draws it,
@@ -20,9 +23,9 @@ import type { CallArtefact } from "@/lib/calls/callArtefacts"
  */
 
 /** When a call was, and for how long. */
-function when(a: CallArtefact): string {
+function when(a: CallArtefact, fallback = "A call"): string {
   const start = a.started_at ? new Date(a.started_at) : null
-  if (!start || Number.isNaN(start.getTime())) return "A call"
+  if (!start || Number.isNaN(start.getTime())) return fallback
   const seconds = a.ended_at ? (new Date(a.ended_at).getTime() - start.getTime()) / 1000 : NaN
   return seconds >= 0 ? `${shortDateTime(start)} · ${callLength(seconds)}` : shortDateTime(start)
 }
@@ -69,6 +72,7 @@ export interface CallArtefactsProps {
 }
 
 export function CallArtefacts({ calls, selfUUID, onPlay, onDelete, onLeave, underCall, below }: CallArtefactsProps) {
+  const { t: i18nT } = useTranslation()
   const leave = onLeave
     ? (e: MouseEvent) => {
         if (!wantsNewTab(e)) onLeave()
@@ -82,18 +86,22 @@ export function CallArtefacts({ calls, selfUUID, onPlay, onDelete, onLeave, unde
         const what = a.recorded ? "recording" : "transcript"
         return (
           <li key={a.key} className="flex flex-col gap-1.5 rounded-lg border border-border/60 px-3 py-2.5">
-            {!underCall && <span className="text-sm text-foreground">{when(a)}</span>}
-            {a.lines > 0 && <span className="text-xs text-muted-foreground">{`Transcript, ${a.lines} ${a.lines === 1 ? "line" : "lines"}`}</span>}
+            {!underCall && <span className="text-sm text-foreground">{when(a, i18nT("aCall"))}</span>}
+            {a.lines > 0 && (
+              <span className="text-xs text-muted-foreground">
+                {i18nT(a.lines === 1 ? "transcriptLineCountOne" : "transcriptLineCountMany", { value0: a.lines })}
+              </span>
+            )}
             <div className="flex flex-wrap items-center gap-1.5">
               {a.recorded ? (
                 <Button type="button" size="sm" variant="secondary" onClick={() => onPlay({ key: a.key, recorded: true, transcript: a.lines > 0 })}>
                   <PlayCircle className="size-4" aria-hidden />
-                  Play recording
+                  {i18nT("playRecording")}
                 </Button>
               ) : a.lines > 0 ? (
                 <Button type="button" size="sm" variant="secondary" onClick={() => onPlay({ key: a.key, recorded: false, transcript: true })}>
                   <Captions className="size-4" aria-hidden />
-                  Read transcript
+                  {i18nT("readTranscript")}
                 </Button>
               ) : null}
               {a.notes_doc && (
@@ -101,7 +109,7 @@ export function CallArtefacts({ calls, selfUUID, onPlay, onDelete, onLeave, unde
                   {/* A docs route is fetched on intent, never on sight (docRouteIntent.test). */}
                   <IntentLink href={`${app_doc_path}/${a.notes_doc}`} onClick={leave}>
                     <FileText className="size-4" aria-hidden />
-                    Call notes
+                    {i18nT("callNotes")}
                   </IntentLink>
                 </Button>
               )}
@@ -109,14 +117,14 @@ export function CallArtefacts({ calls, selfUUID, onPlay, onDelete, onLeave, unde
                 <Button asChild size="sm" variant="ghost">
                   <Link href={chat} onClick={leave}>
                     <MessageSquare className="size-4" aria-hidden />
-                    Conversation
+                    {i18nT("shortcutGroupConversation")}
                   </Link>
                 </Button>
               )}
               {onDelete && (
                 <Button type="button" size="sm" variant="ghost" className="ml-auto text-muted-foreground hover:text-danger-ink" onClick={() => onDelete({ key: a.key, what, label: when(a) })}>
                   <Trash2 className="size-4" aria-hidden />
-                  {`Delete ${what}`}
+                  {i18nT(what === "recording" ? "deleteRecording" : "deleteTranscript")}
                 </Button>
               )}
             </div>

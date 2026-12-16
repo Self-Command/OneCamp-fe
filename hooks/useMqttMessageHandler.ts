@@ -37,6 +37,7 @@ import { importProgressStale } from "@/lib/importLive";
 import { emitDocMeta } from "@/lib/docMeta/bus";
 import { isDesktopApp } from "@/lib/desktopApp";
 import { noteUnhandledMqttType } from "@/lib/mqtt/unhandledType";
+import { useTranslation } from "@/lib/utils/i18n";
 
 interface UseMqttMessageHandlerProps {
     connectionConfig: ConnectionConfig
@@ -48,6 +49,9 @@ interface UseMqttMessageHandlerProps {
 const QUIET = new Set([MqttMessageType.Channel_Typing, MqttMessageType.Chat_Typing, MqttMessageType.User_Emoji_Status, MqttMessageType.User_Status, MqttMessageType.User_Device])
 
 export const useMqttMessageHandler = ({ connectionConfig, userUuid, refreshTopics }: UseMqttMessageHandlerProps) => {
+    const { t: i18nT } = useTranslation()
+    const translator = useRef(i18nT)
+    translator.current = i18nT
     const dispatch = useDispatch()
     const typingTimeouts = useRef<Map<string, TypingTimeout>>(new Map())
     // The latest one, so a new function each render keeps the handler stable.
@@ -440,7 +444,7 @@ export const useMqttMessageHandler = ({ connectionConfig, userUuid, refreshTopic
                         } else if (notice?.data?.type === "calendar" && String(notice.data.tag ?? "").startsWith("reminder:")) {
                             // A calendar reminder shows in the open app too, with
                             // Join or Snooze (calendar A5); its code comes with it.
-                            void import("@/components/calendar/reminderToast").then((m) => m.showReminder(notice))
+                            void import("@/components/calendar/reminderToast").then((m) => m.showReminder(notice, Date.now(), translator.current))
                         }
                         break
                     }

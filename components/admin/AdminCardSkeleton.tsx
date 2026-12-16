@@ -1,4 +1,7 @@
+"use client"
+
 import { Skeleton } from "@/components/ui/skeleton"
+import { useTranslation } from "@/lib/utils/i18n"
 
 /**
  * An admin card while its code arrives: a title, a line under it, and a
@@ -8,8 +11,9 @@ import { Skeleton } from "@/components/ui/skeleton"
  * it in the menu), so the section holds its place instead of jumping in.
  */
 export function AdminCardSkeleton() {
+  const { t: i18nT } = useTranslation()
   return (
-    <div role="status" aria-label="Loading this section" className="space-y-3">
+    <div role="status" aria-label={i18nT("loadingSection")} className="space-y-3">
       <div className="space-y-2" aria-hidden="true">
         <Skeleton className="h-5 w-40" />
         <Skeleton className="h-4 w-80 max-w-full" />

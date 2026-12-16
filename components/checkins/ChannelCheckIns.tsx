@@ -138,7 +138,7 @@ export function ChannelCheckIns({ channelId }: { channelId: string }) {
 
   // The failure first: SWR's own retries load again with nothing held.
   if (failed) {
-    return <ErrorState subject="check-ins" onRetry={retry} retrying={isLoading} />
+    return <ErrorState subject="check-ins" subjectKey="errorLoadCheckIns" onRetry={retry} retrying={isLoading} />
   }
   if (isLoading) {
     return (

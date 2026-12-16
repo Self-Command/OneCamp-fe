@@ -167,7 +167,7 @@ const ChatHistoryMenuUngated: React.FC<Props> = ({ onResume, currentId }) => {
                             ))}
                         </div>
                     ) : null}
-                    {!loading && loadFailed ? <ErrorState compact subject="your earlier chats" detail={loadFailed} onRetry={() => void load()} className="px-2" /> : null}
+                    {!loading && loadFailed ? <ErrorState compact subject="your earlier chats" subjectKey="errorLoadYourEarlierChats" detail={loadFailed} onRetry={() => void load()} className="px-2" /> : null}
                     {none ? <p className="px-2 py-3 text-ui-sm text-ink-2">{query ? i18nT("noConversationMatches") : i18nT("noEarlierChats")}</p> : null}
                     {!loading &&
                         (Object.keys(groups) as HistoryGroup[]).map((g) =>

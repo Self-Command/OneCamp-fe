@@ -195,7 +195,13 @@ export function DisplayMenuBody<TData>({
           <span className="flex items-center gap-1">
             <MenuSelect value={sort?.id ?? ""} onChange={(v) => table.setSorting(v ? [{ id: v, desc: v === "customers" || (v !== TASK_SLA && !!sort?.desc) }] : [])} options={orderings} label={i18nT("ordering")} />
             {sort && !oneWay && (
-              <button type="button" aria-label={sort.desc ? "Descending" : "Ascending"} title={sort.desc ? "Descending" : "Ascending"} onClick={() => table.setSorting([{ id: sort.id, desc: !sort.desc }])} className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-raised text-ink-2 shadow-e1 hover:text-foreground">
+              <button
+                type="button"
+                aria-label={sort.desc ? i18nT("descending", { defaultValue: "Descending" }) : i18nT("ascending", { defaultValue: "Ascending" })}
+                title={sort.desc ? i18nT("descending", { defaultValue: "Descending" }) : i18nT("ascending", { defaultValue: "Ascending" })}
+                onClick={() => table.setSorting([{ id: sort.id, desc: !sort.desc }])}
+                className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-raised text-ink-2 shadow-e1 hover:text-foreground"
+              >
                 {sort.desc ? <ArrowDown className="size-3.5" aria-hidden="true" /> : <ArrowUp className="size-3.5" aria-hidden="true" />}
               </button>
             )}

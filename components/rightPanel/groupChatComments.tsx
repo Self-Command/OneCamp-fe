@@ -1,3 +1,5 @@
+"use client"
+
 import { displayNameOf } from "@/lib/personName"
 import {useDispatch, useSelector} from "react-redux"
 import type { RootState } from "@/store/store"
@@ -36,12 +38,14 @@ import {
 import { createGroupChatReactionChatId, removeGroupChatByChatId, removeGroupChatReactionByChatId, updateGroupChatMessageReplyDecrement, updateGroupChatReactionByChatId } from "@/store/slice/groupChatSlice";
 import { useThreadReplies } from "@/components/rightPanel/useThreadReplies";
 import { ThreadReplyBox } from "@/components/conversation/ThreadReplyBox";
+import { useTranslation } from "@/lib/utils/i18n";
 
 // Module-level, so a selector that finds nothing returns the same value every
 // time: a fresh [] or {} per call re-drew the thread on every store change.
 const NO_ITEMS: never[] = []
 
 export const GroupChatComments = () => {
+    const { t: i18nT } = useTranslation()
     const rightPanelState = useSelector((state: RootState) => state.rightPanel.rightPanelState)
 
     const selfProfile = useFetchOnlyOnce<UserProfileInterface>(GetEndpointUrl.SelfProfile)
@@ -311,7 +315,7 @@ export const GroupChatComments = () => {
         // column: x 16px to rest and a fade, 240 ms; another thread fades in.
         <DesktopUnread>
         <div key={threadKey} data-right-panel-thread="" className="flex h-full flex-col bg-panel animate-panel-in">
-            <RightPanelHeader titleKey={'thread'} subtitle="in this group" actions={<FollowThreadButton root={rightPanelState.data.chatMessageUUID} replies={mainMessageData.commentCount} />}/>
+            <RightPanelHeader titleKey={'thread'} subtitle={i18nT("chatSubtitleGroup")} actions={<FollowThreadButton root={rightPanelState.data.chatMessageUUID} replies={mainMessageData.commentCount} />}/>
 
             <div className="pt-3" />
             <MessageContent

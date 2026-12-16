@@ -1,4 +1,7 @@
+"use client"
+
 import type { A2ACard } from "@/services/agentService"
+import { useTranslation } from "@/lib/utils/i18n"
 
 /**
  * What an A2A agent says about itself, shown where an admin decides whether to
@@ -6,17 +9,18 @@ import type { A2ACard } from "@/services/agentService"
  * card is the other side's claim, so it is labelled as that.
  */
 export function A2ACardSummary({ card }: { card: A2ACard }) {
+  const { t: i18nT } = useTranslation()
   const skills = card.skills ?? []
   return (
     <div className="grid gap-1.5 rounded-md border bg-muted/40 px-3 py-2 text-xs">
       <p>
         <span className="font-medium text-foreground">{card.name}</span>
-        {card.provider && <span className="text-muted-foreground"> · by {card.provider}</span>}
+        {card.provider && <span className="text-muted-foreground"> {i18nT("a2aByProvider", { value0: card.provider })}</span>}
         {card.version && <span className="text-muted-foreground"> · {card.version}</span>}
       </p>
       {card.description && <p className="text-muted-foreground">{card.description}</p>}
       {skills.length > 0 && (
-        <ul className="flex flex-wrap gap-1" aria-label="What it says it can do">
+        <ul className="flex flex-wrap gap-1" aria-label={i18nT("a2aSkillsAria")}>
           {skills.slice(0, 8).map((sk) => (
             <li
               key={sk.id || sk.name}
@@ -27,11 +31,11 @@ export function A2ACardSummary({ card }: { card: A2ACard }) {
             </li>
           ))}
           {skills.length > 8 && (
-            <li className="px-1 py-0.5 text-2xs text-muted-foreground">+{skills.length - 8} more</li>
+            <li className="px-1 py-0.5 text-2xs text-muted-foreground">{i18nT("a2aMoreSkills", { value0: skills.length - 8 })}</li>
           )}
         </ul>
       )}
-      <p className="text-muted-foreground">Sends tasks to {card.endpoint}</p>
+      <p className="text-muted-foreground">{i18nT("a2aSendsTasksTo", { value0: card.endpoint })}</p>
     </div>
   )
 }

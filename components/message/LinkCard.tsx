@@ -1,3 +1,5 @@
+"use client"
+
 // The card a link becomes under a message (design v3 chat, C24 and C26): one
 // material for every kind, so a task, a doc, a pull request and a file never
 // drift into four looks. The raised surface at e1, r12, 12/14 of padding and a
@@ -12,6 +14,7 @@ import { cn } from "@/lib/utils/helpers/cn"
 import { HUE_CLASS } from "@/components/ui/graphics/hues"
 import { ArrowUpRight } from "@/lib/icons"
 import type { CampHue } from "@/lib/campHue"
+import { useTranslation } from "@/lib/utils/i18n"
 
 /** The card's material; put it on the <a>, <Link> or <button> that wraps LinkCardBody. */
 export const linkCardClass =
@@ -69,8 +72,9 @@ export function LinkCardBody({
  * when the card appeared under it.
  */
 export function LinkCardSkeleton() {
+  const { t: i18nT } = useTranslation()
   return (
-    <div data-card-skeleton="" role="status" aria-label="Loading the link" className="flex w-full max-w-[520px] min-w-0 items-center gap-3 rounded-xl bg-raised px-3.5 py-3 shadow-e1">
+    <div data-card-skeleton="" role="status" aria-label={i18nT("loadingLink")} className="flex w-full max-w-[520px] min-w-0 items-center gap-3 rounded-xl bg-raised px-3.5 py-3 shadow-e1">
       <span className="size-9 shrink-0 rounded-[10px] bg-sunken" />
       <span className="flex min-w-0 flex-1 flex-col gap-2 py-0.5">
         <span className="h-2.5 w-2/5 rounded-[5px] bg-press motion-safe:animate-shimmer" />

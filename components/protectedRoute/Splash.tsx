@@ -1,3 +1,5 @@
+"use client"
+
 import type { CSSProperties, ReactNode } from "react"
 import { useId } from "react"
 
@@ -6,6 +8,7 @@ import { HUE_CLASS } from "@/components/ui/graphics/hues"
 import { Spark, SPARK_PATH } from "@/components/ui/graphics"
 import { workspaceName } from "@/lib/workspaceName"
 import { APP_BOOT_NAME_ATTR, APP_BOOT_RETRY_ATTR } from "@/lib/appBoot"
+import { useTranslation } from "@/lib/utils/i18n"
 
 /** The logo's gradient (the shell's mark and the auth pages' ring draw the same two stops). */
 const LOGO_FROM = "#FF8A00"
@@ -120,7 +123,8 @@ export function SplashFrame({ children, className, ...rest }: { children: ReactN
 
 /** "Opening <workspace>": the workspace in ink, as the place being opened. */
 export function SplashOpening({ name }: { name: ReactNode }) {
-  return <p className="splash-line splash-opening text-xs">Opening {name}</p>
+  const { t: i18nT } = useTranslation()
+  return <p className="splash-line splash-opening text-xs">{i18nT("splashOpening")}{name}</p>
 }
 
 /**
@@ -130,11 +134,12 @@ export function SplashOpening({ name }: { name: ReactNode }) {
  * were most of its weight.
  */
 function SplashSlow({ onRetry, shown, retry }: { onRetry?: () => void; shown?: boolean; retry?: Record<string, string> }) {
+  const { t: i18nT } = useTranslation()
   return (
     <p className="splash-line splash-slow text-xs" data-shown={shown ? "" : undefined}>
-      Still connecting to {serverHost()}…
+      {i18nT("splashStillConnecting")}{serverHost()}…
       <button type="button" data-interactive="button" className="splash-retry" onClick={onRetry} {...retry}>
-        Try again
+        {i18nT("tryAgain")}
       </button>
     </p>
   )

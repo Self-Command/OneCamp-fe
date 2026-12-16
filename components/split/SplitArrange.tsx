@@ -83,14 +83,20 @@ export function dropOf(aim: Aim, held: string, panes: Pane[], order: string[]) {
 }
 
 /** What a swap is called, on the ghost and aloud (design r5: the ghost carries the action, with no chip of its own under it). */
-export const swapWith = (name: string) => `Swap with ${name}`
+export const swapWith = (name: string, t?: (key: string, options?: Record<string, string | number>) => string) =>
+  t ? t("swapWithName", { name }) : `Swap with ${name}`
 
 /** About as many characters as the ghost holds at its 280px. */
 const GHOST_CHARS = 30
 
 /** The ghost's words: the held view's name, or the swap it would make, cut at a word to what the ghost holds. Pure. */
-export function ghostWords(name: string, swapping: string | null): string {
-  return swapping ? swapWith(clipWords(swapping, GHOST_CHARS - swapWith("").length)) : clipWords(name, GHOST_CHARS)
+export function ghostWords(
+  name: string,
+  swapping: string | null,
+  t?: (key: string, options?: Record<string, string | number>) => string,
+): string {
+  const room = Math.max(1, GHOST_CHARS - swapWith("", t).length)
+  return swapping ? swapWith(clipWords(swapping, room), t) : clipWords(name, GHOST_CHARS)
 }
 
 /**
@@ -272,18 +278,27 @@ export function SplitArrange({ shown }: { shown: string }) {
     const s = store.getState()
     const name = viewLook(s, selectSplit(s), change.key, change.pane).name
     const row = rowKeys(s)
-    const title = change.what === "room" ? `Closed ${name} to make room` : change.what === "swap" ? `Swapped ${name} and ${viewLook(s, selectSplit(s), change.other ?? "").name}` : `Moved ${name}`
+    const title =
+      change.what === "room"
+        ? i18nT("closedToMakeRoom", { name })
+        : change.what === "swap"
+          ? i18nT("swappedViews", { first: name, second: viewLook(s, selectSplit(s), change.other ?? "").name })
+          : i18nT("movedView", { name })
     const description =
-      change.what === "room" ? `${Math.min(selectSplit(s).room + 1, 4)} views fit side by side in this window.` : change.what === "move" ? `Now ${row.indexOf(change.key) + 1} of ${row.length}, left to right.` : undefined
-    if (!change.quiet) announce(`${title}. ${description ?? ""}`)
+      change.what === "room"
+        ? i18nT("viewsFitSideBySide", { count: Math.min(selectSplit(s).room + 1, 4) })
+        : change.what === "move"
+          ? i18nT("nowPositionOfRow", { position: row.indexOf(change.key) + 1, count: row.length })
+          : undefined
+    if (!change.quiet) announce(description ? `${title}. ${description}` : title)
     const before = change.before
     const undo = () => {
       dispatch(restoreSplit(before))
-      announce("Put back as it was.")
+      announce(i18nT("putBackAsItWas"))
     }
     lastToast.current?.dismiss()
-    lastToast.current = toast({ title, description, tone: change.what === "room" ? "info" : undefined, action: <ToastAction altText="Undo" onClick={undo}>{i18nT("undo")}</ToastAction> })
-  }, [change, dispatch, store])
+    lastToast.current = toast({ title, description, tone: change.what === "room" ? "info" : undefined, action: <ToastAction altText={i18nT("undo")} onClick={undo}>{i18nT("undo")}</ToastAction> })
+  }, [change, dispatch, store, i18nT])
 
   const nameOf = useCallback((key: string) => viewLook(store.getState(), selectSplit(store.getState()), key).name, [store])
   const words = useMemo<DragWords>(
@@ -293,17 +308,22 @@ export function SplitArrange({ shown }: { shown: string }) {
         const [key, zone] = String(id).split("|")
         if (!zone) {
           const row = rowKeys(store.getState())
-          return { container: "the views side by side", position: row.indexOf(key) + 1, count: row.length }
+          return { container: i18nT("viewsSideBySide"), position: row.indexOf(key) + 1, count: row.length }
         }
-        return { container: zone === "swap" ? `${nameOf(key)}'s place, the two swapping` : `the place ${zone} ${nameOf(key)}` }
+        return {
+          container:
+            zone === "swap"
+              ? i18nT("swapPlace", { name: nameOf(key) })
+              : i18nT(zone === "before" ? "placeBeforeView" : "placeAfterView", { name: nameOf(key) }),
+        }
       },
       // Over a swap it says what the ghost does.
       over: (id) => {
         const [key, zone] = String(id).split("|")
-        return zone === "swap" ? swapWith(nameOf(key)) : null
+        return zone === "swap" ? swapWith(nameOf(key), i18nT) : null
       },
     }),
-    [nameOf, store],
+    [nameOf, store, i18nT],
   )
   // The arrow keys walk the held view through the places it can go.
   const keys = useCallback<KeyboardCoordinateGetter>((event, { context }) => {
@@ -385,7 +405,7 @@ export function SplitArrange({ shown }: { shown: string }) {
             <div className="split-held" {...mark(left)} style={box(left)} />
             <div ref={ghost} className="split-ghost" data-drag-state="lifted" {...mark(look)} aria-hidden="true">
               {swapping ? <ArrowLeftRight className="h-4 w-4 shrink-0 text-ink-3" /> : GhostIcon && <GhostIcon className="h-4 w-4 shrink-0 text-ink-3" />}
-              <span className="truncate">{look && ghostWords(look.name, swapping && nameOf(swapping))}</span>
+            <span className="truncate">{look && ghostWords(look.name, swapping && nameOf(swapping), i18nT)}</span>
             </div>
             <span className="split-drop-slot" {...mark(marks && marks.slotWidth > 0)} style={marks ? { left: marks.slotLeft, top: marks.top, width: marks.slotWidth, height: marks.height } : undefined} />
             <span data-drop-line="col" {...mark(marks)} style={marks ? { left: marks.x - 1, top: marks.top + 8, height: marks.height - 16 } : undefined} />

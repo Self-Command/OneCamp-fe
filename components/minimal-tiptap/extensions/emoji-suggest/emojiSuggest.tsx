@@ -1,3 +1,5 @@
+"use client"
+
 import { Extension } from "@tiptap/core"
 import Suggestion, { type SuggestionKeyDownProps, type SuggestionProps } from "@tiptap/suggestion"
 import { PluginKey } from "@tiptap/pm/state"
@@ -7,6 +9,7 @@ import { cn } from "@/lib/utils/helpers/cn"
 import { useAnnounceList } from "@/components/ui/CommandList"
 import { inCode, suggestionPopup, type SuggestionListExtras } from "../suggestion-popup"
 import type { Get } from "@/lib/emoji/customEmoji"
+import { useTranslation } from "@/lib/utils/i18n"
 
 export interface EmojiHit {
     id: string
@@ -53,6 +56,7 @@ type Ref = { onKeyDown: (p: SuggestionKeyDownProps) => boolean }
  * ← and → choose, Enter or Tab puts it in.
  */
 const EmojiRow = forwardRef<Ref, SuggestionProps<EmojiHit> & SuggestionListExtras>(function EmojiRow(props, ref) {
+    const { t: i18nT } = useTranslation()
     const [index, setIndex] = useState(0)
     useEffect(() => setIndex(0), [props.items])
     // Announced from the editor, which keeps focus while the row is up.
@@ -83,7 +87,7 @@ const EmojiRow = forwardRef<Ref, SuggestionProps<EmojiHit> & SuggestionListExtra
     }))
     if (!props.items.length) return null
     return (
-        <div data-emoji-suggest="" id={`${rowId}-list`} role="listbox" aria-label="Emoji" aria-orientation="horizontal" className="pop-surface animate-pop-in p-1">
+        <div data-emoji-suggest="" id={`${rowId}-list`} role="listbox" aria-label={i18nT("emoji")} aria-orientation="horizontal" className="pop-surface animate-pop-in p-1">
             <div className="flex gap-0.5">
                 {props.items.map((hit, i) => (
                     <button

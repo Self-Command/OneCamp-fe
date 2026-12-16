@@ -39,6 +39,108 @@ const typing = (t: EventTarget | null) => {
 /** What the dialog lists beside the key table, handed to its groups (lib/keys/chatKeys may import none of it). */
 const LISTS = { go: GO_KEYS, split: SPLIT_SHORTCUTS, calendar: calendarShortcutRows, words: chordWords }
 
+const SHORTCUT_GROUP_KEYS: Record<string, string> = {
+  Everywhere: "shortcutGroupEverywhere",
+  "Go to": "shortcutGroupGoTo",
+  Conversation: "shortcutGroupConversation",
+  "Lists and boards": "shortcutGroupListsAndBoards",
+  "Split view": "shortcutGroupSplitView",
+  Composer: "shortcutGroupComposer",
+  Calendar: "calendar",
+}
+
+const SHORTCUT_DOES_KEYS: Record<string, string> = {
+  "Search or ask": "searchOrAsk",
+  "Ask OneCamp AI": "askOneCampAI",
+  "New message": "newMessage",
+  "This list": "shortcutThisList",
+  Search: "search",
+  "Toggle the sidebar": "shortcutToggleSidebar",
+  "Close or open the right panel": "shortcutToggleRightPanel",
+  "Set your status": "setYourStatus",
+  Preferences: "shortcutPreferences",
+  "Next part of the page": "shortcutNextPagePart",
+  "Previous part of the page": "shortcutPreviousPagePart",
+  "Back in history": "shortcutBackInHistory",
+  "Forward in history": "shortcutForwardInHistory",
+  Home: "home",
+  "Direct messages": "directMessages",
+  Threads: "threads",
+  Channels: "channels",
+  Inbox: "inbox",
+  "Unread only": "unreadOnly",
+  "People and teams": "peopleAndTeams",
+  Later: "later",
+  "Previous conversation": "shortcutPreviousConversation",
+  "Next conversation": "shortcutNextConversation",
+  "Previous unread conversation": "shortcutPreviousUnreadConversation",
+  "Next unread conversation": "shortcutNextUnreadConversation",
+  "Conversation details": "shortcutConversationDetails",
+  "Search in this conversation": "shortcutSearchInConversation",
+  "Upload a file": "uploadAFile",
+  "Start or join a huddle": "shortcutStartOrJoinHuddle",
+  "Mark this conversation read": "shortcutMarkConversationRead",
+  "Mark all read": "markAllRead",
+  "React to the last message": "shortcutReactLastMessage",
+  Mail: "mail",
+  Docs: "docs",
+  Projects: "projects",
+  Calendar: "calendar",
+  "Move down or up a list or a board's column": "listMove",
+  "The next column on a board": "listNextColumn",
+  "Open the task. J and K then move from task to task": "listOpenTask",
+  "Select it. Shift + J / K, or Shift-click, selects a run; Ctrl/⌘-click picks": "listSelect",
+  "Move it one place in a project's manual order": "listManualOrder",
+  "Clear the selection, or close the peek": "listClearSelection",
+  "Open it side by side": "splitOpenItSideBySide",
+  "Open this page side by side": "openThisPageSideBy",
+  "Go to the first, second, third or fourth view, left to right (while views are side by side)": "splitGoToFirstView",
+  "Go to the previous or next view": "splitPreviousNextView",
+  "Move this view left or right": "splitMoveView",
+  "Even out the views' widths": "evenOutTheViewsWidths",
+  "Focus: this view alone, and back": "splitFocusView",
+  "Full screen, and back": "splitFullScreen",
+  "Swap this side view with the main one": "splitSwapView",
+  "Close this side view": "splitCloseSideView",
+  "Next day, week or month": "calendarNextPeriod",
+  "Previous day, week or month": "calendarPreviousPeriod",
+  Today: "today",
+  "Go to a date": "goToADate",
+  "Day view": "calendarDayView",
+  "Week view": "calendarWeekView",
+  "Month view": "calendarMonthView",
+  Agenda: "calendarAgendaView",
+  "Custom view": "customView",
+  "Year view": "calendarYearView",
+  "New event": "newEvent2",
+  "Open the selected event": "calendarOpenSelected",
+  "Duplicate the selected event": "calendarDuplicateSelected",
+  "Delete the selected event": "calendarDeleteSelected",
+  "Undo the last move": "calendarUndoLastMove",
+  Refresh: "refresh",
+  "Search events": "searchEvents",
+  "Save the event you're editing": "calendarSaveEditing",
+  "Move the focused event 15 minutes": "calendarMove15Minutes",
+  "Move the focused event a day": "calendarMoveDay",
+  "Make the focused event shorter or longer": "calendarResizeEvent",
+  Send: "send",
+  "A new line": "shortcutNewLine",
+  Bold: "shortcutBold",
+  Italic: "shortcutItalic",
+  "Link the selected text": "shortcutLinkSelectedText",
+  "Apply Markdown formatting": "shortcutApplyMarkdown",
+  "Code block": "codeBlock",
+  "Mention someone": "mentionSomeone",
+}
+
+const SHORTCUT_NOTE_KEYS: Record<string, string> = {
+  "OneCamp's own key: Slack's Ctrl/⌘ + J (the newest unread) is its desktop app's alone.": "shortcutAiNote",
+  "In the Inbox, all of it; elsewhere every channel and direct message, as in Slack.": "shortcutReadAllNote",
+  "As in Slack. Ctrl/⌘ + U underlines.": "shortcutLinkSelectedTextNote",
+  "Formats the Markdown in the box, or in the text chosen.": "shortcutApplyMarkdownNote",
+  "Slack's snippet key: OneCamp has no snippets, and a code block is the nearest.": "shortcutCodeBlockNote",
+}
+
 /** One piece of a written shortcut: a key, or a word between keys ("then", "or", "click"). */
 export type Piece = { key: string } | { word: string }
 
@@ -221,21 +323,38 @@ export function ShortcutsDialog() {
   }, [hit])
 
   const q = filter.trim().toLowerCase()
-  const shown = groups
+  const localized = groups.map((g) => ({
+    ...g,
+    rows: g.rows.map((r) => {
+      const doesKey = SHORTCUT_DOES_KEYS[r.does]
+      const note = "note" in r ? r.note : undefined
+      const noteKey = note ? SHORTCUT_NOTE_KEYS[note] : undefined
+      return {
+        keys: r.keys,
+        does: r.does,
+        ...(note ? { note } : {}),
+        shownDoes: doesKey ? i18nT(doesKey, { defaultValue: r.does }) : r.does,
+        shownNote: noteKey && note ? i18nT(noteKey, { defaultValue: note }) : note,
+      }
+    }),
+  }))
+  const shown = localized
     .map((g) => ({
       ...g,
-      rows: q ? g.rows.filter((r) => r.does.toLowerCase().includes(q) || r.keys.toLowerCase().includes(q) || pieces(r.keys, mac).some((p) => "key" in p && p.key.toLowerCase() === q)) : g.rows,
+      rows: q ? g.rows.filter((r) => r.shownDoes.toLowerCase().includes(q) || r.keys.toLowerCase().includes(q) || pieces(r.keys, mac).some((p) => "key" in p && p.key.toLowerCase() === q)) : g.rows,
     }))
     .filter((g) => g.rows.length > 0)
 
   // Two columns: the first holds a page's own, Everywhere, Go to and Calendar, the second the rest.
-  const first = (g: ShortcutGroup) => "page" in g || g.title === "Everywhere" || g.title === "Go to" || g.title === "Calendar"
+  const first = (g: (typeof shown)[number]) => "page" in g || g.title === "Everywhere" || g.title === "Go to" || g.title === "Calendar"
   const columns = [shown.filter(first), shown.filter((g) => !first(g))].filter((c) => c.length > 0)
 
-  const section = (g: ShortcutGroup) => (
+  const section = (g: (typeof shown)[number]) => (
     <section key={g.title} data-shortcut-group={g.title}>
       {/* As the palette titles its groups: sentence case, quiet. */}
-      <h3 className="flex h-8 items-end pb-1.5 text-2xs font-medium text-ink-3">{g.title}</h3>
+      <h3 className="flex h-8 items-end pb-1.5 text-2xs font-medium text-ink-3">
+        {SHORTCUT_GROUP_KEYS[g.title] ? i18nT(SHORTCUT_GROUP_KEYS[g.title], { defaultValue: g.title }) : g.title}
+      </h3>
       <ul>
         {g.rows.map((r) => {
           const id = `${g.title}:${r.does}`
@@ -247,7 +366,7 @@ export function ShortcutsDialog() {
               data-hit={lit || undefined}
               className={cn("flex min-h-8 border-b border-line py-1 text-sm", lit ? "text-foreground" : "text-ink-2")}
             >
-              <span>{r.does}{r.note && <small>{r.note}</small>}</span>
+              <span>{r.shownDoes}{r.shownNote && <small>{r.shownNote}</small>}</span>
               <Keys key={lit ? hit.n : 0} keys={r.keys} mac={mac} hit={lit} />
             </li>
           )

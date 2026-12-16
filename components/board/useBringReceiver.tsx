@@ -13,6 +13,7 @@ import { cameraBack, jumpToCamera } from "@/lib/board/cameraJump"
 import { useAtFirstSync } from "@/components/docEditor/presence/firstSync"
 import { useToast } from "@/hooks/use-toast"
 import { ToastAction } from "@/components/ui/toast"
+import { useTranslation } from "@/lib/utils/i18n"
 
 /** A board's awareness, as a bring is read from it. */
 interface Live {
@@ -35,6 +36,7 @@ function bringsThere(awareness: Live): ReadonlySet<string> {
  */
 export function useBringReceiver(awareness: Live | null | undefined, api: ExcalidrawImperativeAPI | null, synced: boolean, onBrought?: () => void) {
   const { toast } = useToast()
+  const { t: i18nT } = useTranslation()
   const opened = useAtFirstSync(awareness, synced, bringsThere)
   const seen = React.useRef(new Set<string>())
   const brought = React.useRef(onBrought)
@@ -50,10 +52,10 @@ export function useBringReceiver(awareness: Live | null | undefined, api: Excali
         // A jump (lib/board/cameraJump): the toast's Go back is Back's, to where this screen was.
         if (next) jumpToCamera(api, next)
         toast({
-          title: `${b.name || "Someone"} brought everyone here`,
+          title: i18nT("everyoneBroughtHere", { value0: b.name || i18nT("someone") }),
           action: next ? (
-            <ToastAction altText="Go back to where you were" onClick={() => cameraBack(api)}>
-              Go back
+            <ToastAction altText={i18nT("goBackToWhereYouWere")} onClick={() => cameraBack(api)}>
+              {i18nT("goBack")}
             </ToastAction>
           ) : undefined,
         })
@@ -63,5 +65,5 @@ export function useBringReceiver(awareness: Live | null | undefined, api: Excali
     onChange()
     awareness.on("change", onChange)
     return () => awareness.off("change", onChange)
-  }, [awareness, api, toast, opened])
+  }, [awareness, api, toast, opened, i18nT])
 }

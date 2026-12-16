@@ -90,7 +90,7 @@ export default function ProjectPickerDialog({ onClose }: { docId: string; onClos
         {noList ? (
           <ProjectsForNewTaskNote status={forNew.status} none retry={forNew.retry} className="px-1" />
         ) : res.isError ? (
-          <ErrorState compact subject="your projects" onRetry={() => void res.mutate()} />
+          <ErrorState compact subject="your projects" subjectKey="errorLoadYourProjects" onRetry={() => void res.mutate()} />
         ) : (
           <CommandList
             ref={list}

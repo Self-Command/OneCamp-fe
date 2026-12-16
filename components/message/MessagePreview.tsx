@@ -1,3 +1,5 @@
+"use client";
+
 import { personHue } from "@/lib/utils/getAvatarColor";
 import { displayNameOf } from "@/lib/personName"
 import Link from "next/link";
@@ -13,6 +15,7 @@ import {RelayedAvatar} from "@/components/message/relayedAvatar";
 import {getLastMessagePreview} from "@/lib/utils/lastMessagePreview";
 import { HUE_CLASS } from "@/components/ui/graphics/hues";
 import {app_channel_path} from "@/types/paths";
+import {useTranslation} from "@/lib/utils/i18n";
 
 interface MsgPreviewProps {
     msgText?: string
@@ -48,6 +51,7 @@ interface MsgPreviewProps {
  * it came from, as there is no conversation here to open.
  */
 export function MessagePreview (msgInfo : MsgPreviewProps) {
+    const { t: i18nT } = useTranslation()
     // A quoted guest or Slack person is named as themselves (see lib/relayedAuthor).
     const relayed = useRelayedAuthor(msgInfo.msgBy, msgInfo.msgText)
     const name = relayed ? relayed.name : (displayNameOf(msgInfo.msgBy) || msgInfo.msgChannelName || "")
@@ -67,7 +71,7 @@ export function MessagePreview (msgInfo : MsgPreviewProps) {
     if (msgInfo.deleted) {
         return (
             <ForwardCard bar="bg-line" deleted>
-                <p className="text-ui-sm italic text-ink-3">This message was deleted.</p>
+                <p className="text-ui-sm italic text-ink-3">{i18nT("messageDeleted")}</p>
             </ForwardCard>
         )
     }
@@ -118,10 +122,10 @@ export function MessagePreview (msgInfo : MsgPreviewProps) {
                             prefetch={false}
                             className="rounded-sm font-medium text-brand-text underline-offset-[3px] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                         >
-                            View original
+                            {i18nT("viewOriginal")}
                         </Link>
                     ) : (
-                        <span className="text-ink-3">From a direct message</span>
+                        <span className="text-ink-3">{i18nT("fromDirectMessage")}</span>
                     )}
                 </p>
             )}

@@ -107,6 +107,7 @@ function AgentDelegationCard() {
         <ErrorState
           compact
           subject="the collaboration policy"
+          subjectKey="errorLoadTheCollaborationPolicy"
           detail={apiErrorMessage(error, "Try again in a moment.")}
           retrying={retrying}
           onRetry={() => {
@@ -139,8 +140,8 @@ function AgentDelegationCard() {
               controlId="agent-delegation-surfaces"
               description={
                 <>
-                  {i18nT("separatedByCommasAChannel")}{" "}<code className="text-2xs">task:</code> and its
-                  id; <code className="text-2xs">*</code> {i18nT("isEverywhereEmptyMeansNowhere")}</>
+                  {i18nT("separatedByCommasAChannel")}{" "}<code className="text-2xs">task:</code> {i18nT("agentDelegationAndItsId")}{" "}
+                  <code className="text-2xs">*</code> {i18nT("isEverywhereEmptyMeansNowhere")}</>
               }
             >
               <Input

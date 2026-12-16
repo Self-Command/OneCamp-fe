@@ -286,7 +286,7 @@ export function GoalDialog({
                       <ComboboxEmpty>
                         {/* Unread and failed, said with Try again: "No project by that name." said there were none (UX review A27). */}
                         {projects === undefined && projectsError ? (
-                          <ErrorState compact subject="your projects" onRetry={() => void readProjects()} className="px-2" />
+                          <ErrorState compact subject="your projects" subjectKey="errorLoadYourProjects" onRetry={() => void readProjects()} className="px-2" />
                         ) : projects ? (
                           i18nT("noProjectByThatName")
                         ) : (

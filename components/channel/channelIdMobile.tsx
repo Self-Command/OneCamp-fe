@@ -1,3 +1,5 @@
+"use client";
+
 import { Composer } from "@/components/conversation/Composer";
 import { useChannelSend } from "@/hooks/useChannelSend";
 import { useChannelAgents } from "@/components/ai/ChannelAgents";
@@ -19,9 +21,11 @@ import { ChatSkeleton } from "@/components/ui/AppSkeleton";
 import CatchMeUpBanner from "@/components/ai/CatchMeUpBanner";
 import { ChannelWelcome, useWelcomeSend } from "@/components/onboarding/ChannelWelcome";
 import { TabbedBody } from "@/components/conversation/tabs/TabbedBody";
+import { useTranslation } from "@/lib/utils/i18n";
 
 export const ChannelIdMobile = ({channelId, handleSend: send, focusComposer}: {channelId: string, handleSend: (latestContent?: string) => boolean | void, focusComposer?: boolean }) => {
     // A new member's first landing (admin E5): the welcome card heads the feed.
+    const { t: i18nT } = useTranslation();
     const [handleSend, welcomeSent] = useWelcomeSend(send)
     const list = useMemo(() => channelList(channelId), [channelId])
 
@@ -67,7 +71,7 @@ export const ChannelIdMobile = ({channelId, handleSend: send, focusComposer}: {c
                 // composer would be, in the desktop's words. It was a 64px
                 // block ending in an emoji.
                 <ComposerNotice icon={<FileArchive />} className='border-t fixed bottom-0 px-4 py-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] bg-background'>
-                    This channel is archived. You can read it, but not post in it.
+                    {i18nT("channelArchivedNotice")}
                 </ComposerNotice>
             )
         }
@@ -78,7 +82,7 @@ export const ChannelIdMobile = ({channelId, handleSend: send, focusComposer}: {c
         ) {
             return (
                 <ComposerNotice icon={<Megaphone />} className='border-t fixed bottom-0 px-4 py-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] bg-background'>
-                    Only channel admins can post here.
+                    {i18nT("channelAdminsOnlyPost")}
                 </ComposerNotice>
             )
         }

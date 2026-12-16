@@ -65,29 +65,54 @@ const OwnerAndDate = lazyPart<DraftOwnerAndDateProps>(() => import("@/components
 type Said = { text: string; calm?: boolean }
 
 /** Why a quiet request didn't come back: the server's own words, that this server can't yet, or that nothing answered. */
-function quietRefusal(e: unknown, what: string): Said {
+type Words = (key: string, options?: { defaultValue?: string; value0?: string | number }) => string
+
+function quietRefusal(e: unknown, what: string, t?: Words): Said {
   const status = apiErrorStatus(e)
-  const notHere = notOnThisServerYet(status, e, what)
+  const notHere = notOnThisServerYet(status, e, what, t)
   if (notHere) return { text: notHere, calm: true }
-  if (status === 0) return { text: isAppOffline() ? "You're offline. Connect, then try again." : "Couldn't reach the server. Try again in a moment." }
-  return { text: refusalReason(e) ?? "Something went wrong on the server. Try again in a moment." }
+  if (status === 0) {
+    return {
+      text: isAppOffline()
+        ? t
+          ? t("extractOffline", { defaultValue: "You're offline. Connect, then try again." })
+          : "You're offline. Connect, then try again."
+        : t
+          ? t("extractServerUnreachable", { defaultValue: "Couldn't reach the server. Try again in a moment." })
+          : "Couldn't reach the server. Try again in a moment.",
+    }
+  }
+  return {
+    text:
+      refusalReason(e) ??
+      (t
+        ? t("extractServerError", { defaultValue: "Something went wrong on the server. Try again in a moment." })
+        : "Something went wrong on the server. Try again in a moment."),
+  }
 }
 
 const NO_OWNER = "No owner yet"
 
 /** The drafts by person, in the order the drafts first name them; the ones nobody owns last. */
-function byOwner(tasks: ProposedTask[]): { key: string; name: string; items: number[] }[] {
+function byOwner(tasks: ProposedTask[], words?: Words): { key: string; name: string; items: number[] }[] {
   const groups = new Map<string, { key: string; name: string; items: number[] }>()
   const nobody: number[] = []
   tasks.forEach((t, i) => {
     const name = t.assignee_name?.trim() ?? ""
     const key = t.assignee_uuid || (name ? `name:${name}` : "")
     if (!key) return void nobody.push(i)
-    const group = groups.get(key) ?? { key, name: name || "Someone", items: [] }
+    const group = groups.get(key) ?? {
+      key,
+      name: name || (words ? words("someone", { defaultValue: "Someone" }) : "Someone"),
+      items: [],
+    }
     group.items.push(i)
     groups.set(key, group)
   })
-  return [...groups.values(), ...(nobody.length ? [{ key: "", name: NO_OWNER, items: nobody }] : [])]
+  return [
+    ...groups.values(),
+    ...(nobody.length ? [{ key: "", name: words ? words("extractNoOwnerYet", { defaultValue: NO_OWNER }) : NO_OWNER, items: nobody }] : []),
+  ]
 }
 
 const ExtractTasksDialog: React.FC<ExtractTasksOpen & { open: boolean; onOpenChange: (v: boolean) => void }> = ({
@@ -124,7 +149,13 @@ const ExtractTasksDialog: React.FC<ExtractTasksOpen & { open: boolean; onOpenCha
   const isTextMode = sourceType === "text"
   // Soft, Notion-style scope hint — signals recency without exposing any cap.
   const sourceLabel =
-    sourceType === "text" ? "text" : sourceType === "meeting" ? "meeting" : sourceType === "board" ? "board's themes" : "recent conversation"
+    sourceType === "text"
+      ? i18nT("extractSourceText", { defaultValue: "text" })
+      : sourceType === "meeting"
+        ? i18nT("extractSourceMeeting", { defaultValue: "meeting" })
+        : sourceType === "board"
+          ? i18nT("extractSourceBoard", { defaultValue: "board's themes" })
+          : i18nT("extractSourceConversation", { defaultValue: "recent conversation" })
 
   // Transparent grounding: what the assistant actually looked at. Never shown
   // for pasted text or a board's (the user supplied it) or when nothing was scanned.
@@ -132,8 +163,14 @@ const ExtractTasksDialog: React.FC<ExtractTasksOpen & { open: boolean; onOpenCha
     isTextMode || sourceType === "board" || scanned <= 0
       ? null
       : sourceType === "meeting"
-        ? `Scanned ${scanned} line${scanned === 1 ? "" : "s"} from this meeting`
-        : `Scanned ${scanned} recent message${scanned === 1 ? "" : "s"}`
+        ? i18nT(scanned === 1 ? "extractScannedMeetingOne" : "extractScannedMeetingMany", {
+            defaultValue: `Scanned ${scanned} line${scanned === 1 ? "" : "s"} from this meeting`,
+            value0: scanned,
+          })
+        : i18nT(scanned === 1 ? "extractScannedMessageOne" : "extractScannedMessageMany", {
+            defaultValue: `Scanned ${scanned} recent message${scanned === 1 ? "" : "s"}`,
+            value0: scanned,
+          })
 
   const run = useCallback(
     async (text?: string) => {
@@ -146,7 +183,7 @@ const ExtractTasksDialog: React.FC<ExtractTasksOpen & { open: boolean; onOpenCha
       try {
         const res = await extractTasks({ source_type: sourceType, source_id: sourceId, text }, setOwners ? { quiet: true } : undefined)
         if (!res.enabled) {
-          if (setOwners) setSaid({ text: "AI is not enabled for this workspace." })
+          if (setOwners) setSaid({ text: i18nT("aiNotEnabledWorkspace", { defaultValue: "AI is not enabled for this workspace." }) })
           else toast({ title: i18nT("aIIsNotEnabledFor"), variant: "destructive" })
           return
         }
@@ -154,16 +191,16 @@ const ExtractTasksDialog: React.FC<ExtractTasksOpen & { open: boolean; onOpenCha
         setTasks(res.tasks || [])
         setSelected(new Set((res.tasks || []).map((_, i) => i))) // pre-select all
         if (!res.tasks || res.tasks.length === 0) {
-          setNote(res.note || "No clear action items found.")
+          setNote(res.note || i18nT("extractNoneFound", { defaultValue: "No clear action items found." }))
         }
       } catch (e) {
         // A quiet request says why in the list; otherwise the interceptor's toast does.
-        if (setOwners) setSaid(quietRefusal(e, "Drafting tasks"))
+        if (setOwners) setSaid(quietRefusal(e, i18nT("extractDraftingTasks", { defaultValue: "Drafting tasks" }), i18nT))
       } finally {
         setLoading(false)
       }
     },
-    [sourceType, sourceId, setOwners, toast],
+    [sourceType, sourceId, setOwners, toast, i18nT],
   )
 
   // For conversation sources (and an opener's own words), extract on open. Text mode waits for input.
@@ -192,7 +229,7 @@ const ExtractTasksDialog: React.FC<ExtractTasksOpen & { open: boolean; onOpenCha
 
   // An owner or a date set on one draft: the draft that is sent.
   const patch = (i: number, change: Partial<ProposedTask>) => setTasks((prev) => prev.map((t, j) => (j === i ? { ...t, ...change } : t)))
-  const groups = useMemo(() => (setOwners ? byOwner(tasks) : []), [setOwners, tasks])
+  const groups = useMemo(() => (setOwners ? byOwner(tasks, i18nT) : []), [setOwners, tasks, i18nT])
 
   const create = async () => {
     if (!projectId) {
@@ -209,12 +246,12 @@ const ExtractTasksDialog: React.FC<ExtractTasksOpen & { open: boolean; onOpenCha
     try {
       const res = await createTasksFromExtraction(projectId, chosen, setOwners ? { quiet: true } : undefined)
       toast({
-        title: i18nT("createdTask", { value0: (res.created), value1: ((res.created === 1 ? "" : i18nT("createdTaskS"))) }),
+        title: i18nT("createdTask", { count: res.created }),
         description: res.failed > 0 ? i18nT("couldnTBeCreated", { value0: (res.failed) }) : undefined,
       })
       onOpenChange(false)
     } catch (e) {
-      if (setOwners) setSaid(quietRefusal(e, "Making tasks"))
+      if (setOwners) setSaid(quietRefusal(e, i18nT("extractMakingTasks", { defaultValue: "Making tasks" }), i18nT))
     } finally {
       setCreating(false)
     }
@@ -255,7 +292,7 @@ const ExtractTasksDialog: React.FC<ExtractTasksOpen & { open: boolean; onOpenCha
                   <span className="inline-flex items-center gap-1">
                     <User className="h-3 w-3" />
                     {t.assignee_name}
-                    {!t.assignee_uuid && " (unmatched)"}
+                    {!t.assignee_uuid && i18nT("extractUnmatched", { defaultValue: " (unmatched)" })}
                   </span>
                 )}
                 {dueLabel(t.due) && (
@@ -384,7 +421,15 @@ const ExtractTasksDialog: React.FC<ExtractTasksOpen & { open: boolean; onOpenCha
             ) : (
               <Button onClick={create} disabled={selected.size === 0 || !projectId} busy={creating}>
                 <Check className="mr-1 h-4 w-4" />
-                {setOwners ? i18nT("make") : i18nT("create")} {selected.size} task{selected.size === 1 ? "" : "s"}
+                {setOwners
+                  ? i18nT(selected.size === 1 ? "extractMakeOne" : "extractMakeMany", {
+                      defaultValue: `Make ${selected.size} task${selected.size === 1 ? "" : "s"}`,
+                      value0: selected.size,
+                    })
+                  : i18nT(selected.size === 1 ? "extractCreateOne" : "extractCreateMany", {
+                      defaultValue: `Create ${selected.size} task${selected.size === 1 ? "" : "s"}`,
+                      value0: selected.size,
+                    })}
               </Button>
             )}
           </DialogFooter>

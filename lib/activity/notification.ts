@@ -18,6 +18,18 @@ import type { KindBadgeKind } from "@/components/ui/kindBadge"
 import { clockTime } from "@/lib/utils/date/clock"
 import { levelWord, mentionVerb, noticeBadge, noticeHref, noticeWords, UNOPENED_PLACE } from "@/lib/activity/notice"
 
+type Words = (
+  key: string,
+  options?: { defaultValue?: string; value0?: string | number; value1?: string | number },
+) => string
+
+const say = (
+  t: Words | undefined,
+  key: string,
+  english: string,
+  values?: { value0?: string | number; value1?: string | number },
+) => (typeof t === "function" ? t(key, { defaultValue: english, ...values }) : english)
+
 export type ActivityType = UnifiedActivityItem["activity_type"]
 
 /**
@@ -68,46 +80,48 @@ export interface Sentence {
 const channelName = (name?: string) => (name ? `#${name}` : "")
 
 /** Who did what, and where. */
-export function sentenceOf(item: UnifiedActivityItem): Sentence {
+export function sentenceOf(item: UnifiedActivityItem, t?: Words): Sentence {
   const m = item.mention
   const c = item.comment
   const r = item.reaction
   if (item.activity_type === "MENTION" && m) {
     if (m.mention_post) {
-      return { actor: m.mention_post.post_by, verb: mentionVerb(), place: channelName(m.mention_post.post_channel?.ch_name) || "a channel", preview: m.mention_post.post_text ?? "", at: m.mention_created_at || item.time }
+      return { actor: m.mention_post.post_by, verb: mentionVerb(false, t), place: channelName(m.mention_post.post_channel?.ch_name) || say(t, "noticeAChannel", "a channel"), preview: m.mention_post.post_text ?? "", at: m.mention_created_at || item.time }
     }
     if (m.mention_chat) {
-      return { actor: m.mention_chat.chat_from, verb: mentionVerb(), place: "a direct message", preview: m.mention_chat.chat_body_text ?? "", at: m.mention_created_at || item.time }
+      return { actor: m.mention_chat.chat_from, verb: mentionVerb(false, t), place: say(t, "noticeADirectMessage", "a direct message"), preview: m.mention_chat.chat_body_text ?? "", at: m.mention_created_at || item.time }
     }
     if (m.mention_comment) {
-      return { actor: m.mention_comment.comment_by, verb: mentionVerb(true), place: commentPlace(m.mention_comment), preview: m.mention_comment.comment_text ?? "", at: m.mention_created_at || item.time }
+      return { actor: m.mention_comment.comment_by, verb: mentionVerb(true, t), place: commentPlace(m.mention_comment, t), preview: m.mention_comment.comment_text ?? "", at: m.mention_created_at || item.time }
     }
     if (m.mention_task) {
-      return { actor: m.mention_task.task_created_by, verb: mentionVerb(), place: m.mention_task.task_name || "a task", preview: "", at: m.mention_created_at || item.time }
+      return { actor: m.mention_task.task_created_by, verb: mentionVerb(false, t), place: m.mention_task.task_name || say(t, "noticeATask", "a task"), preview: "", at: m.mention_created_at || item.time }
     }
     if (m.mention_doc) {
-      return { actor: m.mention_doc.doc_created_by, verb: mentionVerb(), place: m.mention_doc.doc_title || "a doc", preview: "", at: m.mention_created_at || item.time }
+      return { actor: m.mention_doc.doc_created_by, verb: mentionVerb(false, t), place: m.mention_doc.doc_title || say(t, "noticeADoc", "a doc"), preview: "", at: m.mention_created_at || item.time }
     }
   }
   if (item.activity_type === "COMMENT" && c) {
     const onMessage = c.comment_post || c.comment_chat
     return {
       actor: c.comment_by,
-      verb: onMessage ? "replied to your thread in" : "commented on",
-      place: commentPlace(c),
+      verb: onMessage ? say(t, "noticeRepliedToYourThreadIn", "replied to your thread in") : say(t, "noticeCommentedOn", "commented on"),
+      place: commentPlace(c, t),
       preview: c.comment_text ?? "",
       at: c.comment_created_at || item.time,
     }
   }
   if (item.activity_type === "NOTICE" && item.notice) {
-    const w = noticeWords(item.notice)
+    const w = noticeWords(item.notice, t)
     return { actor: w.actor, ownSubject: w.ownSubject, verb: w.verb, place: w.place, preview: w.preview, at: item.notice.created_at || item.time }
   }
   if (item.activity_type === "REACTION" && r) {
-    const place = channelName(r.post?.post_channel?.ch_name) || (r.chat ? "a direct message" : "")
+    const place = channelName(r.post?.post_channel?.ch_name) || (r.chat ? say(t, "noticeADirectMessage", "a direct message") : "")
     return {
       actor: r.reaction_added_by,
-      verb: place ? "reacted to your message in" : "reacted to your message",
+      verb: place
+        ? say(t, "noticeReactedToYourMessageIn", "reacted to your message in")
+        : say(t, "noticeReactedToYourMessage", "reacted to your message"),
       place,
       preview: r.post?.post_text || r.chat?.chat_body_text || r.comment?.comment_text || "",
       at: r.reaction_added_at || item.time,
@@ -116,14 +130,14 @@ export function sentenceOf(item: UnifiedActivityItem): Sentence {
   return { actor: undefined, verb: "", place: "", preview: "", at: item.time }
 }
 
-function commentPlace(c: NonNullable<UnifiedActivityItem["comment"]>): string {
+function commentPlace(c: NonNullable<UnifiedActivityItem["comment"]>, t?: Words): string {
   return (
     channelName(c.comment_post?.post_channel?.ch_name) ||
-    (c.comment_chat ? "a direct message" : "") ||
+    (c.comment_chat ? say(t, "noticeADirectMessage", "a direct message") : "") ||
     c.comment_task?.task_name ||
     c.comment_doc?.doc_title ||
     c.comment_board?.board_title ||
-    "your post"
+    say(t, "noticeYourPost", "your post")
   )
 }
 
@@ -224,8 +238,11 @@ export function aggregate(items: UnifiedActivityItem[], keyOf: (item: UnifiedAct
 }
 
 /** The verb of a collapsed row. */
-export function collapsedVerb(entry: FeedEntry): string | null {
-  if (entry.collapsed === "mentions") return `mentioned you ${entry.others.length + 1} times in`
+export function collapsedVerb(entry: FeedEntry, t?: Words): string | null {
+  if (entry.collapsed === "mentions") {
+    const times = entry.others.length + 1
+    return say(t, "noticeMentionedYouTimesIn", `mentioned you ${times} times in`, { value0: times })
+  }
   return null
 }
 
@@ -238,15 +255,15 @@ export interface SharedDoc {
 }
 
 /** The docs a fold of shares holds, newest first. Pure. */
-export function sharedDocs(entry: FeedEntry, keyOf: (item: UnifiedActivityItem) => string): SharedDoc[] {
+export function sharedDocs(entry: FeedEntry, keyOf: (item: UnifiedActivityItem) => string, t?: Words): SharedDoc[] {
   return [entry.item, ...entry.others].map((item) => {
     const n = item.notice
     const open = !!n?.can_open
     return {
       key: keyOf(item),
-      title: open ? n?.title || "Untitled" : UNOPENED_PLACE,
+      title: open ? n?.title || say(t, "untitled", "Untitled") : say(t, "noticeUnopenedPlace", UNOPENED_PLACE),
       href: open ? noticeHref(n) : null,
-      level: levelWord(n?.data?.level),
+      level: levelWord(n?.data?.level, t),
     }
   })
 }
@@ -256,14 +273,26 @@ export function sharedDocs(entry: FeedEntry, keyOf: (item: UnifiedActivityItem) 
  * "Jonas Weber shared 6 docs with you") and the line under it, the first
  * three names the reader can open and how many more. Pure.
  */
-export function sharesWords(entry: FeedEntry): { place: string; preview: string } {
+export function sharesWords(entry: FeedEntry, t?: Words): { place: string; preview: string } {
   const all = [entry.item, ...entry.others]
-  const names = all.flatMap((i) => (i.notice?.can_open ? [i.notice.title || "Untitled"] : []))
+  const names = all.flatMap((i) => (i.notice?.can_open ? [i.notice.title || say(t, "untitled", "Untitled")] : []))
   const shown = names.slice(0, 3)
   const rest = all.length - shown.length
   const preview =
-    shown.length === 0 ? "" : rest > 0 ? `${shown.join(", ")} and ${rest} more` : shown.length === 1 ? shown[0] : `${shown.slice(0, -1).join(", ")} and ${shown[shown.length - 1]}`
-  return { place: `${all.length} docs`, preview }
+    shown.length === 0
+      ? ""
+      : rest > 0
+        ? say(t, "noticeNamesMore", `${shown.join(", ")} and ${rest} more`, { value0: shown.join(t ? "、" : ", "), value1: rest })
+        : shown.length === 1
+          ? shown[0]
+          : say(t, "noticeNamesAnd", `${shown.slice(0, -1).join(", ")} and ${shown[shown.length - 1]}`, {
+              value0: shown.slice(0, -1).join(t ? "、" : ", "),
+              value1: shown[shown.length - 1],
+            })
+  return {
+    place: say(t, "noticeDocsCount", `${all.length} docs`, { value0: all.length }),
+    preview,
+  }
 }
 
 /** Distinct other people in a collapsed reactions row. */
@@ -274,6 +303,13 @@ export function othersCount(entry: FeedEntry): number {
 }
 
 export type DayGroup = "Today" | "Yesterday" | "Earlier this week" | "Older"
+
+export const DAY_GROUP_KEYS: Record<DayGroup, string> = {
+  Today: "today",
+  Yesterday: "activityYesterday",
+  "Earlier this week": "earlierThisWeek",
+  Older: "activityOlder",
+}
 
 /** The day header an item sits under, by the device's own day. */
 export function dayGroupOf(at: string, now = new Date()): DayGroup {
@@ -302,6 +338,12 @@ export function timeUnderDay(at: string, now = new Date()): string {
 }
 
 export type PriorityGroup = "Needs a reply" | "Due soon" | "From agents"
+
+export const PRIORITY_GROUP_KEYS: Record<PriorityGroup, string> = {
+  "Needs a reply": "activityNeedsAReply",
+  "Due soon": "activityDueSoon",
+  "From agents": "activityFromAgents",
+}
 
 /** Priority's groups, in place of day headers. */
 export function priorityGroupOf(item: UnifiedActivityItem): PriorityGroup {

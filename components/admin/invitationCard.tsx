@@ -240,7 +240,7 @@ const InvitationCard = () => {
   let state: ReactNode = undefined
   // Before the empty branch: a failed request leaves the list empty too.
   if (invitations.length === 0 && isError) {
-    state = <ErrorState subject="the invitations" onRetry={() => void mutate()} />
+    state = <ErrorState subject="the invitations" subjectKey="errorLoadTheInvitations" onRetry={() => void mutate()} />
   } else if (loaded && invitations.length === 0) {
     // No invitation ever: a first run, the envelope spot at 96px and the
     // one thing to do, as the primary.

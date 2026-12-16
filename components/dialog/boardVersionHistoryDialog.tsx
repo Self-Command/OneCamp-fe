@@ -148,7 +148,7 @@ export function BoardVersionHistoryDialog({ open, onOpenChange, boardId }: Board
           ) : isLoading ? (
             <ResourceListSkeleton label={i18nT("loadingVersions")} />
           ) : isError && !data ? (
-            <ErrorState compact subject="this board's history" detail={refusalReason(isError)} onRetry={() => void mutate()} />
+            <ErrorState compact subject="this board's history" subjectKey="errorLoadThisBoardSHistory" detail={refusalReason(isError)} onRetry={() => void mutate()} />
           ) : snapshots.length === 0 ? (
             <ResourceListEmpty icon={History} title={i18nT("noVersionsYet")} description={i18nT("aVersionIsKeptAs")} />
           ) : (
@@ -219,7 +219,7 @@ function SnapshotRow({ snapshot, onPreview }: { snapshot: BoardSnapshot; onPrevi
         <div className="mt-0.5 flex items-center gap-1.5">
           <Faces people={contributors.map((c) => ({ user_uuid: c.user_uuid, name: contributorName(c) }))} size={16} />
           <span className="truncate text-xs text-muted-foreground">
-            {namesSummary ? i18nT("editedBy", { value0: (namesSummary) }) : i18nT("element", { value0: (snapshot.element_count), value1: ((snapshot.element_count === 1 ? "" : i18nT("elementS"))) })}
+            {namesSummary ? i18nT("editedBy", { value0: (namesSummary) }) : i18nT("element", { count: snapshot.element_count })}
           </span>
         </div>
       </div>

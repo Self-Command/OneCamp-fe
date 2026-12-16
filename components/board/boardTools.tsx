@@ -266,7 +266,7 @@ export function NotesToTasksDialog({
           <DialogTitle>{fresh.length === 1 ? i18nT("makeThisATask", { value0: (what) }) : i18nT("makeSIntoTasks", { value0: (what) })}</DialogTitle>
           <DialogDescription>
             {i18nT("each")}{" "}{what} {i18nT("becomesATaskInThe")}{already > 0 && i18nT("selectedAlreadyATaskAnd", { value0: (already), value1: ((already === 1 ? i18nT("selectedAlreadyATaskAndIs", { value0: (what) }) : i18nT("selectedAlreadyATaskAndSAre", { value0: (what) }))) })}
-            {waiting > 0 && i18nT("privateForTheRoundTo", { value0: (waiting), value1: ((waiting === 1 ? i18nT("privateForTheRoundToNoteWaits") : i18nT("privateForTheRoundToNotesWait"))) })}
+            {waiting > 0 && i18nT("privateForTheRoundTo", { count: waiting })}
           </DialogDescription>
         </DialogHeader>
         <ul className="max-h-48 overflow-y-auto rounded-xl bg-sunken p-1 text-ui">

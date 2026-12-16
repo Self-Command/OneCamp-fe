@@ -3,6 +3,7 @@
 import { Component, type ErrorInfo, type ReactNode } from "react"
 import { AlertCircle } from "@/lib/icons"
 import { htmlToPreviewText } from "@/lib/utils/htmlToPreviewText"
+import { useTranslation } from "@/lib/utils/i18n"
 
 interface Props {
     children: ReactNode
@@ -13,6 +14,32 @@ interface Props {
 interface State {
     failed: boolean
     showRaw: boolean
+}
+
+function RowFailure({ raw, showRaw, onShowRaw }: { raw: string; showRaw: boolean; onShowRaw: () => void }) {
+    const { t: i18nT } = useTranslation()
+    return (
+        <div role="alert" data-row-error="" className="grid grid-cols-[36px_minmax(0,1fr)] gap-x-3 py-1.5 pl-5 pr-6">
+            <span className="flex h-8 items-center justify-center text-ink-3">
+                <AlertCircle className="size-4" aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+                <div className="flex h-8 items-center gap-2 text-ui-sm text-ink-2">
+                    <span>{i18nT("messageShowFailed")}</span>
+                    {raw && !showRaw && (
+                        <button
+                            type="button"
+                            onClick={onShowRaw}
+                            className="h-6 rounded-sm px-2 text-xs font-[510] text-ink-2 transition-colors hover:bg-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                        >
+                            {i18nT("showRaw")}
+                        </button>
+                    )}
+                </div>
+                {showRaw && <p className="whitespace-pre-wrap break-words pb-1 text-body text-ink-2">{raw}</p>}
+            </div>
+        </div>
+    )
 }
 
 /**
@@ -38,27 +65,6 @@ export class RowBoundary extends Component<Props, State> {
     public render() {
         if (!this.state.failed) return this.props.children
         const raw = this.props.raw ? htmlToPreviewText(this.props.raw) : ""
-        return (
-            <div role="alert" data-row-error="" className="grid grid-cols-[36px_minmax(0,1fr)] gap-x-3 py-1.5 pl-5 pr-6">
-                <span className="flex h-8 items-center justify-center text-ink-3">
-                    <AlertCircle className="size-4" aria-hidden="true" />
-                </span>
-                <div className="min-w-0">
-                    <div className="flex h-8 items-center gap-2 text-ui-sm text-ink-2">
-                        <span>This message couldn&apos;t be shown</span>
-                        {raw && !this.state.showRaw && (
-                            <button
-                                type="button"
-                                onClick={() => this.setState({ showRaw: true })}
-                                className="h-6 rounded-sm px-2 text-xs font-[510] text-ink-2 transition-colors hover:bg-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                            >
-                                Show raw
-                            </button>
-                        )}
-                    </div>
-                    {this.state.showRaw && <p className="whitespace-pre-wrap break-words pb-1 text-body text-ink-2">{raw}</p>}
-                </div>
-            </div>
-        )
+        return <RowFailure raw={raw} showRaw={this.state.showRaw} onShowRaw={() => this.setState({ showRaw: true })} />
     }
 }

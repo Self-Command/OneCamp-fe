@@ -42,7 +42,7 @@ export function ProjectAttachmentList({ projectId, searchQuery }: ProjectAttachm
             {tab.loading ? (
                 <ProjectFilesSkeleton view="list" />
             ) : p.list.isError ? (
-                <ErrorState subject="the files" onRetry={() => void p.list.mutate()} className="py-10" />
+                <ErrorState subject="the files" subjectKey="errorLoadTheFiles" onRetry={() => void p.list.mutate()} className="py-10" />
             ) : noMatch ? (
                 <ProjectFilesNoMatch query={query} className="min-h-[40vh]" />
             ) : empty ? (

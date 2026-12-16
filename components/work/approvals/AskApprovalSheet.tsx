@@ -96,7 +96,7 @@ export default function AskApprovalSheet({ taskUUID, onClose }: { taskUUID: stri
         <section className="space-y-2" aria-labelledby="ask-who">
           <h3 id="ask-who" className="text-xs font-medium text-ink-2">{i18nT("whoApprovesIt")}</h3>
           {info.isError && !info.data ? (
-            <ErrorState compact subject="this project's people" onRetry={() => void info.mutate()} />
+            <ErrorState compact subject="this project's people" subjectKey="errorLoadThisProjectSPeople" onRetry={() => void info.mutate()} />
           ) : !info.data ? (
             <div role="status" aria-label={i18nT("loadingPeople2")} className="flex gap-1.5">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-[26px] w-24 rounded-sm" />)}</div>
           ) : people.length ? (

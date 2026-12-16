@@ -1,5 +1,8 @@
+"use client"
+
 import { Skeleton } from "@/components/ui/skeleton"
 import { propertyRow } from "@/lib/ui/propertyRow"
+import { useTranslation } from "@/lib/utils/i18n"
 
 const VALUES = ["w-28", "w-20", "w-32", "w-36", "w-24", "w-[120px]"]
 
@@ -26,8 +29,9 @@ export function TaskPanelSkeleton() {
 
 /** The task's shape under its head: also the right panel's placeholder while the task panel's code comes (V-180). */
 export function TaskPanelShape() {
+  const { t: i18nT } = useTranslation()
   return (
-    <div className="px-6 pt-[18px]" role="status" aria-label="Loading the task" data-task-panel-skeleton="">
+    <div className="px-6 pt-[18px]" role="status" aria-label={i18nT("loadingTask")} data-task-panel-skeleton="">
       <Skeleton className="mb-5 h-5 w-4/5" />
       {VALUES.map((w, i) => (
         <div key={i} className={propertyRow()}>

@@ -74,7 +74,7 @@ export const DocCommentList = ({ docId }: { docId: string }) => {
                     t.isDeleted ? (
                         <EmptyState icon={MessageSquare} title={i18nT("thisDocWasDeleted")} description={i18nT("itsCommentsComeBackIf")} className="py-8" />
                     ) : (
-                        <ErrorState subject="the comments" detail={t.errorDetail} onRetry={() => void t.mutate()} className="py-8" />
+                        <ErrorState subject="the comments" subjectKey="errorLoadTheComments" detail={t.errorDetail} onRetry={() => void t.mutate()} className="py-8" />
                     )
                 ) : t.status === "loading" && t.threads.length === 0 ? (
                     <ThreadsSkeleton />

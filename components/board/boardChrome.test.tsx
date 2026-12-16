@@ -98,7 +98,7 @@ describe("a board's chrome", () => {
     const page = readFileSync("app/app/board/[board-id]/page.tsx", "utf8")
     expect(page).not.toMatch(/border-b bg-background px-2 sm:h-14/)
     expect(page).toMatch(/<BoardTitleCluster/)
-    expect(page).toMatch(/<ChromeCluster label="Board tools"/)
+    expect(page).toMatch(/<ChromeCluster label=\{i18nT\("boardTools"\)\}/)
     // Panning stays cheap: neither the page nor the chrome subscribes to the
     // canvas's scroll or change events.
     const chrome = readFileSync("components/board/boardChrome.tsx", "utf8")

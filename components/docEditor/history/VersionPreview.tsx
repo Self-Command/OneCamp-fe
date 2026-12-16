@@ -170,7 +170,7 @@ export function VersionPreview({ versionId, html, failed, onRetry, compare, onDr
       </div>
       {(failed || broken) && (
         <div className="absolute inset-0 flex items-center justify-center bg-pop">
-          <ErrorState subject="this version" onRetry={onRetry} detail={refusalWords(failed)} />
+          <ErrorState subject="this version" subjectKey="errorLoadThisVersion" onRetry={onRetry} detail={refusalWords(failed)} />
         </div>
       )}
       {!failed && !broken && (html === undefined || !painted) && (

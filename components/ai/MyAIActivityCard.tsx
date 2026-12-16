@@ -463,7 +463,7 @@ function MyAIActivityCard({ variant = "card" }: MyAIActivityCardProps) {
         ) : isError && items.length === 0 ? (
           // Before the empty case: "Nothing yet" on a record that failed to
           // load tells the reader no agent has acted as them.
-          <ErrorState subject="your AI activity" onRetry={() => void mutate()} />
+          <ErrorState subject="your AI activity" subjectKey="errorLoadYourAIActivity" onRetry={() => void mutate()} />
         ) : items.length === 0 ? (
           /* An empty feed is a fact, not a failure: nothing has acted as you yet.
              Saying what WOULD appear is what stops it reading as broken, and

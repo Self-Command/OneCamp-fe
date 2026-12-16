@@ -21,6 +21,8 @@
 import { saysWhy, statusWords } from "./errorToast"
 import { isTimeout } from "@/lib/http/requestTimeout"
 
+type ErrorWords = (key: string, options?: { defaultValue?: string }) => string
+
 /** The error-carrying subset of a OneCamp response envelope. */
 interface ApiErrorEnvelope {
   msg?: unknown
@@ -69,24 +71,27 @@ function envelopeOf(error: unknown): ApiErrorEnvelope | undefined {
  * @param fallback the caller's own words for what didn't happen, shown when the server and the
  *   transport said nothing useful, and for a server fault
  */
-export function apiErrorMessage(error: unknown, fallback = ""): string {
+export function apiErrorMessage(error: unknown, fallback = "", words?: ErrorWords): string {
   const status = apiErrorStatus(error)
   const msg = envelopeOf(error)?.msg
   if (typeof msg === "string" && saysWhy(msg, status)) return msg
+
+  const say = (key: string, english: string) => (words ? words(key, { defaultValue: english }) : english)
+  const statusKey = status && STATUS_WORD_KEYS[status] ? STATUS_WORD_KEYS[status] : status >= 500 ? "errorDescServerTrouble" : ""
 
   // An answer with no words worth showing: a server fault in the caller's own
   // words, else what its status means. Axios's message for it, "Request failed
   // with status code 403", names the machinery, not the problem, and reached
   // admin cards as it was.
-  if (status >= 500) return fallback || (statusWords(status) as string)
-  if (status) return statusWords(status) ?? (fallback || "Try again in a moment.")
+  if (status >= 500) return fallback || say(statusKey, statusWords(status) as string)
+  if (status) return (statusKey ? say(statusKey, statusWords(status) ?? "") : statusWords(status)) ?? (fallback || say("tryAgainInAMoment", "Try again in a moment."))
 
   const transport = (error as { message?: unknown } | null | undefined)?.message
   if (typeof transport === "string" && transport !== "") {
-    if (TRANSPORT_WORDS[transport]) return TRANSPORT_WORDS[transport]
-    if (isTimeout(error as { code?: string })) return TIMED_OUT
+    if (TRANSPORT_WORDS[transport]) return say(TRANSPORT_WORD_KEYS[transport], TRANSPORT_WORDS[transport])
+    if (isTimeout(error as { code?: string })) return say("errorRequestTimedOut", TIMED_OUT)
     // Axios's words for any other request with no answer name the machinery.
-    if ((error as { isAxiosError?: unknown }).isAxiosError === true) return UNREACHED
+    if ((error as { isAxiosError?: unknown }).isAxiosError === true) return say("errorServerUnreached", UNREACHED)
     return transport
   }
 
@@ -102,6 +107,20 @@ export function apiErrorMessage(error: unknown, fallback = ""): string {
 const TRANSPORT_WORDS: Record<string, string> = {
   "Network Error": "The server could not be reached. Check your connection and try again in a moment.",
   "Request aborted": "The request was interrupted. Try again.",
+}
+
+const TRANSPORT_WORD_KEYS: Record<string, string> = {
+  "Network Error": "errorNetwork",
+  "Request aborted": "errorRequestAborted",
+}
+
+const STATUS_WORD_KEYS: Record<number, string> = {
+  400: "errorDescBadRequest",
+  403: "errorDescForbidden",
+  404: "errorDescNotFound",
+  409: "errorDescConflict",
+  413: "errorDescTooLarge",
+  429: "errorDescTooManyRequests",
 }
 
 /** A request that waited for an answer past its time (axios's ECONNABORTED or ETIMEDOUT). */

@@ -79,6 +79,7 @@ export function ConnectedList({
     ) : (
       <ErrorState
         subject="what this connects to"
+        subjectKey="errorLoadWhatThisConnectsTo"
         compact
         retrying={retrying}
         onRetry={() => {

@@ -55,7 +55,7 @@ export default function TaskActivity({ taskActivity, line, openOtherUserProfile 
                     <>changed {changedList(line)}</>
                 ) : status ? (
                     <>
-                        moved this to{" "}
+                        {t("movedThisTo")}{" "}
                         <span className="inline-flex translate-y-[3px] items-center gap-1 text-foreground">
                             <StatusGlyph status={CATEGORY_KIND[status]} size={14} />
                             {t(status, { defaultValue: BUILT_IN_STATUSES.find((s) => s.value === status)?.label })}
@@ -65,7 +65,7 @@ export default function TaskActivity({ taskActivity, line, openOtherUserProfile 
                     // After the name, mid-sentence: "Sam Rivera updated the
                     // description", not "Sam Rivera Updated...".
                     // A priority taken off (none next) has its own words, kept out of en.json (on every page).
-                    <>{taskActivity.activity_type === "priorityUpdate" && !taskActivity.activity_next_state ? "removed the priority" : lowerFirst(t(phrase, { field: taskActivity.activity_next_state }))}.</>
+                    <>{taskActivity.activity_type === "priorityUpdate" && !taskActivity.activity_next_state ? t("removedPriority") : lowerFirst(t(phrase, { field: taskActivity.activity_next_state }))}.</>
                 )}{" "}
                 <time className="text-ink-3" dateTime={taskActivity.activity_time} title={taskActivity.activity_time ? fullDateTime(new Date(taskActivity.activity_time)) : undefined}>
                     · {shortAgo(taskActivity.activity_time)}

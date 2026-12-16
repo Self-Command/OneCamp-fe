@@ -226,7 +226,7 @@ export default function MarketplaceCard({ onConfigure, onChanged }: {
             ) : error ? (
                 // Before any "no match": a failed read said `No apps match “”.`,
                 // quoting a search nobody had typed.
-                <ErrorState compact subject="the app directory" detail={apiErrorMessage(error) || undefined} onRetry={() => void mutate()} />
+                <ErrorState compact subject="the app directory" subjectKey="errorLoadTheAppDirectory" detail={apiErrorMessage(error) || undefined} onRetry={() => void mutate()} />
             ) : shown.length === 0 ? (
                 q || activeCategory !== "All" ? (
                     <EmptyState

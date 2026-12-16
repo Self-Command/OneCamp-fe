@@ -2,8 +2,8 @@
 import { useTranslation } from "@/lib/utils/i18n";
 
 import { Fingerprint, Lock } from "@/lib/icons";
-import { signInRefusal } from "@/lib/auth/signInRefusal";
-import { SIGN_IN_LABELS, otherWayInHint } from "@/lib/auth/signInHints";
+import { signInRefusal, signInRefusalKeys } from "@/lib/auth/signInRefusal";
+import { SIGN_IN_LABEL_KEYS, SIGN_IN_LABELS, otherWayInHintSpec } from "@/lib/auth/signInHints";
 import { signInWithPasskey } from "@/services/passkeyService";
 import { passkeyErrorMessage, passkeysSupported } from "@/lib/auth/webauthn";
 import { Button } from "@/components/ui/button"
@@ -40,18 +40,24 @@ const buildTimeDefaults = {
 };
 
 function AuthErrorMessage() {
+  const { t: i18nT } = useTranslation();
   const searchParams = useSearchParams();
   const error = searchParams.get('error');
   if (!error) return null;
 
   // An allowlist by code; never display the raw `message` query param.
   const refusal = signInRefusal(error);
+  const keys = signInRefusalKeys(error);
 
   // The notice card (design v3, F2): a tile in the tone (danger for a
   // sign-in that broke, sun for one with something to do first, neutral for
   // one that is nobody's fault), the title and one sentence. Not red text,
   // which made a cancelled sign-in look like an outage.
-  return <AuthNotice tone={refusal.tone} title={refusal.title}>{refusal.message}</AuthNotice>;
+  return (
+    <AuthNotice tone={refusal.tone} title={i18nT(keys.titleKey, { defaultValue: refusal.title })}>
+      {i18nT(keys.messageKey, { defaultValue: refusal.message })}
+    </AuthNotice>
+  );
 }
 
 /**
@@ -85,8 +91,8 @@ function SignInTabs({ tabbed, value, onValueChange, children }: { tabbed: boolea
   return (
     <Tabs value={value} onValueChange={(v) => onValueChange(v === "directory" ? "directory" : "standard")} className="space-y-6">
       <TabsList aria-label={i18nT("signInWith")} className="grid h-auto w-full grid-cols-2 gap-1 rounded-md">
-        <TabsTrigger value="standard" className="h-9 rounded-sm">{SIGN_IN_LABELS.accountTab}</TabsTrigger>
-        <TabsTrigger value="directory" className="h-9 rounded-sm">{SIGN_IN_LABELS.directoryTab}</TabsTrigger>
+        <TabsTrigger value="standard" className="h-9 rounded-sm">{i18nT(SIGN_IN_LABEL_KEYS.accountTab, { defaultValue: SIGN_IN_LABELS.accountTab })}</TabsTrigger>
+        <TabsTrigger value="directory" className="h-9 rounded-sm">{i18nT(SIGN_IN_LABEL_KEYS.directoryTab, { defaultValue: SIGN_IN_LABELS.directoryTab })}</TabsTrigger>
       </TabsList>
       {children}
     </Tabs>
@@ -390,7 +396,10 @@ export default function SignInPage() {
         // GitHub, single sign-on, the directory), say which, by the words on
         // the control to press, so the person knows where to go instead of
         // reading "invalid".
-        const methodHint = failure.auth_method ? otherWayInHint(failure.auth_method, providers) : "";
+        const hint = failure.auth_method ? otherWayInHintSpec(failure.auth_method, providers) : null;
+        const methodHint = hint
+          ? i18nT(hint.key, hint.control ? { value0: i18nT(SIGN_IN_LABEL_KEYS[hint.control], { defaultValue: SIGN_IN_LABELS[hint.control] }) } : undefined)
+          : "";
         setEmailError(methodHint || failure.msg);
         setRefusals((n) => n + 1);
         // Kept, not cleared: a typo is fixed in place.

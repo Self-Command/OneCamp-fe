@@ -11,6 +11,7 @@ import { useListPreviewFill } from "@/components/conversation/useListPreviewFill
 import { EmptyState } from "@/components/ui/empty-state"
 import { viewingLinkedMessage } from "@/components/views/usePendingSend"
 import { useFetchOnlyOnce } from "@/hooks/useFetch"
+import { useTranslation } from "@/lib/utils/i18n"
 import { useInSplitPane } from "@/hooks/useLinkTarget"
 import { useUnreadOnOpen } from "@/hooks/useUnreadOnOpen"
 import { dmHeld } from "@/lib/conversation/dmHeld"
@@ -38,15 +39,20 @@ const Phone = ({ id, handleSend }: ConversationPageProps) => <ChatIdMobile chatI
 // CreateChatMessage as defence-in-depth, but rendering an inert chat
 // surface for an external recipient lets users land here from a stale
 // link/back button without sending requests that will only fail.
-const EXTERNAL = (
-    <div className="flex h-full items-center justify-center p-6">
-        <EmptyState
-            icon={Lock}
-            title="Direct messages aren't available"
-            description="This contact is external to your workspace. Mention them in a task or comment to collaborate instead."
-        />
-    </div>
-)
+function ExternalDmBlocked() {
+    const { t: i18nT } = useTranslation()
+    return (
+        <div className="flex h-full items-center justify-center p-6">
+            <EmptyState
+                icon={Lock}
+                title={i18nT("directMessagesArenTAvailable")}
+                description={i18nT("thisContactIsExternalTo")}
+            />
+        </div>
+    )
+}
+
+const EXTERNAL = <ExternalDmBlocked />
 
 /** A DM as the conversation body takes it (slack-23 W1): chatId is the other person, other their profile once it's read. */
 export function dmKind(chatId: string, other: UserProfileDataInterface | undefined): ChatKind {

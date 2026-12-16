@@ -64,7 +64,7 @@ export function RuleRuns({ useRuns, url, ruleId, ruleName, canUndo, subjectHref 
   const { runs, error, isLoading, undo, refresh } = useRuns(url, ruleId)
   const [busy, setBusy] = useState<string | null>(null)
   const { toast } = useToast()
-  if (error) return <ErrorState compact subject="the rules' history" onRetry={() => void refresh()} />
+  if (error) return <ErrorState compact subject="the rules' history" subjectKey="errorLoadTheRulesHistory" onRetry={() => void refresh()} />
   if (isLoading || runs === undefined) {
     return (
       <div role="status" aria-label={i18nT("loadingTheHistory")} className="space-y-2">

@@ -48,9 +48,16 @@ export const FALLBACK_EVENT_TYPES = [
  * in channels, as its bot: a message naming a person or a group chat was
  * written as the admin who made the webhook, and the server refuses it.
  */
-export const INCOMING_CHANNEL_HELP = (
-  <>Optional. Used when a message doesn&apos;t name its own with <code>channel_id</code>. Incoming webhooks post only in channels; to message people, use an app.</>
-)
+function IncomingChannelHelp() {
+  const { t: i18nT } = useTranslation()
+  return (
+    <>
+      {i18nT("incomingChannelHelpPrefix")} <code>channel_id</code>{i18nT("incomingChannelHelpSuffix")}
+    </>
+  )
+}
+
+export const INCOMING_CHANNEL_HELP = <IncomingChannelHelp />
 
 /** What a group of events needs said about who it reaches. */
 const GROUP_NOTE: Record<string, string> = {

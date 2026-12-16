@@ -1,4 +1,4 @@
-import { refusedWriteCopy } from "@/lib/utils/errorToast";
+import { refusedWriteCopyKeys } from "@/lib/utils/errorToast";
 import { endSession } from "@/lib/sessionEnd";
 import axios from 'axios'
 import {loadingBus} from "@/lib/utils/loadingBus";
@@ -160,11 +160,15 @@ axiosInstance.interceptors.request.use(async req => {
 const NO_ANSWER_TO_A_WRITE = {
     title: "Couldn't reach the server",
     description: "Your change wasn't saved. Check your connection and try again.",
+    titleKey: "errorTitleUnreachable",
+    descriptionKey: "errorDescWriteNotSaved",
 }
 
 const NO_ANSWER_IN_TIME = {
     title: "The server didn't answer in time",
     description: "Your change may not have been saved. Check before you try again.",
+    titleKey: "errorTitleServerTimedOut",
+    descriptionKey: "errorDescWriteMaybeNotSaved",
 }
 
 axiosInstance.interceptors.response.use(
@@ -227,7 +231,7 @@ axiosInstance.interceptors.response.use(
             if (method === "get" || method === "head") {
                 tellReadFailure(error);
             } else {
-                tellWriteFailure(error, refusedWriteCopy(error.response.status, error.response.data?.msg, error.response.data?.code, error.config?.failureTitle));
+                tellWriteFailure(error, refusedWriteCopyKeys(error.response.status, error.response.data?.msg, error.response.data?.code, error.config?.failureTitle));
             }
         }
 

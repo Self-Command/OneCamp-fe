@@ -7,8 +7,9 @@ import { PostEndpointUrl } from "@/services/endPoints"
 import type { GenericResponse } from "@/types/genericRes"
 
 import type { AxiosError } from "axios"
-import { errorToastCopy, isDemoRefusal } from "@/lib/utils/errorToast"
+import { errorToastCopyKeys, isDemoRefusal } from "@/lib/utils/errorToast"
 import { apiErrorMessage } from "@/lib/utils/apiError"
+import { useTranslation } from "@/lib/utils/i18n"
 
 interface UsePostOptions<T> {
     apiEndpoint: string
@@ -637,11 +638,225 @@ const endpointMessages: Partial<Record<string, { success: string; error: string 
     },
 }
 
+const postToastKeys: Record<string, string> = {
+    "Notified": "toastNotified",
+    "Notifications updated": "toastNotificationsUpdated",
+    "Disconnected. It can no longer act in OneCamp": "toastDisconnectedItCanNoLongerActInOneCamp",
+    "Team created": "toastTeamCreated",
+    "Team name updated": "toastTeamNameUpdated",
+    "Member added to team": "toastMemberAddedToTeam",
+    "Member removed from team": "toastMemberRemovedFromTeam",
+    "Admin role assigned": "toastAdminRoleAssigned",
+    "Admin role removed": "toastAdminRoleRemoved",
+    "Team restored": "toastTeamRestored",
+    "Team deleted": "toastTeamDeleted",
+    "Project created": "toastProjectCreated",
+    "Project name updated": "toastProjectNameUpdated",
+    "Project archived": "toastProjectArchived",
+    "Project restored": "toastProjectRestored",
+    "Member added to project": "toastMemberAddedToProject",
+    "Member removed from project": "toastMemberRemovedFromProject",
+    "Project admin role assigned": "toastProjectAdminRoleAssigned",
+    "Project admin role removed": "toastProjectAdminRoleRemoved",
+    "Project notification settings updated": "toastProjectNotificationSettingsUpdated",
+    "Attachment added to project": "toastAttachmentAddedToProject",
+    "Attachment removed from project": "toastAttachmentRemovedFromProject",
+    "Channel created": "toastChannelCreated",
+    "Channel updated": "toastChannelUpdated",
+    "Joined channel": "toastJoinedChannel",
+    "Added to favourites": "toastAddedToFavourites",
+    "Removed from favourites": "toastRemovedFromFavourites",
+    "Channel notifications updated": "toastChannelNotificationsUpdated",
+    "Member added to channel": "toastMemberAddedToChannel",
+    "Member removed from channel": "toastMemberRemovedFromChannel",
+    "Moderator added": "toastModeratorAdded",
+    "Moderator removed": "toastModeratorRemoved",
+    "Message sent": "toastMessageSent",
+    "Message updated": "toastMessageUpdated",
+    "Message deleted": "toastMessageDeleted",
+    "Notification settings updated": "toastNotificationSettingsUpdated",
+    "Message forwarded": "toastMessageForwarded",
+    "Task created": "taskCreated",
+    "Task name updated": "toastTaskNameUpdated",
+    "Task moved": "taskMoved",
+    "Task status updated": "toastTaskStatusUpdated",
+    "Task priority updated": "toastTaskPriorityUpdated",
+    "Task label updated": "toastTaskLabelUpdated",
+    "Task description updated": "toastTaskDescriptionUpdated",
+    "Start date updated": "toastStartDateUpdated",
+    "Due date updated": "toastDueDateUpdated",
+    "Assignee updated": "toastAssigneeUpdated",
+    "Task archived": "toastTaskArchived",
+    "Task restored": "toastTaskRestored",
+    "Subtask added": "toastSubtaskAdded",
+    "Attachment added": "toastAttachmentAdded",
+    "Attachment removed": "toastAttachmentRemoved",
+    "Reply sent": "toastReplySent",
+    "Reply updated": "toastReplyUpdated",
+    "Reply deleted": "toastReplyDeleted",
+    "Comment added": "toastCommentAdded",
+    "Comment updated": "toastCommentUpdated",
+    "Comment removed": "toastCommentRemoved",
+    "Reaction updated": "toastReactionUpdated",
+    "Reaction removed": "toastReactionRemoved",
+    "Document created": "toastDocumentCreated",
+    "Document updated": "toastDocumentUpdated",
+    "Document deleted": "toastDocumentDeleted",
+    "Board deleted": "toastBoardDeleted",
+    "Permissions updated": "toastPermissionsUpdated",
+    "Board sharing updated": "toastBoardSharingUpdated",
+    "Search completed": "toastSearchCompleted",
+    "Status updated": "toastStatusUpdated",
+    "Status cleared": "toastStatusCleared",
+    "Profile updated": "toastProfileUpdated",
+    "Notifications registered": "toastNotificationsRegistered",
+    "Global search completed": "toastGlobalSearchCompleted",
+    "Call joined": "toastCallJoined",
+    "Recording started": "toastRecordingStarted",
+    "Recording stopped": "toastRecordingStopped",
+    "Admin added": "toastAdminAdded",
+    "User deactivated": "toastUserDeactivated",
+    "User activated": "toastUserActivated",
+    "Logged out": "toastLoggedOut",
+    "Invitation sent": "toastInvitationSent",
+    "Invitation removed": "toastInvitationRemoved",
+    "Email configuration saved": "toastEmailConfigurationSaved",
+    "Email logo operation completed": "toastEmailLogoOperationCompleted",
+    "Webhook created": "toastWebhookCreated",
+    "GitHub connected": "toastGitHubConnected",
+    "GitHub disconnected. All links and metadata cleared": "toastGitHubDisconnectedAllLinksAndMetadataCleared",
+    "Repository linked": "repositoryLinked",
+    "Automation rules updated": "toastAutomationRulesUpdated",
+    "Branch format updated": "toastBranchFormatUpdated",
+    "Task linked to GitHub": "toastTaskLinkedToGitHub",
+    "Task unlinked from GitHub": "toastTaskUnlinkedFromGitHub",
+    "Branch created on GitHub": "toastBranchCreatedOnGitHub",
+    "Sync re-queued": "toastSyncReQueued",
+    "Refresh started": "toastRefreshStarted",
+    "Pull request created": "toastPullRequestCreated",
+    "Tasks linked to GitHub": "toastTasksLinkedToGitHub",
+    "Tasks unlinked from GitHub": "toastTasksUnlinkedFromGitHub",
+    "Issues imported": "toastIssuesImported",
+    "PRs imported": "toastPRsImported",
+    "Items restored": "toastItemsRestored",
+    "Archive job started": "toastArchiveJobStarted",
+    "Policy updated": "toastPolicyUpdated",
+    "Archive job undone": "toastArchiveJobUndone",
+    "Couldn't notify them": "toastCouldnTNotifyThem",
+    "Couldn't change your notifications": "toastCouldnTChangeYourNotifications",
+    "Could not disconnect; try again": "toastCouldNotDisconnectTryAgain",
+    "Couldn't create team": "toastCouldnTCreateTeam",
+    "Couldn't update team name": "toastCouldnTUpdateTeamName",
+    "Couldn't add member to team": "toastCouldnTAddMemberToTeam",
+    "Couldn't remove member from team": "toastCouldnTRemoveMemberFromTeam",
+    "Couldn't assign admin role": "toastCouldnTAssignAdminRole",
+    "Couldn't remove admin role": "toastCouldnTRemoveAdminRole",
+    "Couldn't restore team": "toastCouldnTRestoreTeam",
+    "Couldn't delete team": "toastCouldnTDeleteTeam",
+    "Couldn't create project": "toastCouldnTCreateProject",
+    "Couldn't update project name": "toastCouldnTUpdateProjectName",
+    "Couldn't archive project": "toastCouldnTArchiveProject",
+    "Couldn't restore project": "toastCouldnTRestoreProject",
+    "Couldn't add member to project": "toastCouldnTAddMemberToProject",
+    "Couldn't remove member from project": "toastCouldnTRemoveMemberFromProject",
+    "Couldn't assign project admin role": "toastCouldnTAssignProjectAdminRole",
+    "Couldn't remove project admin role": "toastCouldnTRemoveProjectAdminRole",
+    "Couldn't update project notification settings": "toastCouldnTUpdateProjectNotificationSettings",
+    "Couldn't add attachment to project": "toastCouldnTAddAttachmentToProject",
+    "Couldn't remove attachment from project": "toastCouldnTRemoveAttachmentFromProject",
+    "Couldn't create channel": "toastCouldnTCreateChannel",
+    "Couldn't update channel": "toastCouldnTUpdateChannel",
+    "Couldn't join channel": "toastCouldnTJoinChannel",
+    "Couldn't add to favourites": "toastCouldnTAddToFavourites",
+    "Couldn't remove from favourites": "toastCouldnTRemoveFromFavourites",
+    "Couldn't update channel notifications": "toastCouldnTUpdateChannelNotifications",
+    "Couldn't add member to channel": "toastCouldnTAddMemberToChannel",
+    "Couldn't remove member from channel": "toastCouldnTRemoveMemberFromChannel",
+    "Couldn't add moderator": "toastCouldnTAddModerator",
+    "Couldn't remove moderator": "toastCouldnTRemoveModerator",
+    "Couldn't send message": "toastCouldnTSendMessage",
+    "Couldn't update message": "toastCouldnTUpdateMessage",
+    "Couldn't delete message": "toastCouldnTDeleteMessage",
+    "Couldn't update notification settings": "toastCouldnTUpdateNotificationSettings",
+    "Couldn't forward message": "toastCouldnTForwardMessage",
+    "Couldn't create task": "couldnTCreateTask",
+    "Couldn't update task name": "toastCouldnTUpdateTaskName",
+    "Could not move the task": "toastCouldNotMoveTheTask",
+    "Couldn't update task status": "toastCouldnTUpdateTaskStatus",
+    "Couldn't update task priority": "toastCouldnTUpdateTaskPriority",
+    "Couldn't update task label": "toastCouldnTUpdateTaskLabel",
+    "Couldn't update task description": "toastCouldnTUpdateTaskDescription",
+    "Couldn't update start date": "toastCouldnTUpdateStartDate",
+    "Couldn't update due date": "couldnTUpdateDueDate",
+    "Couldn't update assignee": "toastCouldnTUpdateAssignee",
+    "Couldn't archive task": "toastCouldnTArchiveTask",
+    "Couldn't restore task": "toastCouldnTRestoreTask",
+    "Couldn't add the subtask": "failedToCreateSubTask",
+    "Couldn't add attachment": "toastCouldnTAddAttachment",
+    "Couldn't remove attachment": "toastCouldnTRemoveAttachment",
+    "Couldn't send reply": "toastCouldnTSendReply",
+    "Couldn't update reply": "toastCouldnTUpdateReply",
+    "Couldn't delete reply": "toastCouldnTDeleteReply",
+    "Couldn't add comment": "toastCouldnTAddComment",
+    "Couldn't update comment": "toastCouldnTUpdateComment",
+    "Couldn't remove comment": "toastCouldnTRemoveComment",
+    "Couldn't update reaction": "toastCouldnTUpdateReaction",
+    "Couldn't remove reaction": "toastCouldnTRemoveReaction",
+    "Couldn't create document": "toastCouldnTCreateDocument",
+    "Couldn't update document": "toastCouldnTUpdateDocument",
+    "Couldn't delete document": "toastCouldnTDeleteDocument",
+    "Couldn't delete board": "toastCouldnTDeleteBoard",
+    "Couldn't update permissions": "toastCouldnTUpdatePermissions",
+    "Couldn't update board sharing": "toastCouldnTUpdateBoardSharing",
+    "Couldn't search users": "toastCouldnTSearchUsers",
+    "Couldn't search private documents": "toastCouldnTSearchPrivateDocuments",
+    "Couldn't search public documents": "toastCouldnTSearchPublicDocuments",
+    "Couldn't update status": "toastCouldnTUpdateStatus",
+    "Couldn't clear status": "toastCouldnTClearStatus",
+    "Couldn't update profile": "toastCouldnTUpdateProfile",
+    "Couldn't register notifications": "toastCouldnTRegisterNotifications",
+    "Search failed": "toastSearchFailed",
+    "Global search failed": "toastGlobalSearchFailed",
+    "Couldn't join call": "toastCouldnTJoinCall",
+    "Couldn't start recording": "toastCouldnTStartRecording",
+    "Couldn't stop recording": "toastCouldnTStopRecording",
+    "Couldn't add admin": "toastCouldnTAddAdmin",
+    "Couldn't deactivate user": "toastCouldnTDeactivateUser",
+    "Couldn't activate user": "toastCouldnTActivateUser",
+    "Logout failed": "toastLogoutFailed",
+    "Couldn't send invitation": "toastCouldnTSendInvitation",
+    "Couldn't remove invitation": "toastCouldnTRemoveInvitation",
+    "Couldn't save email configuration": "toastCouldnTSaveEmailConfiguration",
+    "Couldn't perform email logo operation": "toastCouldnTPerformEmailLogoOperation",
+    "Couldn't create webhook": "toastCouldnTCreateWebhook",
+    "Couldn't connect GitHub": "couldnTConnectGitHub",
+    "Couldn't disconnect GitHub": "toastCouldnTDisconnectGitHub",
+    "Couldn't link repository": "toastCouldnTLinkRepository",
+    "Couldn't update automation rules": "toastCouldnTUpdateAutomationRules",
+    "Couldn't update branch format": "toastCouldnTUpdateBranchFormat",
+    "Couldn't link task to GitHub": "toastCouldnTLinkTaskToGitHub",
+    "Couldn't unlink task from GitHub": "toastCouldnTUnlinkTaskFromGitHub",
+    "Couldn't create branch": "toastCouldnTCreateBranch",
+    "Couldn't retry sync": "toastCouldnTRetrySync",
+    "Couldn't start refresh": "toastCouldnTStartRefresh",
+    "Couldn't create pull request": "toastCouldnTCreatePullRequest",
+    "Couldn't link tasks": "toastCouldnTLinkTasks",
+    "Couldn't unlink tasks": "toastCouldnTUnlinkTasks",
+    "Couldn't import issues": "toastCouldnTImportIssues",
+    "Couldn't import PRs": "toastCouldnTImportPRs",
+    "Couldn't restore items": "toastCouldnTRestoreItems",
+    "Couldn't start archive job": "toastCouldnTStartArchiveJob",
+    "Couldn't update policy": "toastCouldnTUpdatePolicy",
+    "Couldn't undo archive job": "toastCouldnTUndoArchiveJob",
+    "Done": "done",
+    "Couldn't finish that": "toastCouldnTFinishThat",
+}
 
 export const usePost = () => {
     const [, setIsSubmitting] = useState<boolean>(false)
     const busy = React.useRef(false)
     const { toast } = useToast()
+    const { t: i18nT } = useTranslation()
 
     const makeRequest = React.useCallback(async <T, R = GenericResponse>(options: UsePostOptions<T>): Promise<R | undefined> => {
         const { apiEndpoint, payload, appendToUrl, url: urlOverride, onSuccess, showToast } = options
@@ -651,6 +866,10 @@ export const usePost = () => {
             success: "Done.",
             error: "Couldn't finish that.",
         }
+        const successText = successTitle(successMessage)
+        const errorText = failureTitle(errorMessage)
+        const successKey = postToastKeys[successText]
+        const errorKey = postToastKeys[errorText]
         // When this hook says what went wrong, the global error toast stands
         // down for the request: there is one toast on screen at a time, and
         // the two used to replace each other, the vaguer one last. Left to the
@@ -688,7 +907,7 @@ export const usePost = () => {
             if (said?.code === "approval" || said?.code === "status_rule") {
                 if (!options.quiet) void import("@/lib/rules/held").then((m) => m.sayHeld(toast, said))
             } else if (showToast && !options.quiet) {
-                toast({ title: successTitle(successMessage) })
+                toast({ title: successKey ? i18nT(successKey, { defaultValue: successText }) : successText })
             }
             if (onSuccess) {
                 onSuccess()
@@ -706,12 +925,16 @@ export const usePost = () => {
                 if (data?.code === "approval") {
                     void import("@/lib/rules/held").then((m) => m.sayHeld(toast, data))
                 } else if (isDemoRefusal(data)) {
-                    toast({ variant: "destructive", ...errorToastCopy(error.response?.status, data?.msg, data?.code) })
+                    toast({ variant: "destructive", ...errorToastCopyKeys(error.response?.status, data?.msg, data?.code) })
                 } else {
-                    const description = error.response
-                        ? errorToastCopy(error.response.status, data?.msg || data?.message, data?.code).description
-                        : apiErrorMessage(e, "Try again in a moment.")
-                    toast({ title: options.failureTitle || failureTitle(errorMessage), description, variant: "destructive" })
+                    const copy = error.response ? errorToastCopyKeys(error.response.status, data?.msg || data?.message, data?.code) : null
+                    const description = copy ? copy.description : apiErrorMessage(e, i18nT("tryAgainInAMoment"), i18nT)
+                    toast({
+                        title: options.failureTitle || (errorKey ? i18nT(errorKey, { defaultValue: errorText }) : errorText),
+                        description,
+                        descriptionKey: copy?.descriptionKey,
+                        variant: "destructive",
+                    })
                 }
             }
             
@@ -720,7 +943,7 @@ export const usePost = () => {
             busy.current = false
             setIsSubmitting(false)
         }
-    }, [toast]);
+    }, [toast, i18nT]);
 
     // One object for life: a new one re-ran all keyed on `post` (loops; V-791). The state
     // draws the caller again; isSubmitting reads busy, set outside render (usePostFlip.test).

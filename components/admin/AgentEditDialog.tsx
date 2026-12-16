@@ -1168,7 +1168,7 @@ export function AgentEditDialog({ agent, open, onClose, onSaved }: AgentEditDial
               className="self-start text-2xs text-primary underline-offset-2 hover:underline"
             >
               {i18nT("editTheSkillLibrary")}</button>
-            {skillsFailed && skills.length === 0 ? <ErrorState compact subject="the skills" onRetry={loadSkills} /> : null}
+            {skillsFailed && skills.length === 0 ? <ErrorState compact subject="the skills" subjectKey="errorLoadTheSkills" onRetry={loadSkills} /> : null}
             {skills.length > 0 && (
               <div className="flex max-h-40 flex-wrap gap-1.5 overflow-y-auto">
                 {skills.map((s) => {

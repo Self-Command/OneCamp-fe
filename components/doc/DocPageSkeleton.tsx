@@ -1,4 +1,7 @@
+"use client"
+
 import { cn } from "@/lib/utils/helpers/cn"
+import { useTranslation } from "@/lib/utils/i18n"
 
 /**
  * The doc page while it loads (content.md D04): the same frame as the page it
@@ -24,8 +27,9 @@ export function DocBodySkeleton({ className }: { className?: string }) {
 }
 
 export function DocPageSkeleton() {
+  const { t: i18nT } = useTranslation()
   return (
-    <div className="flex h-full flex-col bg-sheet" aria-busy="true" aria-label="Opening the doc">
+    <div className="flex h-full flex-col bg-sheet" aria-busy="true" aria-label={i18nT("docOpening")}>
       <div className="hidden h-[52px] shrink-0 items-center justify-between pl-5 pr-3 md:flex">
         <div className="flex items-center gap-2">
           <div className={cn(BAR, "h-3 w-10")} />

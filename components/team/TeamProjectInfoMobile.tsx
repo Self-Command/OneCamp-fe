@@ -1,3 +1,5 @@
+"use client";
+
 import { useLongPress } from "@/hooks/useLongPress";
 import { isZeroEpoch } from "@/lib/utils/validation/isZeroEpoch";
 import { ProjectInfoInterface } from "@/types/project";
@@ -9,6 +11,7 @@ import { useMedia } from "@/context/MediaQueryContext";
 import { statusColors } from "@/lib/colors";
 import { cn } from "@/lib/utils/helpers/cn";
 import { ListRow } from "@/components/ui/listRow";
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * Project row for the mobile project list (both team-scoped and user
@@ -29,6 +32,7 @@ export const TeamProjectInfoMobile = ({
     teamId: string
     isUsersProject: boolean
 }) => {
+    const { t: i18nT } = useTranslation()
     const { isDesktop } = useMedia()
     const dispatch = useDispatch()
 
@@ -59,7 +63,7 @@ export const TeamProjectInfoMobile = ({
 
     const subtitleParts: string[] = []
     if (memberCount > 0) {
-        subtitleParts.push(`${memberCount} ${memberCount === 1 ? "member" : "members"}`)
+        subtitleParts.push(i18nT(memberCount === 1 ? "teamMemberCountOne" : "teamMemberCountMany", { value0: memberCount }))
     }
     if (teamName && !teamId) {
         // Only show team name in the "all projects" view; in a team-scoped
@@ -80,12 +84,12 @@ export const TeamProjectInfoMobile = ({
                         statusColors.success.text,
                     )}
                 >
-                    Member
+                    {i18nT("member")}
                 </Badge>
             )}
             {isArchived && (
                 <Badge variant="secondary" className="text-2xs h-5">
-                    Archived
+                    {i18nT("archived2")}
                 </Badge>
             )}
         </>

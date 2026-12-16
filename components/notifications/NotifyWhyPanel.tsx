@@ -79,10 +79,10 @@ function Deliveries({ rows, waiting = [] }: { rows: DeliveryState[]; waiting?: D
     <Part title={i18nT("whereItWent")}>
       <ul className="divide-y divide-line rounded-lg border border-line">
         {rows.map((d, i) => {
-          const state = deliveryStateWords(d, waiting.includes(d.delivery))
+          const state = deliveryStateWords(d, waiting.includes(d.delivery), i18nT)
           return (
             <li key={`${d.delivery}-${i}`} data-delivery={d.delivery} data-state={d.state} className="flex items-baseline justify-between gap-3 px-3 py-2 text-sm">
-              <span className="font-medium text-foreground">{deliveryName(d.delivery)}</span>
+              <span className="font-medium text-foreground">{deliveryName(d.delivery, i18nT)}</span>
               <span className={cn("text-right text-xs", TONE[state.tone])}>{state.words}</span>
             </li>
           )
@@ -99,7 +99,7 @@ function Steps({ trace, place }: { trace: WhyTrace; place: string }) {
     <Part title={i18nT("eachStep")}>
       <ol>
         {trace.steps.map((s, i) => {
-          const said = stepWords(s, place, s.step === "wait" ? trace.decision?.wait_till : trace.decision?.hold_till)
+          const said = stepWords(s, place, s.step === "wait" ? trace.decision?.wait_till : trace.decision?.hold_till, i18nT)
           return (
             <Said key={`${s.step}-${i}`} tone={said.tone} data-step={s.step} data-verdict={s.verdict}>
               {said.words}
@@ -119,7 +119,7 @@ function TestBody({ answer }: { answer: TestAnswer }) {
       <Steps trace={answer} place="" />
       <Part title={i18nT("yourDevices")}>
         <ul>
-          {devicesWords(answer.devices).map((d) => (
+          {devicesWords(answer.devices, i18nT).map((d) => (
             <Said key={d.words} tone={d.tone}>
               {d.words}
             </Said>
@@ -196,19 +196,22 @@ export function NotifyWhyPanel(props: NotifyWhyPanelProps) {
   if (state.status === "done") {
     if (props.kind === "test") {
       const answer = props.state.status === "done" ? props.state.data : null
-      title = answer ? testTitle(answer) : ""
-      sub = "Each step it took to reach you."
+      title = answer ? testTitle(answer, i18nT) : ""
+      sub = i18nT("whyEachStepReached", { defaultValue: "Each step it took to reach you." })
       tone = answer?.told.length ? "ok" : "held"
       body = answer ? <TestBody answer={answer} /> : null
     } else {
       const answer = props.state.status === "done" ? props.state.data : null
-      title = "Why am I seeing this?"
+      title = i18nT("whyTitle")
       const first = answer?.events[0]
-      sub = `Because ${causeWords(first?.decision?.cause ?? first?.steps.find((s) => s.causes?.length)?.causes?.[0])}.`
+      sub = i18nT("whyBecause", {
+        defaultValue: `Because ${causeWords(first?.decision?.cause ?? first?.steps.find((s) => s.causes?.length)?.causes?.[0])}.`,
+        value0: causeWords(first?.decision?.cause ?? first?.steps.find((s) => s.causes?.length)?.causes?.[0], i18nT),
+      })
       body = answer ? <WhyBody answer={answer} place={props.place} /> : null
     }
   } else {
-    const said = stateWords(kind, state)
+    const said = stateWords(kind, state, undefined, i18nT)
     title = said.title
     body = (
       <p role={loading ? "status" : undefined} className="text-sm leading-5 text-ink-2 text-pretty">

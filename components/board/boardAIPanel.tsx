@@ -87,6 +87,18 @@ const DIAGRAM_TYPES: { value: BoardDiagramType; label: string; Icon: React.Compo
   { value: "ui-desktop", label: "Desktop UI", Icon: Monitor },
 ]
 
+const DIAGRAM_TYPE_KEYS: Record<BoardDiagramType, string> = {
+  auto: "auto",
+  flow: "diagramFlowchart",
+  roadmap: "diagramRoadmap",
+  journey: "diagramUserJourney",
+  mindmap: "diagramMindMap",
+  orgchart: "diagramOrgChart",
+  wireframe: "diagramWireframe",
+  "ui-mobile": "diagramMobileUi",
+  "ui-desktop": "diagramDesktopUi",
+}
+
 // Per-type placeholder text so the composer guides the user.
 const PROMPT_PLACEHOLDERS: Partial<Record<BoardDiagramType, string>> = {
   auto: "e.g. Onboarding flow for a new SaaS user, or a mind map of our 2026 strategy",
@@ -99,6 +111,17 @@ const PROMPT_PLACEHOLDERS: Partial<Record<BoardDiagramType, string>> = {
   "ui-desktop": "e.g. Desktop SaaS dashboard with sidebar, KPIs, and a data table",
 }
 
+const PROMPT_PLACEHOLDER_KEYS: Partial<Record<BoardDiagramType, string>> = {
+  auto: "boardPromptAuto",
+  flow: "boardPromptFlow",
+  roadmap: "boardPromptRoadmap",
+  journey: "boardPromptJourney",
+  mindmap: "boardPromptMindmap",
+  orgchart: "boardPromptOrgchart",
+  "ui-mobile": "boardPromptUiMobile",
+  "ui-desktop": "boardPromptUiDesktop",
+}
+
 // Friendly labels for the streamed generation stages (Detailed mode runs
 // several model calls, so we narrate each step instead of a bare spinner).
 const STAGE_LABELS: Record<string, string> = {
@@ -108,6 +131,15 @@ const STAGE_LABELS: Record<string, string> = {
   expanding: "Adding depth and detail",
   drafting: "Drafting the diagram",
   "laying out": "Laying it out",
+}
+
+const STAGE_LABEL_KEYS: Record<string, string> = {
+  understanding: "boardStageUnderstanding",
+  designing: "boardStageDesigning",
+  planning: "boardStagePlanning",
+  expanding: "boardStageExpanding",
+  drafting: "boardStageDrafting",
+  "laying out": "boardStageLayingOut",
 }
 
 // UI component styling, keyed by the backend role (+ variant for text/button).
@@ -234,13 +266,19 @@ function BoardAIPanel({ boardId, api, disabled, open: openProp, onOpenChange, ha
   // step (lib/board/binding), then into view, and everyone on the board sees the AI's cursor go to where it landed
   // (miro-20 4). A generation's diagram and a step kept from "What's missing?".
   const insertElements = React.useCallback(
-    (existing: readonly { isDeleted?: boolean }[], made: readonly unknown[], say: (message: string) => void, what = "the diagram"): boolean => {
+    (existing: readonly { isDeleted?: boolean }[], made: readonly unknown[], say: (message: string) => void, what: "diagram" | "step" | "steps" = "diagram"): boolean => {
       if (!api) return false
       const live = existing.reduce((n, e) => n + (e.isDeleted ? 0 : 1), 0)
       if (live + made.length > BOARD_MAX_ELEMENTS) {
-        const message = `This board is near its ${BOARD_MAX_ELEMENTS}-element limit, so ${what} was not added. Remove some elements or start a new board, then try again.`
+        const whatEnglish = what === "diagram" ? "the diagram" : what === "steps" ? "the steps" : "the step"
+        const whatWords = i18nT(what === "diagram" ? "boardWhatDiagram" : what === "steps" ? "boardWhatSteps" : "boardWhatStep")
+        const message = i18nT("boardNearElementLimit", {
+          defaultValue: `This board is near its ${BOARD_MAX_ELEMENTS}-element limit, so ${whatEnglish} was not added. Remove some elements or start a new board, then try again.`,
+          value0: BOARD_MAX_ELEMENTS,
+          value1: whatWords,
+        })
         say(message)
-        toast({ title: "Board is full", description: message, variant: "destructive" })
+        toast({ title: i18nT("boardFull", { defaultValue: "Board is full" }), description: message, variant: "destructive" })
         return false
       }
       api.updateScene({ elements: [...existing, ...made] as never, captureUpdate: CAPTURE.IMMEDIATELY })
@@ -252,7 +290,7 @@ function BoardAIPanel({ boardId, api, disabled, open: openProp, onOpenChange, ha
       showAICursor(presence, made)
       return true
     },
-    [api, toast, presence],
+    [api, toast, presence, i18nT],
   )
 
   // Turn the laid-out graph into Excalidraw elements in the scene. A fresh
@@ -350,7 +388,7 @@ function BoardAIPanel({ boardId, api, disabled, open: openProp, onOpenChange, ha
       const laid = mindMap ? new Map(mindMap.relayout(converted as never[], genId).map((e: { id: string }) => [e.id, e])) : null
       const generated = laid ? converted.map((e) => (laid.get(e.id) as typeof e | undefined) ?? e) : converted
       if (!generated.length) {
-        const msg = "The diagram came back empty. Try rephrasing your prompt."
+        const msg = i18nT("boardEmptyDiagram", { defaultValue: "The diagram came back empty. Try rephrasing your prompt." })
         if (opts?.replaceGenId) setRefineError(msg)
         else setError(msg)
         return false
@@ -378,17 +416,25 @@ function BoardAIPanel({ boardId, api, disabled, open: openProp, onOpenChange, ha
       }
       if (!opts?.keepView) setPrompt("")
 
-      const verb = opts?.replaceGenId ? "Updated" : "Added to"
-      toast({ title: i18nT("board2", { value0: (verb) }), description: `${plural(generated.length, "element")}.` })
+      const verb = opts?.replaceGenId
+        ? i18nT("boardVerbUpdated", { defaultValue: "Updated" })
+        : i18nT("boardVerbAddedTo", { defaultValue: "Added to" })
+      toast({
+        title: i18nT("board2", { value0: verb }),
+        description: i18nT(generated.length === 1 ? "boardElementCountOne" : "boardElementCountMany", {
+          defaultValue: `${plural(generated.length, "element")}.`,
+          value0: generated.length,
+        }),
+      })
       return true
     },
-    [api, toast, setOpen, insertElements],
+    [api, toast, setOpen, insertElements, i18nT],
   )
 
   const handleGenerate = React.useCallback((promptOverride?: string) => {
     const trimmed = (typeof promptOverride === "string" ? promptOverride : prompt).trim()
     if (!trimmed) {
-      setError("Describe what you want to draw.")
+      setError(i18nT("boardDescribeDraw", { defaultValue: "Describe what you want to draw." }))
       return
     }
     if (isStreaming || isSubmitting) return
@@ -460,10 +506,10 @@ function BoardAIPanel({ boardId, api, disabled, open: openProp, onOpenChange, ha
       if (finalResult && (hasGraph || hasUI)) {
         void renderGraph(finalResult)
       } else {
-        setError(AI_NO_RESULT)
+        setError(i18nT("boardAINoResult", { defaultValue: AI_NO_RESULT }))
       }
     })()
-  }, [prompt, type, detailed, isStreaming, isSubmitting, api, boardId, renderGraph, setOpen, stream])
+  }, [prompt, type, detailed, isStreaming, isSubmitting, api, boardId, renderGraph, setOpen, stream, i18nT])
 
   // Abort an in-flight stream on unmount.
   React.useEffect(() => {
@@ -475,7 +521,7 @@ function BoardAIPanel({ boardId, api, disabled, open: openProp, onOpenChange, ha
   const handlePlan = React.useCallback(() => {
     const trimmed = prompt.trim()
     if (!trimmed) {
-      setError("Describe what you want to build first.")
+      setError(i18nT("boardDescribeBuild", { defaultValue: "Describe what you want to build first." }))
       return
     }
     if (planLoading || isStreaming || isSubmitting) return
@@ -488,11 +534,11 @@ function BoardAIPanel({ boardId, api, disabled, open: openProp, onOpenChange, ha
     })
       .then((res) => {
         if (res) setPlan(res)
-        else setError("The Sidekick couldn't plan that. Try rephrasing.")
+        else setError(i18nT("boardSidekickCouldnTPlan", { defaultValue: "The Sidekick couldn't plan that. Try rephrasing." }))
       })
-      .catch(() => setError("Planning failed. Please try again in a moment."))
+      .catch(() => setError(i18nT("boardPlanFailed", { defaultValue: "Planning failed. Please try again in a moment." })))
       .finally(() => setPlanLoading(false))
-  }, [prompt, type, planLoading, isStreaming, isSubmitting, boardId, makeRequest])
+  }, [prompt, type, planLoading, isStreaming, isSubmitting, boardId, makeRequest, i18nT])
 
   // Approve the proposed plan and build it. The approved steps are appended to
   // the prompt so the generated diagram follows the outline the user OK'd.
@@ -529,11 +575,17 @@ function BoardAIPanel({ boardId, api, disabled, open: openProp, onOpenChange, ha
         for (const j of joins) ({ all, made: out } = joinExisting(all, out, j.arrow, j.end, j.target))
         made = [...made, ...out]
       }
-      if (!insertElements(all, made, setError, steps.length > 1 ? "the steps" : "the step")) return false
-      toast({ title: steps.length > 1 ? `Kept ${steps.length} steps` : "Kept the step", description: "Added to the board." })
+      if (!insertElements(all, made, setError, steps.length > 1 ? "steps" : "step")) return false
+      toast({
+        title:
+          steps.length > 1
+            ? i18nT("boardKeptSteps", { defaultValue: `Kept ${steps.length} steps`, value0: steps.length })
+            : i18nT("boardKeptStep", { defaultValue: "Kept the step" }),
+        description: i18nT("boardAddedToBoard", { defaultValue: "Added to the board." }),
+      })
       return true
     },
-    [api, insertElements, toast],
+    [api, insertElements, toast, i18nT],
   )
   const ask = useAskBoard({ api: api as unknown as AskSource | null, boardId, makeRequest, scope, keep: keepSteps, open })
   // Write this up (claude-boards-09 1, miro-30 2): the scope as a doc. The panel is an editor's (disabled draws nothing).
@@ -561,22 +613,32 @@ function BoardAIPanel({ boardId, api, disabled, open: openProp, onOpenChange, ha
     import("@/lib/board/sceneOut")
       .then((m) => m.outwardTexts(api, 120, scope.ids))
       .then((items) => {
-        if (items.length < 3) return setError(scope.kind === "board" ? "Add a few notes or text to the board first, then cluster them." : "Clustering needs three or more notes in scope. Select more, or choose Whole board.")
+        if (items.length < 3) {
+          return setError(
+            scope.kind === "board"
+              ? i18nT("boardClusterTooFewBoard", {
+                  defaultValue: "Add a few notes or text to the board first, then cluster them.",
+                })
+              : i18nT("boardClusterTooFewScope", {
+                  defaultValue: "Clustering needs three or more notes in scope. Select more, or choose Whole board.",
+                }),
+          )
+        }
         clusteredRef.current = new Set(items.map((i) => i.id))
         return makeRequest<{ board_uuid: string; items: { id: string; text: string }[] }, BoardClusterResult>({
           apiEndpoint: BoardsPost.ClusterBoardContent,
           payload: { board_uuid: boardId, items },
         }).then(async (res) => {
-          if (!res) return setError("Couldn't cluster the board. Try again in a moment.")
+          if (!res) return setError(i18nT("boardClusterFailed", { defaultValue: "Couldn't cluster the board. Try again in a moment." }))
           // The themes, the scope they read and their map are the result, in the panel (no toast of its own).
           const graph = res.graph
           const mapped = !!graph && Array.isArray(graph.nodes) && graph.nodes.length > 0 && (await renderGraph(graph, { keepView: true }))
           setSynthesis({ ...res, from: scope.kind, read: items.length, mapped })
         })
       })
-      .catch(() => setError("Clustering failed. Please try again in a moment."))
+      .catch(() => setError(i18nT("boardClusteringError", { defaultValue: "Clustering failed. Please try again in a moment." })))
       .finally(() => setClustering(false))
-  }, [api, clustering, isStreaming, isSubmitting, boardId, makeRequest, renderGraph, scope])
+  }, [api, clustering, isStreaming, isSubmitting, boardId, makeRequest, renderGraph, scope, i18nT])
 
   // Draft tasks (claude-boards-02 1-2): the themes' notes, read again as they may leave this tab (a note held since
   // stays out), go to the shared approve list the page opens; nothing is written until its Make tasks.
@@ -586,12 +648,12 @@ function BoardAIPanel({ boardId, api, disabled, open: openProp, onOpenChange, ha
     setError(null)
     themeDraft(api as unknown as AskSource, synthesis.clusters, clusteredRef.current)
       .then((text) => {
-        if (!text) return setError("The notes these themes came from aren't on the board any more.")
+        if (!text) return setError(i18nT("boardThemesNotesGone", { defaultValue: "The notes these themes came from aren't on the board any more." }))
         draftTasks(text)
         setOpen(false)
       })
-      .catch(() => setError("Couldn't read the board's notes. Try again in a moment."))
-  }, [api, synthesis, draftTasks, setOpen])
+      .catch(() => setError(i18nT("boardReadNotesFailed", { defaultValue: "Couldn't read the board's notes. Try again in a moment." })))
+  }, [api, synthesis, draftTasks, setOpen, i18nT])
 
   // Apply a natural-language change to the last generated diagram, replacing it
   // in place. The current graph is sent so the model edits rather than starts
@@ -679,7 +741,11 @@ function BoardAIPanel({ boardId, api, disabled, open: openProp, onOpenChange, ha
   // On a phone (useSheetMode alone decides) the composer is the app's sheet: its fields in one scroller, its
   // actions (Plan first and Generate, or Apply change) pinned at its foot, over the keyboard (miro-40 H1).
   // A computer keeps the card over the board's foot.
-  const title = writeUp.on ? "Write this up" : mode === "refine" ? "Refine diagram" : "Generate with AI"
+  const title = writeUp.on
+    ? i18nT("writeThisUp")
+    : mode === "refine"
+      ? i18nT("refineDiagram")
+      : i18nT("boardGenerateWithAi", { defaultValue: "Generate with AI" })
   const writeUpPart = (part: "body" | "actions") => (
     <React.Suspense fallback={null}>
       <WriteUp w={writeUp} show={ask.show} part={part} />
@@ -689,7 +755,11 @@ function BoardAIPanel({ boardId, api, disabled, open: openProp, onOpenChange, ha
   const planRow = plan?.ready ? (
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-2xs text-muted-foreground">
-                      {i18nT("type")}{" "}{DIAGRAM_TYPES.find((t) => t.value === plan.suggested_type)?.label || i18nT("auto")}
+                      {i18nT("type")}{" "}
+                      {(() => {
+                        const found = DIAGRAM_TYPES.find((t) => t.value === plan.suggested_type)
+                        return found ? i18nT(DIAGRAM_TYPE_KEYS[found.value], { defaultValue: found.label }) : i18nT("auto")
+                      })()}
                     </span>
                     <div className="flex items-center gap-1.5">
                       <Button size="sm" variant="ghost" onClick={() => setPlan(null)} className="h-7 text-xs">
@@ -711,7 +781,12 @@ function BoardAIPanel({ boardId, api, disabled, open: openProp, onOpenChange, ha
               <Sparkles className="size-3 text-agent" />
               {type === "auto"
                 ? i18nT("autoAIPicksTheBest")
-                : i18nT("type2", { value0: (DIAGRAM_TYPES.find((t) => t.value === type)?.label ?? i18nT("type2Auto")) })}
+                : i18nT("type2", {
+                    value0: (() => {
+                      const found = DIAGRAM_TYPES.find((t) => t.value === type)
+                      return found ? i18nT(DIAGRAM_TYPE_KEYS[found.value], { defaultValue: found.label }) : i18nT("type2Auto")
+                    })(),
+                  })}
               <ChevronDown className={cn("h-3 w-3 transition-transform", showTypes && "rotate-180")} />
             </button>
 
@@ -719,6 +794,7 @@ function BoardAIPanel({ boardId, api, disabled, open: openProp, onOpenChange, ha
               <div data-touch-group="24" className="mt-[var(--touch-gap,6px)] mb-[var(--touch-gap,0px)] flex flex-wrap gap-1.5">
                 {DIAGRAM_TYPES.map((t) => {
                   const selected = type === t.value
+                  const label = i18nT(DIAGRAM_TYPE_KEYS[t.value], { defaultValue: t.label })
                   return (
                     <button
                       key={t.value}
@@ -737,7 +813,7 @@ function BoardAIPanel({ boardId, api, disabled, open: openProp, onOpenChange, ha
                       )}
                     >
                       <t.Icon className="h-3.5 w-3.5 shrink-0" />
-                      {t.label}
+                      {label}
                     </button>
                   )
                 })}
@@ -861,7 +937,11 @@ function BoardAIPanel({ boardId, api, disabled, open: openProp, onOpenChange, ha
             }}
             data-escape-own=""
             onKeyDown={handleKeyDown}
-            placeholder={PROMPT_PLACEHOLDERS[type] || i18nT("describeWhatYouWantTo2")}
+            placeholder={
+              PROMPT_PLACEHOLDERS[type]
+                ? i18nT(PROMPT_PLACEHOLDER_KEYS[type]!, { defaultValue: PROMPT_PLACEHOLDERS[type] })
+                : i18nT("describeWhatYouWantTo2")
+            }
             className="min-h-[72px] resize-none text-body"
             maxLength={2000}
             disabled={isStreaming}
@@ -915,7 +995,7 @@ function BoardAIPanel({ boardId, api, disabled, open: openProp, onOpenChange, ha
               <AiModelPicker client={hands.models} />
               <span className="hidden truncate text-2xs text-muted-foreground sm:inline">
                 {isStreaming
-                  ? `${STAGE_LABELS[stage || ""] || "Working"}…`
+                  ? `${stage && STAGE_LABELS[stage] ? i18nT(STAGE_LABEL_KEYS[stage], { defaultValue: STAGE_LABELS[stage] }) : i18nT("boardStageWorking", { defaultValue: "Working" })}…`
                   : api
                     ? detailed
                       ? i18nT("detailedTakesLonger")
@@ -938,7 +1018,7 @@ function BoardAIPanel({ boardId, api, disabled, open: openProp, onOpenChange, ha
                 {isStreaming ? (
                   <>
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    {STAGE_LABELS[stage || ""] || "Generating"}
+                    {stage && STAGE_LABELS[stage] ? i18nT(STAGE_LABEL_KEYS[stage], { defaultValue: STAGE_LABELS[stage] }) : i18nT("boardStageGenerating", { defaultValue: "Generating" })}
                   </>
                 ) : (
                   <>
@@ -995,7 +1075,7 @@ function BoardAIPanel({ boardId, api, disabled, open: openProp, onOpenChange, ha
                   <Sparkles className="h-3.5 w-3.5" /> {i18nT("newDiagram")}</Button>
                 <Button size="sm" onClick={handleRefine} disabled={!api} busy={isSubmitting} className="shrink-0 gap-1.5">
                   <Sparkles className="h-3.5 w-3.5" />
-                  {isSubmitting ? "Applying" : i18nT("applyChange")}
+                  {isSubmitting ? i18nT("boardStageApplying", { defaultValue: "Applying" }) : i18nT("applyChange")}
                 </Button>
               </div>
   )

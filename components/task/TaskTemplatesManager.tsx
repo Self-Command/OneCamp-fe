@@ -460,7 +460,11 @@ function TemplateEditor({ at }: { at: Templates }) {
         <legend className="mb-1 text-sm font-medium text-ink">{i18nT("subTasks2")}</legend>
         {d.subtasks.map((s, i) => (
           <div key={i} className="flex gap-2">
-            <Input aria-label={`Sub-task ${i + 1}`} value={s} onChange={(v) => set({ subtasks: d.subtasks.map((x, j) => (j === i ? v.target.value : x)) })} />
+            <Input
+              aria-label={i18nT("subTaskNumber", { defaultValue: `Sub-task ${i + 1}`, value0: i + 1 })}
+              value={s}
+              onChange={(v) => set({ subtasks: d.subtasks.map((x, j) => (j === i ? v.target.value : x)) })}
+            />
             <Button type="button" variant="ghost" size="icon" className="size-11 shrink-0 md:size-9" aria-label={i18nT("removeSubTask", { value0: (i + 1) })} onClick={() => set({ subtasks: d.subtasks.filter((_, j) => j !== i) })}>
               <X className="size-4" />
             </Button>

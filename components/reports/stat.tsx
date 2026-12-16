@@ -1,5 +1,8 @@
+"use client"
+
 import { Sparkline } from "@/components/ui/graphics/Sparkline"
 import { cn } from "@/lib/utils/helpers/cn"
+import { useTranslation } from "@/lib/utils/i18n"
 
 /**
  * One headline figure (design v3, work.md W44): a 12 ink-2 label, the figure
@@ -30,6 +33,7 @@ export function Stat({
   delta?: { by: number; good: "up" | "down" }
   size?: "strip" | "tile"
 }) {
+  const { t: i18nT } = useTranslation()
   const tile = size === "tile"
   return (
     <div className={cn("min-w-0", tile && "flex h-full flex-col")} data-kpi="" data-kpi-size={size}>
@@ -41,7 +45,7 @@ export function Stat({
             data-delta={delta.by > 0 ? "up" : "down"}
             className={cn("text-xs font-[510] tabular-nums", (delta.by > 0) === (delta.good === "up") ? "text-camp-moss-ink" : "text-danger-ink")}
           >
-            {delta.by > 0 ? "↑" : "↓"} {Math.abs(delta.by)} on last week
+            {delta.by > 0 ? "↑" : "↓"} {Math.abs(delta.by)} {i18nT("statOnLastWeek")}
           </span>
         )}
       </dd>

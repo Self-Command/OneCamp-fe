@@ -13,6 +13,8 @@ import { apiErrorMessage } from "@/lib/utils/apiError"
 import type { TaskInfoInterface } from "@/types/task"
 import type { UserProfileDataInterface } from "@/types/user"
 
+type Words = (key: string, options?: { defaultValue?: string; value0?: string | number; value1?: string | number; value2?: string | number }) => string
+
 export type BulkChange =
   | { field: "status"; value: string; options: StatusOption[] }
   | { field: "priority"; value: string }
@@ -116,13 +118,47 @@ export function selectionTags(tasks: TaskInfoInterface[], known: { name: string 
 }
 
 /** "3 tasks", "1 task". */
-export const tasksCount = (n: number) => `${n} task${n === 1 ? "" : "s"}`
+export const tasksCount = (n: number, t?: Words) =>
+  t
+    ? t(n === 1 ? "bulkTaskCountOne" : "bulkTaskCountMany", { defaultValue: `${n} task${n === 1 ? "" : "s"}`, value0: n })
+    : `${n} task${n === 1 ? "" : "s"}`
+
+const WHAT_KEYS: Record<string, string> = {
+  changed: "bulkWhatChanged",
+  deleted: "bulkWhatDeleted",
+  "brought back": "bulkWhatBroughtBack",
+  archived: "bulkWhatArchived",
+  moved: "bulkWhatMoved",
+}
 
 /** What a change to many tasks didn't do: "The task wasn't deleted", "1 of 3 tasks wasn't changed", "None of the 2 tasks were deleted". */
-export function notDone(failed: number, done: number, what: string): string {
-  if (done > 0) return `${failed} of ${failed + done} tasks ${failed === 1 ? "wasn't" : "weren't"} ${what}`
-  return failed === 1 ? `The task wasn't ${what}` : `None of the ${failed} tasks were ${what}`
+export function notDone(failed: number, done: number, what: string, t?: Words): string {
+  const verb = t ? t(WHAT_KEYS[what] ?? "bulkWhatChanged", { defaultValue: what }) : what
+  if (done > 0) {
+    const english = `${failed} of ${failed + done} tasks ${failed === 1 ? "wasn't" : "weren't"} ${what}`
+    return t
+      ? t(failed === 1 ? "bulkNotDoneSomeOne" : "bulkNotDoneSomeMany", {
+          defaultValue: english,
+          value0: failed,
+          value1: failed + done,
+          value2: verb,
+        })
+      : english
+  }
+  const english = failed === 1 ? `The task wasn't ${what}` : `None of the ${failed} tasks were ${what}`
+  return t
+    ? t(failed === 1 ? "bulkNotDoneOne" : "bulkNotDoneNone", {
+        defaultValue: english,
+        value0: failed,
+        value1: verb,
+      })
+    : english
 }
 
 /** Why, from the first refusal, in the server's or the connection's words. */
-export const whyNotDone = (error: unknown) => apiErrorMessage(error, "The list shows them as they are.")
+export const whyNotDone = (error: unknown, t?: Words) =>
+  apiErrorMessage(
+    error,
+    t ? t("bulkWhyNotDone", { defaultValue: "The list shows them as they are." }) : "The list shows them as they are.",
+    t,
+  )

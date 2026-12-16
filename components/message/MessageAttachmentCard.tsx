@@ -1,3 +1,4 @@
+"use client";
 
 import {AttachmentMediaReq} from "@/types/attachment";
 import {ImageAttachmentCard} from "@/components/attachmentCard/imageAttachmentCard";
@@ -66,9 +67,12 @@ interface Props {
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { useEffect } from 'react'
+
 import { useSaysLoadFailure } from "@/lib/http/loadFailure"
+import { useTranslation } from "@/lib/utils/i18n"
 
 export function MessageAttachmentCard({ mediaGetURL, attachment, autoplay, className, priority, onUrlLoaded }: Props) {
+    const { t: i18nT } = useTranslation()
     const cover = attachmentShouldCover(attachment)
 
     const mediaReq = useMediaFetch<GetMediaURLRes>(attachment?.attachment_uuid ? mediaGetURL +'/'+attachment.attachment_uuid : '')
@@ -86,7 +90,7 @@ export function MessageAttachmentCard({ mediaGetURL, attachment, autoplay, class
         return (
             <div className={cn('flex h-full w-full flex-col items-center justify-center gap-2 rounded-xl bg-sunken p-4 text-ink-3', className)}>
                 <EyeOff size={20} />
-                <span className="text-meta font-medium">Couldn't load this</span>
+                <span className="text-meta font-medium">{i18nT("messageCouldnTLoad")}</span>
             </div>
         )
     }

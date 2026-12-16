@@ -97,7 +97,7 @@ export const ComposerPlusMenu = React.memo(function ComposerPlusMenu({
     return (
         <DropdownMenu modal={false}>
             <DropdownMenuTrigger asChild>
-                <Button type="button" variant="ghost" size="icon" aria-label={i18nT("addToTheMessage")} data-tip="Add to the message" className={cn(COMPOSER_TOOL, ACTION_TIP_ABOVE, triggerClassName)}>
+                <Button type="button" variant="ghost" size="icon" aria-label={i18nT("addToTheMessage")} data-tip={i18nT("addToTheMessage")} className={cn(COMPOSER_TOOL, ACTION_TIP_ABOVE, triggerClassName)}>
                     <Plus aria-hidden="true" />
                 </Button>
             </DropdownMenuTrigger>
@@ -117,7 +117,7 @@ export const ComposerPlusMenu = React.memo(function ComposerPlusMenu({
                 )}
                 {onDictate && (
                     <DropdownMenuItem onSelect={onDictate}>
-                        <MenuTile hue="lake"><Mic /></MenuTile> {dictateLabel || "Dictate"}
+                        <MenuTile hue="lake"><Mic /></MenuTile> {dictateLabel || i18nT("dictate", { defaultValue: "Dictate" })}
                     </DropdownMenuItem>
                 )}
                 <DropdownMenuSeparator />
@@ -192,7 +192,7 @@ export const MentionTool = React.memo(function MentionTool({ editor, onRest }: {
             variant="ghost"
             size="icon"
             aria-label={i18nT("mentionSomeone")}
-            data-tip="Mention someone"
+            data-tip={i18nT("mentionSomeone")}
             className={cn(COMPOSER_TOOL, ACTION_TIP_ABOVE)}
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => (editor ? startMention(editor) : onRest?.())}
@@ -213,7 +213,7 @@ export const FormatToggle = React.memo(function FormatToggle({ open, onToggle }:
             variant="ghost"
             size="icon"
             aria-label={open ? i18nT("hideFormatting") : i18nT("showFormatting")}
-            data-tip={open ? "Hide formatting" : "Formatting"}
+            data-tip={open ? i18nT("hideFormatting") : i18nT("formatting")}
             aria-pressed={open}
             className={cn(COMPOSER_TOOL, ACTION_TIP_ABOVE)}
             onMouseDown={(e) => e.preventDefault()}
@@ -298,7 +298,7 @@ export const RecordTool = React.memo(function RecordTool({ onRecordClip, dictati
                     variant="ghost"
                     size="icon"
                     aria-label={i18nT("record")}
-                    data-tip={canDictate ? "Record · hold to dictate" : "Record a clip"}
+                    data-tip={canDictate ? i18nT("recordHoldToDictate", { defaultValue: "Record · hold to dictate" }) : i18nT("recordAClip")}
                     data-icon="mic"
                     className={cn(COMPOSER_TOOL, ACTION_TIP_ABOVE, triggerClassName)}
                     onPointerDown={(e) => {
@@ -615,7 +615,7 @@ export const SendSplit = React.memo(function SendSplit({
                     <button
                         type="button"
                         aria-label={i18nT("sendLater")}
-                        data-tip="Send later"
+                        data-tip={i18nT("sendLater")}
                         tabIndex={ready ? 0 : -1}
                         aria-hidden={!ready || undefined}
                         className={cn(
@@ -701,7 +701,7 @@ export function SendHint() {
     if (!show) return null
     return (
         <span data-send-hint="" className="mr-2 hidden items-center gap-1 whitespace-nowrap text-meta text-ink-3 @[640px]/composer:pointer-fine:flex">
-            <kbd className="kbd">⏎</kbd> send <kbd className="kbd ml-1.5">⇧⏎</kbd> {i18nT("newLine")}</span>
+            <kbd className="kbd">⏎</kbd> {i18nT("send")} <kbd className="kbd ml-1.5">⇧⏎</kbd> {i18nT("newLine")}</span>
     )
 }
 

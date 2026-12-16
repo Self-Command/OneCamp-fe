@@ -17,19 +17,23 @@ export function PushDeviceRow() {
   if (permission === "unsupported" && (!IPHONE() || !isFirebaseConfigured)) return null
   const description =
     permission === "granted"
-      ? "On. Notifications reach this device, even with OneCamp closed."
+      ? i18nT("pushOnGrantedDescription", { defaultValue: "On. Notifications reach this device, even with OneCamp closed." })
       : permission === "denied"
-        ? "Allow notifications for this site in your browser's settings, then come back."
+        ? i18nT("allowThemForThisSite", {
+            defaultValue: "Allow notifications for this site in your browser's settings, then come back.",
+          })
         : permission === "default"
-          ? "Get notified here, even with OneCamp closed."
-          : "On an iPhone, add OneCamp to your Home Screen first (Share, then Add to Home Screen), and open it from there."
+          ? i18nT("pushOnDefaultDescription", { defaultValue: "Get notified here, even with OneCamp closed." })
+          : i18nT("pushOnIphoneDescription", {
+              defaultValue: "On an iPhone, add OneCamp to your Home Screen first (Share, then Add to Home Screen), and open it from there.",
+            })
   return (
     <SettingRow label={i18nT("pushOnThisDevice")} controlId="push_device" description={description}>
       {permission === "default" ? (
         <PushTurnOn id="push_device" label={i18nT("turnOnPushOnThis")} />
       ) : (
         <span id="push_device" className="text-ui-sm text-ink-3">
-          {permission === "granted" ? i18nT("onEnabled") : permission === "denied" ? "Blocked" : i18nT("notYet")}
+          {permission === "granted" ? i18nT("onEnabled") : permission === "denied" ? i18nT("pushBlocked") : i18nT("notYet")}
         </span>
       )}
     </SettingRow>

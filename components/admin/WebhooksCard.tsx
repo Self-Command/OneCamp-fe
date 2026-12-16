@@ -89,11 +89,14 @@ const DeliverySheet = lazyDialog(() => import("@/components/admin/WebhookDeliver
 const warmDeliverySheet = () => void DeliverySheet.warm()
 
 /** The waiting and failed list's heading, the same while its code comes, once it's in, and if it can't come. */
-const deliveriesHeading = (
-  <div className="mb-2 flex min-h-8 items-center">
-    <h4 className="text-xs font-medium text-muted-foreground">Waiting and failed</h4>
-  </div>
-)
+function DeliveriesHeading() {
+  const { t: i18nT } = useTranslation()
+  return (
+    <div className="mb-2 flex min-h-8 items-center">
+      <h4 className="text-xs font-medium text-muted-foreground">{i18nT("waitingAndFailed")}</h4>
+    </div>
+  )
+}
 
 /** Its room while its code comes: the heading and two rows, as the list draws while it reads. */
 function DeliveriesComing() {
@@ -101,7 +104,7 @@ function DeliveriesComing() {
   
   return (
     <section data-webhook-deliveries-coming="" aria-label={i18nT("waitingAndFailed")}>
-      {deliveriesHeading}
+      <DeliveriesHeading />
       <div role="status" aria-label={i18nT("loadingWaitingAndFailedDeliveries")}>
         <SkeletonRows rows={2} avatar={false} lines={1} />
       </div>
@@ -115,8 +118,8 @@ function DeliveriesFailed({ retry }: WebhookDeliveriesProps & { retry: () => voi
   
   return (
     <section data-webhook-deliveries-failed="" aria-label={i18nT("waitingAndFailed")}>
-      {deliveriesHeading}
-      <ErrorRow subject="the waiting and failed deliveries" detail="Check your connection." onRetry={retry} />
+      <DeliveriesHeading />
+      <ErrorRow subject="the waiting and failed deliveries" subjectKey="errorLoadTheWaitingAndFailedDeliveries" detail="Check your connection." detailKey="errorLoadCheckYourConnection" onRetry={retry} />
     </section>
   )
 }
@@ -420,6 +423,7 @@ const WebhooksCard = () => {
         <ErrorState
           compact
           subject="the webhooks"
+          subjectKey="errorLoadTheWebhooks"
           detail={apiErrorMessage(isError) || undefined}
           onRetry={() => void mutate()}
         />

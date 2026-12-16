@@ -297,7 +297,7 @@ export function GoalPage({ goalId }: { goalId: string }) {
       </div>
     )
   }
-  if (isError && !goal) return <ErrorState subject="this goal" onRetry={() => void refresh()} />
+  if (isError && !goal) return <ErrorState subject="this goal" subjectKey="errorLoadThisGoal" onRetry={() => void refresh()} />
   if (isLoading || !goal) {
     return (
       <div className="mx-auto flex w-full max-w-4xl flex-col gap-4 p-8" aria-busy>

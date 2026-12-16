@@ -1,3 +1,5 @@
+"use client"
+
 import { MessageContent } from "./messageContent"
 import {CommentInfoInterface} from "@/types/comment";
 import {ProgressiveList} from "@/components/ui/progressiveList";
@@ -6,6 +8,7 @@ import { MessageSquare } from "@/lib/icons";
 import { memo, useMemo, useState } from "react";
 import { continuedFlags } from "@/lib/messageGrouping";
 import { useStableCallback } from "@/hooks/useStableCallback";
+import { useTranslation } from "@/lib/utils/i18n";
 
 
 interface CommentsListProps {
@@ -48,6 +51,7 @@ export const CommentsList = ({ comments, addOrUpdateReaction, removeReaction, re
 
 // A doc's comments are thread cards of their own (components/docComments/ThreadCard).
 const CommentsListInner = memo(function CommentsListInner({ comments, addOrUpdateReaction, removeReaction, removeComment, updateComment, getMediaURL, empty, canReact = true, channelUUID }: CommentsListProps) {
+    const { t: i18nT } = useTranslation()
     // Replies by the same person within five minutes read as one turn.
     const continued = useMemo(
         () => continuedFlags(comments ?? [], (c) => ({ author: c.comment_by?.user_uuid, at: c.comment_created_at, isBot: !!c.comment_by?.is_bot })),
@@ -96,7 +100,7 @@ const CommentsListInner = memo(function CommentsListInner({ comments, addOrUpdat
                         )
                     }}
                     getItemKey={(comment) => comment.comment_uuid || ''}
-                    emptyState={<EmptyState icon={MessageSquare} title="No comments yet" description="Be the first to share an update or ask a question." className="py-6" />}
+                    emptyState={<EmptyState icon={MessageSquare} title={i18nT("noCommentsYet2")} description={i18nT("noCommentsFirst")} className="py-6" />}
                     className=""
                     initialCount={50}
                     batchSize={50}

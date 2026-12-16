@@ -1,13 +1,17 @@
+"use client";
+
 import {useMemo, useState, useEffect} from "react";
 import {SearchField} from "@/components/search/searchField";
 import {debounceUtil} from "@/lib/utils/helpers/debounce";
 import {MyTaskList} from "@/components/myTask/myTaskList";
 import dynamic from "next/dynamic";
+import {useTranslation} from "@/lib/utils/i18n";
 
 // What waits for your answer shows once its read answers, so it comes in its own chunk.
 const WaitingForMe = dynamic(() => import("@/components/work/approvals/WaitingForMe").then((m) => m.WaitingForMe), { ssr: false });
 
 export const MyTaskMobile = ()=>{
+    const { t: i18nT } = useTranslation();
     const [inputValue, setInputValue] = useState("");
     const [searchQuery, setSearchQuery] = useState("")
 
@@ -35,7 +39,7 @@ export const MyTaskMobile = ()=>{
         <div className="flex flex-col h-full">
             {/* What waits for your answer sits beside the search, so the list never moves for it. */}
             <div className="flex items-center">
-                <SearchField className="min-w-0 flex-1" onChange={handleSearchStringChange} value={inputValue} placeholder={"Search tasks…"}/>
+                <SearchField className="min-w-0 flex-1" onChange={handleSearchStringChange} value={inputValue} placeholder={i18nT("filterTasksPlaceholderSearchTasks")}/>
                 <WaitingForMe className="mr-3" />
             </div>
 

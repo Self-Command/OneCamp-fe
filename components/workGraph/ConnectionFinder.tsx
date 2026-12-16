@@ -101,7 +101,7 @@ export function ConnectionFinder({ kind, id, subject, onNavigate }: { kind: Grap
     list = <EmptyState tone="muted" illustration={<SpotSearch hue="sky" />} title={i18nT("findAnythingToConnectTo")} description={i18nT("aDocATaskA")} />
   } else if (search.isError && (search.isPrevious || !search.data)) {
     // The hits kept from the last words aren't picks for these (useFetch's isPrevious).
-    list = <ErrorState subject="the search" compact onRetry={() => void search.mutate()} />
+    list = <ErrorState subject="the search" subjectKey="errorLoadTheSearch" compact onRetry={() => void search.mutate()} />
   } else if (!search.data && search.isLoading) {
     list = (
       <div role="status" aria-label={i18nT("searching2")}>
@@ -165,7 +165,7 @@ function PathResult({ from, to, subject, onNavigate }: { from: { kind: GraphRoot
   const paths = data?.data
   if (isError && !paths) {
     return loadFailure(isError) === "failed" ? (
-      <ErrorState subject="how these connect" compact onRetry={() => void mutate()} />
+      <ErrorState subject="how these connect" subjectKey="errorLoadHowTheseConnect" compact onRetry={() => void mutate()} />
     ) : (
       <EmptyState tone="muted" title={i18nT("youCanTOpenThat")} description={i18nT("itMayHaveBeenDeleted2")} />
     )

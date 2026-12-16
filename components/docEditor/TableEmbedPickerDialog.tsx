@@ -75,7 +75,7 @@ export function TableEmbedPickerDialog({
             </div>
           ) : isError && !data ? (
             // Said as a failed read, with Try again: "You don't have any tables yet" told someone with tables they had none.
-            <ErrorState compact subject="your tables" onRetry={() => void mutate()} />
+            <ErrorState compact subject="your tables" subjectKey="errorLoadYourTables" onRetry={() => void mutate()} />
           ) : filtered.length === 0 ? (
             <p className="py-6 text-center text-sm text-muted-foreground">
               {tables.length === 0 ? i18nT("youDonTHaveAny") : i18nT("noTablesMatchThatSearch")}

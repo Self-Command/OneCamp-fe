@@ -1,7 +1,9 @@
 import type { AxiosError } from "axios"
 import { useEffect } from "react"
 import { toast } from "@/hooks/use-toast"
-import { errorToastCopy, shownRecently } from "@/lib/utils/errorToast"
+import { errorToastCopyKeys, shownRecently } from "@/lib/utils/errorToast"
+
+type Words = (key: string, options?: { defaultValue?: string; value0?: string }) => string
 
 /**
  * Why a page's one thing (a project, a task, a board, a table, a doc) isn't
@@ -35,10 +37,25 @@ export function loadFailure(error: unknown): LoadFailure {
 }
 
 /** What a read Try again can't fix says about its noun: a title and the line under it. */
-export function failureWords(kind: Exclude<LoadFailure, "failed">, noun: string): { title: string; detail: string } {
-  return kind === "no-access"
-    ? { title: `You can't see this ${noun}`, detail: "It hasn't been shared with you. Ask whoever sent you the link to give you access." }
-    : { title: `This ${noun} doesn't exist or was deleted`, detail: "The link may be old or mistyped." }
+export function failureWords(kind: Exclude<LoadFailure, "failed">, noun: string, t?: Words): { title: string; detail: string } {
+  if (kind === "no-access") {
+    const title = `You can't see this ${noun}`
+    const detail = "It hasn't been shared with you. Ask whoever sent you the link to give you access."
+    return t
+      ? {
+          title: t("failureNoAccessTitle", { defaultValue: title, value0: noun }),
+          detail: t("failureNoAccessDetail", { defaultValue: detail }),
+        }
+      : { title, detail }
+  }
+  const title = `This ${noun} doesn't exist or was deleted`
+  const detail = "The link may be old or mistyped."
+  return t
+    ? {
+        title: t("failureGoneTitle", { defaultValue: title, value0: noun }),
+        detail: t("failureGoneDetail", { defaultValue: detail }),
+      }
+    : { title, detail }
 }
 
 /*
@@ -133,7 +150,7 @@ export function tellReadFailure(error: unknown): void {
   // The device's own answer (lib/offline) is no failure: its screen says its own state.
   if ((error as AxiosError)?.config?.offlineAnswered) return
   if ((error as AxiosError)?.config?.quietStatuses?.includes(res.status)) return
-  const copy = errorToastCopy(res.status, res.data?.msg, res.data?.code)
+  const copy = errorToastCopyKeys(res.status, res.data?.msg, res.data?.code)
   // A read with no address is its own: only an error state drawn with it says it.
   const read = readOf(error) || `unnamed ${Math.random()}`
   const at = Date.now()

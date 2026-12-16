@@ -69,7 +69,7 @@ function useFrameNotesReads(board: string, may: boolean): FrameNotesReads {
   const waiting = notes ? null : offline ? (
     <p className="px-1 py-2 text-ui-sm text-ink-3">{i18nT("youReOfflineTheNotes")}</p>
   ) : res.isError ? (
-    <ErrorRow subject="the notes" detail={refusalReason(res.isError)} onRetry={() => void mutate()} />
+    <ErrorRow subject="the notes" subjectKey="errorLoadTheNotes" detail={refusalReason(res.isError)} onRetry={() => void mutate()} />
   ) : (
     <div role="status" aria-label={i18nT("loadingTheNotes")} className="py-1">
       <SkeletonRows rows={2} />

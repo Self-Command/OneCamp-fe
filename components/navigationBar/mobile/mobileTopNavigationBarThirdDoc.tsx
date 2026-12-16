@@ -1,3 +1,5 @@
+"use client";
+
 import {useFetch, useFetchOnlyOnce} from "@/hooks/useFetch";
 import { OWN_ERRORS } from "@/lib/axiosInstance";
 import {DocInfoResponse} from "@/types/doc";
@@ -12,8 +14,10 @@ import { app_doc_path} from "@/types/paths";
 import {UserProfileInterface} from "@/types/user";
 import { ConnectedTrigger } from "@/components/workGraph/ConnectedTrigger";
 import { PHONE_CONNECTED } from "@/components/navigationBar/mobile/mobileTopNavigationBarThird";
+import { useTranslation } from "@/lib/utils/i18n";
 
 export function MobileTopNavigationBarThirdDoc({docId}:{docId: string}) {
+    const { t: i18nT } = useTranslation();
     const dispatch = useDispatch();
     const docCommentCount = useSelector((state: RootState) => state.createDocComment?.docCommentCount[docId]);
     // The page says why a doc didn't open (no access, the trash); the bar stays quiet.
@@ -31,9 +35,9 @@ export function MobileTopNavigationBarThirdDoc({docId}:{docId: string}) {
     return (
         <div className='flex justify-end space-x-1'>
             {/* 44px, as the bar's other actions: a thumb at a phone's top is least accurate. Comments load on a touch, not with the doc (fluid-06). */}
-            <Button variant='ghost' className="h-11 min-w-11" asChild><IntentLink href={`${app_doc_path}/${docId}/comment`} aria-label="Comments"><MessageCircle className='h-5'/>{docCommentCount || ''}</IntentLink></Button>
+            <Button variant='ghost' className="h-11 min-w-11" asChild><IntentLink href={`${app_doc_path}/${docId}/comment`} aria-label={i18nT("comments")}><MessageCircle className='h-5'/>{docCommentCount || ''}</IntentLink></Button>
             <ConnectedTrigger kind="doc" id={docId} title={docInfo.data?.data?.doc_title} className={PHONE_CONNECTED} />
-            <Button variant='ghost' size='icon' className="h-11 w-11" aria-label="Document options" onClick={() => dispatch(openUI({ key: 'docOptionsDrawer', data: { docId: docId, isOwner: isOwner } }))}><Ellipsis className='h-5'/></Button>
+            <Button variant='ghost' size='icon' className="h-11 w-11" aria-label={i18nT("documentOptions")} onClick={() => dispatch(openUI({ key: 'docOptionsDrawer', data: { docId: docId, isOwner: isOwner } }))}><Ellipsis className='h-5'/></Button>
         </div>
     );
 }

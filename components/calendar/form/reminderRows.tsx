@@ -58,7 +58,7 @@ export function ReminderRows({
     )
   // The default's note, on the first row while the reader has none of their own.
   const noted = (i: number) => reminders === null && i === 0 && note !== ""
-  const unused = reminderChoices(shown, allDay).find((c) => c.minutes !== null && !shown.includes(c.minutes))
+  const unused = reminderChoices(shown, allDay, i18nT).find((c) => c.minutes !== null && !shown.includes(c.minutes))
   return (
     <div className="grid gap-0.5" data-form-reminders="">
       {shown.length === 0 ? <p className="flex h-8 items-center text-ui-sm text-ink-3">{i18nT("noReminder")}</p> : null}
@@ -71,15 +71,15 @@ export function ReminderRows({
                 <SelectValue>
                   {/* One line: a note with no room wraps to a second, hidden, line, so it drops out whole. */}
                   <span className="flex h-[1lh] min-w-0 flex-wrap overflow-hidden" data-reminder-value="">
-                    <span className="min-w-0 truncate">{reminderWords(m, allDay)}</span>
+                    <span className="min-w-0 truncate">{reminderWords(m, allDay, i18nT)}</span>
                     {noted(i) ? <span className="whitespace-pre text-ink-3" data-reminder-note=""> · {note}</span> : null}
                   </span>
                 </SelectValue>
               </SelectTrigger>
               <SelectContent>
                 <SelectGroup>
-                  {noted(i) ? <SelectLabel className="text-ink-3">{`${note.charAt(0).toUpperCase()}${note.slice(1)}: ${reminderWords(m, allDay)}`}</SelectLabel> : null}
-                  {reminderChoices(shown, allDay)
+                  {noted(i) ? <SelectLabel className="text-ink-3">{`${note.charAt(0).toUpperCase()}${note.slice(1)}: ${reminderWords(m, allDay, i18nT)}`}</SelectLabel> : null}
+                  {reminderChoices(shown, allDay, i18nT)
                     .filter((c) => c.minutes !== null && (c.minutes === m || !shown.includes(c.minutes)))
                     .map((c) => (
                       <SelectItem key={c.minutes} value={String(c.minutes)}>
@@ -140,7 +140,12 @@ function CustomReminder({ minutes, taken, onDone }: { minutes: number; taken: nu
   const [count, setCount] = useState(String(start.count))
   const [unit, setUnit] = useState<CustomUnit>(start.unit)
   const at = count.trim() === "" ? null : customMinutes(Number(count), unit)
-  const problem = at === null ? "Up to 4 weeks before, in whole numbers." : taken.includes(at) ? "That's already a reminder." : ""
+  const problem =
+    at === null
+      ? i18nT("reminderProblemRange", { defaultValue: "Up to 4 weeks before, in whole numbers." })
+      : taken.includes(at)
+        ? i18nT("reminderProblemDuplicate", { defaultValue: "That's already a reminder." })
+        : ""
   return (
     <div className="flex flex-wrap items-center gap-1 pl-4.5" data-custom-reminder="">
       <Input
@@ -166,7 +171,16 @@ function CustomReminder({ minutes, taken, onDone }: { minutes: number; taken: nu
         <SelectContent>
           {CUSTOM_UNITS.map((u) => (
             <SelectItem key={u.unit} value={u.unit}>
-              {u.unit} before
+              {i18nT(
+                u.unit === "minutes"
+                  ? "reminderUnitMinutesBefore"
+                  : u.unit === "hours"
+                    ? "reminderUnitHoursBefore"
+                    : u.unit === "days"
+                      ? "reminderUnitDaysBefore"
+                      : "reminderUnitWeeksBefore",
+                { defaultValue: `${u.unit} before` },
+              )}
             </SelectItem>
           ))}
         </SelectContent>

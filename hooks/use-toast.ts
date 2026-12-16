@@ -33,6 +33,10 @@ type ToasterToast = Omit<ToastProps, "title"> & {
   id: string
   title?: React.ReactNode
   description?: React.ReactNode
+  titleKey?: string
+  titleParams?: Record<string, string | number>
+  descriptionKey?: string
+  descriptionParams?: Record<string, string | number>
   action?: ToastActionElement
   duration?: number
   tone?: ToastTone

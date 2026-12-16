@@ -12,7 +12,7 @@ import { lazyPiece } from "@/lib/lazy/lazyPiece";
 // code can't come (no network), the page says so in its place: Try again,
 // 'online' or the next visit asks again (lib/lazy lazyPiece).
 const DocListTabs = lazyPiece(() => import("@/components/doc/docListTabs").then((m) => ({ default: m.DocListTabs })), {
-    failed: ({ retry }) => <ErrorState subject="your docs" detail="Check your connection, then try again." onRetry={retry} />,
+    failed: ({ retry }) => <ErrorState subject="your docs" subjectKey="errorLoadYourDocs" detail="Check your connection, then try again." detailKey="checkYourConnectionThenTry" onRetry={retry} />,
 });
 
 export default function DocsPage() {

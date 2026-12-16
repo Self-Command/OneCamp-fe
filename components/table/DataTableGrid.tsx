@@ -829,8 +829,9 @@ export function DataTableGrid({
       tableId,
       relationFaces: linkFaces,
       openCall,
+      i18nT,
     }),
-    [fields, rowHeight, canManage, tableId, linkFaces, openCall],
+    [fields, rowHeight, canManage, tableId, linkFaces, openCall, i18nT],
   )
 
   const anySelected = selected.size > 0
@@ -1044,7 +1045,7 @@ export function DataTableGrid({
               fallback={null}
               render={(m) => {
                 // Its actions are the chunk's too, off the table's first load.
-                const s = { tableId, fields, rows, ids: selected, clear: () => setSelected(new Set()), confirm, offerUndo, onChange, onCreated, write, undo }
+                const s = { tableId, fields, rows, ids: selected, clear: () => setSelected(new Set()), confirm, offerUndo, onChange, onCreated, write, undo, t: i18nT }
                 return <m.RowSelectionBar count={selected.size} onDuplicate={() => void m.duplicateRows(s)} onDelete={() => m.deleteRows(s)} onClear={s.clear} />
               }}
             />

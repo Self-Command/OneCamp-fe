@@ -51,9 +51,11 @@ const PROVIDERS: {
     name: string
     /** The card's name where it isn't "<name> sign-in". */
     label?: string
+    labelKey?: string
     idPlaceholder: string
     secretPlaceholder: string
     help: React.ReactNode
+    helpKey?: string
     /** Steps to set it up, above its fields (the Microsoft app's). */
     steps?: React.ReactNode
 }[] = [
@@ -63,32 +65,35 @@ const PROVIDERS: {
         idPlaceholder: "xxxx.apps.googleusercontent.com",
         secretPlaceholder: "GOCSPX-…",
         help: "Also used for the Google Calendar connection.",
+        helpKey: "oauthGoogleHelp",
     },
     {
         key: "github",
         name: "GitHub",
         idPlaceholder: "Iv1.xxxxxxxx",
         secretPlaceholder: "Client secret…",
-        help: (
-            <>
-                For signing in with GitHub, separate from the GitHub repository connection above.
-            </>
-        ),
+        help: "For signing in with GitHub, separate from the GitHub repository connection above.",
+        helpKey: "oauthGitHubHelp",
     },
     {
         // Calendar B7: each install brings its own free Azure app.
         key: "microsoft",
         name: "Microsoft",
         label: "Microsoft app for Outlook Calendar",
+        labelKey: "oauthMicrosoftLabel",
         idPlaceholder: "Application (client) ID",
         secretPlaceholder: "Client secret value…",
         help: "For Outlook Calendar: people connect their own Outlook with it (it isn't a way to sign in).",
+        helpKey: "oauthMicrosoftHelp",
         steps: <OutlookHowTo />,
     },
 ]
 
 /** A card's name, for its label and what saving it says: "Google sign-in", "Microsoft app for Outlook Calendar". */
-const nameOf = (p: (typeof PROVIDERS)[number]) => p.label ?? `${p.name} sign-in`
+const nameOf = (
+    p: (typeof PROVIDERS)[number],
+    i18nT: (key: string, options?: { defaultValue?: string; value0?: string }) => string,
+) => (p.labelKey ? i18nT(p.labelKey, { defaultValue: p.label }) : i18nT("providerSignInName", { value0: p.name }))
 
 type Draft = Record<Provider, { id: string; secret: string }>
 /** Each provider's saved id, and no secret: the page never holds one it didn't type. */
@@ -153,10 +158,10 @@ export default function OAuthConfigCard() {
                 try {
                     await axiosInstance.post(AdminPost.UpdateOAuthConfig, body, OWN_ERRORS)
                 } catch (e) {
-                    toast({ title: i18nT("couldnTSaveThe", { value0: (nameOf(p)) }), description: apiErrorMessage(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
+                    toast({ title: i18nT("couldnTSaveThe", { value0: (nameOf(p, i18nT)) }), description: apiErrorMessage(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
                     return
                 }
-                saved.push(nameOf(p))
+                saved.push(nameOf(p, i18nT))
             }
             toast({ title: i18nT("saved", { value0: (new Intl.ListFormat("en", { type: "conjunction" }).format(saved)) }) })
             load()
@@ -187,7 +192,7 @@ export default function OAuthConfigCard() {
             </SettingsList>
         )
     } else if (state === "failed" || !status) {
-        body = <ErrorState compact subject="the sign-in providers" detail={loadError || undefined} onRetry={load} />
+        body = <ErrorState compact subject="the sign-in providers" subjectKey="errorLoadTheSignInProviders" detail={loadError || undefined} onRetry={load} />
     } else {
         const noneSetUp = !status.google_configured && !status.github_configured
         body = (
@@ -216,7 +221,7 @@ export default function OAuthConfigCard() {
                             <ConnectionCard
                                 key={p.key}
                                 id={`integrations-oauth-${p.key}`}
-                                aria-label={nameOf(p)}
+                                aria-label={nameOf(p, i18nT)}
                                 mark={<SourceMark vendor={p.key} name={p.name} />}
                                 name={p.name}
                                 state={
@@ -231,7 +236,7 @@ export default function OAuthConfigCard() {
                                     <div className="grid gap-3 sm:grid-cols-2">
                                         <div className="space-y-1.5">
                                             <Label htmlFor={`${p.key}-client-id`} className="text-xs text-muted-foreground">
-                                                {i18nT("clientID")}<span className="sr-only"> for {p.name}</span>
+                                                {i18nT("clientID")}<span className="sr-only"> {i18nT("forProviderSr", { value0: p.name })}</span>
                                             </Label>
                                             <Input
                                                 id={`${p.key}-client-id`}
@@ -247,7 +252,7 @@ export default function OAuthConfigCard() {
                                         </div>
                                         <div className="space-y-1.5">
                                             <Label htmlFor={`${p.key}-client-secret`} className="text-xs text-muted-foreground">
-                                                {i18nT("clientSecret")}<span className="sr-only"> for {p.name}</span>
+                                                {i18nT("clientSecret")}<span className="sr-only"> {i18nT("forProviderSr", { value0: p.name })}</span>
                                             </Label>
                                             {/* new-password: a browser never fills the admin's own saved
                                                 password into a secret field and saves it as the secret. */}
@@ -266,7 +271,7 @@ export default function OAuthConfigCard() {
                                         </div>
                                     </div>
                                     <p id={helpId} className="text-xs text-muted-foreground text-pretty">
-                                        {p.help}
+                                        {p.helpKey ? i18nT(p.helpKey, { defaultValue: typeof p.help === "string" ? p.help : undefined }) : p.help}
                                         {hasSecret ? i18nT("leaveTheSecretEmptyTo") : ""}
                                     </p>
                                 </div>

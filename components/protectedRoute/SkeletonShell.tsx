@@ -1,4 +1,7 @@
+"use client"
+
 import { cn } from "@/lib/utils/helpers/cn"
+import { useTranslation } from "@/lib/utils/i18n"
 
 /**
  * A sidebar's skeleton (design v3, shell mock M1, "Loading"): section labels
@@ -43,9 +46,10 @@ export function SheetSkeleton({
   kind?: "list" | "message" | "grid"
   className?: string
 }) {
+  const { t: i18nT } = useTranslation()
   const widths = ["58%", "72%", "46%", "64%", "38%", "70%", "52%", "60%", "44%", "66%"]
   return (
-    <div role="status" aria-label="Loading" data-sheet-skeleton="" className={cn("flex h-full min-h-0 flex-1 flex-col overflow-hidden", className)}>
+    <div role="status" aria-label={i18nT("loading4")} data-sheet-skeleton="" className={cn("flex h-full min-h-0 flex-1 flex-col overflow-hidden", className)}>
       <div className="flex h-[52px] shrink-0 items-center border-b border-line px-5">
         <div className="sk h-[18px] w-[40%] max-w-[360px] rounded-md" />
       </div>

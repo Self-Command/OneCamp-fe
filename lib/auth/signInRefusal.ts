@@ -21,6 +21,11 @@ export interface SignInRefusal {
   tone: RefusalTone
 }
 
+export interface SignInRefusalKeys {
+  titleKey: string
+  messageKey: string
+}
+
 const COULDNT = "Couldn't sign you in"
 
 const REFUSALS: Record<string, SignInRefusal> = {
@@ -145,7 +150,48 @@ const UNKNOWN: SignInRefusal = {
   tone: "error",
 }
 
+const REFUSAL_KEYS: Record<string, SignInRefusalKeys> = {
+  oauth_email_unverified: { titleKey: "authEmailNotVerified", messageKey: "authMsgOauthEmailUnverified" },
+  oauth_not_invited: { titleKey: "authNotInvitedYet", messageKey: "authMsgOauthNotInvited" },
+  oauth_failed: { titleKey: "authCouldnTSignYouIn", messageKey: "authMsgOauthFailed" },
+  invitation_expired: { titleKey: "authInvitationExpired", messageKey: "authMsgInvitationExpired" },
+  unauthorized: { titleKey: "authNotInvitedYet", messageKey: "authMsgUnauthorized" },
+  address_unsupported: { titleKey: "authAddressNotSupported", messageKey: "authMsgAddressUnsupported" },
+  signin_cancelled: { titleKey: "authSignInCancelled", messageKey: "authMsgSigninCancelled" },
+  signin_expired: { titleKey: "authSignInExpired", messageKey: "authMsgSigninExpired" },
+  oidc_disabled: { titleKey: "authSingleSignOnIsOff", messageKey: "authMsgSingleSignOnOff" },
+  oidc_misconfigured: { titleKey: "authSingleSignOnIsNotSetUp", messageKey: "authMsgOidcMisconfigured" },
+  oidc_invalid_request: { titleKey: "authCouldnTSignYouIn", messageKey: "authMsgOidcInvalidRequest" },
+  oidc_invalid_state: { titleKey: "authSignInExpired", messageKey: "authMsgSigninExpired" },
+  oidc_state_mint_failed: { titleKey: "authCouldnTSignYouIn", messageKey: "authMsgOidcStateMintFailed" },
+  oidc_invalid_code: { titleKey: "authCouldnTSignYouIn", messageKey: "authMsgOidcInvalidCode" },
+  oidc_no_token: { titleKey: "authCouldnTSignYouIn", messageKey: "authMsgOidcNoToken" },
+  oidc_verification_failed: { titleKey: "authCouldnTSignYouIn", messageKey: "authMsgOidcVerificationFailed" },
+  oidc_invalid_claims: { titleKey: "authCouldnTSignYouIn", messageKey: "authMsgOidcInvalidClaims" },
+  oidc_no_email: { titleKey: "authNoEmailAddress", messageKey: "authMsgOidcNoEmail" },
+  oidc_email_unverified: { titleKey: "authEmailNotVerified", messageKey: "authMsgOidcEmailUnverified" },
+  saml_disabled: { titleKey: "authSingleSignOnIsOff", messageKey: "authMsgSingleSignOnOff" },
+  saml_invalid: { titleKey: "authCouldnTSignYouIn", messageKey: "authMsgSamlInvalid" },
+  saml_no_email: { titleKey: "authNoEmailAddress", messageKey: "authMsgSamlNoEmail" },
+  provision_failed: { titleKey: "authCouldnTSetUpYourAccount", messageKey: "authMsgProvisionFailed" },
+  seat_limit: { titleKey: "authNoFreeSeat", messageKey: "authMsgSeatLimit" },
+  plan_required: { titleKey: "authSingleSignOnNeedsALicence", messageKey: "authMsgPlanRequired" },
+  session_failed: { titleKey: "authCouldnTSignYouIn", messageKey: "authMsgSessionFailed" },
+  db_error: { titleKey: "authCouldnTSignYouIn", messageKey: "authMsgDbError" },
+  resolution_failed: { titleKey: "authCouldnTSignYouIn", messageKey: "authMsgResolutionFailed" },
+}
+
+const UNKNOWN_KEYS: SignInRefusalKeys = {
+  titleKey: "authCouldnTSignYouIn",
+  messageKey: "authMsgSignInFailed",
+}
+
 /** What to say for a refusal's code; the general words for a code not known. */
 export function signInRefusal(code: string): SignInRefusal {
   return Object.prototype.hasOwnProperty.call(REFUSALS, code) ? REFUSALS[code] : UNKNOWN
+}
+
+/** The catalog keys for a refusal's code; the general keys for a code not known. */
+export function signInRefusalKeys(code: string): SignInRefusalKeys {
+  return Object.prototype.hasOwnProperty.call(REFUSAL_KEYS, code) ? REFUSAL_KEYS[code] : UNKNOWN_KEYS
 }

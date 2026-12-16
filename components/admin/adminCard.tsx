@@ -106,7 +106,7 @@ const AdminCard = () => {
   // Before the empty branch: a failed request leaves the list empty too, and
   // "No administrators found" is not something an admin should ever be told.
   if (allAdmins.length === 0 && adminList.isError) {
-    state = <ErrorState subject="the admins" onRetry={() => void adminList.mutate()} />
+    state = <ErrorState subject="the admins" subjectKey="errorLoadTheAdmins" onRetry={() => void adminList.mutate()} />
   } else if (loaded && filteredAdmins.length === 0) {
     state = normalisedSearch ? (
       <PeopleNoMatch

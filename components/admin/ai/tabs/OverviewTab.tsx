@@ -211,7 +211,7 @@ export default function OverviewTab({ onOpenTab }: { onOpenTab?: (t: AISubTab) =
         />
         {activity.isError && !activity.data ? (
           // A failed read of the runs is said as one, with Try again: two zeros said nothing had run and nothing was refused.
-          <ErrorState compact className="sm:col-span-2" subject="today's runs and refusals" onRetry={() => void activity.mutate()} />
+          <ErrorState compact className="sm:col-span-2" subject="today's runs and refusals" subjectKey="errorLoadTodaySRunsAndRefusals" onRetry={() => void activity.mutate()} />
         ) : (
           <>
             <StatTile loading={activity.isLoading} value={counts.runsToday.toLocaleString()} label={i18nT("agentRunsToday")} />

@@ -51,9 +51,11 @@ import {
   type InventoryCredential,
 } from "@/services/agentService"
 
+type Words = (key: string, options?: Record<string, string | number>) => string
+
 /** Where an agent thinks, in words: this workspace's model, or a named remote. */
-export function brainText(brain: string): string {
-  if (!brain || brain === "workspace") return "Workspace model"
+export function brainText(brain: string, t?: Words): string {
+  if (!brain || brain === "workspace") return t ? t("workspaceModel") : "Workspace model"
   const i = brain.indexOf(":")
   if (i < 0) return brain
   const kind = brain.slice(0, i)
@@ -62,13 +64,16 @@ export function brainText(brain: string): string {
 }
 
 /** What an agent can reach, in words. */
-export function reachText(a: Pick<InventoryAgent, "channels" | "tools">): string {
+export function reachText(a: Pick<InventoryAgent, "channels" | "tools">, t?: Words): string {
+  if (t) {
+    const where = a.channels === 0 ? "Any" : a.channels === 1 ? "One" : "Many"
+    const tools = a.tools === 1 ? "One" : "Many"
+    return t(`reach${where}Channel${tools}`, { channels: a.channels, tools: a.tools })
+  }
   const where = a.channels === 0 ? "any channel it is mentioned in" : a.channels === 1 ? "1 channel" : `${a.channels} channels`
   const tools = a.tools === 1 ? "1 tool" : `${a.tools} tools`
   return `${where} · ${tools}`
 }
-
-const plural = (n: number, one: string, many = one + "s") => `${n} ${n === 1 ? one : many}`
 
 
 /** A count with its micro label (hub.md AI16): tabular, so the row never reflows. */
@@ -118,8 +123,12 @@ function InventoryAgentRow({
   const { status, run } = useSaveStatus()
   const change = (next: boolean): Promise<boolean> =>
     run(() => onToggle(a, next), {
-      what: next ? `${a.name} resumed` : `${a.name} paused`,
-      description: next ? undefined : a.credentials > 0 ? "It stops now, and so do its credentials." : "It stops now. Nothing it started is undone.",
+      what: next ? i18nT("agentResumed", { name: a.name }) : i18nT("agentPaused", { name: a.name }),
+      description: next
+        ? undefined
+        : a.credentials > 0
+          ? i18nT("agentPausedWithCredentials")
+          : i18nT("agentPausedNothingUndone"),
       undo: () => change(!next),
     })
   return (
@@ -137,8 +146,8 @@ function InventoryAgentRow({
             <span className="inline-flex h-[18px] items-center rounded-[5px] bg-agent-muted px-1.5 text-3xs font-medium text-agent-ink">{i18nT("agent2")}</span>
           </p>
           <p className="mt-0.5 text-meta text-ink-3">
-            {a.sponsor ? <>{i18nT("sponsor")}{" "}{a.sponsor}</> : <span className="italic">{i18nT("sponsorNotFound")}</span>} {i18nT("thinksWith")}{" "}{brainText(a.brain)} {i18nT("reaches")}{" "}{reachText(a)}
-            {a.credentials > 0 && <> · {plural(a.credentials, "credential")}</>}
+            {a.sponsor ? <>{i18nT("sponsor")}{" "}{a.sponsor}</> : <span className="italic">{i18nT("sponsorNotFound")}</span>} {i18nT("thinksWith")}{" "}{brainText(a.brain, i18nT)} {i18nT("reaches")}{" "}{reachText(a, i18nT)}
+            {a.credentials > 0 && <> · {i18nT("credentialCount", { count: a.credentials })}</>}
             {a.last_refusal_at && a.refusals_7d > 0 && <> {i18nT("lastRefused")}{" "}{relativeTime(a.last_refusal_at)}</>}
           </p>
         </div>
@@ -153,7 +162,7 @@ function InventoryAgentRow({
               disabled={busy || confirming}
               onCheckedChange={(next) => (next ? void change(true) : setConfirming(true))}
               aria-busy={status.state === "saving" || undefined}
-              aria-label={`${a.is_active ? "Pause" : "Resume"} ${a.name}`}
+              aria-label={a.is_active ? i18nT("pauseAgentAria", { name: a.name }) : i18nT("resumeAgentAria", { name: a.name })}
             />
           </SwitchTick>
         </div>
@@ -163,7 +172,7 @@ function InventoryAgentRow({
           <p className="min-w-0 flex-1 text-xs text-foreground">
             {i18nT("pause2")}{" "}{a.name}?{" "}
             {a.credentials > 0
-              ? i18nT("itsToo", { value0: (plural(a.credentials, i18nT("itsTooCredential"), i18nT("itsTooCredentials"))), value1: ((a.credentials === 1 ? i18nT("itsTooStops") : i18nT("itsTooStop"))) })
+              ? i18nT("itsToo", { count: a.credentials })
               : i18nT("nothingItStartedIsUndone")}
           </p>
           <Button
@@ -220,8 +229,8 @@ function InventoryCredentialRow({
           <span>{c.agent_id ? i18nT("actsAsItsAgent") : i18nT("actsAsItsMaker")}</span>
           <span>{c.scopes.length === 0 ? i18nT("noScopes") : c.scopes.join(", ")}</span>
           <span>{c.last_used_at ? i18nT("used", { value0: (relativeTime(c.last_used_at)) }) : i18nT("neverUsed")}</span>
-          {c.refusals_7d > 0 && <span className="font-semibold text-agent-ink">{plural(c.refusals_7d, "refusal")}</span>}
-          {c.expires_at && <span>expires {new Date(c.expires_at).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</span>}
+          {c.refusals_7d > 0 && <span className="font-semibold text-agent-ink">{i18nT("refusalCount", { count: c.refusals_7d })}</span>}
+          {c.expires_at && <span>{i18nT("expiresOn", { date: new Date(c.expires_at).toLocaleDateString(undefined, { month: "short", day: "numeric" }) })}</span>}
         </p>
       </div>
       <Button size="xs" variant="ghost" className="text-danger-ink hover:text-danger-ink" disabled={busy} onClick={() => onRevoke(c)}>
@@ -245,7 +254,7 @@ export function AgentInventoryCard() {
       setInv(await getAgentInventory())
       setFailed(false)
     } catch (e) {
-      setFailure(apiErrorMessage(e, "Try again in a moment."))
+      setFailure(apiErrorMessage(e, i18nT("tryAgainInAMoment"), i18nT))
       setFailed(true)
     }
   }, [])
@@ -267,7 +276,7 @@ export function AgentInventoryCard() {
         await setAgentActive(a.id, next)
       } catch (e) {
         toast({
-          title: `Couldn't ${next ? "resume" : "pause"} ${a.name}`,
+          title: next ? i18nT("agentResumeFailed", { name: a.name }) : i18nT("agentPauseFailed", { name: a.name }),
           description: saidHere(e, i18nT("tryAgainInAMoment")),
           variant: "destructive",
         })
@@ -277,7 +286,7 @@ export function AgentInventoryCard() {
         void load()
       }
     },
-    [load, toast],
+    [load, toast, i18nT],
   )
 
   const revoke = React.useCallback(async () => {
@@ -287,14 +296,14 @@ export function AgentInventoryCard() {
     setBusy(c.id)
     try {
       await revokeInventoryCredential(c.id)
-      toast({ title: `${c.name} revoked`, description: "Its next request is refused." })
+      toast({ title: i18nT("credentialRevoked", { name: c.name }), description: i18nT("credentialRevokedDesc") })
     } catch (e) {
-      toast({ title: `Couldn't revoke ${c.name}`, description: saidHere(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
+      toast({ title: i18nT("credentialRevokeFailed", { name: c.name }), description: saidHere(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
     } finally {
       setBusy(null)
       void load()
     }
-  }, [revoking, load, toast])
+  }, [revoking, load, toast, i18nT])
 
   const days = inv?.window_days ?? 7
 
@@ -306,7 +315,7 @@ export function AgentInventoryCard() {
       description={i18nT("everyAgentAndCredentialThat", { value0: (days) })}
     >
       {failed && !inv ? (
-        <ErrorState compact subject="the agent inventory" detail={failure} onRetry={() => void load()} />
+        <ErrorState compact subject="the agent inventory" subjectKey="errorLoadTheAgentInventory" detail={failure} onRetry={() => void load()} />
       ) : (
         // The two lists' headings are there from the start, and each list
         // loads in its own shape, so nothing moves when the answer lands.

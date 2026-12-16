@@ -1,3 +1,5 @@
+"use client"
+
 import * as React from "react"
 import { app_project_path } from "@/types/paths"
 import Link from "next/link"
@@ -5,6 +7,7 @@ import { TeamProjectInfoMobile } from "@/components/team/TeamProjectInfoMobile"
 import { ProjectInfoInterface } from "@/types/project"
 import { useMedia } from "@/context/MediaQueryContext"
 import { useToast } from "@/hooks/use-toast"
+import { useTranslation } from "@/lib/utils/i18n"
 
 /**
  * Project list rendering shared between mobile + desktop. ListRow inside
@@ -23,6 +26,7 @@ export const TeamProjectListResult = ({
     teamId: string
     isUsersProject: boolean
 }) => {
+    const { t: i18nT } = useTranslation()
     const { isDesktop } = useMedia()
     const { toast } = useToast()
 
@@ -30,8 +34,8 @@ export const TeamProjectListResult = ({
         if (!projectInfo.project_is_member && !isUsersProject) {
             e.preventDefault()
             toast({
-                title: "Membership Required",
-                description: "You are not a member of this project.",
+                title: i18nT("membershipRequired"),
+                description: i18nT("membershipRequiredDesc"),
                 variant: "destructive",
             })
         }

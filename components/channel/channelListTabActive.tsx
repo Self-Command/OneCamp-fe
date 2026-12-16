@@ -1,3 +1,5 @@
+"use client";
+
 import {useFetch} from "@/hooks/useFetch";
 import {GetEndpointUrl, PostEndpointUrl} from "@/services/endPoints";
 import {ChannelInfoInterface, ChannelInfoListInterfaceResp} from "@/types/channel";
@@ -14,6 +16,7 @@ import { cn } from "@/lib/utils/helpers/cn";
 import {Button} from "@/components/ui/button";
 import {useDispatch} from "react-redux";
 import {openUI} from "@/store/slice/uiSlice";
+import {useTranslation} from "@/lib/utils/i18n";
 
 /**
  * The channels you're in. Empty, it offers the ones you could join (onDiscover
@@ -22,6 +25,7 @@ import {openUI} from "@/store/slice/uiSlice";
  * hadn't found.
  */
 export const ChannelListTabActive = ({searchQuery, onDiscover}:{searchQuery: string; onDiscover?: () => void}) => {
+    const { t: i18nT } = useTranslation();
     const post = usePost();
     const dispatch = useDispatch();
     
@@ -146,7 +150,7 @@ export const ChannelListTabActive = ({searchQuery, onDiscover}:{searchQuery: str
                 // Ahead of the empty branch: an empty list would tell a member
                 // of twelve channels that they belong to none.
                 <ChannelListState>
-                    <ErrorState subject="your channels" onRetry={() => void mutate()} />
+                    <ErrorState subject="your channels" subjectKey="errorLoadYourChannels" onRetry={() => void mutate()} />
                 </ChannelListState>
             ) : searchPending || currentIsLoading ? (
                 <ChannelListSkeleton />
@@ -154,19 +158,19 @@ export const ChannelListTabActive = ({searchQuery, onDiscover}:{searchQuery: str
                 <ChannelListState>
                     <EmptyState
                             illustration={searching ? <SpotSearch /> : <SpotWelcome />}
-                            title={searching ? "No matches found" : "You're not in any channels yet"}
+                            title={searching ? i18nT("channelNoMatches") : i18nT("youReNotInAny")}
                             description={searching
-                                ? `No channel you're in has “${searchQuery.trim()}” in its name.`
-                                : "Find the channels your team already talks in, or start a new one."}
+                                ? i18nT("channelNoMatchesDesc", { value0: searchQuery.trim() })
+                                : i18nT("channelNotInAnyDesc")}
                             action={!searching && (
                                 <div className="flex flex-wrap justify-center gap-2">
                                     {onDiscover && (
                                         <Button onClick={onDiscover} size="sm">
-                                            Discover channels
+                                            {i18nT("channelDiscover")}
                                         </Button>
                                     )}
                                     <Button onClick={() => dispatch(openUI({ key: 'createChannel' }))} variant="outline" size="sm">
-                                        Create a channel
+                                        {i18nT("channelCreate")}
                                     </Button>
                                 </div>
                             )}

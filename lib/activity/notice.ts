@@ -15,6 +15,11 @@ import { tablePath } from "@/lib/tables/route"
 import { count } from "@/lib/utils/count"
 import { messageNoticeHref } from "@/lib/activity/messageNotice"
 
+type Words = (
+  key: string,
+  options?: { defaultValue?: string; value0?: string | number; value1?: string | number; value2?: string | number },
+) => string
+
 /** The place a notice names when its reader can't open the page now. */
 export const UNOPENED_PLACE = "a page you can't open"
 
@@ -35,11 +40,30 @@ const LEVEL_LINE: Record<string, string> = {
   view: "You can read it.",
 }
 
+const LEVEL_LINE_KEYS: Record<string, string> = {
+  edit: "noticeLevelYouCanEdit",
+  full: "noticeLevelYouCanEdit",
+  comment: "noticeLevelYouCanComment",
+  view: "noticeLevelYouCanView",
+}
+
+const LEVEL_WORD_KEYS: Record<string, string> = {
+  edit: "noticeLevelCanEdit",
+  full: "noticeLevelCanEdit",
+  comment: "noticeLevelCanComment",
+  view: "noticeLevelCanView",
+}
+
+const levelLine = (level: string | undefined, t?: Words) => {
+  const english = LEVEL_LINE[level ?? ""] ?? LEVEL_LINE.view
+  return typeof t === "function" ? t(LEVEL_LINE_KEYS[level ?? ""] ?? "noticeLevelYouCanView", { defaultValue: english }) : english
+}
+
 /** A level in two words, for a doc in a list of shares: "Can edit", "Can comment", "Can view". Pure. */
-export function levelWord(level: string | undefined): string {
-  if (level === "edit" || level === "full") return "Can edit"
-  if (level === "comment") return "Can comment"
-  return "Can view"
+export function levelWord(level: string | undefined, t?: Words): string {
+  const key = level === "edit" || level === "full" ? "edit" : level === "comment" ? "comment" : "view"
+  const english = key === "edit" ? "Can edit" : key === "comment" ? "Can comment" : "Can view"
+  return typeof t === "function" ? t(LEVEL_WORD_KEYS[key], { defaultValue: english }) : english
 }
 
 /** What someone asks to do at a level: "asked to edit", "asked to comment on". */
@@ -55,6 +79,20 @@ const DECIDED: Record<string, string> = {
   "doc.proposal.withdrawn": "withdrew",
 }
 
+const say = (
+  t: Words | undefined,
+  key: string,
+  english: string,
+  values?: { value0?: string | number; value1?: string | number; value2?: string | number },
+) => (typeof t === "function" ? t(key, { defaultValue: english, ...values }) : english)
+
+const askVerb = (level: string | undefined, t?: Words) => {
+  const key = level === "comment" ? "comment" : level === "edit" ? "edit" : "view"
+  const english = ASK_VERB[key] ?? ASK_VERB.view
+  const textKey = key === "comment" ? "noticeAskComment" : key === "edit" ? "noticeAskEdit" : "noticeAskView"
+  return say(t, textKey, english)
+}
+
 /** The person a notice is about, as its data names them: someone a mention didn't reach, someone taken off work. */
 function personNamed(n: NoticeItem): UserProfileDataInterface | undefined {
   return n.data?.person ? ({ user_uuid: n.data.person, user_name: n.data.person_name ?? "" } as UserProfileDataInterface) : undefined
@@ -66,13 +104,20 @@ function commentOf(n: NoticeItem): string | undefined {
 }
 
 /** A mention's verb, in a thing's own words or in a comment on it: every Inbox line of a mention says it so. Pure. */
-export function mentionVerb(inComment?: boolean): string {
-  return inComment ? "mentioned you in a comment on" : "mentioned you in"
+export function mentionVerb(inComment?: boolean, t?: Words): string {
+  const words = typeof t === "function" ? t : undefined
+  return inComment
+    ? words
+      ? words("noticeMentionedInCommentOn", { defaultValue: "mentioned you in a comment on" })
+      : "mentioned you in a comment on"
+    : words
+      ? words("noticeMentionedIn", { defaultValue: "mentioned you in" })
+      : "mentioned you in"
 }
 
 /** A notice in words. */
-export function noticeWords(n: NoticeItem): NoticeWords {
-  const place = n.can_open ? n.title || "Untitled" : UNOPENED_PLACE
+export function noticeWords(n: NoticeItem, t?: Words): NoticeWords {
+  const place = n.can_open ? n.title || say(t, "untitled", "Untitled") : say(t, "noticeUnopenedPlace", UNOPENED_PLACE)
   // An agent's work is the agent's sentence; the person who asked it shows in its badge.
   const actor = n.agent ?? n.actor
   switch (n.kind) {
@@ -81,40 +126,61 @@ export function noticeWords(n: NoticeItem): NoticeWords {
     // message is (notif head A).
     case "doc.mentioned":
     case "task.mentioned":
-      return { actor, verb: mentionVerb(!!commentOf(n)), place, preview: "" }
+      return { actor, verb: mentionVerb(!!commentOf(n), t), place, preview: "" }
     case "message.mentioned":
-      return { actor, verb: mentionVerb(), place: messagePlace(n), preview: "" }
+      return { actor, verb: mentionVerb(false, t), place: messagePlace(n, t), preview: "" }
     // A comment on a table's row (business/TableComments): the place is the
     // row in its table, "Acme in Deals".
     case "table_row.mentioned":
-      return { actor, verb: "mentioned you on", place, preview: "" }
+      return { actor, verb: say(t, "noticeMentionedYouOn", "mentioned you on"), place, preview: "" }
     case "table_row.mention.unshared":
       return {
         actor: personNamed(n),
-        verb: "can't open",
+        verb: say(t, "noticeCannotOpen", "can't open"),
         place,
-        preview: "You mentioned them, but the table isn't shared with them, so they weren't told.",
+        preview: say(
+          t,
+          "noticeMentionedUnsharedTableLong",
+          "You mentioned them, but the table isn't shared with them, so they weren't told.",
+        ),
       }
     case "doc.comment.created":
     case "task.commented":
     // A new comment on a row its reader follows (business/TableComments).
     case "table_row.commented":
-      return { actor, verb: "commented on", place, preview: "" }
+      return { actor, verb: say(t, "noticeCommentedOn", "commented on"), place, preview: "" }
     // A change to rows its reader follows (business/TableComments follows.go).
     case "table_row.changed":
-      return { actor, ...rowChangeWords(n), preview: "" }
+      return { actor, ...rowChangeWords(n, t), preview: "" }
     case "task.urgent":
-      return { actor, verb: "set Urgent on", place: n.can_open ? place : "a task you can't open", preview: "" }
+      return {
+        actor,
+        verb: say(t, "noticeSetUrgentOn", "set Urgent on"),
+        place: n.can_open ? place : say(t, "noticeTaskCantOpen", "a task you can't open"),
+        preview: "",
+      }
     case "doc.shared":
-      return { actor, verb: "shared", place, preview: `With you. ${LEVEL_LINE[n.data?.level ?? ""] ?? LEVEL_LINE.view}` }
+      return {
+        actor,
+        verb: say(t, "noticeShared", "shared"),
+        place,
+        preview: say(t, "noticeDocSharedPreview", `With you. ${levelLine(n.data?.level)}`, {
+          value0: levelLine(n.data?.level, t),
+        }),
+      }
     case "doc.proposal.created":
-      return { actor, verb: "proposed a change to", place, preview: "Review it to accept or decline it." }
+      return {
+        actor,
+        verb: say(t, "noticeProposedAChangeTo", "proposed a change to"),
+        place,
+        preview: say(t, "noticeProposalReviewPreview", "Review it to accept or decline it."),
+      }
     case "thread.replied":
-      return { actor, verb: "replied in a thread on", place, preview: "" }
+      return { actor, verb: say(t, "noticeRepliedInThreadOn", "replied in a thread on"), place, preview: "" }
     case "thread.resolved":
-      return { actor, verb: "resolved a thread on", place, preview: "" }
+      return { actor, verb: say(t, "noticeResolvedThreadOn", "resolved a thread on"), place, preview: "" }
     case "thread.reopened":
-      return { actor, verb: "reopened a thread on", place, preview: "" }
+      return { actor, verb: say(t, "noticeReopenedThreadOn", "reopened a thread on"), place, preview: "" }
     // Someone outside the workspace booked or cancelled on a booking page of
     // the reader's (CAL-BUG-5), or its owner asked them to host it (gcal-7 H4).
     case "booking.created":
@@ -123,8 +189,13 @@ export function noticeWords(n: NoticeItem): NoticeWords {
       const who = n.data?.guest_name || n.data?.owner_name
       return {
         actor: who ? ({ user_uuid: "", user_name: who } as UserProfileDataInterface) : undefined,
-        verb: n.kind === "booking.created" ? "booked" : n.kind === "booking.cancelled" ? "cancelled" : "asked you to host",
-        place: n.data?.page_title || "your booking page",
+        verb:
+          n.kind === "booking.created"
+            ? say(t, "noticeBooked", "booked")
+            : n.kind === "booking.cancelled"
+              ? say(t, "noticeCancelled", "cancelled")
+              : say(t, "noticeAskedYouToHost", "asked you to host"),
+        place: n.data?.page_title || say(t, "noticeYourBookingPage", "your booking page"),
         preview: bookingWhen(n.data?.starts_at, n.data?.ends_at),
       }
     }
@@ -134,7 +205,7 @@ export function noticeWords(n: NoticeItem): NoticeWords {
     case "calendar.updated":
     case "calendar.cancelled":
     case "calendar.rsvp":
-      return calendarWords(n, actor)
+      return calendarWords(n, actor, t)
     // A run's moment, to whoever asked the agent (business/AIAgent
     // notifyTriggerer): it answered, or it needs them. The place is where they
     // asked; its words come only while they can still open it.
@@ -142,79 +213,145 @@ export function noticeWords(n: NoticeItem): NoticeWords {
     case "agent.blocked":
       return {
         actor,
-        verb: n.kind === "agent.replied" ? "replied to you in" : "needs you in",
-        place: messagePlace(n),
+        verb: n.kind === "agent.replied" ? say(t, "noticeRepliedToYouIn", "replied to you in") : say(t, "noticeNeedsYouIn", "needs you in"),
+        place: messagePlace(n, t),
         preview: n.can_open ? n.data?.text ?? "" : "",
       }
     // A call that rang them and ended before they came (business/Huddle/missed.go).
     case "call.missed":
-      return { actor, verb: "rang you in", place: messagePlace(n), preview: "You didn't join the call." }
+      return {
+        actor,
+        verb: say(t, "noticeRangYouIn", "rang you in"),
+        place: messagePlace(n, t),
+        preview: say(t, "noticeDidntJoinCall", "You didn't join the call."),
+      }
     // A project's rule told its reader about a task (package 9). A rule has
     // no face: the sentence is the rule's, the task its place.
     case "work.rule":
-      return { actor: undefined, ownSubject: true, verb: "A rule asks you to look at", place, preview: "" }
+      return { actor: undefined, ownSubject: true, verb: say(t, "noticeRuleAsksYouToLookAt", "A rule asks you to look at"), place, preview: "" }
     // Approvals (package 9 R2): asked to approve a move, and how one ended.
     case "work.approval.requested":
-      return { actor, verb: "asks you to approve", place, preview: "" }
+      return { actor, verb: say(t, "noticeAsksYouToApprove", "asks you to approve"), place, preview: "" }
     case "work.approval.decided": {
-      const said: Record<string, string> = { approved: "approved", changes: "asked for changes to", rejected: "rejected" }
-      return { actor, verb: said[n.data?.state ?? ""] ?? "answered", place, preview: "" }
+      const said: Record<string, [string, string]> = {
+        approved: ["noticeApproved", "approved"],
+        changes: ["noticeAskedForChangesTo", "asked for changes to"],
+        rejected: ["noticeRejected", "rejected"],
+      }
+      const [key, english] = said[n.data?.state ?? ""] ?? ["noticeAnswered", "answered"]
+      return { actor, verb: say(t, key, english), place, preview: "" }
     }
     // How triage decided a request, to whoever asked (business/Triage
     // tellRequester), in its push's words. One who can't open the task now
     // hears only that it was taken up or closed, and by whom: no name.
     case "work.triage.decided": {
       const d = n.data?.decision ?? ""
-      if (!n.can_open) return { actor, verb: d === "decline" || d === "duplicate" ? "closed your request" : "took up your request", place: "", preview: "" }
-      const said: Record<string, string> = { decline: "declined your request", duplicate: "marked your request a duplicate:" }
-      return { actor, verb: said[d] ?? "accepted your request", place, preview: "" }
+      if (!n.can_open) {
+        return {
+          actor,
+          verb:
+            d === "decline" || d === "duplicate"
+              ? say(t, "noticeClosedYourRequest", "closed your request")
+              : say(t, "noticeTookUpYourRequest", "took up your request"),
+          place: "",
+          preview: "",
+        }
+      }
+      const said: Record<string, [string, string]> = {
+        decline: ["noticeDeclinedYourRequest", "declined your request"],
+        duplicate: ["noticeMarkedDuplicate", "marked your request a duplicate:"],
+      }
+      const [key, english] = said[d] ?? ["noticeAcceptedYourRequest", "accepted your request"]
+      return { actor, verb: say(t, key, english), place, preview: "" }
     }
     case "work.rule.paused":
-      return { actor: undefined, ownSubject: true, verb: "Your rule stopped itself:", place, preview: "It ran too often. Check it, then turn it back on." }
+      return {
+        actor: undefined,
+        ownSubject: true,
+        verb: say(t, "noticeRuleStoppedItself", "Your rule stopped itself:"),
+        place,
+        preview: say(t, "noticeRuleStoppedPreview", "It ran too often. Check it, then turn it back on."),
+      }
     // Taken off an event's guest list (CAL-BUG-1). The event is never named:
     // its reader can't open it any more.
-    case "event.uninvited":
-      return { actor, verb: "took you off", place: n.data?.start ? `an event on ${bookingWhen(n.data.start)}` : "an event", preview: "It's no longer on your calendar." }
+    case "event.uninvited": {
+      const when = n.data?.start ? bookingWhen(n.data.start) : ""
+      return {
+        actor,
+        verb: say(t, "noticeTookYouOff", "took you off"),
+        place: when
+          ? say(t, "noticeEventOnWhen", `an event on ${when}`, { value0: when })
+          : say(t, "noticeAnEvent", "an event"),
+        preview: say(t, "noticeNoLongerOnCalendar", "It's no longer on your calendar."),
+      }
+    }
     case "doc.access_requested":
       // To the people who can answer it: they can open the page, so it's named.
-      return { actor, verb: `asked to ${ASK_VERB[n.data?.level ?? ""] ?? "view"}`, place, preview: "Approve or decline it from Share, on the page." }
+      return {
+        actor,
+        verb: say(t, "noticeAskedTo", `asked to ${askVerb(n.data?.level, t)}`, { value0: askVerb(n.data?.level, t) }),
+        place,
+        preview: say(t, "noticeApproveOrDeclineFromShare", "Approve or decline it from Share, on the page."),
+      }
     case "doc.access_answered": {
       // To whoever asked. Who declined is never said, and a page they can't
       // open stays "a page you can't open" (place), as the server sends it.
       if (n.data?.status === "approved") {
-        return { actor, verb: "approved your request for", place, preview: n.can_open ? (LEVEL_LINE[n.data?.level ?? ""] ?? "") : "" }
+        return {
+          actor,
+          verb: say(t, "noticeApprovedYourRequestFor", "approved your request for"),
+          place,
+          preview: n.can_open ? levelLine(n.data?.level, t) : "",
+        }
       }
       return {
         actor: undefined,
-        verb: `declined your request to ${ASK_VERB[n.data?.level ?? ""] ?? "view"}`,
+        verb: say(
+          t,
+          "noticeDeclinedRequestTo",
+          `declined your request to ${askVerb(n.data?.level, t)}`,
+          { value0: askVerb(n.data?.level, t) },
+        ),
         place,
-        preview: "You can ask again, with a note that says why you need it.",
+        preview: say(t, "noticeCanAskAgain", "You can ask again, with a note that says why you need it."),
       }
     }
     case "member.left_work":
       // The server says the work in words ("3 docs and 2 links").
       return {
-        actor: { user_uuid: n.resource_uuid, user_name: n.can_open && n.title ? n.title : "Someone who left" } as UserProfileDataInterface,
-        verb: "left with",
-        place: `${n.data?.work || "work"} under their name`,
-        preview: "Hand them on, or turn their links off, in Settings under Docs.",
+        actor: {
+          user_uuid: n.resource_uuid,
+          user_name: n.can_open && n.title ? n.title : say(t, "noticeSomeoneWhoLeft", "Someone who left"),
+        } as UserProfileDataInterface,
+        verb: say(t, "noticeLeftWith", "left with"),
+        place: say(t, "noticeWorkUnderTheirName", `${n.data?.work || "work"} under their name`, {
+          value0: n.data?.work || say(t, "noticeWork", "work"),
+        }),
+        preview: say(t, "noticeHandThemOn", "Hand them on, or turn their links off, in Settings under Docs."),
       }
     // The free plan's limit kept someone out. Only an admin is sent their
     // address (data.text); the line is the server's, with the plan's figure.
     case "member.seat_refused":
       return {
-        actor: { user_uuid: n.resource_uuid, user_name: n.can_open && n.data?.text ? n.data.text : "Someone" } as UserProfileDataInterface,
-        verb: "couldn't join:",
-        place: "your free plan is full",
+        actor: {
+          user_uuid: n.resource_uuid,
+          user_name: n.can_open && n.data?.text ? n.data.text : say(t, "noticeSomeone", "Someone"),
+        } as UserProfileDataInterface,
+        verb: say(t, "noticeCouldnTJoin", "couldn't join:"),
+        place: say(t, "noticeFreePlanFull", "your free plan is full"),
         preview: n.can_open ? (n.data?.line ?? "") : "",
       }
     case "doc.mention.unshared":
       // Asked of whoever wrote the mention: the person they mentioned can't open the page.
       return {
         actor: personNamed(n),
-        verb: "can't open",
+        verb: say(t, "noticeCannotOpen", "can't open"),
         place,
-        preview: "You mentioned them, but the page isn't shared with them, so they weren't told. Share it to let them see it.",
+        preview: say(
+          t,
+          "noticeMentionedUnsharedPageLong",
+          "You mentioned them, but the page isn't shared with them, so they weren't told. Share it to let them see it.",
+        ),
       }
     // To a project's admins, once per person: an upgrade took them off tasks
     // the assign rule wouldn't give them now. The tasks are counted, never
@@ -222,19 +359,44 @@ export function noticeWords(n: NoticeItem): NoticeWords {
     case "project.assignees_repaired":
       return {
         actor: personNamed(n),
-        verb: `was taken off ${count(Number(n.data?.tasks) || 0, "task", "tasks")} in`,
-        place: n.can_open ? n.title || "Untitled" : "a project you can't open",
+        verb: say(t, "noticeTakenOffTasks", `was taken off ${count(Number(n.data?.tasks) || 0, "task", "tasks")} in`, {
+          value0: t
+            ? t(Number(n.data?.tasks) === 1 ? "noticeTaskCountOne" : "noticeTaskCountMany", {
+                defaultValue: count(Number(n.data?.tasks) || 0, "task", "tasks"),
+                value0: Number(n.data?.tasks) || 0,
+              })
+            : count(Number(n.data?.tasks) || 0, "task", "tasks"),
+        }),
+        place: n.can_open ? n.title || say(t, "untitled", "Untitled") : say(t, "noticeProjectCantOpen", "a project you can't open"),
         preview: n.can_open
-          ? "To give them the tasks back, add them to the project or let them into the tasks, then assign them again."
+          ? say(
+              t,
+              "noticeGiveTasksBack",
+              "To give them the tasks back, add them to the project or let them into the tasks, then assign them again.",
+            )
           : "",
       }
   }
   const decided = DECIDED[n.kind]
   if (decided) {
-    const whose = n.data?.author_kind === "agent" ? "the change proposed for you to" : "your proposed change to"
-    return { actor, verb: `${decided} ${whose}`, place, preview: "" }
+    const agentProposal = n.data?.author_kind === "agent"
+    const whose = agentProposal ? "the change proposed for you to" : "your proposed change to"
+    const english = `${decided} ${whose}`
+    const key =
+      decided === "accepted"
+        ? agentProposal
+          ? "noticeProposalAcceptedForYou"
+          : "noticeProposalAcceptedYours"
+        : decided === "declined"
+          ? agentProposal
+            ? "noticeProposalDeclinedForYou"
+            : "noticeProposalDeclinedYours"
+          : agentProposal
+            ? "noticeProposalWithdrewForYou"
+            : "noticeProposalWithdrewYours"
+    return { actor, verb: say(t, key, english), place, preview: "" }
   }
-  return { actor, verb: "changed", place, preview: "" }
+  return { actor, verb: say(t, "noticeChanged", "changed"), place, preview: "" }
 }
 
 /** What a change set did to a row, as the server says it (business/TableComments follows.go changeVerb); any other change "changed" it. */
@@ -261,21 +423,56 @@ function followedRows(n: NoticeItem): number {
  * The server titles a row notice "<row> in <table>" (business/TableComments
  * notify.go place): the table is what follows its last "in".
  */
-function rowChangeWords(n: NoticeItem): { verb: string; place: string } {
-  const verb = ROW_CHANGE_VERB[n.data?.change ?? ""] ?? "changed"
+function rowChangeWords(n: NoticeItem, t?: Words): { verb: string; place: string } {
+  const change = ROW_CHANGE_VERB[n.data?.change ?? ""] ?? "changed"
   const rows = followedRows(n)
   const which = rows === 1 ? "a row you follow" : rows > 1 ? `${count(rows, "row", "rows")} you follow` : "rows you follow"
-  if (n.data?.change === "delete") return { verb, place: which }
-  if (!n.can_open) return { verb, place: UNOPENED_PLACE }
-  const title = n.title || "Untitled"
-  return rows === 1 ? { verb, place: title } : { verb: `${verb} ${which} in`, place: title.split(" in ").pop() || title }
+  if (!t) {
+    if (n.data?.change === "delete") return { verb: change, place: which }
+    if (!n.can_open) return { verb: change, place: UNOPENED_PLACE }
+    const title = n.title || "Untitled"
+    return rows === 1 ? { verb: change, place: title } : { verb: `${change} ${which} in`, place: title.split(" in ").pop() || title }
+  }
+  const verbKeys: Record<string, string> = {
+    added: "noticeRowAdded",
+    deleted: "noticeRowDeleted",
+    "brought back": "noticeRowBroughtBack",
+    moved: "noticeRowMoved",
+    changed: "noticeRowChanged",
+  }
+  const verb = say(t, verbKeys[change] ?? "noticeRowChanged", change)
+  const rowsText = (target?: Words) =>
+    rows === 1
+      ? say(target, "noticeRowYouFollow", "a row you follow")
+      : rows > 1
+        ? say(target, rows === 1 ? "noticeRowFollowOne" : "noticeRowsFollowMany", `${count(rows, "row", "rows")} you follow`, { value0: rows })
+        : say(target, "noticeRowsYouFollowNone", "rows you follow")
+  if (n.data?.change === "delete") return { verb, place: rowsText(t) }
+  if (!n.can_open) return { verb, place: say(t, "noticeUnopenedPlace", UNOPENED_PLACE) }
+  const title = n.title || say(t, "untitled", "Untitled")
+  if (rows === 1) return { verb, place: title }
+  const table = title.split(" in ").pop() || title
+  return {
+    verb,
+    place:
+      rows > 1
+        ? t("noticeRowsChangedInTable", {
+            defaultValue: `${count(rows, "row", "rows")} you follow in ${table}`,
+            value0: rows,
+            value1: table,
+          })
+        : t("noticeRowsChangedInTableNone", {
+            defaultValue: `rows you follow in ${table}`,
+            value0: table,
+          }),
+  }
 }
 
 /** Where a message was, or an agent was asked: its channel, or the conversation, while its reader can open it. */
-function messagePlace(n: NoticeItem): string {
-  if (!n.can_open) return "a conversation you can't open"
-  if (n.resource_kind === "channel") return n.title ? `#${n.title}` : "a channel"
-  return "your conversation"
+function messagePlace(n: NoticeItem, t?: Words): string {
+  if (!n.can_open) return say(t, "noticeConversationCantOpen", "a conversation you can't open")
+  if (n.resource_kind === "channel") return n.title ? `#${n.title}` : say(t, "noticeAChannel", "a channel")
+  return say(t, "noticeYourConversation", "your conversation")
 }
 
 /** The badge a notice carries before an agent's or an app's takes over. */
@@ -385,27 +582,51 @@ const ANSWERED: Record<string, string> = {
   declined: "can't go to",
 }
 
+const ANSWERED_KEYS: Record<string, string> = {
+  accepted: "noticeAnswerAccepted",
+  tentative: "noticeAnswerTentative",
+  declined: "noticeAnswerDeclined",
+}
+
 /** What changed, in a few words: "New time: Tue 21 Oct, 10:00 – 11:00". */
-function changeLine(n: NoticeItem): string {
+function changeLine(n: NoticeItem, t?: Words): string {
   const changed = (n.data?.changed ?? "").split(",").filter(Boolean)
-  if (changed.includes("time")) return `New time: ${eventWhen(n)}`
-  const words: Record<string, string> = { title: "It has a new name.", location: "It's somewhere new.", notes: "Its notes changed.", recurrence: "How it repeats changed." }
-  return changed.map((c) => words[c]).filter(Boolean)[0] ?? eventWhen(n)
+  if (changed.includes("time")) {
+    const when = eventWhen(n)
+    return say(t, "noticeNewTime", `New time: ${when}`, { value0: when })
+  }
+  const words: Record<string, [string, string]> = {
+    title: ["noticeChangedTitle", "It has a new name."],
+    location: ["noticeChangedLocation", "It's somewhere new."],
+    notes: ["noticeChangedNotes", "Its notes changed."],
+    recurrence: ["noticeChangedRecurrence", "How it repeats changed."],
+  }
+  const first = changed.map((c) => words[c]).find(Boolean)
+  return first ? say(t, first[0], first[1]) : eventWhen(n)
 }
 
 /** A calendar notice in words: the event by its title when its reader can open it, else by its day. */
-function calendarWords(n: NoticeItem, actor: UserProfileDataInterface | undefined): NoticeWords {
+function calendarWords(n: NoticeItem, actor: UserProfileDataInterface | undefined, t?: Words): NoticeWords {
   const when = eventWhen(n)
-  const place = n.can_open && n.title ? n.title : when ? `an event on ${when}` : "an event"
+  const place = n.can_open && n.title
+    ? n.title
+    : when
+      ? say(t, "noticeEventOnWhen", `an event on ${when}`, { value0: when })
+      : say(t, "noticeAnEvent", "an event")
   switch (n.kind) {
     case "calendar.invited":
       return n.data?.again === "true"
-        ? { actor, verb: "is waiting for your answer to", place, preview: when }
-        : { actor, verb: "invited you to", place, preview: when }
+        ? { actor, verb: say(t, "noticeWaitingForYourAnswerTo", "is waiting for your answer to"), place, preview: when }
+        : { actor, verb: say(t, "noticeInvitedYouTo", "invited you to"), place, preview: when }
     case "calendar.updated":
-      return { actor, verb: "changed", place, preview: changeLine(n) }
+      return { actor, verb: say(t, "noticeChanged", "changed"), place, preview: changeLine(n, t) }
     case "calendar.cancelled":
-      return { actor, verb: "cancelled", place, preview: "It's no longer on your calendar." }
+      return {
+        actor,
+        verb: say(t, "noticeCancelled", "cancelled"),
+        place,
+        preview: say(t, "noticeNoLongerOnCalendar", "It's no longer on your calendar."),
+      }
   }
   // An answer, to the organiser: from a member, or from a guest invited by
   // email; with another time it proposes (calendar head 4), that time on the
@@ -413,8 +634,21 @@ function calendarWords(n: NoticeItem, actor: UserProfileDataInterface | undefine
   const guest = !n.actor && n.data?.guest_name ? ({ user_uuid: "", user_name: n.data.guest_name } as UserProfileDataInterface) : undefined
   const note = n.data?.note ? `“${n.data.note}”` : ""
   const proposed = bookingWhen(n.data?.proposed_start, n.data?.proposed_end)
-  if (proposed) return { actor: actor ?? guest, verb: "proposed a new time for", place, preview: note ? `${proposed} · ${note}` : proposed }
-  return { actor: actor ?? guest, verb: ANSWERED[n.data?.response ?? ""] ?? "answered", place, preview: note || when }
+  if (proposed) {
+    return {
+      actor: actor ?? guest,
+      verb: say(t, "noticeProposedNewTimeFor", "proposed a new time for"),
+      place,
+      preview: note ? `${proposed} · ${note}` : proposed,
+    }
+  }
+  const response = n.data?.response ?? ""
+  return {
+    actor: actor ?? guest,
+    verb: say(t, ANSWERED_KEYS[response] ?? "noticeAnswered", ANSWERED[response] ?? "answered"),
+    place,
+    preview: note || when,
+  }
 }
 
 /** An event notice's time on the reader's own clock, or its dates for an all-day one. */

@@ -45,15 +45,15 @@ import { cn } from "@/lib/utils/helpers/cn"
 import { ADMIN_GROUP_HUE } from "@/components/admin/adminHues"
 import { SpotPlug } from "@/components/ui/graphics"
 
-const KIND_LABELS: Record<string, string> = {
-    builtin: "Built-in",
-    external: "External",
-    oauth: "OAuth",
+const KIND_LABEL_KEYS: Record<string, string> = {
+    builtin: "appKindBuiltIn",
+    external: "external",
+    oauth: "appKindOAuth",
 }
 
 const KIND_OPTIONS = [
-    { value: "external", label: "External" },
-    { value: "oauth", label: "OAuth" },
+    { value: "external", labelKey: "external" },
+    { value: "oauth", labelKey: "appKindOAuth" },
 ] as const
 
 /**
@@ -98,16 +98,16 @@ export default function AppsCard() {
         const params = new URLSearchParams(window.location.search)
         const oauth = params.get("oauth")
         if (oauth === "success") {
-            toast({ title: "App connected", description: "OAuth authorisation completed." })
+            toast({ title: i18nT("appConnected"), description: i18nT("appConnectedDesc") })
             mutate()
         } else if (oauth === "error") {
-            toast({ title: "Couldn't connect the app", description: "The provider didn't finish the sign-in. Press Connect to try again.", variant: "destructive" })
+            toast({ title: i18nT("appConnectFailed"), description: i18nT("appConnectFailedDesc"), variant: "destructive" })
         }
         if (oauth) {
             const clean = window.location.pathname + "?tab=apps"
             window.history.replaceState({}, document.title, clean)
         }
-    }, [toast, mutate])
+    }, [toast, mutate, i18nT])
 
     // A failure rejects, so the switch springs back and its row says why, once
     // ("Not saved. <why>": InstantSwitch). It also raised a toast of its own
@@ -122,12 +122,12 @@ export default function AppsCard() {
         setBusy(true)
         try {
             await deleteApp(confirmDelete.id)
-            toast({ title: "App removed" })
+            toast({ title: i18nT("appRemoved") })
             setConfirmDelete(null)
             mutate()
             globalMutate("admin-marketplace")
         } catch (e) {
-            toast({ title: `Couldn't remove ${confirmDelete.name}`, description: saidHere(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
+            toast({ title: i18nT("appRemoveFailed", { name: confirmDelete.name }), description: saidHere(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
         } finally {
             setBusy(false)
         }
@@ -176,7 +176,7 @@ export default function AppsCard() {
                         </div>
                     ) : error ? (
                         // Before the empty case: a failed read said "No apps installed yet".
-                        <ErrorState compact subject="the installed apps" detail={apiErrorMessage(error) || undefined} onRetry={() => void mutate()} />
+                        <ErrorState compact subject="the installed apps" subjectKey="errorLoadTheInstalledApps" detail={apiErrorMessage(error) || undefined} onRetry={() => void mutate()} />
                     ) : installedApps.length === 0 ? (
                         <EmptyState
                             illustration={<SpotPlug hue={ADMIN_GROUP_HUE.connections} />}
@@ -270,7 +270,7 @@ function AppRow({
             <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <span className="truncate text-sm font-medium">{app.name}</span>
-                    <span className="text-xs text-muted-foreground">{KIND_LABELS[app.kind] || app.kind}</span>
+                    <span className="text-xs text-muted-foreground">{KIND_LABEL_KEYS[app.kind] ? i18nT(KIND_LABEL_KEYS[app.kind]) : app.kind}</span>
                     {app.kind === "oauth" && (
                         <StatusWord tone={app.is_connected ? "success" : "neutral"} className="text-xs">{app.is_connected ? i18nT("connected") : i18nT("notConnected")}</StatusWord>
                     )}
@@ -294,7 +294,7 @@ function AppRow({
                 <InstantSwitch
                     checked={app.is_enabled}
                     onSave={(v) => onToggle(app, v)}
-                    what={(v) => (v ? `${app.name} is on` : `${app.name} is off`)}
+                    what={(v) => (v ? i18nT("appNameIsOn", { name: app.name }) : i18nT("appNameIsOff", { name: app.name }))}
                     aria-label={i18nT("use2", { value0: (app.name) })}
                     className="mr-1"
                 />
@@ -373,8 +373,8 @@ function AppEditor({ app, onClose, onSaved }: { app?: AppView; onClose: () => vo
         // Said under each field, with the cursor on the first: a toast
         // reading "Name and slug are required" was tied to neither.
         const next: typeof errors = {}
-        if (!name.trim()) next.name = "Give the app a name."
-        if (!isEdit && !slug.trim()) next.slug = "Give it a short name, like giphy."
+        if (!name.trim()) next.name = i18nT("appNameRequired")
+        if (!isEdit && !slug.trim()) next.slug = i18nT("appSlugRequired")
         setErrors(next)
         if (next.name) {
             nameRef.current?.focus()
@@ -450,7 +450,7 @@ function AppEditor({ app, onClose, onSaved }: { app?: AppView; onClose: () => vo
                         />
                     </Field>
                     {!isEdit && (
-                        <Field label={i18nT("shortName")} required error={errors.slug} help="Lowercase, no spaces. It names the app in links.">
+                        <Field label={i18nT("shortName")} required error={errors.slug} help={i18nT("appSlugHelp")}>
                             <Input
                                 ref={slugRef}
                                 value={slug}
@@ -479,7 +479,7 @@ function AppEditor({ app, onClose, onSaved }: { app?: AppView; onClose: () => vo
                                 aria-labelledby={kindLabelId}
                                 value={kind}
                                 onValueChange={setKind}
-                                options={KIND_OPTIONS}
+                                options={KIND_OPTIONS.map((option) => ({ value: option.value, label: i18nT(option.labelKey) }))}
                                 className="w-fit"
                             />
                             <p className="text-xs text-muted-foreground">
@@ -496,19 +496,19 @@ function AppEditor({ app, onClose, onSaved }: { app?: AppView; onClose: () => vo
                     )}
 
                     {!isBuiltin && (
-                        <Field label={i18nT("commandAddress")} help="Where commands are sent, for an external app.">
+                        <Field label={i18nT("commandAddress")} help={i18nT("appHandlerHelp")}>
                             <Input value={handlerUrl} onChange={(e) => setHandlerUrl(e.target.value)} placeholder="https://your-app.example.com/commands…" type="url" inputMode="url" spellCheck={false} autoComplete="off" />
                         </Field>
                     )}
 
                     {/* new-password: a browser must not fill the admin's own
                         saved password into a key field and save it as the app's. */}
-                    <Field label={i18nT("aPIKey")} help={app?.has_api_key ? "A key is saved. Leave this empty to keep it, or paste a new one to replace it." : "Stored encrypted and never shown again."}>
+                    <Field label={i18nT("aPIKey")} help={app?.has_api_key ? i18nT("appApiKeySavedHelp") : i18nT("appApiKeyStoredEncrypted")}>
                         <Input type="password" autoComplete="new-password" value={apiKey} onChange={(e) => setApiKey(e.target.value)} placeholder={app?.has_api_key ? i18nT("saved2") : ""} />
                     </Field>
 
                     {!isBuiltin && (
-                        <Field label={i18nT("signingSecret")} help="Signs what is sent to the app. Leave it empty and one is made for you.">
+                        <Field label={i18nT("signingSecret")} help={i18nT("appSigningSecretHelp")}>
                             <Input type="password" autoComplete="new-password" value={signingSecret} onChange={(e) => setSigningSecret(e.target.value)} />
                         </Field>
                     )}
@@ -518,7 +518,7 @@ function AppEditor({ app, onClose, onSaved }: { app?: AppView; onClose: () => vo
                             <h3 id={`${kindLabelId}-oauth`} className="text-sm font-medium">{i18nT("oAuthSettings")}</h3>
                             <Field label={i18nT("clientID")}><Input value={clientId} onChange={(e) => setClientId(e.target.value)} spellCheck={false} autoComplete="off" /></Field>
                             <div className="grid gap-2">
-                                <Field label={i18nT("clientSecret")} help={app?.has_client_secret ? "A secret is saved. Leave this empty to keep it, or enter a new one to replace it." : "Stored encrypted."}>
+                                <Field label={i18nT("clientSecret")} help={app?.has_client_secret ? i18nT("appClientSecretSavedHelp") : i18nT("appStoredEncrypted")}>
                                     <Input
                                         {...secretReentry.inputProps}
                                         type="password"
@@ -532,7 +532,7 @@ function AppEditor({ app, onClose, onSaved }: { app?: AppView; onClose: () => vo
                             </div>
                             <Field label={i18nT("signInAddress")}><Input value={authUrl} onChange={(e) => setAuthUrl(e.target.value)} placeholder="https://provider.com/oauth/authorize…" type="url" spellCheck={false} autoComplete="off" /></Field>
                             <Field label={i18nT("tokenAddress")}><Input value={tokenUrl} onChange={(e) => setTokenUrl(e.target.value)} placeholder="https://provider.com/oauth/token…" type="url" spellCheck={false} autoComplete="off" /></Field>
-                            <Field label={i18nT("scopes")} help="Separated by commas."><Input value={scopes} onChange={(e) => setScopes(e.target.value)} placeholder={i18nT("readWrite")} spellCheck={false} autoComplete="off" /></Field>
+                            <Field label={i18nT("scopes")} help={i18nT("separatedByCommas")}><Input value={scopes} onChange={(e) => setScopes(e.target.value)} placeholder={i18nT("readWrite")} spellCheck={false} autoComplete="off" /></Field>
                         </section>
                     )}
 
@@ -605,7 +605,7 @@ function AppEditor({ app, onClose, onSaved }: { app?: AppView; onClose: () => vo
                                     const r = await testApp(app.id)
                                     setTestResult(r)
                                 } catch (e) {
-                                    setTestResult({ success: false, message: `The test didn't reach the app. ${saidHere(e, "Check its command address and try again.")}` })
+                                    setTestResult({ success: false, message: i18nT("appTestUnreachable", { reason: saidHere(e, i18nT("appTestCheckAddress")) }) })
                                 } finally {
                                     setTesting(false)
                                 }

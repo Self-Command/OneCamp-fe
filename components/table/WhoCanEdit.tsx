@@ -28,6 +28,12 @@ const CHOICES: { value: EditingMode; label: string; description: string }[] = [
   { value: "managers", label: "Only managers", description: "Its owner and admins edit its rows. Everyone else views and comments." },
 ]
 
+const CHOICE_KEYS: Record<EditingMode, { label: string; description: string }> = {
+  everyone: { label: "tableEditEveryoneLabel", description: "tableEditEveryoneDesc" },
+  people: { label: "tableEditPeopleLabel", description: "tableEditPeopleDesc" },
+  managers: { label: "tableEditManagersLabel", description: "tableEditManagersDesc" },
+}
+
 const TILES: Record<EditingMode, React.ReactNode> = {
   everyone: <Pencil aria-hidden="true" />,
   people: <Users aria-hidden="true" />,
@@ -91,12 +97,25 @@ export function WhoCanEdit({ tableId, editing: given, isPrivate }: { tableId: st
     const narrows = !!change && ((change.general === "comment" && editing.general === "edit") || !!change.remove?.length)
     if (!narrows) return void commit(to, change)
     const chosen = change.remove?.length ?? 0
+    const managersDescription = chosen
+      ? i18nT(chosen === 1 ? "tableWhoEditManagersConfirmOne" : "tableWhoEditManagersConfirmMany", {
+          defaultValue:
+            chosen === 1
+              ? "From now, only its owner and admins edit its rows. Everyone else, the person chosen to edit it too, only views and comments."
+              : `From now, only its owner and admins edit its rows. Everyone else, the ${chosen} people chosen to edit it too, only views and comments.`,
+          value0: chosen,
+        })
+      : i18nT("tableWhoEditManagersConfirmNone", {
+          defaultValue: "From now, only its owner and admins edit its rows. Everyone else only views and comments.",
+        })
     confirm({
       title: i18nT("changeWhoEditsThisTable"),
       description:
         to === "people"
-          ? "From now, everyone but its owner and admins only views and comments, until you choose the people who edit."
-          : `From now, only its owner and admins edit its rows. Everyone else${chosen ? `, the ${chosen === 1 ? "person" : `${chosen} people`} chosen to edit it too,` : ""} only views and comments.`,
+          ? i18nT("tableWhoEditPeopleConfirm", {
+              defaultValue: "From now, everyone but its owner and admins only views and comments, until you choose the people who edit.",
+            })
+          : managersDescription,
       confirmText: i18nT("changeWhoEdits"),
       onConfirm: () => commit(to, change),
     })
@@ -119,7 +138,13 @@ export function WhoCanEdit({ tableId, editing: given, isPrivate }: { tableId: st
     )
   }
   const chosen = new Set(editing.people.map((p) => p.user_id))
-  const choice = CHOICES.find((c) => c.value === mode)!
+  const choices = CHOICES.map((c) => ({
+    ...c,
+    label: i18nT(CHOICE_KEYS[c.value].label, { defaultValue: c.label }),
+    description: i18nT(CHOICE_KEYS[c.value].description, { defaultValue: c.description }),
+  }))
+  const choice = choices.find((c) => c.value === mode)!
+  const roles: ShareRole[] = EDITS.map((r) => ({ ...r, label: i18nT("noticeLevelCanEdit") }))
   return (
     <section className="mb-4 space-y-2" data-who-can-edit={mode}>
       <ShareHeading>{i18nT("whoCanEdit")}</ShareHeading>
@@ -131,7 +156,7 @@ export function WhoCanEdit({ tableId, editing: given, isPrivate }: { tableId: st
         }
         label={choice.label}
         description={choice.description}
-        options={CHOICES}
+        options={choices}
         value={mode}
         onChange={(v) => void choose(v)}
       >
@@ -139,7 +164,7 @@ export function WhoCanEdit({ tableId, editing: given, isPrivate }: { tableId: st
           <div className="mt-3 space-y-1" data-editing-people="">
             <ShareTokenInvite
               search={searchPeople}
-              roles={EDITS}
+              roles={roles}
               defaultRole="edit"
               existing={chosen}
               onInvite={async (picked) => {

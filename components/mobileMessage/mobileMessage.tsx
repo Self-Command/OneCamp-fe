@@ -1,3 +1,4 @@
+"use client"
 
 import { displayNameOf } from "@/lib/personName"
 import { useMessageReactions } from "@/hooks/useMessageReactions"
@@ -35,6 +36,7 @@ import { RelayedAvatar } from "@/components/message/relayedAvatar";
 import { RelayedPersonCard } from "@/components/message/relayedPersonCard";
 import { PrincipalTag } from "@/components/ui/principalTag";
 import { clockTime } from "@/lib/utils/date/clock";
+import { useTranslation } from "@/lib/utils/i18n";
 
 interface mobileMessageProps {
     userInfo: UserProfileDataInterface
@@ -62,7 +64,7 @@ interface mobileMessageProps {
 }
 
 export const MobileMessage = memo(({  userInfo, grpId, docId, isAdmin, deleteMessage, chatMessageUUID, content, rawReactions, addReaction, removeReaction, updateMessage, chatUUID, channelUUID, postUUID, commentUUID, attachments, getMediaUrl, forwardedMessage, replyMessage, createdAt, continued = false}: mobileMessageProps) => {
-
+    const { t: i18nT } = useTranslation();
 
     const dispatch = useDispatch();
 
@@ -351,7 +353,7 @@ export const MobileMessage = memo(({  userInfo, grpId, docId, isAdmin, deleteMes
                             editorContentClassName="overflow-auto "
                             output="html"
                             content={edit.draft ?? body}
-                            placeholder={"Edit message…"}
+                            placeholder={i18nT("editMessage")}
                             editable={isMessageEditEnabled}
                             PrimaryButtonIcon={Check}
                             buttonOnclick={() => edit.finish(updatedTextRef.current)}

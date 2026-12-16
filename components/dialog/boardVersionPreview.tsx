@@ -88,7 +88,7 @@ export function BoardVersionPreview({ boardId, snapshotId }: { boardId: string; 
   const notHere = isError && !version ? notOnThisServerYet(apiErrorStatus(isError), isError, "Previewing a version") : undefined
   if (notHere) return <p className={CALM_LINE}>{notHere}</p>
   if ((isError && !version) || drawn === "failed") {
-    return <ErrorState compact subject="this version" detail={drawn === "failed" ? undefined : refusalReason(isError)} onRetry={() => (drawn === "failed" ? setAttempt((n) => n + 1) : void mutate())} />
+    return <ErrorState compact subject="this version" subjectKey="errorLoadThisVersion" detail={drawn === "failed" ? undefined : refusalReason(isError)} onRetry={() => (drawn === "failed" ? setAttempt((n) => n + 1) : void mutate())} />
   }
   if (version && version.elements.length === 0) {
     return <p className={CALM_LINE}>{i18nT("nothingWasOnTheBoard")}</p>

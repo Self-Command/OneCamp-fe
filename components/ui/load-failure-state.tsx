@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n"
 import type * as React from "react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
@@ -8,6 +9,23 @@ import { SpotError } from "@/components/ui/graphics/spots"
 import { SpotShieldLock } from "@/components/auth/authSpots"
 import { failureWords, loadFailure, useSaysLoadFailure, type LoadFailure } from "@/lib/http/loadFailure"
 import { cn } from "@/lib/utils/helpers/cn"
+
+const NOUN_KEYS: Record<string, string> = {
+  backlog: "nounBacklog",
+  board: "nounWhiteboard",
+  call: "nounCall",
+  channel: "nounChannel",
+  chart: "nounChart",
+  conversation: "nounConversation",
+  doc: "nounDoc",
+  goal: "nounGoal",
+  project: "nounProject",
+  recording: "nounRecording",
+  "shared board": "nounSharedWhiteboard",
+  table: "nounTable",
+  task: "nounTask",
+  workflow: "nounWorkflow",
+}
 
 /** The way back from something that isn't on screen: a link, or a button (Close, in a panel). */
 export type WayBack = { label: string; href: string } | { label: string; onClick: () => void }
@@ -66,13 +84,21 @@ export function LoadFailureState({
   headingLevel = 2,
   className,
 }: LoadFailureStateProps) {
+  const { t: i18nT } = useTranslation()
   const which = kind ?? loadFailure(error)
+  const nounWords = NOUN_KEYS[noun] ? i18nT(NOUN_KEYS[noun], { defaultValue: noun }) : noun
   // Said here, so the read's toast stays quiet (ErrorState says it for failed).
   useSaysLoadFailure(which !== "failed")
   if (which === "failed") {
     return (
       <div data-load-failure="failed" className={cn(FRAME, className)}>
-        <ErrorState subject={`this ${noun}`} onRetry={onRetry} retrying={retrying} />
+        <ErrorState
+          subject={`this ${noun}`}
+          subjectKey="errorLoadThisThing"
+          subjectParams={{ value0: nounWords }}
+          onRetry={onRetry}
+          retrying={retrying}
+        />
       </div>
     )
   }
@@ -92,8 +118,8 @@ export function LoadFailureState({
       <div data-load-failure="no-access" className={cn(FRAME, className)}>
         <EmptyState
           illustration={<SpotShieldLock />}
-          title={failureWords("no-access", noun).title}
-          description={noAccessDetail ?? failureWords("no-access", noun).detail}
+          title={failureWords("no-access", nounWords, i18nT).title}
+          description={noAccessDetail ?? failureWords("no-access", nounWords, i18nT).detail}
           headingLevel={headingLevel}
           action={requestAccess ?? way}
         />
@@ -104,8 +130,8 @@ export function LoadFailureState({
     <div data-load-failure="gone" className={cn(FRAME, className)}>
       <EmptyState
         illustration={<SpotError />}
-        title={failureWords("gone", noun).title}
-        description={goneDetail ?? failureWords("gone", noun).detail}
+        title={failureWords("gone", nounWords, i18nT).title}
+        description={goneDetail ?? failureWords("gone", nounWords, i18nT).detail}
         headingLevel={headingLevel}
         action={way}
       />

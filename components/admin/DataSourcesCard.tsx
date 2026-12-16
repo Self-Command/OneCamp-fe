@@ -116,6 +116,7 @@ const DataSourcesCard = () => {
           <ErrorState
             compact
             subject="the data sources"
+            subjectKey="errorLoadTheDataSources"
             detail={apiErrorMessage(isError, "Try again in a moment.")}
             onRetry={() => void mutate()}
           />

@@ -1,10 +1,12 @@
+"use client"
+
 import { useMedia } from "@/context/MediaQueryContext"
 import { ChevronRight } from "@/lib/icons"
 import { cn } from "@/lib/utils/helpers/cn"
 import { ThreadParticipants, ThreadParticipant } from "@/components/message/threadParticipants"
-import { RollingCount } from "@/components/message/rollingCount"
 import { formatTimeForReplyCount } from "@/lib/utils/date/formatTimeForReplyCount"
 import { clockTime } from "@/lib/utils/date/clock"
+import { useTranslation } from "@/lib/utils/i18n"
 
 interface MessageReplyCountProps {
     replyCount?: number
@@ -39,6 +41,7 @@ export const MessageReplyCount = ({
     participants,
     open = false,
 }: MessageReplyCountProps) => {
+    const { t: i18nT } = useTranslation()
     const { isDesktop } = useMedia()
 
     if (!replyCount || !lastCommentCreatedAt) return null
@@ -48,9 +51,9 @@ export const MessageReplyCount = ({
         <>
             {participants && participants.length > 0 && <ThreadParticipants participants={participants} />}
             <span className="font-semibold text-brand-text">
-                <RollingCount value={replyCount} /> {replyCount === 1 ? "reply" : "replies"}
+                {i18nT(replyCount === 1 ? "replyCountOne" : "replyCountMany", { value0: replyCount })}
             </span>
-            {last && <span className="text-meta tabular-nums text-ink-3">Last reply {last}</span>}
+            {last && <span className="text-meta tabular-nums text-ink-3">{i18nT("lastReplyWithTime", { value0: last })}</span>}
         </>
     )
 
@@ -70,7 +73,7 @@ export const MessageReplyCount = ({
             >
                 {content}
                 <span className="flex items-center gap-0.5 text-meta text-ink-3 opacity-0 transition-opacity duration-[140ms] group-hover/thread:opacity-100 group-focus-visible/thread:opacity-100 [@media(hover:none)]:opacity-100 [@media(hover:none)]:pointer-events-auto">
-                    View thread <ChevronRight className="size-3.5" aria-hidden="true" />
+                    {i18nT("viewThread")} <ChevronRight className="size-3.5" aria-hidden="true" />
                 </span>
             </button>
         )

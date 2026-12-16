@@ -225,7 +225,7 @@ export function PlanWeek({ phone, post, events, blockTime, toast, goTo, onLayer,
     const line = plan && items.length ? planLine(plan) : "";
     const { EmptyState, ErrorState, SkeletonRows } = ui;
     const body: ReactNode = failed ? (
-        <ErrorState compact subject="a plan for your week" detail="Nothing was added. This is usually a connection problem: try again in a moment." onRetry={() => (setFailed(false), setTries((n) => n + 1))} />
+        <ErrorState compact subject="a plan for your week" subjectKey="errorLoadAPlanForYourWeek" detail="Nothing was added. This is usually a connection problem: try again in a moment." detailKey="errorLoadNothingWasAddedThisIsUsuallyAConnectionProblemTryAgainInAMoment" onRetry={() => (setFailed(false), setTries((n) => n + 1))} />
     ) : !plan ? (
         <div role="status" aria-label={i18nT("planningYourWeek")} data-plan-loading="" className="px-2 py-1">
             <SkeletonRows rows={3} avatar={false} />
@@ -264,7 +264,18 @@ export function PlanWeek({ phone, post, events, blockTime, toast, goTo, onLayer,
                                 </p>
                                 <p className="text-meta text-ink-3">{it.reason}</p>
                             </div>
-                            <Button variant="ghost" size="icon-sm" aria-label={`${it.kept ? "Remove" : "Keep"} ${it.task_name}`} title={it.kept ? i18nT("removeFromThePlan") : i18nT("keepInThePlan")} disabled={busy} onClick={() => toggle(it)}>
+                            <Button
+                                variant="ghost"
+                                size="icon-sm"
+                                aria-label={
+                                    it.kept
+                                        ? i18nT("planRemoveItemAria", { defaultValue: `Remove ${it.task_name}`, value0: it.task_name })
+                                        : i18nT("planKeepItemAria", { defaultValue: `Keep ${it.task_name}`, value0: it.task_name })
+                                }
+                                title={it.kept ? i18nT("removeFromThePlan") : i18nT("keepInThePlan")}
+                                disabled={busy}
+                                onClick={() => toggle(it)}
+                            >
                                 {it.kept ? <X /> : <Plus />}
                             </Button>
                         </li>
@@ -298,7 +309,9 @@ export function PlanWeek({ phone, post, events, blockTime, toast, goTo, onLayer,
     // Beside the grid, the focus goes into the plan as it opens (a phone's drawer takes it itself).
     const head = useRef<HTMLHeadingElement>(null);
     useEffect(() => void head.current?.focus({ preventScroll: true }), []);
-    const title = plan ? `Plan for the week of ${week}` : "Plan my week";
+    const title = plan
+        ? i18nT("planWeekOf", { defaultValue: `Plan for the week of ${week}`, value0: week })
+        : i18nT("planMyWeek");
 
     if (phone) {
         return (
@@ -395,7 +408,11 @@ function Ghost({
             <span className="block truncate text-micro text-ink-3">{it.reason}</span>
             <button
                 type="button"
-                aria-label={`${it.kept ? "Remove" : "Keep"} ${it.task_name}`}
+                aria-label={
+                    it.kept
+                        ? i18nT("planRemoveItemAria", { defaultValue: `Remove ${it.task_name}`, value0: it.task_name })
+                        : i18nT("planKeepItemAria", { defaultValue: `Keep ${it.task_name}`, value0: it.task_name })
+                }
                 className="absolute right-0.5 top-0.5 grid size-5 place-items-center rounded text-ink-3 hover:bg-sunken hover:text-ink focus-visible:ring-2 focus-visible:ring-brand [&_svg]:size-3.5"
                 onClick={onToggle}
             >

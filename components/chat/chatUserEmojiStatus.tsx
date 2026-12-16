@@ -1,4 +1,6 @@
 
+"use client";
+
 import {useState} from "react";
 import {useEmojiMartData} from "@/hooks/reactions/useEmojiMartData";
 import {useSelector} from "react-redux";
@@ -11,8 +13,10 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 
 import {UserEmojiInterface} from "@/store/slice/userSlice";
 import {useStatusIsExpired} from "@/hooks/useStatusIsExpired";
+import {useTranslation} from "@/lib/utils/i18n";
 
 export const ChatUserEmojiStatus = ({userUUID}: {userUUID: string}) => {
+    const { t: i18nT } = useTranslation();
 
     const emojiData = useEmojiMartData()
     const [isPopoverOpen, setIsPopoverOpen] = useState(false)
@@ -58,7 +62,7 @@ export const ChatUserEmojiStatus = ({userUUID}: {userUUID: string}) => {
                     <PopoverTrigger asChild>
                         <button
                             className="inline-flex items-center space-x-1 p-1 rounded-sm transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-                            aria-label={`User status: ${statusMessage}`}
+                            aria-label={i18nT("userStatusAria", { value0: statusMessage ?? "" })}
                             onClick={(e) => {
                                     e.preventDefault()
                                     e.stopPropagation()
@@ -66,7 +70,7 @@ export const ChatUserEmojiStatus = ({userUUID}: {userUUID: string}) => {
                                 }
                             }
                         >
-              <span role="img" aria-label="Status emoji" className="text-sm">
+              <span role="img" aria-label={i18nT("chatStatusEmoji")} className="text-sm">
                 {emojiInfo.skins[0].native}
               </span>
                         </button>
@@ -88,9 +92,9 @@ export const ChatUserEmojiStatus = ({userUUID}: {userUUID: string}) => {
                     <TooltipTrigger asChild>
                         <button
                             className="inline-flex items-center space-x-1 p-1 rounded-sm transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-                            aria-label={`User status: ${statusMessage}`}
+                            aria-label={i18nT("userStatusAria", { value0: statusMessage ?? "" })}
                         >
-              <span role="img" aria-label="Status emoji" className="text-sm">
+              <span role="img" aria-label={i18nT("chatStatusEmoji")} className="text-sm">
                 {emojiInfo.skins[0].native}
               </span>
                         </button>

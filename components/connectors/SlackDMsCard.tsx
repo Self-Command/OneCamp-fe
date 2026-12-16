@@ -66,13 +66,12 @@ const READ_STATE: Record<string, { label: string; tone: StateTone; pulse?: boole
 }
 
 /** What a member's read brings and who sees it, in full: said before any token is asked for. */
-const WHAT_COMES = (
-  <>
-    Your team&apos;s Slack came across without anyone&apos;s DMs. Bring yours with your own Slack token: your DMs, group DMs
-    and the private channels you&apos;re in. The other people&apos;s messages in them come across too, and each conversation
-    stays private: only the people in it can see it.
-  </>
-)
+function SlackDmsPrivacyNote() {
+  const { t: i18nT } = useTranslation()
+  return <>{i18nT("slackDmsPrivacyNote")}</>
+}
+
+const WHAT_COMES = <SlackDmsPrivacyNote />
 
 /** "9 DMs, 3 group DMs and 2 private channels". Pure. */
 export function conversationsLine(read: { dms?: number; mpims?: number; groups?: number }): string {

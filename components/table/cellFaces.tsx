@@ -69,6 +69,8 @@ export interface CellContext {
   relationFaces?: typeof RelationFace | null
   /** Opens a linked call (the tables page's); without it, a call's chip is its name. */
   openCall?: (id: string) => void
+  /** The official translator, for state phrases the grid draws in place. */
+  i18nT?: (key: string, options?: { defaultValue?: string; value0?: string | number }) => string
 }
 
 export const CELL_PAD = "px-3"
@@ -193,13 +195,20 @@ export function selectMarkup({
       })}
       {more > 0 ? <span className="chip h-[22px] shrink-0 text-ink-2">+{more}</span> : null}
       {selected.length === 0 && !readOnly ? (
-        <span className="text-ui text-ink-3 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 [@media(hover:none)]:pointer-events-auto">Select…</span>
+        <span className="text-ui text-ink-3 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 [@media(hover:none)]:pointer-events-auto">
+          {ctx.i18nT ? ctx.i18nT("select", { defaultValue: "Select…" }) : "Select…"}
+        </span>
       ) : null}
     </span>
   )
   if (readOnly) {
     return (
-      <div data-cell={cellId} tabIndex={-1} className={cn("flex h-full items-center", CELL_PAD, FOCUS)} aria-label={`${field.name}: ${selected.join(", ") || "none"}`}>
+      <div
+        data-cell={cellId}
+        tabIndex={-1}
+        className={cn("flex h-full items-center", CELL_PAD, FOCUS)}
+        aria-label={`${field.name}: ${selected.join(", ") || (ctx.i18nT ? ctx.i18nT("tableNone", { defaultValue: "none" }) : "none")}`}
+      >
         {body}
       </div>
     )
@@ -209,7 +218,7 @@ export function selectMarkup({
       type="button"
       data-cell={cellId}
       data-rest={live ? undefined : ""}
-      aria-label={`${field.name}: ${selected.length ? selected.join(", ") : "none chosen"}`}
+      aria-label={`${field.name}: ${selected.length ? selected.join(", ") : ctx.i18nT ? ctx.i18nT("tableNoneChosen", { defaultValue: "none chosen" }) : "none chosen"}`}
       className={cn("flex h-full w-full items-center text-left", CELL_PAD, FOCUS)}
     >
       {body}
@@ -223,7 +232,21 @@ export function selectMarkup({
  * this one; overdue in danger-ink when the column's format says it is a due
  * date; a calendar glyph at the right edge on hover. Pure.
  */
-export function dateMarkup({ field, text: saved, cellId, readOnly, live = false }: { field: TableField; text: string; cellId: string; readOnly?: boolean; live?: boolean }) {
+export function dateMarkup({
+  field,
+  text: saved,
+  cellId,
+  readOnly,
+  live = false,
+  i18nT,
+}: {
+  field: TableField
+  text: string
+  cellId: string
+  readOnly?: boolean
+  live?: boolean
+  i18nT?: (key: string, options?: { defaultValue?: string; value0?: string | number }) => string
+}) {
   const day = dayOf(saved)
   const due = parseFieldConfig(field).due === true
   const overdue = due && !!day && day < new Date(new Date().toDateString())
@@ -240,7 +263,7 @@ export function dateMarkup({ field, text: saved, cellId, readOnly, live = false 
       type="button"
       data-cell={cellId}
       data-rest={live ? undefined : ""}
-      aria-label={`${field.name}: ${day ? shortDate(day) : "no date"}`}
+      aria-label={`${field.name}: ${day ? shortDate(day) : i18nT ? i18nT("tableNoDate", { defaultValue: "no date" }) : "no date"}`}
       className={cn("group/date flex h-full w-full items-center gap-1.5 text-left text-ui", CELL_PAD, FOCUS)}
     >
       {text}
@@ -364,12 +387,18 @@ export function textLook(field: TableField, local: string, savedText: string, ct
           : null
   const title = invalid
     ? isNumber
-      ? "Not a number"
+      ? ctx.i18nT
+        ? ctx.i18nT("notANumber")
+        : "Not a number"
       : "error" in parsed
         ? parsed.error
         : type === "url"
-          ? "This isn't a web address"
-          : "This isn't an email address"
+          ? ctx.i18nT
+            ? ctx.i18nT("thisIsnTAWebAddress", { defaultValue: "This isn't a web address" })
+            : "This isn't a web address"
+          : ctx.i18nT
+            ? ctx.i18nT("thisIsnTAnEmail")
+            : "This isn't an email address"
     : undefined
 
   // What reads at rest, over the control.
@@ -395,7 +424,7 @@ export function textLook(field: TableField, local: string, savedText: string, ct
       atRest = (
         <span className="flex min-w-0 items-center gap-2">
           <span className="truncate">{local}</span>
-          <span className="shrink-0 text-meta text-ink-3">Edit in full</span>
+          <span className="shrink-0 text-meta text-ink-3">{ctx.i18nT ? ctx.i18nT("editInFull") : "Edit in full"}</span>
         </span>
       )
     } else if (!ctx.panel && local.trim()) {
@@ -411,7 +440,7 @@ export function textLook(field: TableField, local: string, savedText: string, ct
             target="_blank"
             rel="noopener noreferrer"
             tabIndex={-1}
-            aria-label={`Open ${urlHost(local)}`}
+            aria-label={ctx.i18nT ? ctx.i18nT("tableOpenUrl", { defaultValue: `Open ${urlHost(local)}`, value0: urlHost(local) }) : `Open ${urlHost(local)}`}
             className="pointer-events-auto shrink-0 text-ink-3 opacity-0 transition-opacity hover:text-ink group-hover/cell:opacity-100 group-focus-within/cell:opacity-100 [@media(hover:none)]:opacity-100 [@media(hover:none)]:pointer-events-auto"
           >
             {iconMarkup(ArrowUpRight, { className: "size-3" })}
@@ -424,7 +453,12 @@ export function textLook(field: TableField, local: string, savedText: string, ct
       <span className="flex min-w-0 items-center gap-1">
         <span className="truncate text-ink">{local}</span>
         {href ? (
-          <a href={href} tabIndex={-1} aria-label={`Write to ${local}`} className="pointer-events-auto shrink-0 text-ink-3 opacity-0 transition-opacity hover:text-ink group-hover/cell:opacity-100 group-focus-within/cell:opacity-100 [@media(hover:none)]:opacity-100 [@media(hover:none)]:pointer-events-auto">
+          <a
+            href={href}
+            tabIndex={-1}
+            aria-label={ctx.i18nT ? ctx.i18nT("tableWriteTo", { defaultValue: `Write to ${local}`, value0: local }) : `Write to ${local}`}
+            className="pointer-events-auto shrink-0 text-ink-3 opacity-0 transition-opacity hover:text-ink group-hover/cell:opacity-100 group-focus-within/cell:opacity-100 [@media(hover:none)]:opacity-100 [@media(hover:none)]:pointer-events-auto"
+          >
             {iconMarkup(Mail, { className: "size-3" })}
           </a>
         ) : null}
@@ -439,7 +473,7 @@ export function textLook(field: TableField, local: string, savedText: string, ct
           <a
             href={href}
             tabIndex={-1}
-            aria-label={`Call ${local}`}
+            aria-label={ctx.i18nT ? ctx.i18nT("tableCall", { defaultValue: `Call ${local}`, value0: local }) : `Call ${local}`}
             data-call-button=""
             className="pointer-events-auto -mr-1.5 inline-flex size-7 shrink-0 items-center justify-center rounded-md text-ink-3 opacity-0 transition-opacity hover:bg-hover hover:text-ink group-hover/cell:opacity-100 group-focus-within/cell:opacity-100 [@media(hover:none)]:opacity-100 [@media(hover:none)]:pointer-events-auto"
           >
@@ -591,7 +625,11 @@ export function computedMarkup(field: TableField, cellId: string, ctx: CellConte
       return <div {...reach} className={base} />
     case "checkbox":
       return (
-        <div {...reach} className={cn(base, !ctx.panel && "justify-center")} aria-label={shown.checked ? "Yes" : "No"}>
+        <div
+          {...reach}
+          className={cn(base, !ctx.panel && "justify-center")}
+          aria-label={shown.checked ? (ctx.i18nT ? ctx.i18nT("yes") : "Yes") : ctx.i18nT ? ctx.i18nT("no") : "No"}
+        >
           {shown.checked && iconMarkup(Check, { className: "size-4 text-ink-2" })}
         </div>
       )
@@ -644,7 +682,7 @@ export function restCell({ field, value, cellId, primary, readOnly, ctx }: Omit<
     return (
       <div data-cell={cellId} tabIndex={-1} data-rest={fixed ? undefined : ""} className={cn("h-full", FOCUS)}>
         {faces ? (
-          faces.relationMarkup({ refs, room: chipRoom(ctx, true), readOnly: fixed, people, openCall: ctx.openCall, add: fixed ? null : faces.relationAdd(refs, people) })
+          faces.relationMarkup({ refs, room: chipRoom(ctx, true), readOnly: fixed, people, openCall: ctx.openCall, i18nT: ctx.i18nT, add: fixed ? null : faces.relationAdd(refs, people, ctx.i18nT) })
         ) : refs.length > 0 ? (
           // A linked cell never reads as unlinked while its chips' chunk comes (DB-29): a pill where they will be.
           <div className="flex h-full items-center px-3">
@@ -654,7 +692,7 @@ export function restCell({ field, value, cellId, primary, readOnly, ctx }: Omit<
       </div>
     )
   }
-  if (field.type === "date") return dateMarkup({ field, text: typeof value === "string" ? value : "", cellId, readOnly })
+  if (field.type === "date") return dateMarkup({ field, text: typeof value === "string" ? value : "", cellId, readOnly, i18nT: ctx.i18nT })
   const savedText = savedTextOf(field, value)
   return textMarkup({ field, cellId, primary, readOnly, ctx, local: savedText, look: textLook(field, savedText, savedText, ctx) })
 }

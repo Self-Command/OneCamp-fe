@@ -41,6 +41,23 @@ export function DocTreeSkeleton({ rows = 3, room }: { rows?: number; room?: bool
 }
 
 /** Keeps a chunk that failed to load inside the section, with a way to try again. */
+function TreeLoadFailed({ onRetry }: { onRetry: () => void }) {
+  const { t: i18nT } = useTranslation()
+  return (
+    <div className="flex h-7 items-center gap-1 px-2 text-2xs text-ink-3">
+      <span className="truncate">{i18nT("docsLoadFailed")}</span>
+      <SaysLoadFailure />
+      <button
+        type="button"
+        onClick={onRetry}
+        className="font-medium text-ink-2 underline-offset-2 hover:underline"
+      >
+        {i18nT("tryAgain")}
+      </button>
+    </div>
+  )
+}
+
 class TreeLoadBoundary extends React.Component<{ children: React.ReactNode }, { failed: boolean; attempt: number }> {
   state = { failed: false, attempt: 0 }
   static getDerivedStateFromError() {
@@ -49,20 +66,12 @@ class TreeLoadBoundary extends React.Component<{ children: React.ReactNode }, { 
   render() {
     if (!this.state.failed) return <React.Fragment key={this.state.attempt}>{this.props.children}</React.Fragment>
     return (
-      <div className="flex h-7 items-center gap-1 px-2 text-2xs text-ink-3">
-        <span className="truncate">Couldn&apos;t load your docs.</span>
-        <SaysLoadFailure />
-        <button
-          type="button"
-          onClick={() => {
-            DocsTreeGroups = loadGroups()
-            this.setState((s) => ({ failed: false, attempt: s.attempt + 1 }))
-          }}
-          className="font-medium text-ink-2 underline-offset-2 hover:underline"
-        >
-          Try again
-        </button>
-      </div>
+      <TreeLoadFailed
+        onRetry={() => {
+          DocsTreeGroups = loadGroups()
+          this.setState((s) => ({ failed: false, attempt: s.attempt + 1 }))
+        }}
+      />
     )
   }
 }

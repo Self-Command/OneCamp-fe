@@ -280,7 +280,7 @@ const UserCard = () => {
   // match"); nobody matches; or nobody at all.
   let state: ReactNode = undefined
   if (allUsers.length === 0 && userList.isError) {
-    state = <ErrorState subject="members" onRetry={() => void userList.mutate()} />
+    state = <ErrorState subject="members" subjectKey="members" onRetry={() => void userList.mutate()} />
   } else if (!initialLoading && filteredUsers.length === 0) {
     if (shownQuery && hasMore) {
       state = userList.isError ? (

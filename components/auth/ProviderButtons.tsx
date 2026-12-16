@@ -17,9 +17,10 @@ import { Building2, LoaderCircle } from "@/lib/icons"
 import { authControl } from "@/components/auth/AuthShell"
 import { Button } from "@/components/ui/button"
 import authService from "@/services/auth/AuthService"
-import { SIGN_IN_LABELS } from "@/lib/auth/signInHints"
+import { SIGN_IN_LABEL_KEYS, SIGN_IN_LABELS } from "@/lib/auth/signInHints"
 import { cn } from "@/lib/utils/helpers/cn"
 import { GoogleMark } from "@/components/ui/graphics/GoogleMark"
+import { useTranslation } from "@/lib/utils/i18n"
 
 /** GitHub's mark, in ink (it is a one-colour mark). */
 export function GitHubMark() {
@@ -53,6 +54,7 @@ interface OAuthButtonsProps {
  * still the whole "Continue with …" (the words a hint points at).
  */
 export function OAuthButtons({ google, github, disabled, busy, onGoogle, onGithub }: OAuthButtonsProps) {
+  const { t: i18nT } = useTranslation()
   const both = google && github
   const spinner = <LoaderCircle className="animate-spin" aria-hidden="true" />
   return (
@@ -64,10 +66,10 @@ export function OAuthButtons({ google, github, disabled, busy, onGoogle, onGithu
           className={cn(providerButton, !both && "auth-wide")}
           disabled={disabled}
           onClick={onGoogle}
-          aria-label={SIGN_IN_LABELS.google}
+          aria-label={i18nT(SIGN_IN_LABEL_KEYS.google, { defaultValue: SIGN_IN_LABELS.google })}
         >
           {busy ? spinner : <GoogleMark className="auth-mark" data-provider-mark="google" />}
-          {both ? "Google" : SIGN_IN_LABELS.google}
+          {both ? "Google" : i18nT(SIGN_IN_LABEL_KEYS.google, { defaultValue: SIGN_IN_LABELS.google })}
         </Button>
       )}
       {github && (
@@ -77,10 +79,10 @@ export function OAuthButtons({ google, github, disabled, busy, onGoogle, onGithu
           className={cn(providerButton, !both && "auth-wide")}
           disabled={disabled}
           onClick={onGithub}
-          aria-label={SIGN_IN_LABELS.github}
+          aria-label={i18nT(SIGN_IN_LABEL_KEYS.github, { defaultValue: SIGN_IN_LABELS.github })}
         >
           {busy ? spinner : <GitHubMark />}
-          {both ? "GitHub" : SIGN_IN_LABELS.github}
+          {both ? "GitHub" : i18nT(SIGN_IN_LABEL_KEYS.github, { defaultValue: SIGN_IN_LABELS.github })}
         </Button>
       )}
     </>
@@ -93,19 +95,24 @@ export function OAuthButtons({ google, github, disabled, busy, onGoogle, onGithu
  * names (unless both kinds are on, when each says which).
  */
 export function EnterpriseSSOButtons({ oidc, saml, disabled }: { oidc: boolean; saml: boolean; disabled: boolean }) {
+  const { t: i18nT } = useTranslation()
   const both = oidc && saml
   return (
     <>
       {oidc && (
         <Button variant="secondary" size="lg" className={cn(providerButton, "auth-wide")} disabled={disabled} onClick={() => authService.loginWithOIDC()}>
           <Building2 aria-hidden="true" />
-          {both ? SIGN_IN_LABELS.oidc : SIGN_IN_LABELS.sso}
+          {both
+            ? i18nT(SIGN_IN_LABEL_KEYS.oidc, { defaultValue: SIGN_IN_LABELS.oidc })
+            : i18nT(SIGN_IN_LABEL_KEYS.sso, { defaultValue: SIGN_IN_LABELS.sso })}
         </Button>
       )}
       {saml && (
         <Button variant="secondary" size="lg" className={cn(providerButton, "auth-wide")} disabled={disabled} onClick={() => authService.loginWithSAML()}>
           <Building2 aria-hidden="true" />
-          {both ? SIGN_IN_LABELS.saml : SIGN_IN_LABELS.sso}
+          {both
+            ? i18nT(SIGN_IN_LABEL_KEYS.saml, { defaultValue: SIGN_IN_LABELS.saml })
+            : i18nT(SIGN_IN_LABEL_KEYS.sso, { defaultValue: SIGN_IN_LABELS.sso })}
         </Button>
       )}
     </>

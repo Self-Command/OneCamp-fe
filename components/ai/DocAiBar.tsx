@@ -54,7 +54,11 @@ import {
 } from "@/lib/icons"
 import {
   DOC_AI_ACTIONS,
+  DOC_AI_ACTION_KEYS,
+  DOC_AI_GROUP_KEYS,
+  DOC_AI_LANGUAGE_KEYS,
   DOC_AI_LANGUAGES,
+  DOC_AI_TONE_KEYS,
   DOC_AI_TONES,
   STILL_WRITING_MS,
   matchOffer,
@@ -288,20 +292,28 @@ export default function DocAiBar({ editor, docId, request, sheet = false }: DocA
   // What the bar offers, narrowed to what was typed, with the typed words first.
   const options: Option[] = React.useMemo(() => {
     if (view === "tone") {
-      return DOC_AI_TONES.filter((t) => t.label.toLowerCase().includes(query.trim().toLowerCase())).map((t) => ({
-        key: `tone:${t.id}`,
-        label: t.label,
-        icon: SlidersHorizontal,
-        pick: () => start("tone", { tone: t.id }),
-      }))
+      const q = query.trim().toLowerCase()
+      return DOC_AI_TONES.map((t) => ({ ...t, shown: i18nT(DOC_AI_TONE_KEYS[t.id], { defaultValue: t.label }) }))
+        .filter((t) => t.label.toLowerCase().includes(q) || t.shown.toLowerCase().includes(q))
+        .map((t) => ({
+          key: `tone:${t.id}`,
+          label: t.shown,
+          icon: SlidersHorizontal,
+          pick: () => start("tone", { tone: t.id }),
+        }))
     }
     if (view === "language") {
       const q = query.trim()
-      const known = DOC_AI_LANGUAGES.filter((l) => l.toLowerCase().startsWith(q.toLowerCase()))
-      const typed = q && !known.some((l) => l.toLowerCase() === q.toLowerCase()) ? [q] : []
+      const shownOf = (l: string) => {
+        const key = DOC_AI_LANGUAGE_KEYS[l as keyof typeof DOC_AI_LANGUAGE_KEYS]
+        return key ? i18nT(key, { defaultValue: l }) : l
+      }
+      const matches = (l: string) => l.toLowerCase().startsWith(q.toLowerCase()) || shownOf(l).toLowerCase().startsWith(q.toLowerCase())
+      const known = DOC_AI_LANGUAGES.filter(matches)
+      const typed = q && !DOC_AI_LANGUAGES.some((l) => l.toLowerCase() === q.toLowerCase() || shownOf(l).toLowerCase() === q.toLowerCase()) ? [q] : []
       return [...typed, ...known].map((l) => ({
         key: `lang:${l}`,
-        label: l,
+        label: shownOf(l),
         icon: Languages,
         pick: () => start("translate", { language: l }),
       }))
@@ -316,7 +328,12 @@ export default function DocAiBar({ editor, docId, request, sheet = false }: DocA
       const action = typedAction(typed, { hasSelection, docEmpty, askMode: askMode || readOnly, scattered })
       out.push({
         key: "typed",
-        label: action === "ask" ? `Ask: ${typed}` : action === "edit" ? `Edit: ${typed}` : `Write: ${typed}`,
+        label:
+          action === "ask"
+            ? i18nT("docAiAskTyped", { defaultValue: `Ask: ${typed}`, value0: typed })
+            : action === "edit"
+              ? i18nT("docAiEditTyped", { defaultValue: `Edit: ${typed}`, value0: typed })
+              : i18nT("docAiWriteTyped", { defaultValue: `Write: ${typed}`, value0: typed }),
         icon: action === "ask" ? MessageSquareText : Sparkles,
         pick: () => start(action, { prompt: typed }),
       })
@@ -325,13 +342,19 @@ export default function DocAiBar({ editor, docId, request, sheet = false }: DocA
       for (const a of g.actions) {
         out.push({
           key: a.id,
-          group: g.group,
+          group: DOC_AI_GROUP_KEYS[g.group] ? i18nT(DOC_AI_GROUP_KEYS[g.group], { defaultValue: g.group }) : g.group,
           label:
             a.id === "draft_from_tasks" && project
-              ? `Draft from ${project.name}'s open tasks (${project.open_tasks})`
+              ? i18nT("docAiDraftFromProjectTasks", {
+                  defaultValue: `Draft from ${project.name}'s open tasks (${project.open_tasks})`,
+                  value0: project.name,
+                  value1: project.open_tasks,
+                })
               : a.id === "ask"
-                ? "Ask about this doc…"
-                : a.label,
+                ? i18nT("docAiAskAboutDoc")
+                : a.id === "translate" && a.label === "Translate this doc"
+                  ? i18nT("docAiTranslateThisDoc", { defaultValue: "Translate this doc" })
+                  : i18nT(DOC_AI_ACTION_KEYS[a.id], { defaultValue: a.label }),
           icon: ICONS[a.id] ?? Sparkles,
           submenu: !!a.submenu,
           pick: () => {
@@ -344,7 +367,7 @@ export default function DocAiBar({ editor, docId, request, sheet = false }: DocA
       }
     }
     return out
-  }, [view, query, hasSelection, docEmpty, askMode, project, start, scattered, readOnly, needs])
+  }, [view, query, hasSelection, docEmpty, askMode, project, start, scattered, readOnly, needs, i18nT])
 
   React.useEffect(() => setActive(0), [query, view])
 
@@ -404,24 +427,24 @@ export default function DocAiBar({ editor, docId, request, sheet = false }: DocA
   // edit, write or draft to them.
   const placeholder =
     view === "tone"
-      ? "Pick a tone"
+      ? i18nT("docAiPickTone", { defaultValue: "Pick a tone" })
       : view === "language"
-        ? "Translate into…"
+        ? i18nT("docAiTranslateInto", { defaultValue: "Translate into…" })
         : askMode
-          ? "Ask about this doc…"
+          ? i18nT("docAiAskAboutDoc")
           : scattered
-            ? "Ask about these blocks…"
+            ? i18nT("docAiAskAboutBlocks", { defaultValue: "Ask about these blocks…" })
             : readOnly
               ? hasSelection
-                ? "Ask about the selection…"
-                : "Ask about this doc…"
+                ? i18nT("docAiAskAboutSelection", { defaultValue: "Ask about the selection…" })
+                : i18nT("docAiAskAboutDoc")
               : hasSelection
-                ? "Ask AI to edit or explain the selection…"
+                ? i18nT("docAiAskAIEditSelection", { defaultValue: "Ask AI to edit or explain the selection…" })
                 : docEmpty
-                  ? "Ask AI to draft…"
-                  : "Ask AI to write, or pick an action…"
+                  ? i18nT("docAiAskAIDraft", { defaultValue: "Ask AI to draft…" })
+                  : i18nT("docAiAskAIWrite", { defaultValue: "Ask AI to write, or pick an action…" })
 
-  const line = modelLine(model)
+  const line = modelLine(model, i18nT)
   const activeId = options[active] ? `${listId}-${options[active].key}` : undefined
 
   return (
@@ -596,16 +619,21 @@ function RunCard({
     const { t: i18nT } = useTranslation();
   
   const ref = React.useRef<HTMLDivElement>(null)
+  const line = modelLine(model, i18nT)
   const working = state.phase === "preparing" || state.phase === "waiting" || state.phase === "streaming"
   React.useEffect(() => {
     ref.current?.focus({ preventScroll: true })
   }, [state.phase])
   const status = working
     ? state.progress && state.progress.step === "reading"
-      ? `Reading the doc · part ${Math.max(1, state.progress.done)} of ${state.progress.of}`
+      ? i18nT("docAiReadingDocPart", {
+          defaultValue: `Reading the doc · part ${Math.max(1, state.progress.done)} of ${state.progress.of}`,
+          value0: Math.max(1, state.progress.done),
+          value1: state.progress.of,
+        })
       : state.phase !== "streaming" && still
-        ? stillWorkingLine(model)
-        : `${workingLabel(state.action)}…`
+        ? stillWorkingLine(model, i18nT)
+        : `${workingLabel(state.action, i18nT)}…`
     : state.phase === "error"
       ? state.error
       : ""
@@ -636,9 +664,12 @@ function RunCard({
           role={state.phase === "error" ? "alert" : "status"}
           aria-live="polite"
         >
-          {status || DOC_AI_ACTIONS[state.action]?.label}
+          {status ||
+            (DOC_AI_ACTIONS[state.action]
+              ? i18nT(DOC_AI_ACTION_KEYS[state.action], { defaultValue: DOC_AI_ACTIONS[state.action].label })
+              : "")}
         </span>
-        {modelLine(model) && !sheet && <span className="max-w-[40%] shrink-0 truncate text-meta text-ink-3">{modelLine(model)}</span>}
+        {line && !sheet && <span className="max-w-[40%] shrink-0 truncate text-meta text-ink-3">{line}</span>}
         {working && (
           <button
             type="button"
@@ -651,7 +682,7 @@ function RunCard({
           </button>
         )}
       </div>
-      {sheet && modelLine(model) && <ModelUnder line={modelLine(model)} />}
+      {sheet && line && <ModelUnder line={line} />}
       {state.text && state.kind !== "write" && (
         <div className="max-h-[min(360px,45vh)] overflow-y-auto px-4 py-3 text-ui text-ink">
           <MarkdownMessage content={state.text} />

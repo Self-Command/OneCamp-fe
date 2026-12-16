@@ -30,15 +30,31 @@ export interface Selection {
   write: UndoOrder["write"]
   /** The toasts' one Undo path (useCellCommit's undo): a change set back, in the table's order of writes. */
   undo: (set: string) => Promise<unknown>
+  /** Official translation callback, when the caller has one. */
+  t?: (key: string, options?: Record<string, string | number>) => string
 }
 
 /** Deletes the rows selected, once confirmed: one request, one change set, so the whole delete is one Undo, and its rows wait in the table's trash until someone brings them back. */
-export function deleteRows({ tableId, ids, clear, confirm, offerUndo, onChange, write, undo }: Selection) {
+export function deleteRows({ tableId, ids, clear, confirm, offerUndo, onChange, write, undo, t }: Selection) {
   const del = [...ids]
   confirm({
-    title: del.length === 1 ? "Delete the selected row?" : `Delete ${del.length} selected rows?`,
-    description: del.length === 1 ? "It's removed for everyone, and kept in the table's trash." : "They're removed for everyone, and kept in the table's trash.",
-    confirmText: "Delete selected",
+    title:
+      del.length === 1
+        ? t
+          ? t("deleteSelectedRowTitle")
+          : "Delete the selected row?"
+        : t
+          ? t("deleteSelectedRowsTitle", { count: del.length })
+          : `Delete ${del.length} selected rows?`,
+    description:
+      del.length === 1
+        ? t
+          ? t("deleteSelectedRowDesc")
+          : "It's removed for everyone, and kept in the table's trash."
+        : t
+          ? t("deleteSelectedRowsDesc")
+          : "They're removed for everyone, and kept in the table's trash.",
+    confirmText: t ? t("deleteSelected") : "Delete selected",
     destructive: true,
     onConfirm: async () => {
       try {
@@ -46,7 +62,18 @@ export function deleteRows({ tableId, ids, clear, confirm, offerUndo, onChange, 
         // its way took it back already (V-381), and there's nothing for a toast to take back.
         const { set } = await undoableWrite(write, "delete", () => batchRows(tableId, { delete: del }))
         clear()
-        if (set) offerUndo(del.length === 1 ? "Row deleted" : `${rowsText(del.length)} deleted`, () => undo(set))
+        if (set) {
+          offerUndo(
+            del.length === 1
+              ? t
+                ? t("rowDeletedUndo")
+                : "Row deleted"
+              : t
+                ? t("rowsDeletedUndo", { count: del.length, formatted: del.length.toLocaleString() })
+                : `${rowsText(del.length)} deleted`,
+            () => undo(set),
+          )
+        }
       } catch {
         // surfaced
       } finally {
@@ -57,14 +84,25 @@ export function deleteRows({ tableId, ids, clear, confirm, offerUndo, onChange, 
 }
 
 /** Copies the rows selected after every row, in the order shown, in one request: one change set, one Undo. */
-export async function duplicateRows({ tableId, fields, rows, ids, clear, offerUndo, onChange, onCreated, write, undo }: Selection) {
+export async function duplicateRows({ tableId, fields, rows, ids, clear, offerUndo, onChange, onCreated, write, undo, t }: Selection) {
   const picked = rows.filter((r) => ids.has(r.id))
   let made: TableRow[] = []
   try {
     const { answer: done, set } = await undoableWrite(write, "duplicate", () => batchRows(tableId, { create: picked.map((r) => ({ values: writableValues(fields, parseRowValues(r)) })) }))
     made = done.created ?? []
     clear()
-    if (set) offerUndo(picked.length === 1 ? "Row duplicated" : `${rowsText(picked.length)} duplicated`, () => undo(set))
+    if (set) {
+      offerUndo(
+        picked.length === 1
+          ? t
+            ? t("rowDuplicatedUndo")
+            : "Row duplicated"
+          : t
+            ? t("rowsDuplicatedUndo", { count: picked.length, formatted: picked.length.toLocaleString() })
+            : `${rowsText(picked.length)} duplicated`,
+        () => undo(set),
+      )
+    }
   } catch {
     // surfaced
   } finally {
@@ -80,7 +118,7 @@ export function RowSelectionBar({ count, onDuplicate, onDelete, onClear }: { cou
   return (
     <FloatingBar label={i18nT("selectedRows")} className="pointer-events-auto" onEscape={onClear}>
       <span className="px-2 text-ui-sm font-medium text-ink">
-        {count} {count === 1 ? "row" : "rows"}
+        {i18nT("rowCount", { count })}
       </span>
       <FloatingBarDivider />
       <FloatingBarButton label={i18nT("duplicate")} onClick={onDuplicate}>

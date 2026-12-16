@@ -93,7 +93,7 @@ export function GuestConversation({ docId }: { docId: string }) {
   const review = verdict.data?.data?.review ?? null
   const threads = threadsOf(data?.comments ?? [])
   if (thread.isError && !data) {
-    return <ErrorState compact subject="the guests' comments" onRetry={() => void thread.mutate()} className="px-4" />
+    return <ErrorState compact subject="the guests' comments" subjectKey="errorLoadTheGuestsComments" onRetry={() => void thread.mutate()} className="px-4" />
   }
   if (!threads.length && !review) return null
 

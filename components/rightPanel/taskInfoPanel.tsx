@@ -1615,7 +1615,7 @@ export default function TaskInfoPanel({ taskUUID, onPage = false }: TaskInfoPane
                             // comment onto a thread that may already have one. A
                             // refresh that fails under the task on screen (offline,
                             // say) says nothing: its activity is the one shown.
-                            <ErrorState subject="the activity" onRetry={() => void taskInfo.mutate()} className="py-8" />
+                            <ErrorState subject="the activity" subjectKey="errorLoadTheActivity" onRetry={() => void taskInfo.mutate()} className="py-8" />
                         ) : streamFilter === "github" ? (
                             <GitHubActivityTab taskUUID={taskUUID} />
                         ) : streamFilter === "comments" ? (

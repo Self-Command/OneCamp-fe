@@ -1,3 +1,5 @@
+"use client";
+
 import { ProjectInfoInterface } from "@/types/project";
 import { Button } from "@/components/ui/button";
 import { Trash, Users, RotateCcw } from "@/lib/icons";
@@ -6,6 +8,7 @@ import Link from "next/link";
 import { app_project_path } from "@/types/paths";
 import { ProjectTile } from "@/components/ui/graphics/ProjectTile";
 import { cn } from "@/lib/utils/helpers/cn";
+import { useTranslation } from "@/lib/utils/i18n";
 
 interface ProjectsInfoInterface {
     projectInfo: ProjectInfoInterface
@@ -27,6 +30,7 @@ export const TeamProjectInfo = ({
     isAdmin,
     handleProjectMembers,
 }: ProjectsInfoInterface) => {
+    const { t: i18nT } = useTranslation()
     const isDeleted = !isZeroEpoch(projectInfo.project_deleted_at || "")
 
     return (
@@ -47,8 +51,7 @@ export const TeamProjectInfo = ({
                         </span>
                     )}
                     <span className="text-2xs text-muted-foreground mt-0.5">
-                        {projectInfo.project_member_count || 0}{" "}
-                        {(projectInfo.project_member_count || 0) === 1 ? "member" : "members"}
+                        {i18nT((projectInfo.project_member_count || 0) === 1 ? "teamMemberCountOne" : "teamMemberCountMany", { value0: projectInfo.project_member_count || 0 })}
                     </span>
                 </div>
             </div>
@@ -59,7 +62,7 @@ export const TeamProjectInfo = ({
                     variant="ghost"
                     className="h-8 w-8 text-muted-foreground hover:text-foreground"
                     onClick={() => handleProjectMembers(projectInfo.project_uuid)}
-                    aria-label="View project members"
+                    aria-label={i18nT("teamViewMembers")}
                 >
                     <Users className="h-4 w-4" />
                 </Button>
@@ -71,7 +74,7 @@ export const TeamProjectInfo = ({
                             variant="ghost"
                             className="h-8 w-8 text-success-ink hover:text-success-ink"
                             onClick={() => handleUnDelete(projectInfo.project_uuid)}
-                            aria-label="Restore project"
+                            aria-label={i18nT("restoreProject")}
                         >
                             <RotateCcw className="h-4 w-4" />
                         </Button>
@@ -84,7 +87,7 @@ export const TeamProjectInfo = ({
                                 "h-8 w-8 text-muted-foreground hover:text-danger-ink",
                             )}
                             onClick={() => handleDelete(projectInfo.project_uuid)}
-                            aria-label="Archive project"
+                            aria-label={i18nT("archiveProject")}
                         >
                             <Trash className="h-4 w-4" />
                         </Button>

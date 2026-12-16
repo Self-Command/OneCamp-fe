@@ -159,7 +159,7 @@ export const MyTaskTable = ({ onLayout }: { onLayout?: (layout: Layout) => void 
             />
             {failed ? (
                 <WorkState>
-                    <ErrorState subject="your tasks" onRetry={() => void pages.first?.mutate()} />
+                    <ErrorState subject="your tasks" subjectKey="yourTasks" onRetry={() => void pages.first?.mutate()} />
                 </WorkState>
             ) : (
                 <GroupedTaskList

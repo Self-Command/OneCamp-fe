@@ -12,17 +12,18 @@ import { recountInbox } from "@/lib/activity/inboxRecount"
 import { keyPages } from "@/lib/activity/keyPages"
 import type { FeedEntry } from "@/lib/activity/notification"
 import { OverlayUnavailable } from "@/lib/lazy/overlayUnavailable"
+import { useTranslation } from "@/lib/utils/i18n"
 
 // F2: offline, the first snooze's code can't come; the Inbox stays and the words say what to do.
 // Its code is Remind me's next/dynamic (MAIN 02:0x 3 Dec), whose one React.lazy keeps that failure till the page
 // reloads: back online a snooze says these words again. That is LIVE's offline limit (C37's fix covers both later).
-class SnoozeRoom extends Component<{ onClose: () => void; children: ReactNode }, { failed: boolean }> {
+class SnoozeRoom extends Component<{ title: string; onClose: () => void; children: ReactNode }, { failed: boolean }> {
   state = { failed: false }
   static getDerivedStateFromError() {
     return { failed: true }
   }
   render() {
-    return this.state.failed ? <OverlayUnavailable title="Snooze needs a connection the first time" onClose={this.props.onClose} /> : this.props.children
+    return this.state.failed ? <OverlayUnavailable title={this.props.title} onClose={this.props.onClose} /> : this.props.children
   }
 }
 
@@ -33,12 +34,13 @@ const refetch = () => {
 
 // Up only with a snooze open: its calls, Later's list, and what the Inbox's modules say (the picker takes props).
 function Snoozer({ entry, me, put, onClose }: { entry: FeedEntry; me: string | undefined; put: SnoozeCalls["put"]; onClose: () => void }) {
+  const { t: i18nT } = useTranslation()
   const offer = useUndoToast()
   const { save, remind: later, remove } = useLaterActions()
   // A snooze's own update says nothing: its Undo toast speaks.
   const remind = (id: string, at: Date | null) => later(id, at, { quiet: true })
   const calls: SnoozeCalls = { save, remind, remove, offer, refetch, put }
-  const input = snoozeInputOf(entry, me)
+  const input = snoozeInputOf(entry, me, i18nT)
   const items = useLaterList("open").data?.data?.items
   // Its code: Remind me's one next/dynamic entry, the picker's one chunk; its own Suspense waits for it, and code
   // that can't come throws to SnoozeRoom.
@@ -51,6 +53,7 @@ function Snoozer({ entry, me, put, onClose }: { entry: FeedEntry; me: string | u
  * can't snooze. The server checks every key.
  */
 export function useInboxSnooze(me: string | undefined, onOut?: (e: FeedEntry) => void) {
+  const { t: i18nT } = useTranslation()
   const [open, setOpen] = useState<FeedEntry | null>(null)
   const [gone, setGone] = useState<ReadonlySet<string>>(() => new Set())
   const put = useCallback((keys: readonly string[], out: boolean) => {
@@ -80,7 +83,7 @@ export function useInboxSnooze(me: string | undefined, onOut?: (e: FeedEntry) =>
   }, [put])
   const close = () => setOpen(null)
   const picker = open && (
-    <SnoozeRoom onClose={close}>
+    <SnoozeRoom title={i18nT("snoozeNeedsAConnectionThe")} onClose={close}>
       <Snoozer
         entry={open}
         me={me}

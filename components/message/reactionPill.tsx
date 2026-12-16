@@ -1,3 +1,5 @@
+"use client"
+
 import { useEffect, useRef } from "react"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { useEmojiMartData } from "@/hooks/reactions/useEmojiMartData"
@@ -8,6 +10,7 @@ import { celebrate } from "@/lib/celebrateSoon"
 import { springPop } from "@/lib/spring"
 import { RollingCount } from "@/components/message/rollingCount"
 import { lazyPart } from "@/lib/lazy/lazyPart"
+import { useTranslation } from "@/lib/utils/i18n"
 
 interface reactionPillProps {
     emojiId: string
@@ -33,10 +36,10 @@ const BURST_EVERY_MS = 10_000
 const Custom = lazyPart<{ name: string }>(() => import("@/lib/emoji/customEmoji").then((m) => m.default))
 
 /** "Maya, Jonas and you": who reacted, the reader last and as "you". */
-export function reactedBy(names: string[], selfName?: string): string {
+export function reactedBy(names: string[], selfName?: string, you = "you"): string {
     const others = names.filter((n) => n && n !== selfName)
     const mine = !!selfName && names.includes(selfName)
-    const list = mine ? [...others, "you"] : others
+    const list = mine ? [...others, you] : others
     return nameList(list, 7)
 }
 
@@ -49,6 +52,7 @@ export function reactedBy(names: string[], selfName?: string): string {
  * that reaches zero shrinks away. Hovering says who, after 300 ms.
  */
 export const ReactionPill = ({ emojiId, reactionUserNames, onClickEmoji, isSelected, selfName, motion, burst = false, readOnly = false }: reactionPillProps) => {
+    const { t: i18nT } = useTranslation()
     const ref = useRef<HTMLButtonElement>(null)
 
     useEffect(() => {
@@ -71,9 +75,10 @@ export const ReactionPill = ({ emojiId, reactionUserNames, onClickEmoji, isSelec
     const emoji = findEmojiMartEmojiByEmojiID(emojiData.data, emojiId)
     const emojiString = emoji?.skins[0].native ?? (emojiData.data && <Custom.Part name={emojiId} />)
     const count = reactionUserNames.length || 0
-    const who = reactedBy(reactionUserNames, selfName)
-    const said = `${emoji?.name ?? (emojiData.data ? `:${emojiId}:` : "Reaction")}: ${count} ${count === 1 ? "person" : "people"}${who ? ` (${who})` : ""}`
-    const label = readOnly ? said : `${said}. ${isSelected ? "Remove your reaction" : "Add your reaction"}`
+    const who = reactedBy(reactionUserNames, selfName, i18nT("you"))
+    const emojiName = emoji?.name ?? (emojiData.data ? `:${emojiId}:` : i18nT("reactionFallbackName"))
+    const said = i18nT(count === 1 ? "reactionAriaOne" : "reactionAriaMany", { value0: emojiName, value1: count, value2: who ? ` (${who})` : "" })
+    const label = readOnly ? said : i18nT("reactionAriaWithAction", { value0: said, value1: i18nT(isSelected ? "removeYourReaction" : "addYourReaction") })
 
     return (
         <Tooltip delayDuration={300}>
@@ -115,7 +120,7 @@ export const ReactionPill = ({ emojiId, reactionUserNames, onClickEmoji, isSelec
             <TooltipContent side="top" align="start" data-reaction-tip="" className="pop-surface flex max-w-72 items-center gap-2.5 rounded-xl bg-pop px-3 py-2 text-ink">
                 <span className="text-[2rem] leading-none" aria-hidden="true">{emojiString}</span>
                 <span className="text-xs leading-4 text-ink-2">
-                    <span className="text-ink">{who}</span> reacted with {`:${emoji?.id ?? emojiId}:`}
+                    {i18nT("reactedWithCode", { value0: who, value1: `:${emoji?.id ?? emojiId}:` })}
                 </span>
             </TooltipContent>
         </Tooltip>

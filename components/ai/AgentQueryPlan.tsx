@@ -68,7 +68,14 @@ const OP_LABEL: Record<string, string> = {
     not_empty: "is not empty",
 };
 
-function opText(op: string): string {
+const OP_KEYS: Record<string, string> = {
+    contains: "agentPlanOpContains",
+    empty: "agentPlanOpEmpty",
+    not_empty: "agentPlanOpNotEmpty",
+};
+
+function opText(op: string, t?: (key: string, options?: { defaultValue?: string }) => string): string {
+    if (t && OP_KEYS[op]) return t(OP_KEYS[op], { defaultValue: OP_LABEL[op] });
     return OP_LABEL[op] || op;
 }
 
@@ -209,11 +216,11 @@ function AgentQueryPlan({ plan }: { plan: NormalizedQueryPlan }) {
             }
             setResult(res);
         } catch (e: unknown) {
-            setError(saidHere(e, "Could not run this plan."));
+            setError(saidHere(e, i18nT("agentPlanRunFailed", { defaultValue: "Could not run this plan." })));
         } finally {
             setRunning(false);
         }
-    }, [plan, filters, having, limit, ascending]);
+    }, [plan, filters, having, limit, ascending, i18nT]);
 
     const reset = React.useCallback(() => {
         setFilters(plan.filters);
@@ -233,7 +240,7 @@ function AgentQueryPlan({ plan }: { plan: NormalizedQueryPlan }) {
                 <span className="text-xs font-semibold text-foreground">{i18nT("queryPlan")}</span>
                 {plan.table ? <span className="truncate font-mono text-2xs text-muted-foreground">{plan.table}</span> : null}
                 <span className="ml-auto rounded-full border border-success/30 bg-success/10 px-1.5 py-px text-2xs font-medium text-success-ink">
-                    deterministic
+                    {i18nT("agentPlanDeterministic", { defaultValue: "deterministic" })}
                 </span>
             </div>
 
@@ -243,7 +250,7 @@ function AgentQueryPlan({ plan }: { plan: NormalizedQueryPlan }) {
                         <span className="flex flex-wrap items-center">
                             {filters.map((f, i) => (
                                 <EditableChip key={i} editing={canRun && !VALUELESS_OPS.has(f.op)}>
-                                    {f.field} {opText(f.op)}
+                                    {f.field} {opText(f.op, i18nT)}
                                     {!VALUELESS_OPS.has(f.op) &&
                                         (canRun ? (
                                             <input
@@ -283,7 +290,7 @@ function AgentQueryPlan({ plan }: { plan: NormalizedQueryPlan }) {
                         <span className="flex flex-wrap items-center">
                             {having.map((h, i) => (
                                 <EditableChip key={i} editing={canRun}>
-                                    {h.metric} {opText(h.op)}{" "}
+                                    {h.metric} {opText(h.op, i18nT)}{" "}
                                     {canRun ? (
                                         <input
                                             aria-label={i18nT("thresholdFor", { value0: (h.metric) })}
@@ -323,10 +330,16 @@ function AgentQueryPlan({ plan }: { plan: NormalizedQueryPlan }) {
                                 onClick={() => setAscending((a) => !a)}
                                 className="rounded border border-border/60 bg-background px-1.5 py-px text-2xs text-foreground hover:border-primary/60"
                             >
-                                {ascending ? "ascending" : "descending"}
+                                {ascending
+                                    ? i18nT("ascending", { defaultValue: "ascending" })
+                                    : i18nT("descending", { defaultValue: "descending" })}
                             </button>
                         ) : (
-                            <span>{ascending ? "ascending" : "descending"}</span>
+                            <span>
+                                {ascending
+                                    ? i18nT("ascending", { defaultValue: "ascending" })
+                                    : i18nT("descending", { defaultValue: "descending" })}
+                            </span>
                         )}
                         <span>{i18nT("top")}</span>
                         {canRun ? (
@@ -336,7 +349,7 @@ function AgentQueryPlan({ plan }: { plan: NormalizedQueryPlan }) {
                                 min={1}
                                 className={inputCls + " max-w-[7ch]"}
                                 value={limit ?? ""}
-                                placeholder="auto"
+                                placeholder={i18nT("auto")}
                                 onChange={(e) => {
                                     const v = e.target.value.trim();
                                     if (v === "") return setLimit(undefined);
@@ -345,7 +358,7 @@ function AgentQueryPlan({ plan }: { plan: NormalizedQueryPlan }) {
                                 }}
                             />
                         ) : (
-                            <span className="font-mono text-foreground">{limit ?? "auto"}</span>
+                            <span className="font-mono text-foreground">{limit ?? i18nT("auto")}</span>
                         )}
                     </span>
                 </Row>
@@ -408,8 +421,8 @@ function PlanResultView({
                 <TableIcon className="h-3.5 w-3.5" />
                 <span>
                     {res.matched_rows != null
-                        ? i18nT("matchingRow", { value0: (res.matched_rows), value1: ((res.matched_rows === 1 ? "" : i18nT("matchingRowS"))) })
-                        : i18nT("group", { value0: (res.buckets.length), value1: ((res.buckets.length === 1 ? "" : i18nT("groupS"))) })}
+                        ? i18nT("matchingRow", { count: res.matched_rows })
+                        : i18nT("group", { count: res.buckets.length })}
                     {res.truncated ? i18nT("partialResults") : ""}
                 </span>
             </div>
@@ -421,13 +434,19 @@ function PlanResultView({
                     <table className="w-full border-collapse text-xs">
                         <thead>
                             <tr className="border-b border-border/60 text-left text-muted-foreground">
-                                <th className="py-1 pr-3 font-medium">{res.group_by || "Group"}</th>
+                                <th className="py-1 pr-3 font-medium">
+                                    {res.group_by || i18nT("agentPlanGroup", { defaultValue: "Group" })}
+                                </th>
                                 {res.metrics.map((m) => (
                                     <th key={m} className="py-1 pr-3 text-right font-mono font-medium">
                                         {m}
                                     </th>
                                 ))}
-                                {res.share_of ? <th className="py-1 text-right font-medium">share</th> : null}
+                                {res.share_of ? (
+                                    <th className="py-1 text-right font-medium">
+                                        {i18nT("agentPlanShare", { defaultValue: "share" })}
+                                    </th>
+                                ) : null}
                             </tr>
                         </thead>
                         <tbody>

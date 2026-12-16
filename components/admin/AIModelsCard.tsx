@@ -109,6 +109,7 @@ import { ProviderEditor } from "@/components/admin/ai/ProviderEditor"
 import { SystemStatsBar } from "@/components/admin/ai/SystemStatsBar"
 import { ModelCombobox } from "@/components/admin/ai/ModelCombobox"
 
+const AI_DESCRIPTION_KEY = "aiModelsDescription"
 const AI_DESCRIPTION =
   "Run local models with Ollama, bring your own OpenAI or Anthropic key, or connect any OpenAI-compatible endpoint. Everything stays on your server."
 
@@ -117,6 +118,7 @@ const AI_DESCRIPTION =
  * page and the code pull requests card (Advanced) each hold their own.
  */
 function useProviderModels() {
+  const { t: i18nT } = useTranslation()
   const { toast } = useToast()
   const [modelsByProvider, setModelsByProvider] = useState<Record<string, ModelView[]>>({})
   const [modelsLoading, setModelsLoading] = useState<Record<string, boolean>>({})
@@ -134,15 +136,15 @@ function useProviderModels() {
         // the code, never on the message text.
         const keyUnreadable = apiErrorCode(e) === "provider_key_unreadable"
         toast({
-          title: keyUnreadable ? "This provider's API key needs re-entering" : "Couldn't list the models",
-          description: apiErrorMessage(e, "The provider didn't answer. Check its address and key."),
+          title: keyUnreadable ? i18nT("providerKeyUnreadableTitle") : i18nT("couldnListModels"),
+          description: apiErrorMessage(e, i18nT("providerDidnAnswer"), i18nT),
           variant: "destructive",
         })
       } finally {
         setModelsLoading((m) => ({ ...m, [providerId]: false }))
       }
     },
-    [toast],
+    [toast, i18nT],
   )
   return { modelsByProvider, modelsLoading, loadModels }
 }
@@ -182,7 +184,8 @@ function ConfigGate({
         <ErrorState
           compact
           subject="the AI settings"
-          detail={error ? apiErrorMessage(error, "Try again in a moment.") : undefined}
+          subjectKey="errorLoadTheAISettings"
+          detail={error ? apiErrorMessage(error, i18nT("tryAgainInAMoment"), i18nT) : undefined}
           onRetry={() => void refresh()}
         />
       </SettingsSection>
@@ -266,7 +269,7 @@ const AIModelsCard = () => {
   )
 
   return (
-    <ConfigGate title={title} description={AI_DESCRIPTION}>
+    <ConfigGate title={title} description={i18nT(AI_DESCRIPTION_KEY, { defaultValue: AI_DESCRIPTION })}>
       {(cfg) => (
         <div className="space-y-8">
           <ProvidersSection
@@ -399,8 +402,8 @@ export function AmbientAgentsPanel() {
     }
   }
 
-  const title = "Ambient agents"
-  const description = "Automations that run in the background on the active models. The switches save as you make them."
+  const title = i18nT("ambientAgents")
+  const description = i18nT("ambientAgentsDesc")
   const off = !config?.enabled
 
   return (
@@ -463,7 +466,7 @@ export function AmbientAgentsPanel() {
                   onClick={handleRebuildMemory}
                 >
                   <Lightbulb className="mr-1.5 h-3.5 w-3.5" />
-                  {backfill?.state === "running" ? i18nT("rebuilding") : "Rebuild"}
+                  {backfill?.state === "running" ? i18nT("rebuilding") : i18nT("rebuild2")}
                 </Button>
               </div>
             )}
@@ -538,8 +541,8 @@ export function RedactionPanel() {
   
   const { toast } = useToast()
   const { setConfig } = useAIConfig()
-  const title = "Redaction"
-  const description = "What reaches a model outside this server, if anything. Changes save as you make them."
+  const title = i18nT("redaction")
+  const description = i18nT("redactionDesc")
   return (
     <ConfigGate title={title} description={description}>
       {(cfg) => (
@@ -549,7 +552,7 @@ export function RedactionPanel() {
               field="local_only_mode"
               request={setAILocalOnly}
               label={i18nT("localOnlyAI")}
-              locked={cfg.local_only_pinned_by_env ? "Set by whoever runs this server, by an environment variable, so it can't be changed here." : undefined}
+              locked={cfg.local_only_pinned_by_env ? i18nT("localOnlyLockedByEnv") : undefined}
               description={i18nT("noWorkspaceContentLeavesThis")}
             />
             <ConfigSwitchRow
@@ -598,8 +601,8 @@ export function UsagePanel() {
     void readUsage()
   }, [readUsage])
 
-  const title = "Budgets"
-  const description = "Tokens used today across every AI feature, and the caps on them. Each cap saves with its own Save."
+  const title = i18nT("budgets")
+  const description = i18nT("budgetsDesc")
   return (
     <ConfigGate title={title} description={description}>
       {(cfg) => (
@@ -668,7 +671,7 @@ function onOff(on: boolean, detail?: string) {
 }
 
 /** The summary each folded card shows on its title row. Exported for the guard. */
-export function advancedSummaries(c: AIConfig) {
+export function advancedSummaries(c: AIConfig, t?: (key: string, options?: Record<string, string | number>) => string) {
   const depth = CODE_DEPTH_PRESETS.reduce((best, p) =>
     Math.abs(p.value - (c.code_analysis_max_files || c.effective_code_analysis_max_files)) <
     Math.abs(best.value - (c.code_analysis_max_files || c.effective_code_analysis_max_files))
@@ -677,12 +680,43 @@ export function advancedSummaries(c: AIConfig) {
   )
   const sandboxCap = c.sandbox_workspace_daily_seconds || 0
   const prCap = c.code_pr_workspace_daily_minutes || 0
+  const onOffWords = (on: boolean, detail?: string) =>
+    t
+      ? on
+        ? detail
+          ? t("summaryOnDetail", { detail })
+          : t("onEnabled")
+        : t("offStatus")
+      : onOff(on, detail)
   return {
-    tuning: `${(c.effective_context_window || 0).toLocaleString()} tokens · reasoning ${c.reasoning_enabled ? "on" : "off"}`,
-    depth: depth.label,
-    webSearch: onOff(c.web_search_enabled, WEB_SEARCH_NAME[c.web_search_provider]),
-    sandbox: onOff(c.sandbox_enabled, sandboxCap > 0 ? `${sandboxCap.toLocaleString()} s a day` : "no daily cap"),
-    codePRs: onOff(c.code_pr_enabled, prCap > 0 ? `${prCap.toLocaleString()} min a day` : "no daily cap"),
+    tuning: t
+      ? t("advancedTuningSummary", {
+          tokens: (c.effective_context_window || 0).toLocaleString(),
+          state: t(c.reasoning_enabled ? "onEnabled" : "offStatus"),
+        })
+      : `${(c.effective_context_window || 0).toLocaleString()} tokens · reasoning ${c.reasoning_enabled ? "on" : "off"}`,
+    depth: t ? t(depth.labelKey) : depth.label,
+    webSearch: onOffWords(c.web_search_enabled, WEB_SEARCH_NAME[c.web_search_provider]),
+    sandbox: onOffWords(
+      c.sandbox_enabled,
+      sandboxCap > 0
+        ? t
+          ? t("summarySandboxCap", { seconds: sandboxCap.toLocaleString() })
+          : `${sandboxCap.toLocaleString()} s a day`
+        : t
+          ? t("summaryNoDailyCap")
+          : "no daily cap",
+    ),
+    codePRs: onOffWords(
+      c.code_pr_enabled,
+      prCap > 0
+        ? t
+          ? t("summaryCodePRCap", { minutes: prCap.toLocaleString() })
+          : `${prCap.toLocaleString()} min a day`
+        : t
+          ? t("summaryNoDailyCap")
+          : "no daily cap",
+    ),
   }
 }
 
@@ -699,7 +733,7 @@ export function AdvancedPanels() {
   return (
     <ConfigGate title={i18nT("advanced")} description={i18nT("modelTuningAnalysisDepthWeb")}>
       {(cfg) => {
-        const s = advancedSummaries(cfg)
+        const s = advancedSummaries(cfg, i18nT)
         return (
           <div className="space-y-3">
             <CollapsibleCard id="ai-models-tuning" title={i18nT("modelTuning")} summary={s.tuning}>
@@ -848,8 +882,7 @@ const UsageMeterBar: React.FC<{ label: string; used: number; limit: number }> = 
       <div className="flex items-center justify-between text-xs">
         <span className="text-muted-foreground">{label}</span>
         <span className="font-medium tabular-nums">
-          {fmt(u)}
-          {l > 0 ? ` / ${fmt(l)}` : " tokens"}
+          {l > 0 ? i18nT("usageUsedOfLimit", { used: fmt(u), limit: fmt(l) }) : i18nT("usageUsedPlain", { used: fmt(u) })}
         </span>
       </div>
       {/* The shared progress bar, in the theme's colour; only near the cap
@@ -925,7 +958,7 @@ function SpendList({
       setFailure("")
     } catch (e) {
       // Said as a failure: it used to read as "nothing recorded yet".
-      setFailure(apiErrorMessage(e, "Try again in a moment."))
+      setFailure(apiErrorMessage(e, i18nT("tryAgainInAMoment"), i18nT))
     } finally {
       setBusy(false)
     }
@@ -966,7 +999,7 @@ function SpendList({
                 {people ? <IdentityMark variant="avatar" id={avatarSeed(r.name)} label={r.name} size={24} /> : null}
                 <span className="truncate">{r.name}</span>
               </span>
-              <span className="shrink-0 tabular-nums text-muted-foreground">{fmt(r.used)} tokens</span>
+              <span className="shrink-0 tabular-nums text-muted-foreground">{i18nT("usageTokens", { tokens: fmt(r.used) })}</span>
             </li>
           ))}
         </ol>
@@ -988,7 +1021,7 @@ const loadTopChannels = async () => {
 const TopConsumersRow: React.FC = () => { const { t: i18nT } = useTranslation(); return ((
   <SpendList
     title={i18nT("topConsumersToday")}
-    help="Highest AI token spend per person, this UTC day. Use it to tune the per-person cap."
+    help={i18nT("topConsumersHelp")}
     empty={i18nT("noAIUseRecordedYet")}
     icon={Users}
     load={loadTopConsumers}
@@ -999,7 +1032,7 @@ const TopConsumersRow: React.FC = () => { const { t: i18nT } = useTranslation();
 const TopChannelsRow: React.FC = () => { const { t: i18nT } = useTranslation(); return ((
   <SpendList
     title={i18nT("topChannelsToday")}
-    help="Where AI spend goes per channel, this UTC day. Set a channel's cap from its members dialog."
+    help={i18nT("topChannelsHelp")}
     empty={i18nT("noChannelAIUseRecorded")}
     icon={Hash}
     load={loadTopChannels}
@@ -1044,7 +1077,7 @@ const PIIPatternsEditor: React.FC<{ initial: string; onSave: (patterns: string) 
             } catch (e: unknown) {
               toast({
                 title: i18nT("couldnTSaveYourPatterns"),
-                description: apiErrorMessage(e, i18nT("tryAgainInAMoment")),
+                description: apiErrorMessage(e, i18nT("tryAgainInAMoment"), i18nT),
                 variant: "destructive",
               })
             } finally {
@@ -1198,10 +1231,10 @@ const ContextWindowRow: React.FC<{
 // is, as a simple Quick / Balanced / Thorough preset rather than a raw file
 // count. The presets map to a file budget under the hood; cost is ultimately
 // bounded by the model context window, so this only trades breadth vs speed.
-const CODE_DEPTH_PRESETS: { label: string; value: number; hint: string }[] = [
-  { label: "Quick", value: 3, hint: "Fewer files, fastest" },
-  { label: "Balanced", value: 6, hint: "Recommended" },
-  { label: "Thorough", value: 12, hint: "More files, slower" },
+const CODE_DEPTH_PRESETS: { label: string; labelKey: string; value: number; hint: string; hintKey: string }[] = [
+  { label: "Quick", labelKey: "codeDepthQuick", value: 3, hint: "Fewer files, fastest", hintKey: "codeDepthQuickHint" },
+  { label: "Balanced", labelKey: "codeDepthBalanced", value: 6, hint: "Recommended", hintKey: "codeDepthBalancedHint" },
+  { label: "Thorough", labelKey: "codeDepthThorough", value: 12, hint: "More files, slower", hintKey: "codeDepthThoroughHint" },
 ]
 
 const CodeAnalysisRow: React.FC<{
@@ -1252,7 +1285,7 @@ const CodeAnalysisRow: React.FC<{
         value={String(current)}
         onValueChange={(v) => void pick(Number(v))}
         disabled={busy}
-        options={CODE_DEPTH_PRESETS.map((p) => ({ value: String(p.value), label: p.label, title: p.hint }))}
+        options={CODE_DEPTH_PRESETS.map((p) => ({ value: String(p.value), label: i18nT(p.labelKey), title: i18nT(p.hintKey) }))}
         className="w-full flex-nowrap @xl:w-auto"
         itemClassName="flex-1 @xl:flex-none"
       />
@@ -1372,9 +1405,7 @@ const ActiveModelSection: React.FC<SectionProps> = ({
         // Dimension change requires reindex confirmation.
         confirm({
           title: i18nT("rebuildAISearchIndex"),
-          description:
-            `Changing the embedding dimension to ${embDim} will rebuild the entire AI search index ` +
-            `and re-embed all content. AI search results will be partial until it completes. Continue?`,
+          description: i18nT("embeddingRebuildConfirm", { dimension: embDim }),
           confirmText: i18nT("rebuildIndex"),
           onConfirm: () => {
             void saveEmbedding(true)
@@ -1747,7 +1778,7 @@ function WebSearchSection({
 
   const save = async () => {
     if (needsBase && enabled && !baseURL.trim()) {
-      setBaseError("Enter your SearXNG address.")
+      setBaseError(i18nT("searxngAddressRequired"))
       baseRef.current?.focus()
       return
     }
@@ -1783,7 +1814,7 @@ function WebSearchSection({
     <Part
       bare={bare}
       title={i18nT("webSearch")}
-      description="Let the AI assistant and agents look up current information on the web. Run your own SearXNG (it stays on your servers and works in local-only mode), or use Tavily or Brave. Changes wait for Save."
+      description={i18nT("webSearchDesc")}
     >
       <SettingsList>
       <SwitchRow
@@ -1866,7 +1897,7 @@ function WebSearchSection({
       )}
       </SettingsList>
 
-      <SaveBar dirty={dirty} saving={saving} what="web search changes" onSave={() => void save()} onDiscard={reset} />
+      <SaveBar dirty={dirty} saving={saving} what={i18nT("webSearchChanges")} onSave={() => void save()} onDiscard={reset} />
     </Part>
   )
 }
@@ -1944,7 +1975,7 @@ function SandboxSection({
 
   const save = async () => {
     if (enabled && !runnerURL.trim()) {
-      setUrlError("Enter the runner's address to turn the sandbox on.")
+      setUrlError(i18nT("sandboxRunnerUrlRequired"))
       urlRef.current?.focus()
       return
     }
@@ -1989,7 +2020,7 @@ function SandboxSection({
         variant: res.ok ? "default" : "destructive",
       })
     } catch (e) {
-      const message = apiErrorMessage(e, "The runner didn't answer. Check its address and token.")
+      const message = apiErrorMessage(e, i18nT("runnerNoAnswer"), i18nT)
       setProbe({ ok: false, message, at: new Date() })
       saysWriteFailure(e)
       toast({ title: i18nT("couldnTRunTheSample"), description: message, variant: "destructive" })
@@ -2087,8 +2118,8 @@ function SandboxSection({
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <p className="text-sm font-medium">{i18nT("dailyLimits")}{" "}<span className="font-normal text-muted-foreground">{i18nT("t0MeansNoLimit")}</span></p>
           <p className="text-xs text-muted-foreground">
-            {i18nT("usedToday")}{" "}{config.sandbox_used_today_runs} run{config.sandbox_used_today_runs === 1 ? "" : "s"},{" "}
-            {config.sandbox_used_today_seconds}s
+            {i18nT("usedToday")}{" "}
+            {i18nT("sandboxRunsSeconds", { count: config.sandbox_used_today_runs, seconds: config.sandbox_used_today_seconds })}
           </p>
         </div>
         <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -2126,7 +2157,7 @@ function SandboxSection({
       </div>
       </SettingsList>
 
-      <SaveBar dirty={dirty} saving={saving} what="sandbox changes" onSave={() => void save()} onDiscard={reset} />
+      <SaveBar dirty={dirty} saving={saving} what={i18nT("sandboxChanges")} onSave={() => void save()} onDiscard={reset} />
     </Part>
   )
 }
@@ -2291,7 +2322,7 @@ function CodePRSection({
         variant: res.ok ? "default" : "destructive",
       })
     } catch (e) {
-      const message = apiErrorMessage(e, "The runner didn't answer. Check its address and token.")
+      const message = apiErrorMessage(e, i18nT("runnerNoAnswer"), i18nT)
       setProbe({ ok: false, message, at: new Date() })
       saysWriteFailure(e)
       toast({ title: i18nT("couldnTTestTheCoding"), description: message, variant: "destructive" })
@@ -2314,7 +2345,7 @@ function CodePRSection({
   const save = async () => {
     // Said under the field, with the cursor there, not in a toast.
     if (enabled && !runnerURL.trim()) {
-      setUrlError("Enter the coding runner's address to turn code pull requests on.")
+      setUrlError(i18nT("codingRunnerUrlRequired"))
       urlRef.current?.focus()
       return
     }
@@ -2531,8 +2562,8 @@ function CodePRSection({
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <p className="text-sm font-medium">{i18nT("dailyLimits")}{" "}<span className="font-normal text-muted-foreground">{i18nT("t0MeansNoLimit")}</span></p>
           <p className="text-xs text-muted-foreground">
-            {i18nT("usedToday")}{" "}{config.code_pr_used_today_runs} run{config.code_pr_used_today_runs === 1 ? "" : "s"},{" "}
-            {config.code_pr_used_today_minutes} min
+            {i18nT("usedToday")}{" "}
+            {i18nT("codePrRunsMinutes", { count: config.code_pr_used_today_runs, minutes: config.code_pr_used_today_minutes })}
           </p>
         </div>
         <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -2577,7 +2608,7 @@ function CodePRSection({
       </div>
       </SettingsList>
 
-      <SaveBar dirty={dirty} saving={saving} what="code pull request changes" onSave={() => void save()} onDiscard={reset} />
+      <SaveBar dirty={dirty} saving={saving} what={i18nT("codePrChanges")} onSave={() => void save()} onDiscard={reset} />
     </Part>
   )
 }
@@ -2604,11 +2635,11 @@ function CodePRReliabilityCard() {
       setData(sc)
       setRuns(rs)
     } catch (e) {
-      setError(apiErrorMessage(e, i18nT("tryAgainInAMoment")))
+      setError(apiErrorMessage(e, i18nT("tryAgainInAMoment"), i18nT))
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [i18nT])
 
   useEffect(() => {
     void load()
@@ -2639,7 +2670,7 @@ function CodePRReliabilityCard() {
       }
     >
       {error && !data ? (
-        <ErrorState compact subject="the coding scorecard" detail={error} onRetry={() => void load()} />
+        <ErrorState compact subject="the coding scorecard" subjectKey="errorLoadTheCodingScorecard" detail={error} onRetry={() => void load()} />
       ) : loading && !data ? (
         <SectionListSkeleton label={i18nT("loadingTheCodingScorecard")} rows={3} lines={1} />
       ) : !data || data.total === 0 ? (
@@ -2660,7 +2691,7 @@ function CodePRReliabilityCard() {
               return <Badge className={`${g.cls} border-transparent`}>{g.label}</Badge>
             })()}
             <span className="text-muted-foreground">
-              {data.total} run{data.total === 1 ? "" : "s"}
+              {i18nT("runCount", { count: data.total, formatted: data.total.toLocaleString("en") })}
               {data.total < data.min_sample ? i18nT("neededToGrade", { value0: (data.min_sample) }) : ""}
             </span>
           </p>
@@ -2669,18 +2700,18 @@ function CodePRReliabilityCard() {
           <dl data-settings-card="" className="set-card divide-y divide-border">
             <Metric
               label={i18nT("mergeRate")}
-              value={data.outcome_known > 0 ? pct(data.merge_rate) : "None yet"}
-              sub={`${data.merged + data.merged_with_edits} of ${data.outcome_known} decided`}
+              value={data.outcome_known > 0 ? pct(data.merge_rate) : i18nT("noneYet")}
+              sub={i18nT("decidedOf", { done: data.merged + data.merged_with_edits, total: data.outcome_known })}
             />
-            <Metric label={i18nT("openedAPR")} value={pct(data.open_rate)} sub={`${data.opened} of ${data.total}`} />
-            <Metric label={i18nT("verified")} value={data.opened > 0 ? pct(data.verify_rate) : "None yet"} sub={`${data.verified} of ${data.opened}`} />
-            <Metric label={i18nT("hadTests")} value={data.opened > 0 ? pct(data.with_tests / data.opened) : "None yet"} sub={`${data.with_tests} of ${data.opened}`} />
-            <Metric label={i18nT("inScope")} value={data.opened > 0 ? pct(data.in_scope_rate) : "None yet"} sub={`${data.in_scope} of ${data.opened}`} />
-            <Metric label={i18nT("drafts")} value={data.opened > 0 ? pct(data.draft_rate) : "None yet"} sub={`${data.draft} of ${data.opened}`} />
+            <Metric label={i18nT("openedAPR")} value={pct(data.open_rate)} sub={i18nT("countOf", { part: data.opened, total: data.total })} />
+            <Metric label={i18nT("verified")} value={data.opened > 0 ? pct(data.verify_rate) : i18nT("noneYet")} sub={i18nT("countOf", { part: data.verified, total: data.opened })} />
+            <Metric label={i18nT("hadTests")} value={data.opened > 0 ? pct(data.with_tests / data.opened) : i18nT("noneYet")} sub={i18nT("countOf", { part: data.with_tests, total: data.opened })} />
+            <Metric label={i18nT("inScope")} value={data.opened > 0 ? pct(data.in_scope_rate) : i18nT("noneYet")} sub={i18nT("countOf", { part: data.in_scope, total: data.opened })} />
+            <Metric label={i18nT("drafts")} value={data.opened > 0 ? pct(data.draft_rate) : i18nT("noneYet")} sub={i18nT("countOf", { part: data.draft, total: data.opened })} />
             <Metric
               label={i18nT("closedUnmerged")}
               value={String(data.closed)}
-              sub={data.outcome_known > 0 ? `of ${data.outcome_known} decided` : "none decided"}
+              sub={data.outcome_known > 0 ? i18nT("ofDecided", { total: data.outcome_known }) : i18nT("noneDecided")}
             />
           </dl>
 
@@ -2716,7 +2747,7 @@ function CodePRRunRow({ run }: { run: CodePRRunView }) {
     switch (run.status) {
       case "ok":
         return {
-          label: run.draft ? "Draft PR" : "PR opened",
+          label: run.draft ? i18nT("draftPr") : i18nT("prOpened"),
           cls: "bg-info/15 text-info-ink",
         }
       case "blocked":
@@ -2724,7 +2755,7 @@ function CodePRRunRow({ run }: { run: CodePRRunView }) {
       case "no_green":
         return { label: i18nT("unverified"), cls: "bg-warning/15 text-warning-ink" }
       default:
-        return { label: run.status || "Unknown", cls: "bg-muted text-muted-foreground" }
+        return { label: run.status || i18nT("unknown"), cls: "bg-muted text-muted-foreground" }
     }
   })()
   const when = (() => {
@@ -2748,7 +2779,7 @@ function CodePRRunRow({ run }: { run: CodePRRunView }) {
             <Check className="h-3 w-3" aria-hidden="true" /> {i18nT("verified")}</span>
         ) : null}
         {run.diff_files > 0 ? (
-          <span className="tabular-nums">{run.diff_files} {run.diff_files === 1 ? "file" : "files"}</span>
+          <span className="tabular-nums">{i18nT("fileCount", { count: run.diff_files })}</span>
         ) : null}
         {run.pr_url ? (
           <a

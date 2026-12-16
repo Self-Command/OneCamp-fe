@@ -215,6 +215,7 @@ const SlackBridgeCard: React.FC = () => {
                 <ErrorState
                     compact
                     subject="the Slack bridge"
+                    subjectKey="errorLoadTheSlackBridge"
                     detail={loadError || undefined}
                     retrying={retrying}
                     onRetry={() => {

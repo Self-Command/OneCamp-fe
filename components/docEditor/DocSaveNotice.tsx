@@ -9,6 +9,7 @@ import { useClaimOffline, useStandInForPill } from "@/components/error/pillPlace
 import { ToastAction } from "@/components/ui/toast"
 import { toast, useToastState, type ToastTone } from "@/hooks/use-toast"
 import { useDebounce } from "@/hooks/useDebounce"
+import { useTranslation } from "@/lib/utils/i18n"
 
 /** How long "Saved" stays once the work that waited is stored. */
 const SAVED_FOR_MS = 4000
@@ -57,6 +58,7 @@ export function saveNoticeOf(state: SaveState, savedAt: Date | null, waiting: nu
  * pill would, on the pill's spot on a phone, so the pill steps aside.
  */
 export function DocSaveNotice({ source, thing, onRetry, besidePill = false }: { source: DocSaveSource; onRetry?: () => void } & NoticePlace) {
+  const { t: i18nT } = useTranslation()
   const { state, savedAt, waiting } = useDocSaveDot(source)
   const atRisk = saveAtRisk(state, waiting)
   const lasted = useDebounce(atRisk, SAY_PROBLEM_AFTER_MS) && atRisk
@@ -77,8 +79,8 @@ export function DocSaveNotice({ source, thing, onRetry, besidePill = false }: { 
     else {
       const action =
         notice.retry && onRetry ? (
-          <ToastAction altText="Try again" onClick={onRetry}>
-            Try again
+          <ToastAction altText={i18nT("tryAgain")} onClick={onRetry}>
+            {i18nT("tryAgain")}
           </ToastAction>
         ) : undefined
       const props = { title: notice.words, tone: notice.tone, duration: notice.stays ? Infinity : SAVED_FOR_MS, action }
@@ -89,7 +91,7 @@ export function DocSaveNotice({ source, thing, onRetry, besidePill = false }: { 
       }
     }
     if (!notice?.stays) open.current = null
-  }, [lasted, state, savedAt, waiting, thing, onRetry, besidePill])
+  }, [lasted, state, savedAt, waiting, thing, onRetry, besidePill, i18nT])
 
   // Leaving the doc takes its notice with it.
   React.useEffect(() => () => open.current?.dismiss(), [])

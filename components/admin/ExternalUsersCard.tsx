@@ -103,7 +103,7 @@ const ExternalUsersCard = () => {
   let state: ReactNode = undefined
   // Before the empty branch: a failed request leaves the list empty too.
   if (allUsers.length === 0 && userList.isError) {
-    state = <ErrorState subject="the external users" onRetry={() => void userList.mutate()} />
+    state = <ErrorState subject="the external users" subjectKey="errorLoadTheExternalUsers" onRetry={() => void userList.mutate()} />
   } else if (loaded && filteredUsers.length === 0) {
     state = filtering ? (
       <PeopleNoMatch

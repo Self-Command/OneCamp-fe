@@ -164,7 +164,7 @@ export function ProjectFieldsDialog({ projectId, open, onOpenChange }: { project
         <OverlayBody className="space-y-3">
           <div className="space-y-2">
             {isError && fields.length === 0 ? (
-              <ErrorState compact subject="the project's fields" onRetry={() => void refresh()} />
+              <ErrorState compact subject="the project's fields" subjectKey="errorLoadTheProjectSFields" onRetry={() => void refresh()} />
             ) : isLoading && fields.length === 0 ? (
               <div role="status" aria-label={i18nT("loadingTheFields")}>
                 <SkeletonRows rows={2} />

@@ -318,7 +318,7 @@ export function WebhookDeliveries({ webhookId, paused, secret, http, toast, Erro
           <SkeletonRows rows={2} avatar={false} lines={1} />
         </div>
       ) : loadError && rows.length === 0 ? (
-        <ErrorRow subject="the waiting and failed deliveries" detail={loadError} onRetry={() => void load()} retrying={loading} />
+        <ErrorRow subject="the waiting and failed deliveries" subjectKey="errorLoadTheWaitingAndFailedDeliveries" detail={loadError} onRetry={() => void load()} retrying={loading} />
       ) : rows.length === 0 ? (
         <p data-deliveries-empty="" className="text-xs text-muted-foreground">
           {i18nT("nothingIsWaitingOrFailed")}</p>
@@ -329,7 +329,7 @@ export function WebhookDeliveries({ webhookId, paused, secret, http, toast, Erro
           {/* A read again that failed (after a Send again, a pause): the rows
               stay as last read, and say so. */}
           {loadError && (
-            <ErrorRow className="mt-2" subject="the waiting and failed deliveries again" detail={loadError} onRetry={() => void load()} retrying={loading} />
+            <ErrorRow className="mt-2" subject="the waiting and failed deliveries again" subjectKey="errorLoadTheWaitingAndFailedDeliveriesAgain" detail={loadError} onRetry={() => void load()} retrying={loading} />
           )}
         </>
       )}

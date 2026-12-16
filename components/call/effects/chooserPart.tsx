@@ -42,20 +42,21 @@ function ChooserLoading() {
  * In a part's place when its code couldn't come: `says`, and Try again. With `closes` (the accessible name of the
  * part's own close), a Close beside it that puts the part away through the props it was given (the made part's onClose).
  */
-function unloaded(says: string, closes?: string) {
+function unloaded(saysKey: string, closesKey?: string) {
   return function Unloaded({ retry, onClose }: { retry: () => void; onClose?: () => void }) {
+    const { t: i18nT } = useTranslation()
     return (
       <div data-effects-unloaded="" className="space-y-2.5">
         <p role="alert" className="text-meta text-[#FFB4B8]">
-          {says}
+          {i18nT(saysKey)}
         </p>
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={retry} className={LOBBY_SECONDARY}>
-            Try again
+            {i18nT("tryAgain")}
           </button>
-          {closes && onClose ? (
-            <button type="button" aria-label={closes} onClick={onClose} className={LOBBY_GHOST}>
-              Close
+          {closesKey && onClose ? (
+            <button type="button" aria-label={i18nT(closesKey)} onClick={onClose} className={LOBBY_GHOST}>
+              {i18nT("uiClose")}
             </button>
           ) : null}
         </div>
@@ -64,8 +65,8 @@ function unloaded(says: string, closes?: string) {
   }
 }
 
-const part = lazyPart<ChooserProps>(() => loadChooser().then((m) => m.default), { placeholder: ChooserLoading, failed: unloaded(CHOOSER_FAILED) })
-const made = lazyPart<ComposerProps>(() => loadMade().then((m) => m.default), { placeholder: ChooserLoading, failed: unloaded(MADE_FAILED, "Close making one") })
+const part = lazyPart<ChooserProps>(() => loadChooser().then((m) => m.default), { placeholder: ChooserLoading, failed: unloaded("chooserFailed") })
+const made = lazyPart<ComposerProps>(() => loadMade().then((m) => m.default), { placeholder: ChooserLoading, failed: unloaded("madeFailed", "closeMakingOne") })
 
 /** `made`: a scene may be made from words here (a member, the workspace's AI on: PreJoin, VideoConference). */
 type ChooserPartProps = Omit<ChooserProps, "Composer"> & { made?: boolean }

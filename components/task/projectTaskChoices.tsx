@@ -22,6 +22,6 @@ export function useProjectTaskChoices(projectUUID: string, open: boolean, taken:
   return {
     tasks: pickable(project.data?.data.tasks ?? [], taken),
     loading: !!project.isLoading,
-    failed: project.isError && !project.data ? <ErrorState compact subject="this project's tasks" onRetry={() => void project.mutate()} /> : undefined,
+    failed: project.isError && !project.data ? <ErrorState compact subject="this project's tasks" subjectKey="errorLoadThisProjectSTasks" onRetry={() => void project.mutate()} /> : undefined,
   }
 }

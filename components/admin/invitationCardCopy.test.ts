@@ -10,7 +10,7 @@ describe("the invitations card", () => {
   it("says what an invitation is, and never a magic link", () => {
     const src = readFileSync(resolve(__dirname, "invitationCard.tsx"), "utf8")
     expect(src).not.toMatch(/magic link/i)
-    expect(src).toContain('title="Bring your team in"')
-    expect(src).toContain("They land in #general, ready to say hello.")
+    expect(src).toContain('title={i18nT("bringYourTeamIn")}')
+    expect(src).toContain('description={i18nT("inviteByEmailTheyLand")}')
   })
 })

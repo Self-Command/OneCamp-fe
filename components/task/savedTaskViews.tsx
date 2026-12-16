@@ -83,7 +83,7 @@ export function SavedTaskViewsPanel({ scope, current, apply, withColumns = true,
         <p className="px-1 text-xs text-muted-foreground">{i18nT("loadingViews")}</p>
       ) : isError ? (
         // A failed read, said with Try again: "No saved views yet" invited saving again what is there (UX review A27).
-        <ErrorState compact subject="the saved views" onRetry={() => void refresh()} className="px-1" />
+        <ErrorState compact subject="the saved views" subjectKey="errorLoadTheSavedViews" onRetry={() => void refresh()} className="px-1" />
       ) : views.length === 0 ? (
         <p className="px-1 text-xs text-muted-foreground">
           {i18nT("noSavedViewsYetSet")}</p>

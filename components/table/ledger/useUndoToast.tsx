@@ -7,11 +7,15 @@
 import { useUndoToast as useChangeUndoToast } from "@/components/ui/undoToast"
 import type { UndoResult } from "@/lib/tables/ledger"
 import { undoneNote } from "@/lib/tables/undoneNote"
-
-/** What a table's undo left, when its answer says. */
-const noteOf = (r: unknown) => (r && typeof r === "object" && "skipped" in r ? undoneNote(r as UndoResult) : undefined)
+import { useCallback } from "react"
+import { useTranslation } from "@/lib/utils/i18n"
 
 /** offerUndo(title, undo); onDone after every Undo (the page reads the table again). */
 export function useUndoToast(onDone: () => void) {
+  const { t: i18nT } = useTranslation()
+  const noteOf = useCallback(
+    (r: unknown) => (r && typeof r === "object" && "skipped" in r ? undoneNote(r as UndoResult, false, i18nT) : undefined),
+    [i18nT],
+  )
   return useChangeUndoToast(onDone, noteOf)
 }

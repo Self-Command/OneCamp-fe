@@ -14,6 +14,7 @@ import type { UserProfileInterface } from "@/types/user"
 import { offerPageActions } from "./contributions"
 import { leaveDoc, provideNavigate, setFacts, softLocked, usePageFacts } from "./pageFacts"
 import { useDoc } from "./useDoc"
+import { useTranslation } from "@/lib/utils/i18n"
 
 
 /**
@@ -25,6 +26,9 @@ import { useDoc } from "./useDoc"
  * (D-12: a client-side guard; a hard lock is the server's). Draws nothing.
  */
 export default function PageGuard({ docId, editor }: SlotProps) {
+  const { t: i18nT } = useTranslation()
+  const translator = React.useRef(i18nT)
+  translator.current = i18nT
   const router = useRouter()
   // Handed over for good: the app's router outlives this guard, and an action
   // still running when the guard goes (More's Delete waits for its answer,
@@ -64,11 +68,11 @@ export default function PageGuard({ docId, editor }: SlotProps) {
       if (Date.now() - said < 4000) return
       said = Date.now()
       toast({
-        title: "This page is locked",
-        description: "It's locked against accidental edits.",
+        title: translator.current("thisPageIsLocked"),
+        description: translator.current("pageLockedDescription"),
         action: (
-          <ToastAction altText="Unlock this page for you" onClick={() => setFacts(docId, { unlockedForMe: true })}>
-            Unlock for me
+          <ToastAction altText={translator.current("unlockPageForYou")} onClick={() => setFacts(docId, { unlockedForMe: true })}>
+            {translator.current("unlockForMe")}
           </ToastAction>
         ),
       })

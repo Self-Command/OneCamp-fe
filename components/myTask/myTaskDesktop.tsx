@@ -92,6 +92,7 @@ export const MyTaskDesktop = () => {
  * screen, so it moves the moment a task is finished or dated.
  */
 function MyDayCounts() {
+    const { t: i18nT } = useTranslation()
     const tasks = useSelector((s: RootState) => s.TaskInfo.taskListVisibleInfo || NONE)
     const counts = useMemo(() => {
         const c = { today: 0, overdue: 0, week: 0 }
@@ -106,9 +107,9 @@ function MyDayCounts() {
     }, [tasks])
     if (tasks.length === 0) return null
     const parts = [
-        { n: counts.today, word: "today" },
-        ...(counts.overdue > 0 ? [{ n: counts.overdue, word: "overdue", late: true }] : []),
-        { n: counts.week, word: "this week" },
+        { n: counts.today, word: i18nT("myDayToday") },
+        ...(counts.overdue > 0 ? [{ n: counts.overdue, word: i18nT("overdue4"), late: true }] : []),
+        { n: counts.week, word: i18nT("thisWeek") },
     ]
     return (
         <p className="flex items-center gap-[10px] text-ui-sm text-ink-2">

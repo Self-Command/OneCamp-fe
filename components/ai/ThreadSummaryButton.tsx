@@ -42,7 +42,7 @@ const ThreadSummaryButtonUngated: React.FC<ThreadSummaryButtonProps> = ({ getTex
   const run = useCallback(async () => {
     const text = removeHtmlTags(getText() || "").trim()
     if (!text) {
-      toast({ title: "Nothing to summarise yet" })
+      toast({ title: i18nT("threadNothingToSummarise", { defaultValue: "Nothing to summarise yet" }) })
       return
     }
     setBusy(true)
@@ -50,16 +50,19 @@ const ThreadSummaryButtonUngated: React.FC<ThreadSummaryButtonProps> = ({ getTex
       const res = await complete("summarize", text)
       const out = (res?.result || "").trim()
       if (!out) {
-        toast({ title: "AI couldn't summarise this thread", variant: "destructive" })
+        toast({
+          title: i18nT("threadSummaryFailed", { defaultValue: "AI couldn't summarise this thread" }),
+          variant: "destructive",
+        })
         return
       }
       setSummary(out)
     } catch {
-      toast({ title: "Summary failed", variant: "destructive" })
+      toast({ title: i18nT("threadSummaryError", { defaultValue: "Summary failed" }), variant: "destructive" })
     } finally {
       setBusy(false)
     }
-  }, [complete, getText, toast])
+  }, [complete, getText, toast, i18nT])
 
   if (summary) {
     return (

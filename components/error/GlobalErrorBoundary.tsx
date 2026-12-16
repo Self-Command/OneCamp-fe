@@ -3,6 +3,7 @@
 import { Component, ErrorInfo, ReactNode } from "react"
 import { CrashState } from "@/components/error/CrashState"
 import { SplashFrame } from "@/components/protectedRoute/Splash"
+import { useTranslation } from "@/lib/utils/i18n"
 
 interface Props {
   children: ReactNode
@@ -12,6 +13,32 @@ interface Props {
 interface State {
   hasError: boolean
   error: Error | null
+}
+
+function GlobalCrash({ error }: { error: Error }) {
+  const { t: i18nT } = useTranslation()
+  return (
+    <SplashFrame role="alert">
+      <main id="main-content">
+        <CrashState
+          title={i18nT("oneCampHitAProblemIt")}
+          line={i18nT("globalCrashRecoveryLine")}
+          digest={(error as Error & { digest?: string }).digest}
+          onRetry={() => window.location.reload()}
+          retryLabel={i18nT("reloadPage")}
+        >
+          {process.env.NODE_ENV === "development" && (
+            <div className="mt-6 max-h-48 w-full max-w-xl overflow-auto rounded-lg bg-sunken p-4 text-left">
+              <p className="mb-2 font-mono text-xs font-semibold text-danger-ink">
+                {error.name}: {error.message}
+              </p>
+              <p className="whitespace-pre font-mono text-2xs text-ink-2">{error.stack}</p>
+            </div>
+          )}
+        </CrashState>
+      </main>
+    </SplashFrame>
+  )
 }
 
 export class GlobalErrorBoundary extends Component<Props, State> {
@@ -42,28 +69,7 @@ export class GlobalErrorBoundary extends Component<Props, State> {
       // Design v3 (shell §L3): the crash's composition on the splash's frame
       // (the glow and the grain), with Reload page as its one way on.
       const error = this.state.error ?? new Error("Unknown error")
-      return (
-        <SplashFrame role="alert">
-          <main id="main-content">
-            <CrashState
-              title="OneCamp hit a problem it couldn't recover from"
-              line="Nothing you saved is lost. Reload the page to carry on."
-              digest={(error as Error & { digest?: string }).digest}
-              onRetry={() => window.location.reload()}
-              retryLabel="Reload page"
-            >
-              {process.env.NODE_ENV === "development" && (
-                <div className="mt-6 max-h-48 w-full max-w-xl overflow-auto rounded-lg bg-sunken p-4 text-left">
-                  <p className="mb-2 font-mono text-xs font-semibold text-danger-ink">
-                    {error.name}: {error.message}
-                  </p>
-                  <p className="whitespace-pre font-mono text-2xs text-ink-2">{error.stack}</p>
-                </div>
-              )}
-            </CrashState>
-          </main>
-        </SplashFrame>
-      )
+      return <GlobalCrash error={error} />
     }
 
     return this.props.children

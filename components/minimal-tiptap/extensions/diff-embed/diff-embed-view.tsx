@@ -152,7 +152,7 @@ export const DiffEmbedView: React.FC<{ node: { attrs: { diff?: string } } }> = (
                         onClick={() => setExpanded((v) => !v)}
                         className="w-full border-t border-line px-3.5 py-1.5 text-meta text-ink-3 hover:bg-hover hover:text-ink"
                     >
-                        {expanded ? i18nT("showLess") : i18nT("showMoreLine", { value0: (hidden), value1: ((hidden === 1 ? "" : i18nT("showMoreLineS"))) })}
+                        {expanded ? i18nT("showLess") : i18nT("showMoreLine", { count: hidden })}
                     </button>
                 )}
             </EmbedCard>

@@ -17,6 +17,7 @@ import { APP_BOOT_CSS, APP_BOOT_SCRIPT } from "@/lib/appBoot";
 import { AppBootScreen } from "@/components/protectedRoute/Splash";
 import { splashLinks } from "@/lib/pwa/splash";
 import { THEME_COLOR_METAS } from "@/lib/pwa/grounds";
+import { SkipToContent } from "@/components/common/SkipToContent";
 
 // One face for the whole app (design v3, "Type"): Inter, variable, with its
 // optical-size axis, so a 14px label takes the text cut and a 30px title the
@@ -134,12 +135,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: CHUNK_RECOVERY_SCRIPT }} />
       </head>
       <body className="antialiased bg-background text-foreground">
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[9999] focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground focus:text-sm"
-        >
-          Skip to content
-        </a>
+        <SkipToContent />
         <ClientProviders>{children}</ClientProviders>
         {/* The app's splash from the first paint, until its code has run
             (lib/appBoot): the server sends no markup for an app page, which

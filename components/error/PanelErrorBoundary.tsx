@@ -4,6 +4,7 @@ import { Component, type ErrorInfo, type ReactNode } from "react"
 import { Button } from "@/components/ui/button"
 import { SpotPanelCrash } from "@/components/error/shellSpots"
 import { RefreshCcw, X } from "@/lib/icons"
+import { useTranslation } from "@/lib/utils/i18n"
 
 interface Props {
   children: ReactNode
@@ -12,6 +13,39 @@ interface Props {
   /** Closes the panel, from the error's own frame. */
   onClose?: () => void
   closeLabel?: string
+}
+
+function PanelCrash({
+  onRetry,
+  onClose,
+  closeLabel,
+}: {
+  onRetry: () => void
+  onClose?: () => void
+  closeLabel?: string
+}) {
+  const { t: i18nT } = useTranslation()
+  return (
+    <div role="alert" data-panel-error="" className="flex h-full min-h-[240px] flex-col items-center justify-center gap-3 px-6 py-10 text-center">
+      <SpotPanelCrash />
+      <div className="space-y-1">
+        <p className="text-sm font-semibold text-foreground">{i18nT("panelCrashTitle")}</p>
+        <p className="max-w-[40ch] text-sm text-ink-2">{i18nT("panelCrashDescription")}</p>
+      </div>
+      <div className="flex items-center gap-2">
+        <Button variant="secondary" size="sm" className="gap-1.5" onClick={onRetry}>
+          <RefreshCcw className="size-3.5" aria-hidden="true" />
+          {i18nT("tryAgain")}
+        </Button>
+        {onClose && (
+          <Button variant="ghost" size="sm" className="gap-1.5" onClick={onClose}>
+            <X className="size-3.5" aria-hidden="true" />
+            {closeLabel ?? i18nT("closePanel")}
+          </Button>
+        )}
+      </div>
+    </div>
+  )
 }
 
 /**
@@ -43,28 +77,8 @@ export class PanelErrorBoundary extends Component<Props, { failedKey: string | n
     // A crash belongs to what was shown when it happened.
     const failed = failedKey !== null && (failedKey === "__pending__" || failedKey === this.props.resetKey)
     if (!failed) return this.props.children
-    return (
-      // Design v3 (shell §V1): centred in the panel's sheet, the 56px crash
-      // spot, what happened, Try again and Close panel.
-      <div role="alert" data-panel-error="" className="flex h-full min-h-[240px] flex-col items-center justify-center gap-3 px-6 py-10 text-center">
-        <SpotPanelCrash />
-        <div className="space-y-1">
-          <p className="text-sm font-semibold text-foreground">This panel hit a problem</p>
-          <p className="max-w-[40ch] text-sm text-ink-2">The rest of OneCamp still works. Try the panel again, or close it.</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button variant="secondary" size="sm" className="gap-1.5" onClick={this.retry}>
-            <RefreshCcw className="size-3.5" aria-hidden="true" />
-            Try again
-          </Button>
-          {this.props.onClose && (
-            <Button variant="ghost" size="sm" className="gap-1.5" onClick={this.props.onClose}>
-              <X className="size-3.5" aria-hidden="true" />
-              {this.props.closeLabel ?? "Close panel"}
-            </Button>
-          )}
-        </div>
-      </div>
-    )
+    // Design v3 (shell §V1): centred in the panel's sheet, the 56px crash
+    // spot, what happened, Try again and Close panel.
+    return <PanelCrash onRetry={this.retry} onClose={this.props.onClose} closeLabel={this.props.closeLabel} />
   }
 }

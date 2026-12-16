@@ -23,6 +23,8 @@ export interface RunnerContext {
   lightened: () => void
   /** Says whether Studio sound is in the microphone's chain now. */
   studioActing?: (on: boolean) => void
+  /** The official translator, read when a toast is raised. */
+  t?: (key: string, options?: { defaultValue?: string }) => string
 }
 
 export interface Runner {
@@ -82,7 +84,11 @@ export function makeRunner(ctx: RunnerContext): Runner {
   // The browser's graphics were lost: the camera carries on without the touch-up (low light needs no graphics).
   const onLost = () => {
     onTrack.camera = { ...onTrack.camera, touchUp: "off" }
-    callToast({ title: "Touch-up stopped", description: "This browser's graphics were reset. Turn the touch-up on again to try.", variant: "destructive" })
+    callToast({
+      title: ctx.t ? ctx.t("touchUpStopped") : "Touch-up stopped",
+      description: ctx.t ? ctx.t("thisBrowserSGraphicsWere") : "This browser's graphics were reset. Turn the touch-up on again to try.",
+      variant: "destructive",
+    })
     ctx.fellBack({ touchUp: "off" })
   }
 
@@ -96,12 +102,20 @@ export function makeRunner(ctx: RunnerContext): Runner {
     } catch (e) {
       // The camera shows the room as it is: say so, and offer to turn it off.
       callToast({
-        title: "Your camera effect couldn't start",
-        description: `${(e as Error).message || "Try again."} ${look.background.kind === "none" ? "People see you as your camera does." : "People see your room as it is."}`,
+        title: ctx.t ? ctx.t("yourCameraEffectCouldnT") : "Your camera effect couldn't start",
+        description: `${(e as Error).message || (ctx.t ? ctx.t("tryAgain2") : "Try again.")} ${
+          look.background.kind === "none"
+            ? ctx.t
+              ? ctx.t("cameraPeopleSeeYou")
+              : "People see you as your camera does."
+            : ctx.t
+              ? ctx.t("cameraPeopleSeeRoom")
+              : "People see your room as it is."
+        }`,
         variant: "destructive",
         action: (
-          <ToastAction altText="Turn your camera off" onClick={() => void ctx.room.localParticipant.setCameraEnabled(false)}>
-            Turn camera off
+          <ToastAction altText={ctx.t ? ctx.t("cameraTurnOffAria") : "Turn your camera off"} onClick={() => void ctx.room.localParticipant.setCameraEnabled(false)}>
+            {ctx.t ? ctx.t("cameraTurnOff") : "Turn camera off"}
           </ToastAction>
         ),
       })
@@ -112,7 +126,11 @@ export function makeRunner(ctx: RunnerContext): Runner {
   }
 
   const strongOff = (why: string) => {
-    callToast({ title: "Strong noise reduction is off", description: `${why} Your browser's own noise reduction is on.`, variant: "destructive" })
+    callToast({
+      title: ctx.t ? ctx.t("strongNoiseReductionIsOff") : "Strong noise reduction is off",
+      description: `${why} ${ctx.t ? ctx.t("noiseReductionOn") : "Your browser's own noise reduction is on."}`,
+      variant: "destructive",
+    })
     ctx.fellBack({ noise: "standard" })
   }
 
@@ -147,7 +165,7 @@ export function makeRunner(ctx: RunnerContext): Runner {
           () => {
             // The call would hear nothing: back to the browser's own.
             void chain(track, "standard", "strong", false).then(() => (onTrack.noise = "standard"))
-            strongOff("It wasn't passing your voice on.")
+            strongOff(ctx.t ? ctx.t("effectNotPassingVoice") : "It wasn't passing your voice on.")
           },
           studio,
           studioOff,
@@ -165,7 +183,7 @@ export function makeRunner(ctx: RunnerContext): Runner {
       // A new level restarts the microphone, which studio.ts then judges afresh.
       await chain(track, n, was, false)
     } catch (e) {
-      strongOff((e as Error).message || "It couldn't start here.")
+      strongOff((e as Error).message || (ctx.t ? ctx.t("effectCouldnTStartHere") : "It couldn't start here."))
     } finally {
       ctx.busy(null)
     }
@@ -197,9 +215,9 @@ export function makeRunner(ctx: RunnerContext): Runner {
         mic: () => micOf(track),
         apply: async (want) => {
           const mic = micOf(track)
-          if (want && mic && studioFailed.has(mic)) throw new Error("Studio sound couldn't run on this microphone.")
+          if (want && mic && studioFailed.has(mic)) throw new Error(ctx.t ? ctx.t("studioMicFailed") : "Studio sound couldn't run on this microphone.")
           if (want !== onTrack.studio) await chain(track, onTrack.noise, onTrack.noise, want)
-          if (want && !onTrack.studio) throw new Error("Studio sound couldn't run on this microphone.")
+          if (want && !onTrack.studio) throw new Error(ctx.t ? ctx.t("studioMicFailed") : "Studio sound couldn't run on this microphone.")
         },
       })
     })
@@ -218,9 +236,17 @@ export function makeRunner(ctx: RunnerContext): Runner {
         if (step) {
           ctx.choose(step.next)
           ctx.lightened()
-          callToast({ title: "Effects made lighter", description: step.said })
+          callToast({
+            title: ctx.t ? ctx.t("effectsMadeLighter") : "Effects made lighter",
+            description: step.saidKey && ctx.t ? ctx.t(step.saidKey, { defaultValue: step.said }) : step.said,
+          })
         } else if (now.background.kind !== "none") {
-          callToast({ title: "Your computer is busy", description: "Your background effect is using a lot of it. Turning it off, or your camera, would help the call." })
+          callToast({
+            title: ctx.t ? ctx.t("computerBusy") : "Your computer is busy",
+            description: ctx.t
+              ? ctx.t("computerBusyBackgroundDesc")
+              : "Your background effect is using a lot of it. Turning it off, or your camera, would help the call.",
+          })
         }
       }, () => (Date.now() - frames.at < FRAMES_STALE_MS ? frames.avg : null), Date.now, () => (rebuilding ? Infinity : rebuiltAt))
     })

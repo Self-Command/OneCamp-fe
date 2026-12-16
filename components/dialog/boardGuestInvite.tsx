@@ -85,6 +85,18 @@ export function BoardGuestInvite(props: GuestInviteProps) {
 
 /** What the guests can't draw, said in their own line with Try again, as a failed read is. */
 // Local: the shared LocalizedErrorBoundary regrouped the guests chunk (+21,575 B gz of lazy script on 70 routes).
+function GuestsFailed({ onRetry }: { onRetry: () => void }) {
+  const { t: i18nT } = useTranslation()
+  return (
+    <p role="alert" className="text-meta text-ink-3" data-guest-invites-broken="">
+      {i18nT("guestsShowFailed")}{" "}
+      <button type="button" className="extend-touch-target font-medium text-ink-2 underline" onClick={onRetry}>
+        {i18nT("tryAgain")}
+      </button>
+    </p>
+  )
+}
+
 class GuestsBoundary extends React.Component<{ children: React.ReactNode }, { failed: boolean }> {
   state = { failed: false }
   static getDerivedStateFromError() {
@@ -95,14 +107,7 @@ class GuestsBoundary extends React.Component<{ children: React.ReactNode }, { fa
   }
   render() {
     if (!this.state.failed) return this.props.children
-    return (
-      <p role="alert" className="text-meta text-ink-3" data-guest-invites-broken="">
-        Couldn&apos;t show the guests.{" "}
-        <button type="button" className="extend-touch-target font-medium text-ink-2 underline" onClick={() => this.setState({ failed: false })}>
-          Try again
-        </button>
-      </p>
-    )
+    return <GuestsFailed onRetry={() => this.setState({ failed: false })} />
   }
 }
 

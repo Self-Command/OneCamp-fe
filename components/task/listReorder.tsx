@@ -193,7 +193,7 @@ export const ReorderLayer = React.memo(function ReorderLayer(props: ReorderLayer
   live.current = props
   const flatIds = () => live.current.tasks.map((t) => t.task_uuid)
   const taskOf = (id: string) => live.current.tasks.find((t) => t.task_uuid === id)
-  const nameOf = (id: string) => taskOf(id)?.task_name || "Untitled task"
+  const nameOf = (id: string) => taskOf(id)?.task_name || i18nT("untitledTask", { defaultValue: "Untitled task" })
   const groupOf = (id: string) => live.current.groups.find((g) => g.tasks.some((t) => t.task_uuid === id))
   const groupByKey = (key: string | undefined) => live.current.groups.find((g) => g.key === key)
   const idsOf = (g: TaskGroup) => g.tasks.map((t) => t.task_uuid)
@@ -208,11 +208,21 @@ export const ReorderLayer = React.memo(function ReorderLayer(props: ReorderLayer
     return !!t && live.current.canEdit(t)
   }
   /** What a move is called: a task's title, or how many. */
-  const called = (ids: string[]) => (ids.length > 1 ? `${ids.length} tasks` : nameOf(ids[0]))
+  const called = (ids: string[]) =>
+    ids.length > 1
+      ? i18nT("bulkTaskCountMany", { defaultValue: `${ids.length} tasks`, value0: ids.length })
+      : nameOf(ids[0])
   /** Where a task is, in words: its group and its place there. */
   const whereIs = (id: string) => {
     const g = groupOf(id)
-    return g ? `${g.label}, position ${g.tasks.findIndex((x) => x.task_uuid === id) + 1} of ${g.tasks.length}` : "its place"
+    return g
+      ? i18nT("whereInList", {
+          defaultValue: `${g.label}, position ${g.tasks.findIndex((x) => x.task_uuid === id) + 1} of ${g.tasks.length}`,
+          value0: g.label,
+          value1: g.tasks.findIndex((x) => x.task_uuid === id) + 1,
+          value2: g.tasks.length,
+        })
+      : i18nT("itsPlace", { defaultValue: "its place" })
   }
   /** In groups by status, the tasks moved into another status's group take it. */
   const statusFor = (ids: string[], g: TaskGroup): Record<string, string> => {
@@ -229,7 +239,7 @@ export const ReorderLayer = React.memo(function ReorderLayer(props: ReorderLayer
       tone: "info",
       icon: <GripVertical className="size-3.5" aria-hidden="true" />,
       action: (
-        <ToastAction altText="Use manual order" onClick={() => live.current.onManual()}>
+        <ToastAction altText={i18nT("useManualOrder")} onClick={() => live.current.onManual()}>
           {i18nT("useManualOrder")}</ToastAction>
       ),
     })
@@ -302,7 +312,7 @@ export const ReorderLayer = React.memo(function ReorderLayer(props: ReorderLayer
       description: plan.ids.length > 1 ? undefined : words,
       duration: 5000,
       action: (
-        <ToastAction altText="Undo" onClick={() => void putBack(flat, plan.ids, was)}>
+        <ToastAction altText={i18nT("undo")} onClick={() => void putBack(flat, plan.ids, was)}>
           {i18nT("undo")}</ToastAction>
       ),
     })
@@ -319,7 +329,23 @@ export const ReorderLayer = React.memo(function ReorderLayer(props: ReorderLayer
     const words = called(moving)
     const ids = idsOf(g)
     const index = stepPlace({ group: ids, moving, by })
-    if (index === null) return announce(`${words} ${moving.length > 1 ? "are" : i18nT(i18nT(i18nT("is")))} already ${by < 0 ? "first" : "last"} in ${g.label}.`)
+    if (index === null) {
+      const key =
+        by < 0
+          ? moving.length > 1
+            ? "reorderAlreadyFirstMany"
+            : "reorderAlreadyFirstOne"
+          : moving.length > 1
+            ? "reorderAlreadyLastMany"
+            : "reorderAlreadyLastOne"
+      return announce(
+        i18nT(key, {
+          defaultValue: `${words} ${moving.length > 1 ? "are" : "is"} already ${by < 0 ? "first" : "last"} in ${g.label}.`,
+          value0: words,
+          value1: g.label,
+        }),
+      )
+    }
     const { before, after } = dropPlace({ flat, group: ids, index, moving })
     const count = ids.filter((id) => !moving.includes(id)).length + moving.length
     if (rowOf(box.current, anchor)?.contains(document.activeElement)) refocus.current = anchor
@@ -773,7 +799,7 @@ function Grip({ task, editable }: { task: TaskInfoInterface; editable: boolean }
       }}
       onClick={on ? undefined : (e) => e.detail === 0 && layer.ask()}
       aria-label={i18nT("move2", { value0: (task.task_name) })}
-      aria-roledescription={on ? "draggable" : undefined}
+      aria-roledescription={on ? i18nT("roleDescriptionDraggable", { defaultValue: "draggable" }) : undefined}
       aria-describedby={on ? layer.describedBy : undefined}
       title={on ? i18nT("dragToMove") : i18nT("movesInManualOrder")}
       data-reorder-grip=""

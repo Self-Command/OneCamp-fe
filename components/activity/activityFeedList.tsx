@@ -20,7 +20,17 @@ import { activityHref } from "@/lib/activity/activityHref"
 import { activityKey, collapseEchoes, hasSubject, mergeActivityPages, olderPageCursor } from "@/lib/activity/feedPages"
 import { inboxFeedKey, INBOX_PAGE_SIZE } from "@/lib/activity/inboxFeedKey"
 import { isMention } from "@/lib/activity/notice"
-import { aggregate, dayGroupOf, priorityGroupOf, PRIORITY_GROUP_ORDER, type FeedEntry } from "@/lib/activity/notification"
+import {
+    aggregate,
+    dayGroupOf,
+    priorityGroupOf,
+    PRIORITY_GROUP_ORDER,
+    DAY_GROUP_KEYS,
+    PRIORITY_GROUP_KEYS,
+    type DayGroup,
+    type FeedEntry,
+    type PriorityGroup,
+} from "@/lib/activity/notification"
 import { panelTargetOf, showsTarget } from "@/lib/activity/panelTarget"
 import { focusRow, useInboxListKeys, type InboxPane } from "@/components/activity/useInboxListKeys"
 import { useInboxSnooze } from "@/components/activity/useInboxSnooze"
@@ -40,7 +50,7 @@ export type { InboxPane } from "@/components/activity/useInboxListKeys"
 const entryKey = (e: FeedEntry) => e.key
 
 /** A row of the feed list: a group header (A7, A8) or an entry. */
-type FeedListRow = { kind: "header"; label: string; unread: number } | { kind: "entry"; entry: FeedEntry; first: boolean }
+type FeedListRow = { kind: "header"; label: string; labelKey?: string; unread: number } | { kind: "entry"; entry: FeedEntry; first: boolean }
 
 const rowKey = (row: FeedListRow) => (row.kind === "header" ? `h:${row.label}` : row.entry.key)
 
@@ -230,7 +240,12 @@ export function ActivityFeedList({
         for (const g of order) {
             const list = byGroup.get(g)
             if (!list?.length) continue
-            out.push({ kind: "header", label: g, unread: read ? list.filter((e) => unreadOf(e.item)).length : 0 })
+            out.push({
+                kind: "header",
+                label: g,
+                labelKey: view === "priority" ? PRIORITY_GROUP_KEYS[g as PriorityGroup] : DAY_GROUP_KEYS[g as DayGroup],
+                unread: read ? list.filter((e) => unreadOf(e.item)).length : 0,
+            })
             list.forEach((entry, i) => out.push({ kind: "entry", entry, first: i === 0 }))
         }
         return out
@@ -327,8 +342,12 @@ export function ActivityFeedList({
             row.kind === "header" ? (
                 // The header's name starts where the rows' words do: past a 32px lead, or Compact's 24.
                 <div data-feed-group="" className={cn("flex h-7 items-center pr-4 text-meta font-medium text-ink-3", compact ? "pl-12" : "pl-14")}>
-                    <span className="flex-1">{row.label}</span>
-                    {row.unread > 0 ? <span className="font-book tabular-nums">{row.unread} unread</span> : null}
+                    <span className="flex-1">{row.labelKey ? i18nT(row.labelKey, { defaultValue: row.label }) : row.label}</span>
+                    {row.unread > 0 ? (
+                        <span className="font-book tabular-nums">
+                            {i18nT("activityUnreadCount", { defaultValue: `${row.unread} unread`, value0: row.unread })}
+                        </span>
+                    ) : null}
                 </div>
             ) : (
                 <ActivityCard
@@ -355,7 +374,7 @@ export function ActivityFeedList({
             label={i18nT("showActivityFrom")}
             value={who}
             onChange={(v) => setWho(v as ActorFilter)}
-            segments={actorFilters(aiAvailable).map((f) => ({ value: f.value, label: f.label, glyph: WHO_GLYPH[f.value] }))}
+            segments={actorFilters(aiAvailable).map((f) => ({ value: f.value, label: i18nT(f.value, { defaultValue: f.label }), glyph: WHO_GLYPH[f.value] }))}
         />
     )
 
@@ -374,7 +393,10 @@ export function ActivityFeedList({
                     // The hub's failed state (A9), where its empty states sit: a
                     // sunken card with Try again, as Later, Search and the agents
                     // record say it, not a centred ring that reads as loading.
-                    <HubError text="Your inbox isn't loading. Nothing has been lost." onRetry={() => void mutate()} />
+                    <HubError
+                        text={i18nT("inboxLoadFailed", { defaultValue: "Your inbox isn't loading. Nothing has been lost." })}
+                        onRetry={() => void mutate()}
+                    />
                 ) : visible.length === 0 && unreadOnly && inScope.length > 0 ? (
                     <HubEmpty
                         spot="check"
@@ -391,7 +413,12 @@ export function ActivityFeedList({
                     <FeedEmpty
                         view={view}
                         who={who}
-                        whoLabel={actorFilters(aiAvailable).find((f) => f.value === who)?.label.toLowerCase() ?? ""}
+                        whoLabel={
+                            (() => {
+                                const filter = actorFilters(aiAvailable).find((f) => f.value === who)
+                                return filter ? i18nT(filter.value, { defaultValue: filter.label }).toLowerCase() : ""
+                            })()
+                        }
                         moreToSearch={moreToSearch}
                         onShowEveryone={() => setWho("everyone")}
                         onLookFurther={lookFurther}

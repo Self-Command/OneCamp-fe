@@ -100,7 +100,7 @@ describe("the model, named before anything is sent", () => {
 
 describe("the words", () => {
   it("are British and in sentence case", () => {
-    const words = [...Object.values(DOC_AI_ACTIONS).map((a) => a.label), ...(Object.keys(DOC_AI_ACTIONS) as DocAIActionId[]).map(workingLabel)]
+    const words = [...Object.values(DOC_AI_ACTIONS).map((a) => a.label), ...(Object.keys(DOC_AI_ACTIONS) as DocAIActionId[]).map((id) => workingLabel(id))]
     for (const w of words) {
       expect(w, w).not.toMatch(/summariz|organiz|color\b/i)
       expect(w[0], w).toBe(w[0].toUpperCase())

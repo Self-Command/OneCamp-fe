@@ -1,3 +1,5 @@
+"use client"
+
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Download, File, FileArchive, FileAudio2, FileImage, FileText, FileVideo, MoreHorizontal, Trash2 } from "@/lib/icons"
@@ -20,6 +22,7 @@ import { useMediaFetch } from "@/hooks/useFetch"
 import { GetMediaURLRes } from "@/types/file"
 import { cn } from "@/lib/utils/helpers/cn"
 import { useConfirm } from "@/hooks/useConfirm"
+import { useTranslation } from "@/lib/utils/i18n"
 
 interface ProjectAttachmentProps {
     attachmentInfo: AttachmentMediaReq
@@ -32,16 +35,16 @@ interface ProjectAttachmentProps {
 }
 
 /** A file's kind as a hue and an icon: the 32 px tile at the start of its row. */
-export function fileKind(a: Pick<AttachmentMediaReq, "attachment_type" | "attachment_file_name">): { hue: CampHue | null; Icon: typeof File; word: string } {
+export function fileKind(a: Pick<AttachmentMediaReq, "attachment_type" | "attachment_file_name">): { hue: CampHue | null; Icon: typeof File; word: string; wordKey?: string } {
     const ext = (a.attachment_file_name.split(".").pop() || "").toLowerCase()
-    if (a.attachment_type === "image") return { hue: "moss", Icon: FileImage, word: "Image" }
-    if (a.attachment_type === "video") return { hue: "dusk", Icon: FileVideo, word: "Video" }
-    if (a.attachment_type === "audio") return { hue: "sun", Icon: FileAudio2, word: "Audio" }
-    if (ext === "pdf") return { hue: "berry", Icon: FileText, word: "PDF" }
-    if (["zip", "rar", "7z", "gz", "tar"].includes(ext)) return { hue: null, Icon: FileArchive, word: "Archive" }
-    if (["doc", "docx", "txt", "md", "rtf", "odt", "pages"].includes(ext)) return { hue: "sky", Icon: FileText, word: "Document" }
-    if (["xls", "xlsx", "csv", "numbers", "ods"].includes(ext)) return { hue: "lake", Icon: FileText, word: "Spreadsheet" }
-    return { hue: null, Icon: File, word: ext ? ext.toUpperCase() : "File" }
+  if (a.attachment_type === "image") return { hue: "moss", Icon: FileImage, word: "Image", wordKey: "fileKindImage" }
+  if (a.attachment_type === "video") return { hue: "dusk", Icon: FileVideo, word: "Video", wordKey: "video" }
+  if (a.attachment_type === "audio") return { hue: "sun", Icon: FileAudio2, word: "Audio", wordKey: "fileKindAudio" }
+  if (ext === "pdf") return { hue: "berry", Icon: FileText, word: "PDF", wordKey: "fileKindPdf" }
+  if (["zip", "rar", "7z", "gz", "tar"].includes(ext)) return { hue: null, Icon: FileArchive, word: "Archive", wordKey: "archive" }
+  if (["doc", "docx", "txt", "md", "rtf", "odt", "pages"].includes(ext)) return { hue: "sky", Icon: FileText, word: "Document", wordKey: "documentAlt" }
+  if (["xls", "xlsx", "csv", "numbers", "ods"].includes(ext)) return { hue: "lake", Icon: FileText, word: "Spreadsheet", wordKey: "fileKindSpreadsheet" }
+  return { hue: null, Icon: File, word: ext ? ext.toUpperCase() : "File", wordKey: ext ? undefined : "file" }
 }
 
 /**
@@ -58,6 +61,7 @@ export default function ProjectAttachment({
     isAdmin,
     variant = "tile",
 }: ProjectAttachmentProps) {
+    const { t: i18nT } = useTranslation()
     const [isDropdownOpen, setIsDropdownOpen] = useState(false)
     const confirm = useConfirm()
 
@@ -85,7 +89,7 @@ export default function ProjectAttachment({
                                 "md:opacity-0 pointer-events-none md:group-hover:opacity-100 group-hover:pointer-events-auto focus-visible:opacity-100 transition-opacity [@media(hover:none)]:opacity-100 [@media(hover:none)]:pointer-events-auto",
                                 isDropdownOpen && "md:opacity-100",
                             )}
-                            aria-label="Attachment options"
+                            aria-label={i18nT("attachmentOptions")}
                         >
                             <MoreHorizontal className="h-4 w-4" />
                         </Button>
@@ -93,7 +97,7 @@ export default function ProjectAttachment({
                     <DropdownMenuContent align="end" className="w-40">
                         <DropdownMenuItem onClick={handleDownload} className="cursor-pointer">
                             <Download className="h-4 w-4 mr-2" />
-                            Download
+                            {i18nT("download")}
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem
@@ -101,9 +105,9 @@ export default function ProjectAttachment({
                             // Asked first: it goes for everyone on the project.
                             onClick={() =>
                                 confirm({
-                                    title: `Delete the file \u201c${attachmentInfo.attachment_file_name}\u201d?`,
-                                    description: "It is removed from this project for everyone. This can't be undone.",
-                                    confirmText: "Delete file",
+                                    title: i18nT("deleteFileTitle", { value0: attachmentInfo.attachment_file_name }),
+                                    description: i18nT("itIsRemovedFromThis"),
+                                    confirmText: i18nT("deleteFile"),
                                     destructive: true,
                                     onConfirm: () => handleRemoveAttachment(attachmentInfo.attachment_uuid || ""),
                                 })
@@ -111,7 +115,7 @@ export default function ProjectAttachment({
                             className="cursor-pointer text-danger-ink"
                         >
                             <Trash2 className="h-4 w-4 mr-2" />
-                            Delete
+                            {i18nT("delete")}
                         </DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>
@@ -122,7 +126,7 @@ export default function ProjectAttachment({
         const kind = fileKind(attachmentInfo)
         const created = attachmentInfo.attachment_created_at ? new Date(attachmentInfo.attachment_created_at) : null
         const meta = [
-            kind.word,
+            kind.wordKey ? i18nT(kind.wordKey, { defaultValue: kind.word }) : kind.word,
             attachmentInfo.attachment_size ? formatFileSizeForAttachment(attachmentInfo.attachment_size) : "",
             created && !Number.isNaN(created.getTime()) && created.getFullYear() > 1971 ? shortDate(created) : "",
         ].filter(Boolean).join(" · ")
@@ -146,7 +150,7 @@ export default function ProjectAttachment({
                     </button>
                     <span className="truncate text-xs text-ink-3">{meta}</span>
                 </span>
-                <Button variant="ghost" size="icon-sm" aria-label={`Download ${attachmentInfo.attachment_file_name}`} onClick={handleDownload} className="opacity-0 pointer-events-none transition-opacity focus-visible:opacity-100 focus-visible:pointer-events-auto group-hover:opacity-100 group-hover:pointer-events-auto [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100">
+                <Button variant="ghost" size="icon-sm" aria-label={i18nT("download2", { value0: attachmentInfo.attachment_file_name })} onClick={handleDownload} className="opacity-0 pointer-events-none transition-opacity focus-visible:opacity-100 focus-visible:pointer-events-auto group-hover:opacity-100 group-hover:pointer-events-auto [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100">
                     <Download className="size-3.5" />
                 </Button>
                 {menu}
@@ -187,7 +191,7 @@ export default function ProjectAttachment({
                     className="text-2xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1 w-fit transition-colors"
                 >
                     <Download className="h-3 w-3" />
-                    Download
+                    {i18nT("download")}
                 </button>
             </div>
             {menu}

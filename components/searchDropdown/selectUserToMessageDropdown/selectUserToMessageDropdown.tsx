@@ -149,7 +149,7 @@ export function SelectUserToMessageDropdown({
             )}
             {usersList.isError && !usersList.data ? (
                 // A failed read of the people, said as one with Try again, not "No one to message yet".
-                <ErrorState compact subject="people" onRetry={() => void usersList.mutate()} />
+                <ErrorState compact subject="people" subjectKey="people" onRetry={() => void usersList.mutate()} />
             ) : (
             <div role="listbox" aria-label={i18nT("people")} aria-multiselectable="true" className="-mx-2 max-h-80 overflow-y-auto">
                 {usersList.isLoading && !usersList.data ? (

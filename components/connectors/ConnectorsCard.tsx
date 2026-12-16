@@ -268,7 +268,7 @@ function ConnectorList() {
             ) : isError ? (
                 // Before the empty case: a failed request is not a server with
                 // nothing to connect, which is what it used to say.
-                <ErrorState subject="your connectors" onRetry={() => void mutate()} />
+                <ErrorState subject="your connectors" subjectKey="errorLoadYourConnectors" onRetry={() => void mutate()} />
             ) : !connectors || connectors.length === 0 ? (
                 <EmptyState
                     tone="accent"

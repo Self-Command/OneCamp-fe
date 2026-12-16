@@ -211,7 +211,11 @@ const SearchAnswer: React.FC<{ query: string; selfUUID?: string; resultCount?: n
         <h2 className="text-heading font-semibold">{i18nT("answer")}</h2>
         {hasAnswer && sourceCount ? (
           <span className="truncate text-meta text-ink-3">
-            from {sourceCount} {sourceCount === 1 ? "result" : "results"} {i18nT("youCanOpen")}</span>
+            {i18nT(sourceCount === 1 ? "searchFromResultOne" : "searchFromResultMany", {
+              defaultValue: `from ${sourceCount} ${sourceCount === 1 ? "result" : "results"} you can open`,
+              value0: sourceCount,
+            })}
+          </span>
         ) : null}
         <span className="ml-auto flex shrink-0 items-center gap-1">
           {loading ? (
@@ -238,7 +242,14 @@ const SearchAnswer: React.FC<{ query: string; selfUUID?: string; resultCount?: n
       {loading && !hasAnswer ? (
         <div className="mt-3 space-y-2" role="status">
           <p className="hub-shimmer text-ui-sm">
-            {i18nT("reading")}{" "}{resultCount ? `${resultCount} ${resultCount === 1 ? "result" : "results"}` : i18nT("whatYouCanOpen")}…
+            {i18nT("reading")}{" "}
+            {resultCount
+              ? i18nT(resultCount === 1 ? "searchResultCountOne" : "searchResultCountMany", {
+                  defaultValue: `${resultCount} ${resultCount === 1 ? "result" : "results"}`,
+                  value0: resultCount,
+                })
+              : i18nT("whatYouCanOpen")}
+            …
           </p>
           <div className="h-3 w-full animate-shimmer rounded-sm bg-press" />
           <div className="h-3 w-2/3 animate-shimmer rounded-sm bg-press" />

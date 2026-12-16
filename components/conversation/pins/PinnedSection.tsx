@@ -34,7 +34,7 @@ export function PinnedSection({ conversation, onOpenMessage }: { conversation: C
   return (
     <DetailsSection title={i18nT("pinned")} action={count > 0 ? <span className="text-meta tabular-nums text-ink-3">{count}</span> : undefined}>
       {pins.status === "loading" && <ListSkeleton rows={2} />}
-      {pins.status === "error" && <ErrorState subject="the pinned messages" onRetry={pins.retry} compact />}
+      {pins.status === "error" && <ErrorState subject="the pinned messages" subjectKey="errorLoadThePinnedMessages" onRetry={pins.retry} compact />}
       {pins.status === "ready" && count === 0 && (
         <div data-pins-empty="" className="flex min-h-14 items-center gap-3 px-3 py-2.5">
           <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-camp-sun-tint text-camp-sun-ink [&_svg]:size-4" aria-hidden="true">

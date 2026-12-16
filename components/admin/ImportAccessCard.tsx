@@ -391,7 +391,7 @@ export default function ImportAccessCard() {
         !access.data
           ? i18nT("whatEarlierImportsLetEveryone")
           : needYou > 0
-            ? i18nT("eachWasReCheckedAgainst", { value0: (OWN_CONNECTION), value1: ((needYou === 1 ? i18nT("eachWasReCheckedAgainst1Needs") : i18nT("eachWasReCheckedAgainstNeed", { value0: (n(needYou)) }))), value2: ((needYou === 1 ? i18nT("eachWasReCheckedAgainstIt") : i18nT("eachWasReCheckedAgainstEach"))) })
+            ? i18nT("eachWasReCheckedAgainst", { count: needYou, tool: OWN_CONNECTION })
             : imports.some((i) => i.state === "rechecking")
               ? i18nT("reCheckingEachAgainstIts", { value0: (OWN_CONNECTION) })
               : i18nT("eachWasReCheckedAgainst2", { value0: (OWN_CONNECTION) })

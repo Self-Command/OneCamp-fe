@@ -20,8 +20,19 @@ export interface SecretDestination {
 /** The 400 code the server answers when a kept secret would move. */
 export const SECRET_REENTRY_CODE = "secret_reentry"
 
+export const SECRET_NOUN_KEYS: Record<string, string> = {
+  "API key": "secretNounApiKey",
+  "runner token": "secretNounRunnerToken",
+  "client secret": "secretNounClientSecret",
+  password: "secretNounPassword",
+  token: "secretNounToken",
+  secret: "secretNounSecret",
+}
+
 /** What the person reads under the secret field, naming it as the form does. */
-export function secretReentryHint(noun = "token"): string {
+export function secretReentryHint(noun = "token", t?: (key: string, options?: { noun: string }) => string): string {
+  const key = SECRET_NOUN_KEYS[noun]
+  if (t && key) return t("secretReentryHint", { noun: t(key) })
   return `Enter the ${noun} again for the new address.`
 }
 

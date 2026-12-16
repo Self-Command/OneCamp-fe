@@ -37,6 +37,8 @@ import { AccessCard, LinkAccessTile } from "@/components/dialog/shareParts"
 import { Loader2 } from "@/lib/icons"
 import { secretProblem } from "@/lib/publish/secret"
 
+type Words = (key: string, options?: { defaultValue?: string; value0?: string | number }) => string
+
 interface GuestLinkSectionProps {
   resourceType: GuestResourceType
   resourceId: string
@@ -94,6 +96,71 @@ const RESOURCE: Record<GuestResourceType, {
   },
 }
 
+const RESOURCE_KEYS: Record<
+  GuestResourceType,
+  {
+    noun: string
+    viewLabel: string
+    writeLabel?: string
+    drawLabel?: string
+    title: string
+    blurb?: string
+    note?: string
+  }
+> = {
+  doc: {
+    noun: "guestNounDocument",
+    viewLabel: "noticeLevelCanView",
+    writeLabel: "noticeLevelCanComment",
+    title: "guestCreateExternalLink",
+    blurb: "guestBlurbDocument",
+  },
+  board: {
+    noun: "guestNounBoard",
+    viewLabel: "noticeLevelCanView",
+    writeLabel: "noticeLevelCanComment",
+    drawLabel: "noticeLevelCanEdit",
+    title: "guestCreateExternalLink",
+    blurb: "guestBlurbBoard",
+  },
+  table: {
+    noun: "nounTable",
+    viewLabel: "noticeLevelCanView",
+    title: "guestCreateExternalLink",
+    blurb: "guestBlurbTable",
+  },
+  channel: {
+    noun: "nounChannel",
+    viewLabel: "guestCanRead",
+    writeLabel: "guestCanReadAndPost",
+    title: "inviteAGuest",
+    blurb: "guestBlurbChannel",
+  },
+  project: {
+    noun: "nounProject",
+    viewLabel: "guestCanSeeTasks",
+    writeLabel: "guestCanSeeAndComment",
+    title: "guestShareWithClient",
+    note: "guestNoteProject",
+  },
+}
+
+function translatedResource(resourceType: GuestResourceType, t?: Words) {
+  const base = RESOURCE[resourceType]
+  if (typeof t !== "function") return base
+  const keys = RESOURCE_KEYS[resourceType]
+  return {
+    ...base,
+    noun: t(keys.noun, { defaultValue: base.noun }),
+    viewLabel: t(keys.viewLabel, { defaultValue: base.viewLabel }),
+    writeLabel: base.writeLabel && keys.writeLabel ? t(keys.writeLabel, { defaultValue: base.writeLabel }) : base.writeLabel,
+    drawLabel: base.drawLabel && keys.drawLabel ? t(keys.drawLabel, { defaultValue: base.drawLabel }) : base.drawLabel,
+    title: t(keys.title, { defaultValue: base.title }),
+    blurb: base.blurb && keys.blurb ? t(keys.blurb, { defaultValue: base.blurb }) : base.blurb,
+    note: base.note && keys.note ? t(keys.note, { defaultValue: base.note }) : base.note,
+  }
+}
+
 /** The roles a kind's link may give, in order: view, then its write, then drawing (a board's). Pure. */
 function rolesOf(kind: (typeof RESOURCE)[GuestResourceType]): Role[] {
   return [
@@ -131,9 +198,9 @@ function GuestLinkPanel({ resourceType, resourceId, canShare, embedded = false }
 
   if (!canShare) return null
 
-  const options = expiryOptions(links.data?.max_days)
+  const options = expiryOptions(links.data?.max_days, i18nT)
   const ttl = offered(ttlHours, options)
-  const kind = RESOURCE[resourceType]
+  const kind = translatedResource(resourceType, i18nT)
   const writeCapability = kind.write
   const supportsComment = writeCapability !== null
   const noun = kind.noun
@@ -339,7 +406,7 @@ function GuestLinkCard({ resourceType, resourceId, canShare, extra }: GuestLinkS
   
   const { toast } = useToast()
   const confirm = useConfirm()
-  const kind = RESOURCE[resourceType]
+  const kind = translatedResource(resourceType, i18nT)
   const [open, setOpen] = React.useState(false)
   const [ttlHours, setTtlHours] = React.useState(24 * 30)
   const [capability, setCapability] = React.useState<GuestCapability>(kind.start)
@@ -374,16 +441,23 @@ function GuestLinkCard({ resourceType, resourceId, canShare, extra }: GuestLinkS
   const permissionOf = (c: GuestCapability) => roles.find((r) => r.value === c)?.label ?? kind.viewLabel
   const first = live[0]
   const status = first
-    ? ["On", permissionOf(first.capability), first.expires_at ? `expires ${format(new Date(first.expires_at), "d MMM")}` : "doesn't expire", ...(live.some((l) => l.slug) ? ["published as a web page"] : [])].join(" · ")
+    ? [
+        i18nT("guestOn", { defaultValue: "On" }),
+        permissionOf(first.capability),
+        first.expires_at
+          ? i18nT("guestExpiresOn", { defaultValue: `expires ${format(new Date(first.expires_at), "d MMM")}`, value0: format(new Date(first.expires_at), "d MMM") })
+          : i18nT("doesnTExpire2"),
+        ...(live.some((l) => l.slug) ? [i18nT("guestPublishedWebPage", { defaultValue: "published as a web page" })] : []),
+      ].join(" · ")
     : held
-      ? `Off · Labelled ${heldBy!.name}`
+      ? i18nT("guestOffLabelled", { defaultValue: `Off · Labelled ${heldBy!.name}`, value0: heldBy!.name })
       : on
-      ? "On · make the link below"
+      ? i18nT("guestOnMakeLink", { defaultValue: "On · make the link below" })
       : resourceType === "doc" && (links.data?.publish_allowed ?? true)
-        ? "Off · Turn on to share a link or publish it as a web page"
-        : "Off"
+        ? i18nT("guestOffTurnOnToShare", { defaultValue: "Off · Turn on to share a link or publish it as a web page" })
+        : i18nT("guestOff", { defaultValue: "Off" })
 
-  const options = expiryOptions(links.data?.max_days)
+  const options = expiryOptions(links.data?.max_days, i18nT)
   const ttl = offered(ttlHours, options)
   const create = async () => {
     const wrong = password ? secretProblem("password", password) : ""
@@ -451,11 +525,20 @@ function GuestLinkCard({ resourceType, resourceId, canShare, extra }: GuestLinkS
     // The switch is "Anyone with the link": off, every live link stops, and it says so. With two links it asked
     // "Turn off this link?" and turned off both (UX review 7 Dec, A11); a link's own Turn off stops that one alone.
     const one = live.length === 1
-    const what = live.length === 2 ? "both links" : `all ${live.length} links`
+    const what =
+      live.length === 2
+        ? i18nT("guestBothLinks", { defaultValue: "both links" })
+        : i18nT("guestAllLinks", { defaultValue: `all ${live.length} links`, value0: live.length })
     confirm({
-      title: one ? "Turn off this link?" : `Turn off ${what}?`,
-      description: one ? "Anyone using it loses access now." : "Everyone using them loses access now.",
-      confirmText: one ? "Turn off" : `Turn off ${what}`,
+      title: one
+        ? i18nT("guestTurnOffLinkTitle", { defaultValue: "Turn off this link?" })
+        : i18nT("guestTurnOffWhatTitle", { defaultValue: `Turn off ${what}?`, value0: what }),
+      description: one
+        ? i18nT("guestLoseAccessOne", { defaultValue: "Anyone using it loses access now." })
+        : i18nT("guestLoseAccessMany", { defaultValue: "Everyone using them loses access now." }),
+      confirmText: one
+        ? i18nT("turnOff2")
+        : i18nT("guestTurnOffWhatAction", { defaultValue: `Turn off ${what}`, value0: what }),
       destructive: true,
       onConfirm: () => {
         void turnOff(live.map((l) => l.id)).then(() => {
@@ -483,15 +566,18 @@ function GuestLinkCard({ resourceType, resourceId, canShare, extra }: GuestLinkS
                 {kind.write ? (
                   <GhostMenu
                     label={permissionOf(capability)}
-                    name="Permission"
+                    name={i18nT("permission")}
                     options={roles}
                     onSelect={(v) => setCapability(v as GuestCapability)}
                   />
                 ) : null}
                 <GhostMenu
                   label={ttl === NEVER ? i18nT("doesNotExpire") : i18nT("expiresIn", { value0: (expiryLabel) })}
-                  name="Link expires"
-                  options={options.map((o) => ({ value: String(o.hours), label: o.hours === NEVER ? o.label : `Expires in ${o.label}` }))}
+                  name={i18nT("linkExpires")}
+                  options={options.map((o) => ({
+                    value: String(o.hours),
+                    label: o.hours === NEVER ? o.label : i18nT("expiresIn", { value0: o.label }),
+                  }))}
                   onSelect={(v) => setTtlHours(Number(v))}
                 />
                 {/* The password before the action, on screen and in tab order: Create link comes last. */}
@@ -503,9 +589,9 @@ function GuestLinkCard({ resourceType, resourceId, canShare, extra }: GuestLinkS
                 <Button variant="secondary" size="sm" className="ml-auto h-7 gap-1.5" onClick={() => void create()} disabled={creating}>
                   {creating ? <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> : <Link2 className="size-3.5" aria-hidden="true" />}
                   {i18nT("createLink")}</Button>
-                {capLine(links.data?.max_days) ? (
+                {capLine(links.data?.max_days, i18nT) ? (
                   <p className="basis-full text-meta text-ink-3" data-link-cap="">
-                    {capLine(links.data?.max_days)}
+                    {capLine(links.data?.max_days, i18nT)}
                   </p>
                 ) : null}
                 {extra?.("", !!password)}
@@ -574,9 +660,18 @@ function GuestLinkCard({ resourceType, resourceId, canShare, extra }: GuestLinkS
                     </div>
                     <p className="text-meta text-ink-3" data-link-facts="">
                       {[
-                        kind.password ? (l.has_password ? "Password set" : "No password") : null,
-                        l.expires_at ? `ends ${formatDistanceToNow(new Date(l.expires_at), { addSuffix: true })}` : "doesn't expire",
-                        l.mine ? "yours" : null,
+                        kind.password
+                          ? l.has_password
+                            ? i18nT("guestPasswordSet", { defaultValue: "Password set" })
+                            : i18nT("noPassword")
+                          : null,
+                        l.expires_at
+                          ? i18nT("guestEndsRelative", {
+                              defaultValue: `ends ${formatDistanceToNow(new Date(l.expires_at), { addSuffix: true })}`,
+                              value0: formatDistanceToNow(new Date(l.expires_at), { addSuffix: true }),
+                            })
+                          : i18nT("doesnTExpire2"),
+                        l.mine ? i18nT("guestYours", { defaultValue: "yours" }) : null,
                       ]
                         .filter(Boolean)
                         .join(" · ")}

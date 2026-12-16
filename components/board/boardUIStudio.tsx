@@ -81,6 +81,11 @@ const EXAMPLES: Record<Device, string[]> = {
   ],
 }
 
+const EXAMPLE_KEYS: Record<Device, string[]> = {
+  mobile: ["boardExampleMobile1", "boardExampleMobile2", "boardExampleMobile3"],
+  desktop: ["boardExampleDesktop1", "boardExampleDesktop2", "boardExampleDesktop3"],
+}
+
 function downloadFile(name: string, content: string, mime: string) {
   const blob = new Blob([content], { type: mime })
   const url = URL.createObjectURL(blob)
@@ -132,7 +137,7 @@ function BoardUIStudio({ boardId, hands, open, onClose, initialPrompt, initialDe
     (p: string, d: Device) => {
       const trimmed = p.trim()
       if (!trimmed) {
-        setError("Describe the screen you want to design.")
+        setError(i18nT("boardStudioDescribeScreen", { defaultValue: "Describe the screen you want to design." }))
         return
       }
       setError(null)
@@ -144,12 +149,12 @@ function BoardUIStudio({ boardId, hands, open, onClose, initialPrompt, initialDe
           if (res && typeof res.html === "string" && res.html.trim()) {
             setHtml(res.html)
           } else {
-            setError("The AI could not produce a design. Try rephrasing.")
+            setError(i18nT("boardStudioNoDesign", { defaultValue: "The AI could not produce a design. Try rephrasing." }))
           }
         })
-        .catch(() => setError("Generation failed. Please try again in a moment."))
+        .catch(() => setError(i18nT("boardStudioGenerateFailed", { defaultValue: "Generation failed. Please try again in a moment." })))
     },
-    [boardId, makeRequest],
+    [boardId, makeRequest, i18nT],
   )
 
   // Refine an existing design: apply a described change, or run an autonomous
@@ -171,13 +176,13 @@ function BoardUIStudio({ boardId, hands, open, onClose, initialPrompt, initialDe
             setHtml(res.html)
             setRefinePrompt("")
           } else {
-            setError("The AI could not refine the design. Try rephrasing.")
+            setError(i18nT("boardStudioNoRefinedDesign", { defaultValue: "The AI could not refine the design. Try rephrasing." }))
           }
         })
-        .catch(() => setError("Refine failed. Please try again in a moment."))
+        .catch(() => setError(i18nT("boardStudioRefineFailed", { defaultValue: "Refine failed. Please try again in a moment." })))
         .finally(() => setRefining(false))
     },
-    [boardId, html, device, makeRequest],
+    [boardId, html, device, makeRequest, i18nT],
   )
 
   // Auto-generate once when opened with a prefilled prompt.
@@ -219,9 +224,13 @@ function BoardUIStudio({ boardId, hands, open, onClose, initialPrompt, initialDe
       setCopied(true)
       setTimeout(() => setCopied(false), 1600)
     } catch {
-      toast({ title: "Copy failed", description: "Could not copy to clipboard.", variant: "destructive" })
+      toast({
+        title: i18nT("boardStudioCopyFailed", { defaultValue: "Copy failed" }),
+        description: i18nT("boardStudioCopyFailedDescription", { defaultValue: "Could not copy to clipboard." }),
+        variant: "destructive",
+      })
     }
-  }, [html, toast])
+  }, [html, toast, i18nT])
 
   const handleDownloadHtml = React.useCallback(() => {
     if (!html) return
@@ -234,7 +243,10 @@ function BoardUIStudio({ boardId, hands, open, onClose, initialPrompt, initialDe
     const doc = iframeRef.current?.contentDocument
     const node = (doc?.body?.firstElementChild as HTMLElement) || doc?.body
     if (!node) {
-      toast({ title: "Preview not ready", description: "Wait for the design to render, then try again." })
+      toast({
+        title: i18nT("boardStudioPreviewNotReady", { defaultValue: "Preview not ready" }),
+        description: i18nT("boardStudioPreviewNotReadyDescription", { defaultValue: "Wait for the design to render, then try again." }),
+      })
       return
     }
     setExporting(true)
@@ -242,15 +254,20 @@ function BoardUIStudio({ boardId, hands, open, onClose, initialPrompt, initialDe
       const dataUrl = await toPng(node, { pixelRatio: 2, cacheBust: true, backgroundColor: "#ffffff" })
       dataUrlToDownload(`onecamp-design-${device}.png`, dataUrl)
     } catch {
-      toast({ title: "Export failed", description: "Could not render the image. Try again.", variant: "destructive" })
+      toast({
+        title: i18nT("boardStudioExportFailed", { defaultValue: "Export failed" }),
+        description: i18nT("boardStudioExportFailedDescription", { defaultValue: "Could not render the image. Try again." }),
+        variant: "destructive",
+      })
     } finally {
       setExporting(false)
     }
-  }, [device, toast])
+  }, [device, toast, i18nT])
 
   if (!open || !mounted) return null
 
   const busy = isSubmitting
+  const examples = EXAMPLES[device].map((ex, i) => i18nT(EXAMPLE_KEYS[device][i], { defaultValue: ex }))
 
   return createPortal(
     <div className="fixed inset-0 z-[200] flex flex-col bg-background animate-in fade-in-0 slide-in-from-bottom-2 duration-200 motion-reduce:animate-none">
@@ -286,7 +303,7 @@ function BoardUIStudio({ boardId, hands, open, onClose, initialPrompt, initialDe
                 )}
               >
                 {d === "mobile" ? <Smartphone className="h-3.5 w-3.5" /> : <Monitor className="h-3.5 w-3.5" />}
-                {d}
+                {d === "mobile" ? i18nT("deviceMobile", { defaultValue: "Mobile" }) : i18nT("deviceDesktop", { defaultValue: "Desktop" })}
               </button>
             ))}
           </div>
@@ -368,9 +385,9 @@ function BoardUIStudio({ boardId, hands, open, onClose, initialPrompt, initialDe
           {!html && !busy && (
             <div className="mt-1 space-y-1.5">
               <p className="text-2xs font-medium uppercase tracking-wide text-muted-foreground">{i18nT("try")}</p>
-              {EXAMPLES[device].map((ex) => (
+              {examples.map((ex, i) => (
                 <button
-                  key={ex}
+                  key={EXAMPLE_KEYS[device][i]}
                   type="button"
                   onClick={() => {
                     setPrompt(ex)
@@ -409,7 +426,11 @@ function BoardUIStudio({ boardId, hands, open, onClose, initialPrompt, initialDe
             {busy && (
               <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-background">
                 <Loader2 className="h-6 w-6 animate-spin text-primary" />
-                <p className="text-sm text-muted-foreground">{i18nT("designingYour")}{" "}{device} {i18nT("screen")}</p>
+                <p className="text-sm text-muted-foreground">
+                  {i18nT("designingYour")}{" "}
+                  {device === "mobile" ? i18nT("deviceMobile", { defaultValue: "Mobile" }) : i18nT("deviceDesktop", { defaultValue: "Desktop" })}{" "}
+                  {i18nT("screen")}
+                </p>
               </div>
             )}
 

@@ -34,7 +34,7 @@ export function TriageTab({ projectId, canManage }: { projectId: string; canMana
             canManage={canManage}
             onSettings={() => setSettings(true)}
             statuses={options}
-            failed={(retry, detail) => <ErrorState subject="the triage queue" compact detail={detail} onRetry={retry} />}
+            failed={(retry, detail) => <ErrorState subject="the triage queue" subjectKey="errorLoadTheTriageQueue" compact detail={detail} onRetry={retry} />}
             empty={(state) => <EmptyState icon={Inbox} {...state} />}
             loading={<TabLoading kind="list" />}
           />

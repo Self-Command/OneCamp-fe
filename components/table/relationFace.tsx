@@ -69,6 +69,7 @@ export function relationMarkup({
   remove,
   openCall,
   add,
+  i18nT,
 }: {
   refs: RelationRef[]
   room: { max: number; wrap: boolean }
@@ -80,6 +81,7 @@ export function relationMarkup({
   openCall?: (id: string) => void
   /** The "+" and its picker (live), or the "+" alone (at rest). */
   add: React.ReactNode
+  i18nT?: (key: string, options?: { defaultValue?: string; value0?: string | number }) => string
 }) {
   // Items the reader can't open show as one chip, never by name or id.
   const hidden = refs.filter((r) => r.type !== "more" && (isHiddenRef(r) || !r.label)).length
@@ -100,16 +102,16 @@ export function relationMarkup({
             {refGlyph(ref)}
             {href ? (
               remove ? (
-                <Link href={href} className={CHIP_NAME} title={`Open ${ref.label}`}>
+                <Link href={href} className={CHIP_NAME} title={i18nT ? i18nT("open2", { value0: ref.label, defaultValue: `Open ${ref.label}` }) : `Open ${ref.label}`}>
                   {ref.label}
                 </Link>
               ) : (
-                <a href={href} className={CHIP_NAME} title={`Open ${ref.label}`}>
+                <a href={href} className={CHIP_NAME} title={i18nT ? i18nT("open2", { value0: ref.label, defaultValue: `Open ${ref.label}` }) : `Open ${ref.label}`}>
                   {ref.label}
                 </a>
               )
             ) : ref.type === "call" && !readOnly && openCall ? (
-              <button type="button" className={CHIP_NAME} title={`Open ${ref.label}`} onClick={() => openCall(ref.id)}>
+              <button type="button" className={CHIP_NAME} title={i18nT ? i18nT("open2", { value0: ref.label, defaultValue: `Open ${ref.label}` }) : `Open ${ref.label}`} onClick={() => openCall(ref.id)}>
                 {ref.label}
               </button>
             ) : (
@@ -121,8 +123,12 @@ export function relationMarkup({
                 onClick={remove ? () => remove(ref.id) : undefined}
                 className="chip-x"
                 data-touch-target=""
-                title={people ? "Remove" : "Unlink"}
-                aria-label={`${people ? "Remove" : "Unlink"} ${ref.label}`}
+                title={i18nT ? i18nT(people ? "remove" : "unlink") : people ? "Remove" : "Unlink"}
+                aria-label={
+                  i18nT
+                    ? i18nT(people ? "remove2" : "unlink3", { value0: ref.label, defaultValue: `${people ? "Remove" : "Unlink"} ${ref.label}` })
+                    : `${people ? "Remove" : "Unlink"} ${ref.label}`
+                }
               >
                 {iconMarkup(X, { className: "size-3" })}
               </button>
@@ -141,7 +147,7 @@ export function relationMarkup({
         // chip had shrunk to its glyph and its x, its name 0 px wide.
         <span
           data-relation-hidden=""
-          title="You don't have access to what's linked here"
+          title={i18nT ? i18nT("youDonTHaveAccess2") : "You don't have access to what's linked here"}
           className="inline-flex h-[22px] min-w-0 max-w-full shrink-[4] items-center gap-1 rounded-md bg-hover px-1.5 text-meta text-ink-3 ring-1 ring-inset ring-line"
         >
           {iconMarkup(Lock, { className: "size-3 shrink-0", "aria-hidden": true })}
@@ -154,11 +160,15 @@ export function relationMarkup({
 }
 
 /** A relation cell's "+": RelationCell's picker trigger, and the grid's at rest. Pure. */
-export function relationAdd(refs: RelationRef[], people: boolean) {
+export function relationAdd(
+  refs: RelationRef[],
+  people: boolean,
+  i18nT?: (key: string, options?: { defaultValue?: string }) => string,
+) {
   return (
     <button
       type="button"
-      aria-label={people ? "Add a person" : "Add a link"}
+      aria-label={i18nT ? i18nT(people ? "addAPerson2" : "addALink") : people ? "Add a person" : "Add a link"}
       className={cn(
         "inline-flex h-5 shrink-0 items-center justify-center gap-0.5 rounded-md text-meta text-ink-3 transition-opacity hover:bg-hover hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand",
         refs.length > 0
@@ -166,7 +176,8 @@ export function relationAdd(refs: RelationRef[], people: boolean) {
           : "px-1 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto data-[state=open]:opacity-100 data-[state=open]:pointer-events-auto [@media(hover:none)]:opacity-100 [@media(hover:none)]:pointer-events-auto",
       )}
     >
-      {iconMarkup(Plus, { className: "size-3" })} {refs.length === 0 ? (people ? "Add" : "Link") : ""}
+      {iconMarkup(Plus, { className: "size-3" })}{" "}
+      {refs.length === 0 ? (people ? (i18nT ? i18nT("add") : "Add") : i18nT ? i18nT("link2") : "Link") : ""}
     </button>
   )
 }

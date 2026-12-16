@@ -114,7 +114,7 @@ const ReleaseNotesDialog: React.FC<{
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs text-muted-foreground">
                   {result.pr_count > 0
-                    ? i18nT("basedOnMergedPRIn", { value0: (result.pr_count), value1: ((result.pr_count === 1 ? "" : i18nT("basedOnMergedPRInS"))), value2: (result.days) })
+                    ? i18nT("basedOnMergedPRIn", { count: result.pr_count, days: result.days })
                     : i18nT("noMergedPRsFoundIn")}
                 </span>
                 {result.pr_count > 0 && (

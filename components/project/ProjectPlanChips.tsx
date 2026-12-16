@@ -98,7 +98,7 @@ export function PlanChips({ plan, canEdit, canLead, projectId, membersError, reg
     <>
       {part(
         "status",
-        `Status: ${plan.status.name}`,
+        i18nT("taskStatusAria", { value0: plan.status.name }),
         <>
           {/* A built-in draws in its category's own ink; a workspace status in its hue. */}
           <ProjectStatusGlyph status={categoryKind(plan.status.category)} hue={plan.status.id ? statusHueOf(plan.status.color) : undefined} size={14} />
@@ -110,7 +110,7 @@ export function PlanChips({ plan, canEdit, canLead, projectId, membersError, reg
       {(plan.priority || canEdit) &&
         part(
           "priority",
-          plan.priority ? `Priority: ${plan.priority}` : "Set a priority",
+          plan.priority ? i18nT("taskPriorityAria", { value0: plan.priority }) : i18nT("setAPriority"),
           <TaskPriorityCell priority={plan.priority} size={14} className={cn("gap-1.5 text-xs", plan.priority ? "text-foreground" : ghost)} />,
           canEdit,
           (chipEl) => <PopoverPart field="priority" plan={plan} onPick={onPick} opened={opened("priority")} chipEl={chipEl} />,
@@ -119,7 +119,7 @@ export function PlanChips({ plan, canEdit, canLead, projectId, membersError, reg
       {(plan.lead || canLead) &&
         part(
           "lead",
-          plan.lead ? `Lead: ${plan.lead.name}` : "Choose a lead",
+          plan.lead ? i18nT("projectLeadAria", { value0: plan.lead.name }) : i18nT("projectChooseALead"),
           plan.lead ? (
             <>
               <IdentityMark variant="avatar" size={16} id={avatarSeed(plan.lead.name)} label={plan.lead.name} />
@@ -137,7 +137,7 @@ export function PlanChips({ plan, canEdit, canLead, projectId, membersError, reg
       {(dates || canEdit) &&
         part(
           "dates",
-          dates ? `Dates: ${dates}` : "Set dates",
+          dates ? i18nT("projectDatesAria", { value0: dates }) : i18nT("setDates"),
           <>
             <CalendarRange aria-hidden="true" className="size-3.5" />
             <span className={cn("whitespace-nowrap tabular-nums", dates ? "text-foreground" : ghost)}>{dates || i18nT("dates")}</span>
@@ -149,7 +149,7 @@ export function PlanChips({ plan, canEdit, canLead, projectId, membersError, reg
       {(labels.length > 0 || canEdit) &&
         part(
           "labels",
-          labels.length ? `Labels: ${labels.map((l) => l.name).join(", ")}` : "Add labels",
+          labels.length ? i18nT("taskLabelsAria", { value0: labels.map((l) => l.name).join(", ") }) : i18nT("addLabels"),
           labels.length ? (
             <>
               {labels.slice(0, LABELS_SHOWN).map((l) => (

@@ -54,6 +54,8 @@ import { shortDateTime } from "@/lib/utils/date/shortDate"
 import { Disclosure } from "@/components/ui/disclosure"
 import { saysWriteFailure } from "@/lib/http/writeSaid"
 
+type Words = (key: string, options?: Record<string, string | number>) => string
+
 function formatWhen(iso?: string | null): string {
   if (!iso) return ""
   const d = new Date(iso)
@@ -71,8 +73,8 @@ function formatDuration(start?: string | null, end?: string | null): string {
   return `${Math.floor(s / 60)}m ${Math.round(s % 60)}s`
 }
 
-function formatMs(ms: number): string {
-  if (!Number.isFinite(ms) || ms <= 0) return "no time"
+function formatMs(ms: number, t?: Words): string {
+  if (!Number.isFinite(ms) || ms <= 0) return t ? t("noTime") : "no time"
   if (ms < 1000) return `${Math.round(ms)}ms`
   const s = ms / 1000
   if (s < 60) return `${s.toFixed(1)}s`
@@ -99,30 +101,46 @@ function completedRuns(s: AgentRunStats): number {
 // only the parts that actually apply to this agent. Pure and additive: a new
 // daily meter is one more entry, not another tile competing with the headline
 // numbers above.
-function todayUsageParts(stats: AgentRunStats): string[] {
+function todayUsageParts(stats: AgentRunStats, t?: Words): string[] {
   const parts: string[] = []
   const tokensToday = stats.tokens_today ?? 0
   const tokenCap = stats.max_daily_tokens ?? 0
   if (tokenCap > 0) {
-    parts.push(`${formatTokens(tokensToday)} / ${formatTokens(tokenCap)} tokens (resets at midnight UTC)`)
+    parts.push(
+      t
+        ? t("usageTokensWithCap", { used: formatTokens(tokensToday), cap: formatTokens(tokenCap) })
+        : `${formatTokens(tokensToday)} / ${formatTokens(tokenCap)} tokens (resets at midnight UTC)`,
+    )
   } else if (tokensToday > 0) {
-    parts.push(`${formatTokens(tokensToday)} tokens`)
+    parts.push(t ? t("usageTokens", { tokens: formatTokens(tokensToday) }) : `${formatTokens(tokensToday)} tokens`)
   }
 
   const sandboxRuns = stats.sandbox_runs_today ?? 0
   const sandboxRunCap = stats.sandbox_daily_runs ?? 0
   if (sandboxRunCap > 0) {
-    parts.push(`${sandboxRuns} / ${sandboxRunCap} sandbox runs`)
+    parts.push(
+      t
+        ? t("usageSandboxRunsWithCap", { used: sandboxRuns, cap: sandboxRunCap })
+        : `${sandboxRuns} / ${sandboxRunCap} sandbox runs`,
+    )
   } else if (sandboxRuns > 0) {
-    parts.push(`${sandboxRuns} sandbox run${sandboxRuns === 1 ? "" : "s"}`)
+    parts.push(
+      t
+        ? t("usageSandboxRuns", { count: sandboxRuns })
+        : `${sandboxRuns} sandbox run${sandboxRuns === 1 ? "" : "s"}`,
+    )
   }
 
   const sandboxSeconds = stats.sandbox_seconds_today ?? 0
   const sandboxSecondCap = stats.sandbox_daily_seconds ?? 0
   if (sandboxSecondCap > 0) {
-    parts.push(`${sandboxSeconds}s / ${sandboxSecondCap}s runner time`)
+    parts.push(
+      t
+        ? t("usageRunnerTimeWithCap", { used: sandboxSeconds, cap: sandboxSecondCap })
+        : `${sandboxSeconds}s / ${sandboxSecondCap}s runner time`,
+    )
   } else if (sandboxSeconds > 0) {
-    parts.push(`${sandboxSeconds}s runner time`)
+    parts.push(t ? t("usageRunnerTime", { seconds: sandboxSeconds }) : `${sandboxSeconds}s runner time`)
   }
   return parts
 }
@@ -167,6 +185,7 @@ const ReliabilityPanel: React.FC<{ stats: AgentRunStats }> = ({ stats }) => {
   const done = completedRuns(stats)
   const successRate = done > 0 ? Math.round((stats.succeeded / done) * 100) : null
   const pct = (n: number) => (done > 0 ? (n / done) * 100 : 0)
+  const usageParts = todayUsageParts(stats, i18nT)
 
   return (
     <div className="space-y-3 rounded-lg bg-sunken p-3">
@@ -181,9 +200,13 @@ const ReliabilityPanel: React.FC<{ stats: AgentRunStats }> = ({ stats }) => {
         </p>
         <p className="text-muted-foreground">
           {[
-            `${stats.total_runs.toLocaleString()} ${stats.total_runs === 1 ? "run" : "runs"}, ${stats.avg_steps.toFixed(1)} steps on average`,
-            `${formatTokens(stats.total_tokens)} tokens, ${formatTokens(stats.last_7d_tokens)} of them this week`,
-            stats.avg_duration_ms > 0 ? `about ${formatMs(stats.avg_duration_ms)} a run` : null,
+            i18nT("runSummary", {
+              count: stats.total_runs,
+              formatted: stats.total_runs.toLocaleString(),
+              steps: stats.avg_steps.toFixed(1),
+            }),
+            i18nT("tokenSummary", { total: formatTokens(stats.total_tokens), week: formatTokens(stats.last_7d_tokens) }),
+            stats.avg_duration_ms > 0 ? i18nT("aboutRunDuration", { duration: formatMs(stats.avg_duration_ms, i18nT) }) : null,
           ]
             .filter(Boolean)
             .join(" · ")}
@@ -195,10 +218,10 @@ const ReliabilityPanel: React.FC<{ stats: AgentRunStats }> = ({ stats }) => {
           equal visual weight to numbers an operator glances at rather than reads.
           Each part appears only when it applies, so a workspace with no caps and
           no sandbox sees nothing here at all. */}
-      {(todayUsageParts(stats).length > 0) && (
+      {(usageParts.length > 0) && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-2xs text-muted-foreground">
           <span className="font-medium text-muted-foreground">{i18nT("today")}</span>
-          {todayUsageParts(stats).map((part) => (
+          {usageParts.map((part) => (
             <span key={part}>{part}</span>
           ))}
         </div>
@@ -213,9 +236,9 @@ const ReliabilityPanel: React.FC<{ stats: AgentRunStats }> = ({ stats }) => {
             <div className="bg-warning" style={{ width: `${pct(stats.stopped)}%` }} title={i18nT("stopped", { value0: (stats.stopped) })} />
           </div>
           <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-2xs text-muted-foreground">
-            <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-success" /> {stats.succeeded} succeeded</span>
-            <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-destructive" /> {stats.failed} failed</span>
-            <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-warning" /> {stats.stopped} stopped</span>
+            <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-success" /> {i18nT("succeeded", { value0: stats.succeeded })}</span>
+            <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-destructive" /> {i18nT("failed", { value0: stats.failed })}</span>
+            <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-warning" /> {i18nT("stopped", { value0: stats.stopped })}</span>
           </div>
         </div>
       )}
@@ -248,7 +271,7 @@ const ToolParamsView: React.FC<{ params?: Record<string, string> }> = ({ params 
       {typeof code === "string" && code.trim() !== "" && (
         <details className="mt-1">
           <summary className="cursor-pointer select-none text-2xs text-muted-foreground hover:text-foreground">
-            {i18nT("code")}{code.split("\n").length} line{code.split("\n").length === 1 ? "" : "s"})
+            {i18nT("codeWithLines", { count: code.split("\n").length })}
           </summary>
           <pre className="mt-1 max-h-64 overflow-auto whitespace-pre rounded bg-muted/50 p-2 font-mono text-2xs text-foreground">
             {code}
@@ -267,19 +290,25 @@ const ToolParamsView: React.FC<{ params?: Record<string, string> }> = ({ params 
 // cadenceLabel renders a routine's recurrence + fire time as a short human
 // phrase ("daily at 9:00 AM UTC", "weekly on MO,WE,FR at 2:30 PM UTC"), in UTC
 // as the backend's describeCadence says it in chat, on the reader's own clock.
-function cadenceLabel(recurrence: string, atMinuteUTC: number): string {
+function cadenceLabel(recurrence: string, atMinuteUTC: number, t?: Words): string {
   const at = `${clockTime(Date.UTC(2000, 0, 1, Math.floor(atMinuteUTC / 60), atMinuteUTC % 60), { timeZone: "UTC" })} UTC`
   const rule = (recurrence || "").toUpperCase()
   if (rule.includes("FREQ=HOURLY")) {
     const m = rule.match(/INTERVAL=(\d+)/)
     const n = m ? parseInt(m[1], 10) : 1
-    return n <= 1 ? "every hour" : `every ${n} hours`
+    return t ? (n <= 1 ? t("cadenceEveryHour") : t("cadenceEveryHours", { count: n })) : n <= 1 ? "every hour" : `every ${n} hours`
   }
   if (rule.includes("FREQ=WEEKLY")) {
     const m = rule.match(/BYDAY=([A-Z,]+)/)
-    return m ? `weekly on ${m[1]} at ${at}` : `weekly at ${at}`
+    return t
+      ? m
+        ? t("cadenceWeeklyOnAt", { days: m[1], at })
+        : t("cadenceWeeklyAt", { at })
+      : m
+        ? `weekly on ${m[1]} at ${at}`
+        : `weekly at ${at}`
   }
-  return `daily at ${at}`
+  return t ? t("cadenceDailyAt", { at }) : `daily at ${at}`
 }
 
 // RoutinesPanel lists an agent's recurring routines (created conversationally)
@@ -319,7 +348,7 @@ const RoutinesPanel: React.FC<{
   // the deliberate choice of the two.
   const confirmRemove = (r: AgentRoutine) => {
     confirm({
-      title: r.name ? `Cancel the routine "${r.name}"?` : "Cancel this routine?",
+      title: r.name ? i18nT("cancelNamedRoutine", { name: r.name }) : i18nT("cancelThisRoutine"),
       description:
         i18nT("itStopsRunningForGood"),
       confirmText: i18nT("cancelRoutine"),
@@ -356,9 +385,9 @@ const RoutinesPanel: React.FC<{
         {routines.map((r) => (
           <div key={r.id} className="flex items-center gap-2 rounded-md bg-raised p-2 shadow-e1">
             <div className="min-w-0 flex-1">
-              <div className="truncate text-xs font-medium text-foreground">{r.name || "Routine"}</div>
+              <div className="truncate text-xs font-medium text-foreground">{r.name || i18nT("routine2")}</div>
               <div className="truncate text-2xs text-muted-foreground">
-                {cadenceLabel(r.recurrence, r.at_minute_utc)}
+                {cadenceLabel(r.recurrence, r.at_minute_utc, i18nT)}
                 {!r.enabled && i18nT("paused2")}
               </div>
             </div>
@@ -520,7 +549,7 @@ const StepView: React.FC<{ step: AgentRunStep }> = ({ step }) => { const { t: i1
                   className="ai-chip"
                   title={i18nT("theRemoteAgentRanThis")}
                 >
-                  remote
+                  {i18nT("remoteChip")}
                 </span>
               )}
               {gov ? (
@@ -530,8 +559,8 @@ const StepView: React.FC<{ step: AgentRunStep }> = ({ step }) => { const { t: i1
                 </span>
               ) : (
                 <>
-                  {tc.skipped && <span className="text-2xs text-muted-foreground">skipped</span>}
-                  {tc.error && <span className="text-2xs font-medium text-danger-ink">error</span>}
+                  {tc.skipped && <span className="text-2xs text-muted-foreground">{i18nT("skippedTag")}</span>}
+                  {tc.error && <span className="text-2xs font-medium text-danger-ink">{i18nT("error")}</span>}
                 </>
               )}
             </div>
@@ -622,11 +651,11 @@ const RunProvenance: React.FC<{ run: AgentRun; current: Map<string, string> }> =
 }
 
 /** A run's state as a glyph and a word, never a coloured pill (admin §1.4). */
-const RUN_STATE: Record<AgentRun["status"], { word: string; ink: string; Icon: typeof Check }> = {
-  succeeded: { word: "Finished", ink: "text-success-ink", Icon: CheckCircle2 },
-  running: { word: "Running", ink: "text-warning-ink", Icon: Loader2 },
-  stopped: { word: "Stopped", ink: "text-muted-foreground", Icon: CircleSlash },
-  failed: { word: "Failed", ink: "text-danger-ink", Icon: XCircle },
+const RUN_STATE: Record<AgentRun["status"], { wordKey: string; ink: string; Icon: typeof Check }> = {
+  succeeded: { wordKey: "runFinished", ink: "text-success-ink", Icon: CheckCircle2 },
+  running: { wordKey: "running2", ink: "text-warning-ink", Icon: Loader2 },
+  stopped: { wordKey: "stopped2", ink: "text-muted-foreground", Icon: CircleSlash },
+  failed: { wordKey: "failed3", ink: "text-danger-ink", Icon: XCircle },
 }
 
 export const RunRow: React.FC<{ run: AgentRun; currentSkills: Map<string, string> }> = ({ run, currentSkills }) => {
@@ -647,13 +676,13 @@ export const RunRow: React.FC<{ run: AgentRun; currentSkills: Map<string, string
         <ChevronRight className="ai-chevron size-4 shrink-0 text-ink-3" aria-hidden="true" />
         <span className={`inline-flex shrink-0 items-center gap-1.5 text-xs font-medium ${state.ink}`}>
           <state.Icon className={`size-3.5 ${run.status === "running" ? "animate-spin" : ""}`} aria-hidden="true" />
-          {state.word}
+          {i18nT(state.wordKey)}
         </span>
         <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
           {run.trigger_source} · {formatWhen(run.started_at)}
         </span>
         <span className="shrink-0 text-2xs tabular-nums text-ink-3">
-          {run.step_count} step{run.step_count === 1 ? "" : "s"}
+          {i18nT("stepCount", { count: run.step_count })}
           {run.tokens > 0 && i18nT("tok", { value0: (run.tokens.toLocaleString()) })}
           {took && ` · ${took}`}
         </span>
@@ -790,7 +819,7 @@ export const AgentRunsDialog: React.FC<{
               <SkeletonRows rows={4} lines={1} avatar={false} />
             </div>
           ) : failed && !runs ? (
-            <ErrorState subject="the runs" onRetry={() => void load()} retrying={loading} />
+            <ErrorState subject="the runs" subjectKey="errorLoadTheRuns" onRetry={() => void load()} retrying={loading} />
           ) : runs && runs.length > 0 ? (
             runs.map((r) => <RunRow key={r.id} run={r} currentSkills={currentSkills} />)
           ) : (

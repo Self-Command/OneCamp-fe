@@ -59,6 +59,7 @@ import { OWN_ERRORS } from "@/lib/axiosInstance";
 import type { ProjectType } from "@/lib/work/keysApi";
 import type { Filled, Prefill, TaskTemplate, TemplateList } from "@/lib/work/taskTemplates";
 import { taskTemplatesPath } from "@/lib/work/taskTemplatesApi";
+import { useTranslation } from "@/lib/utils/i18n";
 
 type TaskCreateFormProps = {
   submitLabel?: string;
@@ -95,6 +96,8 @@ const FORM_KEYS = {
 const FILLS: (keyof Prefill)[] = ["name", "description", "priority", "tags", "status", "assignee", "start", "due"];
 
 const TaskCreateForm: React.FC<TaskCreateFormProps> = ({ submitLabel = "Create task", onSuccess, prefill, address, onCreated, renderNameHint, assignToMe: fromMyTasks, defaultProjectId, pickTemplate, sendToTriage }) => {
+  const { t: i18nT } = useTranslation();
+  const createLabel = submitLabel === "Create task" ? i18nT("createTask") : submitLabel;
   // A link's assignee=me is My Tasks' rule.
   const assignToMe = fromMyTasks || !!address?.toMe;
   const [popOpenProjectName, setPopOpenProjectName] = useState(false);
@@ -291,7 +294,14 @@ const TaskCreateForm: React.FC<TaskCreateFormProps> = ({ submitLabel = "Create t
         // A type other than Task is set once the task exists (a template's make sets its own).
         const made = !kept && type?.builtin !== "task" && type ? res?.task_uuid : undefined;
         if (made && type) {
-          const failed = () => toast({ variant: "destructive", title: `${type.name} wasn't set as its type`, description: "The task was made as a Task. Set its type on the task." });
+          const failed = () =>
+            toast({
+              variant: "destructive",
+              title: i18nT("taskTypeSetFailed", { defaultValue: `${type.name} wasn't set as its type`, value0: type.name }),
+              description: i18nT("taskMadeAsTaskSetType", {
+                defaultValue: "The task was made as a Task. Set its type on the task.",
+              }),
+            });
           void kit().then((k) => k?.setTaskType(made, type.id).catch(failed));
         }
         afterMade(res?.task_uuid, kept, data, undefined, triage && !!res?.triage);
@@ -374,7 +384,7 @@ const TaskCreateForm: React.FC<TaskCreateFormProps> = ({ submitLabel = "Create t
   const needsProject = !selectedProject;
   // None to add a task to: the top bar says why, and Create can't open an empty picker.
   const noProjects = projectsStatus === "ready" && !projectChoices?.length;
-  const pickProjectFirst = needsProject ? "Pick a project first" : undefined;
+  const pickProjectFirst = needsProject ? i18nT("pickAProjectFirst") : undefined;
   // Read quietly: the Status menu says a failure itself (ErrorState, Try again), as the Type menu does.
   const { options: statusOpts, isLoading: statusesLoading, isError: statusesFailed, refresh: readStatuses } = useProjectStatuses(taskProjectUUID || undefined, OWN_ERRORS);
   const statusOption = statusOpts.find((o) => o.value === status) ?? statusOpts.find((o) => o.value === "todo");
@@ -613,23 +623,27 @@ const TaskCreateForm: React.FC<TaskCreateFormProps> = ({ submitLabel = "Create t
               render={({ field }) => (
                 <Popover open={popOpenProjectName} onOpenChange={onProjectPickerOpenChange}>
                   <PopoverTrigger asChild>
-                    <button type="button" className={cn(chip, "h-7 pr-1.5", !selectedProject && "text-ink-3")} aria-label={selectedProject ? `Project: ${selectedProject.project_name}` : "Pick a project"}>
+                    <button
+                      type="button"
+                      className={cn(chip, "h-7 pr-1.5", !selectedProject && "text-ink-3")}
+                      aria-label={selectedProject ? i18nT("taskProjectAria", { value0: selectedProject.project_name }) : i18nT("pickAProject")}
+                    >
                       {selectedProject ? (
                         <>
                           <ProjectTile id={selectedProject.project_uuid} size={16} />
                           <span className="max-w-[16rem] truncate text-foreground">{selectedProject.project_name}</span>
                         </>
                       ) : (
-                        <>Pick a project</>
+                        <>{i18nT("pickAProject")}</>
                       )}
                       <ChevronDown className="size-3.5 text-ink-3" aria-hidden />
                     </button>
                   </PopoverTrigger>
                   <PopoverContent className={menuSurface} side="bottom" align="start" portalled={false}>
                     <Command>
-                      <CommandInput placeholder="Select project…" className="h-8" />
+                      <CommandInput placeholder={i18nT("selectProject")} className="h-8" />
                       <CommandList>
-                        <CommandEmpty>No project found</CommandEmpty>
+                        <CommandEmpty>{i18nT("noProjectFound")}</CommandEmpty>
                         <CommandGroup className="p-0">
                           {projectChoices.map((project) => (
                             <CommandItem
@@ -656,14 +670,14 @@ const TaskCreateForm: React.FC<TaskCreateFormProps> = ({ submitLabel = "Create t
               )}
             />
           ) : projectsStatus === "loading" ? (
-            <span className="text-ui-sm text-ink-3">Loading your projects…</span>
+            <span className="text-ui-sm text-ink-3">{i18nT("loadingYourProjects2")}</span>
           ) : (
             <ProjectsForNewTaskNote status={projectsStatus} none={noProjects} retry={retryProjects} className="min-w-0 flex-1" />
           )}
           {templates && templates.templates.length > 0 && (
             <TemplateChip chip={chip} list={templates.templates} chosen={template} open={popOpenTemplate} onOpenChange={setPopOpenTemplate} onPick={(id) => void applyTemplate(id, true)} />
           )}
-          <span className="truncate text-ui-sm text-ink-3">› {submitLabel === "Create task" ? "New task" : submitLabel}</span>
+          <span className="truncate text-ui-sm text-ink-3">› {submitLabel === "Create task" ? i18nT("newTask") : submitLabel}</span>
         </div>
 
         {/* The title: borderless, 20/28 590. */}
@@ -674,8 +688,8 @@ const TaskCreateForm: React.FC<TaskCreateFormProps> = ({ submitLabel = "Create t
             titleRef.current = el;
           }}
           id="task_name"
-          aria-label="Task title"
-          placeholder="Task title"
+          aria-label={i18nT("taskTitle")}
+          placeholder={i18nT("taskTitle")}
           autoComplete="off"
           autoFocus
           className="w-full bg-transparent px-4 py-1 text-title-2 text-foreground outline-none placeholder:text-ink-3"
@@ -690,7 +704,7 @@ const TaskCreateForm: React.FC<TaskCreateFormProps> = ({ submitLabel = "Create t
             <QuietEditor
               key={descriptionKey}
               value={field.value}
-              placeholder="Add description…"
+              placeholder={i18nT("addADescription2")}
               onFiles={async (files) => {
                 if (!files?.length || !taskProjectUUID) return;
                 await uploadFile.makeRequestToUploadToCreateTask(files as unknown as FileList, taskProjectUUID);
@@ -708,15 +722,15 @@ const TaskCreateForm: React.FC<TaskCreateFormProps> = ({ submitLabel = "Create t
           {taskProjectUUID && <TypeChip chip={chip} projectId={taskProjectUUID} type={type} open={popOpenType} onOpenChange={setPopOpenType} onPick={pickType} />}
           <Popover open={popOpenStatus} onOpenChange={setPopOpenStatus}>
             <PopoverTrigger asChild>
-              <button type="button" className={cn(chip, status !== "todo" && "text-foreground")} aria-label={`Status: ${statusOption?.label ?? "To do"}`} aria-keyshortcuts="S">
+              <button type="button" className={cn(chip, status !== "todo" && "text-foreground")} aria-label={i18nT("taskStatusAria", { value0: statusOption?.label ?? i18nT("todo") })} aria-keyshortcuts="S">
                 {statusOption ? <StatusGlyph status={statusKindOf(statusOption)} hue={statusOption.hue} size={14} /> : null}
-                {statusOption?.label ?? "To do"}
+                {statusOption?.label ?? i18nT("todo")}
               </button>
             </PopoverTrigger>
             <PopoverContent className={menuSurface} align="start" portalled={false}>
               {statusesFailed ? (
                 // The project's statuses didn't read: the options are only the built-in six, so say it with Try again (UX review A27).
-                <ErrorState compact subject="this project's statuses" onRetry={() => void readStatuses()} className="px-2" />
+                <ErrorState compact subject="this project's statuses" subjectKey="errorLoadThisProjectSStatuses" onRetry={() => void readStatuses()} className="px-2" />
               ) : (
                 <StatusMenuContent
                   options={statusOpts}
@@ -736,9 +750,9 @@ const TaskCreateForm: React.FC<TaskCreateFormProps> = ({ submitLabel = "Create t
             render={({ field }) => (
               <Popover open={popOpenPriority} onOpenChange={setPopOpenPriority}>
                 <PopoverTrigger asChild>
-                  <button type="button" className={cn(chip, priorityWatch && "text-foreground")} aria-label={`Priority: ${priorities.find((p) => p.value === field.value)?.label ?? "No priority"}`} aria-keyshortcuts="P">
+                  <button type="button" className={cn(chip, priorityWatch && "text-foreground")} aria-label={i18nT("taskPriorityAria", { value0: priorities.find((p) => p.value === field.value)?.label ?? i18nT("noPriority") })} aria-keyshortcuts="P">
                     <PriorityGlyph level={priorityLevel(field.value)} size={14} />
-                    {priorities.find((p) => p.value === field.value)?.label ?? "Priority"}
+                    {priorities.find((p) => p.value === field.value)?.label ?? i18nT("priorityPriority")}
                   </button>
                 </PopoverTrigger>
                 <PopoverContent className={menuSurface} align="start" portalled={false}>
@@ -764,7 +778,7 @@ const TaskCreateForm: React.FC<TaskCreateFormProps> = ({ submitLabel = "Create t
                     type="button"
                     disabled={needsProject}
                     title={pickProjectFirst}
-                    aria-label={who ? `Assignee: ${displayNameOf(who)}${who.is_bot ? `, ${botSubtitle(who.user_bot_kind)}` : ""}` : "Pick someone"}
+                    aria-label={who ? i18nT("taskAssigneeAria", { value0: `${displayNameOf(who)}${who.is_bot ? `, ${botSubtitle(who.user_bot_kind)}` : ""}` }) : i18nT("pickSomeone")}
                     aria-keyshortcuts="A"
                     className={cn(chip, who && "text-foreground")}
                   >
@@ -778,16 +792,16 @@ const TaskCreateForm: React.FC<TaskCreateFormProps> = ({ submitLabel = "Create t
                     ) : (
                       <>
                         <span aria-hidden className="size-3.5 rounded-full border border-dashed border-line-3" />
-                        Assignee
+                        {i18nT("assignee")}
                       </>
                     )}
                   </button>
                 </PopoverTrigger>
                 <PopoverContent className={menuSurface} side="bottom" align="start" portalled={false}>
                   <Command>
-                    <CommandInput placeholder="Select member" className="h-8" />
+                    <CommandInput placeholder={i18nT("taskSelectMember")} className="h-8" />
                     <CommandList>
-                      <CommandEmpty>No member found</CommandEmpty>
+                      <CommandEmpty>{i18nT("taskNoMemberFound")}</CommandEmpty>
                       <CommandGroup className="p-0">
                         {/* You first, as Me (I), then the rest by name; a name finds its row. */}
                         {meFirst(selectedProject?.project_members ?? [], selfUUID).map((member) => {
@@ -804,7 +818,7 @@ const TaskCreateForm: React.FC<TaskCreateFormProps> = ({ submitLabel = "Create t
                               }}
                             >
                               <IdentityMark variant="avatar" id={avatarSeed(member)} label={displayNameOf(member)} size={18} />
-                              <span>{me ? "Me" : displayNameOf(member)}</span>
+                              <span>{me ? i18nT("me") : displayNameOf(member)}</span>
                               {me && <kbd className="kbd ml-auto pointer-coarse:hidden">I</kbd>}
                             </CommandItem>
                           );
@@ -823,9 +837,9 @@ const TaskCreateForm: React.FC<TaskCreateFormProps> = ({ submitLabel = "Create t
             render={({ field }) => (
               <Popover open={popOpenDue} onOpenChange={setPopOpenDue}>
                 <PopoverTrigger asChild>
-                  <button type="button" className={cn(chip, dueDateWatch && "text-foreground")} aria-label={dueDateWatch ? `Due date: ${shortDate(dueDateWatch)}` : "Due date"} aria-keyshortcuts="D">
+                  <button type="button" className={cn(chip, dueDateWatch && "text-foreground")} aria-label={dueDateWatch ? i18nT("taskDueDateAria", { value0: shortDate(dueDateWatch) }) : i18nT("dueDate")} aria-keyshortcuts="D">
                     <CalendarDays className="size-3.5" aria-hidden />
-                    {dueDateWatch ? shortDate(dueDateWatch) : "Due date"}
+                    {dueDateWatch ? shortDate(dueDateWatch) : i18nT("dueDate")}
                   </button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto rounded-lg p-0 shadow-e3" align="start" portalled={false}>
@@ -835,44 +849,44 @@ const TaskCreateForm: React.FC<TaskCreateFormProps> = ({ submitLabel = "Create t
                       field.onChange(d);
                       setPopOpenDue(false);
                     }}
-                    clearLabel="Clear due date"
+                    clearLabel={i18nT("taskClearDueDate")}
                   />
                 </PopoverContent>
               </Popover>
             )}
           />
           {dueDateWatch && (
-            <button type="button" aria-label="Clear due date" className={cn(chip, "px-1.5")} onClick={() => setValue("task_due_date", undefined)}>
+            <button type="button" aria-label={i18nT("taskClearDueDate")} className={cn(chip, "px-1.5")} onClick={() => setValue("task_due_date", undefined)}>
               <X className="size-3" />
             </button>
           )}
 
           <Popover open={popOpenLabels} onOpenChange={setPopOpenLabels}>
             <PopoverTrigger asChild>
-              <button type="button" className={cn(chip, tags.length > 0 && "text-foreground")} aria-label={tags.length ? `Labels: ${tags.join(", ")}` : "Labels"} aria-keyshortcuts="L">
+              <button type="button" className={cn(chip, tags.length > 0 && "text-foreground")} aria-label={tags.length ? i18nT("taskLabelsAria", { value0: tags.join(", ") }) : i18nT("labels")} aria-keyshortcuts="L">
                 <Tag className="size-3.5" aria-hidden />
-                {tags.length ? (tags.length > 2 ? `${tags.slice(0, 2).join(", ")} +${tags.length - 2}` : tags.join(", ")) : "Labels"}
+                {tags.length ? (tags.length > 2 ? `${tags.slice(0, 2).join(", ")} +${tags.length - 2}` : tags.join(", ")) : i18nT("labels")}
               </button>
             </PopoverTrigger>
             <PopoverContent className="w-72 rounded-lg p-3 shadow-e3" align="start" portalled={false}>
               <label htmlFor="task_label" className="mb-1.5 block text-meta font-[510] text-ink-3">
-                Labels
+                {i18nT("labels")}
               </label>
-              <Input id="task_label" {...register("task_label")} placeholder="frontend, needs review" autoComplete="off" className="h-8" />
-              <p className="mt-1.5 text-meta text-ink-3">Separate them with commas.</p>
+              <Input id="task_label" {...register("task_label")} placeholder={i18nT("tagsExamplePlaceholder")} autoComplete="off" className="h-8" />
+              <p className="mt-1.5 text-meta text-ink-3">{i18nT("taskSeparateWithCommas")}</p>
             </PopoverContent>
           </Popover>
 
           <Popover open={popOpenEstimate} onOpenChange={setPopOpenEstimate}>
             <PopoverTrigger asChild>
-              <button type="button" className={cn(chip, estimateText && "text-foreground")} aria-label={estimateText ? `Estimate: ${estimateText}` : "Estimate"} aria-keyshortcuts="E">
+              <button type="button" className={cn(chip, estimateText && "text-foreground")} aria-label={estimateText ? i18nT("taskEstimateAria", { value0: estimateText }) : i18nT("estimate")} aria-keyshortcuts="E">
                 <Timer className="size-3.5" aria-hidden />
-                {estimateText || "Estimate"}
+                {estimateText || i18nT("estimate")}
               </button>
             </PopoverTrigger>
             <PopoverContent className="w-60 rounded-lg p-3 shadow-e3" align="start" portalled={false}>
               <label htmlFor="task_estimate" className="mb-1.5 block text-meta font-[510] text-ink-3">
-                How long will it take?
+                {i18nT("taskEstimatePrompt")}
               </label>
               <Input
                 id="task_estimate"
@@ -896,11 +910,11 @@ const TaskCreateForm: React.FC<TaskCreateFormProps> = ({ submitLabel = "Create t
           {/* The rest: the start date. */}
           <Popover open={popOpenMore} onOpenChange={setPopOpenMore}>
             <PopoverTrigger asChild>
-              <button type="button" className={cn(chip, "px-2", startDateWatch && "text-foreground")} aria-label={startDateWatch ? `Start date: ${shortDate(startDateWatch)}` : "Start date and more"}>
+              <button type="button" className={cn(chip, "px-2", startDateWatch && "text-foreground")} aria-label={startDateWatch ? i18nT("taskStartDateAria", { value0: shortDate(startDateWatch) }) : i18nT("taskStartDateAndMore")}>
                 {startDateWatch ? (
                   <>
                     <CalendarDays className="size-3.5" aria-hidden />
-                    From {shortDate(startDateWatch)}
+                    {i18nT("taskFromDate", { value0: shortDate(startDateWatch) })}
                   </>
                 ) : (
                   <MoreHorizontal className="size-4" aria-hidden />
@@ -908,7 +922,7 @@ const TaskCreateForm: React.FC<TaskCreateFormProps> = ({ submitLabel = "Create t
               </button>
             </PopoverTrigger>
             <PopoverContent className="w-auto rounded-lg p-0 shadow-e3" align="start" portalled={false}>
-              <p className="px-3 pt-2.5 text-meta font-[510] text-ink-3">Start date</p>
+              <p className="px-3 pt-2.5 text-meta font-[510] text-ink-3">{i18nT("startDate")}</p>
               <Controller
                 control={control}
                 name="task_start_date"
@@ -919,14 +933,14 @@ const TaskCreateForm: React.FC<TaskCreateFormProps> = ({ submitLabel = "Create t
                       field.onChange(d);
                       setPopOpenMore(false);
                     }}
-                    clearLabel="Clear start date"
+                    clearLabel={i18nT("taskClearStartDate")}
                   />
                 )}
               />
             </PopoverContent>
           </Popover>
           {startDateWatch && (
-            <button type="button" aria-label="Clear start date" className={cn(chip, "px-1.5")} onClick={() => setValue("task_start_date", undefined)}>
+            <button type="button" aria-label={i18nT("taskClearStartDate")} className={cn(chip, "px-1.5")} onClick={() => setValue("task_start_date", undefined)}>
               <X className="size-3" />
             </button>
           )}
@@ -936,13 +950,13 @@ const TaskCreateForm: React.FC<TaskCreateFormProps> = ({ submitLabel = "Create t
           <div className="flex flex-wrap gap-2 px-4 pb-2">
             {dialogInputState.filePreview[selectedProject.project_uuid]?.map((file, index) => (
               <div key={index} className="relative flex items-center gap-2 rounded-md bg-raised p-1.5 pr-3 shadow-e1">
-                <button aria-label={`Remove ${file.fileName}`} type="button" className="absolute -right-1.5 -top-1.5 rounded-full bg-pop p-0.5 shadow-e1" onClick={() => removePreviewFile(file.key)}>
+                <button aria-label={i18nT("taskRemoveFile", { value0: file.fileName })} type="button" className="absolute -right-1.5 -top-1.5 rounded-full bg-pop p-0.5 shadow-e1" onClick={() => removePreviewFile(file.key)}>
                   <X className="size-3" />
                 </button>
                 <FileTypeIcon name={file.fileName} fileType={file.attachmentType} />
                 <div className="min-w-0">
                   <div className="max-w-40 truncate text-meta">{file.fileName}</div>
-                  <div className="text-meta text-ink-3">Uploading {file.progress}%</div>
+                  <div className="text-meta text-ink-3">{i18nT("taskUploadingProgress", { value0: file.progress })}</div>
                 </div>
               </div>
             ))}
@@ -970,9 +984,9 @@ const TaskCreateForm: React.FC<TaskCreateFormProps> = ({ submitLabel = "Create t
         )}
         {created && (
           <p className="px-4 pb-2 text-ui-sm text-success-ink [animation:work-rise-in_180ms_var(--ease-out)_both]" role="status">
-            Created &ldquo;{created.name}&rdquo; ·{" "}
+            {i18nT("taskCreatedOpen", { value0: created.name })} ·{" "}
             <a href={`${app_task_path}/${created.taskUUID}`} className="font-[510] underline-offset-2 hover:underline">
-              Open
+              {i18nT("open")}
             </a>
           </p>
         )}
@@ -983,18 +997,18 @@ const TaskCreateForm: React.FC<TaskCreateFormProps> = ({ submitLabel = "Create t
         <div className={cn("flex h-[52px] items-center gap-1 border-t border-line pl-3 pr-3", triageHere && "max-sm:h-auto max-sm:flex-wrap max-sm:gap-y-2 max-sm:py-2.5")}>
           {/* Files go to the project, so they wait for one, and say so in
               the layer's tip while the button keeps its focus (disabledReason). */}
-          <Button type="button" variant="ghost" size="icon" className="size-8 text-ink-3 hover:text-foreground" disabled={needsProject} disabledReason={pickProjectFirst} title={needsProject ? undefined : "Attach a file"} aria-label="Attach a file" onClick={() => fileInputRef.current?.click()}>
+          <Button type="button" variant="ghost" size="icon" className="size-8 text-ink-3 hover:text-foreground" disabled={needsProject} disabledReason={pickProjectFirst} title={needsProject ? undefined : i18nT("attachAFile")} aria-label={i18nT("attachAFile")} onClick={() => fileInputRef.current?.click()}>
             <Paperclip className="size-4" aria-hidden />
           </Button>
           <Popover open={popOpenGitHub} onOpenChange={setPopOpenGitHub}>
             <PopoverTrigger asChild>
-              <Button type="button" variant="ghost" size="icon" className={cn("size-8 text-ink-3 hover:text-foreground", (githubWatch || errors.task_github_issue_url) && "text-foreground")} aria-label="Link a GitHub issue or pull request">
+              <Button type="button" variant="ghost" size="icon" className={cn("size-8 text-ink-3 hover:text-foreground", (githubWatch || errors.task_github_issue_url) && "text-foreground")} aria-label={i18nT("linkAGitHubIssueOr")}>
                 <GitBranch className="size-4" aria-hidden />
               </Button>
             </PopoverTrigger>
             <PopoverContent className="w-80 rounded-lg p-3 shadow-e3" align="start" side="top" portalled={false}>
               <label htmlFor="github-url" className="mb-1.5 block text-meta font-[510] text-ink-3">
-                GitHub issue or pull request (optional)
+                {i18nT("taskGitHubIssueOptional")}
               </label>
               <Controller
                 control={control}
@@ -1031,8 +1045,8 @@ const TaskCreateForm: React.FC<TaskCreateFormProps> = ({ submitLabel = "Create t
           <span className="flex-1" />
           {/* Labelled on a phone too: a bare switch said nothing (PTC-28). */}
           <label className="mr-2 flex items-center gap-2 text-ui-sm text-ink-2">
-            <Switch checked={createMore} onCheckedChange={setCreateMore} aria-label="Create more" />
-            <span>Create more</span>
+            <Switch checked={createMore} onCheckedChange={setCreateMore} aria-label={i18nT("taskCreateMore")} />
+            <span>{i18nT("taskCreateMore")}</span>
           </label>
           <div className={cn("flex gap-1", triageHere && "max-sm:w-full max-sm:*:h-9 max-sm:*:flex-1")}>
             {triageHere && (
@@ -1046,11 +1060,11 @@ const TaskCreateForm: React.FC<TaskCreateFormProps> = ({ submitLabel = "Create t
                   void submitCreate();
                 }}
               >
-                Send to triage
+                {i18nT("taskSendToTriage")}
               </Button>
             )}
             <Button type="submit" size="sm" busy={post.isSubmitting} disabled={noProjects} className="gap-2">
-              {submitLabel}
+              {createLabel}
               {/* The platform's own chord: Ctrl on Linux and Windows (PTC-27). */}
               <span className="kbd hidden h-4 min-w-0 border-0 bg-white/20 px-1 text-[inherit] shadow-none sm:inline-flex" aria-hidden>
                 {saveKeys}
@@ -1074,6 +1088,7 @@ function estimateMinutes(text: string): number | null {
 
 /** A day picker with the quick days (W29): Today, Tomorrow, Next week, then the calendar. */
 function DayPicker({ value, onPick, clearLabel }: { value?: Date; onPick: (d: Date | undefined) => void; clearLabel: string }) {
+  const { t: i18nT } = useTranslation();
   const day = (n: number) => {
     const d = new Date();
     d.setHours(0, 0, 0, 0);
@@ -1084,9 +1099,9 @@ function DayPicker({ value, onPick, clearLabel }: { value?: Date; onPick: (d: Da
     <div>
       <div className="flex flex-wrap gap-1 border-b border-line p-2">
         {[
-          ["Today", 0],
-          ["Tomorrow", 1],
-          ["Next week", 7],
+          [i18nT("today"), 0],
+          [i18nT("tomorrow"), 1],
+          [i18nT("nextWeek"), 7],
         ].map(([label, n]) => (
           <button key={label} type="button" className="chip h-6 cursor-pointer hover:bg-press hover:text-foreground" onClick={() => onPick(day(n as number))}>
             {label}
@@ -1094,7 +1109,7 @@ function DayPicker({ value, onPick, clearLabel }: { value?: Date; onPick: (d: Da
         ))}
         {value && (
           <button type="button" className="chip h-6 cursor-pointer hover:bg-press hover:text-foreground" onClick={() => onPick(undefined)} aria-label={clearLabel}>
-            No date
+            {i18nT("noDate")}
           </button>
         )}
       </div>

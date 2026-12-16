@@ -203,7 +203,7 @@ export const AddAdminDialog: React.FC<AddAdminDialogProps> = ({
       </ul>
     )
   } else if (loaded.state === "failed") {
-    body = <ErrorState subject="the members" onRetry={() => setAttempt((n) => n + 1)} />
+    body = <ErrorState subject="the members" subjectKey="errorLoadTheMembers" onRetry={() => setAttempt((n) => n + 1)} />
   } else if (loaded.candidates.length === 0) {
     body = <p className="py-8 text-center text-sm text-muted-foreground">{i18nT("everyoneHereIsAnAdmin")}</p>
   } else if (matches.length === 0) {

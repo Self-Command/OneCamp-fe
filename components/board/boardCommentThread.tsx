@@ -224,7 +224,7 @@ function ThreadMessageRow({
                     "flex h-[26px] items-center gap-1 rounded-[13px] px-2 text-meta tabular-nums transition-colors",
                     mine ? "bg-brand-muted text-brand-text ring-1 ring-inset ring-brand/30" : "bg-raised text-ink-2 shadow-e1 hover:text-ink",
                   )}
-                  title={i18nT("reaction", { value0: (users.length), value1: ((users.length > 1 ? i18nT("reactionS") : "")) })}
+                  title={i18nT("reaction", { count: users.length })}
                 >
                   <span>{emoji}</span>
                   <span>{users.length}</span>

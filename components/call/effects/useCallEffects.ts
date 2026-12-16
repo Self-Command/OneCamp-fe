@@ -12,6 +12,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { ParticipantEvent, Track, type LocalAudioTrack, type LocalTrackPublication, type LocalVideoTrack, type Room } from "livekit-client"
 import { NO_EFFECTS, cameraOn, lookOf, readEffects, sameLook, settersFor, writeEffects, type Background, type CallEffects, type NoiseLevel, type TouchUp } from "@/lib/calls/processors/effects"
 import type { Runner, RunnerContext } from "./effectsRunner"
+import { useTranslation } from "@/lib/utils/i18n"
 
 export interface CallEffectsControl {
   effects: CallEffects
@@ -40,6 +41,9 @@ const micOf = (room: Room) => room.localParticipant.getTrackPublication?.(Track.
 export const anyEffect = (e: CallEffects) => cameraOn(lookOf(e)) || e.noise !== "standard" || e.studio
 
 export function useCallEffects(room: Room): CallEffectsControl {
+  const { t: i18nT } = useTranslation()
+  const translator = useRef(i18nT)
+  translator.current = i18nT
   const [effects, setEffects] = useState<CallEffects>(() => (typeof window === "undefined" ? NO_EFFECTS : readEffects()))
   const [busy, setBusy] = useState<CallEffectsControl["busy"]>(null)
   const [lightened, setLightened] = useState(false)
@@ -59,6 +63,7 @@ export function useCallEffects(room: Room): CallEffectsControl {
         choose: (e) => choose.current(e),
         lightened: () => setLightened(true),
         studioActing: setStudioActing,
+        t: (key, options) => translator.current(key, options),
       }),
     )
     return runner.current

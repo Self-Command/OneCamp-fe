@@ -265,7 +265,7 @@ const GovernanceDrillCard: React.FC = () => {
                 ) : null}
 
                 {loadError ? (
-                    <ErrorState compact subject="the governance drill" detail={loadError} onRetry={() => void loadStatus()} />
+                    <ErrorState compact subject="the governance drill" subjectKey="errorLoadTheGovernanceDrill" detail={loadError} onRetry={() => void loadStatus()} />
                 ) : null}
 
                 {actionError ? (

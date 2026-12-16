@@ -213,7 +213,7 @@ export function ProjectAttachments({ projectId, projectName, canLink = false }: 
                     <ProjectFilesSkeleton view={view} />
                 ) : failed ? (
                     <WorkState>
-                        <ErrorState subject="the files" onRetry={() => void p.list.mutate()} />
+                        <ErrorState subject="the files" subjectKey="errorLoadTheFiles" onRetry={() => void p.list.mutate()} />
                     </WorkState>
                 ) : empty ? (
                     <ProjectFilesEmpty onAdd={p.canAdd ? pickFiles : undefined} />

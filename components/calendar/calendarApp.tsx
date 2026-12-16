@@ -86,6 +86,19 @@ const VIEWS: { id: CalendarView & CalendarCommand; label: string }[] = [
     { id: "agenda", label: "Agenda" },
     { id: "year", label: "Year" },
 ];
+const VIEW_KEYS: Record<string, string> = {
+    day: "calendarViewDay",
+    week: "calendarViewWeek",
+    month: "calendarViewMonth",
+    agenda: "calendarViewAgenda",
+    year: "calendarViewYear",
+};
+const UNIT_KEYS: Record<string, string> = {
+    day: "calendarUnitDay",
+    week: "calendarUnitWeek",
+    month: "calendarUnitMonth",
+    year: "calendarUnitYear",
+};
 /** A move as it was before: what its Undo puts back. */
 type Move = Moved & { uuid: string };
 /** The calendar's copy with an event at other times: drawn before the server answers, or put back. */
@@ -515,9 +528,13 @@ export function CalendarApp() {
         }
         void import("@/components/calendar/calendarTrash").then(
             (m) => setDialog({ open: (close) => <m.CalendarTrash onClose={close} /> }),
-            () => toast({ title: "Couldn't open your Trash", description: i18nT("checkYourConnectionAndTry"), variant: "destructive" }),
+            () => toast({
+                title: i18nT("calendarTrashOpenFailed", { defaultValue: "Couldn't open your Trash" }),
+                description: i18nT("checkYourConnectionAndTry"),
+                variant: "destructive",
+            }),
         );
-    }, [toast]);
+    }, [toast, i18nT]);
     // A link to a day or an event while the calendar is open, or Back: the
     // calendar goes where the address now says.
     const followAddress = useCallback((place: ReturnType<typeof calendarPlace>) => {
@@ -568,13 +585,18 @@ export function CalendarApp() {
             const made = (await post.makeRequest(api.createApiEventRequest({ kind: "task_block", task_uuid: taskUUID, title, start: { at: start.toISOString(), zone }, end: { at: end.toISOString(), zone } }))) as { id?: string; title?: string } | undefined;
             await mutateEvents();
             // On another day (a Saturday's lands on Monday, off the week on screen) it says which, as a move's toast does.
-            if (made?.title && !quiet) toast({ title: `Time blocked for “${made.title}”`, description: isSameDay(start, new Date()) ? spanLabel(start, end) : dayAndTime(start, end) });
+            if (made?.title && !quiet) {
+                toast({
+                    title: i18nT("calendarTimeBlockedFor", { defaultValue: `Time blocked for “${made.title}”`, value0: made.title }),
+                    description: isSameDay(start, new Date()) ? spanLabel(start, end) : dayAndTime(start, end),
+                });
+            }
             return made ?? null;
         } catch {
             // The request said what went wrong.
             return null;
         }
-    }, [post, mutateEvents, toast]);
+    }, [post, mutateEvents, toast, i18nT]);
 
     // ---- the Tasks list (gcal-new-task-blocks T1) ---------------------------
 
@@ -673,8 +695,14 @@ export function CalendarApp() {
         if (!canMove(ev.event_uuid)) {
             toast(
                 ev.event_uuid.startsWith("gcal-")
-                    ? { title: "This event is in Google Calendar", description: "Delete it there, and it goes from here too." }
-                    : { title: "Only its organiser can delete it", description: "You can leave it from its details instead." },
+                    ? {
+                        title: i18nT("calendarGoogleEventReadOnly", { defaultValue: "This event is in Google Calendar" }),
+                        description: i18nT("calendarGoogleDeleteThere", { defaultValue: "Delete it there, and it goes from here too." }),
+                    }
+                    : {
+                        title: i18nT("calendarOrganiserOnlyDelete", { defaultValue: "Only its organiser can delete it" }),
+                        description: i18nT("calendarLeaveFromDetails", { defaultValue: "You can leave it from its details instead." }),
+                    },
             );
             return;
         }
@@ -682,7 +710,7 @@ export function CalendarApp() {
         if (!parts) return void toast({ title: i18nT("couldnTDelete", { value0: (ev.event_title) }), description: i18nT("checkYourConnectionAndTry"), variant: "destructive" });
         const [{ deleteEvent }, { toastAction }] = parts;
         await deleteEvent({ makeRequest: post.makeRequest, askScope, askTell, confirm, toast, action: toastAction, gone, back: () => mutateEvents(), openTrash, full }, ev);
-    }, [canMove, toast, post, askScope, askTell, confirm, gone, mutateEvents, openTrash, full]);
+    }, [canMove, toast, post, askScope, askTell, confirm, gone, mutateEvents, openTrash, full, i18nT]);
 
     // Duplicate (⌘D, the menu): the dialog with a copy, never the call link (EV-58), with the files you may open; its code a chunk beside the dialog's.
     const duplicate = useCallback((ev: CalendarEventInterface) => {
@@ -696,9 +724,13 @@ export function CalendarApp() {
                 openDialog({ ...duplicateOf(ev, joinLinkOf(ev), selfId), files });
                 if (note) toast(note);
             },
-            () => toast({ title: `Couldn't copy “${ev.event_title}”`, description: i18nT("checkYourConnectionAndTry"), variant: "destructive" }),
+            () => toast({
+                title: i18nT("calendarCopyFailed", { defaultValue: `Couldn't copy “${ev.event_title}”`, value0: ev.event_title }),
+                description: i18nT("checkYourConnectionAndTry"),
+                variant: "destructive",
+            }),
         );
-    }, [selfId, openDialog, toast, post]);
+    }, [selfId, openDialog, toast, post, i18nT]);
 
     // An event's menu: a right-click on it, or the menu key on its block.
     // Tasks and empty time keep the browser's own menu.
@@ -719,10 +751,10 @@ export function CalendarApp() {
         if (from && openMenu(from, e.clientX || e.clientY ? { x: e.clientX, y: e.clientY } : undefined)) e.preventDefault();
     };
     const menuItems = (ev: CalendarEventInterface, copy: (text: string, message: string) => unknown) => [
-        { label: ev.event_source?.open ?? "Open", onSelect: () => openFull(ev.event_uuid) },
+        { label: ev.event_source?.open ?? i18nT("open"), onSelect: () => openFull(ev.event_uuid) },
         // gcal-14: no copy; the source's link.
         ...(ev.event_source ? [] : [{ label: i18nT("duplicate"), onSelect: () => duplicate(ev) }]),
-        { label: i18nT("copyLink"), onSelect: () => void copy(new URL(ev.event_source?.href ?? calendarRoute({ event: ev.event_uuid }), window.location.origin).toString(), "Link copied") },
+        { label: i18nT("copyLink"), onSelect: () => void copy(new URL(ev.event_source?.href ?? calendarRoute({ event: ev.event_uuid }), window.location.origin).toString(), i18nT("linkCopied")) },
         ...(canMove(ev.event_uuid) ? [{ label: i18nT("delete"), destructive: true, onSelect: () => askDelete(ev) }] : []),
     ];
 
@@ -794,7 +826,12 @@ export function CalendarApp() {
     // ---- what the toolbar says ----------------------------------------------
 
     const titles = useMemo(() => (deskAgenda ? agendaTitles(agendaWindow) : periodTitles(shownView, anchor, choices)), [deskAgenda, agendaWindow, shownView, anchor, choices]);
-    const unit = shownView === "custom" ? spanWords(choices.span) : shownView === "day" || shownView === "week" || shownView === "year" ? shownView : "month";
+    const unit =
+        shownView === "custom"
+            ? spanWords(choices.span, i18nT)
+            : i18nT(UNIT_KEYS[shownView] ?? "calendarUnitMonth", {
+                defaultValue: shownView === "day" || shownView === "week" || shownView === "year" ? shownView : "month",
+            });
     const stepBy = useStableCallback(step);
     const toToday = useStableCallback(() => goTo(new Date()));
     const periodKey = `${shownView}:${deskAgenda ? dayKey(agendaWindow.from) : shownView === "month" ? monthKey : dayKey(shown.start)}`;
@@ -860,7 +897,10 @@ export function CalendarApp() {
                 />
                 <div>
                     <h2 className="pb-1.5 text-meta font-medium text-ink-2">
-                        {isSameDay(anchor, now) ? i18nT("today") : format(anchor, "EEEE")} · {dayItems.length} {dayItems.length === 1 ? "item" : "items"}
+                        {isSameDay(anchor, now) ? i18nT("today") : format(anchor, "EEEE")} · {dayItems.length}{" "}
+                        {i18nT(dayItems.length === 1 ? "calendarItemCountOne" : "calendarItemCountMany", {
+                            defaultValue: dayItems.length === 1 ? "item" : "items",
+                        })}
                     </h2>
                     <div className="grid gap-0.5">
                         {dayItems.map((it) => (
@@ -959,7 +999,7 @@ export function CalendarApp() {
                         onFocus={ahead(Options)}
                     >
                         <SlidersHorizontal />
-                        {customShown ? <span className="tabular-nums">{spanWords(choices.span)}</span> : null}
+                        {customShown ? <span className="tabular-nums">{spanWords(choices.span, i18nT)}</span> : null}
                     </Button>
                 </PopoverTrigger>
                 <PopoverContent align="end" className="content-float w-[300px] rounded-xl bg-pop p-0 shadow-e3">
@@ -1131,7 +1171,7 @@ export function CalendarApp() {
                     {failed ? (
                         // Over the grid, where an empty view says it is empty.
                         <div className="absolute inset-0 z-40 flex items-start justify-center bg-sheet/90 pt-16" data-calendar-failed="">
-                            <ErrorState subject="your calendar" onRetry={refresh} retrying={refreshing} detail={calendarAwayDetail(eventsError)} />
+                            <ErrorState subject="your calendar" subjectKey="yourCalendar" onRetry={refresh} retrying={refreshing} detail={calendarAwayDetail(eventsError)} />
                         </div>
                     ) : null}
                     {/* One wrapper per period: a new period slides in from the side it came from. */}
@@ -1362,7 +1402,7 @@ const ViewSwitch = memo(function ViewSwitch({ shown, onPick, wanted }: { shown: 
                     aria-pressed={pressed === v.id}
                     onClick={() => press(v.id)}
                     onPointerEnter={v.id === "month" ? ahead(Month) : v.id === "agenda" ? ahead(Agenda) : undefined}
-                    title={`${v.label} · ${calendarKeyHint(v.id)}`}
+                    title={`${i18nT(VIEW_KEYS[v.id] ?? "calendarUnitMonth", { defaultValue: v.label })} · ${calendarKeyHint(v.id)}`}
                     style={{ width: "var(--seg)" }}
                     data-touch-target=""
                     className={cn(
@@ -1370,7 +1410,7 @@ const ViewSwitch = memo(function ViewSwitch({ shown, onPick, wanted }: { shown: 
                         pressed === v.id ? "text-ink" : "text-ink-3 hover:text-ink",
                     )}
                 >
-                    <span className="calendar-view-name">{v.label}</span>
+                    <span className="calendar-view-name">{i18nT(VIEW_KEYS[v.id] ?? "calendarUnitMonth", { defaultValue: v.label })}</span>
                 </button>
             ))}
         </div>

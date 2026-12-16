@@ -112,6 +112,7 @@ const McpServersCard = ({ embedded = false }: { embedded?: boolean } = {}) => {
           <ErrorState
             compact
             subject="the MCP servers"
+            subjectKey="errorLoadTheMCPServers"
             detail={apiErrorMessage(isError, "Try again in a moment.")}
             onRetry={() => void mutate()}
           />

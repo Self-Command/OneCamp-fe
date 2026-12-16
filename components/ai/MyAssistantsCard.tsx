@@ -189,6 +189,7 @@ function MyAssistantsCard({ withTitle = true }: { withTitle?: boolean }) {
       <ErrorState
         compact
         subject="your AI assistants"
+        subjectKey="errorLoadYourAIAssistants"
         detail={apiErrorMessage(res.isError, "Try again in a moment.")}
         onRetry={() => void res.mutate()}
       />

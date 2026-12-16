@@ -5,6 +5,7 @@ import { useToast } from "@/hooks/use-toast"
 import { useUndoToast } from "@/components/ui/undoToast"
 import { refetchInboxFeed } from "@/components/activity/inboxSnooze"
 import { apiErrorMessage } from "@/lib/utils/apiError"
+import { useTranslation } from "@/lib/utils/i18n"
 import { setPriorityDismissed } from "@/services/activityService"
 import type { UnifiedActivityItem } from "@/types/activity"
 
@@ -54,6 +55,7 @@ export function usePriorityMarks() {
   const [marks, setMarks] = useState<PriorityMarks>(() => new Map())
   const { toast } = useToast()
   const offer = useUndoToast()
+  const { t: i18nT } = useTranslation()
 
   const put = useCallback((entries: [string, boolean | undefined][]) => {
     for (const [key, out] of entries) {
@@ -87,16 +89,24 @@ export function usePriorityMarks() {
     (keys: string[], out: boolean): Promise<void> => {
       if (keys.length === 0) return Promise.resolve()
       return write(keys, out).then(
-        () => offer(out ? "Removed from Priority" : "Back in Priority", () => write(keys, !out)),
+        () =>
+          offer(
+            out
+              ? i18nT("priorityRemoved", { defaultValue: "Removed from Priority" })
+              : i18nT("priorityBack", { defaultValue: "Back in Priority" }),
+            () => write(keys, !out),
+          ),
         (e: unknown) =>
           void toast({
-            title: out ? "Couldn't take it out of Priority" : "Couldn't put it back in Priority",
-            description: apiErrorMessage(e, "Check your connection and try again."),
+            title: out
+              ? i18nT("priorityRemoveFailed", { defaultValue: "Couldn't take it out of Priority" })
+              : i18nT("priorityBackFailed", { defaultValue: "Couldn't put it back in Priority" }),
+            description: apiErrorMessage(e, i18nT("tryAgainInAMoment"), i18nT),
             variant: "destructive",
           }),
       )
     },
-    [write, offer, toast],
+    [write, offer, toast, i18nT],
   )
 
   return { marks, choose }

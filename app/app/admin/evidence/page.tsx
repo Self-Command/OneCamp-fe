@@ -138,7 +138,7 @@ export default function EvidencePackPage() {
     if (failed) {
         return (
             <PackFrame>
-                <ErrorState subject="the evidence pack" detail="The audit log couldn't be read for this window." onRetry={load} />
+                <ErrorState subject="the evidence pack" subjectKey="errorLoadTheEvidencePack" detail="The audit log couldn't be read for this window." detailKey="errorLoadTheAuditLogCouldnTBeReadForThisWindow" onRetry={load} />
             </PackFrame>
         )
     }

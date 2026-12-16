@@ -26,6 +26,7 @@ import type { RootState } from "@/store/store"
 import type { ChannelAndUserListInterfaceResp, UserProfileInterface } from "@/types/user"
 import { rememberPause } from "@/lib/notifications/pause"
 import { usePauseNotifications } from "@/hooks/usePauseNotifications"
+import { useTranslation } from "@/lib/utils/i18n"
 
 /** isDndActive reports whether this device should keep pushes quiet. */
 export { isPausedHere as isDndActive } from "@/lib/notifications/pause"
@@ -66,6 +67,7 @@ async function resolveTarget(
 }
 
 export default function CommandActionBridge() {
+    const { t: i18nT } = useTranslation()
     // Mounted once for the whole app, so this device's copy of the pause
     // follows the server even before any menu is opened.
     usePauseNotifications()
@@ -98,7 +100,11 @@ export default function CommandActionBridge() {
             // Idempotency: if already in the requested state, just confirm.
             const current = liveStatus || selfProfile?.data?.user_status
             if (current === status) {
-                toast({ title: goOffline ? "You're already away" : "You're already active" })
+                toast({
+                    title: goOffline
+                        ? i18nT("presenceAlreadyAway", { defaultValue: "You're already away" })
+                        : i18nT("presenceAlreadyActive", { defaultValue: "You're already active" }),
+                })
                 return
             }
 
@@ -117,9 +123,18 @@ export default function CommandActionBridge() {
                             }),
                         )
                     }
-                    toast({ title: goOffline ? "You're now away" : "You're now active" })
+                    toast({
+                        title: goOffline
+                            ? i18nT("presenceNowAway", { defaultValue: "You're now away" })
+                            : i18nT("presenceNowActive", { defaultValue: "You're now active" }),
+                    })
                 })
-                .catch(() => toast({ title: "Couldn't update presence", variant: "destructive" }))
+                .catch(() =>
+                    toast({
+                        title: i18nT("presenceUpdateFailed", { defaultValue: "Couldn't update presence" }),
+                        variant: "destructive",
+                    }),
+                )
         }
 
         // --- status: /status [emoji] [text] ---
@@ -150,12 +165,14 @@ export default function CommandActionBridge() {
             rememberPause(detail?.until ?? null)
             window.dispatchEvent(new CustomEvent("dnd-changed", { detail: { enabled: !!detail?.until, until: detail?.until } }))
             if (!detail?.until) {
-                toast({ title: "Notifications are back on" })
+                toast({ title: i18nT("notificationsAreBackOn") })
                 return
             }
             toast({
-                title: "Notifications paused",
-                description: detail.display ? `Until ${detail.display}` : undefined,
+                title: i18nT("notificationsPaused"),
+                description: detail.display
+                    ? i18nT("untilTime", { defaultValue: `Until ${detail.display}`, value0: detail.display })
+                    : undefined,
             })
         }
 
@@ -189,7 +206,11 @@ export default function CommandActionBridge() {
             } catch {
                 /* ignore storage failures */
             }
-            toast({ title: collapsed ? "Inline media collapsed" : "Inline media expanded" })
+            toast({
+                title: collapsed
+                    ? i18nT("inlineMediaCollapsed", { defaultValue: "Inline media collapsed" })
+                    : i18nT("inlineMediaExpanded", { defaultValue: "Inline media expanded" }),
+            })
         }
 
         // --- open a DM / channel by name, optionally sending a message ---
@@ -202,12 +223,16 @@ export default function CommandActionBridge() {
 
             // Prefer the exact UUID captured from the composer's @mention node.
             let userUUID = (detail.target_uuid || "").trim()
-            let userName = detail.target || "user"
+            let userName = detail.target || i18nT("nounUser", { defaultValue: "user" })
 
             if (!userUUID) {
                 const match = await resolveTarget(detail.target || "", "user")
                 if (!match || match.type !== "user" || !match.user_uuid) {
-                    toast({ title: `Couldn't find “@${(detail.target || "").replace(/^@/, "")}”`, variant: "destructive" })
+                    const wanted = (detail.target || "").replace(/^@/, "")
+                    toast({
+                        title: i18nT("couldnTFindUser", { defaultValue: `Couldn't find “@${wanted}”`, value0: wanted }),
+                        variant: "destructive",
+                    })
                     return
                 }
                 userUUID = match.user_uuid
@@ -222,9 +247,14 @@ export default function CommandActionBridge() {
                         text_html: `<p>${escapeHtml(msg)}</p>`,
                         media_attachments: [],
                     }, OWN_ERRORS)
-                    toast({ title: `Message sent to ${userName}` })
+                    toast({
+                        title: i18nT("messageSentToUser", { defaultValue: `Message sent to ${userName}`, value0: userName }),
+                    })
                 } catch {
-                    toast({ title: "Couldn't send the message", variant: "destructive" })
+                    toast({
+                        title: i18nT("couldnTSendTheMessage", { defaultValue: "Couldn't send the message" }),
+                        variant: "destructive",
+                    })
                 }
             }
             fromAway(() => router.push(`/app/chat/${userUUID}`))
@@ -234,7 +264,11 @@ export default function CommandActionBridge() {
             if (!detail?.target) return
             const match = await resolveTarget(detail.target, "channel")
             if (!match || match.type !== "channel" || !match.channel_uuid) {
-                toast({ title: `Couldn't find “#${detail.target.replace(/^#/, "")}”`, variant: "destructive" })
+                const wanted = detail.target.replace(/^#/, "")
+                toast({
+                    title: i18nT("couldnTFindChannel", { defaultValue: `Couldn't find “#${wanted}”`, value0: wanted }),
+                    variant: "destructive",
+                })
                 return
             }
             const msg = (detail.message || "").trim()
@@ -245,9 +279,18 @@ export default function CommandActionBridge() {
                         post_text_html: `<p>${escapeHtml(msg)}</p>`,
                         post_attachments: [],
                     }, OWN_ERRORS)
-                    toast({ title: `Message sent to #${match.channel_name || "channel"}` })
+                    const channelName = match.channel_name || i18nT("nounChannel", { defaultValue: "channel" })
+                    toast({
+                        title: i18nT("messageSentToChannel", {
+                            defaultValue: `Message sent to #${channelName}`,
+                            value0: channelName,
+                        }),
+                    })
                 } catch {
-                    toast({ title: "Couldn't send the message", variant: "destructive" })
+                    toast({
+                        title: i18nT("couldnTSendTheMessage", { defaultValue: "Couldn't send the message" }),
+                        variant: "destructive",
+                    })
                 }
             }
             fromAway(() => router.push(`/app/channel/${match.channel_uuid}`))
@@ -284,7 +327,7 @@ export default function CommandActionBridge() {
             window.removeEventListener("open-dm-with", onOpenDm)
             window.removeEventListener("open-channel-by-name", onOpenChannel)
         }
-    }, [router, dispatch, toast, selfUUID, liveStatus, selfProfile?.data?.user_status, selfProfile?.data?.user_device_connected])
+    }, [router, dispatch, toast, selfUUID, liveStatus, selfProfile?.data?.user_status, selfProfile?.data?.user_device_connected, i18nT])
 
     return null
 }

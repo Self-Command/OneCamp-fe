@@ -159,6 +159,7 @@ export function ProjectRatesDialog({
           <ErrorState
             compact
             subject="these rates"
+            subjectKey="errorLoadTheseRates"
             retrying={retrying}
             onRetry={() => {
               setRetrying(true)

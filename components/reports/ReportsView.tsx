@@ -332,7 +332,7 @@ export function ReportsView({ compact }: { compact?: boolean }) {
       <>
         {isError ? (
           <WorkState>
-            <ErrorState subject="the report" onRetry={() => void (sent === null ? me.mutate() : mutate())} />
+            <ErrorState subject="the report" subjectKey="errorLoadTheReport" onRetry={() => void (sent === null ? me.mutate() : mutate())} />
           </WorkState>
         ) : (
           <div className="grid gap-3" aria-busy>

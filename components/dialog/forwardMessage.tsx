@@ -1,3 +1,5 @@
+"use client";
+
 import {
     Dialog,
     DialogContent,
@@ -10,6 +12,7 @@ import {Button} from "@/components/ui/button";
 import {ForwardFields} from "@/components/dialog/forwardFields";
 import {useForwardDraft} from "@/components/dialog/useForwardDraft";
 import type {ForwardSource} from "@/lib/chat/forwardSource";
+import {useTranslation} from "@/lib/utils/i18n";
 
 
 interface FileDialogProps {
@@ -20,6 +23,7 @@ interface FileDialogProps {
 }
 
 export const ForwardMessage = ({ source, open, onOpenChange }: FileDialogProps) => {
+    const { t: i18nT } = useTranslation();
 
     // The draft is this dialog's: it starts empty each time Forward is chosen,
     // and goes when the dialog does (components/dialog/useForwardDraft).
@@ -29,7 +33,7 @@ export const ForwardMessage = ({ source, open, onOpenChange }: FileDialogProps) 
         <Dialog open={open} onOpenChange={onOpenChange}  >
             <DialogContent className="max-w-[95vw] md:max-w-[35vw]">
                 <DialogHeader>
-                    <DialogTitle>Forward this message</DialogTitle>
+                    <DialogTitle>{i18nT("forwardThisMessage")}</DialogTitle>
                     <DialogDescription >
                     </DialogDescription>
                 </DialogHeader>
@@ -38,7 +42,7 @@ export const ForwardMessage = ({ source, open, onOpenChange }: FileDialogProps) 
                     <Button onClick={() => draft.send()}
                     disabled={draft.recipients.length == 0 || draft.previewLoading} busy={draft.sending}
                     >
-                        Forward
+                        {i18nT("forwardAction")}
                     </Button>
                 </DialogFooter>
             </DialogContent>

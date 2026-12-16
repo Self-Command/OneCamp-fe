@@ -1,8 +1,11 @@
+"use client"
+
 import type React from "react"
 import {useEffect, useState} from "react";
 import { sanitizeImportedDocument } from "@/lib/sanitizeHtml";
 import { SafeHtml } from "@/components/safeHtml/SafeHtml";
 import { useStableCallback } from "@/hooks/useStableCallback";
+import { useTranslation } from "@/lib/utils/i18n";
 
 interface DocumentViewerProps {
     type: string
@@ -19,10 +22,11 @@ interface DocumentViewerProps {
 const noPdfViewer = () => typeof navigator !== "undefined" && navigator.pdfViewerEnabled === false
 
 const DocumentViewer: React.FC<DocumentViewerProps> = ({ type, url, content, fallback }) => {
+    const { t: i18nT } = useTranslation();
     const [textContent, setTextContent] = useState<string | undefined>(content)
     const [htmlContent, setHtmlContent] = useState<string | undefined>(undefined)
     const [loading, setLoading] = useState(false)
-    const [error, setError] = useState<string | undefined>(undefined)
+    const [renderFailed, setRenderFailed] = useState(false)
     // A PDF is read from its own bytes: its stored file is served as a
     // download (Content-Disposition: attachment), so a frame pointed at its
     // address saved it instead of showing it.
@@ -43,7 +47,7 @@ const DocumentViewer: React.FC<DocumentViewerProps> = ({ type, url, content, fal
 
         const fetchAndProcess = async () => {
             setLoading(true);
-            setError(undefined);
+            setRenderFailed(false);
             try {
                 if (type === 'pdf') {
                     const res = await fetch(at);
@@ -90,7 +94,7 @@ const DocumentViewer: React.FC<DocumentViewerProps> = ({ type, url, content, fal
                 }
             } catch (err) {
                 console.error("Error rendering document:", err);
-                setError("Failed to render document locally.");
+                setRenderFailed(true);
             } finally {
                 setLoading(false);
             }
@@ -104,7 +108,7 @@ const DocumentViewer: React.FC<DocumentViewerProps> = ({ type, url, content, fal
     }, [type, file, content, signedUrl, cantShowPdf]);
 
     // A file it can't show is its card, with Download.
-    if (fallback && (cantShowPdf || error)) return <>{fallback}</>
+    if (fallback && (cantShowPdf || renderFailed)) return <>{fallback}</>
 
     if (type === "pdf" && pdfUrl) {
         return (
@@ -112,7 +116,7 @@ const DocumentViewer: React.FC<DocumentViewerProps> = ({ type, url, content, fal
                 <iframe
                     src={`${pdfUrl}#toolbar=1&navpanes=1&scrollbar=1`}
                     className="w-full h-full border-0"
-                    title="PDF Document"
+                    title={i18nT("documentPdfTitle")}
                     style={{ maxWidth: "100%", overflow: "auto" }}
                 />
             </div>
@@ -127,12 +131,12 @@ const DocumentViewer: React.FC<DocumentViewerProps> = ({ type, url, content, fal
         )
     }
 
-    if (error || cantShowPdf) {
+    if (renderFailed || cantShowPdf) {
         return (
              <div className="flex flex-col items-center justify-center p-8 text-muted-foreground bg-card/50 rounded-lg border border-border/50 border-dashed h-[60vh]">
-                <p className="font-medium text-danger-ink">{error ?? "This browser can't show a PDF here."}</p>
+                <p className="font-medium text-danger-ink">{i18nT(renderFailed ? "documentRenderFailed" : "documentPdfUnsupported")}</p>
                 <a href={url} download className="text-primary hover:underline font-medium mt-2">
-                    Download to view
+                    {i18nT("documentDownloadToView")}
                 </a>
             </div>
         )
@@ -145,9 +149,9 @@ const DocumentViewer: React.FC<DocumentViewerProps> = ({ type, url, content, fal
                     <SafeHtml html={htmlContent} sanitizer={sanitizeImportedDocument} />
                 </div>
                  <div className="bg-muted/50 p-3 text-center text-sm text-muted-foreground border-t border-border/50">
-                    <span>Rendering locally. Formatting may vary. </span>
+                    <span>{i18nT("documentRenderingLocally")} </span>
                     <a href={url} download className="text-primary hover:underline font-medium ml-1">
-                        Download original
+                        {i18nT("documentDownloadOriginal")}
                     </a>
                 </div>
             </div>
@@ -165,7 +169,7 @@ const DocumentViewer: React.FC<DocumentViewerProps> = ({ type, url, content, fal
     if (type === "image" && url) {
         return (
             <div className="w-full h-full flex items-center justify-center">
-                <img src={url || "/placeholder.svg"} alt="Document" className="max-w-full max-h-full object-contain rounded-md shadow-e3" />
+                <img src={url || "/placeholder.svg"} alt={i18nT("documentAlt")} className="max-w-full max-h-full object-contain rounded-md shadow-e3" />
             </div>
         )
     }
@@ -173,9 +177,9 @@ const DocumentViewer: React.FC<DocumentViewerProps> = ({ type, url, content, fal
     return (
         <div className="flex flex-col items-center justify-center p-8 text-muted-foreground bg-card/50 rounded-lg border border-border/50 border-dashed">
             <p className="font-medium">
-                {type === "other" ? "Unsupported document type" : "No document to display"}
+                {i18nT(type === "other" ? "documentUnsupportedType" : "documentNoneToDisplay")}
             </p>
-            {type === "other" && <p className="text-sm mt-2">Try downloading the file to view it.</p>}
+            {type === "other" && <p className="text-sm mt-2">{i18nT("documentTryDownloading")}</p>}
         </div>
     )
 }

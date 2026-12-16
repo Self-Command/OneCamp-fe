@@ -34,7 +34,12 @@ function pushRecent(id: string) {
 }
 
 /** The rows for a query: the recent languages first (with no query), then every match. Pure but for storage. */
-export function languageRows(query: string, current: string | null, recent: string[] = readRecent()): CommandListItem[] {
+export function languageRows(
+  query: string,
+  current: string | null,
+  recent: string[] = readRecent(),
+  words?: { recent?: string; all?: string; current?: string },
+): CommandListItem[] {
   const q = query.trim()
   const row = (id: string, group?: string): CommandListItem | null => {
     const l = languageOf(id)
@@ -44,12 +49,12 @@ export function languageRows(query: string, current: string | null, recent: stri
       label: highlightMatch(l.label, q),
       text: l.label,
       group,
-      trailing: current && languageOf(current)?.id === l.id ? <span className="text-meta text-ink-3">Current</span> : undefined,
+      trailing: current && languageOf(current)?.id === l.id ? <span className="text-meta text-ink-3">{words?.current ?? "Current"}</span> : undefined,
     }
   }
   if (!q) {
-    const recents = recent.map((id) => row(id, "Recent")).filter(Boolean) as CommandListItem[]
-    const all = CODE_LANGUAGES.map((l) => row(l.id, recents.length ? "All languages" : undefined)!)
+    const recents = recent.map((id) => row(id, words?.recent ?? "Recent")).filter(Boolean) as CommandListItem[]
+    const all = CODE_LANGUAGES.map((l) => row(l.id, recents.length ? words?.all ?? "All languages" : undefined)!)
     return [...recents, ...all]
   }
   const scored = CODE_LANGUAGES.map((l) => {
@@ -69,7 +74,13 @@ function Picker({ current, onPick, close }: { current: string | null; onPick(id:
   const [query, setQuery] = React.useState("")
   const list = React.useRef<CommandListHandle>(null)
   const input = React.useRef<HTMLInputElement>(null)
-  const items = React.useMemo(() => languageRows(query, current), [query, current])
+  const recentLabel = i18nT("recent")
+  const allLabel = i18nT("languageAll")
+  const currentLabel = i18nT("current")
+  const items = React.useMemo(
+    () => languageRows(query, current, readRecent(), { recent: recentLabel, all: allLabel, current: currentLabel }),
+    [query, current, recentLabel, allLabel, currentLabel],
+  )
   React.useEffect(() => input.current?.focus(), [])
   const pick = (item: CommandListItem) => {
     const id = item.id.replace(/^r-/, "")

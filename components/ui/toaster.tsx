@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { toastDuration, useToast, useToastState, TOAST_LIMIT } from "@/hooks/use-toast"
+import { useTranslation } from "@/lib/utils/i18n"
 import { onEscape } from "@/lib/keys/onEscape"
 import { usePhone } from "@/hooks/usePhone"
 import {
@@ -72,6 +73,7 @@ function useEscapeClosesFrontToast(frontId: string | undefined) {
  * and opacity only.
  */
 export function Toaster() {
+  const { t: i18nT } = useTranslation()
   const { toasts } = useToastState()
   const phone = usePhone()
   const { hover, setHover, focus, setFocus, away } = usePaused()
@@ -101,12 +103,32 @@ export function Toaster() {
 
   return (
     <ToastProvider swipeDirection={phone ? "down" : "right"} swipeThreshold={45}>
-      {toasts.map(function ({ id, title, description, action, tone, icon, variant, duration, ...props }) {
+      {toasts.map(function ({
+        id,
+        title,
+        description,
+        titleKey,
+        titleParams,
+        descriptionKey,
+        descriptionParams,
+        action,
+        tone,
+        icon,
+        variant,
+        duration,
+        ...props
+      }) {
         const isOpen = props.open !== false
         const index = isOpen ? open.findIndex((t) => t.id === id) : (lastIndex.current[id] ?? 0)
         const ms = toastDuration({ duration, action, variant, tone })
         const resolvedTone = tone ?? (variant === "destructive" ? "error" : variant === "notification" ? "info" : "success")
         const timed = !!action && Number.isFinite(ms)
+        const shownTitle = titleKey
+          ? i18nT(titleKey, { defaultValue: typeof title === "string" ? title : undefined, ...(titleParams ?? {}) })
+          : title
+        const shownDescription = descriptionKey
+          ? i18nT(descriptionKey, { defaultValue: typeof description === "string" ? description : undefined, ...(descriptionParams ?? {}) })
+          : description
         return (
           <Toast
             key={id}
@@ -130,8 +152,8 @@ export function Toaster() {
             <MeasuredCard id={id} onHeight={measure}>
               <ToastTile tone={resolvedTone} icon={icon} />
               <div className="min-w-0 flex-1">
-                {title && <ToastTitle>{title}</ToastTitle>}
-                {description && <ToastDescription>{description}</ToastDescription>}
+                {shownTitle && <ToastTitle>{shownTitle}</ToastTitle>}
+                {shownDescription && <ToastDescription>{shownDescription}</ToastDescription>}
               </div>
               {action}
               {timed && <i className="toast-timer" aria-hidden="true" />}

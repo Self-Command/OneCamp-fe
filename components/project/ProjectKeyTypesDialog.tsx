@@ -46,7 +46,7 @@ export function ProjectKeyTypesDialog({ projectId, open, onOpenChange }: { proje
           <DialogDescription>{i18nT("everyTaskInThisProject")}</DialogDescription>
         </DialogHeader>
         {key.isError ? (
-          <ErrorState subject="the project's key" onRetry={() => void key.mutate()} />
+          <ErrorState subject="the project's key" subjectKey="errorLoadTheProjectSKey" onRetry={() => void key.mutate()} />
         ) : key.data ? (
           <KeyEditor projectId={projectId} current={key.data.data} onSaved={(k) => void key.mutate({ data: k }, { revalidate: false })} />
         ) : (
@@ -55,7 +55,7 @@ export function ProjectKeyTypesDialog({ projectId, open, onOpenChange }: { proje
         <section aria-label={i18nT("types")} className="space-y-1.5 border-t border-line pt-4">
           <h3 className="text-ui-sm font-[590] text-foreground">{i18nT("types")}</h3>
           {types.isError ? (
-            <ErrorState subject="the project's types" onRetry={() => void types.mutate()} />
+            <ErrorState subject="the project's types" subjectKey="errorLoadTheProjectSTypes" onRetry={() => void types.mutate()} />
           ) : types.data ? (
             <TypeList projectId={projectId} types={types.data.data} refresh={() => void types.mutate()} />
           ) : (

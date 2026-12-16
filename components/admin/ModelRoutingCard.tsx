@@ -95,6 +95,7 @@ export default function ModelRoutingCard() {
         <ErrorState
           compact
           subject="the model choices"
+          subjectKey="errorLoadTheModelChoices"
           detail={failure}
           retrying={retrying}
           onRetry={() => {

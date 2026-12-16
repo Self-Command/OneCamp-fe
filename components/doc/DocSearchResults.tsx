@@ -79,7 +79,7 @@ export function DocSearchResults({
     return (
       <>
         {list.loaders}
-        <ErrorState subject="your search" onRetry={list.retry} className="pt-10" />
+        <ErrorState subject="your search" subjectKey="errorLoadYourSearch" onRetry={list.retry} className="pt-10" />
       </>
     )
   }

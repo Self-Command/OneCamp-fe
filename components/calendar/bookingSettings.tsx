@@ -170,7 +170,7 @@ function PageList({ pages, loading, failed, onEdit, onChanged }: { pages: Bookin
           <ResourceListSkeleton label={i18nT("loadingBookingPages")} rows={2} />
         ) : failed ? (
           // A failed read is said as one, with Try again: "No booking pages yet" told a host with five live pages they had none.
-          <ErrorState compact subject="your booking pages" onRetry={onChanged} />
+          <ErrorState compact subject="your booking pages" subjectKey="errorLoadYourBookingPages" onRetry={onChanged} />
         ) : pages.length === 0 ? (
           <div className="py-6">
             <ResourceListEmpty icon={Link2} title={i18nT("noBookingPagesYet")} description={i18nT("makeOneForIntroCalls")} />

@@ -55,7 +55,7 @@ export function VersionRail({ list, loading, failed, onRetry, selectedId, onSele
   }, [autoFocus, versions.length > 0])
 
   if (failed && !list) {
-    return <ErrorState compact subject="this doc's history" onRetry={onRetry} detail={refusalWords(failed)} className="px-4" />
+    return <ErrorState compact subject="this doc's history" subjectKey="errorLoadThisDocSHistory" onRetry={onRetry} detail={refusalWords(failed)} className="px-4" />
   }
   if (loading && !list) {
     return (

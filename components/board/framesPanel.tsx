@@ -181,7 +181,7 @@ export default function FramesPanel({
           </svg>
           <p className="text-ui font-medium text-ink">{i18nT("noFramesYet")}</p>
           <p className="text-ui-sm text-ink-3">
-            {editable ? (sheet ? i18nT("addOneBelow") : i18nT("addOneBelowOrDraw")) : ""}{i18nT("framesKeepAPartOf")}</p>
+            {editable ? i18nT(sheet ? "framesEmptyBelow" : "framesEmptyDraw") : i18nT("framesKeepAPartOf")}</p>
         </div>
       ) : (
         <ol ref={list} className="grid gap-px" aria-label={i18nT("framesInOrder")}>

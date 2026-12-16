@@ -394,7 +394,7 @@ describe("the command palette", () => {
   it("gives Boards the board glyph, not the page glyph Docs has", () => {
     const input = open()
     type(input, "boards")
-    expect(row(group("Commands"), "Boards")!.querySelector("svg")?.getAttribute("class")).toMatch(/lucide-layout-dashboard/)
+    expect(row(group("Commands"), "Whiteboards")!.querySelector("svg")?.getAttribute("class")).toMatch(/lucide-layout-dashboard/)
     type(input, "docs")
     expect(row(group("Commands"), "Docs")!.querySelector("svg")?.getAttribute("class")).toMatch(/lucide-file-text/)
   })

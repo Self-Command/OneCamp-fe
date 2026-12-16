@@ -110,7 +110,7 @@ export function TagPicker({
         {failed ? (
           // Not knowing the project's labels, it can't tell a new one from one
           // that exists: a read that failed offers Try again, never Create.
-          <ErrorState compact subject="this project's labels" onRetry={() => void refresh()} />
+          <ErrorState compact subject="this project's labels" subjectKey="errorLoadThisProjectSLabels" onRetry={() => void refresh()} />
         ) : (
           <>
             <ComboboxInput placeholder={i18nT("findOrCreateALabel")} value={query} onValueChange={setQuery} maxLength={MAX_TAG_LENGTH} />

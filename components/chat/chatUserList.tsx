@@ -155,6 +155,7 @@ export const ChatUserList = ({ chatId }: { chatId: string }) => {
                     {latestChats.isError && (
                         <ErrorState
                             subject="your conversations"
+                            subjectKey="errorLoadYourConversations"
                             onRetry={() => void latestChats.mutate()}
                         />
                     )}

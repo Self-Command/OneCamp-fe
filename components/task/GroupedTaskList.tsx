@@ -369,7 +369,7 @@ export function GroupedTaskList({
                     onClick={() => setMore((m) => new Set(m).add(g.key))}
                     className="flex h-9 w-full items-center border-b border-line pl-[66px] text-left text-ui-sm text-ink-3 hover:bg-hover hover:text-ink-2"
                   >
-                    {i18nT("show")}{" "}{hidden} more
+                    {i18nT("showHiddenMore", { defaultValue: `Show ${hidden} more`, value0: hidden })}
                   </button>
                 )}
               </div>
@@ -407,7 +407,11 @@ const GroupHeader = React.memo(function GroupHeader({ group, partial, collapsed,
         type="button"
         onClick={() => onToggle(group.key)}
         aria-expanded={!collapsed}
-        aria-label={`${collapsed ? "Show" : "Hide"} ${group.label}`}
+        aria-label={
+          collapsed
+            ? i18nT("showGroupAria", { defaultValue: `Show ${group.label}`, value0: group.label })
+            : i18nT("hideGroupAria", { defaultValue: `Hide ${group.label}`, value0: group.label })
+        }
         className="flex h-7 min-w-0 items-center gap-2 rounded-md px-1.5 outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring"
       >
         <ChevronDown className={cn("size-3.5 text-ink-3 transition-transform duration-[180ms] ease-out", collapsed && "-rotate-90")} aria-hidden="true" />

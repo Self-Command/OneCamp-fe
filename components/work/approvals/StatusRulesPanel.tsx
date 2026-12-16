@@ -108,7 +108,7 @@ export function StatusRulesPanel({ projectId, statuses, people }: { projectId: s
   // A saved rule naming one of the workspace's roles is worded by its name.
   const workspaceRoles = useWorkspaceRoles(!!payload?.rules.some((r) => r.who === "roles" && r.roles?.some(isWorkspaceRole)))
   const nameOf = (id: string) => workspaceRoles?.find((w) => w.id === id)?.name
-  if (error) return <ErrorState compact subject="this project's status rules" onRetry={() => void refresh()} />
+  if (error) return <ErrorState compact subject="this project's status rules" subjectKey="errorLoadThisProjectSStatusRules" onRetry={() => void refresh()} />
   if (isLoading || !payload) {
     return <div role="status" aria-label={i18nT("loadingStatusRules")} className="space-y-2">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-14 w-full rounded-xl" />)}</div>
   }

@@ -11,7 +11,7 @@ const PAGE = "app/app/board/[board-id]/page.tsx"
 
 describe("the board's Ask AI openers", () => {
   const src = readFileSync(PAGE, "utf8")
-  const openers = [...src.matchAll(/<ClusterButton label="Ask AI"/g)]
+  const openers = [...src.matchAll(/<ClusterButton label=\{i18nT\("askAI"\)\}/g)]
 
   it("are the toolbar's and the phone menu's", () => {
     expect(openers).toHaveLength(2)

@@ -34,7 +34,7 @@ import {
   Visibility,
   type TableRow,
 } from "@/services/tableService"
-import { filterCount, fitRules, freshFilter, groupingOf, keepInSight, KEPT_NOTE, loadViewRules, MAX_FILTERS, namesMe, NO_RULES, saveViewRules, searchRows, withoutComputed, type ViewRules } from "@/lib/tables/viewRules"
+import { filterCount, fitRules, freshFilter, groupingOf, keepInSight, KEPT_NOTE, KEPT_NOTE_KEYS, loadViewRules, MAX_FILTERS, namesMe, NO_RULES, saveViewRules, searchRows, withoutComputed, type ViewRules } from "@/lib/tables/viewRules"
 import { ROWS_HELD_MAX } from "@/lib/tables/useTableRows"
 import { rulesToSpec } from "@/lib/tables/query"
 import { TableEditProvider, VIEW_ONLY_WHY } from "@/lib/tables/tableEdit"
@@ -90,6 +90,25 @@ const switchers = lazyChunk(() => import("@/components/table/tablePalette"))
 // Where a linked call opens (GET /calls/{id}): a chunk asked for on a call chip's click.
 const callPlaces = lazyChunk(() => import("@/services/callPlaceService"))
 
+const TABLE_WHAT_KEYS: Record<string, string> = {
+  row: "tableWhatRow",
+  "column change": "tableWhatColumnChange",
+  "column copy": "tableWhatColumnCopy",
+  "column delete": "tableWhatColumnDelete",
+  "new column": "tableWhatNewColumn",
+  restore: "tableWhatRestore",
+  card: "tableWhatCard",
+  move: "tableWhatMove",
+  delete: "tableWhatDelete",
+  duplicate: "tableWhatDuplicate",
+  replace: "tableWhatReplace",
+  "clean-up": "tableWhatCleanUp",
+  fill: "tableWhatFill",
+  paste: "tableWhatPaste",
+  edit: "tableWhatEdit",
+  change: "tableWhatChange",
+}
+
 
 function useNarrow(): boolean {
   const [narrow, setNarrow] = React.useState(false)
@@ -111,7 +130,7 @@ function useNarrow(): boolean {
  * VersionParts). The versions' failed read, in the shared error state:
  */
 const versionsFailed = ({ detail, retry }: { detail?: string; retry: () => void }) => (
-  <ErrorState compact subject="this table's versions" detail={detail} onRetry={retry} />
+  <ErrorState compact subject="this table's versions" subjectKey="errorLoadThisTableSVersions" detail={detail} onRetry={retry} />
 )
 /** A version row's "More" mark. */
 const VERSION_MORE = <MoreHorizontal className="size-4" />
@@ -198,8 +217,11 @@ export default function TableDetailPage() {
   }, [madeByAi])
   const { toast } = useToast()
   const openCall = React.useCallback(
-    (id: string) => void callPlaces.use(() => toast({ tone: "error", title: "Couldn't open the call" })).then((m) => m?.openCall(id, router.push)),
-    [router, toast],
+    (id: string) =>
+      void callPlaces
+        .use(() => toast({ tone: "error", title: i18nT("couldnTOpenTheCall", { defaultValue: "Couldn't open the call" }) }))
+        .then((m) => m?.openCall(id, router.push)),
+    [router, toast, i18nT],
   )
 
   // The view is in the address (?view=board), so a reload or a shared link
@@ -457,8 +479,11 @@ export default function TableDetailPage() {
   React.useEffect(() => {
     if (!added || !keptNote || toldFor.current === added) return
     toldFor.current = added
-    toast({ title: keptNote, description: "Your new row stays here until you move on." })
-  }, [added, keptNote, toast])
+    toast({
+      title: kept ? i18nT(KEPT_NOTE_KEYS[kept], { defaultValue: keptNote }) : keptNote,
+      description: i18nT("tableKeptRowDescription", { defaultValue: "Your new row stays here until you move on." }),
+    })
+  }, [added, kept, keptNote, toast, i18nT])
   React.useEffect(() => setAdded(null), [rules, query])
   // Moved on from the rows added here: under windows they go to their places.
   const { unpin } = held
@@ -490,7 +515,7 @@ export default function TableDetailPage() {
   ) : windowed && held.failed ? (
     // A window that failed (offline, a 5xx, a timeout), a fill's wait included
     // (DB-42 on airtable-03b): the shared error with Try again, never "no rows match".
-    <ErrorState subject="the rows" onRetry={held.retry} />
+    <ErrorState subject="the rows" subjectKey="errorLoadTheRows" onRetry={held.retry} />
   ) : !held.complete && !held.capped && !held.failed ? (
     <TableViewState kind="searching" />
   ) : (
@@ -545,13 +570,16 @@ export default function TableDetailPage() {
     if (!pastHeld || !openRow || toldPast.current === openRow) return
     toldPast.current = openRow
     toast({
-      title: `This row isn't among the first ${formatLocale(ROWS_HELD_MAX, {})} loaded`,
+      title: i18nT("tableRowPastFirstLoaded", {
+        defaultValue: `This row isn't among the first ${formatLocale(ROWS_HELD_MAX, {})} loaded`,
+        value0: formatLocale(ROWS_HELD_MAX, {}),
+      }),
       action: (
-        <ToastAction altText="Load every row" onClick={() => holdAll(true)}>
+        <ToastAction altText={i18nT("loadEveryRow", { defaultValue: "Load every row" })} onClick={() => holdAll(true)}>
           {i18nT("loadAll")}</ToastAction>
       ),
     })
-  }, [pastHeld, openRow, toast, holdAll])
+  }, [pastHeld, openRow, toast, holdAll, i18nT])
 
   const onSaving = React.useCallback((n: number) => {
     if (n > 0) setSaveState("saving")
@@ -600,10 +628,13 @@ export default function TableDetailPage() {
       const id = rows[0].id
       if (shown) return bringIn(id)
       toast({
-        title: `Added as the last row, past the first ${formatLocale(ROWS_HELD_MAX, {})} loaded`,
+        title: i18nT("tableRowAddedPastFirst", {
+          defaultValue: `Added as the last row, past the first ${formatLocale(ROWS_HELD_MAX, {})} loaded`,
+          value0: formatLocale(ROWS_HELD_MAX, {}),
+        }),
         action: (
           <ToastAction
-            altText="Load every row, and go to the new one"
+            altText={i18nT("tableLoadEveryRowAndGo", { defaultValue: "Load every row, and go to the new one" })}
             onClick={() => {
               holdAll(true)
               bringIn(id)
@@ -613,7 +644,7 @@ export default function TableDetailPage() {
         ),
       })
     },
-    [windowed, refresh, reveal, bringIn, toast, holdAll],
+    [windowed, refresh, reveal, bringIn, toast, holdAll, i18nT],
   )
   const addRow = React.useCallback(async () => {
     try {
@@ -667,14 +698,34 @@ export default function TableDetailPage() {
     const undo = (want: "undo" | "redo") =>
       void press(async (aim) => {
         // The write it took wasn't saved, or changed nothing: there's nothing to take back, and it says which.
-        if ("what" in aim) return void toast({ title: `That ${aim.what} ${aim.kind === "lost" ? "wasn't saved" : "changed nothing"}, so there's nothing to undo` })
+        if ("what" in aim) {
+          const what = i18nT(TABLE_WHAT_KEYS[aim.what] ?? "tableWhatChange", { defaultValue: aim.what })
+          return void toast({
+            title:
+              aim.kind === "lost"
+                ? i18nT("tableThatNotSaved", {
+                    defaultValue: `That ${aim.what} wasn't saved, so there's nothing to undo`,
+                    value0: what,
+                  })
+                : i18nT("tableThatChangedNothing", {
+                    defaultValue: `That ${aim.what} changed nothing, so there's nothing to undo`,
+                    value0: what,
+                  }),
+          })
+        }
         try {
           // The ledger loads on the first undo, off the table's first load.
           const { redoChange, undoChange } = await ledger()
           const r = want === "undo" ? await (aim.kind === "set" ? undoChange(tableId, aim.set) : undoChange(tableId)) : await redoChange(tableId)
-          toast(undoneNote(r, want === "redo"))
+          toast(undoneNote(r, want === "redo", i18nT))
         } catch (err) {
-          toast({ title: apiErrorMessage(err, want === "undo" ? i18nT("couldnTUndoThat") : "Couldn't redo that") })
+          toast({
+            title: apiErrorMessage(
+              err,
+              want === "undo" ? i18nT("couldnTUndoThat") : i18nT("couldnTRedoThat", { defaultValue: "Couldn't redo that" }),
+              i18nT,
+            ),
+          })
         } finally {
           reload()
         }

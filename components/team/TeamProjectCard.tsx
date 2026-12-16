@@ -1,9 +1,12 @@
+"use client";
+
 import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card";
 import {TeamProjectList} from "@/components/team/TeamProjectList";
 import { ClipboardList } from "@/lib/icons";
+import { useTranslation } from "@/lib/utils/i18n";
 
 export const TeamProjectCard = ({teamId}:{teamId: string}) => {
-
+    const { t: i18nT } = useTranslation();
 
     return (
         <Card className="w-full h-full min-h-0 border-none shadow-none bg-transparent flex flex-col">
@@ -13,7 +16,7 @@ export const TeamProjectCard = ({teamId}:{teamId: string}) => {
                         <ClipboardList className="h-4 w-4 text-primary" />
                     </div>
                     <CardTitle className="text-xl font-bold tracking-tight">
-                        Projects
+                        {i18nT("projects")}
                     </CardTitle>
                 </div>
             </CardHeader>

@@ -1,3 +1,5 @@
+"use client";
+
 import { displayNameOf } from "@/lib/personName"
 import { GROUP_COMPOSER_PLACEHOLDER } from "@/lib/utils/composerPlaceholders";
 import { Composer } from "@/components/conversation/Composer";
@@ -38,10 +40,12 @@ import {app_grp_call} from "@/types/paths";
 import CatchMeUpBanner from "@/components/ai/CatchMeUpBanner";
 import { FeatureGate } from "@/components/common/withFeature"
 import { FEATURE_CALLS } from "@/hooks/useClientConfig"
+import { useTranslation } from "@/lib/utils/i18n"
 
 const EMPTY_GRP_INFO: LocallyCreatedGrpInfoInterface = {} as LocallyCreatedGrpInfoInterface
 
 export const ChatGrpIdDesktop = ({grpId, handleSend}: {grpId: string, handleSend: (latestContent?: string)=>boolean | void}) => {
+    const { t: i18nT } = useTranslation()
     const list = useMemo(() => groupList(grpId), [grpId])
     const dispatch = useDispatch()
     const grpChatCreatedLocally = useSelector((state: RootState) => state.groupChat.locallyCreatedGrpInfo[grpId] || EMPTY_GRP_INFO);
@@ -123,19 +127,19 @@ export const ChatGrpIdDesktop = ({grpId, handleSend}: {grpId: string, handleSend
                     <FeatureGate feature={FEATURE_CALLS}>
                         <HuddleButton href={app_grp_call + "/" + grpId} live={chatCallActive} onOpen={(e) => { if (openBeside({ kind: "call-group", id: grpId }, e)) return }} />
                     </FeatureGate>
-                    <WithTooltip label="People and details">
-                        <Button aria-label="People and details" size='icon' variant='ghost' className={HEADER_ICON} onClick={()=>{dispatch(openUI({ key: 'editDmMember', data: {grpId: grpId} }))}}><Users aria-hidden='true' /></Button>
+                    <WithTooltip label={i18nT("peopleAndDetails")}>
+                        <Button aria-label={i18nT("peopleAndDetails")} size='icon' variant='ghost' className={HEADER_ICON} onClick={()=>{dispatch(openUI({ key: 'editDmMember', data: {grpId: grpId} }))}}><Users aria-hidden='true' /></Button>
                     </WithTooltip>
                     {/* Search in this group (QA F-15). */}
-                    <WithTooltip label="Search in this group">
+                    <WithTooltip label={i18nT("groupSearchTitle")}>
                         <Button asChild size='icon' variant='ghost' className={HEADER_ICON}>
-                            <Link href={searchWithinHref({ kind: "group", id: grpId })} aria-label="Search in this group"><Search aria-hidden='true' /></Link>
+                            <Link href={searchWithinHref({ kind: "group", id: grpId })} aria-label={i18nT("groupSearchTitle")}><Search aria-hidden='true' /></Link>
                         </Button>
                     </WithTooltip>
                     <DropdownMenu modal={false}>
-                        <WithTooltip label="More conversation actions">
+                        <WithTooltip label={i18nT("conversationMoreActions")}>
                             <DropdownMenuTrigger asChild>
-                                <Button size='icon' variant='ghost' aria-label="More conversation actions" className={HEADER_ICON}><MoreHorizontal aria-hidden='true' /></Button>
+                                <Button size='icon' variant='ghost' aria-label={i18nT("conversationMoreActions")} className={HEADER_ICON}><MoreHorizontal aria-hidden='true' /></Button>
                             </DropdownMenuTrigger>
                         </WithTooltip>
                         <DropdownMenuContent align="end" className="pop-surface w-64 p-1">

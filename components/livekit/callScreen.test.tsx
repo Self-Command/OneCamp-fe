@@ -432,7 +432,7 @@ describe("the guest meeting page", () => {
   it("offers a way back in after leaving", () => {
     // The end screens are one component now (CallEndScreen), the guest's included.
     const src = readFileSync(resolve(__dirname, "CallEndScreen.tsx"), "utf8")
-    expect(src).toMatch(/onClick=\{call\.reset\}>Join again/)
+    expect(src).toMatch(/onClick=\{call\.reset\}>\{i18nT\("joinAgain"\)\}/)
   })
 })
 

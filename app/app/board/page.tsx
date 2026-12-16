@@ -289,7 +289,7 @@ function BoardsPage() {
             ))}
           </div>
         ) : isError ? (
-          placeGone ? null : <ErrorState subject="your boards" onRetry={() => void mutate()} />
+          placeGone ? null : <ErrorState subject="your boards" subjectKey="errorLoadYourBoards" onRetry={() => void mutate()} />
         ) : showEmpty ? (
           debouncedSearch ? (
             <EmptyState illustration={<SpotSearch />} title={i18nT("noBoardsMatch", { value0: (debouncedSearch) })} />

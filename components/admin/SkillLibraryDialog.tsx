@@ -219,7 +219,7 @@ export function SkillLibraryDialog({ open, onClose, onChanged, selectedIds, onTo
                         })}
                         {loadFailed && skills.length === 0 ? (
                             <li>
-                                <ErrorState compact subject="the skills" onRetry={load} />
+                                <ErrorState compact subject="the skills" subjectKey="errorLoadTheSkills" onRetry={load} />
                             </li>
                         ) : !read ? (
                             <li role="status" aria-label={i18nT("loadingTheSkills")}>
@@ -276,7 +276,7 @@ export function SkillLibraryDialog({ open, onClose, onChanged, selectedIds, onTo
                                     <div className="ml-auto flex items-center gap-2">
                                         <span className="text-xs text-muted-foreground">
                                             {selected.agent_count > 0
-                                                ? i18nT("removeItFromAgent", { value0: (selected.agent_count), value1: ((selected.agent_count === 1 ? "" : i18nT("removeItFromAgentS"))) })
+                                                ? i18nT("removeItFromAgent", { count: selected.agent_count })
                                                 : i18nT("deleteThisSkill")}
                                         </span>
                                         <Button size="sm" variant="destructive" onClick={remove} disabled={saving}>
@@ -301,7 +301,7 @@ export function SkillLibraryDialog({ open, onClose, onChanged, selectedIds, onTo
                                 <ul className="max-h-52 space-y-2 overflow-y-auto border-t border-border/50 pt-2">
                                     {historyFailed && revisions.length === 0 && (
                                         <li>
-                                            <ErrorState compact subject="the history" onRetry={() => void openHistory()} />
+                                            <ErrorState compact subject="the history" subjectKey="errorLoadTheHistory" onRetry={() => void openHistory()} />
                                         </li>
                                     )}
                                     {revisions.map((r, i) => (

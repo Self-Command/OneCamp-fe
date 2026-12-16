@@ -1,3 +1,5 @@
+"use client";
+
 import { useOpenBeside } from "@/hooks/useOpenBeside";
 import { PinnedMenuItem } from "@/components/conversation/pins/PinnedMenuItem";
 import { ConnectedTrigger } from "@/components/workGraph/ConnectedTrigger"
@@ -42,8 +44,10 @@ import { WithTooltip } from "@/components/common/withTooltip"
 import { FEATURE_AI, FEATURE_CALLS } from "@/hooks/useClientConfig"
 import { ChannelGuestTag } from "@/components/channel/channelGuestTag"
 import { TabbedBody } from "@/components/conversation/tabs/TabbedBody"
+import { useTranslation } from "@/lib/utils/i18n";
 
 export const ChannelIdDesktop = ({channelId, handleSend: send, focusComposer}: {channelId: string, handleSend: (latestContent?: string) => boolean | void, focusComposer?: boolean}) => {
+    const { t: i18nT } = useTranslation();
     // A new member's first landing (admin E5): the welcome card heads the
     // feed until their first message goes.
     const [handleSend, welcomeSent] = useWelcomeSend(send)
@@ -61,6 +65,7 @@ export const ChannelIdDesktop = ({channelId, handleSend: send, focusComposer}: {
     // Fallback to API response when channel isn't in sidebar state yet
     // (e.g. direct navigation from notification/bookmark)
     const channelDisplayName = sidebarName || channelInfo.data?.channel_info?.ch_name || "channel";
+    const shownChannelName = channelDisplayName === "channel" ? i18nT("channel") : channelDisplayName;
     // One click chooses a level (C04); nothing cycles any more.
     const notification = useChannelNotification(channelId, channelInfo.data?.channel_info?.notification_type, channelDisplayName);
     // A refused join is said, never left unhandled (hooks/useJoinChannel).
@@ -144,7 +149,7 @@ export const ChannelIdDesktop = ({channelId, handleSend: send, focusComposer}: {
         if (!isZeroEpoch(channelInfo.data?.channel_info.ch_deleted_at || '')) {
             return (
                 <ComposerNotice icon={<FileArchive />}>
-                    This channel is archived. You can read it, but not post in it.
+                    {i18nT("channelArchivedNotice")}
                 </ComposerNotice>
             )
         }
@@ -157,7 +162,7 @@ export const ChannelIdDesktop = ({channelId, handleSend: send, focusComposer}: {
         ) {
             return (
                 <ComposerNotice icon={<Megaphone />}>
-                    Only channel admins can post here.
+                    {i18nT("channelAdminsOnlyPost")}
                 </ComposerNotice>
             )
         }
@@ -188,22 +193,22 @@ export const ChannelIdDesktop = ({channelId, handleSend: send, focusComposer}: {
             <header className='@container/chathead sticky top-0 z-[var(--z-sticky)] flex h-[52px] shrink-0 items-center gap-2.5 border-b border-line bg-sheet pl-5 pr-3'>
                 <button
                     type='button'
-                    aria-label='Channel details'
+                    aria-label={i18nT("channelDetailsTitle")}
                     onClick={openDetails}
                     className='-ml-1.5 flex min-w-0 items-center gap-2 rounded-md px-1.5 py-1 text-left transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
                 >
                     {/* The channel's tile in its hue (D13), as the sidebar and the list draw it. */}
                     <ChannelTile id={channelId} isPrivate={!!channelInfo.data?.channel_info.ch_private} size={20} />
-                    <span key={channelId} data-header-title='' className='min-w-[4ch] truncate text-heading text-ink animate-fade-in'>{channelDisplayName}</span>
-                    {isFavorite && <Star className='size-3.5 shrink-0 fill-camp-sun text-camp-sun' aria-label='Favourite' />}
+                    <span key={channelId} data-header-title='' className='min-w-[4ch] truncate text-heading text-ink animate-fade-in'>{shownChannelName}</span>
+                    {isFavorite && <Star className='size-3.5 shrink-0 fill-camp-sun text-camp-sun' aria-label={i18nT("channelFavourite")} />}
                     {archived && (
-                        <span className='chip h-5 shrink-0 gap-1 bg-sunken'><FileArchive className='size-3' aria-hidden='true' /> Archived</span>
+                        <span className='chip h-5 shrink-0 gap-1 bg-sunken'><FileArchive className='size-3' aria-hidden='true' /> {i18nT("archived2")}</span>
                     )}
                     {channelInfo.data?.channel_info.has_guest_access && <ChannelGuestTag />}
                     {topic ? (
                         <span key={topic} data-header-topic='' className='ml-0.5 hidden min-w-0 shrink-[8] truncate border-l border-line-2 pl-2.5 text-ui-sm text-ink-3 animate-fade-in @[38rem]/chathead:block' title={topic}>{topic}</span>
                     ) : channelInfo.data?.channel_info.ch_is_admin ? (
-                        <span data-header-topic='' className='ml-0.5 hidden min-w-0 shrink-[8] truncate border-l border-line-2 pl-2.5 text-ui-sm text-ink-3 transition-colors hover:text-ink-2 @[38rem]/chathead:block'>Add a topic</span>
+                        <span data-header-topic='' className='ml-0.5 hidden min-w-0 shrink-[8] truncate border-l border-line-2 pl-2.5 text-ui-sm text-ink-3 transition-colors hover:text-ink-2 @[38rem]/chathead:block'>{i18nT("addATopic")}</span>
                     ) : null}
                 </button>
                 <ChannelMemoryIndicator channelUUID={channelId} isMember={!!channelInfo.data?.channel_info.ch_is_member} />
@@ -219,35 +224,35 @@ export const ChannelIdDesktop = ({channelId, handleSend: send, focusComposer}: {
                     </FeatureGate>
                     <ConnectedTrigger kind="channel" id={channelId} title={channelDisplayName === "channel" ? "" : channelDisplayName} tip="Connected" className="size-7 rounded-md" />
                     {/* Search in this channel, said and removable on the search page (QA F-15). */}
-                    <WithTooltip label="Search in this channel">
+                    <WithTooltip label={i18nT("channelSearchTitle")}>
                         <Button asChild size='icon' variant='ghost' className={HEADER_ICON}>
-                            <Link href={searchWithinHref({ kind: "channel", id: channelId })} aria-label={`Search in #${channelDisplayName}`}><Search aria-hidden='true' /></Link>
+                            <Link href={searchWithinHref({ kind: "channel", id: channelId })} aria-label={i18nT("channelSearchAria", { value0: shownChannelName })}><Search aria-hidden='true' /></Link>
                         </Button>
                     </WithTooltip>
                     {/* More (C05): AI, then how you follow it, then the channel
                         itself, on the floating material. Leave is danger ink,
                         never a red fill. */}
                     <DropdownMenu modal={false}>
-                        <WithTooltip label="More channel actions">
+                        <WithTooltip label={i18nT("channelMoreActions")}>
                             <DropdownMenuTrigger asChild>
-                                <Button size='icon' variant='ghost' aria-label="More channel actions" className={HEADER_ICON}><MoreHorizontal aria-hidden='true' /></Button>
+                                <Button size='icon' variant='ghost' aria-label={i18nT("channelMoreActions")} className={HEADER_ICON}><MoreHorizontal aria-hidden='true' /></Button>
                             </DropdownMenuTrigger>
                         </WithTooltip>
                         <DropdownMenuContent align="end" className="pop-surface w-64 p-1">
                             <FeatureGate feature={FEATURE_AI}>
                                 <DropdownMenuItem onClick={() => dispatch(openUI({ key: 'extractTasks', data: { sourceType: 'channel', sourceId: channelId } }))}>
-                                    <Spark size={14} className="text-agent" /> Create tasks from this chat
+                                    <Spark size={14} className="text-agent" /> {i18nT("createTasksFromChat")}
                                 </DropdownMenuItem>
                                 <DropdownMenuItem asChild>
                                     <Link href={`/app/ai/memory?channel=${encodeURIComponent(channelId)}&name=${encodeURIComponent(channelDisplayName)}`}>
-                                        <Spark size={14} className="text-agent" /> Decisions and open questions
+                                        <Spark size={14} className="text-agent" /> {i18nT("channelDecisionsOpenQuestions")}
                                     </Link>
                                 </DropdownMenuItem>
                                 <DropdownMenuSeparator />
                             </FeatureGate>
                             <NotificationSubmenu value={notification.level} onChange={notification.choose} busy={notification.busy} />
                             <DropdownMenuItem onClick={toggleFavourite}>
-                                <Star className={isFavorite ? "fill-camp-sun text-camp-sun" : "text-ink-3"} aria-hidden="true" /> {isFavorite ? "Remove from favourites" : "Favourite"}
+                                <Star className={isFavorite ? "fill-camp-sun text-camp-sun" : "text-ink-3"} aria-hidden="true" /> {isFavorite ? i18nT("removeFromFavourites") : i18nT("channelFavourite")}
                             </DropdownMenuItem>
                             <DropdownMenuItem onClick={() => dispatch(openUI({ key: 'channelCheckIns', data: { channelUUID: channelId } }))}>
                                 <MessageSquare className="text-ink-3" aria-hidden="true" /> Check-ins
@@ -260,7 +265,7 @@ export const ChannelIdDesktop = ({channelId, handleSend: send, focusComposer}: {
                             <PinnedMenuItem conversation={{ kind: "channel", id: channelId }} onOpen={openDetails} />
                             <DropdownMenuSeparator />
                             <DropdownMenuItem onClick={openDetails}>
-                                <Info className="text-ink-3" aria-hidden="true" /> Details
+                                <Info className="text-ink-3" aria-hidden="true" /> {i18nT("details")}
                             </DropdownMenuItem>
                         </DropdownMenuContent>
                     </DropdownMenu>

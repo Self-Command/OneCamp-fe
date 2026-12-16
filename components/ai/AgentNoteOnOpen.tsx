@@ -21,10 +21,14 @@ import { app_chat_path } from "@/types/paths"
 import { leaveDailyNote } from "@/services/agentNoteService"
 import { localDay } from "@/lib/utils/timeZone"
 import { runWhenSettled } from "@/lib/ui/whenQuiet"
+import { useTranslation } from "@/lib/utils/i18n"
 
 const MARK = "oc.agentNote"
 
 export function AgentNoteOnOpen() {
+  const { t: i18nT } = useTranslation()
+  const translator = React.useRef(i18nT)
+  translator.current = i18nT
   const ai = useAIAvailable()
   const router = useAppRouter()
   const { toast } = useToast()
@@ -60,11 +64,11 @@ export function AgentNoteOnOpen() {
               const news = { "data-news": mark }
               return toast({
                 ...news,
-                title: "OneCamp AI left you a note",
-                description: res.items === 1 ? "One thing needs you today." : `${res.items} things need you today.`,
+                title: translator.current("agentNoteTitle"),
+                description: res.items === 1 ? translator.current("agentNoteOneThing") : translator.current("agentNoteThings", { value0: res.items }),
                 action: (
-                  <ToastAction altText="Open the note" onClick={open}>
-                    Open
+                  <ToastAction altText={translator.current("agentNoteOpenAria")} onClick={open}>
+                    {translator.current("open")}
                   </ToastAction>
                 ),
               }).dismiss

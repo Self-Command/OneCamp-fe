@@ -82,7 +82,7 @@ export default function SuggestionsList({ docId }: { docId: string }) {
     }
   }
 
-  if (isError) return <ErrorState subject="this doc's suggestions" onRetry={() => void mutate()} />
+  if (isError) return <ErrorState subject="this doc's suggestions" subjectKey="errorLoadThisDocSSuggestions" onRetry={() => void mutate()} />
   if (isLoading && proposals.length === 0) return <p className="px-4 py-6 text-ui text-ink-3">{i18nT("loadingSuggestions")}</p>
   if (proposals.length === 0) {
     return (

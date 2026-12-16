@@ -1,5 +1,8 @@
+"use client"
+
 import type { ReactNode } from "react"
 import { cn } from "@/lib/utils/helpers/cn"
+import { useTranslation } from "@/lib/utils/i18n"
 
 /**
  * How deleting a message is confirmed, wherever Delete is chosen (C20, SD-5):
@@ -9,10 +12,11 @@ import { cn } from "@/lib/utils/helpers/cn"
  * menu had already asked, and toasted when it was done.
  */
 export function DeleteConfirm({ children, className }: { children: ReactNode; className?: string }) {
+    const { t: i18nT } = useTranslation()
     return (
-        <div role="group" aria-label="Delete this message?" data-delete-confirm="" className={cn("animate-fade-in", className)}>
-            <p className="text-ui-sm font-medium text-ink">Delete for everyone?</p>
-            <p className="mt-0.5 text-meta text-ink-3">It can&apos;t be undone.</p>
+        <div role="group" aria-label={i18nT("deleteMessageConfirm")} data-delete-confirm="" className={cn("animate-fade-in", className)}>
+            <p className="text-ui-sm font-medium text-ink">{i18nT("deleteForEveryone")}</p>
+            <p className="mt-0.5 text-meta text-ink-3">{i18nT("deleteCannotBeUndone")}</p>
             <div className="mt-2 flex justify-end gap-1.5">{children}</div>
         </div>
     )

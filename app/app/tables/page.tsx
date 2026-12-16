@@ -40,7 +40,7 @@ const TrashPart = lazyView(() => import("@/components/table/trash/TablesTrash"))
 
 /** The trash's failed read (V-130): what was refused, if anything, and Try again. */
 const trashFailed = ({ detail, retry }: { detail?: string; retry: () => void }) => (
-  <ErrorState compact subject="the trash" onRetry={retry} detail={detail} />
+  <ErrorState compact subject="the trash" subjectKey="errorLoadTheTrash" onRetry={retry} detail={detail} />
 )
 const warmTrash = () => void TrashPart.prefetch()
 
@@ -457,7 +457,7 @@ export default function TablesPage() {
         </div>
       ) : isError ? (
         // Before the empty check: a failed request also leaves the list empty.
-        <ErrorState subject="your tables" onRetry={() => void mutate()} className="rounded-xl bg-sunken px-6 py-16" />
+        <ErrorState subject="your tables" subjectKey="errorLoadYourTables" onRetry={() => void mutate()} className="rounded-xl bg-sunken px-6 py-16" />
       ) : tables.length === 0 && bases.length <= 1 && !generating ? (
         <EmptyState
           tone="accent"

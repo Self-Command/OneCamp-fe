@@ -8,13 +8,14 @@
  * Renders nothing.
  */
 
-import { useEffect } from "react"
+import { useEffect, useRef } from "react"
 import { useAppRouter } from "@/lib/navigation/appRouter"
 import { useSWRConfig } from "swr"
 import { useToast } from "@/hooks/use-toast"
 import { ToastAction } from "@/components/ui/toast"
 import { GetEndpointUrl } from "@/services/endPoints"
 import { recountInbox } from "@/lib/activity/inboxRecount"
+import { useTranslation } from "@/lib/utils/i18n"
 
 export const LATER_DUE_EVENT = "later-due"
 
@@ -26,6 +27,9 @@ interface LaterDueDetail {
 }
 
 export function LaterDueHost() {
+  const { t: i18nT } = useTranslation()
+  const translator = useRef(i18nT)
+  translator.current = i18nT
   const router = useAppRouter()
   const { toast } = useToast()
   const { mutate } = useSWRConfig()
@@ -44,11 +48,11 @@ export function LaterDueHost() {
         // Long enough to be seen by someone who glanced away; it also waits
         // at the top of Later, so it is never lost when the toast goes.
         duration: 20_000,
-        title: inbox ? "Back in your Inbox" : "Reminder",
-        description: d.title || "Something you saved for later",
+        title: inbox ? translator.current("backInInbox") : translator.current("reminderTitle"),
+        description: d.title || translator.current("savedForLaterFallback"),
         action: (
-          <ToastAction altText="Open it" onClick={() => router.push(link)}>
-            Open
+          <ToastAction altText={translator.current("openIt")} onClick={() => router.push(link)}>
+            {translator.current("open")}
           </ToastAction>
         ),
       })

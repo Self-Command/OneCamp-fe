@@ -1,3 +1,5 @@
+"use client"
+
 import { displayNameOf } from "@/lib/personName"
 import { ChannelInfoInterface } from "@/types/channel";
 import { ChannelListChannel } from "@/components/channel/channelListChannel";
@@ -12,6 +14,7 @@ import { Inbox } from "@/lib/icons";
 import { useBotKindMap } from "@/hooks/useBotKinds";
 import { relayedAuthorOf } from "@/lib/relayedAuthor";
 import { useSectionsCode } from "@/components/navigationBar/sections/sectionsCore";
+import { useTranslation } from "@/lib/utils/i18n";
 
 export const ChannelListResult = ({
     channelList,
@@ -27,6 +30,7 @@ export const ChannelListResult = ({
     /** A control at a row's end (Archived's Restore), beside the row's link, never in it. */
     action?: (channel: ChannelInfoInterface) => React.ReactNode
 }) => {
+    const { t: i18nT } = useTranslation();
     const channelCallStatus = useSelector(
         (state: RootState) => state.channel.channelCallStatus,
     );
@@ -44,8 +48,8 @@ export const ChannelListResult = ({
             <PageContainer align="center" className="flex items-center justify-center">
                 <EmptyState
                     icon={Inbox}
-                    title="No results"
-                    description="Try a different search or check back later."
+                    title={i18nT("channelNoResults")}
+                    description={i18nT("channelNoResultsDescription")}
                 />
             </PageContainer>
         );

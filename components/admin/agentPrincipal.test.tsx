@@ -15,11 +15,11 @@ describe("an agent in the control plane", () => {
     // makes about agents.
     it("names the person it acts as", () => {
         expect(SRC).toContain("created_by_name")
-        expect(SRC).toMatch(/Acts as/)
+        expect(SRC).toContain('i18nT("actsAs")')
     })
 
     it("says so plainly when that person has gone, rather than showing an id", () => {
-        expect(SRC).toMatch(/no longer in the workspace/)
+        expect(SRC).toContain('i18nT("thePersonWhoAuthorisedThis")')
         expect(SRC, "a uuid is not a person").not.toMatch(/created_by\}/)
     })
 

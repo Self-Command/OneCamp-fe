@@ -7,6 +7,8 @@ import type { RootState } from "@/store/store"
 import { pageTitle, type TitleLookups } from "@/lib/utils/pageTitle"
 import { usePageNameFor } from "@/lib/utils/pageName"
 import { userDisplayName } from "@/lib/utils/userDisplayName"
+import { useTranslation } from "@/lib/utils/i18n"
+import { placeForLocation } from "@/lib/adminSections"
 
 const byId = <T,>(items: T[] | undefined, id: (t: T) => string | undefined, name: (t: T) => string | undefined) => {
   const out: Record<string, string> = {}
@@ -50,6 +52,7 @@ export function DocumentTitle() {
   const tab = useSearchParams()?.get("tab") ?? null
   const label = useSyncExternalStore(subscribe, () => named, () => null)
   const sidebar = useSelector((s: RootState) => s.users.userSidebar)
+  const { t: i18nT } = useTranslation()
 
   const lookups = useMemo<TitleLookups>(() => {
     const people: Record<string, string> = {}
@@ -75,7 +78,43 @@ export function DocumentTitle() {
 
   // A page the sidebar can't name names itself (a task, a goal).
   const own = usePageNameFor(pathname || "")
-  const title = pageTitle(pathname || "", own ? { ...lookups, own } : lookups, unread, { tab, label })
+  const place = placeForLocation(pathname || "", tab)
+  const placeLabel = place?.labelKey ? i18nT(place.labelKey, { defaultValue: place.label }) : place?.label
+  const title = pageTitle(
+    pathname || "",
+    own ? { ...lookups, own } : lookups,
+    unread,
+    { tab, label, placeLabel },
+    {
+      sections: {
+        home: i18nT("home"),
+        channel: i18nT("channels"),
+        chat: i18nT("dMs"),
+        inbox: i18nT("inbox"),
+        mail: i18nT("mail"),
+        myTask: i18nT("myTasks"),
+        task: i18nT("task"),
+        later: i18nT("later"),
+        doc: i18nT("docs"),
+        project: i18nT("project"),
+        team: i18nT("team"),
+        calendar: i18nT("calendar"),
+        goals: i18nT("goals"),
+        tables: i18nT("tables"),
+        templates: i18nT("templates"),
+        search: i18nT("search"),
+        settings: i18nT("settings"),
+        admin: i18nT("admin"),
+        user: i18nT("profile"),
+        profile: i18nT("profile"),
+        posts: i18nT("yourPosts"),
+        meet: i18nT("pageTitleMeeting"),
+      },
+      subpages: { "calendar/booking": i18nT("bookingPages") },
+      groupChat: i18nT("groupChat"),
+      settingsSuffix: i18nT("settings"),
+    },
+  )
 
   // Next applies the route's static metadata title after hydration, and on a
   // full page load streams that <title> into <body>, not <head>. So the title

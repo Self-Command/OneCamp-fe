@@ -24,6 +24,7 @@ import { dayOf, listText, numberFormatOf } from "@/lib/tables/cellFormat"
 import { localDay } from "@/lib/utils/timeZone"
 import { fieldKeyDown, isComposingKey } from "@/lib/keys/ime"
 import { fieldKind } from "@/lib/fieldTypes/registry"
+import { useTranslation } from "@/lib/utils/i18n"
 import {
   CELL_PAD,
   FOCUS,
@@ -259,6 +260,7 @@ export function DateCell({
   readOnly?: boolean
   onCommit: (v: unknown) => Promise<boolean>
 }) {
+  const { t: i18nT } = useTranslation()
   const saved = typeof value === "string" ? value : ""
   const [shown, change] = useShownValue(saved)
   const [open, setOpen] = React.useState(false)
@@ -267,7 +269,7 @@ export function DateCell({
     change(d ? localDay(d) : "", onCommit)
     setOpen(false)
   }
-  const button = dateMarkup({ field, text: shown, cellId, readOnly, live: true })
+  const button = dateMarkup({ field, text: shown, cellId, readOnly, live: true, i18nT })
   if (readOnly) return button
   return (
     <LazyPopover

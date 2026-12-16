@@ -13,3 +13,18 @@ export const AI_LANGUAGES = [
   "Chinese (Simplified)",
   "Arabic",
 ] as const
+
+export const AI_LANGUAGE_KEYS: Record<(typeof AI_LANGUAGES)[number], string> = {
+  English: "languageEnglish",
+  Spanish: "languageSpanish",
+  French: "languageFrench",
+  German: "languageGerman",
+  Portuguese: "languagePortuguese",
+  Italian: "languageItalian",
+  Dutch: "languageDutch",
+  Hindi: "languageHindi",
+  Japanese: "languageJapanese",
+  Korean: "languageKorean",
+  "Chinese (Simplified)": "languageChineseSimplified",
+  Arabic: "languageArabic",
+}

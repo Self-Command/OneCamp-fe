@@ -103,7 +103,7 @@ const RetentionCard: React.FC = () => {
             </SettingsCard>
         )
     } else if (state === "failed" || !policy) {
-        body = <ErrorState compact subject="the redaction window" detail={failure} onRetry={() => void load()} />
+        body = <ErrorState compact subject="the redaction window" subjectKey="errorLoadTheRedactionWindow" detail={failure} onRetry={() => void load()} />
     } else {
         body = (
             <SettingsCard

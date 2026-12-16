@@ -1,3 +1,5 @@
+"use client";
+
 import dynamic from "next/dynamic";
 import { useMemo, useState, useEffect } from "react";
 import { SearchField } from "@/components/search/searchField";
@@ -9,12 +11,14 @@ import { useFetch } from "@/hooks/useFetch";
 import { GetEndpointUrl } from "@/services/endPoints";
 import type { TeamInfoRawInterface } from "@/types/team";
 import { TeamCalendarButton } from "@/components/team/teamCalendarButton";
+import { useTranslation } from "@/lib/utils/i18n";
 
 // The team's docs (docs programme B5): the pages made in its space, loaded
 // when the tab is first shown.
 const SpaceDocs = dynamic(() => import("@/components/docTree/SpaceDocs"), { loading: () => <DocTreeSkeleton rows={4} /> });
 
 export const TeamListTabContent = ({ teamId }: { teamId: string }) => {
+    const { t: i18nT } = useTranslation()
     const [tab, setTab] = useState<"projects" | "docs">("projects")
     const [inputValue, setInputValue] = useState("")
     const [searchQuery, setSearchQuery] = useState("")
@@ -38,8 +42,8 @@ export const TeamListTabContent = ({ teamId }: { teamId: string }) => {
     return (
         <SectionTabs
             tabs={[
-                { value: "projects", label: "Projects" },
-                { value: "docs", label: "Docs" },
+                { value: "projects", label: i18nT("projects") },
+                { value: "docs", label: i18nT("docs") },
             ]}
             value={tab}
             onValueChange={(v) => setTab(v as "projects" | "docs")}
@@ -51,7 +55,7 @@ export const TeamListTabContent = ({ teamId }: { teamId: string }) => {
                 <SearchField
                     onChange={handleSearchChange}
                     value={inputValue}
-                    placeholder={"Search project…"}
+                    placeholder={i18nT("teamSearchProject")}
                 />
                 <div className="flex-1 overflow-y-auto">
                     <TeamListTabProject searchQuery={searchQuery} teamId={teamId} />

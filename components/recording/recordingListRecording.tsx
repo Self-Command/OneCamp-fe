@@ -1,3 +1,5 @@
+"use client";
+
 import { displayNameOf } from "@/lib/personName"
 import React from "react";
 import { AlertTriangle, Info, Play, Trash2, VideoOff } from "@/lib/icons";
@@ -14,6 +16,7 @@ import { hueFor } from "@/lib/campHue";
 import { formatElapsed } from "@/components/livekit/callLevels";
 import { cn } from "@/lib/utils/helpers/cn";
 import { clockTime } from "@/lib/utils/date/clock";
+import { useTranslation } from "@/lib/utils/i18n";
 
 /** How long a call ran, in words: "45 s", "12 min", "1 h 5 min". */
 export function callLength(seconds: number): string {
@@ -26,11 +29,11 @@ export function callLength(seconds: number): string {
 }
 
 /** Where the call was: "#engineering", the other person, or the group's people. */
-export function recordingPlace(rec: RecordingInfoInterface, selfId?: string): string {
+export function recordingPlace(rec: RecordingInfoInterface, selfId?: string, directMessage = "Direct message"): string {
     if (rec.recording_channel?.ch_name) return `#${rec.recording_channel.ch_name}`
     const others = (rec.recording_dm?.dm_participants || []).filter((p) => p.user_uuid !== selfId)
     const names = others.map((p) => displayNameOf(p)).filter(Boolean)
-    return names.length ? names.join(", ") : "Direct message"
+    return names.length ? names.join(", ") : directMessage
 }
 
 /**
@@ -100,10 +103,11 @@ export const RecordingListRecording = ({
     /** Opens the player. Without it the row is a plain block inside whatever handles the click. */
     onOpen?: () => void
 }) => {
+    const { t: i18nT } = useTranslation();
     const { data: selfProfile } = useFetchOnlyOnce<UserProfileInterface>(propUserId ? "" : GetEndpointUrl.SelfProfile);
     const currentUserId = propUserId || selfProfile?.data?.user_uuid;
     const rec = recordingInfo
-    const place = recordingPlace(rec, currentUserId)
+    const place = recordingPlace(rec, currentUserId, i18nT("directMessage"))
 
     const startedAt = new Date(rec.recording_stared_at)
     const when = Number.isNaN(startedAt.getTime()) ? "" : shortDateTime(startedAt)
@@ -113,7 +117,7 @@ export const RecordingListRecording = ({
     const nothing = nothingToPlay(rec.recording_status)
     const details = [
         nothing?.short ?? "",
-        starter ? `Started by ${starter}` : "",
+        starter ? i18nT("startedByUser", { value0: starter }) : "",
         // As the app writes every file's size, and the player's header this one's.
         fileSize(rec.recording_size),
     ].filter(Boolean)
@@ -136,7 +140,7 @@ export const RecordingListRecording = ({
                     <span className="flex min-w-0 items-center gap-1.5">
                         <span className="truncate">{details.join(" · ")}</span>
                         {transcript ? (
-                            <span className="inline-flex h-[18px] shrink-0 items-center rounded-[5px] bg-hover px-1.5 text-micro text-ink-2 ring-1 ring-inset ring-line">Transcript</span>
+                            <span className="inline-flex h-[18px] shrink-0 items-center rounded-[5px] bg-hover px-1.5 text-micro text-ink-2 ring-1 ring-inset ring-line">{i18nT("transcript")}</span>
                         ) : null}
                     </span>
                 ) : undefined
@@ -147,12 +151,12 @@ export const RecordingListRecording = ({
                     <>
                         {/* Nothing to play: the player says why, so the tool is "See why", never Play. */}
                         {onOpen ? (
-                            <HubToolButton label={nothing ? "See why" : "Play"} onClick={onOpen}>
+                            <HubToolButton label={nothing ? i18nT("seeWhy") : i18nT("play")} onClick={onOpen}>
                                 {nothing ? <Info /> : <Play />}
                             </HubToolButton>
                         ) : null}
                         {del ? (
-                            <HubToolButton label="Delete recording" className="text-danger-ink hover:text-danger-ink" onClick={del}>
+                            <HubToolButton label={i18nT("deleteRecording")} className="text-danger-ink hover:text-danger-ink" onClick={del}>
                                 <Trash2 />
                             </HubToolButton>
                         ) : null}
@@ -163,7 +167,12 @@ export const RecordingListRecording = ({
                 ? {
                       role: "button",
                       tabIndex: 0,
-                      "aria-label": `${nothing ? "Open" : "Play"} the recording, ${place}${when ? `, ${when}` : ""}${nothing ? `, ${nothing.short}` : ""}`,
+                      "aria-label": i18nT("recordingRowAria", {
+                          value0: nothing ? i18nT("open") : i18nT("play"),
+                          value1: place,
+                          value2: when ? `, ${when}` : "",
+                          value3: nothing ? `, ${nothing.short}` : "",
+                      }),
                       onClick: onOpen,
                       onKeyDown: (e: React.KeyboardEvent) => {
                           if (e.target !== e.currentTarget) return

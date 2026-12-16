@@ -8,6 +8,11 @@
 
 import { clockTime } from "@/lib/utils/date/clock"
 
+type Words = (key: string, options?: { defaultValue?: string; value0?: string | number; value1?: string | number }) => string
+
+const say = (t: Words | undefined, key: string, english: string, values?: { value0?: string | number; value1?: string | number }) =>
+  typeof t === "function" ? t(key, { defaultValue: english, ...values }) : english
+
 /** A choice in the Reminders menu: minutes before, or null for no reminder. */
 export interface ReminderChoice {
   minutes: number | null
@@ -29,8 +34,8 @@ export const TIMED_CHOICES: ReminderChoice[] = [
 const ALL_DAY_MINUTES = [-540, 900, 2340, 9540]
 
 /** And their words, a time of day on the reader's clock, on the event's day or before it. */
-export function allDayChoices(): ReminderChoice[] {
-  return [{ minutes: null, label: "No reminder" }, ...ALL_DAY_MINUTES.map((m) => ({ minutes: m, label: reminderWords(m, true) }))]
+export function allDayChoices(t?: Words): ReminderChoice[] {
+  return [{ minutes: null, label: say(t, "reminderNone", "No reminder") }, ...ALL_DAY_MINUTES.map((m) => ({ minutes: m, label: reminderWords(m, true, t) }))]
 }
 
 /** A time of day, minutes after midnight, on the reader's clock. */
@@ -42,36 +47,66 @@ function timeOfDay(minutes: number): string {
 const plural = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`
 
 /** One reminder in words: "10 minutes before", "At the start", "The day before at 9:00 AM". */
-export function reminderWords(minutes: number, allDay: boolean): string {
+export function reminderWords(minutes: number, allDay: boolean, t?: Words): string {
   if (allDay) {
     // Minutes before 00:00 of the day: a day and a time of day.
     const days = Math.ceil(minutes / (24 * 60))
     const at = timeOfDay(days * 24 * 60 - minutes)
-    if (days <= 0) return `On the day at ${at}`
-    if (days === 1) return `The day before at ${at}`
-    if (days === 7) return `1 week before at ${at}`
-    return `${days} days before at ${at}`
+    if (days <= 0) return say(t, "reminderAllDayOnDay", `On the day at ${at}`, { value0: at })
+    if (days === 1) return say(t, "reminderAllDayDayBefore", `The day before at ${at}`, { value0: at })
+    if (days === 7) return say(t, "reminder1WeekAt", `1 week before at ${at}`, { value0: at })
+    return say(t, "reminderDaysBeforeAt", `${days} days before at ${at}`, { value0: days, value1: at })
   }
   const choice = TIMED_CHOICES.find((c) => c.minutes === minutes)
-  if (choice) return choice.label
-  if (minutes === 0) return "At the start"
-  if (minutes % (7 * 24 * 60) === 0) return `${plural(minutes / (7 * 24 * 60), "week")} before`
-  if (minutes % (24 * 60) === 0) return `${plural(minutes / (24 * 60), "day")} before`
-  if (minutes % 60 === 0) return `${plural(minutes / 60, "hour")} before`
-  return `${plural(minutes, "minute")} before`
+  const choiceKey = choice?.minutes === null ? "reminderNone" : choice?.minutes === 0 ? "reminderAtStart" : choice?.minutes === 5 ? "reminder5Min" : choice?.minutes === 10 ? "reminder10Min" : choice?.minutes === 30 ? "reminder30Min" : choice?.minutes === 60 ? "reminder1Hour" : choice?.minutes === 1440 ? "reminder1Day" : ""
+  if (choice) return choiceKey ? say(t, choiceKey, choice.label) : choice.label
+  if (minutes === 0) return say(t, "reminderAtStart", "At the start")
+  if (minutes % (7 * 24 * 60) === 0) {
+    const n = minutes / (7 * 24 * 60)
+    return say(t, n === 1 ? "reminderWeeksBeforeOne" : "reminderWeeksBeforeMany", `${plural(n, "week")} before`, { value0: n })
+  }
+  if (minutes % (24 * 60) === 0) {
+    const n = minutes / (24 * 60)
+    return say(t, n === 1 ? "reminderDaysBeforeOne" : "reminderDaysBeforeMany", `${plural(n, "day")} before`, { value0: n })
+  }
+  if (minutes % 60 === 0) {
+    const n = minutes / 60
+    return say(t, n === 1 ? "reminderHoursBeforeOne" : "reminderHoursBeforeMany", `${plural(n, "hour")} before`, { value0: n })
+  }
+  return say(t, minutes === 1 ? "reminderMinutesBeforeOne" : "reminderMinutesBeforeMany", `${plural(minutes, "minute")} before`, { value0: minutes })
 }
 
 /** An event's reminders in a line: the first, and how many more ("10 minutes before, +1"); "No reminder". */
-export function remindersLine(minutes: number[], allDay: boolean): string {
-  if (!minutes.length) return "No reminder"
-  const first = reminderWords(minutes[0], allDay)
-  return minutes.length > 1 ? `${first}, +${minutes.length - 1}` : first
+export function remindersLine(minutes: number[], allDay: boolean, t?: Words): string {
+  if (!minutes.length) return say(t, "reminderNone", "No reminder")
+  const first = reminderWords(minutes[0], allDay, t)
+  return minutes.length > 1
+    ? say(t, "remindersLineMore", `${first}, +${minutes.length - 1}`, { value0: first, value1: minutes.length - 1 })
+    : first
 }
 
 /** The choices for an event, its own reminder among them when it isn't one (set elsewhere: the panel, Google). */
-export function reminderChoices(current: number[], allDay: boolean): ReminderChoice[] {
-  const base = allDay ? allDayChoices() : TIMED_CHOICES
-  const extra = current.filter((m) => !base.some((c) => c.minutes === m)).map((m) => ({ minutes: m, label: reminderWords(m, allDay) }))
+export function reminderChoices(current: number[], allDay: boolean, t?: Words): ReminderChoice[] {
+  const base = allDay
+    ? allDayChoices(t)
+    : TIMED_CHOICES.map((c) => ({
+        ...c,
+        label:
+          c.minutes === null
+            ? say(t, "reminderNone", c.label)
+            : c.minutes === 0
+              ? say(t, "reminderAtStart", c.label)
+              : c.minutes === 5
+                ? say(t, "reminder5Min", c.label)
+                : c.minutes === 10
+                  ? say(t, "reminder10Min", c.label)
+                  : c.minutes === 30
+                    ? say(t, "reminder30Min", c.label)
+                    : c.minutes === 60
+                      ? say(t, "reminder1Hour", c.label)
+                      : say(t, "reminder1Day", c.label),
+      }))
+  const extra = current.filter((m) => !base.some((c) => c.minutes === m)).map((m) => ({ minutes: m, label: reminderWords(m, allDay, t) }))
   return [...base, ...extra]
 }
 

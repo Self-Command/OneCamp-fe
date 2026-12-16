@@ -137,7 +137,7 @@ export function WhoKnowsList({
     if (loadFailure(error) === "gone") {
       return <EmptyState tone="muted" title={i18nT("tryOtherWords")} description={apiErrorMessage(error, "Ask about something in 2 to 200 characters.")} />
     }
-    return <ErrorState subject="who knows about this" compact retrying={retrying} onRetry={onRetry} />
+    return <ErrorState subject="who knows about this" subjectKey="errorLoadWhoKnowsAboutThis" compact retrying={retrying} onRetry={onRetry} />
   }
   if (!answer && loading) {
     return (

@@ -305,7 +305,7 @@ const WorkflowsCard = ({
     ) : isError ? (
         // Checked before the empty case: a failed read used to say "No
         // workflows yet", a claim about the workspace with no way to try again.
-        <ErrorState compact subject="the workflows" detail={apiErrorMessage(isError) || undefined} onRetry={() => void mutate()} />
+        <ErrorState compact subject="the workflows" subjectKey="errorLoadTheWorkflows" detail={apiErrorMessage(isError) || undefined} onRetry={() => void mutate()} />
     ) : workflows.length === 0 ? (
         // The first time there are none: the 96px spot, and an example said
         // in the rows' own grammar, so the empty state teaches how one reads.

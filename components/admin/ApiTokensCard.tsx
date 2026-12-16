@@ -115,7 +115,7 @@ const ApiTokensCard = ({ creating, onCreatingChange }: { creating: boolean; onCr
         </div>
       ) : isError ? (
         // The list is the whole page, so its failure is the page's: ErrorState.
-        <ErrorState subject="your API tokens" onRetry={() => void mutate()} />
+        <ErrorState subject="your API tokens" subjectKey="yourAPITokens" onRetry={() => void mutate()} />
       ) : tokens.length === 0 ? (
         <SettingsList>
           <div data-tokens-empty="" className="flex flex-col items-center gap-3 px-6 py-10 text-center">

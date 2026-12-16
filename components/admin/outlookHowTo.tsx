@@ -1,5 +1,8 @@
+"use client"
+
 import { CopyableCode } from "@/components/ui/copyable-code"
 import { apiUrl } from "@/lib/utils/apiUrl"
+import { useTranslation } from "@/lib/utils/i18n"
 
 /**
  * The admin's steps for Outlook Calendar (B7): an Azure app for work and
@@ -11,22 +14,23 @@ import { apiUrl } from "@/lib/utils/apiUrl"
  * the API's isn't known: a guessed one would be copied without being read.
  */
 export function OutlookHowTo() {
+  const { t: i18nT } = useTranslation()
   const address = apiUrl("connector/oauth/callback")
   return (
     <ol data-outlook-how="" className="list-decimal space-y-1.5 pl-4 text-xs text-muted-foreground text-pretty marker:font-medium marker:text-foreground">
-      <li>In the Azure portal, add an app under App registrations, for accounts in any organisation and personal Microsoft accounts (the &ldquo;common&rdquo; tenant).</li>
+      <li>{i18nT("outlookHowToStep1")}</li>
       <li className="space-y-1.5">
-        <span className="block">Give it this Web redirect address:</span>
+        <span className="block">{i18nT("outlookHowToRedirect")}</span>
         {address ? (
-          <CopyableCode value={address} label="redirect address" />
+          <CopyableCode value={address} label={i18nT("outlookRedirectAddress")} />
         ) : (
           <span className="block">
-            <code className="text-foreground">/connector/oauth/callback</code> on your API&apos;s address.
+            <code className="text-foreground">/connector/oauth/callback</code> {i18nT("outlookOnApiAddress")}
           </span>
         )}
       </li>
-      <li>Make a client secret under Certificates &amp; secrets.</li>
-      <li>Paste its client ID and secret here, then save.</li>
+      <li>{i18nT("outlookHowToSecret")}</li>
+      <li>{i18nT("outlookHowToPaste")}</li>
     </ol>
   )
 }

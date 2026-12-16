@@ -44,7 +44,7 @@ export function FormResponses({ url, projectId, form, hue }: { url: string; proj
   const total = data?.data?.total ?? subs.length
   const summary = useMemo(() => summarize(form.fields, subs), [form.fields, subs])
 
-  if (isError) return <ErrorState compact subject="this form's answers" onRetry={() => void mutate()} />
+  if (isError) return <ErrorState compact subject="this form's answers" subjectKey="errorLoadThisFormSAnswers" onRetry={() => void mutate()} />
   if (isLoading || !data) {
     return (
       <div role="status" aria-label={i18nT("loadingTheAnswers")} className="space-y-2">

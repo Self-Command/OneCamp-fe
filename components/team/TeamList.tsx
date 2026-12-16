@@ -1,3 +1,5 @@
+"use client";
+
 import { SearchField } from "@/components/search/searchField";
 import { useEffect, useState } from "react";
 import { useFetch } from "@/hooks/useFetch";
@@ -9,8 +11,10 @@ import { TeamInfo } from "@/components/team/TeamInfo";
 import { StatePlaceholder } from "@/components/ui/StatePlaceholder";
 import { ErrorState } from "@/components/ui/error-state"
 import { ListSkeleton } from "@/components/ui/ListSkeleton";
+import { useTranslation } from "@/lib/utils/i18n";
 
 export const TeamList = () => {
+    const { t: i18nT } = useTranslation()
     const teamList = useFetch<TeamListResponseInterface>(GetEndpointUrl.GetUserTeamList)
 
     const [teamSearchText, setTeamSearchText] = useState('')
@@ -47,7 +51,7 @@ export const TeamList = () => {
             <SearchField
                 onChange={handleSearchChange}
                 value={teamSearchText}
-                placeholder={"Search teams…"}
+                placeholder={i18nT("searchTeams")}
             />
 
             <div className="flex-1 overflow-y-auto px-1 py-1.5 sidebar-extended-channels">
@@ -67,7 +71,7 @@ export const TeamList = () => {
 
                 {teamList.isError && (
                     <div className="flex flex-col items-center justify-center py-10 px-4 w-full h-full min-h-[40vh]">
-                        <ErrorState subject="your teams" onRetry={() => void teamList.mutate()} />
+                        <ErrorState subject="your teams" subjectKey="errorLoadYourTeams" onRetry={() => void teamList.mutate()} />
                     </div>
                 )}
 
@@ -78,8 +82,8 @@ export const TeamList = () => {
                     <div className="flex flex-col items-center justify-center py-10 px-4 w-full h-full min-h-[40vh]">
                         <StatePlaceholder
                             type="empty"
-                            title="No teams yet"
-                            description="You haven't joined any teams. Create or join a team to get started."
+                            title={i18nT("noTeamsYet")}
+                            description={i18nT("teamListJoinedDesc")}
                         />
                     </div>
                 )}
@@ -88,8 +92,8 @@ export const TeamList = () => {
                     <div className="flex flex-col items-center justify-center py-10 px-4 w-full h-full min-h-[40vh]">
                         <StatePlaceholder
                             type="search"
-                            title="No teams found"
-                            description="We couldn't find any teams matching your search."
+                            title={i18nT("teamListNoMatches")}
+                            description={i18nT("teamListNoMatchesDesc")}
                         />
                     </div>
                 )}

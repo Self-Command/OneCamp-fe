@@ -98,7 +98,7 @@ export function DocListResult({
 
     if (isLoading && items.length === 0) return asRows ? <DocRowsSkeleton /> : <DocGridSkeleton withCreateCard={!!withCreateCard} />
     // An error is never shown as an empty list (I19).
-    if (isError && items.length === 0) return <ErrorState subject="these docs" onRetry={onRetry} className="pt-10" />
+    if (isError && items.length === 0) return <ErrorState subject="these docs" subjectKey="errorLoadTheseDocs" onRetry={onRetry} className="pt-10" />
     if (items.length === 0) {
         if (filtered) {
             return (

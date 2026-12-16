@@ -35,6 +35,7 @@ import { notificationRoute, NOTIFICATION_FALLBACK_ROUTE } from "@/lib/utils/noti
 import { onScreenFrom, pushIsOnScreen } from "@/lib/utils/notificationOnScreen"
 import { useStore } from "react-redux"
 import type { RootState } from "@/store/store"
+import { useTranslation } from "@/lib/utils/i18n"
 
 /**
  * How long a registered push token is trusted before the app, coming back into
@@ -50,6 +51,9 @@ export const FCM_RESYNC_MS = 15 * 60_000
 const firebase = once(() => import("@/lib/firebase"))
 
 export function FCMHandler() {
+  const { t: i18nT } = useTranslation()
+  const translator = useRef(i18nT)
+  translator.current = i18nT
   const { makeRequest } = usePost()
   // A notification's way in goes anywhere from anywhere: it asks as a link's press does, even within the page
   // (fromAway; not lib/navigation/awayRouter, which only the palette's lazy chunks take: lib/lazy/lazyStaticGuard V-1571).
@@ -214,8 +218,8 @@ export function FCMHandler() {
         title: <span className="block truncate">{title}</span>,
         description: body ? <span className="block truncate">{body}</span> : undefined,
         action: redirectUrl ? (
-          <ToastAction altText={`Reply to ${title}`} onClick={() => fromAway(() => router.push(redirectUrl))}>
-            Reply
+          <ToastAction altText={translator.current("replyToUser", { value0: title })} onClick={() => fromAway(() => router.push(redirectUrl))}>
+            {translator.current("reply")}
           </ToastAction>
         ) : undefined,
       })

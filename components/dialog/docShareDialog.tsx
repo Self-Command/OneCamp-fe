@@ -109,7 +109,7 @@ function PersonRow({ person, you, canEdit, levels, onLevel, onUntil, onRemove }:
     const { t: i18nT } = useTranslation();
   
   const { src } = useUserAvatar(person.user_profile_object_key ?? undefined)
-  const name = displayNameOf(person) || "Someone"
+  const name = displayNameOf(person) || i18nT("someone")
   return (
     <div className="content-row-in flex min-h-11 items-center gap-3 rounded-lg py-1" data-share-row="" data-share-person={person.user_uuid}>
       <IdentityMark variant="avatar" size={28} id={avatarSeed(person)} label={name} src={src} />
@@ -134,7 +134,7 @@ function RequestRow({ request, onAnswer }: { request: DocAccessRequest; onAnswer
   
   const [level, setLevel] = React.useState<GrantLevel>(request.level_wanted)
   const [busy, setBusy] = React.useState(false)
-  const who = request.requester ? displayNameOf(request.requester) || "Someone" : "Someone"
+  const who = request.requester ? displayNameOf(request.requester) || i18nT("someone") : i18nT("someone")
   const answer = async (approve: boolean) => {
     setBusy(true)
     try {
@@ -150,7 +150,7 @@ function RequestRow({ request, onAnswer }: { request: DocAccessRequest; onAnswer
         <div className="min-w-0 flex-1">
           <span className="block truncate text-ui font-medium text-ink">{who}</span>
           <span className="line-clamp-2 text-meta text-ink-2">
-            {i18nT("asksTo")}{" "}{request.level_wanted === "view" ? "view" : request.level_wanted === "comment" ? "comment" : "edit"}
+            {i18nT("asksTo")}{" "}{i18nT(request.level_wanted === "view" ? "accessView" : request.level_wanted === "comment" ? "accessComment" : "accessEdit")}
             {request.note ? `: “${request.note}”` : ""}
           </span>
         </div>
@@ -208,7 +208,7 @@ export function DocShareDialog({ dialogOpenState, setOpenState, docId: propDocId
   // guestLinks: how many guest links the change turns off; null when they couldn't be read.
   const [confirming, setConfirming] = React.useState<null | { change: Omit<DocAccessChange, "doc_uuid">; summary: string; guestLinks: number | null }>(null)
   const [error, setError] = React.useState("")
-  const title = doc?.doc_title?.trim() || "Untitled"
+  const title = doc?.doc_title?.trim() || i18nT("untitled")
   const names = React.useRef(new Map<string, AccessPerson>())
   const teamNames = React.useRef(new Map<string, { name: string; members: number }>())
 
@@ -315,7 +315,7 @@ export function DocShareDialog({ dialogOpenState, setOpenState, docId: propDocId
     <p className="py-6 text-center text-ui-sm text-ink-3">{accessQ.isError ? i18nT("couldnTLoadWhoHas") : i18nT("loadingWhoHasAccess")}</p>
   ) : !sharing ? (
     <div className="flex flex-col gap-2 rounded-xl bg-sunken p-4" data-share-reader="">
-      <p className="text-ui font-medium text-ink">{i18nT("youCan")}{" "}{access.level === "comment" ? i18nT("readAndCommentOn") : "read"} {i18nT("thisDoc")}</p>
+      <p className="text-ui font-medium text-ink">{i18nT("youCan")}{" "}{access.level === "comment" ? i18nT("readAndCommentOn") : i18nT("accessRead")} {i18nT("thisDoc")}</p>
       <p className="text-ui-sm text-ink-2">{i18nT("onlyPeopleWhoCanEdit")}</p>
     </div>
   ) : (
@@ -442,7 +442,8 @@ export function DocShareDialog({ dialogOpenState, setOpenState, docId: propDocId
               <p className="text-ui-sm text-ink-2">{i18nT("itsGuestLinksForPeople")}</p>
             ) : confirming.guestLinks ? (
               <p className="text-ui-sm text-ink-2">
-                {i18nT("itHas")}{" "}{confirming.guestLinks === 1 ? i18nT("aGuestLink") : i18nT("guestLinks2", { value0: (confirming.guestLinks) })} {i18nT("forPeopleOutsideTheWorkspace")}{" "}{confirming.guestLinks === 1 ? "it" : "them"} {i18nT("offToo")}</p>
+                {i18nT("guestLinksTurnOff", { count: confirming.guestLinks })}
+              </p>
             ) : null}
             <div className="flex flex-wrap justify-end gap-2">
               <Button size="sm" variant="ghost" onClick={() => setConfirming(null)}>
@@ -500,7 +501,7 @@ export function DocShareDialog({ dialogOpenState, setOpenState, docId: propDocId
       tertiary={<ShareRecordedNote />}
       footer={
         <>
-          <CopyLinkButton label="Copy doc link" className="max-md:h-11" href={typeof window !== "undefined" ? `${window.location.origin}/app/doc/${docId}` : undefined} />
+          <CopyLinkButton label={i18nT("copyLink")} className="max-md:h-11" href={typeof window !== "undefined" ? `${window.location.origin}/app/doc/${docId}` : undefined} />
           <Button variant="ghost" size="sm" className="max-md:h-11" onClick={setOpenState}>
             {i18nT("done")}</Button>
         </>

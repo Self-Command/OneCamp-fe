@@ -225,8 +225,8 @@ export const ProjectTaskList = ({ searchQuery, projectId, search }: { searchQuer
                 showErrorToast: true,
             })
             toast({
-                title: "Unlinked",
-                description: `Removed GitHub links from ${res?.success_count || selectedTaskUUIDs.size} tasks.`,
+                title: i18nT("githubUnlinkedTitle"),
+                description: i18nT("githubUnlinkedDesc", { count: res?.success_count || selectedTaskUUIDs.size }),
             })
             handleExitSelectionMode()
             revalidateTaskKeys(projectId)
@@ -235,7 +235,7 @@ export const ProjectTaskList = ({ searchQuery, projectId, search }: { searchQuer
         } finally {
             setBulkUnlinking(false)
         }
-    }, [selectedTaskUUIDs, projectId, revalidateTaskKeys, handleExitSelectionMode, post])
+    }, [selectedTaskUUIDs, projectId, revalidateTaskKeys, handleExitSelectionMode, post, toast, i18nT])
 
     // The worst of the unguarded destructive actions, so it is confirmed and the
     // prompt states the COUNT. It strips GitHub links from an arbitrary selection in
@@ -246,15 +246,14 @@ export const ProjectTaskList = ({ searchQuery, projectId, search }: { searchQuer
         const count = selectedTaskUUIDs.size
         if (count === 0) return
         confirm({
-            title: count === 1 ? "Unlink 1 task from GitHub?" : `Unlink ${count} tasks from GitHub?`,
-            description:
-                "The tasks stay, but their GitHub links are removed. Relinking has to be done one task at a time.",
-            confirmText: count === 1 ? "Unlink task" : `Unlink ${count} tasks`,
+            title: i18nT("unlinkGithubTasks", { count }),
+            description: i18nT("unlinkGithubTasksDesc"),
+            confirmText: count === 1 ? i18nT("unlinkTask") : i18nT("unlinkCountTasks", { count }),
             onConfirm: () => {
                 void bulkUnlink()
             },
         })
-    }, [selectedTaskUUIDs, confirm, bulkUnlink])
+    }, [selectedTaskUUIDs, confirm, bulkUnlink, i18nT])
 
     // Which tasks the reader changes, and whether they add them, are the
     // server's answer (Work Access).
@@ -378,7 +377,7 @@ export const ProjectTaskList = ({ searchQuery, projectId, search }: { searchQuer
 
             {/* A project with no tasks said nothing at all on a phone: it says what the board and the list say. */}
             {projectInfo.isError && taskListState.length === 0 ? (
-                <ErrorState subject="this project's tasks" onRetry={() => void projectInfo.mutate()} />
+                <ErrorState subject="this project's tasks" subjectKey="errorLoadThisProjectSTasks" onRetry={() => void projectInfo.mutate()} />
             ) : !projectInfo.isLoading && projectInfo.data && taskListState.length === 0 && (projectInfo.data.data.project_tasks?.length ?? 0) === 0 ? (
                 searchQuery ? (
                     <EmptyState illustration={<SpotSearch />} title={i18nT("noTasksMatch2", { value0: (searchQuery) })} />

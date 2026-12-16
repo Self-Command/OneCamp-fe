@@ -336,6 +336,7 @@ const SlackImportCard: React.FC = () => {
           <ErrorState
             compact
             subject="the import history"
+            subjectKey="errorLoadTheImportHistory"
             detail={apiErrorStatus(isError) ? apiErrorMessage(isError) : undefined}
             onRetry={() => void refetch()}
           />

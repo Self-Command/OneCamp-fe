@@ -297,7 +297,7 @@ const ArchiveCard = () => {
             </ul>
           </SettingsCard>
         ) : statsFetch.isError && !stats ? (
-          <ErrorState compact subject="the counts" detail={reasonOf(statsFetch.isError)} onRetry={() => void statsFetch.mutate()} />
+          <ErrorState compact subject="the counts" subjectKey="errorLoadTheCounts" detail={reasonOf(statsFetch.isError)} onRetry={() => void statsFetch.mutate()} />
         ) : (
           <SettingsCard>
             <ul aria-label={i18nT("archivedSoFar")} className="grid grid-cols-2 gap-x-6 gap-y-4 p-4 md:grid-cols-3">
@@ -319,7 +319,7 @@ const ArchiveCard = () => {
         {policiesFetch.isLoading && !policiesFetch.data ? (
           <RowsSkeleton label={i18nT("loadingTheArchiveRules")} />
         ) : policiesFetch.isError && !policiesFetch.data ? (
-          <ErrorState compact subject="the archive rules" detail={reasonOf(policiesFetch.isError)} onRetry={() => void policiesFetch.mutate()} />
+          <ErrorState compact subject="the archive rules" subjectKey="errorLoadTheArchiveRules" detail={reasonOf(policiesFetch.isError)} onRetry={() => void policiesFetch.mutate()} />
         ) : policies.length === 0 ? (
           <SettingsCard>
             <EmptyState
@@ -367,7 +367,7 @@ const ArchiveCard = () => {
         {jobsFetch.isLoading && !jobsFetch.data ? (
           <RowsSkeleton label={i18nT("loadingTheArchiveHistory")} />
         ) : jobsFetch.isError && !jobsFetch.data ? (
-          <ErrorState compact subject="the archive history" detail={reasonOf(jobsFetch.isError)} onRetry={() => void jobsFetch.mutate()} />
+          <ErrorState compact subject="the archive history" subjectKey="errorLoadTheArchiveHistory" detail={reasonOf(jobsFetch.isError)} onRetry={() => void jobsFetch.mutate()} />
         ) : jobs.length === 0 ? (
           <SettingsCard>
             <EmptyState

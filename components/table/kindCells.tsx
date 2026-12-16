@@ -64,13 +64,23 @@ export function PeopleCell({
   const body = <PeopleFaces refs={refs} readOnly={readOnly} />
   if (readOnly) {
     return (
-      <div data-cell={cellId} tabIndex={-1} className="flex h-full items-center px-3 outline-none" aria-label={`${field.name}: ${names || "no one"}`}>
+      <div
+        data-cell={cellId}
+        tabIndex={-1}
+        className="flex h-full items-center px-3 outline-none"
+        aria-label={`${field.name}: ${names || i18nT("tableNoOne", { defaultValue: "no one" })}`}
+      >
         {body}
       </div>
     )
   }
   const button = (
-    <button type="button" data-cell={cellId} aria-label={`${field.name}: ${names || "no one"}`} className={cn("flex h-full w-full items-center px-3 text-left", FOCUS)}>
+    <button
+      type="button"
+      data-cell={cellId}
+      aria-label={`${field.name}: ${names || i18nT("tableNoOne", { defaultValue: "no one" })}`}
+      className={cn("flex h-full w-full items-center px-3 text-left", FOCUS)}
+    >
       {body}
       {refs.length === 0 ? (
         <span className="text-ui text-ink-3 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 [@media(hover:none)]:pointer-events-auto">
@@ -114,6 +124,7 @@ export function LongTextCell({
   panel?: boolean
   onCommit: (v: unknown) => Promise<boolean>
 }) {
+  const { t: i18nT } = useTranslation()
   const saved = typeof value === "string" ? value : value == null ? "" : String(value)
   const [text, setText] = React.useState(saved)
   React.useEffect(() => setText(saved), [saved])
@@ -136,7 +147,12 @@ export function LongTextCell({
     })
   }
   const trigger = (
-    <button type="button" data-cell={cellId} aria-label={`${field.name}: ${leadLine(text).line || "empty"}`} className={cn("flex h-full w-full px-3", FOCUS, align)}>
+    <button
+      type="button"
+      data-cell={cellId}
+      aria-label={`${field.name}: ${leadLine(text).line || i18nT("tableEmptyValue", { defaultValue: "empty" })}`}
+      className={cn("flex h-full w-full px-3", FOCUS, align)}
+    >
       {shown}
     </button>
   )
@@ -232,7 +248,7 @@ export function RatingCell({
       data-cell={cellId}
       tabIndex={-1}
       role={readOnly ? "img" : "group"}
-      aria-label={`${field.name}: ${shown ? `${shown} of ${max}` : "not rated"}`}
+      aria-label={`${field.name}: ${shown ? `${shown} of ${max}` : i18nT("tableNotRated", { defaultValue: "not rated" })}`}
       onKeyDown={(e) => {
         if (readOnly || e.altKey || e.metaKey || e.ctrlKey) return
         if (e.key === "Backspace" || e.key === "Delete" || e.key === "0") {
@@ -284,11 +300,17 @@ export function RatingCell({
  * the full date in its tooltip; and who, as a 20px face and their name.
  */
 export function RowStampCell({ field, value, cellId }: { field: TableField; value: unknown; cellId: string }) {
+  const { t: i18nT } = useTranslation()
   if (field.type === "created_by" || field.type === "modified_by") {
     const refs = Array.isArray(value) ? (value as RelationRef[]) : []
     const person = refs.find((r) => r.label && !isHiddenRef(r))
     return (
-      <div data-cell={cellId} tabIndex={-1} className="flex h-full min-w-0 items-center gap-1.5 px-3 outline-none" aria-label={`${field.name}: ${person?.label ?? "no one"}`}>
+      <div
+        data-cell={cellId}
+        tabIndex={-1}
+        className="flex h-full min-w-0 items-center gap-1.5 px-3 outline-none"
+        aria-label={`${field.name}: ${person?.label ?? i18nT("tableNoOne", { defaultValue: "no one" })}`}
+      >
         {person ? (
           <>
             <Face name={person.label as string} className="ring-0" />
@@ -303,7 +325,12 @@ export function RowStampCell({ field, value, cellId }: { field: TableField; valu
   if (field.type === "autonumber") {
     const key = idText(field, value)
     return (
-      <div data-cell={cellId} tabIndex={-1} className="flex h-full items-center px-3 outline-none" aria-label={`${field.name}: ${key || "none yet"}`}>
+      <div
+        data-cell={cellId}
+        tabIndex={-1}
+        className="flex h-full items-center px-3 outline-none"
+        aria-label={`${field.name}: ${key || i18nT("tableNoneYet", { defaultValue: "none yet" })}`}
+      >
         <span className="truncate text-meta font-[510] tabular-nums text-ink-3" data-row-key="">
           {key}
         </span>
@@ -312,7 +339,13 @@ export function RowStampCell({ field, value, cellId }: { field: TableField; valu
   }
   const title = momentTitle(value)
   return (
-    <div data-cell={cellId} tabIndex={-1} className="flex h-full items-center px-3 outline-none" title={title || undefined} aria-label={`${field.name}: ${title || "never"}`}>
+    <div
+      data-cell={cellId}
+      tabIndex={-1}
+      className="flex h-full items-center px-3 outline-none"
+      title={title || undefined}
+      aria-label={`${field.name}: ${title || i18nT("tableNever", { defaultValue: "never" })}`}
+    >
       <span className="truncate text-meta tabular-nums text-ink-3">{momentText(value)}</span>
     </div>
   )

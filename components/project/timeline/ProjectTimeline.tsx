@@ -756,7 +756,7 @@ function Timeline({
             <TimelineSkeleton nameWidth={nameWidth} />
           ) : failed ? (
             <WorkState className="flex-1">
-              <ErrorState subject="the timeline" onRetry={() => void mutate()} />
+              <ErrorState subject="the timeline" subjectKey="errorLoadTheTimeline" onRetry={() => void mutate()} />
             </WorkState>
           ) : !isError && noTasks ? (
             <WorkState className="flex-1">

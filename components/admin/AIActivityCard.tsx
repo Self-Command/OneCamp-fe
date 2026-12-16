@@ -190,6 +190,7 @@ const AIActivityCard = () => {
         <ErrorState
           compact
           subject="the AI activity"
+          subjectKey="errorLoadTheAIActivity"
           detail={apiErrorMessage(isError, "Try again in a moment.")}
           onRetry={() => void mutate()}
         />

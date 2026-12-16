@@ -16,8 +16,10 @@ import { useToast } from "@/hooks/use-toast";
 import { apiErrorMessage } from "@/lib/utils/apiError";
 import { restoreChannel } from "@/services/channelService";
 import type { UserProfileInterface } from "@/types/user";
+import { useTranslation } from "@/lib/utils/i18n";
 
 export const ChannelListTabArchive = ({searchQuery}:{searchQuery: string}) => {
+    const { t: i18nT } = useTranslation()
     const post = usePost();
     const { toast } = useToast();
     // Its admins and the workspace's admins can bring an archived channel back.
@@ -111,9 +113,16 @@ export const ChannelListTabArchive = ({searchQuery}:{searchQuery: string}) => {
             // Out of Archived; restoreChannel has asked for the sidebar again.
             setAllChannels((prev) => prev.filter((c) => c.ch_uuid !== channel.ch_uuid))
             setSearchAllChannels((prev) => prev.filter((c) => c.ch_uuid !== channel.ch_uuid))
-            toast({ title: `#${channel.ch_name} is back`, description: "Its members can post in it again." })
+            toast({
+                title: i18nT("channelRestored", { defaultValue: `#${channel.ch_name} is back`, value0: channel.ch_name }),
+                description: i18nT("itsMembersCanPostIn"),
+            })
         } catch (e) {
-            toast({ title: `Couldn't restore #${channel.ch_name}`, description: apiErrorMessage(e, "Try again in a moment."), variant: "destructive" })
+            toast({
+                title: i18nT("channelRestoreFailed", { defaultValue: `Couldn't restore #${channel.ch_name}`, value0: channel.ch_name }),
+                description: apiErrorMessage(e, i18nT("tryAgainInAMoment"), i18nT),
+                variant: "destructive",
+            })
         } finally {
             setRestoring(null)
         }
@@ -125,9 +134,9 @@ export const ChannelListTabArchive = ({searchQuery}:{searchQuery: string}) => {
                 size="sm"
                 onClick={() => void restore(channel)}
                 disabled={restoring === channel.ch_uuid}
-                aria-label={`Restore #${channel.ch_name}`}
+                aria-label={i18nT("channelRestoreAria", { defaultValue: `Restore #${channel.ch_name}`, value0: channel.ch_name })}
             >
-                {restoring === channel.ch_uuid ? "Restoring…" : "Restore"}
+                {restoring === channel.ch_uuid ? i18nT("restoring2") : i18nT("restore")}
             </Button>
         ) : null
 
@@ -176,7 +185,7 @@ export const ChannelListTabArchive = ({searchQuery}:{searchQuery: string}) => {
                 // Ahead of the empty branch: an empty list would tell a member
                 // of twelve channels that they belong to none.
                 <ChannelListState>
-                    <ErrorState subject="your archived channels" onRetry={() => void mutate()} />
+                    <ErrorState subject="your archived channels" subjectKey="errorLoadYourArchivedChannels" onRetry={() => void mutate()} />
                 </ChannelListState>
             ) : searchPending || currentIsLoading ? (
                 <ChannelListSkeleton />
@@ -184,10 +193,13 @@ export const ChannelListTabArchive = ({searchQuery}:{searchQuery: string}) => {
                 <ChannelListState>
                     <EmptyState
                             illustration={searching ? <SpotSearch /> : <SpotInbox />}
-                            title={searching ? "No matches found" : "No archived channels"}
+                            title={searching ? i18nT("channelNoMatches") : i18nT("noArchivedChannels")}
                             description={searching
-                                ? `No archived channel has “${searchQuery.trim()}” in its name.`
-                                : "You haven't joined any archived channels yet."}
+                                ? i18nT("channelNoMatchesArchived", {
+                                    defaultValue: `No archived channel has “${searchQuery.trim()}” in its name.`,
+                                    value0: searchQuery.trim(),
+                                })
+                                : i18nT("noArchivedChannelsDesc")}
                         />
                 </ChannelListState>
             )}

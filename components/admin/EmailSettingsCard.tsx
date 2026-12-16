@@ -279,7 +279,7 @@ const EmailSettingsCard = () => {
   } else if (isError && !configData) {
     // No form: its fields would be empty, and saving them would replace the
     // invitation's subject and template with nothing.
-    body = <ErrorState subject="the invitation email" onRetry={() => void mutate()} />
+    body = <ErrorState subject="the invitation email" subjectKey="errorLoadTheInvitationEmail" onRetry={() => void mutate()} />
   } else {
     body = (
       <div className="@container">

@@ -123,11 +123,11 @@ export const ActivityCard = React.memo(function ActivityCard({
     const { data: selfProfile } = useFetchOnlyOnce<UserProfileInterface>(GetEndpointUrl.SelfProfile)
     const currentUserId = selfProfile?.data?.user_uuid
 
-    const s = useMemo(() => sentenceOf(activity), [activity])
+    const s = sentenceOf(activity, i18nT)
     const kind = kindOf(activity)
     // A sentence that is its own subject ("A rule asks you to look at") has no
     // name before it and no face beside it; anyone else unnamed is "Someone".
-    const name = s.ownSubject ? "" : displayNameOf(s.actor) || "Someone"
+    const name = s.ownSubject ? "" : displayNameOf(s.actor) || i18nT("someone")
     const { src } = useUserAvatar(s.actor?.user_profile_object_key)
     const emoji =
         activity.activity_type === "REACTION"
@@ -135,7 +135,7 @@ export const ActivityCard = React.memo(function ActivityCard({
             : undefined
     const collapsed = entry?.collapsed
     // One person's shares, folded (STEP4 #6): "shared 6 docs with you", and their names under it.
-    const shares = useMemo(() => (collapsed === "shares" && entry ? sharesWords(entry) : null), [collapsed, entry])
+    const shares = collapsed === "shares" && entry ? sharesWords(entry, i18nT) : null
     const parts = useMemo<PreviewPart[]>(
         () => (shares ? (shares.preview ? [{ text: shares.preview }] : []) : previewParts(s.preview, currentUserId)),
         [shares, s.preview, currentUserId],
@@ -150,9 +150,11 @@ export const ActivityCard = React.memo(function ActivityCard({
     const panel = onOpenInPanel && !shares ? panelTargetOf(href, currentUserId) : null
 
     const people = collapsed === "reactions" && entry ? othersCount(entry) : 0
-    const verb = (entry && collapsedVerb(entry)) || s.verb
+    const verb = (entry && collapsedVerb(entry, i18nT)) || s.verb
     const place = shares ? shares.place : s.place
-    const tail = shares ? " with you" : ""
+    const sharesSentence = shares
+      ? i18nT("activitySharedDocsWithYou", { defaultValue: `shared ${shares.place} with you`, value0: shares.place })
+      : ""
 
     // Compact draws a 24px lead and no badge: its one line says the kind in words.
     const box = compact ? "block size-6" : "block size-8"
@@ -185,14 +187,19 @@ export const ActivityCard = React.memo(function ActivityCard({
                     {people > 0 ? i18nT("and2", { value0: (people), value1: ((people === 1 ? i18nT("and2Other") : i18nT("and2Others"))) }) : null}{" "}
                 </>
             ) : null}
-            {verb}
-            {place ? (
+            {shares ? (
+                sharesSentence
+            ) : (
                 <>
-                    {" "}
-                    <b className="font-medium text-foreground">{place}</b>
+                    {verb}
+                    {place ? (
+                        <>
+                            {" "}
+                            <b className="font-medium text-foreground">{place}</b>
+                        </>
+                    ) : null}
                 </>
-            ) : null}
-            {tail}
+            )}
         </>
     )
 
@@ -210,7 +217,9 @@ export const ActivityCard = React.memo(function ActivityCard({
         </>
     ) : null
 
-    const label = `${name ? `${name} ` : ""}${verb}${place ? ` ${place}` : ""}${tail}`
+    const label = shares
+        ? `${name ? `${name} ` : ""}${sharesSentence}`
+        : `${name ? `${name} ` : ""}${verb}${place ? ` ${place}` : ""}`
     // What Save for later keeps: the message itself, where there is one.
     const saveTarget = useMemo<LaterTarget | null>(() => {
         if (!href) return null
@@ -232,7 +241,7 @@ export const ActivityCard = React.memo(function ActivityCard({
     // takes no focus. A row focused as soon as it comes (J/K's focusRow, or H on a row at 1280: inboxBadge.spec :441,
     // the fold's focus() a no-op, H fell on the sidebar) keeps its control focusable; the control draws nothing but its ring.
     const stretched = "visible absolute inset-0 z-[1] rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand"
-    const docs = shares && entry && expanded ? sharedDocs(entry, activityKey) : []
+    const docs = shares && entry && expanded ? sharedDocs(entry, activityKey, i18nT) : []
 
     return (
         <HubRow

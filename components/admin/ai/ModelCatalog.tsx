@@ -200,7 +200,7 @@ export const ModelCatalog: React.FC<{
           ))}
         </div>
       ) : failure && !models ? (
-        <ErrorState compact subject="the model catalogue" detail={failure} onRetry={() => void load(false)} />
+        <ErrorState compact subject="the model catalogue" subjectKey="errorLoadTheModelCatalogue" detail={failure} onRetry={() => void load(false)} />
       ) : filtered.length === 0 ? (
         <div className="rounded-lg border border-border">
           <EmptyState

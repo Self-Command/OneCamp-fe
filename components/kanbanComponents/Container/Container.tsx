@@ -1,3 +1,5 @@
+"use client"
+
 import React, { forwardRef, useCallback } from "react"
 
 import { Remove } from "../Item"
@@ -16,6 +18,7 @@ import { DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from "@/
 import { MenuOnDemand } from "@/components/ui/menuOnDemandLazy"
 import { columnHue, columnLozenge, columnWash } from "@/components/kanbanComponents/columnLook"
 import TaskTypeGlyph from "@/components/task/TaskTypeGlyph"
+import { useTranslation } from "@/lib/utils/i18n"
 
 interface Props {
     children: React.ReactNode
@@ -86,16 +89,17 @@ export interface ColumnMove {
  * read when the menu opens.
  */
 function ColumnMoves({ move, after }: { move: ColumnMove; after: boolean }) {
+    const { t: i18nT } = useTranslation()
     return (
         <>
             {after && <DropdownMenuSeparator />}
             <DropdownMenuItem disabled={!move.canLeft()} onSelect={move.left} data-column-move="left">
                 <ArrowLeft className="size-3.5" aria-hidden="true" />
-                Move left
+                {i18nT("moveLeft")}
             </DropdownMenuItem>
             <DropdownMenuItem disabled={!move.canRight()} onSelect={move.right} data-column-move="right">
                 <ArrowRight className="size-3.5" aria-hidden="true" />
-                Move right
+                {i18nT("moveRight")}
             </DropdownMenuItem>
         </>
     )
@@ -106,6 +110,7 @@ function ColumnMoves({ move, after }: { move: ColumnMove; after: boolean }) {
  * swimlanes' header row): on a phone, the way to move a column.
  */
 export function ColumnMoveMenu({ name, move }: { name: string; move: ColumnMove }) {
+    const { t: i18nT } = useTranslation()
     return (
         <MenuOnDemand
             menu={(onDemand) => (
@@ -114,7 +119,7 @@ export function ColumnMoveMenu({ name, move }: { name: string; move: ColumnMove 
                 </DropdownMenuContent>
             )}
         >
-            <button type="button" aria-label={`${name} column actions`} className={HEAD_BUTTON} data-touch-target="">
+            <button type="button" aria-label={i18nT("columnActionsAria", { value0: name })} className={HEAD_BUTTON} data-touch-target="">
                 <MoreHorizontal className="size-3.5" />
             </button>
         </MenuOnDemand>
@@ -177,11 +182,11 @@ export const Container = forwardRef<HTMLDivElement, Props>(
         }: Props,
         ref,
     ) => {
+        const { t: i18nT } = useTranslation()
         const Component = onClick ? "button" : "div"
         const builtIn = taskStatuses.find((s) => s.value == label)
         const name = title ?? builtIn?.label ?? label
         const onScroll = useEdgeFade()
-        const tasksWord = count === 1 ? "task" : "tasks"
         const hue = columnHue(status)
 
         // Folded: a strip with the glyph, the name running down it and the
@@ -275,7 +280,7 @@ export const Container = forwardRef<HTMLDivElement, Props>(
                             <span className="truncate">{name}</span>
                         </h2>
                         {count !== undefined && (
-                            <span className="text-xs font-[450] text-ink-3" aria-label={`${count} ${tasksWord}`}>
+                            <span className="text-xs font-[450] text-ink-3" aria-label={i18nT(count === 1 ? "taskCountOne" : "taskCountMany", { value0: count })}>
                                 <CountTick value={count} />
                             </span>
                         )}
@@ -285,7 +290,7 @@ export const Container = forwardRef<HTMLDivElement, Props>(
                                 <button
                                     type="button"
                                     onClick={onAdd}
-                                    aria-label={`New task in ${name}`}
+                                    aria-label={i18nT("newTaskIn", { value0: name })}
                                     className={HEAD_BUTTON}
                                     data-touch-target=""
                                 >
@@ -298,8 +303,8 @@ export const Container = forwardRef<HTMLDivElement, Props>(
                                 <MenuOnDemand
                                     menu={(onDemand) => (
                                         <DropdownMenuContent {...onDemand} align="end" className="w-44">
-                                            {onAdd && <DropdownMenuItem onSelect={onAdd}>New task here</DropdownMenuItem>}
-                                            {onToggleCollapse && <DropdownMenuItem onSelect={onToggleCollapse}>Collapse</DropdownMenuItem>}
+                                            {onAdd && <DropdownMenuItem onSelect={onAdd}>{i18nT("boardNewTaskHere")}</DropdownMenuItem>}
+                                            {onToggleCollapse && <DropdownMenuItem onSelect={onToggleCollapse}>{i18nT("collapseColumn")}</DropdownMenuItem>}
                                             {/* The column's place, for everyone in the project: the way to move it
                                                 on a phone, and anywhere without a drag. */}
                                             {move && <ColumnMoves move={move} after={!!(onAdd || onToggleCollapse)} />}
@@ -308,7 +313,7 @@ export const Container = forwardRef<HTMLDivElement, Props>(
                                 >
                                     <button
                                         type="button"
-                                        aria-label={`${name} column actions`}
+                                        aria-label={i18nT("columnActionsAria", { value0: name })}
                                         className={HEAD_BUTTON}
                                         data-touch-target=""
                                     >
@@ -337,7 +342,7 @@ export const Container = forwardRef<HTMLDivElement, Props>(
                                     hover ? "text-ink outline-solid" : "text-ink-3 outline-dashed outline-line-3",
                                 )}
                             >
-                                Drop tasks here
+                                {i18nT("boardDropTasksHere")}
                             </div>
                         )}
                     </div>

@@ -6,8 +6,11 @@
 // box, so a narrow line breaks before "by", the name wraps only between its
 // words, and only a single word longer than the line breaks inside itself.
 
+"use client"
+
 import { agoOrDate, fullDateTime, shortDate } from "@/lib/utils/date/shortDate"
 import { cn } from "@/lib/utils/helpers/cn"
+import { useTranslation } from "@/lib/utils/i18n"
 
 const dated = (raw: string | undefined) => {
   const d = raw ? new Date(raw) : null
@@ -27,6 +30,7 @@ export interface TrashMetaProps {
 }
 
 export function TrashMeta({ verb, at, who, purgeAt, className }: TrashMetaProps) {
+  const { t: i18nT } = useTranslation()
   const when = dated(at)
   const goes = dated(purgeAt)
   return (
@@ -37,14 +41,14 @@ export function TrashMeta({ verb, at, who, purgeAt, className }: TrashMetaProps)
           {who ? (
             <>
               {" "}
-              <span className="inline-block max-w-full">by {who}</span>
+              <span className="inline-block max-w-full">{i18nT("trashByUser", { value0: who })}</span>
             </>
           ) : null}
         </span>
       )}
       {goes && (
         <span title={fullDateTime(goes)}>
-          {when ? " · " : ""}goes for good on {shortDate(goes)}
+          {when ? " · " : ""}{i18nT("goesForGoodOn")} {shortDate(goes)}
         </span>
       )}
     </p>

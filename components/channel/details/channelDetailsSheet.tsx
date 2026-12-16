@@ -375,7 +375,7 @@ export default function ChannelDetailsSheet({ channelId, open, onOpenChange, ...
                                 )}
                                 {/* The failure first: SWR's own retries load again with nothing held. */}
                                 {membersFailed ? (
-                                    <ErrorState subject="the members" onRetry={() => void membersInfo.mutate()} retrying={membersInfo.isLoading} compact />
+                                    <ErrorState subject="the members" subjectKey="errorLoadTheMembers" onRetry={() => void membersInfo.mutate()} retrying={membersInfo.isLoading} compact />
                                 ) : membersInfo.isLoading ? (
                                     <ListSkeleton className="px-0 py-2" />
                                 ) : shown.length === 0 ? (

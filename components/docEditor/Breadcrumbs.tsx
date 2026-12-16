@@ -61,38 +61,44 @@ export function crumbsOf(ancestors: TreeNodeJSON[]): Crumb[] {
  * page and where it goes chosen (PROGRAM §3.2), and never moves it unasked;
  * otherwise it moves, and Undo puts it back where it was.
  */
-async function dropPage(dragged: string, parent: { uuid: string; title: string } | null, openDocId: string, bus: DocCommandBus | null) {
+async function dropPage(
+  dragged: string,
+  parent: { uuid: string; title: string } | null,
+  openDocId: string,
+  bus: DocCommandBus | null,
+  i18nT: (key: string, options?: { defaultValue?: string; value0?: string }) => string,
+) {
   const target: DocMoveTarget = { doc_uuid: dragged, ...(parent ? { parent_uuid: parent.uuid } : { space: "workspace" }), place: "last" }
   try {
     const plan = await planMove(target, true)
     if (plan.ask) {
       if (!bus) {
-        toast({ title: "The page didn't move", description: "Moving it there changes who can open it. Use Move to… to choose what happens.", variant: "destructive" })
+        toast({ title: i18nT("thePageDidnTMove"), description: i18nT("movingItThereChangesWho"), variant: "destructive" })
         return
       }
-      stageDrop(openDocId, { page: { uuid: dragged }, target: parent ?? { uuid: null, title: "Docs" } })
+      stageDrop(openDocId, { page: { uuid: dragged }, target: parent ?? { uuid: null, title: i18nT("docs") } })
       bus.emit("openDialog", { id: "doc.moveTo" })
       return
     }
     const from = (await getAncestors(dragged).catch(() => null))?.ancestors?.at(-1)?.uuid ?? null
     await moveDoc({ ...target, access: plan.access })
     toast({
-      title: parent ? `Moved into “${parent.title}”` : "Moved to the top of Docs",
+      title: parent ? i18nT("movedInto", { value0: parent.title }) : i18nT("movedToTheTopOf"),
       action: (
         <ToastAction
-          altText="Move it back"
+          altText={i18nT("moveItBack")}
           onClick={() =>
             void moveDoc({ doc_uuid: dragged, ...(from ? { parent_uuid: from } : { space: "workspace" }), place: "last", access: "keep" }).catch((e) =>
-              toast({ title: "It didn't move back", description: saidHere(e, "Move it from its new place."), variant: "destructive" }),
+              toast({ title: i18nT("itDidnTMoveBack"), description: saidHere(e, i18nT("moveItFromItsNew")), variant: "destructive" }),
             )
           }
         >
-          Undo
+          {i18nT("undo")}
         </ToastAction>
       ),
     })
   } catch (e) {
-    toast({ title: "The page didn't move", description: saidHere(e, "Try again in a moment."), variant: "destructive" })
+    toast({ title: i18nT("thePageDidnTMove"), description: saidHere(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
   }
 }
 
@@ -101,6 +107,7 @@ async function dropPage(dragged: string, parent: { uuid: string; title: string }
 const OpenDoc = React.createContext("")
 
 function useDropTarget(target: string | null, name: string) {
+  const { t: i18nT } = useTranslation()
   const [over, setOver] = React.useState(false)
   const openDocId = React.useContext(OpenDoc)
   const bus = React.useContext(DocBusContext)
@@ -120,7 +127,7 @@ function useDropTarget(target: string | null, name: string) {
         const dragged = e.dataTransfer.getData("text/plain").trim()
         if (!UUID.test(dragged) || dragged.toLowerCase() === target) return
         e.preventDefault()
-        void dropPage(dragged.toLowerCase(), target ? { uuid: target, title: name } : null, openDocId, bus)
+        void dropPage(dragged.toLowerCase(), target ? { uuid: target, title: name } : null, openDocId, bus, i18nT)
       },
     },
   }
@@ -130,7 +137,8 @@ const crumbClass = "inline-flex min-w-0 max-w-[180px] items-center gap-1.5 round
 const Sep = () => <ChevronRight aria-hidden="true" className="size-3.5 shrink-0 text-ink-4" />
 
 function PageCrumb({ node }: { node: TreeNodeJSON }) {
-  const name = node.title?.trim() || "Untitled"
+  const { t: i18nT } = useTranslation()
+  const name = node.title?.trim() || i18nT("untitled")
   const drop = useDropTarget(node.uuid!, name)
   return (
     <IntentLink href={`/app/doc/${node.uuid}`} className={cn(crumbClass, drop.over && "bg-press text-ink ring-2 ring-brand/50")} {...drop.props}>

@@ -247,7 +247,7 @@ export function AppProtectedRoute({ children }: { children: React.ReactNode }) {
             <SplashFrame data-splash-error="">
                 <main id="main-content" className="flex flex-col items-center">
                     <SpotCrash />
-                    <ErrorState subject="your workspace" onRetry={() => void userProfile.mutate()} retrying={userProfile.isValidating} className="py-4 [&_[data-empty-illustration]]:hidden" />
+                    <ErrorState subject="your workspace" subjectKey="errorLoadYourWorkspace" onRetry={() => void userProfile.mutate()} retrying={userProfile.isValidating} className="py-4 [&_[data-empty-illustration]]:hidden" />
                 </main>
             </SplashFrame>
         );

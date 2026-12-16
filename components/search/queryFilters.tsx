@@ -80,20 +80,21 @@ type Pick = (value: string, op?: Sym) => void
  * A field's picker, as the Task chip's second step and an OR group's "or"
  * show it: null for a field with none.
  */
-function fieldPicker(field: string, onPick: Pick): ReactNode {
+function FieldPicker({ field, onPick }: { field: string; onPick: Pick }): ReactNode {
+  const { t: i18nT } = useTranslation()
   switch (field) {
     case "status":
       return <Choices choices={STATUS_CHOICES} onPick={onPick} />
     case "priority":
       return <PriorityChoices onPick={onPick} />
     case "assignee":
-      return <PeopleAndPlaces placeholder="Search people…" people me onPick={onPick} />
+      return <PeopleAndPlaces placeholder={i18nT("searchPeople2")} people me onPick={onPick} />
     case "project":
-      return <PeopleAndPlaces placeholder="Search your projects…" projects onPick={onPick} />
+      return <PeopleAndPlaces placeholder={i18nT("searchYourProjects")} projects onPick={onPick} />
     case "from":
-      return <PeopleAndPlaces placeholder="Search people…" people me onPick={onPick} />
+      return <PeopleAndPlaces placeholder={i18nT("searchPeople2")} people me onPick={onPick} />
     case "in":
-      return <PeopleAndPlaces placeholder="Search channels, people, projects…" people places onPick={onPick} />
+      return <PeopleAndPlaces placeholder={i18nT("searchChannelsPeopleProjects")} people places onPick={onPick} />
   }
   return null
 }
@@ -112,20 +113,23 @@ const GroupChip = memo(function GroupChipView({ group, onRemove, edit, at }: {
 }) {
     const { t: i18nT } = useTranslation();
   
-  const label = `Any of: ${group.members.map((m) => (m.mod ? modifierLabel(m.mod) : m.text)).join(", ")}`
+  const label = i18nT("queryAnyOf", { value0: group.members.map((m) => (m.mod ? modifierLabel(m.mod) : m.text)).join(", ") })
   const field = group.field
-  const picker =
-    field &&
-    fieldPicker(field, (value, op) =>
-      edit((text) => {
-        const now = topGroupList(text)[at]
-        return now ? addToGroup(text, now.span, field, value, op) : text
-      }),
-    )
+  const picker = field ? (
+    <FieldPicker
+      field={field}
+      onPick={(value, op) =>
+        edit((text) => {
+          const now = topGroupList(text)[at]
+          return now ? addToGroup(text, now.span, field, value, op) : text
+        })
+      }
+    />
+  ) : null
   return (
     <>
       <span data-query-group="" className="contents">
-        <Chip title={label} onRemove={onRemove} removeLabel={`Remove ${label}`}>
+        <Chip title={label} onRemove={onRemove} removeLabel={i18nT("remove2", { value0: label })}>
           {label}
         </Chip>
       </span>
@@ -166,10 +170,10 @@ function TaskFields({ edit, close }: { edit: (change: (text: string) => string) 
           <ChevronLeft className="size-3.5" aria-hidden />
           {label}
         </button>
-        {fieldPicker(step, (value, op) => {
+        <FieldPicker field={step} onPick={(value, op) => {
           edit((text) => setModifier(text, step, value, op))
           close()
-        })}
+        }} />
       </>
     )
   }
@@ -178,7 +182,7 @@ function TaskFields({ edit, close }: { edit: (change: (text: string) => string) 
       <ComboboxGroup>
         {TASK_STEPS.map((s) => (
           <ComboboxItem key={s.field} value={s.field} keepOpen onSelect={() => setStep(s.field)}>
-            <span className="flex-1">{s.label}</span>
+            <span className="flex-1">{i18nT({ status: "status", priority: "priority", assignee: "assignee", project: "project" }[s.field] ?? s.field, { defaultValue: s.label })}</span>
           </ComboboxItem>
         ))}
       </ComboboxGroup>

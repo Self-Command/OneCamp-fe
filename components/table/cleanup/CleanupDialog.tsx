@@ -45,25 +45,100 @@ export interface CleanupDialogProps {
   onClose: () => void
 }
 
-const TITLES: Record<CleanStep, string> = { dedupe: "Remove duplicate rows", trim: "Trim spaces", split: "Split text column" }
+const TITLE_KEYS: Record<CleanStep, string> = {
+  dedupe: "cleanupDedupeTitle",
+  trim: "cleanupTrimTitle",
+  split: "cleanupSplitTitle",
+}
 
-const rowWord = (n: number) => (n === 1 ? "row" : "rows")
-const cellWord = (n: number) => (n === 1 ? "cell" : "cells")
+type Words = (key: string, options?: Record<string, string | number>) => string
+
+function cellCount(n: number, t?: Words): string {
+  return t ? t("cellCount", { count: n, formatted: count(n) }) : `${count(n)} ${n === 1 ? "cell" : "cells"}`
+}
+
+function rowCount(n: number, t?: Words): string {
+  return t ? t("formattedRowCount", { count: n, formatted: count(n) }) : `${count(n)} ${n === 1 ? "row" : "rows"}`
+}
 
 /** What a dry run found, in words, and the Apply button's. */
-function said(step: CleanStep, r: TransformResult): { count: string; more?: string; apply: string } {
-  if (step === "dedupe") return r.rows ? { count: `${count(r.rows)} duplicate ${rowWord(r.rows)} of ${count(r.walked)}`, apply: `Remove ${count(r.rows)} ${rowWord(r.rows)}` } : { count: `No duplicate rows in ${count(r.walked)} ${rowWord(r.walked)}`, apply: "Remove rows" }
-  if (step === "trim") return r.cells ? { count: `${cellsText(r.cells)} with spaces to trim, in ${count(r.walked)} ${rowWord(r.walked)}`, apply: `Trim ${cellsText(r.cells)}` } : { count: `No spaces to trim in ${count(r.walked)} ${rowWord(r.walked)}`, apply: "Trim spaces" }
-  const over = r.overwrites ? `${count(r.overwrites)} filled ${cellWord(r.overwrites)} will be written over` : undefined
-  if (!r.rows) return { count: `Nothing to split in ${count(r.walked)} ${rowWord(r.walked)}`, apply: "Split" }
+function said(step: CleanStep, r: TransformResult, t?: Words): { count: string; more?: string; apply: string } {
+  if (step === "dedupe") {
+    return r.rows
+      ? {
+          count: t
+            ? t("duplicateRowsOfTotal", { count: r.rows, formatted: count(r.rows), total: count(r.walked) })
+            : `${count(r.rows)} duplicate ${r.rows === 1 ? "row" : "rows"} of ${count(r.walked)}`,
+          apply: t ? t("removeRowsCount", { count: r.rows, formatted: count(r.rows) }) : `Remove ${count(r.rows)} ${r.rows === 1 ? "row" : "rows"}`,
+        }
+      : {
+          count: t
+            ? t("noDuplicateRowsIn", { count: r.walked, formatted: count(r.walked) })
+            : `No duplicate rows in ${count(r.walked)} ${r.walked === 1 ? "row" : "rows"}`,
+          apply: t ? t("removeRows") : "Remove rows",
+        }
+  }
+  if (step === "trim") {
+    return r.cells
+      ? {
+          count: t
+            ? t("trimCellsInRows", {
+                count: r.cells,
+                cells: cellCount(r.cells, t),
+                rows: rowCount(r.walked, t),
+              })
+            : `${cellsText(r.cells)} with spaces to trim, in ${count(r.walked)} ${r.walked === 1 ? "row" : "rows"}`,
+          apply: t ? t("trimCellsApply", { cells: cellCount(r.cells, t) }) : `Trim ${cellsText(r.cells)}`,
+        }
+      : {
+          count: t
+            ? t("noSpacesToTrim", { count: r.walked, formatted: count(r.walked) })
+            : `No spaces to trim in ${count(r.walked)} ${r.walked === 1 ? "row" : "rows"}`,
+          apply: t ? t("trimSpaces") : "Trim spaces",
+        }
+  }
+  const over = r.overwrites
+    ? t
+      ? t("filledCellsOverwrite", { count: r.overwrites, formatted: count(r.overwrites) })
+      : `${count(r.overwrites)} filled ${r.overwrites === 1 ? "cell" : "cells"} will be written over`
+    : undefined
+  if (!r.rows) {
+    return {
+      count: t
+        ? t("nothingToSplitIn", { count: r.walked, formatted: count(r.walked) })
+        : `Nothing to split in ${count(r.walked)} ${r.walked === 1 ? "row" : "rows"}`,
+      apply: t ? t("split") : "Split",
+    }
+  }
   const parts = r.max_parts ?? 1
-  return { count: parts > 1 ? `Splits ${cellsText(r.rows)} into up to ${count(parts)} parts` : `Copies ${cellsText(r.rows)} whole: none has the separator`, more: over, apply: `Split ${cellsText(r.rows)}` }
+  return {
+    count:
+      parts > 1
+        ? t
+          ? t("splitCellsIntoParts", { count: parts, cells: cellCount(r.rows, t) })
+          : `Splits ${cellsText(r.rows)} into up to ${count(parts)} parts`
+        : t
+          ? t("splitCopiesWhole", { cells: cellCount(r.rows, t) })
+          : `Copies ${cellsText(r.rows)} whole: none has the separator`,
+    more: over,
+    apply: t ? t("splitCellsApply", { cells: cellCount(r.rows, t) }) : `Split ${cellsText(r.rows)}`,
+  }
 }
 
 /** What a step did, for its toast. */
-function done(step: CleanStep, r: TransformResult): string {
-  if (step === "dedupe") return `Removed ${count(r.deleted)} duplicate ${rowWord(r.deleted)}`
-  return step === "trim" ? `Trimmed spaces in ${cellsText(r.cells)}` : `Split ${cellsText(r.rows)}`
+function done(step: CleanStep, r: TransformResult, t?: Words): string {
+  if (step === "dedupe") {
+    return t
+      ? t("removedDuplicateRows", { count: r.deleted, formatted: count(r.deleted) })
+      : `Removed ${count(r.deleted)} duplicate ${r.deleted === 1 ? "row" : "rows"}`
+  }
+  return step === "trim"
+    ? t
+      ? t("trimmedSpacesIn", { cells: cellCount(r.cells, t) })
+      : `Trimmed spaces in ${cellsText(r.cells)}`
+    : t
+      ? t("splitCellsDone", { cells: cellCount(r.rows, t) })
+      : `Split ${cellsText(r.rows)}`
 }
 
 type Named = Awaited<ReturnType<typeof viewNamed>>
@@ -93,7 +168,14 @@ export function CleanupDialog({ step, field, tableId, shown, view, commit, onCha
   const asked: TransformInput = { step, fields, ...(step === "split" ? { separator, into } : {}) }
   const key = JSON.stringify(asked)
   const ready = fields.length > 0 && (step !== "split" || (into.length > 0 && separator !== ""))
-  const hint = step === "split" && targets.length ? (!into.length ? "Pick the fields its parts go to." : separator ? "" : "Type what separates the parts.") : ""
+  const hint =
+    step === "split" && targets.length
+      ? !into.length
+        ? i18nT("cleanupPickTargets")
+        : separator
+          ? ""
+          : i18nT("cleanupEnterSeparator")
+      : ""
 
   React.useEffect(() => {
     setFound(null)
@@ -119,7 +201,7 @@ export function CleanupDialog({ step, field, tableId, shown, view, commit, onCha
     }
   }, [key, ready, round, tableId, viewNow])
 
-  const words = found ? said(step, found.r) : null
+  const words = found ? said(step, found.r, i18nT) : null
   const some = !!found && (step === "dedupe" ? found.r.rows : step === "trim" ? found.r.cells : found.r.rows) > 0
 
   // The step itself, over the rows the dry run counted: one Undo takes all of it back.
@@ -131,11 +213,11 @@ export function CleanupDialog({ step, field, tableId, shown, view, commit, onCha
       const { answer: r, set } = await undoableWrite(commit.write, "clean-up", () => transformRows(tableId, { ...asked, ...found.named }, undefined), (t) => t.change_sets[0] ?? null)
       onChanged()
       if (!r.change_sets.length) {
-        setNote(leftText(r) ?? "Nothing was changed: those rows changed since.")
+        setNote(leftText(r) ?? i18nT("cleanupNothingChanged"))
         setRound((n) => n + 1)
         return
       }
-      if (set) offerUndo(done(step, r), () => commit.undo(set), leftText(r))
+      if (set) offerUndo(done(step, r, i18nT), () => commit.undo(set), leftText(r))
       onClose()
     } catch (e) {
       setNote(stepRefusal(e))
@@ -147,10 +229,14 @@ export function CleanupDialog({ step, field, tableId, shown, view, commit, onCha
   const from = field ? shown.find((f) => f.id === field)?.name : undefined
   const description =
     step === "dedupe"
-      ? `A row whose ${from ? `${from} matches` : "shown fields all match"} an earlier row's is removed; the first of each stays.`
+      ? from
+        ? i18nT("cleanupDedupeDescField", { field: from })
+        : i18nT("cleanupDedupeDescAll")
       : step === "trim"
-        ? `Spaces at either end of ${from ? `each ${from} cell` : "each text cell"} go, and a run of them inside becomes one.`
-        : "Each cell is cut at the separator, its parts going to the fields picked, the first part to the first. The column itself stays as it is."
+        ? from
+          ? i18nT("cleanupTrimDescField", { field: from })
+          : i18nT("cleanupTrimDescAll")
+        : i18nT("cleanupSplitDesc")
   const footer = (
     <>
       <Button type="button" variant="ghost" onClick={onClose}>
@@ -161,7 +247,7 @@ export function CleanupDialog({ step, field, tableId, shown, view, commit, onCha
     </>
   )
   return (
-    <ResponsiveDialog title={TITLES[step]} description={description} footer={footer} onClose={onClose}>
+    <ResponsiveDialog title={i18nT(TITLE_KEYS[step])} description={description} footer={footer} onClose={onClose}>
       <div className="flex min-w-0 flex-col gap-4 text-ui-sm" data-cleanup={step}>
         {step === "split" ? (
           <>
