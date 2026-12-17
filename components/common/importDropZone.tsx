@@ -39,7 +39,7 @@ type ImportDropZoneProps = {
 }
 
 export const ImportDropZone = React.forwardRef<HTMLButtonElement, ImportDropZoneProps>(function ImportDropZone(
-  { accept, multiple = true, onFiles, label = "Choose files", chosen, disabled = false, id, "aria-describedby": describedBy, "aria-invalid": invalid },
+  { accept, multiple = true, onFiles, label, chosen, disabled = false, id, "aria-describedby": describedBy, "aria-invalid": invalid },
   ref,
 ) {
     const { t: i18nT } = useTranslation();
@@ -94,9 +94,11 @@ export const ImportDropZone = React.forwardRef<HTMLButtonElement, ImportDropZone
       ) : (
         <>
           <FileUp className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
-          <p className="text-muted-foreground pointer-coarse:hidden">{i18nT("drop")}{" "}{multiple ? "files" : i18nT("aFile2")} {i18nT("hereOr")}</p>
+          <p className="text-muted-foreground pointer-coarse:hidden">
+            {multiple ? i18nT("dropFilesHereOr") : i18nT("dropAFileHereOr")}
+          </p>
           <Button type="button" variant="outline" size="sm" {...button}>
-            <span id={words}>{label}</span>
+            <span id={words}>{label ?? i18nT("chooseFiles")}</span>
           </Button>
         </>
       )}

@@ -1,3 +1,4 @@
+import { useTranslation } from "@/lib/utils/i18n"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { useUserAvatar } from "@/hooks/useUserAvatar"
 import { getNameInitials } from "@/lib/utils/format/getNameIntials"
@@ -7,8 +8,9 @@ import { ownerName, type GoalOwner as Owner } from "@/lib/goals"
 
 /** Who owns a goal: their picture (or initials) and, unless compact, their name. */
 export function GoalOwner({ owner, compact = false, className }: { owner: Owner; compact?: boolean; className?: string }) {
+  const { t: i18nT } = useTranslation()
   const { src } = useUserAvatar(owner.user_profile_object_key)
-  const name = ownerName(owner)
+  const name = ownerName(owner, i18nT)
   return (
     <span className={cn("inline-flex min-w-0 items-center gap-1.5", className)} title={compact ? name : undefined}>
       <Avatar className="size-[22px] shrink-0">

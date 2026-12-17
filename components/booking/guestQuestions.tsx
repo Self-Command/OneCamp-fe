@@ -16,10 +16,14 @@ import { answerProblem, guestAnswers } from "@/lib/booking/questions"
 export { guestAnswers }
 
 /** What is wrong with each answer, by its question's id; undefined when nothing is. */
-export function answerProblems(questions: BookingQuestion[], answers: Record<string, string>): Record<string, string> | undefined {
+export function answerProblems(
+  questions: BookingQuestion[],
+  answers: Record<string, string>,
+  t?: (key: string, options?: { defaultValue?: string; value0?: string | number }) => string,
+): Record<string, string> | undefined {
   let out: Record<string, string> | undefined
   for (const q of questions) {
-    const problem = q.id ? answerProblem(q, answers[q.id] ?? "") : ""
+    const problem = q.id ? answerProblem(q, answers[q.id] ?? "", t) : ""
     if (problem && q.id) out = { ...out, [q.id]: problem }
   }
   return out
@@ -53,9 +57,10 @@ const RADIO = "size-4 shrink-0 appearance-none rounded-full outline-none ring-[1
 
 /** One question, as its kind asks: a line, a paragraph, one of its options, or a phone number. */
 function GuestQuestion({ id, q, field, value, error, onChange }: { id: string; q: BookingQuestion; field: string; value: string; error?: string; onChange: (v: string) => void }) {
+  const { t: i18nT } = useTranslation()
   const title = (
     <>
-      {q.label} <span className="font-normal text-ink-3">({q.required ? "required" : "optional"})</span>
+      {q.label} <span className="font-normal text-ink-3">{q.required ? i18nT("bookingRequiredTag") : i18nT("bookingOptionalTag")}</span>
     </>
   )
   const described = { "aria-invalid": !!error, "aria-describedby": error ? `${id}-err` : undefined }

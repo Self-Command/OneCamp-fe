@@ -99,7 +99,7 @@ export default function ChannelAITeammates({ channelId }: ChannelAITeammatesProp
   if (loading) {
     return (
       <div className="flex items-center gap-2 px-1 py-2 text-meta text-ink-3">
-        <Loader2 className="size-3.5 animate-spin" /> Loading AI teammates…
+        <Loader2 className="size-3.5 animate-spin" /> {i18nT("loadingAITeammates")}
       </div>
     )
   }
@@ -110,7 +110,7 @@ export default function ChannelAITeammates({ channelId }: ChannelAITeammatesProp
   // as a sentence-case title over a card of 56px rows, each the agent's
   // square, its name and tag, what it does here, and its switch.
   return (
-    <DetailsSection title={`AI teammates · ${options.length}`}>
+    <DetailsSection title={i18nT("aiTeammatesCount", { value0: options.length })}>
       {options.map((opt) => (
         <div key={opt.id} data-ai-teammate="" className="flex min-h-14 items-center gap-3 px-3 py-2.5">
           <span className="size-8 shrink-0"><AgentAvatar /></span>

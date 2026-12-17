@@ -137,7 +137,7 @@ export function NoticeBar({
   children,
   action,
   onDismiss,
-  dismissLabel = "Dismiss",
+  dismissLabel,
   icon,
 }: {
   tone?: NoticeTone
@@ -152,6 +152,7 @@ export function NoticeBar({
   /** A leading mark in place of the tone's icon (an import's spot). */
   icon?: ReactNode
 }) {
+  const { t: i18nT } = useTranslation()
   const t = TONE[tone]
   const id = useId()
   const stack = useContext(StackContext)
@@ -189,7 +190,7 @@ export function NoticeBar({
         <button
           type="button"
           onClick={onDismiss}
-          aria-label={dismissLabel}
+          aria-label={dismissLabel ?? i18nT("dismiss")}
           className={cn(
             "notice-close inline-flex size-[26px] shrink-0 items-center justify-center rounded-[7px] text-ink-3 transition-colors hover:bg-hover hover:text-ink [@media(pointer:coarse)]:size-11",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand",

@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslation } from "@/lib/utils/i18n"
 import Link from "next/link"
 import { useProjectGoals } from "@/hooks/useGoals"
 import { Target } from "@/lib/icons"
@@ -13,6 +14,7 @@ import { cn } from "@/lib/utils/helpers/cn"
  * project serving none shows nothing.
  */
 export function ProjectGoalChip({ projectId, className }: { projectId: string; className?: string }) {
+  const { t: i18nT } = useTranslation()
   const goals = useProjectGoals(projectId)
   const first = goals[0]
   if (!first) return null
@@ -28,7 +30,12 @@ export function ProjectGoalChip({ projectId, className }: { projectId: string; c
       {/* How far the goal is, as a ring in the theme's progress: where the
           chip said it twice (a target icon, then the percentage). */}
       {first.progress !== null ? (
-        <ProgressRing value={Math.round(first.progress * 100)} size={16} weight={2.5} label={`${first.title}: ${percent(first.progress)}`} />
+        <ProgressRing
+          value={Math.round(first.progress * 100)}
+          size={16}
+          weight={2.5}
+          label={i18nT("goalProgressAria", { value0: first.title, value1: percent(first.progress) })}
+        />
       ) : (
         <Target className="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden />
       )}

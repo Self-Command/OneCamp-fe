@@ -71,8 +71,8 @@ export function DiskBanner({ isAdmin }: { isAdmin?: boolean }) {
       tone={critical ? "danger" : "warning"}
       role={critical ? "alert" : "status"}
       onDismiss={critical ? undefined : dismiss}
-      dismissLabel="Dismiss for a day"
-      lead={`The disk is ${disk.used_pct}% full.`}
+      dismissLabel={i18nT("dismissForADay")}
+      lead={i18nT("diskIsPercentFull", { value0: disk.used_pct ?? 0 })}
       action={
         <Link href="/app/admin?tab=archive" className={noticeActionClass}>
           {i18nT("freeSpace")}</Link>

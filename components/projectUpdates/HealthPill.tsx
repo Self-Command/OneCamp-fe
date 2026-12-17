@@ -10,6 +10,9 @@ const HEALTH_KEYS: Record<string, string> = {
   off_track: "healthOffTrack",
   on_hold: "healthOnHold",
   done: "healthDone",
+  achieved: "goalAchievedLabel",
+  missed: "goalMissed",
+  dropped: "goalDropped",
 }
 
 /**

@@ -56,7 +56,11 @@ export function TwoFactorPrompt({ onSubmit, onCancel, prompt }: TwoFactorPromptP
             // Verify can be pressed at once (a disabled button doesn't say why);
             // pressed with nothing in the field, it says what is missing.
             if (trimmed === "") {
-                setError(usingRecoveryCode ? "Enter one of your recovery codes." : "Enter the 6-digit code from your authenticator app.")
+                setError(
+                    usingRecoveryCode
+                        ? i18nT("enterOneOfYourRecoveryCodes")
+                        : i18nT("enterSixDigitAuthenticatorCode"),
+                )
                 inputRef.current?.focus()
                 return
             }
@@ -79,7 +83,7 @@ export function TwoFactorPrompt({ onSubmit, onCancel, prompt }: TwoFactorPromptP
                 setBusy(false)
             }
         },
-        [busy, onSubmit, usingRecoveryCode],
+        [busy, onSubmit, usingRecoveryCode, i18nT],
     )
 
     const onFieldChange = (next: string) => {

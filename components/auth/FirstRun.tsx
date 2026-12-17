@@ -17,21 +17,21 @@ import { useThemeConfig } from "@/components/activeTheme/activeTheme"
 import { AuthAvatar, AuthHeading, StepPill, authControlXl } from "@/components/auth/AuthShell"
 import { addChips, type InviteChip } from "@/lib/auth/inviteChips"
 import { useEmailConfigured } from "@/lib/auth/useSignInFacts"
-import { invitePromise, inviteVerb, unsentLine } from "@/lib/invite/inviteCopy"
+import { invitePromise, unsentLine } from "@/lib/invite/inviteCopy"
 import { InviteResults, resultSummary, useInviteRound } from "@/components/invite/inviteRound"
 import { cn } from "@/lib/utils/helpers/cn"
 
 /** The nine colours offered first, by the theme provider's names. */
 export const FIRST_RUN_THEMES = [
-  { value: "onecamp", name: "Camp" },
-  { value: "blue", name: "Blue" },
-  { value: "green", name: "Green" },
-  { value: "violet", name: "Violet" },
-  { value: "rose", name: "Rose" },
-  { value: "amber", name: "Amber" },
-  { value: "teal", name: "Teal" },
-  { value: "orange", name: "Orange" },
-  { value: "slate", name: "Slate" },
+  { value: "onecamp", name: "Camp", nameKey: "themeCamp" },
+  { value: "blue", name: "Blue", nameKey: "accentBlue" },
+  { value: "green", name: "Green", nameKey: "accentGreen" },
+  { value: "violet", name: "Violet", nameKey: "accentViolet" },
+  { value: "rose", name: "Rose", nameKey: "accentRose" },
+  { value: "amber", name: "Amber", nameKey: "accentAmber" },
+  { value: "teal", name: "Teal", nameKey: "accentTeal" },
+  { value: "orange", name: "Orange", nameKey: "accentOrange" },
+  { value: "slate", name: "Slate", nameKey: "accentSlate" },
 ] as const
 
 /** The theme provider when the page has one; a page rendered alone (a test, a preview) falls back to storage. */
@@ -115,7 +115,7 @@ export function ThemeStep({ onPreview, onDone }: { onPreview: (theme: string | n
                   </span>
                 )}
               </span>
-              {t.name}
+              {i18nT(t.nameKey, { defaultValue: t.name })}
             </button>
           )
         })}
@@ -183,16 +183,33 @@ export function TeamStep({ onPeople, onFinish }: { onPeople: (emails: string[]) 
     if (rows.every((r) => r.state === "sent")) onFinish()
   }
 
-  const count = `${inviteVerb(emailOn)} ${valid.length} ${valid.length === 1 ? "invitation" : "invitations"}`
+  const count = emailOn
+    ? valid.length === 1
+      ? i18nT("sendInviteOne")
+      : i18nT("sendInvitesMany", { value0: valid.length })
+    : valid.length === 1
+      ? i18nT("createInviteOne")
+      : i18nT("createInvitesMany", { value0: valid.length })
   // Without email it stays with the links, so it doesn't say it opens OneCamp.
-  const label = valid.length === 0 ? "Open OneCamp" : emailOn ? `${count} and open OneCamp` : count
+  const label =
+    valid.length === 0
+      ? i18nT("openOneCamp")
+      : emailOn
+        ? valid.length === 1
+          ? i18nT("sendInviteOneOpen")
+          : i18nT("sendInvitesManyOpen", { value0: valid.length })
+        : valid.length === 1
+          ? i18nT("createInviteOneOpen")
+          : i18nT("createInvitesManyOpen", { value0: valid.length })
   const unsent = results?.some((r) => r.state === "created")
 
   if (results) {
     return (
       <div className="auth-fade-in">
         <AuthHeading display kicker={<StepPill step={3} label={i18nT("yourTeam")} />} title={i18nT("whoSComing")}>
-          <span data-first-run-lead="">{sending ? invitePromise(emailOn) : unsent ? unsentLine(emailOn) : resultSummary(results)}</span>
+          <span data-first-run-lead="">
+            {sending ? invitePromise(emailOn, i18nT) : unsent ? unsentLine(emailOn, {}, i18nT) : resultSummary(results, i18nT)}
+          </span>
         </AuthHeading>
         <InviteResults results={results} emailOn={emailOn} />
         <div className="mt-8">
@@ -207,7 +224,7 @@ export function TeamStep({ onPeople, onFinish }: { onPeople: (emails: string[]) 
   return (
     <div className="auth-fade-in">
       <AuthHeading display kicker={<StepPill step={3} label={i18nT("yourTeam")} />} title={i18nT("whoSComing")}>
-        <span data-first-run-lead="">{i18nT("addThePeopleYouWork")}{" "}{invitePromise(emailOn)}</span>
+        <span data-first-run-lead="">{i18nT("addThePeopleYouWork")}{" "}{invitePromise(emailOn, i18nT)}</span>
       </AuthHeading>
       <label htmlFor="first-run-emails" className="auth-label mb-2 block">
         {i18nT("emailAddresses")}</label>

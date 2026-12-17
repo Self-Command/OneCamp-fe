@@ -65,6 +65,7 @@ export type ConnectionPill =
 
 /** What the pill should say now, if anything. */
 function useConnectionPill(): { pill: ConnectionPill; retry: () => void; reload: () => void; reconnect?: () => void } {
+  const { t: i18nT } = useTranslation()
   const online = useSyncExternalStore(subscribeConnectivity, browserOnline, assumeOnline)
   const unreachable = useSyncExternalStore(subscribeConnectivity, isServerUnreachable, assumeReachable)
   // The app's ONE connectivity state (lib/connectivity): the reads that got no answer wait on it too (hooks/useFetch).
@@ -97,32 +98,48 @@ function useConnectionPill(): { pill: ConnectionPill; retry: () => void; reload:
   }, [online, unreachable])
 
   const waiting = kept.waiting
-  const changes = (n: number) => `${n} ${n === 1 ? "change" : "changes"}`
   const needYou = kept.conflicts.length + kept.failed.length + kept.held.length
   let pill: ConnectionPill = null
   if (offline) {
-    const title = !online ? "You're offline" : reconnecting ? "Reconnecting…" : "Can't reach the server"
-    const detail = `${changes(waiting)} waiting`
-    if (kept.full) pill = { kind: "offline", title, detail, line: "That's as many as this device keeps. New changes can't be kept until these are sent." }
-    else if (waiting > 0) pill = { kind: "offline", title, detail, line: "Kept on this device. They're sent when you're back." }
-    else if (!online) pill = { kind: "offline", title, line: "Changes to tasks are kept on this device. Other changes can't be saved until you're back." }
-    else pill = { kind: "offline", title, line: "Trying again. Nothing you've saved is lost." }
+    const title = !online ? i18nT("offlineYoureOffline") : reconnecting ? i18nT("offlineReconnecting") : i18nT("offlineCantReachServer")
+    const detail = waiting === 1 ? i18nT("offlineWaitingOne") : i18nT("offlineWaitingMany", { value0: waiting })
+    if (kept.full) pill = { kind: "offline", title, detail, line: i18nT("offlineTooManyKept") }
+    else if (waiting > 0) pill = { kind: "offline", title, detail, line: i18nT("offlineKeptDevice") }
+    else if (!online) pill = { kind: "offline", title, line: i18nT("offlineTasksKept") }
+    else pill = { kind: "offline", title, line: i18nT("offlineTryingAgain") }
     // The page says it's offline itself (pillPlace, V-695): only what waits, quietly.
     if (claimed) pill = waiting > 0 ? { ...pill, quiet: true } : null
   }
-  else if (needYou > 0) pill = { kind: "review", title: `${changes(needYou)} ${needYou === 1 ? "needs" : "need"} you` }
-  else if (kept.sending && waiting > 0) pill = { kind: "sync", title: `Sending ${changes(waiting)}…` }
+  else if (needYou > 0) {
+    pill = {
+      kind: "review",
+      title:
+        needYou === 1
+          ? i18nT("offlineNeedsOne")
+          : i18nT("offlineNeedsMany", { value0: needYou }),
+    }
+  } else if (kept.sending && waiting > 0) {
+    pill = {
+      kind: "sync",
+      title: waiting === 1 ? i18nT("offlineSendingOne") : i18nT("offlineSendingMany", { value0: waiting }),
+    }
+  }
   // A change kept after a failed send, before the server counts as unreachable
   // (two misses, lib/connectivity): an idle page asks nothing more, so the
   // change would wait unseen (DESIGN-BUILD-21 M2). Kept means said.
   else if (waiting > 0) pill = { kind: "waiting", title: `${changes(waiting)} waiting` }
-  else if (schemaOutdated) pill = { kind: "update", title: "A newer version of OneCamp is ready. Reload to keep editing" }
+  else if (schemaOutdated) pill = { kind: "update", title: i18nT("newVersionReloadKeepEditing") }
   else if (wasLive && connectionState && !connectionState.isConnected) {
     // Past the fast tries the waits are 30 s long: say so, and offer to try now.
     const waiting = (connectionState.reconnectAttempts ?? 0) >= FAST_RECONNECT_TRIES
-    pill = { kind: "live", title: "Live updates paused", detail: waiting ? "trying every 30 s" : "reconnecting", waiting }
+    pill = {
+      kind: "live",
+      title: i18nT("liveUpdatesPaused"),
+      detail: waiting ? i18nT("liveTryingEvery30") : i18nT("liveReconnecting"),
+      waiting,
+    }
   }
-  else if (update.ready) pill = { kind: "update", title: "A new version is ready" }
+  else if (update.ready) pill = { kind: "update", title: i18nT("newVersionReady") }
 
   // Retry asks the server, and sends what's waiting on the device now.
   const retry = () => {
@@ -169,7 +186,13 @@ function Pill({ pill, retry, reload, reconnect, className }: { pill: NonNullable
       data-connection-pill={pill.kind}
       data-tone={pill.kind === "offline" ? "warn" : undefined}
       className={cn("shell-footpill", className)}
-      title={pill.kind === "offline" ? `${said}. ${pill.line}` : pill.kind === "waiting" ? i18nT("keptOnThisDeviceAnd", { value0: (said) }) : said}
+      title={
+        pill.kind === "offline"
+          ? i18nT("offlinePillTitle", { value0: said, value1: pill.line })
+          : pill.kind === "waiting"
+            ? i18nT("keptOnThisDeviceAnd", { value0: (said) })
+            : said
+      }
     >
       {lead}
       {/* Wrapped, never cut (DESIGN-BUILD-19): the detail takes a line of its own; read as one line. */}

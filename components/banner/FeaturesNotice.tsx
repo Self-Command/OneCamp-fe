@@ -27,7 +27,7 @@ export function FeaturesNotice() {
   return (
     <NoticeBar
       tone="warning"
-      lead="Couldn't check what this workspace has."
+      lead={i18nT("couldnTCheckWorkspaceFeatures")}
       action={
         <button type="button" className={noticeActionClass} onClick={retry}>
           {i18nT("tryAgain")}</button>

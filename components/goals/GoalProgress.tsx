@@ -20,9 +20,9 @@ export function PaceWords({ goal, long = false, className }: { goal: Pick<GoalSu
     const { t: i18nT } = useTranslation();
   
   const gap = paceGap(goal)
-  const text = paceLine(gap, { short: !long })
+  const text = paceLine(gap, { short: !long }, i18nT)
   if (gap === undefined || !text) return null
-  const tone = text === "On pace" ? "even" : gap > 0 ? "ahead" : "behind"
+  const tone = Math.abs(gap) < 5 ? "even" : gap > 0 ? "ahead" : "behind"
   return (
     <span
       data-pace={tone}
@@ -101,10 +101,19 @@ export function GoalRing({
     return () => cancelAnimationFrame(raf)
   }, [pct, shown])
   if (goal.status === "achieved") return <StatusGlyph status="done" size={size} label={i18nT("achieved", { value0: (goal.title) })} />
-  if (goal.status === "missed" || goal.status === "dropped") return <StatusGlyph status="cancelled" size={size} label={`${goal.title}: ${goal.status}`} />
+  if (goal.status === "missed" || goal.status === "dropped") {
+    const ending = i18nT(goal.status === "missed" ? "goalMissed" : "goalDropped")
+    return <StatusGlyph status="cancelled" size={size} label={i18nT("goalEndedAria", { value0: goal.title, value1: ending })} />
+  }
   if (goal.progress === null) return <span aria-hidden="true" className="shrink-0 rounded-full border border-dashed border-ink-4" style={{ width: size, height: size }} />
   return (
-    <ProgressRing value={shown} size={size} weight={weight ?? (size >= 64 ? 6 : 2.5)} duration={duration} label={`${goal.title}: ${percent(goal.progress)}`}>
+    <ProgressRing
+      value={shown}
+      size={size}
+      weight={weight ?? (size >= 64 ? 6 : 2.5)}
+      duration={duration}
+      label={i18nT("goalProgressAria", { value0: goal.title, value1: percent(goal.progress) })}
+    >
       {children ?? <span className="text-3xs font-[590] tabular-nums text-foreground">{pct}</span>}
     </ProgressRing>
   )

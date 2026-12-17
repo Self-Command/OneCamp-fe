@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslation } from "@/lib/utils/i18n"
 import { HealthWord } from "@/components/projectUpdates/HealthPill"
 import { useProjectUpdates } from "@/hooks/useProjectUpdates"
 import { updateDue } from "@/lib/projectUpdates"
@@ -11,13 +12,23 @@ import { daysAgo } from "@/lib/utils/relativeTime"
  * updates. With no update yet, someone who may post is offered the first.
  */
 export function ProjectHealthChip({ projectId, onOpen, className }: { projectId: string; onOpen: () => void; className?: string }) {
+  const { t: i18nT } = useTranslation()
   const { updates, canPost } = useProjectUpdates(projectId)
   const latest = updates[0]
   const now = Date.now()
   if (!latest && !canPost) return null
   const due = !!latest && canPost && updateDue(latest, now)
   return (
-    <span title={latest ? `${daysAgo(latest.created_at, now)}${due ? " · an update is due" : ""}` : undefined} className={className}>
+    <span
+      title={
+        latest
+          ? due
+            ? i18nT("updateDueOn", { value0: daysAgo(latest.created_at, now, i18nT) })
+            : daysAgo(latest.created_at, now, i18nT)
+          : undefined
+      }
+      className={className}
+    >
       <HealthWord health={latest?.health ?? null} chip onClick={onOpen} canWrite={canPost} />
     </span>
   )

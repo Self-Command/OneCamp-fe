@@ -47,7 +47,7 @@ export function Confirmation({ booked, tz, h24 }: { booked: Booked; tz: string; 
       <BookingSpot checkRef={check} owner={booked.owner_name} />
       <h1 className="mt-4 text-title-2 text-ink">{i18nT("youReBooked")}{first ? i18nT("with3", { value0: (first) }) : ""}</h1>
       <div className="mt-5 w-full rounded-xl bg-sunken p-4 text-left" data-ticket="">
-        <p className="text-heading font-semibold text-ink">{longDay(booked.start, tz)}</p>
+        <p className="text-heading font-semibold text-ink">{longDay(booked.start, tz, i18nT)}</p>
         <p className="mt-0.5 text-ui text-ink-2 tabular-nums">
           {slotTime(booked.start, tz, h24)} – {slotTime(booked.end, tz, h24)} · {zoneLabel(tz)}
         </p>

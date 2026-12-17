@@ -277,9 +277,9 @@ export function GoalPage({ goalId }: { goalId: string }) {
     if (!goal || checkInsBefore.current === null || goal.checkins.length <= checkInsBefore.current) return
     checkInsBefore.current = null
     if ((goal.progress ?? 0) >= 1 || goal.status === "achieved") {
-      if (celebrateCamp(ringRef.current, "goal", goal.id)) toast({ title: `${goal.title} reached its target.` })
+      if (celebrateCamp(ringRef.current, "goal", goal.id)) toast({ title: i18nT("goalReachedTarget", { value0: goal.title }) })
     }
-  }, [goal, toast])
+  }, [goal, toast, i18nT])
 
   if (notFound) {
     return (
@@ -317,7 +317,10 @@ export function GoalPage({ goalId }: { goalId: string }) {
   const history = [...goal.checkins].reverse()
   const byValue = history.filter((c) => c.value !== undefined).map((c) => c.value as number)
   const spark = byValue.length >= 2 ? byValue : history.filter((c) => c.progress !== undefined).map((c) => (c.progress as number) * 100)
-  const sparkFrom = byValue.length >= 2 && goal.start_value !== undefined ? `Started at ${amount(goal.start_value, goal.unit)}` : undefined
+  const sparkFrom =
+    byValue.length >= 2 && goal.start_value !== undefined
+      ? i18nT("goalStartedAt", { value0: amount(goal.start_value, goal.unit) })
+      : undefined
 
   const composerFor = (editing?: GoalCheckIn) => (
     <UpdateComposer
@@ -367,7 +370,7 @@ export function GoalPage({ goalId }: { goalId: string }) {
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
                   <GoalOwner owner={goal.owner} />
                   <span className={cn(late && "font-medium text-danger-ink")}>
-                    {open ? (late ? i18nT("wasDue") : i18nT("due")) : i18nT("wasDue")} {dueLabel(goal.due_date)}
+                    {open ? (late ? i18nT("wasDue") : i18nT("due")) : i18nT("wasDue")} {dueLabel(goal.due_date, new Date(), i18nT)}
                   </span>
                   {!open && <HealthWord health={goal.status} />}
                   {open && goal.health && <HealthWord health={goal.health} />}
@@ -391,7 +394,7 @@ export function GoalPage({ goalId }: { goalId: string }) {
                   <DropdownMenuContent align="end">
                     <DropdownMenuItem onSelect={() => setDialog("edit")}>{i18nT("editTheGoal")}</DropdownMenuItem>
                     <DropdownMenuItem onSelect={() => setDialog("subgoal")}>{i18nT("addASubGoal")}</DropdownMenuItem>
-                    {!open && <DropdownMenuItem onSelect={act(reopen, "Goal reopened")}>{i18nT("reopenTheGoal")}</DropdownMenuItem>}
+                    {!open && <DropdownMenuItem onSelect={act(reopen, i18nT("goalReopened"))}>{i18nT("reopenTheGoal")}</DropdownMenuItem>}
                     <DropdownMenuItem className="text-danger-ink focus:text-danger-ink" onSelect={() => setDeleting(true)}>
                       {i18nT("deleteTheGoal")}</DropdownMenuItem>
                   </DropdownMenuContent>
@@ -424,7 +427,7 @@ export function GoalPage({ goalId }: { goalId: string }) {
             {goal.progress === null ? (
               <p className="text-body text-ink-2">{i18nT("nothingToMeasureYet")}</p>
             ) : (
-              <p className="text-body text-foreground">{progressSource(goal)}</p>
+              <p className="text-body text-foreground">{progressSource(goal, i18nT)}</p>
             )}
             {goal.progress !== null && (
               <Bar
@@ -434,8 +437,8 @@ export function GoalPage({ goalId }: { goalId: string }) {
                 label={i18nT("ofTheWay2", { value0: (goal.title), value1: (percent(goal.progress)), value2: ((goal.expected !== undefined && open ? i18nT("ofTheWay2WithOfItsTime", { value0: (percent(goal.expected)) }) : "")) })}
               />
             )}
-            {gap !== undefined && <p className={cn("text-xs font-[510]", gap < 0 ? "text-danger-ink" : "text-camp-moss-ink")}>{paceLine(gap)}</p>}
-            <GoalSparkline points={spark} start={sparkFrom} target={target ? `Aiming for ${target}` : undefined} />
+            {gap !== undefined && <p className={cn("text-xs font-[510]", gap < 0 ? "text-danger-ink" : "text-camp-moss-ink")}>{paceLine(gap, {}, i18nT)}</p>}
+            <GoalSparkline points={spark} start={sparkFrom} target={target ? i18nT("goalAimingFor", { value0: target }) : undefined} />
           </div>
         </section>
 
@@ -444,7 +447,7 @@ export function GoalPage({ goalId }: { goalId: string }) {
         {(goal.measure === "projects" || goal.project_list.length > 0 || goal.hidden_projects > 0) && (
           <Section
             title={i18nT("projectsServingIt")}
-            action={goal.can_edit && <AddProject linked={linked} onAdd={(id) => void act(() => linkProject(id), "Project added")()} />}
+            action={goal.can_edit && <AddProject linked={linked} onAdd={(id) => void act(() => linkProject(id), i18nT("goalProjectAdded"))()} />}
           >
             {goal.project_list.length === 0 && goal.hidden_projects === 0 ? (
               <p className="rounded-lg border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground">
@@ -459,7 +462,7 @@ export function GoalPage({ goalId }: { goalId: string }) {
                     forecasts={forecasts}
                     due={goal.status === "open" ? goal.due_date : undefined}
                     canEdit={goal.can_edit}
-                    onRemove={act(() => unlinkProject(p.project_uuid), "Project taken off the goal")}
+                    onRemove={act(() => unlinkProject(p.project_uuid), i18nT("goalProjectRemoved"))}
                   />
                 ))}
                 {goal.hidden_projects > 0 && (
@@ -493,7 +496,7 @@ export function GoalPage({ goalId }: { goalId: string }) {
                         {s.title}
                       </Link>
                       <p className="text-xs text-muted-foreground">
-                        {measureLine(s)} {i18nT("due4")}{" "}{dueLabel(s.due_date)}
+                        {measureLine(s, i18nT)} {i18nT("due4")}{" "}{dueLabel(s.due_date, new Date(), i18nT)}
                       </p>
                     </div>
                     <GoalOwner owner={s.owner} compact />
@@ -514,7 +517,7 @@ export function GoalPage({ goalId }: { goalId: string }) {
           </Section>
         )}
 
-        <Section title="Check-ins">
+        <Section title={i18nT("checkInsTitle")}>
           {goal.checkins.length === 0 ? (
             !composer && (
               <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border px-4 py-8 text-center">
@@ -530,7 +533,7 @@ export function GoalPage({ goalId }: { goalId: string }) {
             <ol
               data-checkin-rail=""
               className="relative flex flex-col gap-3 pl-7 before:absolute before:bottom-3 before:left-[11px] before:top-3 before:w-px before:bg-line-2"
-              aria-label="Check-ins, newest first"
+              aria-label={i18nT("checkInsNewestFirst")}
             >
               {goal.checkins.map((c, i) =>
                 composer?.editing?.id === c.id ? (

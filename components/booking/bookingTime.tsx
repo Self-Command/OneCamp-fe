@@ -8,6 +8,42 @@ import type { Slot } from "@/lib/calendar/availability"
 
 import { clockTime, dateTimeFormat } from "@/lib/utils/date/clock"
 
+type BookingWord = (
+  key: string,
+  options?: { defaultValue?: string; value0?: string | number; value1?: string | number; value2?: string | number },
+) => string
+
+const SHORT_WEEKDAY_KEYS: Record<string, string> = { Sun: "weekdaySun", Mon: "weekdayMon", Tue: "weekdayTue", Wed: "weekdayWed", Thu: "weekdayThu", Fri: "weekdayFri", Sat: "weekdaySat" }
+const LONG_WEEKDAY_KEYS: Record<string, string> = { Sunday: "sunday", Monday: "monday", Tuesday: "tuesday", Wednesday: "wednesday", Thursday: "thursday", Friday: "friday", Saturday: "saturday" }
+const SHORT_MONTH_KEYS: Record<string, string> = {
+  Jan: "dateMonthJan",
+  Feb: "dateMonthFeb",
+  Mar: "dateMonthMar",
+  Apr: "dateMonthApr",
+  May: "dateMonthMay",
+  Jun: "dateMonthJun",
+  Jul: "dateMonthJul",
+  Aug: "dateMonthAug",
+  Sep: "dateMonthSep",
+  Oct: "dateMonthOct",
+  Nov: "dateMonthNov",
+  Dec: "dateMonthDec",
+}
+const LONG_MONTH_KEYS: Record<string, string> = {
+  January: "dateMonthFullJan",
+  February: "dateMonthFullFeb",
+  March: "dateMonthFullMar",
+  April: "dateMonthFullApr",
+  May: "dateMonthFullMay",
+  June: "dateMonthFullJun",
+  July: "dateMonthFullJul",
+  August: "dateMonthFullAug",
+  September: "dateMonthFullSep",
+  October: "dateMonthFullOct",
+  November: "dateMonthFullNov",
+  December: "dateMonthFullDec",
+}
+
 // ----------------------------------------------------------------------------
 // Words for a moment, in the visitor's zone.
 // ----------------------------------------------------------------------------
@@ -26,20 +62,43 @@ export function parts(iso: string, tz: string, opts: Intl.DateTimeFormatOptions)
 }
 
 /** "Thu 15 Oct", the day in the button. */
-export function shortDay(iso: string, tz: string): string {
+export function shortDay(iso: string, tz: string, t?: BookingWord): string {
   const p = parts(iso, tz, { weekday: "short", day: "numeric", month: "short" })
-  return `${p("weekday")} ${p("day")} ${p("month")}`
+  const weekday = p("weekday")
+  const day = p("day")
+  const month = p("month")
+  const english = `${weekday} ${day} ${month}`
+  if (!t) return english
+  return t("bookingShortDay", {
+    defaultValue: english,
+    value0: t(SHORT_WEEKDAY_KEYS[weekday] ?? "", { defaultValue: weekday }),
+    value1: day,
+    value2: t(SHORT_MONTH_KEYS[month] ?? "", { defaultValue: month }),
+  })
 }
 
 /** "Thursday 15 October". */
-export function longDay(iso: string, tz: string): string {
+export function longDay(iso: string, tz: string, t?: BookingWord): string {
   const p = parts(iso, tz, { weekday: "long", day: "numeric", month: "long" })
-  return `${p("weekday")} ${p("day")} ${p("month")}`
+  const weekday = p("weekday")
+  const day = p("day")
+  const month = p("month")
+  const english = `${weekday} ${day} ${month}`
+  if (!t) return english
+  return t("bookingLongDay", {
+    defaultValue: english,
+    value0: t(LONG_WEEKDAY_KEYS[weekday] ?? "", { defaultValue: weekday }),
+    value1: day,
+    value2: t(LONG_MONTH_KEYS[month] ?? "", { defaultValue: month }),
+  })
 }
 
 /** The button's words: "Book Thu 15 Oct, 10:30". */
-export function bookLabel(slot: Slot, tz: string, h24: boolean): string {
-  return `Book ${shortDay(slot.start, tz)}, ${slotTime(slot.start, tz, h24)}`
+export function bookLabel(slot: Slot, tz: string, h24: boolean, t?: BookingWord): string {
+  const day = shortDay(slot.start, tz, t)
+  const time = slotTime(slot.start, tz, h24)
+  const english = `Book ${day}, ${time}`
+  return t ? t("bookingBookButton", { defaultValue: english, value0: day, value1: time }) : english
 }
 
 // Zones as people know them live in lib/utils/zones (the Event Form picks from

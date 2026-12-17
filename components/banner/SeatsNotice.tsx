@@ -1,5 +1,7 @@
 "use client"
 
+import { useTranslation } from "@/lib/utils/i18n"
+
 // The free plan filling up, said to an admin before an invitation is refused
 // (SHELL-15): once from 80 % and once when full, each dismissed for good in
 // this browser, with the way past the limit. A chunk of its own, drawn for
@@ -27,6 +29,7 @@ function dismissedAt(key: string): boolean {
 }
 
 export function SeatsNotice() {
+  const { t: i18nT } = useTranslation()
   const { known, used, limit, upgradeUrl } = usePlan({ quiet: true })
   const bucket = known ? seatsBucket(used, limit) : 0
   const key = keyOf(limit, bucket)
@@ -36,7 +39,13 @@ export function SeatsNotice() {
   return (
     <NoticeBar
       tone="brand"
-      lead={left === 0 ? "No places left on the free plan." : `${left} ${left === 1 ? "place" : "places"} left on the free plan.`}
+      lead={
+        left === 0
+          ? i18nT("noPlacesLeftFreePlan")
+          : left === 1
+            ? i18nT("seatOneLeftFree")
+            : i18nT("seatsLeftFree", { value0: left })
+      }
       action={
         upgradeUrl ? (
           <a href={upgradeUrl} target="_blank" rel="noopener noreferrer" className={noticeActionClass}>

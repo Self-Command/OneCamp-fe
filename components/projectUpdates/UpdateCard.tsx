@@ -62,6 +62,7 @@ export function UpdateCard({
   const [confirming, setConfirming] = useState(false)
   const edited = Date.parse(update.updated_at) - Date.parse(update.created_at) > 60_000
   const [more, setMore] = useState(false)
+  const nounWord = i18nT(noun === "check-in" ? "nounCheckIn" : "nounUpdate", { defaultValue: noun })
   return (
     <article
       data-update-variant={variant}
@@ -83,8 +84,8 @@ export function UpdateCard({
         <p className="min-w-0 text-xs text-muted-foreground">
           <span className="font-medium text-foreground">{update.author_name}</span>
           {" · "}
-          <time dateTime={update.created_at} title={fullDateTime(new Date(update.created_at))}>
-            {daysAgo(update.created_at, now)}
+          <time dateTime={update.created_at} title={fullDateTime(new Date(update.created_at), i18nT)}>
+            {daysAgo(update.created_at, now, i18nT)}
           </time>
           {edited && i18nT("edited3")}
         </p>
@@ -106,7 +107,7 @@ export function UpdateCard({
           >
             {confirming ? (
               <>
-                <span className="text-xs text-muted-foreground">{i18nT("deleteThis")}{" "}{noun}?</span>
+                <span className="text-xs text-muted-foreground">{i18nT("deleteThisNamed", { value0: nounWord })}</span>
                 <Button size="sm" variant="ghost" className="h-7" onClick={() => setConfirming(false)}>
                   {i18nT("keep")}</Button>
                 <Button size="sm" variant="destructive" className="h-7" onClick={onDelete}>
@@ -115,12 +116,12 @@ export function UpdateCard({
             ) : (
               <>
                 {canEdit && (
-                  <Button size="icon" variant="ghost" className="h-7 w-7" aria-label={i18nT("editThe", { value0: (noun) })} onClick={onEdit}>
+                  <Button size="icon" variant="ghost" className="h-7 w-7" aria-label={i18nT("editTheNamed", { value0: nounWord })} onClick={onEdit}>
                     <Pencil className="h-3.5 w-3.5" />
                   </Button>
                 )}
                 {canDelete && (
-                  <Button size="icon" variant="ghost" className="h-7 w-7" aria-label={i18nT("deleteThe", { value0: (noun) })} onClick={() => setConfirming(true)}>
+                  <Button size="icon" variant="ghost" className="h-7 w-7" aria-label={i18nT("deleteTheNamed", { value0: nounWord })} onClick={() => setConfirming(true)}>
                     <Trash2 className="h-3.5 w-3.5" />
                   </Button>
                 )}

@@ -4,6 +4,10 @@
 
 import type { BookingAnswer, BookingQuestion, QuestionKind } from "@/lib/booking/questionTypes"
 
+type QuestionWord = (key: string, options?: { defaultValue?: string; value0?: string | number }) => string
+const say = (t: QuestionWord | undefined, key: string, english: string, value0?: string | number) =>
+  t ? t(key, { defaultValue: english, ...(value0 === undefined ? {} : { value0 }) }) : english
+
 export const MAX_QUESTIONS = 10
 export const MAX_OPTIONS = 10
 const LABEL_MAX = 200
@@ -23,18 +27,26 @@ export interface QuestionProblems {
 }
 
 /** What is wrong with a question, field by field; {} when nothing is. */
-export function questionProblems(q: BookingQuestion): QuestionProblems {
+export function questionProblems(q: BookingQuestion, t?: QuestionWord): QuestionProblems {
   const out: QuestionProblems = {}
   const label = q.label.trim()
-  if (!label) out.label = "Add the question."
-  else if (chars(label) > LABEL_MAX) out.label = `Keep the question to ${LABEL_MAX} characters.`
+  if (!label) out.label = say(t, "bookingAddQuestion", "Add the question.")
+  else if (chars(label) > LABEL_MAX) {
+    out.label = say(t, "bookingQuestionMax", `Keep the question to ${LABEL_MAX} characters.`, LABEL_MAX)
+  }
   if (q.kind !== "choice") return out
   const options = q.options ?? []
-  const each = options.map((o) => (!o.trim() ? "Add the option, or remove it." : chars(o.trim()) > OPTION_MAX ? `Keep the option to ${OPTION_MAX} characters.` : undefined))
+  const each = options.map((o) =>
+    !o.trim()
+      ? say(t, "bookingAddOption", "Add the option, or remove it.")
+      : chars(o.trim()) > OPTION_MAX
+        ? say(t, "bookingOptionMax", `Keep the option to ${OPTION_MAX} characters.`, OPTION_MAX)
+        : undefined,
+  )
   if (each.some(Boolean)) out.option = each
   const named = options.map((o) => o.trim().toLowerCase()).filter(Boolean)
-  if (options.length < 2) out.options = "Give it at least two options."
-  else if (new Set(named).size < named.length) out.options = "Each option has to be different."
+  if (options.length < 2) out.options = say(t, "bookingAtLeastTwoOptions", "Give it at least two options.")
+  else if (new Set(named).size < named.length) out.options = say(t, "bookingOptionsDifferent", "Each option has to be different.")
   return out
 }
 
@@ -59,13 +71,17 @@ export function moved<T>(list: T[], i: number, by: -1 | 1): T[] {
 }
 
 /** What is wrong with a guest's answer to `q`, or undefined. */
-export function answerProblem(q: BookingQuestion, raw: string): string | undefined {
+export function answerProblem(q: BookingQuestion, raw: string, t?: QuestionWord): string | undefined {
   const answer = raw.trim()
-  if (!answer) return q.required ? "Add an answer." : undefined
+  if (!answer) return q.required ? say(t, "bookingAddAnswer", "Add an answer.") : undefined
   const max = ANSWER_MAX[q.kind]
-  if (max && chars(answer) > max) return `Keep it to ${max.toLocaleString("en-US")} characters.`
-  if (q.kind === "choice" && !(q.options ?? []).includes(answer)) return "Pick one of the options."
-  if (q.kind === "phone" && (!PHONE.test(answer) || (answer.match(/\d/g)?.length ?? 0) < 6)) return "That phone number doesn't look right."
+  if (max && chars(answer) > max) {
+    return say(t, "bookingAnswerMax", `Keep it to ${max.toLocaleString("en-US")} characters.`, max.toLocaleString("en-US"))
+  }
+  if (q.kind === "choice" && !(q.options ?? []).includes(answer)) return say(t, "bookingPickOption", "Pick one of the options.")
+  if (q.kind === "phone" && (!PHONE.test(answer) || (answer.match(/\d/g)?.length ?? 0) < 6)) {
+    return say(t, "bookingPhoneInvalid", "That phone number doesn't look right.")
+  }
   return undefined
 }
 

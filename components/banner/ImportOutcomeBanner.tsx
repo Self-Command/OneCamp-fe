@@ -36,14 +36,36 @@ const ImportInviteDialog = dynamic(
 )
 
 /** What the banner says about one import. Pure. */
-export function outcomeText(o: ImportOutcome): string {
+type ImportWord = (key: string, options?: { defaultValue?: string; value0?: string | number; value1?: string | number }) => string
+
+export function outcomeText(o: ImportOutcome, t?: ImportWord): string {
   const what = `Your ${importProviderLabel(o.provider)} import of ${o.label}`
+  const saidWhat = t ? t("importOutcomeWhat", { defaultValue: what, value0: importProviderLabel(o.provider), value1: o.label }) : what
   if (o.status === "failed") {
     const why = (o.error ?? "").trim()
-    return why ? `${what} stopped: ${/[.!?]$/.test(why) ? why : `${why}.`}` : `${what} stopped.`
+    const reason = /[.!?]$/.test(why) ? why : `${why}.`
+    return why
+      ? t
+        ? t("importOutcomeStoppedReason", { defaultValue: `${what} stopped: ${reason}`, value0: saidWhat, value1: reason })
+        : `${what} stopped: ${reason}`
+      : t
+        ? t("importOutcomeStopped", { defaultValue: `${what} stopped.`, value0: saidWhat })
+        : `${what} stopped.`
   }
-  const items = o.items_imported > 0 ? `: ${o.items_imported.toLocaleString()} ${o.items_imported === 1 ? "item" : "items"} came across.` : "."
-  return `${what} finished${items}`
+  if (o.items_imported > 0) {
+    const items = t
+      ? t(o.items_imported === 1 ? "importOutcomeOneItem" : "importOutcomeManyItems", {
+          defaultValue: `${o.items_imported.toLocaleString()} ${o.items_imported === 1 ? "item" : "items"} came across.`,
+          value0: o.items_imported.toLocaleString(),
+        })
+      : `${o.items_imported.toLocaleString()} ${o.items_imported === 1 ? "item" : "items"} came across.`
+    return t
+      ? t("importOutcomeFinishedWithItems", { defaultValue: `${what} finished: ${items}`, value0: saidWhat, value1: items })
+      : `${what} finished: ${items}`
+  }
+  return t
+    ? t("importOutcomeFinished", { defaultValue: `${what} finished.`, value0: saidWhat })
+    : `${what} finished.`
 }
 
 export function ImportOutcomeBanner({ isAdmin }: { isAdmin?: boolean }) {
@@ -103,7 +125,10 @@ export function ImportOutcomeBanner({ isAdmin }: { isAdmin?: boolean }) {
           action={
             outcome.status === "completed" && outcome.people_to_invite > 0 ? (
               <button type="button" className={noticeActionClass} onClick={() => setInviting(outcome)}>
-                {i18nT("inviteThe")}{" "}{outcome.people_to_invite} {outcome.people_to_invite === 1 ? "person" : "people"} {i18nT("whoCameAcross")}</button>
+                {outcome.people_to_invite === 1
+                  ? i18nT("inviteImportOne")
+                  : i18nT("inviteImportMany", { value0: outcome.people_to_invite })}
+              </button>
             ) : (
               <Link href="/app/admin?tab=import" className={noticeActionClass}>
                 {outcome.status === "failed" ? i18nT("openImports") : i18nT("seeImports")}
@@ -111,7 +136,7 @@ export function ImportOutcomeBanner({ isAdmin }: { isAdmin?: boolean }) {
             )
           }
         >
-          {outcomeText(outcome)}
+          {outcomeText(outcome, i18nT)}
           {outcomes.length > 1 && <span className="text-ink-3"> {i18nT("and3")}{" "}{outcomes.length - 1} {i18nT("more2")}</span>}
         </NoticeBar>
       )}

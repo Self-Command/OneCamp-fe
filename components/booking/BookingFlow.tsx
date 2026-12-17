@@ -24,7 +24,7 @@ import { cn } from "@/lib/utils/helpers/cn"
 import { andList } from "@/lib/utils/andList"
 import { bookSlot, type Booked, type PublicBookingPage } from "@/services/bookingService"
 import { lazyPiece } from "@/lib/lazy/lazyPiece"
-import { retryingText } from "@/services/publicApi"
+import { retryingWords } from "@/services/publicApi"
 import { readsTwelveHour } from "@/lib/utils/date/clock"
 import { bookLabel, shortDay, slotTime } from "@/components/booking/bookingTime"
 import { DayAndTimes, TimeZoneButton, useSlotPicker } from "@/components/booking/slotPicker"
@@ -165,16 +165,16 @@ export function BookingFlow({ slug }: { slug: string }) {
   }, [])
 
   React.useEffect(() => {
-    if (page) document.title = `${page.title} with ${page.owner_name}`
-  }, [page])
+    if (page) document.title = i18nT("bookingPageTitle", { value0: page.title, value1: page.owner_name })
+  }, [page, i18nT])
 
   if (state === "missing") {
-    return <PublicGone surface="booking" noun="booking page" detail="The link may be wrong, or its owner has turned it off." />
+    return <PublicGone surface="booking" noun="booking page" detail={i18nT("bookingLinkWrongOrOff")} />
   }
   if (state === "error") {
     return <PublicGone surface="booking" noun="booking page" kind="failed" onRetry={() => window.location.reload()} />
   }
-  if (state === "loading" || !page) return <BookingSkeleton label={trouble ? retryingText[trouble] : undefined} />
+  if (state === "loading" || !page) return <BookingSkeleton label={trouble ? retryingWords(trouble, i18nT) : undefined} />
 
   const step: 1 | 2 | 3 | 4 = booked ? 4 : slot ? 3 : picker.day ? 2 : 1
 
@@ -265,18 +265,20 @@ function HostAside({
         </span>
         <div className="min-w-0">
           <p className="text-ui font-medium text-ink-2">{page.owner_name}</p>
-          {!!page.host_names?.length && <p className="text-ui-sm text-ink-3">with {andList(page.host_names)}</p>}
+          {!!page.host_names?.length && (
+            <p className="text-ui-sm text-ink-3">{i18nT("bookingWithHosts", { value0: andList(page.host_names, i18nT) })}</p>
+          )}
           <h1 className="text-title-2 text-ink [text-wrap:balance] sm:mt-1">{page.title}</h1>
         </div>
       </div>
       <div className="flex flex-col gap-1.5 text-ui-sm text-ink-2 max-sm:flex-row max-sm:gap-3">
         <span className="inline-flex items-center gap-2 tabular-nums">
-          <Clock className="size-4 text-ink-3" aria-hidden="true" /> {page.duration_minutes} min
+          <Clock className="size-4 text-ink-3" aria-hidden="true" /> {i18nT("durationMinutes", { value0: page.duration_minutes })}
         </span>
         {slot ? (
           <span className="content-rise inline-flex items-center gap-2 font-medium text-ink tabular-nums" data-chosen-time="">
             <CalendarDays className="size-4 text-ink-3" aria-hidden="true" />
-            {shortDay(slot.start, tz)} · {slotTime(slot.start, tz, h24)} – {slotTime(slot.end, tz, h24)}
+            {shortDay(slot.start, tz, i18nT)} · {slotTime(slot.start, tz, h24)} – {slotTime(slot.end, tz, h24)}
           </span>
         ) : null}
       </div>
@@ -340,17 +342,17 @@ function GuestForm({
   const [answers, setAnswers] = React.useState<Record<string, string>>({})
   const [errors, setErrors] = React.useState<{ name?: string; email?: string; answers?: Record<string, string> }>({})
   const [failed, setFailed] = React.useState("")
-  const first = (page.owner_name || "").split(/\s+/)[0] || "they"
+  const first = (page.owner_name || "").split(/\s+/)[0] || i18nT("bookingThey")
 
   const submit = async (e?: React.FormEvent) => {
     e?.preventDefault()
     const errs: typeof errors = {}
-    if (!name.trim()) errs.name = "Add your name."
-    if (!EMAIL.test(email.trim())) errs.email = email.trim() ? "That email doesn't look right." : "Add your email."
+    if (!name.trim()) errs.name = i18nT("bookingNameRequired")
+    if (!EMAIL.test(email.trim())) errs.email = email.trim() ? i18nT("bookingEmailInvalid") : i18nT("bookingEmailRequired")
     // The questions' own checks, said first (with no chunk, the server says them).
     const questions = page.questions ?? []
     const asked = questions.length ? await loadQuestions().catch(() => null) : null
-    const problems = asked?.answerProblems(questions, answers)
+    const problems = asked?.answerProblems(questions, answers, i18nT)
     if (problems) errs.answers = problems
     setErrors(errs)
     if (errs.name || errs.email || errs.answers) return
@@ -363,10 +365,10 @@ function GuestForm({
     // A refusal in the server's words: a bad field, or too many bookings from
     // here; and a retry in them too: a calendar it couldn't check (503).
     if ((res.status === 400 || res.status === 429 || res.status === 503) && res.msg) {
-      setFailed(res.status === 503 ? `${res.msg} Your details are kept.` : res.msg)
+      setFailed(res.status === 503 ? i18nT("bookingFailedDetailsKeptReason", { value0: res.msg }) : res.msg)
       return
     }
-    setFailed("Couldn't book. Your details are kept.")
+    setFailed(i18nT("bookingFailedDetailsKept"))
   }
 
   const field = "h-9 w-full rounded-lg bg-raised px-3 text-ui text-ink shadow-e1 outline-none placeholder:text-ink-3 focus-visible:focus-halo aria-[invalid=true]:ring-1 aria-[invalid=true]:ring-destructive max-sm:h-11 max-sm:text-base"
@@ -397,7 +399,8 @@ function GuestForm({
       ) : null}
       <div className="grid gap-1.5">
         <label htmlFor="g-note" className="text-ui-sm font-medium text-ink-2">
-          {i18nT("anything")}{" "}{first} {i18nT("shouldKnow")}{" "}<span className="font-normal text-ink-3">{i18nT("optional2")}</span>
+          {i18nT("bookingAnythingFirstShouldKnow", { value0: first })}{" "}
+          <span className="font-normal text-ink-3">{i18nT("optional2")}</span>
         </label>
         <textarea id="g-note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} className={area} />
       </div>
@@ -412,7 +415,7 @@ function GuestForm({
       ) : null}
       <div ref={foot} className="flex flex-col gap-2 max-sm:sticky max-sm:bottom-0 max-sm:z-10 max-sm:-mx-5 max-sm:bg-sheet max-sm:px-5 max-sm:pb-[max(12px,env(safe-area-inset-bottom))] max-sm:pt-3 max-sm:shadow-e2">
         <Button type="submit" busy={busy} className="h-10 w-full max-sm:h-12" data-book-button="">
-          {bookLabel(slot, tz, h24)}
+          {bookLabel(slot, tz, h24, i18nT)}
         </Button>
         <p className="text-center text-meta text-ink-3">{i18nT("byBookingYouAgreeTo")}</p>
       </div>

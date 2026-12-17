@@ -8,6 +8,12 @@ import { displayNameOf, matchesPerson } from "@/lib/personName"
 import type { Ending, Health } from "@/lib/projectUpdates"
 import { daysSince } from "@/lib/utils/relativeTime"
 import { localDay } from "@/lib/utils/timeZone"
+import { shortDate } from "@/lib/utils/date/dateWords"
+
+type GoalWord = (
+  key: string,
+  options?: { defaultValue?: string; value0?: string | number; value1?: string | number; value2?: string | number; value3?: string | number },
+) => string
 
 export type Measure = "projects" | "subgoals" | "number"
 export type GoalStatus = "open" | Ending
@@ -96,10 +102,28 @@ export interface GoalInput {
   project_uuids?: string[]
 }
 
-export const MEASURES: { value: Measure; label: string; hint: string }[] = [
-  { value: "projects", label: "Its projects", hint: "How much of the work in the projects serving it is done, each project counting the same." },
-  { value: "subgoals", label: "Its sub-goals", hint: "The average of the goals under it." },
-  { value: "number", label: "A number", hint: "A number you move as it changes: customers, revenue, hours, a score. It can go down, too." },
+export const MEASURES: { value: Measure; label: string; labelKey: string; hint: string; hintKey: string }[] = [
+  {
+    value: "projects",
+    label: "Its projects",
+    labelKey: "goalMeasureProjectsLabel",
+    hint: "How much of the work in the projects serving it is done, each project counting the same.",
+    hintKey: "goalMeasureProjectsHint",
+  },
+  {
+    value: "subgoals",
+    label: "Its sub-goals",
+    labelKey: "goalMeasureSubgoalsLabel",
+    hint: "The average of the goals under it.",
+    hintKey: "goalMeasureSubgoalsHint",
+  },
+  {
+    value: "number",
+    label: "A number",
+    labelKey: "goalMeasureNumber",
+    hint: "A number you move as it changes: customers, revenue, hours, a score. It can go down, too.",
+    hintKey: "goalMeasureNumberHint",
+  },
 ]
 
 /** A check-in is due once the last is two weeks old (as on the server). */
@@ -128,19 +152,35 @@ const wordUnit = (unit?: string) => !!unit && unit !== "%" && !CURRENCY_SIGN.tes
 /** Whether a number goal counts down: a faster reply, fewer open bugs. Pure. */
 const countsDown = (g: NumberGoal) => g.start_value !== undefined && g.target_value !== undefined && g.target_value < g.start_value
 
-export function measureLine(g: NumberGoal & Pick<GoalSummary, "projects" | "subgoals">): string {
+export function measureLine(g: NumberGoal & Pick<GoalSummary, "projects" | "subgoals">, t?: GoalWord): string {
+  const say = (key: string, english: string, values: { value0?: string | number; value1?: string | number } = {}) =>
+    t ? t(key, { defaultValue: english, ...values }) : english
   switch (g.measure) {
     case "number": {
-      if (g.current_value === undefined || g.target_value === undefined) return "A number"
+      if (g.current_value === undefined || g.target_value === undefined) return say("goalMeasureNumber", "A number")
       // Counting down, "of" would read backwards ("3.5 of 2 hours").
-      if (countsDown(g)) return `${amount(g.current_value, g.unit)} now, aiming for ${amount(g.target_value, g.unit)}`
+      if (countsDown(g)) {
+        const now = amount(g.current_value, g.unit)
+        const target = amount(g.target_value, g.unit)
+        return say("goalCountingDown", `${now} now, aiming for ${target}`, { value0: now, value1: target })
+      }
       // A word unit is said once ("410 of 500 teams"); a sign goes on both ("$2,000 of $5,000").
-      return `${amount(g.current_value, wordUnit(g.unit) ? "" : g.unit)} of ${amount(g.target_value, g.unit)}`
+      const current = amount(g.current_value, wordUnit(g.unit) ? "" : g.unit)
+      const target = amount(g.target_value, g.unit)
+      return say("goalMeasureOf", `${current} of ${target}`, { value0: current, value1: target })
     }
     case "projects":
-      return g.projects === 0 ? "No projects yet" : g.projects === 1 ? "1 project" : `${g.projects} projects`
+      return g.projects === 0
+        ? say("noProjectsYet", "No projects yet")
+        : g.projects === 1
+          ? say("goalOneProject", "1 project")
+          : say("goalProjectsCount", `${g.projects} projects`, { value0: g.projects })
     default:
-      return g.subgoals === 0 ? "No sub-goals yet" : g.subgoals === 1 ? "1 sub-goal" : `${g.subgoals} sub-goals`
+      return g.subgoals === 0
+        ? say("goalNoSubGoals", "No sub-goals yet")
+        : g.subgoals === 1
+          ? say("goalOneSubGoal", "1 sub-goal")
+          : say("goalSubGoalsCount", `${g.subgoals} sub-goals`, { value0: g.subgoals })
   }
 }
 
@@ -149,21 +189,32 @@ export function measureLine(g: NumberGoal & Pick<GoalSummary, "projects" | "subg
  * 320 to 500", "From the tasks done in the one project serving it", "The
  * average of its 3 sub-goals". Pure.
  */
-export function progressSource(g: NumberGoal & Pick<GoalSummary, "projects" | "subgoals">): string {
+export function progressSource(g: NumberGoal & Pick<GoalSummary, "projects" | "subgoals">, t?: GoalWord): string {
+  const say = (key: string, english: string, values: { value0?: string | number; value1?: string | number; value2?: string | number } = {}) =>
+    t ? t(key, { defaultValue: english, ...values }) : english
   switch (g.measure) {
     case "number": {
-      if (g.current_value === undefined || g.start_value === undefined || g.target_value === undefined) return "A number"
+      if (g.current_value === undefined || g.start_value === undefined || g.target_value === undefined) return say("goalMeasureNumber", "A number")
       const each = wordUnit(g.unit) ? "" : g.unit
-      return `${amount(g.current_value, g.unit)}, from ${amount(g.start_value, each)} ${countsDown(g) ? "down " : ""}to ${amount(g.target_value, wordUnit(g.unit) ? g.unit : each)}`
+      const current = amount(g.current_value, g.unit)
+      const start = amount(g.start_value, each)
+      const target = amount(g.target_value, wordUnit(g.unit) ? g.unit : each)
+      return countsDown(g)
+        ? say("goalProgressDown", `${current}, from ${start} down to ${target}`, { value0: current, value1: start, value2: target })
+        : say("goalProgressFrom", `${current}, from ${start} to ${target}`, { value0: current, value1: start, value2: target })
     }
     case "projects":
-      if (g.projects === 0) return "No project serves it yet"
-      if (g.projects === 1) return "From the tasks done in the one project serving it"
-      return `The average of the ${g.projects} projects serving it, each counting the same`
+      if (g.projects === 0) return say("goalProgressNoProject", "No project serves it yet")
+      if (g.projects === 1) return say("goalProgressOneProject", "From the tasks done in the one project serving it")
+      return say(
+        "goalProgressProjects",
+        `The average of the ${g.projects} projects serving it, each counting the same`,
+        { value0: g.projects },
+      )
     default:
-      if (g.subgoals === 0) return "No sub-goals yet"
-      if (g.subgoals === 1) return "From its one sub-goal"
-      return `The average of its ${g.subgoals} sub-goals`
+      if (g.subgoals === 0) return say("goalNoSubGoals", "No sub-goals yet")
+      if (g.subgoals === 1) return say("goalProgressOneSubGoal", "From its one sub-goal")
+      return say("goalProgressSubGoals", `The average of its ${g.subgoals} sub-goals`, { value0: g.subgoals })
   }
 }
 
@@ -183,11 +234,32 @@ export function paceGap(g: Pick<GoalSummary, "progress" | "expected" | "status">
  * "On pace" within five points, else "12 points ahead of its time" and, short,
  * "12 points ahead" (the list said "23 ahead", with no unit: PTC-35). Pure.
  */
-export function paceLine(gap: number | undefined, { short = false }: { short?: boolean } = {}): string | undefined {
+export function paceLine(
+  gap: number | undefined,
+  { short = false }: { short?: boolean } = {},
+  t?: GoalWord,
+): string | undefined {
   if (gap === undefined) return undefined
-  if (Math.abs(gap) < 5) return "On pace"
+  if (Math.abs(gap) < 5) return t ? t("goalOnPace", { defaultValue: "On pace" }) : "On pace"
   const n = Math.abs(gap)
-  return `${n} ${n === 1 ? "point" : "points"} ${gap > 0 ? "ahead" : "behind"}${short ? "" : gap > 0 ? " of its time" : " its time"}`
+  const ahead = gap > 0
+  const key = short
+    ? ahead
+      ? n === 1
+        ? "goalPointAheadShort"
+        : "goalPointsAheadShort"
+      : n === 1
+        ? "goalPointBehindShort"
+        : "goalPointsBehindShort"
+    : ahead
+      ? n === 1
+        ? "goalPointAheadLong"
+        : "goalPointsAheadLong"
+      : n === 1
+        ? "goalPointBehindLong"
+        : "goalPointsBehindLong"
+  const english = `${n} ${n === 1 ? "point" : "points"} ${ahead ? "ahead" : "behind"}${short ? "" : ahead ? " of its time" : " its time"}`
+  return t ? t(key, { defaultValue: english, value0: n }) : english
 }
 
 /** Whether whoever can check in should: an open goal with no check-in, or a two-week-old one. Pure. */
@@ -197,10 +269,11 @@ export function checkInDue(g: Pick<GoalSummary, "status" | "can_edit" | "checked
 }
 
 /** A goal date ("2026-12-31") as people read it: "31 Dec", with the year when it isn't this one. Pure. */
-export function dueLabel(day: string, now: Date = new Date()): string {
+export function dueLabel(day: string, now: Date = new Date(), t?: GoalWord): string {
   const [y, m, d] = day.split("-").map(Number)
   if (!y || !m || !d) return day
   const date = new Date(y, m - 1, d)
+  if (t) return shortDate(date, now, t)
   return date.toLocaleDateString("en-GB", y === now.getFullYear() ? { day: "numeric", month: "short" } : { day: "numeric", month: "short", year: "numeric" })
 }
 
@@ -283,6 +356,6 @@ export function filterGoals(goals: GoalSummary[], f: GoalFilter, me?: string): G
 }
 
 /** The owner's name, or that the account is gone. Pure. */
-export function ownerName(o: GoalOwner): string {
-  return displayNameOf(o) || "A former member"
+export function ownerName(o: GoalOwner, t?: GoalWord): string {
+  return displayNameOf(o) || (t ? t("aFormerMember", { defaultValue: "A former member" }) : "A former member")
 }

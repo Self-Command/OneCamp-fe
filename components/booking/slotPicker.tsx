@@ -14,10 +14,26 @@ import { ArrowRight, ChevronLeft, ChevronRight } from "@/lib/icons"
 import { dayKey, type Slot } from "@/lib/calendar/availability"
 import { cn } from "@/lib/utils/helpers/cn"
 import { getBookingPage, type PublicBookingPage } from "@/services/bookingService"
-import { publicTrouble, retryDelayMs, retryingText, type PublicTrouble } from "@/services/publicApi"
-import { formatFor, parts, slotTime } from "@/components/booking/bookingTime"
+import { publicTrouble, retryDelayMs, retryingWords, type PublicTrouble } from "@/services/publicApi"
+import { formatFor, parts, shortDay, slotTime } from "@/components/booking/bookingTime"
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+const WEEKDAY_KEYS = ["weekdayMon", "weekdayTue", "weekdayWed", "weekdayThu", "weekdayFri", "weekdaySat", "weekdaySun"]
+const WEEKDAY_LONG_KEYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"]
+const MONTH_LONG_KEYS = [
+  "dateMonthFullJan",
+  "dateMonthFullFeb",
+  "dateMonthFullMar",
+  "dateMonthFullApr",
+  "dateMonthFullMay",
+  "dateMonthFullJun",
+  "dateMonthFullJul",
+  "dateMonthFullAug",
+  "dateMonthFullSep",
+  "dateMonthFullOct",
+  "dateMonthFullNov",
+  "dateMonthFullDec",
+]
 const DAY_MS = 864e5
 
 /** The month a day key falls in: { y, m } with m from 0. */
@@ -27,7 +43,14 @@ const shiftMonth = (y: number, m: number, by: number) => {
   const d = new Date(Date.UTC(y, m + by, 1))
   return { y: d.getUTCFullYear(), m: d.getUTCMonth() }
 }
-const monthName = (y: number, m: number) => formatFor("en-GB", "UTC", { month: "long" }).format(new Date(Date.UTC(y, m, 1)))
+const monthName = (
+  y: number,
+  m: number,
+  t?: (key: string, options?: { defaultValue?: string }) => string,
+) => {
+  const english = formatFor("en-GB", "UTC", { month: "long" }).format(new Date(Date.UTC(y, m, 1)))
+  return t ? t(MONTH_LONG_KEYS[m], { defaultValue: english }) : english
+}
 
 /**
  * A booking page and its free times, month by month, with the day, the time
@@ -36,6 +59,7 @@ const monthName = (y: number, m: number) => formatFor("en-GB", "UTC", { month: "
  * page gone (CAL-BUG-14).
  */
 export function useSlotPicker(slug: string, tz: string) {
+  const { t: i18nT } = useTranslation()
   const [page, setPage] = React.useState<PublicBookingPage | null>(null)
   const [state, setState] = React.useState<"loading" | "ready" | "missing" | "error">("loading")
   const [slotsByStart, setSlotsByStart] = React.useState<Map<string, Slot>>(new Map())
@@ -182,7 +206,7 @@ export function useSlotPicker(slug: string, tz: string) {
       setTries((n) => n + 1)
     },
     loading: !loadedMonths.has(shownKey),
-    note: monthTrouble ? retryingText[monthTrouble] : undefined,
+    note: monthTrouble ? retryingWords(monthTrouble, i18nT) : undefined,
     canPrev: shown.y * 12 + shown.m > thisMonth.y * 12 + thisMonth.m,
     canNext: shown.y * 12 + shown.m < lastMonth.y * 12 + lastMonth.m,
     goMonth: (by: 1 | -1) => {
@@ -206,7 +230,7 @@ export function DayAndTimes({
   onH24,
   phoneZone,
   onNext,
-  next = "Next",
+  next,
 }: {
   picker: ReturnType<typeof useSlotPicker>
   tz: string
@@ -217,6 +241,8 @@ export function DayAndTimes({
   onNext: (s: Slot) => void
   next?: string
 }) {
+  const { t: i18nT } = useTranslation()
+  const nextLabel = next ?? i18nT("next")
   return (
     <div className="flex min-w-0 flex-1 flex-col min-[65.5rem]:flex-row" data-day-and-times="">
       <MonthGrid
@@ -250,7 +276,7 @@ export function DayAndTimes({
           taken={p.taken}
           onSplit={p.setSplit}
           onNext={onNext}
-          next={next}
+          next={nextLabel}
         />
       ) : null}
     </div>
@@ -352,7 +378,7 @@ function MonthGrid({
     <section className="min-w-0 px-5 pb-5 pt-2 sm:px-6 sm:pb-7 sm:pt-7 min-[65.5rem]:w-[30rem] min-[65.5rem]:shrink-0" aria-label={i18nT("pickADay")}>
       <div className="flex items-center justify-between">
         <h2 className="text-heading font-semibold text-ink tabular-nums" aria-live="polite">
-          {monthName(y, m)} {y}
+          {i18nT("bookingMonthYear", { value0: monthName(y, m, i18nT), value1: y })}
         </h2>
         {/* A touch group (app/phone.css F3b): under a finger the arrows stand
             apart, or a tap on Previous's edge went to Next. */}
@@ -366,9 +392,9 @@ function MonthGrid({
         </div>
       </div>
       <div className="mt-4 grid grid-cols-7 gap-1" aria-hidden="true">
-        {WEEKDAYS.map((d) => (
+        {WEEKDAYS.map((d, i) => (
           <span key={d} className="text-center text-micro font-medium text-ink-3">
-            {d}
+            {i18nT(WEEKDAY_KEYS[i], { defaultValue: d })}
           </span>
         ))}
       </div>
@@ -377,7 +403,7 @@ function MonthGrid({
           key={`${y}-${m}`}
           ref={gridRef}
           role="grid"
-          aria-label={`${monthName(y, m)} ${y}`}
+          aria-label={i18nT("bookingMonthYear", { value0: monthName(y, m, i18nT), value1: y })}
           onKeyDown={onKeyDown}
           className={cn("grid grid-cols-7 gap-1", dir > 0 ? "content-period-next" : "content-period-prev")}
         >
@@ -399,7 +425,16 @@ function MonthGrid({
                 aria-disabled={!open || undefined}
                 aria-pressed={isSel || undefined}
                 aria-current={isToday ? "date" : undefined}
-                aria-label={`${formatFor("en-GB", "UTC", { weekday: "long", day: "numeric", month: "long" }).format(new Date(k + "T12:00:00Z"))}${open ? `, ${slots!.length} ${slots!.length === 1 ? "time" : "times"}` : ", no times"}`}
+                aria-label={
+                  open
+                    ? slots!.length === 1
+                      ? i18nT("bookingDayOneTime", { value0: shortDay(k + "T12:00:00Z", "UTC", i18nT) })
+                      : i18nT("bookingDayManyTimes", {
+                          value0: shortDay(k + "T12:00:00Z", "UTC", i18nT),
+                          value1: slots!.length,
+                        })
+                    : i18nT("bookingDayNoTimes", { value0: shortDay(k + "T12:00:00Z", "UTC", i18nT) })
+                }
                 tabIndex={open && k === roving ? 0 : -1}
                 onClick={() => open && onPick(k)}
                 className={cn(
@@ -438,7 +473,7 @@ function MonthGrid({
         {!loading && available.length === 0 ? (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
             <div className="content-pop-in pointer-events-auto inline-flex items-center gap-2 rounded-[18px] bg-raised py-1.5 pl-3.5 pr-1.5 text-ui-sm text-ink-2 shadow-e1">
-              {i18nT("noFreeTimesIn")}{" "}{monthName(y, m)}
+              {i18nT("noFreeTimesIn")}{" "}{monthName(y, m, i18nT)}
               {canNext ? (
                 <Button variant="ghost" size="sm" className="h-7 gap-1 px-2 text-ink" onClick={() => onMonth(1)}>
                   {i18nT("nextMonth")}{" "}<ArrowRight className="size-3.5" aria-hidden="true" />
@@ -456,9 +491,9 @@ function MonthGrid({
 // K04. The times, with the confirm split.
 // ----------------------------------------------------------------------------
 
-function partOfDay(iso: string, tz: string): "Morning" | "Afternoon" | "Evening" {
+function partOfDay(iso: string, tz: string): "morning" | "afternoon" | "evening" {
   const h = Number(parts(iso, tz, { hour: "numeric", hourCycle: "h23" })("hour"))
-  return h < 12 ? "Morning" : h < 17 ? "Afternoon" : "Evening"
+  return h < 12 ? "morning" : h < 17 ? "afternoon" : "evening"
 }
 
 function SlotColumn({
@@ -487,8 +522,12 @@ function SlotColumn({
     const { t: i18nT } = useTranslation();
   
   const at = new Date(key + "T12:00:00Z")
-  const weekday = formatFor("en-GB", "UTC", { weekday: "long" }).format(at)
-  const monthWord = formatFor("en-GB", "UTC", { month: "long" }).format(at)
+  const weekday = i18nT(WEEKDAY_LONG_KEYS[at.getUTCDay()], {
+    defaultValue: formatFor("en-GB", "UTC", { weekday: "long" }).format(at),
+  })
+  const monthWord = i18nT(MONTH_LONG_KEYS[at.getUTCMonth()], {
+    defaultValue: formatFor("en-GB", "UTC", { month: "long" }).format(at),
+  })
   const grouped = slots.length > 8
   let lastGroup = ""
   const takenSlot = taken ? slots.find((s) => s.start === taken) : undefined
@@ -537,7 +576,11 @@ function SlotColumn({
               const time = slotTime(s.start, tz, h24)
               return (
                 <React.Fragment key={s.start}>
-                  {header ? <li className="pt-1 text-micro font-medium text-ink-3 max-[65.5rem]:col-span-3">{group}</li> : null}
+                  {header ? (
+                    <li className="pt-1 text-micro font-medium text-ink-3 max-[65.5rem]:col-span-3">
+                      {i18nT(group === "morning" ? "bookingMorning" : group === "afternoon" ? "bookingAfternoon" : "bookingEvening")}
+                    </li>
+                  ) : null}
                   <li
                     className={cn("content-rise flex h-10 gap-1.5 max-sm:h-11", isSplit && "max-[65.5rem]:col-span-3")}
                     style={{ animationDelay: `${Math.min(i * 12, 150)}ms` }}

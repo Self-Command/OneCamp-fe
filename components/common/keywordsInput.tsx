@@ -31,7 +31,7 @@ export function KeywordsInput({
   value,
   onChange,
   id,
-  placeholder = "Type a word and press Enter…",
+  placeholder,
   maxLength = 80,
   minLength,
   max,
@@ -89,7 +89,11 @@ export function KeywordsInput({
               add()
             }
           }}
-          placeholder={full ? i18nT("youCanKeepUpTo", { value0: (max) }) : placeholder}
+          placeholder={
+            full
+              ? i18nT("youCanKeepUpTo", { value0: (max) })
+              : placeholder ?? i18nT("keywordPlaceholder", { defaultValue: "Type a word and press Enter…" })
+          }
           autoComplete="off"
           maxLength={maxLength}
           disabled={disabled || full}
@@ -110,18 +114,19 @@ export function KeywordsInput({
       {value.length > 0 && (
         <ul className="flex flex-wrap gap-1.5" aria-label={i18nT("keywordsKept")}>
           {value.map((kw) => {
-            const state = unsaved?.includes(kw) ? "Not saved" : saving?.includes(kw) ? "Saving…" : ""
+            const state = unsaved?.includes(kw) ? "unsaved" : saving?.includes(kw) ? "saving" : ""
+            const stateText = state === "unsaved" ? i18nT("notSaved") : state === "saving" ? i18nT("saving") : ""
             return (
               <li
                 key={kw}
-                aria-busy={state === "Saving…" || undefined}
+                aria-busy={state === "saving" || undefined}
                 className={cn(
                   "inline-flex items-center gap-1 rounded-md bg-muted py-1 pl-2 pr-1 text-xs",
-                  state === "Not saved" && "border border-dashed border-destructive/60 bg-transparent",
+                  state === "unsaved" && "border border-dashed border-destructive/60 bg-transparent",
                 )}
               >
                 {kw}
-                {state && <span className={cn("text-3xs", state === "Not saved" ? "text-danger-ink" : "text-ink-3")}>{state}</span>}
+                {stateText && <span className={cn("text-3xs", state === "unsaved" ? "text-danger-ink" : "text-ink-3")}>{stateText}</span>}
                 <button
                   type="button"
                   aria-label={i18nT("removeKeyword", { value0: (kw) })}

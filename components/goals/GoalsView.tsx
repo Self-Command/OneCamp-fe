@@ -44,7 +44,7 @@ function Standing({ goal, now }: { goal: GoalSummary; now: number }) {
   
   if (goal.status !== "open") return <HealthWord health={goal.status} />
   if (checkInDue(goal, now)) {
-    return <span className="whitespace-nowrap text-xs font-[510] text-warning-ink">{goal.health ? "Check-in due" : i18nT("noCheckInYet")}</span>
+    return <span className="whitespace-nowrap text-xs font-[510] text-warning-ink">{goal.health ? i18nT("checkInDueLabel") : i18nT("noCheckInYet")}</span>
   }
   if (!goal.health) return <span className="whitespace-nowrap text-xs text-ink-3">{i18nT("noCheckInYet")}</span>
   // The owner's word at the last check-in, which may differ from the pace the
@@ -64,10 +64,10 @@ function Line({ goal, today, className }: { goal: GoalSummary; today: string; cl
   const late = overdue(goal, today)
   return (
     <span className={cn("text-xs text-ink-3", className)}>
-      {measureLine(goal)}
+      {measureLine(goal, i18nT)}
       {" · "}
       <span className={cn(late && "font-medium text-danger-ink")}>
-        {late ? i18nT("wasDue2") : "due"} {dueLabel(goal.due_date)}
+        {late ? i18nT("wasDue2") : i18nT("goalDueLower")} {dueLabel(goal.due_date, new Date(), i18nT)}
       </span>
     </span>
   )
@@ -258,7 +258,7 @@ export function GoalsView({ compact }: { compact: boolean }) {
           </PopoverContent>
         </Popover>
         {chips.map((c) => (
-          <Chip key={c.key} onRemove={c.clear} removeLabel={`Remove ${c.text}`} className="h-6 [animation:work-pop-in_180ms_var(--ease-out)_both]">
+          <Chip key={c.key} onRemove={c.clear} removeLabel={i18nT("remove2", { value0: c.text })} className="h-6 [animation:work-pop-in_180ms_var(--ease-out)_both]">
             {c.text}
           </Chip>
         ))}

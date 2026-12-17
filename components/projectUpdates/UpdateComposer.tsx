@@ -16,9 +16,11 @@ import { Loader2, Sparkles, Undo2 } from "@/lib/icons"
 import { ENDINGS, HEALTHS, type Ending, type Health, type UpdateDraft } from "@/lib/projectUpdates"
 import type { UpdateInput } from "@/hooks/useProjectUpdates"
 import { format } from "date-fns"
+import { shortDate } from "@/lib/utils/date/dateWords"
 
 const NO_CHANNEL = "none"
 const MAX_BODY = 8000
+const WEEKDAY_KEYS = ["weekdaySun", "weekdayMon", "weekdayTue", "weekdayWed", "weekdayThu", "weekdayFri", "weekdaySat"]
 
 /** An update or check-in being edited: what it said. */
 export interface Editing {
@@ -32,37 +34,63 @@ export interface Editing {
 const COPY = {
   project: {
     stands: "Where the project stands",
+    standsKey: "updateWhereProjectStands",
     drafted: (since: string | null) => (since ? `Drafted from the project's tasks since ${since}. Edit it before you post.` : "The update"),
+    draftedKey: (since: string | null) => (since ? "updateDraftProjectSince" : "updateTheUpdate"),
     drafting: "Drafting from the project's tasks…",
+    draftingKey: "updateDraftingProject",
     placeholder: "How is the project going? Start lines with - for a list.",
+    placeholderKey: "updateProjectPlaceholder",
     stillThere: "The draft from the project's tasks is still here to edit.",
+    stillThereKey: "updateDraftStillThereProject",
     edited: "The update",
+    editedKey: "updateTheUpdate",
     form: "Write an update",
+    formKey: "writeAnUpdate",
     editForm: "Edit the update",
+    editFormKey: "updateEditTheUpdate",
     post: "Post update",
+    postKey: "updatePostUpdate",
     posted: "Update posted",
+    postedKey: "updateUpdatePosted",
     saved: "Update saved",
+    savedKey: "updateUpdateSaved",
     told: "The project's members are told.",
+    toldKey: "updateProjectMembersTold",
     readers: undefined,
+    readersKey: undefined,
   },
   goal: {
     stands: "Where the goal stands",
+    standsKey: "updateWhereGoalStands",
     drafted: (since: string | null) =>
       since
         ? `Drafted from what serves the goal, since the check-in on ${since}. Edit it before you post.`
         : "Drafted from what serves the goal. Edit it before you post.",
+    draftedKey: (since: string | null) => (since ? "updateDraftGoalSince" : "updateDraftGoalNoSince"),
     drafting: "Drafting from its projects and sub-goals…",
+    draftingKey: "updateDraftingGoal",
     placeholder: "How is the goal going? Start lines with - for a list.",
+    placeholderKey: "updateGoalPlaceholder",
     stillThere: "The draft is still here to edit.",
+    stillThereKey: "updateDraftStillThereGoal",
     edited: "The check-in",
+    editedKey: "updateTheCheckIn",
     form: "Check in on the goal",
+    formKey: "updateGoalForm",
     editForm: "Edit the check-in",
+    editFormKey: "updateEditCheckIn",
     post: "Check in",
+    postKey: "updateGoalPost",
     posted: "Checked in",
+    postedKey: "updateGoalPosted",
     saved: "Check-in saved",
+    savedKey: "updateCheckInSaved",
     told: undefined,
+    toldKey: undefined,
     // A goal is the workspace's: its check-ins are read by everyone in it.
     readers: "Everyone in the workspace can read check-ins.",
+    readersKey: "updateGoalReaders",
   },
 } as const
 
@@ -118,6 +146,8 @@ export function UpdateComposer({
     const { t: i18nT } = useTranslation();
   
   const copy = COPY[subject]
+  const copyText = (key: string | undefined, fallback: string | undefined, values: { value0?: string | number } = {}) =>
+    key && fallback !== undefined ? i18nT(key, { defaultValue: fallback, ...values }) : fallback
   const { toast } = useToast()
   const [health, setHealth] = useState<Health | Ending>(editing?.health ?? initialHealth ?? "on_track")
   const [suggested, setSuggested] = useState<Health | null>(null)
@@ -184,7 +214,7 @@ export function UpdateComposer({
         setUndo(body)
         setBody(d.text)
       } else {
-        toast({ title: i18nT("theAIIsnTAvailable"), description: copy.stillThere })
+        toast({ title: i18nT("theAIIsnTAvailable"), description: copyText(copy.stillThereKey, copy.stillThere) })
       }
     } catch {
       /* the server's message is shown already */
@@ -201,12 +231,12 @@ export function UpdateComposer({
     try {
       if (editing) {
         await edit(editing.id, input)
-        toast({ title: copy.saved })
+        toast({ title: copyText(copy.savedKey, copy.saved) })
       } else {
         const res = await post({ ...input, ...(valueChanged ? { value: moved } : {}), channel_uuid: channel === NO_CHANNEL ? undefined : channel })
-        const title = closing ? "Goal closed" : copy.posted
+        const title = closing ? i18nT("goalClosedToast") : copyText(copy.postedKey, copy.posted)
         if (res.channel_error) toast({ title, description: res.channel_error })
-        else toast({ title, description: res.channel ? i18nT("alsoIn", { value0: (res.channel) }) : copy.told })
+        else toast({ title, description: res.channel ? i18nT("alsoIn", { value0: (res.channel) }) : copyText(copy.toldKey, copy.told) })
       }
       onDone()
     } catch {
@@ -215,7 +245,14 @@ export function UpdateComposer({
   }
 
   // "Wed 30 Sep": day before month, as everywhere.
-  const sinceLabel = since ? format(new Date(since), "EEE d MMM") : null
+  const sinceDate = since ? new Date(since) : null
+  const sinceLabel = sinceDate
+    ? i18nT("updateSinceDate", {
+        defaultValue: format(sinceDate, "EEE d MMM"),
+        value0: i18nT(WEEKDAY_KEYS[sinceDate.getDay()], { defaultValue: format(sinceDate, "EEE") }),
+        value1: shortDate(sinceDate, new Date(), i18nT),
+      })
+    : null
   const pill = (h: Choice) => {
     const on = health === h.value
     return (
@@ -233,8 +270,8 @@ export function UpdateComposer({
         )}
       >
         <span aria-hidden className={cn("size-2 rounded-full", h.dot, on && "[animation:work-glyph-in_220ms_var(--ease-spring)_both]")} />
-        {h.label}
-        {suggested === h.value && <span className="text-2xs font-normal opacity-70">suggested</span>}
+        {i18nT(h.labelKey, { defaultValue: h.label })}
+        {suggested === h.value && <span className="text-2xs font-normal opacity-70">{i18nT("suggestedLower")}</span>}
       </button>
     )
   }
@@ -257,11 +294,11 @@ export function UpdateComposer({
           onDone()
         }
       }}
-      aria-label={editing ? copy.editForm : copy.form}
+      aria-label={copyText(editing ? copy.editFormKey : copy.formKey, editing ? copy.editForm : copy.form)}
     >
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-xs font-medium text-muted-foreground">{copy.stands}</legend>
-        <div role="radiogroup" aria-label={copy.stands} className="flex flex-wrap items-center gap-1.5">
+        <legend className="mb-2 text-xs font-medium text-muted-foreground">{copyText(copy.standsKey, copy.stands)}</legend>
+        <div role="radiogroup" aria-label={copyText(copy.standsKey, copy.stands)} className="flex flex-wrap items-center gap-1.5">
           {healths.map(pill)}
           {offerEndings && (
             <>
@@ -294,7 +331,9 @@ export function UpdateComposer({
       <div className="flex flex-col gap-1.5">
         <div className="flex items-baseline justify-between gap-2">
           <label htmlFor="update-body" className="text-xs font-medium text-muted-foreground">
-            {editing ? copy.edited : copy.drafted(sinceLabel)}
+            {editing
+              ? copyText(copy.editedKey, copy.edited)
+              : copyText(copy.draftedKey(sinceLabel), copy.drafted(sinceLabel), sinceLabel ? { value0: sinceLabel } : {})}
           </label>
           {undo !== null && (
             <button
@@ -317,17 +356,17 @@ export function UpdateComposer({
             onChange={(e) => setBody(e.target.value)}
             disabled={busy === "draft" || busy === "ai"}
             rows={8}
-            placeholder={copy.placeholder}
+            placeholder={copyText(copy.placeholderKey, copy.placeholder)}
             className="max-h-[60dvh] min-h-40 font-sans text-sm leading-relaxed"
           />
           {(busy === "draft" || busy === "ai") && (
             <div className="absolute inset-0 flex items-center justify-center rounded-md bg-background/60 text-sm text-muted-foreground backdrop-blur-[1px]">
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              {busy === "ai" ? i18nT("writingASummary") : copy.drafting}
+              {busy === "ai" ? i18nT("writingASummary") : copyText(copy.draftingKey, copy.drafting)}
             </div>
           )}
         </div>
-        {copy.readers && <p className="text-2xs text-muted-foreground">{copy.readers}</p>}
+        {copy.readersKey && <p className="text-2xs text-muted-foreground">{copyText(copy.readersKey, copy.readers)}</p>}
       </div>
 
       {(clientShare || (!editing && myChannels.length > 0)) && (
@@ -365,7 +404,7 @@ export function UpdateComposer({
         <Button type="button" variant="ghost" size="sm" onClick={onDone} disabled={busy === "post"}>
           {i18nT("cancel")}</Button>
         <Button type="submit" size="sm" variant={closing ? "secondary" : "default"} disabled={!canPost || waiting} busy={posting}>
-          {editing ? i18nT("save") : closing ? i18nT("closeTheGoal") : copy.post}
+          {editing ? i18nT("save") : closing ? i18nT("closeTheGoal") : copyText(copy.postKey, copy.post)}
         </Button>
       </div>
     </form>

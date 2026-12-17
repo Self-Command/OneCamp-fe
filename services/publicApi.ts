@@ -50,6 +50,16 @@ export const retryingText: Record<Exclude<PublicTrouble, "gone">, string> = {
   unreachable: "Couldn't reach the server, retrying…",
 }
 
+const RETRYING_KEYS: Record<Exclude<PublicTrouble, "gone">, string> = {
+  busy: "publicRetryingBusy",
+  unreachable: "publicRetryingUnreachable",
+}
+
+type RetryWord = (key: string, options?: { defaultValue?: string }) => string
+
+export const retryingWords = (trouble: Exclude<PublicTrouble, "gone">, t?: RetryWord): string =>
+  t ? t(RETRYING_KEYS[trouble], { defaultValue: retryingText[trouble] }) : retryingText[trouble]
+
 /** What to tell someone whose send failed: why to wait and try again, or the server's own words. */
 export function sendFailedText(res: { status: number; msg: string }): string {
   switch (publicTrouble(res.status)) {

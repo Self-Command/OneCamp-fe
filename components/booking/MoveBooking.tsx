@@ -12,7 +12,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import type { Slot } from "@/lib/calendar/availability"
 import { readsTwelveHour } from "@/lib/utils/date/clock"
 import { rescheduleBooking, type BookingView } from "@/services/bookingService"
-import { publicTrouble, retryingText } from "@/services/publicApi"
+import { publicTrouble, retryingWords } from "@/services/publicApi"
 import { DayAndTimes, TimeZoneButton, useSlotPicker } from "@/components/booking/slotPicker"
 
 export { CalendarLinks } from "@/components/booking/calendarLinks"
@@ -65,7 +65,7 @@ export function MovePicker({
     setBusy(false)
     if (res.ok) return onMoved(res.data)
     if (res.status === 429) return onStopped(res.msg)
-    if (publicTrouble(res.status) === "unreachable") return setError(MOVE_FAILED)
+    if (publicTrouble(res.status) === "unreachable") return setError(i18nT("moveBookingFailed", { defaultValue: MOVE_FAILED }))
     // Refused (taken meanwhile, no longer free): the server's why, and the times asked again.
     setError(res.msg)
     picker.setSplit(null)
@@ -92,10 +92,10 @@ export function MovePicker({
           {i18nT("movingIt")}</p>
       ) : null}
       {picker.state === "ready" ? (
-        <DayAndTimes picker={picker} tz={tz} onTz={onTz} h24={h24} onH24={setH24} onNext={(s) => void move(s)} next="Move here" />
+        <DayAndTimes picker={picker} tz={tz} onTz={onTz} h24={h24} onH24={setH24} onNext={(s) => void move(s)} next={i18nT("moveHere")} />
       ) : picker.state === "loading" ? (
         <div role="status" aria-label={i18nT("loadingTheTimes")} className="px-5 pb-6 pt-4 sm:px-6">
-          {picker.trouble ? <p className="mb-2 text-ui-sm text-ink-2">{retryingText[picker.trouble]}</p> : null}
+          {picker.trouble ? <p className="mb-2 text-ui-sm text-ink-2">{retryingWords(picker.trouble, i18nT)}</p> : null}
           <Skeleton className="h-64 w-full rounded-xl" />
         </div>
       ) : picker.state === "error" ? (

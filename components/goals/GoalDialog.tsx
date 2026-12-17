@@ -78,17 +78,17 @@ export function GoalDialog({
   const ownerId = owner || me?.user_uuid || ""
   const ownerUser = people.find((u) => u.user_uuid === ownerId) ?? (me && me.user_uuid === ownerId ? me : undefined)
   const parents = useMemo(() => parentChoices(goals, editing?.id, editing?.parent_id), [goals, editing?.id, editing?.parent_id])
-  const projectName = (id: string) => projects?.find((p) => p.project_uuid === id)?.project_name ?? "A project"
+  const projectName = (id: string) => projects?.find((p) => p.project_uuid === id)?.project_name ?? i18nT("goalProjectFallback")
 
   const check = (): string => {
-    if (!title.trim()) return "Give the goal a title."
-    if (!due) return "Choose the date the goal is due."
-    if (start && start > due) return "A goal can't start after it's due."
+    if (!title.trim()) return i18nT("goalTitleRequired")
+    if (!due) return i18nT("goalDueRequired")
+    if (start && start > due) return i18nT("goalStartAfterDue")
     if (measure === "number") {
       const s = num(startValue)
       const t = num(target)
-      if (s === undefined || t === undefined) return "Give the number where it starts and its target."
-      if (s === t) return "The target has to differ from where the number starts."
+      if (s === undefined || t === undefined) return i18nT("goalNumberRequired")
+      if (s === t) return i18nT("goalTargetDifferent")
     }
     return ""
   }
@@ -203,8 +203,8 @@ export function GoalDialog({
                     measure === m.value ? "border-primary bg-primary/5" : "border-border/70 hover:bg-accent",
                   )}
                 >
-                  <span className="text-sm font-medium">{m.label}</span>
-                  <span className="text-xs text-muted-foreground">{m.hint}</span>
+                  <span className="text-sm font-medium">{i18nT(m.labelKey, { defaultValue: m.label })}</span>
+                  <span className="text-xs text-muted-foreground">{i18nT(m.hintKey, { defaultValue: m.hint })}</span>
                 </button>
               ))}
             </div>

@@ -25,13 +25,22 @@ import { app_admin, app_project_path } from "@/types/paths"
 import { MEMBERS_EDIT_NOTICE, NOTICES_KEY, dismissNotice, type Notice } from "@/services/workAccessService"
 
 /** Where the notice sends someone, and what the link says. Pure. */
-export function noticeLink(n: Notice): { href: string; label: string; perProject: boolean } {
+type NoticeWord = (key: string, options?: { defaultValue?: string; value0?: string | number }) => string
+
+export function noticeLink(n: Notice, t?: NoticeWord): { href: string; label: string; perProject: boolean } {
   const project = n.data?.project_uuid
   if (project) {
-    const name = (n.data?.project_name || "").trim() || "your project"
-    return { href: `${app_project_path}/${project}?tool=access`, label: `Who can change tasks in ${name}`, perProject: true }
+    const name = (n.data?.project_name || "").trim() || (t ? t("yourProject", { defaultValue: "your project" }) : "your project")
+    const label = t
+      ? t("whoCanChangeTasksIn", { defaultValue: `Who can change tasks in ${name}`, value0: name })
+      : `Who can change tasks in ${name}`
+    return { href: `${app_project_path}/${project}?tool=access`, label, perProject: true }
   }
-  return { href: "/app/admin?tab=permissions", label: "Permissions", perProject: false }
+  return {
+    href: "/app/admin?tab=permissions",
+    label: t ? t("permissions", { defaultValue: "Permissions" }) : "Permissions",
+    perProject: false,
+  }
 }
 
 /** Whether the notice shows on a page: the projects, any project's pages, and admin Permissions. Pure. */
@@ -52,7 +61,7 @@ export function MembersEditNotice() {
   const [dismissed, setDismissed] = useState(false)
   const notice = data?.data?.notices?.find((n) => n.key === MEMBERS_EDIT_NOTICE)
   if (!here || !notice || dismissed) return null
-  const link = noticeLink(notice)
+  const link = noticeLink(notice, i18nT)
   const dismiss = async () => {
     setDismissed(true)
     await dismissNotice(MEMBERS_EDIT_NOTICE).catch(() => undefined)
@@ -61,7 +70,7 @@ export function MembersEditNotice() {
   return (
     <NoticeBar
       tone="info"
-      lead="Members can now change tasks in your projects."
+      lead={i18nT("membersCanNowChangeTasks")}
       onDismiss={() => void dismiss()}
       action={
         <Link href={link.href} className={noticeActionClass} onClick={() => void dismiss()}>

@@ -28,21 +28,21 @@ export interface UpdateDraft {
 }
 
 /** Each health, in the order a picker offers them, with its meaning's colour. */
-export const HEALTHS: { value: Health; label: string; dot: string; pill: string }[] = [
-  { value: "on_track", label: "On track", dot: "bg-success", pill: "bg-success/10 text-success-ink" },
-  { value: "at_risk", label: "At risk", dot: "bg-warning", pill: "bg-warning/12 text-warning-ink" },
-  { value: "off_track", label: "Off track", dot: "bg-destructive", pill: "bg-destructive/10 text-danger-ink" },
-  { value: "on_hold", label: "On hold", dot: "bg-muted-foreground", pill: "bg-muted text-muted-foreground" },
-  { value: "done", label: "Done", dot: "bg-info", pill: "bg-info/10 text-info-ink" },
+export const HEALTHS: { value: Health; label: string; labelKey: string; dot: string; pill: string }[] = [
+  { value: "on_track", label: "On track", labelKey: "healthOnTrack", dot: "bg-success", pill: "bg-success/10 text-success-ink" },
+  { value: "at_risk", label: "At risk", labelKey: "healthAtRisk", dot: "bg-warning", pill: "bg-warning/12 text-warning-ink" },
+  { value: "off_track", label: "Off track", labelKey: "healthOffTrack", dot: "bg-destructive", pill: "bg-destructive/10 text-danger-ink" },
+  { value: "on_hold", label: "On hold", labelKey: "healthOnHold", dot: "bg-muted-foreground", pill: "bg-muted text-muted-foreground" },
+  { value: "done", label: "Done", labelKey: "healthDone", dot: "bg-info", pill: "bg-info/10 text-info-ink" },
 ]
 
 /** How a goal ended: closing one gives one of these instead of a health. */
 export type Ending = "achieved" | "missed" | "dropped"
 
-export const ENDINGS: { value: Ending; label: string; dot: string; pill: string }[] = [
-  { value: "achieved", label: "Achieved", dot: "bg-success", pill: "bg-success/10 text-success-ink" },
-  { value: "missed", label: "Missed", dot: "bg-destructive", pill: "bg-destructive/10 text-danger-ink" },
-  { value: "dropped", label: "Dropped", dot: "bg-muted-foreground", pill: "bg-muted text-muted-foreground" },
+export const ENDINGS: { value: Ending; label: string; labelKey: string; dot: string; pill: string }[] = [
+  { value: "achieved", label: "Achieved", labelKey: "goalAchievedLabel", dot: "bg-success", pill: "bg-success/10 text-success-ink" },
+  { value: "missed", label: "Missed", labelKey: "goalMissed", dot: "bg-destructive", pill: "bg-destructive/10 text-danger-ink" },
+  { value: "dropped", label: "Dropped", labelKey: "goalDropped", dot: "bg-muted-foreground", pill: "bg-muted text-muted-foreground" },
 ]
 
 /** A health or an ending, by its value, for the pill that shows it. */

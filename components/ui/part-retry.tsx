@@ -12,8 +12,9 @@ import { cn } from "@/lib/utils/helpers/cn"
  * always shows. The rest of the screen carries on, and the part tries again
  * by itself once the browser is back online.
  */
-export function PartRetry({ what, retry, className }: { what: string; retry: () => void; className?: string }) {
+export function PartRetry({ what, whatKey, retry, className }: { what: string; whatKey?: string; retry: () => void; className?: string }) {
     const { t: i18nT } = useTranslation();
+  const shownWhat = whatKey ? i18nT(whatKey, { defaultValue: what }) : what
   
   return (
     <button
@@ -25,7 +26,7 @@ export function PartRetry({ what, retry, className }: { what: string; retry: () 
     >
       <RefreshCw className="size-3.5 shrink-0" aria-hidden="true" />
       <span className="min-w-0">
-        {i18nT("couldnTLoad3", { value0: (what) })}
+        {i18nT("couldnTLoad3", { value0: shownWhat })}
         <span className="whitespace-nowrap">{i18nT("tryAgain")}</span>
       </span>
     </button>

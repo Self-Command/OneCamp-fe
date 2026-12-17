@@ -75,7 +75,9 @@ export function ProjectUpdates({ projectId, projectName }: { projectId: string; 
           Updates moves nothing, with its one primary (PTC-6: no band, and the
           composer 28px lower and 24px further in than the other tabs). */}
       <div data-work-toolbar="" className={cn(workToolbar, "justify-between")}>
-        <span className="text-ui-sm text-ink-3">{updates.length > 0 ? `${updates.length} ${updates.length === 1 ? "update" : "updates"}` : i18nT("updates")}</span>
+        <span className="text-ui-sm text-ink-3">
+          {updates.length > 0 ? (updates.length === 1 ? i18nT("updateCountOne") : i18nT("updateCountMany", { value0: updates.length })) : i18nT("updates")}
+        </span>
         {canPost && (
           <Button size="sm" className="h-7 gap-1.5 px-2.5" onClick={() => setComposer({})} disabled={isLoading || isError || (!!composer && !composer.editing)}>
             <Plus className="size-3.5" />
@@ -169,7 +171,7 @@ export function UpdatePrompt({ projectName, hint, onOpen }: { projectName?: stri
               )}
             >
               <span aria-hidden="true" className="size-2 rounded-full" style={{ background: healthColor(h) }} />
-              {o.label}
+              {i18nT(o.labelKey, { defaultValue: o.label })}
             </button>
           )
         })}

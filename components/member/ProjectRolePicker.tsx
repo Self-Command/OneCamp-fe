@@ -48,6 +48,20 @@ const ROLE_DETAIL: Record<Role, string> = {
   viewer: "Reads only.",
 }
 
+const ROLE_LABEL_KEYS: Record<Role, string> = {
+  admin: "admin",
+  member: "member",
+  commenter: "commenter",
+  viewer: "viewer",
+}
+
+const ROLE_DETAIL_KEYS: Record<Role, string> = {
+  admin: "projectRoleAdminDetail",
+  member: "projectRoleMemberDetail",
+  commenter: "projectRoleCommenterDetail",
+  viewer: "projectRoleViewerDetail",
+}
+
 /** Someone's role as a member list carries it, or as its admin flag says. Pure. */
 export function roleOf(member: Pick<UserProfileDataInterface, "user_project_role" | "user_is_admin">): Role {
   return member.user_project_role || (member.user_is_admin ? "admin" : "member")
@@ -73,14 +87,20 @@ export function ProjectRolePicker({
   
   const role = roleOf(member)
   const custom = member.user_project_custom_role
-  const word = custom?.name || ROLE_LABEL[role]
-  const name = displayNameOf(member) || "This person"
+  const word = custom?.name || i18nT(ROLE_LABEL_KEYS[role], { defaultValue: ROLE_LABEL[role] })
+  const name = displayNameOf(member) || i18nT("thisPerson")
   if (!canChange || isCreator) {
     return (
       <span
         data-project-role={role}
         data-custom-role={custom?.id}
-        title={isCreator && canChange ? i18nT("theProjectSCreatorStays") : custom ? i18nT("oneOfTheWorkspaceS") : ROLE_DETAIL[role]}
+        title={
+          isCreator && canChange
+            ? i18nT("theProjectSCreatorStays")
+            : custom
+              ? i18nT("oneOfTheWorkspaceS")
+              : i18nT(ROLE_DETAIL_KEYS[role], { defaultValue: ROLE_DETAIL[role] })
+        }
         className="inline-flex h-6 items-center rounded-full bg-press px-2 text-meta font-medium text-ink-2"
       >
         {word}
@@ -133,8 +153,8 @@ function RoleMenu({ name, role, customId, word, busy, onChoose }: {
           {ROLES.map((r) => (
             <DropdownMenuRadioItem key={r} value={r} className="items-start py-1.5 pointer-coarse:min-h-11">
               <span className="flex flex-col">
-                <span>{ROLE_LABEL[r]}</span>
-                <span className="text-meta text-ink-3">{ROLE_DETAIL[r]}</span>
+                <span>{i18nT(ROLE_LABEL_KEYS[r], { defaultValue: ROLE_LABEL[r] })}</span>
+                <span className="text-meta text-ink-3">{i18nT(ROLE_DETAIL_KEYS[r], { defaultValue: ROLE_DETAIL[r] })}</span>
               </span>
             </DropdownMenuRadioItem>
           ))}

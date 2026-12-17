@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 import {useFetch} from "@/hooks/useFetch";
 import {ChannelMemberUpdateInterface} from "@/types/channel";
 import { GetEndpointUrl, PostEndpointUrl } from "@/services/endPoints";
@@ -15,6 +16,7 @@ import {useDispatch} from "react-redux";
  * Details sheet (components/channel/details).
  */
 export function useChannelMembers(channelId: string) {
+    const { t: i18nT } = useTranslation()
     // Its reader, the Details sheet, says a failed read in place.
     const channelInfo = useChannelMemberList(channelId)
     const post = usePost()
@@ -113,9 +115,9 @@ export function useChannelMembers(channelId: string) {
             dispatch(openUI({
                 key: 'confirmAlert',
                 data: {
-                    title: "Remove this member from the channel?",
-                    description: "They lose access to the channel and its messages. You can add them back later.",
-                    confirmText: "Remove member",
+                    title: i18nT("removeThisMemberFromThe"),
+                    description: i18nT("theyLoseAccessToThe"),
+                    confirmText: i18nT("removeMember"),
                     destructive: true,
                     onConfirm: ()=>{executeRemoveMember(id)}
                 }

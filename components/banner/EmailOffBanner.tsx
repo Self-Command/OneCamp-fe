@@ -59,7 +59,7 @@ export function EmailOffBanner({ isAdmin }: { isAdmin?: boolean }) {
         <NoticeBar
             tone="warning"
             onDismiss={dismiss}
-            lead="Email is off."
+            lead={i18nT("emailIsOff")}
             action={
                 <Link href="/app/admin?tab=email-settings" className={noticeActionClass}>
                     {i18nT("setUpEmail")}</Link>

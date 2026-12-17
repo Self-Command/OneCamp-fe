@@ -28,7 +28,7 @@ const memberAdder = lazyPart<{ url: string; onAdd: (userUuid: string) => void | 
             return <div aria-hidden="true" className="h-11 w-full rounded-md bg-raised shadow-e1 md:h-8" />;
         },
         failed: function AdderRetry({ retry }) {
-            return <PartRetry what="the member picker" retry={retry} className="w-full justify-center" />;
+            return <PartRetry what="the member picker" whatKey="partMemberPicker" retry={retry} className="w-full justify-center" />;
         },
     },
 );

@@ -229,7 +229,7 @@ export const ProjectMemberContent: React.FC<memberContentProp> = ({projectId}) =
                 <AddMemberCombobox
                     url={projectId ? `${ProjectsGet.UserListNotBelongToProjectButBelongsToTeam}/${projectId}` : ""}
                     onAdd={handleAddMember}
-                    searchPlaceholder="Find someone in the team…"
+                    searchPlaceholder={i18nT("findSomeoneInTeam")}
                     empty={i18nT("nobodyInTheTeamBy")}
                 />
             )}

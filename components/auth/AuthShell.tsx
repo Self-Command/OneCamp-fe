@@ -501,7 +501,16 @@ export function passwordStrength(password: string): { level: 0 | 1 | 2 | 3 | 4; 
 
 /** Four 3px segments of 44px (danger, sun, moss, moss) and the word on the right. */
 export function StrengthMeter({ password }: { password: string }) {
-  const { level, word } = passwordStrength(password)
+  const { t: i18nT } = useTranslation()
+  const { level } = passwordStrength(password)
+  const word =
+    level === 1
+      ? i18nT("passwordStrengthWeak")
+      : level === 2
+        ? i18nT("passwordStrengthFine")
+        : level === 3 || level === 4
+          ? i18nT("passwordStrengthStrong")
+          : ""
   return (
     <div className="auth-strength" data-level={level} data-strength-meter="">
       {[1, 2, 3, 4].map((n) => (

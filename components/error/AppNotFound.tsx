@@ -35,13 +35,13 @@ export function AppNotFound() {
   const mod = useModKey()
   const pathname = usePathname()
   // The tab says so too (QA SH-11): it said "OneCamp".
-  useTabName("Page not found")
+  useTabName(i18nT("pageNotFound"))
   return (
     <PublicGone
       frame={false}
       surface="not-found"
       noun="page"
-      detail="The link may be old, or what it pointed to was deleted."
+      detail={i18nT("notFoundOldOrDeleted")}
       back={{ label: i18nT("goHome"), href: app_home_path }}
       more={
         <Button size="sm" variant="secondary" onClick={() => openPalette({ query: queryFromPath(pathname) })}>

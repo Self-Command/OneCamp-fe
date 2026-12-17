@@ -16,6 +16,8 @@ import { zoneLabel } from "@/lib/utils/zones"
 import { browserTZ } from "@/lib/utils/timeZone"
 import { clockTime } from "@/lib/utils/date/clock"
 
+const DAY_KEYS = ["weekdayMon", "weekdayTue", "weekdayWed", "weekdayThu", "weekdayFri", "weekdaySat", "weekdaySun"]
+
 /** Setting up a check-in, or changing one: the question, the days and the time. */
 function CheckInForm({ editing, onSave, onCancel }: { editing?: CheckIn; onSave: (input: CheckInInput) => Promise<unknown>; onCancel: () => void }) {
     const { t: i18nT } = useTranslation();
@@ -72,7 +74,7 @@ function CheckInForm({ editing, onSave, onCancel }: { editing?: CheckIn; onSave:
                   setTime(s.time)
                 }}
               >
-                {s.question}
+                {i18nT(s.questionKey, { defaultValue: s.question })}
               </button>
             ))}
           </div>
@@ -94,7 +96,7 @@ function CheckInForm({ editing, onSave, onCancel }: { editing?: CheckIn; onSave:
                   on ? "border-transparent bg-primary text-primary-foreground" : "border-border/70 text-muted-foreground hover:bg-accent",
                 )}
               >
-                {label}
+                {i18nT(DAY_KEYS[i], { defaultValue: label })}
               </button>
             )
           })}
@@ -158,7 +160,7 @@ export function ChannelCheckIns({ channelId }: { channelId: string }) {
   }
 
   return (
-    <section className="grid gap-3" aria-label="Check-ins">
+    <section className="grid gap-3" aria-label={i18nT("checkInsTitle")}>
       {checkIns.length === 0 && !form && (
         <p className="text-sm text-muted-foreground">
           {canEdit
@@ -184,7 +186,7 @@ export function ChannelCheckIns({ channelId }: { channelId: string }) {
             <li key={c.id} className="grid gap-1.5 rounded-lg border border-border/60 p-3">
               <p className="text-sm font-medium">{c.question}</p>
               <p className="text-xs text-muted-foreground">
-                {describeSchedule(c.days, c.time)} ({zoneLabel(c.tz)}){c.paused ? i18nT("paused2") : nextLabel(c.next_run_at) ? i18nT("next4", { value0: (nextLabel(c.next_run_at)) }) : ""}
+                {describeSchedule(c.days, c.time, i18nT)} ({zoneLabel(c.tz)}){c.paused ? i18nT("paused2") : nextLabel(c.next_run_at, i18nT) ? i18nT("next4", { value0: (nextLabel(c.next_run_at, i18nT)) }) : ""}
               </p>
               {canEdit && (
                 <div className="flex flex-wrap items-center gap-1">
@@ -198,7 +200,7 @@ export function ChannelCheckIns({ channelId }: { channelId: string }) {
                         variant="destructive"
                         className="h-7"
                         disabled={pending === c.id}
-                        onClick={run(c.id, () => remove(c.id), "Check-in deleted")}
+                        onClick={run(c.id, () => remove(c.id), i18nT("checkInDeleted"))}
                       >
                         {i18nT("delete")}</Button>
                     </>
@@ -209,7 +211,7 @@ export function ChannelCheckIns({ channelId }: { channelId: string }) {
                         variant="ghost"
                         className="h-7 text-xs"
                         disabled={pending === c.id}
-                        onClick={run(c.id, () => askNow(c.id), "Asked in the channel")}
+                        onClick={run(c.id, () => askNow(c.id), i18nT("checkInAsked"))}
                       >
                         {i18nT("askNow")}</Button>
                       <Button size="sm" variant="ghost" className="h-7 text-xs" disabled={pending === c.id} onClick={() => setForm({ editing: c })}>
@@ -220,7 +222,7 @@ export function ChannelCheckIns({ channelId }: { channelId: string }) {
                         className="h-7 w-7"
                         aria-label={c.paused ? i18nT("resumeTheCheckIn") : i18nT("pauseTheCheckIn")}
                         disabled={pending === c.id}
-                        onClick={run(c.id, () => setPaused(c.id, !c.paused), c.paused ? "Check-in resumed" : "Check-in paused")}
+                        onClick={run(c.id, () => setPaused(c.id, !c.paused), c.paused ? i18nT("checkInResumed") : i18nT("checkInPaused"))}
                       >
                         {c.paused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
                       </Button>

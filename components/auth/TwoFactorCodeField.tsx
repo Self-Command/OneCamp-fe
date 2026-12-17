@@ -122,7 +122,7 @@ export function TwoFactorCodeField({
         // gap-2 between label and field, as Field and the sign-in fields have.
         <div className="space-y-2">
             <Label htmlFor={id} className={labelClassName}>
-                {label ?? (usingRecoveryCode ? i18nT("recoveryCode") : "6-digit code")}
+                {label ?? (usingRecoveryCode ? i18nT("recoveryCode") : i18nT("sixDigitCode"))}
             </Label>
             <Input
                 id={id}

@@ -22,10 +22,10 @@ export function shortRef(digest: string | undefined): string | null {
  */
 export function CrashState({
   title,
-  line = "The rest of OneCamp is fine.",
+  line,
   digest,
   onRetry,
-  retryLabel = "Try again",
+  retryLabel,
   details,
   children,
 }: {
@@ -57,7 +57,7 @@ export function CrashState({
       <SpotCrash />
       <h1 className="mt-3 text-title-3 font-semibold text-foreground">{title}</h1>
       <p className="mt-1 max-w-[46ch] text-sm text-ink-2">
-        {line}
+        {line ?? i18nT("crashRestIsFine")}
         {ref && (
           <>
             {" "}{i18nT("ref")}{" "}<span className="font-mono text-2xs tracking-normal">{ref}</span>
@@ -67,7 +67,7 @@ export function CrashState({
       <div className="mt-3.5 flex items-center gap-2">
         <Button size="sm" onClick={onRetry} className="gap-1.5">
           <RefreshCw className="size-3.5" aria-hidden="true" />
-          {retryLabel}
+          {retryLabel ?? i18nT("tryAgain")}
         </Button>
         {details && (
           <Button size="sm" variant="ghost" onClick={() => void copy()}>
@@ -81,7 +81,15 @@ export function CrashState({
 }
 
 /** The details a person can paste to whoever helps: the reference, where and when. */
-export function crashDetails(error: Error & { digest?: string }): string {
+type CrashWord = (key: string, options?: { defaultValue?: string }) => string
+
+export function crashDetails(error: Error & { digest?: string }, t?: CrashWord): string {
   const where = typeof window === "undefined" ? "" : window.location.pathname
-  return [`Ref: ${error.digest ?? "none"}`, `Page: ${where}`, `Time: ${new Date().toISOString()}`, `Error: ${error.name}`].join("\n")
+  const say = (key: string, english: string) => (t ? t(key, { defaultValue: english }) : english)
+  return [
+    `${say("crashDetailRef", "Ref")}: ${error.digest ?? say("crashDetailNone", "none")}`,
+    `${say("crashDetailPage", "Page")}: ${where}`,
+    `${say("crashDetailTime", "Time")}: ${new Date().toISOString()}`,
+    `${say("crashDetailError", "Error")}: ${error.name}`,
+  ].join("\n")
 }
