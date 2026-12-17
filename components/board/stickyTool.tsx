@@ -336,7 +336,7 @@ export default function StickyTool({
             </PopoverTrigger>
             <PopoverContent side="top" align="start" sideOffset={10} className="content-float w-64 rounded-xl bg-pop p-1.5 shadow-e3" data-frame-presets="">
               <p className="px-2 pb-1 pt-1.5 text-meta font-medium text-ink-3">{i18nT("addAFrame")}</p>
-              <FramePresetList onPick={(id) => pick(() => void addPresetFrame(api, id))} />
+              <FramePresetList onPick={(id) => pick(() => void addPresetFrame(api, id, i18nT("frameNameBase")))} />
               <div className="mt-1 border-t border-line pt-1">
                 <button
                   type="button"

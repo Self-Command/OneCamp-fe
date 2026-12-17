@@ -11,7 +11,7 @@
 
 import { csvLine } from "@/lib/csv"
 import { orderFrames, type Box } from "@/lib/board/frames"
-import { NOTE_COLOURS, isStickyNote, noteColourOf, type BoardElementLike } from "@/lib/board/notes"
+import { isStickyNote, noteColourLabel, noteColourOf, type BoardElementLike } from "@/lib/board/notes"
 import { noteTags } from "@/lib/board/sticky"
 import { tally } from "@/lib/board/facilitation"
 import { authorName } from "@/lib/board/authors"
@@ -61,6 +61,7 @@ export function noteRows(
   votes: ReadonlyMap<string, number> | null,
   origin = "",
   authors: { get(id: string): unknown } | null = null,
+  t?: (key: string, options?: { defaultValue?: string }) => string,
 ): NoteRow[] {
   const byId = new Map(elements.map((e) => [e.id, e]))
   const frames = orderFrames(elements.filter((e) => e.type === "frame" && !e.isDeleted), frameOrder)
@@ -75,7 +76,7 @@ export function noteRows(
       id: el.id,
       text: wordsOf(el, byId),
       author: authors ? authorName(authors.get(el.id)) : "",
-      colour: colour ? NOTE_COLOURS[colour].label : (el.backgroundColor ?? ""),
+      colour: colour ? noteColourLabel(colour, t) : (el.backgroundColor ?? ""),
       tags: noteTags(el as never),
       frame: el.frameId ? (byId.get(el.frameId)?.name ?? "") : "",
       task,
@@ -85,9 +86,22 @@ export function noteRows(
 }
 
 /** The notes as CSV, a header first; a Votes column only when a vote has closed. */
-export function notesCsv(rows: readonly NoteRow[], withVotes: boolean): string {
-  const head = ["Note", "Author", "Colour", "Tags", "Frame", "Task"]
-  if (withVotes) head.push("Votes")
+export function notesCsv(
+  rows: readonly NoteRow[],
+  withVotes: boolean,
+  t?: (key: string, options?: { defaultValue?: string }) => string,
+): string {
+  const say = (key: string, english: string) =>
+    typeof t === "function" ? t(key, { defaultValue: english }) : english
+  const head = [
+    say("csvNote", "Note"),
+    say("csvAuthor", "Author"),
+    say("csvColour", "Colour"),
+    say("csvTags", "Tags"),
+    say("csvFrame", "Frame"),
+    say("csvTask", "Task"),
+  ]
+  if (withVotes) head.push(say("csvVotes", "Votes"))
   const lines = [csvLine(head)]
   for (const r of rows) {
     const cells: (string | number)[] = [r.text, r.author, r.colour, r.tags.join("; "), r.frame, r.task]

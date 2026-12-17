@@ -117,7 +117,7 @@ export default function FramesPanel({
   // to them (it has no Frame tool beside the tools); on its sheet the pick closes the sheet, to show the frame.
   const [adding, setAdding] = React.useState(false)
   const add = (presetId: string) => {
-    if (!addPresetFrame(api, presetId)) return
+    if (!addPresetFrame(api, presetId, i18nT("frameNameBase"))) return
     setAdding(false)
     if (sheet) onClose()
   }

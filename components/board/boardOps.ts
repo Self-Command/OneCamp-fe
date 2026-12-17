@@ -235,7 +235,11 @@ export function frameElement(o: { id: string; x: number; y: number; width: numbe
  * what's there, draw one (F), or drag notes in. The Frame tool's list and the Frames panel's (a phone's way in) both
  * lay it with this. Returns it, or null for no such size.
  */
-export function addPresetFrame(api: Api & Pick<ExcalidrawImperativeAPI, "getAppState" | "scrollToContent">, presetId: string): SceneElement | null {
+export function addPresetFrame(
+  api: Api & Pick<ExcalidrawImperativeAPI, "getAppState" | "scrollToContent">,
+  presetId: string,
+  base = "Frame",
+): SceneElement | null {
   const p = framePreset(presetId)
   if (!p) return null
   const mid = viewMiddle(api)
@@ -243,7 +247,7 @@ export function addPresetFrame(api: Api & Pick<ExcalidrawImperativeAPI, "getAppS
   const names = live.filter((e) => e.type === "frame").map((e) => e.name)
   const want = { x: Math.round(mid.x - p.width / 2), y: Math.round(mid.y - p.height / 2), width: p.width, height: p.height }
   const at = freeFrameSpot(want, live.map((e) => drawnBox([e])!))
-  const frame = frameElement({ id: newElementId("frame"), ...want, ...at, name: nextFrameName(names), preset: p.id })
+  const frame = frameElement({ id: newElementId("frame"), ...want, ...at, name: nextFrameName(names, base), preset: p.id })
   changeElements(api, () => null, { add: [frame], select: [frame.id] })
   jumpToContent(api, [frame], { fitToContent: true, animate: true })
   return frame

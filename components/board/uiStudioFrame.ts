@@ -20,7 +20,11 @@ export const PREVIEW_SANDBOX = "allow-scripts allow-same-origin"
  * in the preview frame, and what Copy and Download HTML give.
  */
 export function frameDocument(bodyHtml: string): string {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"/>
+  const lang =
+    typeof document === "undefined"
+      ? "en"
+      : document.documentElement.lang.replace(/[^a-zA-Z-]/g, "") || "en"
+  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.tailwindcss.com 'unsafe-eval'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src https://cdn.tailwindcss.com https://fonts.googleapis.com;"/>
 <script src="https://cdn.tailwindcss.com"></script>

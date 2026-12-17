@@ -10,6 +10,7 @@
 // as Ask says it. AI-only (AI_ONLY).
 
 import * as React from "react"
+import { useTranslation } from "@/lib/utils/i18n"
 import { useRouter } from "next/navigation"
 import { BoardWriteUpRoutes } from "@/services/endpoints/boards.writeup"
 import { isAppOffline } from "@/lib/connectivity"
@@ -51,14 +52,25 @@ const NOT_SAVED = "What you just drew hasn't saved yet. Try again in a moment."
 const CITES_EACH = 6
 
 /** Why a call didn't come back: a refusal in the server's own words (a label's), else one calm line to try again. */
-function why(e: unknown, refusal: BoardAIHands["refusal"]): Said & { kind: "refused" | "failed" } {
+type Words = (key: string, options?: { defaultValue?: string; value0?: string | number }) => string
+
+function why(e: unknown, refusal: BoardAIHands["refusal"], t?: Words): Said & { kind: "refused" | "failed" } {
+  const say = (key: string, english: string, values: { value0?: string | number } = {}) =>
+    typeof t === "function" ? t(key, { defaultValue: english, ...values }) : english
   const status = refusal.status(e)
-  if (status === 0) return { kind: "failed", text: isAppOffline() ? OFFLINE : UNREACHED }
-  const here = notOnThisServerYet(status, e, "Write this up")
+  if (status === 0)
+    return {
+      kind: "failed",
+      text: isAppOffline() ? say("writeUpOffline", OFFLINE) : say("couldnTReachServer", UNREACHED),
+    }
+  const what = typeof t === "function" ? t("writeThisUp", { defaultValue: "Write this up" }) : "Write this up"
+  const here = notOnThisServerYet(status, e, what, t)
   if (here) return { kind: "refused", text: here, calm: true }
-  if (status === 400) return { kind: "failed", text: NOT_SAVED }
+  if (status === 400) return { kind: "failed", text: say("writeUpNotSaved", NOT_SAVED) }
   const reason = refusal.reason(e)
-  return reason ? { kind: "refused", text: reason } : { kind: "failed", text: MODEL_OFF }
+  return reason
+    ? { kind: "refused", text: reason }
+    : { kind: "failed", text: say("writeUpModelOff", MODEL_OFF) }
 }
 
 /** Each row's cited notes, by their words as they may leave this tab (a note's id or its text's: one cite each). */
@@ -112,6 +124,7 @@ export function useBoardWriteUp({
   /** The doc opened (its success line), or the actions went to Make tasks: the panel closes. */
   done: (said?: string) => void
 }) {
+  const { t: i18nT } = useTranslation()
   const router = useRouter()
   const [state, setState] = React.useState<WriteUpState | null>(null)
   const [creating, setCreating] = React.useState(false)
@@ -133,12 +146,12 @@ export function useBoardWriteUp({
     async (at: Where) => {
       const n = ++seq.current
       setCreateError(null)
-      if (isAppOffline()) return setState({ kind: "failed", text: OFFLINE })
+      if (isAppOffline()) return setState({ kind: "failed", text: i18nT("writeUpOffline") })
       setState({ kind: "loading" })
       try {
         const reply = await makeRequest<{ boardId: string } & Where, Preview>({ apiEndpoint: BoardWriteUpRoutes.WriteUp, payload: { boardId, ...at }, quiet: true })
         if (n !== seq.current) return
-        if (!reply) return setState({ kind: "failed", text: MODEL_OFF })
+        if (!reply) return setState({ kind: "failed", text: i18nT("writeUpModelOff") })
         const outline: WriteUpOutline = { title: reply.title ?? "", themes: reply.themes ?? [], decisions: reply.decisions ?? [], actions: reply.actions ?? [] }
         if (reply.empty || !(outline.themes.length + outline.decisions.length + outline.actions.length)) return setState({ kind: "empty" })
         // The cites go only as they may leave this tab: when private mode's code is late (outwardScene gives up after
@@ -147,10 +160,10 @@ export function useBoardWriteUp({
         if (n !== seq.current) return
         setState({ kind: "ready", outline, destination: reply.destination ?? null, cites: citesOf(scene, outline) })
       } catch (e) {
-        if (n === seq.current) setState(why(e, refusal))
+        if (n === seq.current) setState(why(e, refusal, i18nT))
       }
     },
-    [api, boardId, makeRequest, refusal],
+    [api, boardId, makeRequest, refusal, i18nT],
   )
 
   const start = React.useCallback(() => {
@@ -167,22 +180,22 @@ export function useBoardWriteUp({
     const at = asked.current
     if (!ready || !at || creating) return
     setCreateError(null)
-    if (isAppOffline()) return setCreateError({ text: OFFLINE })
+    if (isAppOffline()) return setCreateError({ text: i18nT("writeUpOffline") })
     setCreating(true)
     try {
       // The scope as the preview sent it (a selection's ids too: ADDENDUM 2), and the outline it previewed.
       const payload = { boardId, ...at, outline: ready.outline }
       const made = await makeRequest<typeof payload, Made>({ apiEndpoint: BoardWriteUpRoutes.WriteUpDoc, payload, quiet: true })
-      if (!made?.docId) return setCreateError({ text: MODEL_OFF })
+      if (!made?.docId) return setCreateError({ text: i18nT("writeUpModelOff") })
       router.push(docPath(made))
       const where = made.destination ?? ready.destination
-      done(where ? `Written up in ${where.name}.` : "Written up.")
+      done(where ? i18nT("writtenUpIn", { value0: where.name }) : i18nT("writtenUp"))
     } catch (e) {
-      setCreateError(why(e, refusal))
+      setCreateError(why(e, refusal, i18nT))
     } finally {
       setCreating(false)
     }
-  }, [ready, creating, boardId, makeRequest, router, done, refusal])
+  }, [ready, creating, boardId, makeRequest, router, done, refusal, i18nT])
 
   const makeTasks =
     draftTasks && ready && ready.outline.actions.length

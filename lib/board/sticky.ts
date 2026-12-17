@@ -6,7 +6,7 @@
  */
 
 import { FRAME_PAD, layoutFrame } from "./frames"
-import { ALL_NOTE_COLOURS, NOTE_COLOURS, NOTE_SIZES, isStickyNote, noteColourOf, type BoardElementLike, type NoteColourId } from "./notes"
+import { ALL_NOTE_COLOURS, NOTE_SIZES, isStickyNote, noteColourLabel, noteColourOf, type BoardElementLike, type NoteColourId } from "./notes"
 
 // ---------------------------------------------------------------------------
 // Tags
@@ -198,6 +198,7 @@ export function clusterGroups(
   notes: readonly (BoardElementLike & { backgroundColor?: string })[],
   by: ClusterBy,
   tagOrder: readonly string[] = [],
+  t?: (key: string, options?: { defaultValue?: string }) => string,
 ): ClusterGroup[] {
   const groups = new Map<string, ClusterGroup>()
   const add = (key: string, name: string, id: string) => {
@@ -213,15 +214,21 @@ export function clusterGroups(
       const first = noteTags(n)
         .map(tagKey)
         .sort((a, b) => order(a) - order(b))[0]
-      if (first === undefined) add("", "No tag", n.id)
+      if (first === undefined)
+        add("", typeof t === "function" ? t("clusterNoTag", { defaultValue: "No tag" }) : "No tag", n.id)
       else add(first, named.get(first) ?? noteTags(n).find((t) => tagKey(t) === first)!, n.id)
     }
     return [...groups.values()].sort((a, b) => order(a.key) - order(b.key) || a.name.localeCompare(b.name))
   }
   for (const n of notes) {
     const c = noteColourOf(n)
-    if (c) add(c, NOTE_COLOURS[c].label, n.id)
-    else add("", "Other colours", n.id)
+    if (c) add(c, noteColourLabel(c, t), n.id)
+    else
+      add(
+        "",
+        typeof t === "function" ? t("clusterOtherColours", { defaultValue: "Other colours" }) : "Other colours",
+        n.id,
+      )
   }
   const order = (k: string) => (k === "" ? Infinity : ALL_NOTE_COLOURS.indexOf(k as NoteColourId))
   return [...groups.values()].sort((a, b) => order(a.key) - order(b.key))

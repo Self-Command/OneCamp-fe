@@ -210,17 +210,29 @@ const write = (map: Writable, l: Layer) => map.set(l.id, { ...l })
 const find = (map: Writable, id: string): Layer | undefined => readLayers(map).find((l) => l.id === id)
 
 /** A layer's name as kept, or why it can't be. */
-export function layerName(name: string): { name: string } | { refused: string } {
+type Words = (key: string, options?: { defaultValue?: string; value0?: string | number }) => string
+const say = (t: Words | undefined, key: string, english: string, values: { value0?: string | number } = {}) =>
+  typeof t === "function" ? t(key, { defaultValue: english, ...values }) : english
+
+export function layerName(name: string, t?: Words): { name: string } | { refused: string } {
   const n = name.replace(/\s+/g, " ").trim()
-  if (!n) return { refused: "A layer needs a name." }
-  if (n.length > MAX_LAYER_NAME) return { refused: `A layer's name fits in ${MAX_LAYER_NAME} characters.` }
+  if (!n) return { refused: say(t, "layerNeedsName", "A layer needs a name.") }
+  if (n.length > MAX_LAYER_NAME)
+    return {
+      refused: say(t, "layerNameTooLong", `A layer's name fits in ${MAX_LAYER_NAME} characters.`, {
+        value0: MAX_LAYER_NAME,
+      }),
+    }
   return { name: n }
 }
 
 /** A new layer on top of the stack, named "Layer N" after the highest so far. */
-export function addLayer(map: Writable, now = Date.now()): { layer: Layer } | { refused: string } {
+export function addLayer(map: Writable, now = Date.now(), t?: Words): { layer: Layer } | { refused: string } {
   const live = readLayers(map)
-  if (live.length >= MAX_LAYERS) return { refused: `A board holds up to ${MAX_LAYERS} layers.` }
+  if (live.length >= MAX_LAYERS)
+    return {
+      refused: say(t, "layerLimitReached", `A board holds up to ${MAX_LAYERS} layers.`, { value0: MAX_LAYERS }),
+    }
   let n = live.length + 1
   const names = new Set(live.map((l) => l.name))
   while (names.has(`Layer ${n}`)) n++
@@ -229,37 +241,38 @@ export function addLayer(map: Writable, now = Date.now()): { layer: Layer } | { 
   return { layer }
 }
 
-export function renameLayer(map: Writable, id: string, name: string): string | null {
+export function renameLayer(map: Writable, id: string, name: string, t?: Words): string | null {
   const l = find(map, id)
-  if (!l) return "That layer was deleted."
-  const n = layerName(name)
+  if (!l) return say(t, "layerDeleted", "That layer was deleted.")
+  const n = layerName(name, t)
   if ("refused" in n) return n.refused
   if (n.name !== l.name) write(map, { ...l, name: n.name })
   return null
 }
 
-export function hideLayer(map: Writable, id: string, hidden: boolean): string | null {
+export function hideLayer(map: Writable, id: string, hidden: boolean, t?: Words): string | null {
   const l = find(map, id)
-  if (!l) return "That layer was deleted."
-  if (hidden && id === HOME_LAYER) return "Layer 1 holds new work, so it always shows."
+  if (!l) return say(t, "layerDeleted", "That layer was deleted.")
+  if (hidden && id === HOME_LAYER)
+    return say(t, "layerHomeAlwaysShows", "Layer 1 holds new work, so it always shows.")
   if (l.hidden !== hidden) write(map, { ...l, hidden })
   return null
 }
 
 /** The layer's record lock (its elements' lock is lockLayer's). */
-export function markLocked(map: Writable, id: string, locked: boolean): string | null {
+export function markLocked(map: Writable, id: string, locked: boolean, t?: Words): string | null {
   const l = find(map, id)
-  if (!l) return "That layer was deleted."
-  if (l.hidden) return "Show the layer to lock or unlock it."
+  if (!l) return say(t, "layerDeleted", "That layer was deleted.")
+  if (l.hidden) return say(t, "layerShowToLock", "Show the layer to lock or unlock it.")
   if (l.locked !== locked) write(map, { ...l, locked })
   return null
 }
 
 /** Moves a layer to `to` (its place counted from the bottom), renumbering the stack 0..n-1. */
-export function moveLayer(map: Writable, id: string, to: number): string | null {
+export function moveLayer(map: Writable, id: string, to: number, t?: Words): string | null {
   const live = readLayers(map).slice()
   const from = live.findIndex((l) => l.id === id)
-  if (from < 0) return "That layer was deleted."
+  if (from < 0) return say(t, "layerDeleted", "That layer was deleted.")
   const at = Math.max(0, Math.min(live.length - 1, to))
   if (at === from) return null
   const [l] = live.splice(from, 1)
@@ -269,10 +282,10 @@ export function moveLayer(map: Writable, id: string, to: number): string | null 
 }
 
 /** Deletes a layer softly: deletedAt only; its elements are Layer 1's from now on, nothing erased. */
-export function deleteLayer(map: Writable, id: string, now = Date.now()): string | null {
-  if (id === HOME_LAYER) return "Layer 1 holds new work, so it stays."
+export function deleteLayer(map: Writable, id: string, now = Date.now(), t?: Words): string | null {
+  if (id === HOME_LAYER) return say(t, "layerHomeStays", "Layer 1 holds new work, so it stays.")
   const l = find(map, id)
-  if (!l) return "That layer was deleted."
+  if (!l) return say(t, "layerDeleted", "That layer was deleted.")
   write(map, { ...l, hidden: false, deletedAt: now })
   return null
 }

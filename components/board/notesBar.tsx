@@ -253,7 +253,7 @@ export default function NotesBar({ api, ids, tagHues, votes, extra }: { api: Exc
   // The selection's tags, in the board's casing, for their colours.
   const tagsHere = known.filter(({ tag }) => onAll.has(tagKey(tag))).map(({ tag }) => tag)
   const stickies = chosen.filter((e) => isStickyNote(e as never))
-  const groupsBy = (by: ClusterBy) => clusterGroups(stickies as never, by, known.map(({ tag }) => tag))
+  const groupsBy = (by: ClusterBy) => clusterGroups(stickies as never, by, known.map(({ tag }) => tag), i18nT)
   // Each note goes with its first tag, so the frames By tag makes can be fewer than the tags here.
   const tagFrames = onAll.size > 0 ? groupsBy("tag").length : 0
   const cluster = (by: ClusterBy) => {

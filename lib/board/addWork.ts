@@ -26,31 +26,55 @@ export interface WorkPick {
 }
 
 const joined = (...parts: (string | undefined | null)[]) => parts.filter((p) => !!p && p.trim()).join(" · ")
+type Words = (key: string, options?: { defaultValue?: string }) => string
+const say = (t: Words | undefined, key: string, english: string) =>
+  typeof t === "function" ? t(key, { defaultValue: english }) : english
 
 /** A search hit as the panel offers it, or null for a hit with no card (a channel, a message, a person, a board). */
-export function workOfResult(r: SearchResult, origin: string): WorkPick | null {
+export function workOfResult(r: SearchResult, origin: string, words?: Words): WorkPick | null {
   const path = resultPath(r, "")
   const ref = path ? entityOfHref(path, origin) : null
   if (!ref || !CARD_KINDS.has(ref.kind)) return null
   const link = cardLink(origin, ref.kind, ref.id)
   if (ref.kind === "task") {
     const t = r.task ?? {}
-    return { kind: "task", id: ref.id, title: t.task_name || "Untitled task", meta: joined(t.task_project_name, t.task_assignee_user_full_name), status: t.task_status, link }
+    return {
+      kind: "task",
+      id: ref.id,
+      title: t.task_name || say(words, "untitledTask", "Untitled task"),
+      meta: joined(t.task_project_name, t.task_assignee_user_full_name),
+      status: t.task_status,
+      link,
+    }
   }
-  if (ref.kind === "doc") return { kind: "doc", id: ref.id, title: r.doc?.doc_title || "Untitled doc", meta: "Doc", link }
-  return { kind: ref.kind, id: ref.id, title: r.project?.project_name || "Untitled project", meta: joined("Project", r.project?.project_team_name), link }
+  if (ref.kind === "doc")
+    return {
+      kind: "doc",
+      id: ref.id,
+      title: r.doc?.doc_title || say(words, "untitledDoc", "Untitled doc"),
+      meta: say(words, "doc", "Doc"),
+      link,
+    }
+  return {
+    kind: ref.kind,
+    id: ref.id,
+    title: r.project?.project_name || say(words, "untitledProject", "Untitled project"),
+    meta: joined(say(words, "project", "Project"), r.project?.project_team_name),
+    link,
+  }
 }
 
 /** A project's task as the panel offers it: its key and who has it. */
 export function workOfTask(
   t: { task_uuid: string; task_name?: string; task_status?: string; task_key?: string; task_assignee?: PersonNameFields | null },
   origin: string,
+  words?: Words,
 ): WorkPick | null {
   if (!t.task_uuid) return null
   return {
     kind: "task",
     id: t.task_uuid,
-    title: t.task_name || "Untitled task",
+    title: t.task_name || say(words, "untitledTask", "Untitled task"),
     meta: joined(t.task_key, displayNameOf(t.task_assignee)),
     status: t.task_status,
     link: cardLink(origin, "task", t.task_uuid),

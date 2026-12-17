@@ -106,7 +106,7 @@ export default function AddWorkPanel({ api, onClose, reads }: { api: ExcalidrawI
   const [said, setSaid] = React.useState("")
   const onBoard = useCardLinks(api)
   const searching = query.trim() !== ""
-  const found = useSearchPicks(query, (r) => workOfResult(r, origin), { limit: 12 })
+  const found = useSearchPicks(query, (r) => workOfResult(r, origin, i18nT), { limit: 12 })
 
   const { projects, failed, empty, waiting, lead } = reads
   // The projects to add from: never a deleted one, nor one whose own read has said since that it was deleted ("gone")
@@ -183,7 +183,7 @@ export default function AddWorkPanel({ api, onClose, reads }: { api: ExcalidrawI
       .map((c) => ({
         status: c.status,
         label: c.label,
-        picks: tasksIn(tasks.board, c.key).flatMap((t) => workOfTask(t, origin) ?? []),
+        picks: tasksIn(tasks.board, c.key).flatMap((t) => workOfTask(t, origin, i18nT) ?? []),
       }))
       .filter((c) => c.picks.length > 0)
     body = (

@@ -93,8 +93,8 @@ export async function exportBoard(
   if (format === "csv") {
     const live = new Set(elements.map((e) => e.id))
     const counts = closedVotes(voting, votes, live)
-    const rows = noteRows(elements, frameOrder, counts, window.location.origin, authors)
-    downloadFile(`${name}.csv`, notesCsv(rows, counts !== null), "text/csv;charset=utf-8")
+    const rows = noteRows(elements, frameOrder, counts, window.location.origin, authors, t)
+    downloadFile(`${name}.csv`, notesCsv(rows, counts !== null, t), "text/csv;charset=utf-8")
     return rows.length === 1
       ? say(t, "exportCsvSavedOne", "1 note saved as {{value0}}", { value0: `${name}.csv` })
       : say(t, "exportCsvSavedMany", "{{value0}} notes saved as {{value1}}", { value0: rows.length, value1: `${name}.csv` })

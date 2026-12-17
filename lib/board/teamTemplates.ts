@@ -109,7 +109,7 @@ export interface TeamBoardItem {
   templateId: string
   name: string
   description: string
-  category: typeof TEAM_CATEGORY
+  category: string
   keywords: string
   count: number
   shapes: PreviewShapes
@@ -143,16 +143,24 @@ function boardRows(rows: unknown): TemplateRow[] {
 }
 
 /** A workspace's board templates as the picker offers them, from the list's rows. */
-export function teamBoardItems(rows: unknown): TeamBoardItem[] {
+type Words = (key: string, options?: { defaultValue?: string; value0?: string }) => string
+
+export function teamBoardItems(rows: unknown, t?: Words): TeamBoardItem[] {
+  const say = (key: string, english: string, values: { value0?: string } = {}) =>
+    typeof t === "function" ? t(key, { defaultValue: english, ...values }) : english
+  const category = say("templateCategoryTeam", TEAM_CATEGORY)
   return boardRows(rows).map((t) => {
     const listed = listedBoard(t)
-    const by = typeof t.author_name === "string" && t.author_name ? `Saved by ${t.author_name}` : "Saved by your team"
+    const by =
+      typeof t.author_name === "string" && t.author_name
+        ? say("templateSavedByName", `Saved by ${t.author_name}`, { value0: t.author_name })
+        : say("templateSavedByTeam", "Saved by your team")
     return {
       id: `${TEAM}${t.id}`,
       templateId: t.id,
       name: t.name,
       description: (typeof t.description === "string" && t.description.trim()) || by,
-      category: TEAM_CATEGORY,
+      category,
       keywords: `${typeof t.author_name === "string" ? t.author_name : ""} team workspace ${listed.title}`,
       count: listed.count,
       shapes: listedShapes(listed.preview),

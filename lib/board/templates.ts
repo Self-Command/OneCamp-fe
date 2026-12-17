@@ -53,18 +53,66 @@ const TEMPLATE_COPY_KEYS: Record<string, { name: string; description: string }> 
   kanban: { name: "templateKanbanName", description: "templateKanbanDesc" },
   journey: { name: "templateJourneyName", description: "templateJourneyDesc" },
   swot: { name: "templateSwotName", description: "templateSwotDesc" },
+  "start-stop-continue": { name: "templateStartStopContinueName", description: "templateStartStopContinueDesc" },
+  "mad-sad-glad": { name: "templateMadSadGladName", description: "templateMadSadGladDesc" },
+  "four-ls": { name: "templateFourLsName", description: "templateFourLsDesc" },
+  sailboat: { name: "templateSailboatName", description: "templateSailboatDesc" },
+  starfish: { name: "templateStarfishName", description: "templateStarfishDesc" },
+  "rose-thorn-bud": { name: "templateRoseThornBudName", description: "templateRoseThornBudDesc" },
+  kalm: { name: "templateKalmName", description: "templateKalmDesc" },
+  "crazy-8s": { name: "templateCrazy8sName", description: "templateCrazy8sDesc" },
+  "how-might-we": { name: "templateHowMightWeName", description: "templateHowMightWeDesc" },
+  "affinity-map": { name: "templateAffinityMapName", description: "templateAffinityMapDesc" },
+  "mind-map": { name: "templateMindMapName", description: "templateMindMapDesc" },
+  "lotus-blossom": { name: "templateLotusBlossomName", description: "templateLotusBlossomDesc" },
+  "parking-lot": { name: "templateParkingLotName", description: "templateParkingLotDesc" },
+  "lean-canvas": { name: "templateLeanCanvasName", description: "templateLeanCanvasDesc" },
+  "business-model-canvas": { name: "templateBusinessModelCanvasName", description: "templateBusinessModelCanvasDesc" },
+  okrs: { name: "templateOkrsName", description: "templateOkrsDesc" },
+  "now-next-later": { name: "templateNowNextLaterName", description: "templateNowNextLaterDesc" },
+  "priority-matrix": { name: "templatePriorityMatrixName", description: "templatePriorityMatrixDesc" },
+  "impact-effort": { name: "templateImpactEffortName", description: "templateImpactEffortDesc" },
+  moscow: { name: "templateMoscowName", description: "templateMoscowDesc" },
+  "empathy-map": { name: "templateEmpathyMapName", description: "templateEmpathyMapDesc" },
+  persona: { name: "templatePersonaName", description: "templatePersonaDesc" },
+  "story-map": { name: "templateStoryMapName", description: "templateStoryMapDesc" },
+  "jobs-to-be-done": { name: "templateJobsToBeDoneName", description: "templateJobsToBeDoneDesc" },
+  fishbone: { name: "templateFishboneName", description: "templateFishboneDesc" },
+  "five-whys": { name: "templateFiveWhysName", description: "templateFiveWhysDesc" },
+  "assumption-map": { name: "templateAssumptionMapName", description: "templateAssumptionMapDesc" },
+  "project-kickoff": { name: "templateProjectKickoffName", description: "templateProjectKickoffDesc" },
+  "weekly-planning": { name: "templateWeeklyPlanningName", description: "templateWeeklyPlanningDesc" },
+  "risk-register": { name: "templateRiskRegisterName", description: "templateRiskRegisterDesc" },
+  "workshop-agenda": { name: "templateWorkshopAgendaName", description: "templateWorkshopAgendaDesc" },
+  icebreaker: { name: "templateIcebreakerName", description: "templateIcebreakerDesc" },
+  standup: { name: "templateStandupName", description: "templateStandupDesc" },
+  "decision-log": { name: "templateDecisionLogName", description: "templateDecisionLogDesc" },
+  "pre-mortem": { name: "templatePreMortemName", description: "templatePreMortemDesc" },
+  "one-on-one": { name: "templateOneOnOneName", description: "templateOneOnOneDesc" },
+  "team-charter": { name: "templateTeamCharterName", description: "templateTeamCharterDesc" },
+}
+
+const TEMPLATE_CATEGORY_KEYS: Record<TemplateCategory, string> = {
+  Retrospectives: "templateCategoryRetrospectives",
+  Brainstorming: "templateCategoryBrainstorming",
+  Strategy: "templateCategoryStrategy",
+  "Research & product": "templateCategoryResearchProduct",
+  Planning: "templateCategoryPlanning",
+  "Meetings & workshops": "templateCategoryMeetingsWorkshops",
 }
 
 /** A template's display name and description in the reader's language, with English fallback. */
 export function templateWords(
-  template: Pick<BoardTemplate, "id" | "name" | "description">,
+  template: Pick<BoardTemplate, "id" | "name" | "description" | "category">,
   t?: (key: string, options?: { defaultValue?: string }) => string,
-): { name: string; description: string } {
+): { name: string; description: string; category: string } {
   const keys = TEMPLATE_COPY_KEYS[template.id]
-  if (typeof t !== "function" || !keys) return { name: template.name, description: template.description }
+  const categoryKey = TEMPLATE_CATEGORY_KEYS[template.category]
+  if (typeof t !== "function") return { name: template.name, description: template.description, category: template.category }
   return {
-    name: t(keys.name, { defaultValue: template.name }),
-    description: t(keys.description, { defaultValue: template.description }),
+    name: keys ? t(keys.name, { defaultValue: template.name }) : template.name,
+    description: keys ? t(keys.description, { defaultValue: template.description }) : template.description,
+    category: categoryKey ? t(categoryKey, { defaultValue: template.category }) : template.category,
   }
 }
 

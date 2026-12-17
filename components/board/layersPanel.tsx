@@ -83,6 +83,10 @@ export default function LayersPanel({
     restackScene(api, readLayers(map))
     return true
   }
+  const shownName = (layer: Layer) => {
+    const match = /^Layer(?: (\d+))?$/.exec(layer.name)
+    return match ? i18nT("layerDefaultName", { value0: match[1] ?? 1 }) : layer.name
+  }
   const scene = () => api.getSceneElementsIncludingDeleted() as unknown as LayerElement[]
   const draw = (copies: LayerElement[]) => {
     if (copies.length) api.updateScene({ elements: withCopies(scene(), copies) as never, captureUpdate: CAPTURE.NEVER })
@@ -91,7 +95,7 @@ export default function LayersPanel({
   const lock = (l: Layer) => {
     if (refused(l.hidden ? i18nT("layerShowToLock") : null)) return
     draw(lockLayer(scene(), l.id, !l.locked, readLayers(map), protection))
-    change(() => markLocked(map, l.id, !l.locked))
+    change(() => markLocked(map, l.id, !l.locked, i18nT))
   }
   const moveHere = () => {
     const ids = Object.keys(api.getAppState().selectedElementIds ?? {})
@@ -109,14 +113,14 @@ export default function LayersPanel({
     restackScene(api, readLayers(map))
   }
   const rename = (name: string) => {
-    if (naming && change(() => renameLayer(map, naming, name))) setNaming(null)
+    if (naming && change(() => renameLayer(map, naming, name, i18nT))) setNaming(null)
   }
   const at = (id: string) => readLayers(map).findIndex((l) => l.id === id)
 
   const newLayer = () => {
     const made: { layer?: Layer } = {}
     const ok = change(() => {
-      const r = addLayer(map)
+      const r = addLayer(map, undefined, i18nT)
       if ("refused" in r) return r.refused
       made.layer = r.layer
       return null
@@ -133,7 +137,7 @@ export default function LayersPanel({
           {i18nT("moveSelectionHere")}</Button>
         <Button type="button" size="sm" variant="outline" className={FOOT} onClick={() => setNaming(chosen.id)}>
           {i18nT("renameLayer")}</Button>
-        <Button type="button" size="sm" variant="outline" className={FOOT} onClick={() => change(() => deleteLayer(map, chosen.id)) && choose(HOME_LAYER)}>
+        <Button type="button" size="sm" variant="outline" className={FOOT} onClick={() => change(() => deleteLayer(map, chosen.id, undefined, i18nT)) && choose(HOME_LAYER)}>
           {i18nT("deleteLayer")}</Button>
       </div>
     )
@@ -148,6 +152,7 @@ export default function LayersPanel({
           .map((l) => {
             const i = at(l.id)
             const isChosen = editable && l.id === chosen.id
+            const displayed = shownName(l)
             return (
               <li
                 key={l.id}
@@ -160,7 +165,7 @@ export default function LayersPanel({
                   e.preventDefault()
                   const from = dragged.current
                   dragged.current = null
-                  if (from && from !== l.id) change(() => moveLayer(map, from, at(l.id)))
+                  if (from && from !== l.id) change(() => moveLayer(map, from, at(l.id), i18nT))
                 }}
                 className={cn("flex items-center gap-1 rounded-lg px-1 py-0.5", isChosen && "bg-accent", l.hidden && "opacity-60")}
               >
@@ -169,7 +174,7 @@ export default function LayersPanel({
                   <input
                     aria-label={i18nT("layerName")}
                     autoFocus
-                    defaultValue={l.name}
+                    defaultValue={displayed}
                     maxLength={80}
                     data-escape-own=""
                     className="h-9 min-w-0 flex-1 rounded-md border bg-background px-2 text-sm [@media(pointer:coarse)]:h-11"
@@ -189,10 +194,10 @@ export default function LayersPanel({
                     onClick={() => choose(l.id)}
                     className="min-h-9 min-w-0 flex-1 truncate rounded-md px-2 text-left text-sm font-medium [@media(pointer:coarse)]:min-h-11"
                   >
-                    {l.name}
+                    {displayed}
                   </button>
                 ) : (
-                  <span className="min-w-0 flex-1 truncate px-2 py-2 text-sm font-medium">{l.name}</span>
+                  <span className="min-w-0 flex-1 truncate px-2 py-2 text-sm font-medium">{displayed}</span>
                 )}
                 {!editable && (l.hidden || l.locked) && (
                   <span className="shrink-0 px-2 text-xs text-muted-foreground">
@@ -206,11 +211,11 @@ export default function LayersPanel({
                       variant="ghost"
                       size="icon"
                       className={ICON}
-                      aria-label={i18nT(l.hidden ? "showLayerNamed" : "hideLayerNamed", { value0: l.name })}
+                      aria-label={i18nT(l.hidden ? "showLayerNamed" : "hideLayerNamed", { value0: displayed })}
                       aria-pressed={l.hidden}
                       disabled={l.id === HOME_LAYER}
                       title={l.id === HOME_LAYER ? i18nT("layer1HoldsNewWork") : undefined}
-                      onClick={() => change(() => hideLayer(map, l.id, !l.hidden))}
+                      onClick={() => change(() => hideLayer(map, l.id, !l.hidden, i18nT))}
                     >
                       <span className="relative grid place-items-center">
                         <Eye className="size-4" />
@@ -222,16 +227,16 @@ export default function LayersPanel({
                       variant="ghost"
                       size="icon"
                       className={cn(ICON, l.locked && "text-primary")}
-                      aria-label={i18nT(l.locked ? "unlockLayerNamed" : "lockLayerNamed", { value0: l.name })}
+                      aria-label={i18nT(l.locked ? "unlockLayerNamed" : "lockLayerNamed", { value0: displayed })}
                       aria-pressed={l.locked}
                       onClick={() => lock(l)}
                     >
                       <Lock className="size-4" />
                     </Button>
-                    <Button type="button" variant="ghost" size="icon" className={ICON} aria-label={i18nT("moveUp", { value0: (l.name) })} disabled={i === layers.length - 1} onClick={() => change(() => moveLayer(map, l.id, i + 1))}>
+                    <Button type="button" variant="ghost" size="icon" className={ICON} aria-label={i18nT("moveUp", { value0: displayed })} disabled={i === layers.length - 1} onClick={() => change(() => moveLayer(map, l.id, i + 1, i18nT))}>
                       <ChevronUp className="size-4" />
                     </Button>
-                    <Button type="button" variant="ghost" size="icon" className={ICON} aria-label={i18nT("moveDown", { value0: (l.name) })} disabled={i === 0} onClick={() => change(() => moveLayer(map, l.id, i - 1))}>
+                    <Button type="button" variant="ghost" size="icon" className={ICON} aria-label={i18nT("moveDown", { value0: displayed })} disabled={i === 0} onClick={() => change(() => moveLayer(map, l.id, i - 1, i18nT))}>
                       <ChevronDown className="size-4" />
                     </Button>
                   </>

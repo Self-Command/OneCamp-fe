@@ -14,6 +14,7 @@ import { TemplatePreview } from "@/components/board/templatePreview"
 import { ShapesPreview } from "@/components/board/shapesPreview"
 import { ALL_BOARD_TEMPLATES } from "@/lib/board/templateLibrary"
 import { isTeamPick, teamBoardItems, type BoardPick } from "@/lib/board/teamTemplates"
+import { templateWords } from "@/lib/board/templates"
 import { useFetch } from "@/hooks/useFetch"
 import { boardTemplatesKey, type MarketplaceTemplate } from "@/services/marketplaceService"
 import { Loader2 } from "@/lib/icons"
@@ -44,7 +45,9 @@ export default function TemplatePicker({
   const descriptionText = description ?? i18nT("templatePickerDefaultDescription")
   // The workspace's own come first; the library is there at once, and they join it when they arrive.
   const { data } = useFetch<{ data: MarketplaceTemplate[] }>(boardTemplatesKey)
-  const items = React.useMemo<BoardPick[]>(() => [...teamBoardItems(data?.data), ...ALL_BOARD_TEMPLATES], [data])
+  const items: BoardPick[] = [...teamBoardItems(data?.data, i18nT), ...ALL_BOARD_TEMPLATES].map((item) =>
+    isTeamPick(item) ? item : { ...item, ...templateWords(item, i18nT) },
+  )
 
   const choose = async (t: BoardPick) => {
     if (busy) return

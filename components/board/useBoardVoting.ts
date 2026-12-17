@@ -8,6 +8,7 @@
 // lib/board/facilitation's, tested.
 
 import * as React from "react"
+import { useTranslation } from "@/lib/utils/i18n"
 import type { HocuspocusProvider } from "@hocuspocus/provider"
 import { useToast } from "@/hooks/use-toast"
 import { toggleVotes, voteKey, type BoardVoting } from "@/lib/board/facilitation"
@@ -34,6 +35,7 @@ export interface BoardVotes {
 }
 
 export function useBoardVoting(provider: HocuspocusProvider, user: { id: string; name: string }, editable: boolean): BoardVotes {
+  const { t: i18nT } = useTranslation()
   const yDoc = provider.document
   const yFac = React.useMemo(() => facilitationOf(yDoc), [yDoc])
   const yVotes = React.useMemo(() => yDoc.getMap<unknown>("votes"), [yDoc])
@@ -69,8 +71,22 @@ export function useBoardVoting(provider: HocuspocusProvider, user: { id: string;
       // A refusal reads neutral: the info tile, never the success tick.
       toast(
         votesLeft === 0
-          ? { title: `You've used ${voting.perPerson === 1 ? "your vote" : `all ${voting.perPerson} votes`}`, description: "Take one back to vote for something else.", tone: "info" }
-          : { title: `${votesLeft} ${votesLeft === 1 ? "vote" : "votes"} left`, description: "Pick fewer notes, or take a vote back.", tone: "info" },
+          ? {
+              title:
+                voting.perPerson === 1
+                  ? i18nT("usedYourVote")
+                  : i18nT("usedAllVotes", { value0: voting.perPerson }),
+              description: i18nT("takeOneBackToVote"),
+              tone: "info",
+            }
+          : {
+              title:
+                votesLeft === 1
+                  ? i18nT("votesLeftCountOne")
+                  : i18nT("votesLeftCountMany", { value0: votesLeft }),
+              description: i18nT("pickFewerNotesOrTakeVoteBack"),
+              tone: "info",
+            },
       )
       return
     }
