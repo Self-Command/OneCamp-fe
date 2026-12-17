@@ -21,6 +21,7 @@ const NOUN_KEYS: Record<string, string> = {
   doc: "nounDoc",
   goal: "nounGoal",
   page: "nounPage",
+  link: "nounLink",
   project: "nounProject",
   recording: "nounRecording",
   room: "guestNounRoom",

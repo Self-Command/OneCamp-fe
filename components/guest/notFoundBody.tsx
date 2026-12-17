@@ -19,7 +19,7 @@ export default function NotFoundBody() {
         <PublicGone
             surface="not-found"
             noun="page"
-            detail="The link may be old or mistyped, or what it pointed to was deleted."
+            detail={i18nT("notFoundOldOrMistyped")}
             back={{ label: i18nT("goToYourWorkspace"), href: app_home_path }}
             more={
                 <Button asChild variant="ghost" size="sm">

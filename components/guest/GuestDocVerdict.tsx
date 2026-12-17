@@ -6,7 +6,7 @@ import * as React from "react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { reviewGuestDoc } from "@/services/guestReview"
-import { sendFailedText } from "@/services/publicApi"
+import { sendFailedWords } from "@/services/publicApi"
 
 /**
  * A client's verdict on the doc (docs C5-2), under the comments: "Approve doc",
@@ -42,7 +42,7 @@ export function GuestDocVerdict({ token, name, onNoName }: { token: string; name
       setDone(decision)
       return
     }
-    setError(sendFailedText(res))
+    setError(sendFailedWords(res, i18nT))
   }
 
   if (done) {

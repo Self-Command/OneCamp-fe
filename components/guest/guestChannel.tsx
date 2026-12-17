@@ -19,6 +19,7 @@ import { getAvatarFallbackClass } from "@/lib/utils/getAvatarColor"
 import { relayInitials } from "@/lib/relayedAuthor"
 import { cn } from "@/lib/utils/helpers/cn"
 import { fullDateTime } from "@/lib/utils/date/shortDate"
+import { shortDate } from "@/lib/utils/date/dateWords"
 import { GUEST_NAME_MAX, guestWhen } from "@/components/guest/guestUi"
 import { ix } from "@/lib/ui/interactive"
 
@@ -34,18 +35,28 @@ export function GuestAvatar({ name, size = 36 }: { name: string; size?: 36 | 22 
 }
 
 /** "Today", "Yesterday", or "Fri 9 Oct" (with the year when it isn't this one). Pure given now. */
-export function guestDayLabel(iso: string, now: Date = new Date()): string {
+type GuestDayWord = (
+  key: string,
+  options?: { defaultValue?: string; value0?: string | number; value1?: string | number; value2?: string | number; value3?: string | number },
+) => string
+const WEEKDAY_KEYS = ["weekdaySun", "weekdayMon", "weekdayTue", "weekdayWed", "weekdayThu", "weekdayFri", "weekdaySat"]
+
+export function guestDayLabel(iso: string, now: Date = new Date(), t?: GuestDayWord): string {
   const d = new Date(iso)
-  if (isSameDay(d, now)) return "Today"
-  if (isSameDay(d, subDays(now, 1))) return "Yesterday"
-  return format(d, d.getFullYear() === now.getFullYear() ? "EEE d MMM" : "EEE d MMM yyyy")
+  if (isSameDay(d, now)) return t ? t("myDayToday", { defaultValue: "Today" }) : "Today"
+  if (isSameDay(d, subDays(now, 1))) return t ? t("yesterdayLower", { defaultValue: "Yesterday" }) : "Yesterday"
+  if (!t) return format(d, d.getFullYear() === now.getFullYear() ? "EEE d MMM" : "EEE d MMM yyyy")
+  const weekday = t(WEEKDAY_KEYS[d.getDay()], { defaultValue: format(d, "EEE") })
+  const date = shortDate(d, now, t)
+  return t("guestDayFormatted", { defaultValue: `${weekday} ${date}`, value0: weekday, value1: date })
 }
 
 /** The day between two messages: an e1 pill, centred. */
 export function GuestDayDivider({ iso }: { iso: string }) {
+  const { t: i18nT } = useTranslation()
   return (
-    <li role="separator" aria-label={guestDayLabel(iso)} className="guest-day flex justify-center py-2">
-      <span className="rounded-full bg-raised px-2.5 py-0.5 text-2xs font-medium text-muted-foreground shadow-e1">{guestDayLabel(iso)}</span>
+    <li role="separator" aria-label={guestDayLabel(iso, new Date(), i18nT)} className="guest-day flex justify-center py-2">
+      <span className="rounded-full bg-raised px-2.5 py-0.5 text-2xs font-medium text-muted-foreground shadow-e1">{guestDayLabel(iso, new Date(), i18nT)}</span>
     </li>
   )
 }
@@ -84,8 +95,8 @@ export function GuestChannelRow({
         <p className="flex items-baseline gap-2">
           <span className="truncate text-sm font-semibold text-foreground">{author}</span>
           {own && <PrincipalTag kind="guest" className="self-center" />}
-          <time className="shrink-0 text-2xs tabular-nums text-faint-foreground" dateTime={createdAt} title={fullDateTime(new Date(createdAt))}>
-            {pending ? i18nT("sending") : guestWhen(createdAt)}
+          <time className="shrink-0 text-2xs tabular-nums text-faint-foreground" dateTime={createdAt} title={fullDateTime(new Date(createdAt), i18nT)}>
+            {pending ? i18nT("sending") : guestWhen(createdAt, new Date(), i18nT)}
           </time>
         </p>
         <p className="text-body max-w-[760px] whitespace-pre-wrap break-words text-foreground">{text}</p>

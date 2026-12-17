@@ -21,13 +21,19 @@ function pause(ms: number, signal: AbortSignal): Promise<void> {
  * throws GUEST_DENIED for the green room to say. A busy server is asked again
  * in a moment. Loaded with the first knock, so none of the page's first load.
  */
-export async function waitToBeLetIn(door: GuestDoor, ticket: string, language: string | undefined, signal: AbortSignal): Promise<{ token: string } | "gone" | "locked" | "left"> {
+export async function waitToBeLetIn(
+  door: GuestDoor,
+  ticket: string,
+  language: string | undefined,
+  signal: AbortSignal,
+  deniedText = GUEST_DENIED,
+): Promise<{ token: string } | "gone" | "locked" | "left"> {
   for (;;) {
     const a = await answerGuestKnock(door, ticket, language, signal)
     if (signal.aborted) return "left"
     if (a.ok && a.data?.token) return { token: a.data.token }
     if (a.ok) continue
-    if (a.status === 403 && a.code === "denied") throw new Error(GUEST_DENIED)
+    if (a.status === 403 && a.code === "denied") throw new Error(deniedText)
     if (a.status === 401 && a.code === "locked") return "locked"
     if (publicTrouble(a.status) === "gone") return "gone"
     await pause(2000, signal)

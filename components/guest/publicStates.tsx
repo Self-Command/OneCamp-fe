@@ -26,7 +26,7 @@ const HOME = process.env.NEXT_PUBLIC_PRODUCT_SITE || ""
 export function PublicGone({
   surface,
   noun = "link",
-  detail = "Ask the person who sent it for a new one.",
+  detail,
   kind = "gone",
   onRetry,
   back,
@@ -54,12 +54,13 @@ export function PublicGone({
   credit?: boolean
 }) {
     const { t: i18nT } = useTranslation();
+  const shownDetail = detail ?? i18nT("publicGoneDefaultDetail", { defaultValue: "Ask the person who sent it for a new one." })
   
   const body = (
     <LoadFailureState
       kind={kind}
       noun={noun}
-      goneDetail={detail}
+      goneDetail={shownDetail}
       onRetry={onRetry}
       back={back ?? (HOME ? { label: i18nT("aboutOneCamp"), href: HOME } : undefined)}
       more={more}

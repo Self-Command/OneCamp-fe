@@ -19,8 +19,9 @@ import { isComposingKey } from "@/lib/keys/ime"
 import { cn } from "@/lib/utils/helpers/cn"
 import type { GuestChannelMessage } from "@/services/guestService"
 import { format } from "date-fns"
-import { fullDateTime, shortDateTime } from "@/lib/utils/date/shortDate"
-import { publicTrouble, retryDelayMs, retryingWords, sendFailedWords, type PublicResult, type PublicTrouble } from "@/services/publicApi"
+import { fullDateTime } from "@/lib/utils/date/shortDate"
+import { shortDate } from "@/lib/utils/date/dateWords"
+import { publicTrouble, retryDelayMs, retryingWords, type PublicResult, type PublicTrouble } from "@/services/publicApi"
 import { clockTime } from "@/lib/utils/date/clock"
 
 export { GUEST_POLL_MS, pollOutcome, useGuestPoll, type GuestPollOutcome } from "./guestPoll"
@@ -82,11 +83,27 @@ const WEEK_MS = 6 * 24 * 60 * 60 * 1000
  * alone put a three-week-old comment in this week), with the year when it
  * isn't this one. Pure given now.
  */
-export function guestWhen(iso: string, now: Date = new Date()): string {
+type GuestWord = (
+  key: string,
+  options?: { defaultValue?: string; value0?: string | number; value1?: string | number; value2?: string | number; value3?: string | number },
+) => string
+const WEEKDAY_KEYS = ["weekdaySun", "weekdayMon", "weekdayTue", "weekdayWed", "weekdayThu", "weekdayFri", "weekdaySat"]
+
+export function guestWhen(iso: string, now: Date = new Date(), t?: GuestWord): string {
   const d = new Date(iso)
   const age = now.getTime() - d.getTime()
-  if (age >= 0 && age < WEEK_MS) return `${format(d, "EEE")} ${clockTime(d)}`
-  return shortDateTime(d, now)
+  if (age >= 0 && age < WEEK_MS) {
+    const english = `${format(d, "EEE")} ${clockTime(d)}`
+    if (!t) return english
+    return t("guestWhenRecent", {
+      defaultValue: english,
+      value0: t(WEEKDAY_KEYS[d.getDay()], { defaultValue: format(d, "EEE") }),
+      value1: clockTime(d),
+    })
+  }
+  const date = shortDate(d, now, t)
+  const english = `${date}, ${clockTime(d)}`
+  return t ? t("guestWhenOlder", { defaultValue: english, value0: date, value1: clockTime(d) }) : english
 }
 
 const nameKey = (token: string) => `oc_guest_name_${token.slice(0, 12)}`
@@ -151,7 +168,7 @@ export function GuestMessageView({ m }: { m: Pick<GuestChannelMessage, "author" 
     <article>
       <p className="flex items-baseline gap-2 text-sm">
         <span className="font-semibold">{m.author}</span>
-        <time className="text-xs text-muted-foreground" dateTime={m.created_at} title={fullDateTime(new Date(m.created_at))}>{guestWhen(m.created_at)}</time>
+        <time className="text-xs text-muted-foreground" dateTime={m.created_at} title={fullDateTime(new Date(m.created_at), i18nT)}>{guestWhen(m.created_at, new Date(), i18nT)}</time>
       </p>
       {/* A readable measure: the column is wide enough to run a line past
           a hundred characters. */}

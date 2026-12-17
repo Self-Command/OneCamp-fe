@@ -16,7 +16,7 @@ import { joinGuestMeetingAs } from "@/services/callService";
 import { doorPath, getGuestMeetingStatus, type GuestDoor } from "@/services/guestDoor";
 import { GuestNotYet, useGuestAnswer } from "@/components/guest/guestUi";
 import { PublicFrame } from "@/components/guest/PublicFrame";
-import { publicTrouble, sendFailedText } from "@/services/publicApi";
+import { publicTrouble, sendFailedWords } from "@/services/publicApi";
 import { Loader2 } from "@/lib/icons";
 import { rememberedMember } from "@/lib/memberMark";
 import type { SessionMember } from "@/lib/auth/sessionMember";
@@ -104,7 +104,13 @@ export function GuestMeeting({ door, gone, onLocked, memberHref }: { door: Guest
                     const stop = (stopWaiting.current = new AbortController());
                     setKnocking(res.data.ticket);
                     try {
-                        const got = await (await lobby()).waitToBeLetIn(door, res.data.ticket, language, stop.signal);
+                        const got = await (await lobby()).waitToBeLetIn(
+                            door,
+                            res.data.ticket,
+                            language,
+                            stop.signal,
+                            i18nT("guestDenied", { defaultValue: GUEST_DENIED }),
+                        );
                         if (typeof got === "object") return got.token;
                         if (got === "locked" && onLocked) onLocked();
                         else setUnavailable(got === "gone");
@@ -114,7 +120,7 @@ export function GuestMeeting({ door, gone, onLocked, memberHref }: { door: Guest
                     }
                 }
                 if (!res.ok && res.status === 400) {
-                    setNameError("Please enter your name.");
+                    setNameError(i18nT("guestNameRequired"));
                     throw new JoinHandled();
                 }
                 if (!res.ok && res.status === 401 && res.code === "locked" && onLocked) {
@@ -122,13 +128,15 @@ export function GuestMeeting({ door, gone, onLocked, memberHref }: { door: Guest
                     throw new JoinHandled();
                 }
                 // Its host locked it: the link still works, once they unlock it.
-                if (!res.ok && res.code === "call_locked") throw new Error(GUEST_LOCKED);
+                if (!res.ok && res.code === "call_locked") {
+                    throw new Error(i18nT("guestMeetingLocked", { defaultValue: GUEST_LOCKED }));
+                }
                 // A busy or unreachable server is worth another try; a dead link isn't.
-                if (!res.ok && publicTrouble(res.status) !== "gone") throw new Error(sendFailedText(res));
+                if (!res.ok && publicTrouble(res.status) !== "gone") throw new Error(sendFailedWords(res, i18nT));
                 setUnavailable(true);
                 throw new JoinHandled();
             },
-            [door, onLocked],
+            [door, onLocked, i18nT],
         ),
     );
 

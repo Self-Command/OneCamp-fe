@@ -48,8 +48,6 @@ interface GuestDocCommentsProps {
   token: string
 }
 
-const NO_NAME = "Add your name first, so the team knows who wrote this."
-
 /**
  * The comments card under the shared doc (content.md D21): 816 px, r16, e1,
  * 24 px in, the comments in the doc panel's card style (an avatar in the
@@ -80,7 +78,7 @@ export function GuestDocComments({ token }: GuestDocCommentsProps) {
     const body = draft.trim()
     if (!body || posting) return
     if (!name.trim()) {
-      setNameError(NO_NAME)
+      setNameError(i18nT("guestCommentNeedsName"))
       nameRef.current?.focus()
       return
     }
@@ -139,7 +137,7 @@ export function GuestDocComments({ token }: GuestDocCommentsProps) {
                     <span className="text-ui font-medium text-ink">{c.guest_name}</span>
                     {c.from_team ? null : <PrincipalTag kind="guest" />}
                     <time className="text-meta text-ink-3" dateTime={c.created_at}>
-                      {guestWhen(c.created_at)}
+                      {guestWhen(c.created_at, new Date(), i18nT)}
                     </time>
                   </div>
                   {/* Bodies are plain text from the server; render as text (never HTML). */}
