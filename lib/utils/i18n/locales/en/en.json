@@ -12990,5 +12990,18 @@
   "couldnTPostThatDetail": "Open the conversation's message box, then try again.",
   "couldnTRunCommand": "Couldn't run /{{value0}}.",
   "setUpNamed": "Set up {{value0}}",
-  "commandSetupHint": "/{{value0}} · members see it once it's set up"
+  "commandSetupHint": "/{{value0}} · members see it once it's set up",
+  "colourMoss": "Moss",
+  "colourSun": "Sun",
+  "colourLake": "Lake",
+  "colourSky": "Sky",
+  "colourDusk": "Dusk",
+  "colourBerry": "Berry",
+  "colourGrey": "Grey",
+  "yourEvent": "Your event",
+  "openLower": "open",
+  "undoDidnTFinishSentence": "Undo didn't finish.",
+  "couldnTUndoThatSentence": "Couldn't undo that.",
+  "lookingForQuery": "Looking for “{{value0}}”…",
+  "searchResult": "Result"
 }

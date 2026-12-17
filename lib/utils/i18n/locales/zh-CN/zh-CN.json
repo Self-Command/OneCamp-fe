@@ -12990,5 +12990,18 @@
   "couldnTPostThatDetail": "请打开对话输入框后重试。",
   "couldnTRunCommand": "无法运行 /{{value0}}。",
   "setUpNamed": "设置 {{value0}}",
-  "commandSetupHint": "/{{value0}} · 配置完成后成员可见"
+  "commandSetupHint": "/{{value0}} · 配置完成后成员可见",
+  "colourMoss": "苔绿",
+  "colourSun": "暖阳",
+  "colourLake": "湖蓝",
+  "colourSky": "天空蓝",
+  "colourDusk": "暮紫",
+  "colourBerry": "莓红",
+  "colourGrey": "灰色",
+  "yourEvent": "你的日程",
+  "openLower": "打开",
+  "undoDidnTFinishSentence": "撤销未完成。",
+  "couldnTUndoThatSentence": "无法撤销该操作。",
+  "lookingForQuery": "正在查找“{{value0}}”…",
+  "searchResult": "结果"
 }

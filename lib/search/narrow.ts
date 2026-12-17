@@ -38,5 +38,8 @@ export function narrowHits<T>(hits: T[], answered: string, typed: string, textOf
     return kept
 }
 
+type SearchWord = (key: string, options?: { defaultValue?: string; value0?: string | number }) => string
+
 /** Said while the text's own answer is due: a longer text can find more (hooks/useSearch.ts). */
-export const answerDueLine = (text: string) => `Looking for “${text}”…`
+export const answerDueLine = (text: string, translate?: SearchWord) =>
+    translate ? translate("lookingForQuery", { defaultValue: "Looking for “{{value0}}”…", value0: text }) : `Looking for “${text}”…`

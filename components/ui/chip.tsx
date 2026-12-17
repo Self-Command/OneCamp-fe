@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils/helpers/cn"
 import { ix } from "@/lib/ui/interactive"
 import { CHIP_TONE, type ChipTone } from "@/lib/ui/chipTone"
 import { HUE_CLASS } from "@/components/ui/graphics/hues"
+import { useTranslation } from "@/lib/utils/i18n"
 
 /**
  * A chip (design v3, §3.10): 22px, r6, 12/510, neutral, on the hover overlay
@@ -22,7 +23,7 @@ export function Chip({
   dot,
   tone,
   onRemove,
-  removeLabel = "Remove",
+  removeLabel,
   className,
   title,
 }: {
@@ -34,6 +35,8 @@ export function Chip({
   className?: string
   title?: string
 }) {
+  const { t: i18nT } = useTranslation()
+  const label = removeLabel ?? i18nT("remove")
   return (
     <span data-chip="" title={title} className={cn("chip min-w-0", tone && CHIP_TONE[tone], className)}>
       {dot ? <HueDot hue={dot} /> : null}
@@ -42,7 +45,7 @@ export function Chip({
         <button
           type="button"
           onClick={onRemove}
-          aria-label={removeLabel}
+          aria-label={label}
           {...ix("icon")}
           data-touch-target=""
           className="-mr-1 inline-flex size-4 items-center justify-center rounded-xs text-faint-foreground hover:text-foreground"

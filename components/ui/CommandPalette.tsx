@@ -150,18 +150,18 @@ function makeSearchRecentItem(result: SearchResult, selfUUID: string, translate?
   const title = getTitle(result).slice(0, 60)
   switch (result.type) {
     case "task":
-      return { id: result.task.task_id, type: "task", title: title || say("nounTask", "Task"), path: `/app/task/${result.task.task_id}` }
+      return { id: result.task.task_id, type: "task", title: title || say("task", "Task"), path: `/app/task/${result.task.task_id}` }
     case "channel":
-      return { id: result.channel.ch_id, type: "channel", title: title || say("nounChannel", "Channel"), path: `/app/channel/${result.channel.ch_id}` }
+      return { id: result.channel.ch_id, type: "channel", title: title || say("channel", "Channel"), path: `/app/channel/${result.channel.ch_id}` }
     case "doc":
       return { id: result.doc.doc_uuid, type: "doc", title: title || say("untitledDoc", "Untitled doc"), path: `/app/doc/${result.doc.doc_uuid}` }
     case "project":
-      return { id: result.project.project_id, type: "project", title: title || say("nounProject", "Project"), path: `/app/project/${result.project.project_id}` }
+      return { id: result.project.project_id, type: "project", title: title || say("project", "Project"), path: `/app/project/${result.project.project_id}` }
     case "team":
       return { id: result.team.team_id, type: "team", title: title || say("team", "Team"), path: `/app/team/${result.team.team_id}` }
     case "chat": {
       const path = resultPath(result, selfUUID)
-      return path ? { id: result.chat.chat_id, type: "chat", title: title || say("message", "Message"), path } : null
+      return path ? { id: result.chat.chat_id, type: "chat", title: title || say("message2", "Message"), path } : null
     }
     default:
       return null
@@ -1193,9 +1193,9 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
               icon={<PlaceMark place={targetPlace(t)} />}
               hue={placeMarkHue(targetPlace(t))}
               label={highlight(t.label, query)}
-              meta={TARGET_KIND_LABEL[t.kind]}
+              meta={i18nT(TARGET_KIND_KEY[t.kind])}
               href={t.path}
-              peek={{ title: t.label, kind: TARGET_KIND_LABEL[t.kind] }}
+              peek={{ title: t.label, kind: i18nT(TARGET_KIND_KEY[t.kind]) }}
             />
           ))}
         </CommandGroup>
@@ -1269,9 +1269,9 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
               icon={<RecentMark item={item} />}
               hue={recentHue(item)}
               label={item.title}
-              meta={RECENT_KIND_LABEL[item.type]}
+              meta={i18nT(RECENT_KIND_KEY[item.type])}
               href={item.path}
-              peek={{ title: item.title, kind: RECENT_KIND_LABEL[item.type] }}
+              peek={{ title: item.title, kind: i18nT(RECENT_KIND_KEY[item.type]) }}
             />
           ))}
         </CommandGroup>
@@ -1279,7 +1279,7 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
 
       {!hasSearchQuery && scope && recent.length === 0 && (
         <div role="status" className="px-3 py-2 text-sm text-ink-3">
-          {i18nT("typeToSearch")}{" "}{scopeWords(scope).plural}
+          {i18nT("typeToSearch")}{" "}{scopeWords(scope, i18nT).plural}
         </div>
       )}
 
@@ -1438,14 +1438,14 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
                   type="button"
                   className="flex h-11 flex-none items-center"
                   data-palette-scope={scope}
-                  aria-label={i18nT("searchEverythingInstead", { value0: (scopeWords(scope).label) })}
+                  aria-label={i18nT("searchEverythingInstead", { value0: (scopeWords(scope, i18nT).label) })}
                   onClick={() => {
                     setScope(null)
                     inputRef.current?.focus()
                   }}
                 >
                   <span className="palette-crumb gap-1">
-                    {scopeWords(scope).label}
+                    {scopeWords(scope, i18nT).label}
                     <X className="h-3 w-3 text-ink-3" aria-hidden="true" />
                   </span>
                 </button>
@@ -1471,11 +1471,11 @@ export function CommandPalette({ back = NO_BACK, searchBusy }: { back?: Partial<
                   page
                     ? typeof page === "string"
                       ? i18nT(page === "theme" ? "paletteChooseTheme" : "palettePauseFor")
-                      : pagePlaceholder(page)
+                      : pagePlaceholder(page, i18nT)
                     : mode === "ask"
                       ? i18nT("paletteAsk")
                       : scope
-                        ? i18nT("search4", { value0: scopeWords(scope).plural })
+                        ? i18nT("search4", { value0: scopeWords(scope, i18nT).plural })
                         : aiAvailable
                           ? i18nT("paletteSearchAsk")
                           : i18nT("paletteSearchJump")
@@ -1573,39 +1573,39 @@ const CLOSED_SIDEBAR = {}
 /** Hits that are places the sidebar knows: a project, channel, doc, team or board. */
 const PLACE_TYPES = new Set<SearchResult["type"]>(["project", "channel", "doc", "team", "board"])
 
-const TARGET_KIND_LABEL: Record<PaletteTarget["kind"], string> = {
-  channel: "Channel",
-  chat: "Direct message",
-  project: "Project",
-  team: "Team",
-  doc: "Doc",
-  board: "Board",
+const TARGET_KIND_KEY: Record<PaletteTarget["kind"], string> = {
+  channel: "channel",
+  chat: "directMessage",
+  project: "project",
+  team: "team",
+  doc: "doc",
+  board: "board",
 }
 
-const RECENT_KIND_LABEL: Record<RecentItem["type"], string> = {
-  task: "Task",
-  channel: "Channel",
-  doc: "Doc",
-  project: "Project",
-  team: "Team",
-  chat: "Message",
-  user: "Person",
+const RECENT_KIND_KEY: Record<RecentItem["type"], string> = {
+  task: "task",
+  channel: "channel",
+  doc: "doc",
+  project: "project",
+  team: "team",
+  chat: "message2",
+  user: "person",
 }
 
 function hitKindLabel(type: SearchResult["type"], translate?: Word): string {
   const known: Record<string, { english: string; key: string }> = {
-    post: { english: "Message", key: "message" },
+    post: { english: "Message", key: "message2" },
     chat: { english: "Direct message", key: "directMessage" },
-    task: { english: "Task", key: "nounTask" },
+    task: { english: "Task", key: "task" },
     doc: { english: "Doc", key: "doc" },
-    project: { english: "Project", key: "nounProject" },
-    channel: { english: "Channel", key: "nounChannel" },
+    project: { english: "Project", key: "project" },
+    channel: { english: "Channel", key: "channel" },
     team: { english: "Team", key: "team" },
-    board: { english: "Board", key: "nounWhiteboard" },
-    user: { english: "Person", key: "nounPerson" },
-    event: { english: "Event", key: "nounEvent" },
-    transcript: { english: "Call", key: "callNoun" },
-    table: { english: "Table", key: "nounTable" },
+    board: { english: "Board", key: "board" },
+    user: { english: "Person", key: "person" },
+    event: { english: "Event", key: "event" },
+    transcript: { english: "Call", key: "searchCallNoun" },
+    table: { english: "Table", key: "table" },
     row: { english: "Row", key: "tableRow" },
   }
   const item = known[type]
@@ -1867,7 +1867,7 @@ function PaletteAnswer({ inputValue, scope, shown, jumpTo, othersFound, selfId, 
     <>
       {/* An older answer stays, dimmed, while the next one loads, so the rows don't blank. */}
       {hasSearchQuery && (hasHits || isSearching) && (
-        <CommandGroup heading={scope ? scopeWords(scope).label : i18nT("messagesDocsAndTasks")} className={isRefreshing ? "opacity-60 transition-opacity duration-150" : "transition-opacity duration-150"}>
+        <CommandGroup heading={scope ? scopeWords(scope, i18nT).label : i18nT("messagesDocsAndTasks")} className={isRefreshing ? "opacity-60 transition-opacity duration-150" : "transition-opacity duration-150"}>
           <PaletteHitRows hits={hits} selfId={selfId} onSelect={onSelect} />
         </CommandGroup>
       )}
@@ -1880,7 +1880,7 @@ function PaletteAnswer({ inputValue, scope, shown, jumpTo, othersFound, selfId, 
             value="search-everything"
             onSelect={onSearch}
             icon={<Search className="h-4 w-4" />}
-            label={scope ? <>{i18nT("searchAll2")}{" "}{scopeWords(scope).plural} {i18nT("for5")}{query}”</> : <>{i18nT("searchEverythingFor")}{query}”</>}
+            label={scope ? <>{i18nT("searchAll2")}{" "}{scopeWords(scope, i18nT).plural} {i18nT("for5")}{query}”</> : <>{i18nT("searchEverythingFor")}{query}”</>}
           />
         </CommandGroup>
       )}
@@ -1894,7 +1894,7 @@ function PaletteAnswer({ inputValue, scope, shown, jumpTo, othersFound, selfId, 
         <PaletteEmpty
           query={query}
           due={answerDue}
-          scope={scope ? scopeWords(scope).plural : undefined}
+          scope={scope ? scopeWords(scope, i18nT).plural : undefined}
           didYouMean={didYouMean}
           onDidYouMean={onDidYouMean}
           onSearch={onSearch}
@@ -2093,7 +2093,7 @@ function PaletteEmpty({
         <path d="m54 54 12 12" stroke="var(--camp-lake)" strokeWidth="5" strokeLinecap="round" />
         <path d="M74 18c.4 3.4 2.1 5.1 7 7-4.9 1.9-6.6 3.6-7 7-.4-3.4-2.1-5.1-7-7 4.9-1.9 6.6-3.6 7-7z" fill="var(--brand)" />
       </svg>
-      <div className="mt-2.5 text-heading text-ink">{due ? answerDueLine(query) : scope ? i18nT("noCalled", { value0: (scope), value1: (query) }) : i18nT("nothingCalled", { value0: (query) })}</div>
+      <div className="mt-2.5 text-heading text-ink">{due ? answerDueLine(query, i18nT) : scope ? i18nT("noCalled", { value0: (scope), value1: (query) }) : i18nT("nothingCalled", { value0: (query) })}</div>
       <div className="mt-1 text-sm text-ink-2">
         {scope ? (
           i18nT("tryOtherWordsOrSearch")
@@ -2161,14 +2161,12 @@ interface ChoicePage {
 
 type PalettePage = "theme" | "pause" | ChoicePage
 
-const PAGE_PLACEHOLDER: Record<"theme" | "pause", string> = { theme: "Choose a theme…", pause: "Pause for…" }
-
 function pageCrumb(page: PalettePage): string {
   return typeof page === "string" ? "" : page.label.replace(/…$/, "")
 }
 
-function pagePlaceholder(page: PalettePage): string {
-  return typeof page === "string" ? PAGE_PLACEHOLDER[page] : page.label
+function pagePlaceholder(page: PalettePage, translate: Word): string {
+  return typeof page === "string" ? translate(page === "theme" ? "paletteChooseTheme" : "palettePauseFor") : page.label
 }
 
 /**

@@ -2,11 +2,12 @@
 
 import * as React from "react"
 
-import { CAMP_SWATCHES, HUE_CHOICES } from "@/components/ui/campSwatches"
+import { localizedCampSwatches, localizedHueChoices } from "@/components/ui/campSwatches"
 import { HUE_CLASS } from "@/components/ui/graphics/hues"
 import { MenuCheck } from "@/components/ui/menuCheck"
 import type { CampHue } from "@/lib/campHue"
 import { cn } from "@/lib/utils/helpers/cn"
+import { useTranslation } from "@/lib/utils/i18n"
 
 /**
  * None and the six hues, to pick one (docs F1: a folder's colour, a
@@ -20,7 +21,7 @@ import { cn } from "@/lib/utils/helpers/cn"
 export function HueSwatches({
   value,
   onPick,
-  label = "Colour",
+  label,
   size = "md",
   clearable = true,
   className,
@@ -32,7 +33,11 @@ export function HueSwatches({
   clearable?: boolean
   className?: string
 }) {
-  const choices: typeof HUE_CHOICES = clearable ? HUE_CHOICES : CAMP_SWATCHES
+  const { t: i18nT } = useTranslation()
+  const labelText = label ?? i18nT("colour")
+  const choices: ReadonlyArray<{ hue: CampHue | null; name: string }> = clearable
+    ? localizedHueChoices(i18nT)
+    : localizedCampSwatches(i18nT)
   const buttons = React.useRef<(HTMLButtonElement | null)[]>([])
   // undefined is several things with no one colour (the phone's sheet for a
   // selection): none is chosen. It read as None, chosen (UX review 7 Dec, A24).
@@ -49,7 +54,7 @@ export function HueSwatches({
     // width: a column each, 44 px where there is room (42 at 375).
     <div
       role="radiogroup"
-      aria-label={label}
+      aria-label={labelText}
       data-hue-swatches=""
       className={cn(size === "lg" ? ["mx-auto grid w-full max-w-[356px] justify-items-center gap-2", clearable ? "grid-cols-7" : "grid-cols-6"] : "flex flex-wrap items-center gap-2", className)}
     >

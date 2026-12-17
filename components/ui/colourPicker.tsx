@@ -90,10 +90,11 @@ function Swatch({ hex, className }: { hex: string; className?: string }) {
   return <span aria-hidden="true" data-swatch={hex} className={cn("inline-block size-3.5 shrink-0 rounded-[4px] ring-1 ring-inset ring-black/10", className)} style={{ background: hex }} />
 }
 
-export default function ColourPicker({ value, recent, sample = "Your event", sheet = false, onSave, onCancel }: ColourPickerProps) {
+export default function ColourPicker({ value, recent, sample, sheet = false, onSave, onCancel }: ColourPickerProps) {
     const { t: i18nT } = useTranslation();
   
   const id = React.useId()
+  const previewSample = sample ?? i18nT("yourEvent")
   const first = hexOf(value ?? "")
   const [text, setText] = React.useState(first ?? padColour(START.hue, START.lightness))
   const [at, setAt] = React.useState<PadPlace>(first ? padPlace(first) : START)
@@ -183,7 +184,7 @@ export default function ColourPicker({ value, recent, sample = "Your event", she
                   style={tones ? { background: `color-mix(in oklab, ${tones.tint} 60%, ${SHEET[theme]})`, color: tones.ink } : { color: CAPTION[theme] }}
                 >
                   <span aria-hidden="true" className="absolute inset-y-0 left-0 w-[3px]" style={{ background: tones?.solid ?? CAPTION[theme] }} />
-                  <span className="truncate">{sample}</span>
+                  <span className="truncate">{previewSample}</span>
                 </span>
               </div>
             )

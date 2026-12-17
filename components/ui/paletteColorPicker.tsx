@@ -12,14 +12,14 @@ import { STORED_NAME, colorDot, statusHueOf, type StatusHue } from "@/lib/taskSt
 import { Check } from "@/lib/icons"
 import { cn } from "@/lib/utils/helpers/cn"
 
-const HUE_NAME: Record<StatusHue, string> = {
-  neutral: "Grey",
-  sun: "Sun",
-  moss: "Moss",
-  lake: "Lake",
-  sky: "Sky",
-  dusk: "Dusk",
-  berry: "Berry",
+const HUE_KEYS: Record<StatusHue, string> = {
+  neutral: "colourGrey",
+  sun: "colourSun",
+  moss: "colourMoss",
+  lake: "colourLake",
+  sky: "colourSky",
+  dusk: "colourDusk",
+  berry: "colourBerry",
 }
 
 const ALL: StatusHue[] = ["neutral", "sky", "lake", "moss", "sun", "berry", "dusk"]
@@ -30,6 +30,7 @@ export function ColorPicker({ value, onChange, disabled, hues = ALL, label }: { 
   
   const [open, setOpen] = useState(false)
   const current = statusHueOf(value)
+  const currentName = i18nT(HUE_KEYS[current])
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -37,7 +38,7 @@ export function ColorPicker({ value, onChange, disabled, hues = ALL, label }: { 
           type="button"
           disabled={disabled}
           data-touch-target=""
-          aria-label={label ? i18nT("colourOf3", { value0: (label), value1: (HUE_NAME[current]) }) : i18nT("colour2", { value0: (HUE_NAME[current]) })}
+          aria-label={label ? i18nT("colourOf3", { value0: (label), value1: currentName }) : i18nT("colour2", { value0: currentName })}
           className="flex size-8 shrink-0 items-center justify-center rounded-md hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70"
         >
           <span className={cn("size-3 rounded-full", colorDot(value))} />
@@ -48,14 +49,15 @@ export function ColorPicker({ value, onChange, disabled, hues = ALL, label }: { 
           {hues.map((h) => {
             const stored = STORED_NAME[h]
             const on = h === current
+            const name = i18nT(HUE_KEYS[h])
             return (
               <button
                 key={h}
                 type="button"
                 role="option"
                 aria-selected={on}
-                aria-label={HUE_NAME[h]}
-                title={HUE_NAME[h]}
+                aria-label={name}
+                title={name}
                 onClick={() => {
                   setOpen(false)
                   onChange(stored)

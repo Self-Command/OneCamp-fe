@@ -47,6 +47,7 @@ export interface UndoInPlaceBack {
 
 /** One row's offer in place: what `<UndoInPlace>` shows. */
 export function useUndoInPlace(): UndoInPlaceBack {
+  const { t: i18nT } = useTranslation()
   const [state, setState] = React.useState<UndoInPlaceState>({ at: "idle" })
   // The state as it is now, for an offer made from a closure a render old (an undo that runs the card's own change).
   const now = React.useRef<UndoInPlaceState>(state)
@@ -87,13 +88,18 @@ export function useUndoInPlace(): UndoInPlaceBack {
     set({ at: "taking", offer: o })
     try {
       // false: it didn't hold, and the row's own save has said why (the toast's words for it).
-      if ((await o.undo()) === false) set({ at: "failed", offer: o, reason: "Its row says why.", again: false })
+      if ((await o.undo()) === false) set({ at: "failed", offer: o, reason: i18nT("itsRowSaysWhy"), again: false })
       else set({ at: "undone" }, UNDONE_MS)
     } catch (err) {
       // A retry-later answer (503: the server kept the work and asks for another go) offers Retry.
-      set({ at: "failed", offer: o, reason: reasonOf(err), again: apiErrorStatus(err) === 503 })
+      set({
+        at: "failed",
+        offer: o,
+        reason: reasonOf(err, i18nT("tryAgainInAMoment")),
+        again: apiErrorStatus(err) === 503,
+      })
     }
-  }, [set])
+  }, [set, i18nT])
 
   const clear = React.useCallback(() => {
     if (now.current.at !== "idle" && now.current.at !== "taking") set({ at: "idle" })
@@ -118,7 +124,9 @@ export function UndoInPlace({ back, className }: { back: UndoInPlaceBack; classN
     wrap.current?.focus()
     void take()
   }
-  const head = state.at === "failed" ? (state.again ? "Undo didn't finish." : "Couldn't undo that.") : ""
+  const head = state.at === "failed"
+    ? (state.again ? i18nT("undoDidnTFinishSentence") : i18nT("couldnTUndoThatSentence"))
+    : ""
   return (
     <>
       {state.at !== "idle" && (

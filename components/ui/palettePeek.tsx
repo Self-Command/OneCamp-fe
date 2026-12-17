@@ -81,7 +81,13 @@ function TaskFacts({ task, rested }: { task: TaskPeekFields; rested: string | un
   return <Facts facts={taskFacts(read ?? task, new Date())} />
 }
 
-const FACT_NAME: Record<PeekFact["kind"], string> = { status: "Status", priority: "Priority", assignee: "Assignee", due: "Due date", label: "Label" }
+const FACT_KEYS: Record<PeekFact["kind"], string> = {
+  status: "status",
+  priority: "priority",
+  assignee: "assignee",
+  due: "dueDate",
+  label: "label",
+}
 
 /** A due date's tone, as the task row draws it (DueLabel): today in sun, overdue in danger, a finished task's date in ink-3. */
 const DUE_TONE: Partial<Record<DueState, ChipTone>> = { today: "sun", overdue: "danger" }
@@ -90,6 +96,8 @@ const DUE_TONE: Partial<Record<DueState, ChipTone>> = { today: "sun", overdue: "
 // §3.10), as the task card draws its own: the glyph inside it, a due date's
 // meaning as the chip's tone, and each label a LabelChip in its own hue.
 function Fact({ fact }: { fact: Exclude<PeekFact, { kind: "label" }> }) {
+  const { t: i18nT } = useTranslation()
+  const factName = i18nT(FACT_KEYS[fact.kind])
   const due = fact.kind === "due" ? fact.state : undefined
   return (
     <Chip tone={due && DUE_TONE[due]} className={cn("max-w-full", due === "done" && "text-ink-3")} title={fact.text}>
@@ -99,7 +107,7 @@ function Fact({ fact }: { fact: Exclude<PeekFact, { kind: "label" }> }) {
         {fact.kind === "assignee" && <User className="size-3 shrink-0" aria-hidden="true" />}
         {fact.kind === "due" && <Calendar className="size-3 shrink-0" aria-hidden="true" />}
         <span className="truncate">
-          <span className="sr-only">{FACT_NAME[fact.kind]}: </span>
+          <span className="sr-only">{factName}: </span>
           {fact.text}
         </span>
       </span>
@@ -117,7 +125,7 @@ function Facts({ facts }: { facts: PeekFact[] }) {
         <li key={`${f.kind}-${i}`} data-peek-fact={f.kind} data-due={f.kind === "due" ? f.state : undefined} className="flex min-w-0 max-w-full">
           {f.kind === "label" ? (
             <>
-              <span className="sr-only">{FACT_NAME.label}: </span>
+              <span className="sr-only">{i18nT(FACT_KEYS.label)}: </span>
               <LabelChip label={f.text} />
             </>
           ) : (
@@ -145,7 +153,7 @@ export function PalettePeek({ peek }: { peek: PeekInfo }) {
       {peek.task && <TaskFacts task={peek.task} rested={rested} />}
       {peek.line && <p data-peek-body="" className="mt-3 line-clamp-3 text-xs text-ink-2">{peek.line}</p>}
       <div className="mt-4 flex items-center gap-3 text-2xs text-ink-3">
-        <span><kbd className="kbd">⏎</kbd> open</span>
+        <span><kbd className="kbd">⏎</kbd> {i18nT("openLower", { defaultValue: "open" })}</span>
         <span><kbd className="kbd">Space</kbd> {i18nT("closePreview")}</span>
       </div>
     </div>
