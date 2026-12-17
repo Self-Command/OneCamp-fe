@@ -151,7 +151,7 @@ export function NeedsMeSection({
   // Priority, which lists mentions and requests but never a task that is due,
   // so a queue of one due task linked to "You're all caught up".
   const [all, setAll] = useState(false)
-  const { groups, more, total } = groupNeeds(live, all ? Number.POSITIVE_INFINITY : undefined)
+  const { groups, more, total } = groupNeeds(live, all ? Number.POSITIVE_INFINITY : undefined, i18nT)
 
   useEffect(() => {
     if (total === 0 && resolvedHere.current && !cleared) {
@@ -204,13 +204,13 @@ export function NeedsMeSection({
     if (phase(id)) undone.current.add(id)
     place.current = { id, at: -1 }
     resolved.unmark(id)
-    setSaid("Undone")
+    setSaid(i18nT("undone"))
   }
   const undoButton = (onClick: () => void) => (
-    <ToastAction altText="Undo" onClick={onClick}>
+    <ToastAction altText={i18nT("undo")} onClick={onClick}>
       {i18nT("undo")}</ToastAction>
   )
-  const reasonOf = (e: unknown) => (e instanceof Error && e.message ? e.message : "something went wrong")
+  const reasonOf = (e: unknown) => (e instanceof Error && e.message ? e.message : i18nT("somethingWentWrongLower"))
 
   const undoDone = async (item: NeedsItem) => {
     back(item.id)
@@ -224,7 +224,7 @@ export function NeedsMeSection({
 
   const dismiss = (item: NeedsItem) => {
     if (!onDismiss || busy[item.id]) return
-    finish(item, "Dismissed")
+    finish(item, i18nT("dismissed"))
     const action = undoButton(() => {
       const h = held.current.get(item.id)
       if (!h) return
@@ -236,7 +236,7 @@ export function NeedsMeSection({
       held.current.delete(item.id)
       onDismiss(item).catch((e) => {
         back(item.id)
-        setFailed((f) => ({ ...f, [item.id]: `Couldn't dismiss: ${reasonOf(e)}` }))
+        setFailed((f) => ({ ...f, [item.id]: i18nT("couldnTDismissReason", { value0: reasonOf(e) }) }))
       })
     }, toastDuration({ action }))
     held.current.set(item.id, { item, timer })
@@ -257,7 +257,13 @@ export function NeedsMeSection({
       // Done can be undone, as the task list's is; an approval can't, the agent has acted.
       if (kind === "done" && onUndoDone) toast({ title: i18nT("done"), description: item.title, action: undoButton(() => void undoDone(item)) })
     } catch (e) {
-      setFailed((f) => ({ ...f, [item.id]: `Couldn't ${kind === "done" ? "mark it done" : kind}: ${reasonOf(e)}` }))
+      setFailed((f) => ({
+        ...f,
+        [item.id]: i18nT("couldnTDoAction", {
+          value0: kind === "done" ? i18nT("markItDone") : i18nT(kind),
+          value1: reasonOf(e),
+        }),
+      }))
     } finally {
       setBusy((b) => {
         const n = { ...b }
@@ -275,9 +281,9 @@ export function NeedsMeSection({
       await onReply(item, text)
       setReplying(null)
       setDraft("")
-      finish(item, "Replied")
+      finish(item, i18nT("replied"))
     } catch {
-      setFailed((f) => ({ ...f, [item.id]: "Couldn't send your reply. Try again." }))
+      setFailed((f) => ({ ...f, [item.id]: i18nT("couldnTSendReply") }))
     } finally {
       setBusy((b) => {
         const n = { ...b }
@@ -293,9 +299,9 @@ export function NeedsMeSection({
   const keys = (item: NeedsItem) => (e: KeyboardEvent<HTMLElement>) => {
     if (e.target !== e.currentTarget || e.metaKey || e.ctrlKey || e.altKey) return
     const k = e.key.toLowerCase()
-    if (k === "e" && item.kind === "due") run(item, "done", onDone, "Done")
+    if (k === "e" && item.kind === "due") run(item, "done", onDone, i18nT("done"))
     else if (k === "r" && item.kind === "reply" && item.postUuid && onReply) setReplying(item.id)
-    else if (k === "a" && item.kind === "agent") run(item, "approve", onApprove, "Approved")
+    else if (k === "a" && item.kind === "agent") run(item, "approve", onApprove, i18nT("approved"))
     else if (k === "d" && item.kind === "agent") dismiss(item)
     else if (!rowListKey(e, rowEls())) return
     e.preventDefault()
@@ -367,7 +373,7 @@ export function NeedsMeSection({
           <Button variant="ghost" size="xs" disabled={!!b} onClick={() => dismiss(item)}>
             {b === "dismiss" ? <Loader2 className="animate-spin" /> : null}
             {i18nT("dismiss")}</Button>
-          <Button size="xs" {...busyWith(b, "approve")} onClick={() => run(item, "approve", onApprove, "Approved")}>
+          <Button size="xs" {...busyWith(b, "approve")} onClick={() => run(item, "approve", onApprove, i18nT("approved"))}>
             {i18nT("approve")}</Button>
         </span>
       )
@@ -390,7 +396,7 @@ export function NeedsMeSection({
               </Link>
             ) : null}
           </span>
-          <HubToolButton label={i18nT("done")} shortcut="E" disabled={!onDone || !!b} onClick={() => run(item, "done", onDone, "Done")}>
+          <HubToolButton label={i18nT("done")} shortcut="E" disabled={!onDone || !!b} onClick={() => run(item, "done", onDone, i18nT("done"))}>
             {b === "done" ? <Loader2 className="animate-spin" /> : <Check />}
           </HubToolButton>
         </span>
@@ -463,7 +469,7 @@ export function NeedsMeSection({
                       <span className="mt-1 flex items-center gap-2 text-meta text-danger-ink" role="alert">
                         {failed[item.id]}
                         {item.kind === "agent" ? (
-                          <button type="button" className="font-medium underline-offset-2 hover:underline" onClick={() => run(item, "approve", onApprove, "Approved")}>
+                          <button type="button" className="font-medium underline-offset-2 hover:underline" onClick={() => run(item, "approve", onApprove, i18nT("approved"))}>
                             {i18nT("retry")}</button>
                         ) : null}
                       </span>
@@ -522,7 +528,7 @@ export function NeedsMeSection({
             >
               <span />
               <span className="hub-row-lead" />
-              <span className="text-ui text-ink-2">{i18nT("show")}{" "}{more} more</span>
+              <span className="text-ui text-ink-2">{i18nT("showMoreCount", { value0: more })}</span>
               <span />
             </button>
           ) : null}

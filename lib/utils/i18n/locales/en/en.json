@@ -13034,5 +13034,77 @@
   "durationHours": "{{value0}} h",
   "durationHoursMinutes": "{{value0}} h {{value1}}",
   "labelWithValue": "{{value0}}, {{value1}}",
-  "unsavedWorkChanges": "changes"
+  "unsavedWorkChanges": "changes",
+  "couldnTOpenOverlay": "Couldn't open {{value0}}",
+  "profileImage": "Profile Image",
+  "passkeyOnDevice": "Passkey on {{value0}}",
+  "thisDevice": "This device",
+  "dailyNoteFromOneCampAi": "Daily note from OneCamp AI",
+  "dailyNoteOpenOnce": "The first time you open OneCamp each day.",
+  "theDailyNoteSetting": "the daily note setting",
+  "pushDelayRightAway": "Right away",
+  "pushDelayAfterMinute": "After 1 minute",
+  "pushDelayFiveMinutes": "After 5 minutes",
+  "pushDelayTenMinutes": "After 10 minutes",
+  "pushDelayAfterMinutes": "After {{value0}} minutes",
+  "pushDelayToast": "Push to my phone: {{value0}}",
+  "yourPushSetting": "your push setting",
+  "yourKeywordsAndVips": "your keywords and VIPs",
+  "keywordAdded": "Keyword added: {{value0}}",
+  "keywordRemoved": "Keyword removed: {{value0}}",
+  "keywordsChanged": "Keywords changed",
+  "vipAdded": "VIP added: {{value0}}",
+  "vipRemoved": "VIP removed: {{value0}}",
+  "vipsChanged": "VIPs changed",
+  "eventStartsIn": "starts in {{value0}}",
+  "eventEndsIn": "ends in {{value0}}",
+  "eventStartedAgo": "started {{value0}} ago",
+  "eventSpanMinutes": "{{value0}} min",
+  "eventSpanHours": "{{value0}} h",
+  "nounTaskOne": "task",
+  "nounTaskMany": "tasks",
+  "nounMentionOne": "mention",
+  "nounMentionMany": "mentions",
+  "nounAgentRequestOne": "agent request",
+  "nounAgentRequestMany": "agent requests",
+  "nounCommitmentOne": "commitment",
+  "nounCommitmentMany": "commitments",
+  "glanceWaiting": "waiting",
+  "dateWeekdayDayMonth": "{{value0}} {{value1}} {{value2}}",
+  "templateLaunchSub": "Plan, build, ship",
+  "templateClientProjectSub": "Brief to sign-off",
+  "templateOnboardingSub": "A new person's first weeks",
+  "templateAllSub": "Launch, client project, onboarding",
+  "relativeCompactDaysAgo": "{{value0}}d ago",
+  "nowLower": "now",
+  "notificationsHeld": "Notifications held",
+  "eventInviteWith": "with {{value0}}",
+  "eventsEarlier": "{{value0}} earlier",
+  "moreTodayCount": "{{value0}} more today",
+  "replied": "Replied",
+  "couldnTDismissReason": "Couldn't dismiss: {{value0}}",
+  "couldnTDoAction": "Couldn't {{value0}}: {{value1}}",
+  "markItDone": "mark it done",
+  "couldnTSendReply": "Couldn't send your reply. Try again.",
+  "showMoreCount": "Show {{value0}} more",
+  "somethingWentWrongLower": "something went wrong",
+  "showSetAsideCount": "Show {{value0}} set aside",
+  "relativeWeeksAgo": "{{value0}} weeks ago"
+  ,"needsAgentRequests": "Agent requests"
+  ,"needsReplies": "Replies"
+  ,"needsDue": "Due"
+  ,"needsMentionedInChannel": "{{value0}} mentioned you in #{{value1}}"
+  ,"needsMentionedInMessage": "{{value0}} mentioned you in a message"
+  ,"needsMentioned": "{{value0}} mentioned you"
+  ,"needsSeveralWroteYou": "{{value0}} and {{value1}} more wrote to you"
+  ,"needsWroteYou": "{{value0}} wrote to you"
+  ,"needsUnreadOne": "{{value0}} unread message"
+  ,"needsUnreadMany": "{{value0}} unread messages"
+  ,"needsMoveTo": "Move to {{value0}}"
+  ,"needsOverdueOn": "Overdue · {{value0}}"
+  ,"wasDueWithTime": "Was due {{value0}}"
+  ,"wasDueOnDate": "Was due {{value0}}"
+  ,"dueTodayWithTime": "Due today, {{value0}}"
+  ,"dueTomorrowWithTime": "Due tomorrow, {{value0}}"
+  ,"dueDateWithDate": "Due {{value0}}"
 }

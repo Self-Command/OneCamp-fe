@@ -17,6 +17,7 @@ import { useMemo, useState } from "react"
 import { useSelector } from "react-redux"
 
 import { useFetch, useFetchOnlyOnce } from "@/hooks/useFetch"
+import { useTranslation } from "@/lib/utils/i18n"
 import { useWaitingApprovals } from "@/hooks/useWaitingApprovals"
 import { GetEndpointUrl } from "@/services/endPoints"
 import type { RootState } from "@/store/store"
@@ -31,6 +32,7 @@ export function dueRangeQuery(now: Date): string {
 }
 
 export function useHomeNeeds() {
+  const { t: i18nT } = useTranslation()
   const [now] = useState(() => new Date())
   const self = useFetchOnlyOnce<UserProfileInterface>(GetEndpointUrl.SelfProfile)
   const selfId = self.data?.data?.user_uuid
@@ -41,12 +43,12 @@ export function useHomeNeeds() {
 
   const items = useMemo<NeedsItem[]>(
     () => [
-      ...approvalsToNeeds(waiting.data?.data?.items ?? [], now),
-      ...mentionsToNeeds(activity.data?.data?.activities ?? [], selfId, now),
-      ...dmsToNeeds(chats ?? [], selfId),
-      ...tasksToNeeds(tasks.data?.data?.user_tasks ?? [], now),
+      ...approvalsToNeeds(waiting.data?.data?.items ?? [], now, i18nT),
+      ...mentionsToNeeds(activity.data?.data?.activities ?? [], selfId, now, i18nT),
+      ...dmsToNeeds(chats ?? [], selfId, i18nT),
+      ...tasksToNeeds(tasks.data?.data?.user_tasks ?? [], now, i18nT),
     ],
-    [waiting.data, activity.data, tasks.data, chats, selfId, now],
+    [waiting.data, activity.data, tasks.data, chats, selfId, now, i18nT],
   )
 
   const sources = [activity, tasks, waiting]

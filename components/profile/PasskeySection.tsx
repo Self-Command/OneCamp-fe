@@ -19,10 +19,10 @@ import { SettingsCardError } from "@/components/ui/settingsSection"
 const when = (iso: string) => shortDate(new Date(iso))
 
 /** A name for a passkey made here, from what the browser says it runs on. */
-function deviceName() {
+function deviceName(t: (key: string, options?: { defaultValue?: string; value0?: string | number }) => string) {
   const ua = typeof navigator === "undefined" ? "" : navigator.userAgent
-  const os = /iPhone|iPad/.test(ua) ? "iPhone or iPad" : /Android/.test(ua) ? "Android" : /Mac/.test(ua) ? "Mac" : /Windows/.test(ua) ? "Windows" : /Linux/.test(ua) ? "Linux" : "This device"
-  return `Passkey on ${os}`
+  const os = /iPhone|iPad/.test(ua) ? "iPhone or iPad" : /Android/.test(ua) ? "Android" : /Mac/.test(ua) ? "Mac" : /Windows/.test(ua) ? "Windows" : /Linux/.test(ua) ? "Linux" : t("thisDevice")
+  return t("passkeyOnDevice", { value0: os })
 }
 
 /** The glyph for where a passkey lives, read from its name. */
@@ -93,7 +93,7 @@ export function PasskeySection() {
               </p>
             </div>
             {supported && (
-              <Button size="sm" variant="secondary" className="shrink-0" disabled={busy} onClick={() => run(() => addPasskey(deviceName()))}>
+              <Button size="sm" variant="secondary" className="shrink-0" disabled={busy} onClick={() => run(() => addPasskey(deviceName(i18nT)))}>
                 {busy && <LoaderCircle className="animate-spin" aria-hidden="true" />}
                 {i18nT("addAPasskey")}</Button>
             )}

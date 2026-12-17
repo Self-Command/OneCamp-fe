@@ -47,9 +47,11 @@ export function orbitEvents(events: CalendarEventInterface[]): CompositionEvent[
 }
 
 /** " · In focus until 16:00" while a focus block runs. Pure. */
-export function focusClause(events: CalendarEventInterface[], now: Date): string | null {
+export function focusClause(events: CalendarEventInterface[], now: Date, t?: (key: string, options?: { defaultValue?: string; value0?: string | number }) => string): string | null {
   const f = events.find((e) => e.event_is_focus && classifyEvent(e, now) === "current")
-  return f ? `In focus until ${clockTime(f.event_end_time)}` : null
+  if (!f) return null
+  const time = clockTime(f.event_end_time)
+  return t ? t("youStatusInFocusUntil", { defaultValue: `In focus until ${time}`, value0: time }) : `In focus until ${time}`
 }
 
 export function Greeting({
@@ -81,7 +83,7 @@ export function Greeting({
   
   const people = useMemo(() => orbitPeople(events, chats, selfId), [events, chats, selfId])
   const dots = useMemo(() => orbitEvents(events), [events])
-  const focus = focusClause(events, now)
+  const focus = focusClause(events, now, i18nT)
   const r = (i: number) => riseProps(rise, i)
   return (
     <section aria-label={i18nT("yourDay")} data-greeting="" className={cn("flex items-center gap-5", phone ? "min-h-24 items-start" : "h-[168px]", className)}>

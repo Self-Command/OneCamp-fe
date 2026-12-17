@@ -48,11 +48,11 @@ export interface GlanceNext {
 export function glanceNext(
   event: { event_title?: string; event_is_focus?: boolean; event_start_time: string; event_end_time: string } | null | undefined,
   now: Date,
-  { clock = clockTime, href }: { clock?: (iso: string) => string; href?: string } = {},
+  { clock = clockTime, href, t }: { clock?: (iso: string) => string; href?: string; t?: (key: string, options?: { defaultValue?: string; value0?: string | number }) => string } = {},
 ): GlanceNext | null {
   if (!event) return null
   const running = classifyEvent(event, now) === "current"
-  return { title: eventTitleOf(event), time: clock(running ? event.event_end_time : event.event_start_time), ...(href ? { href } : {}), running }
+  return { title: eventTitleOf(event, t), time: clock(running ? event.event_end_time : event.event_start_time), ...(href ? { href } : {}), running }
 }
 
 /** The next meeting's clause: "Now: X, until 3:30 PM", or "Next up: X at 11:00" ("Next:" after counts). */
@@ -222,16 +222,16 @@ export function GlanceLine({
   const facts: { node: ReactNode; then: "," | " ·" | "" }[] = []
   for (const p of parts) {
     if (p.kind === "tasks" && p.count > 0) {
-      facts.push({ node: <><Count n={p.count} href="#needs-due">{plural(p.count, "task", "tasks")}</Count> {i18nT("dueToday")}</>, then: p.overdue > 0 ? "," : " ·" })
+      facts.push({ node: <><Count n={p.count} href="#needs-due">{plural(p.count, i18nT("nounTaskOne"), i18nT("nounTaskMany"))}</Count> {i18nT("dueToday")}</>, then: p.overdue > 0 ? "," : " ·" })
       if (p.overdue > 0) facts.push({ node: <Link href="#needs-due" className={cn(LINK, "text-danger-ink")}>{p.overdue} {i18nT("overdue4")}</Link>, then: " ·" })
     } else if (p.kind === "tasks") {
-      facts.push({ node: <Overdue n={p.overdue} one="task" many="tasks" />, then: " ·" })
+      facts.push({ node: <Overdue n={p.overdue} one={i18nT("nounTaskOne")} many={i18nT("nounTaskMany")} />, then: " ·" })
     } else if (p.kind === "commitments") {
-      facts.push({ node: <Overdue n={p.count} one="commitment" many="commitments" />, then: " ·" })
+      facts.push({ node: <Overdue n={p.count} one={i18nT("nounCommitmentOne")} many={i18nT("nounCommitmentMany")} />, then: " ·" })
     } else if (p.kind === "mentions") {
-      facts.push({ node: <><Count n={p.count} href="#needs-reply">{plural(p.count, "mention", "mentions")}</Count> waiting</>, then: " ·" })
+      facts.push({ node: <><Count n={p.count} href="#needs-reply">{plural(p.count, i18nT("nounMentionOne"), i18nT("nounMentionMany"))}</Count> {i18nT("glanceWaiting")}</>, then: " ·" })
     } else {
-      facts.push({ node: <Count n={p.count} href="#needs-agent">{plural(p.count, "agent request", "agent requests")}</Count>, then: " ·" })
+      facts.push({ node: <Count n={p.count} href="#needs-agent">{plural(p.count, i18nT("nounAgentRequestOne"), i18nT("nounAgentRequestMany"))}</Count>, then: " ·" })
     }
   }
   if (!next && facts.length) facts[facts.length - 1].then = ""
@@ -253,6 +253,28 @@ export function GlanceLine({
 }
 
 /** Today as a quiet eyebrow above a page title: "Sunday 27 September", day before month as everywhere. */
-export function todayEyebrow(d: Date = new Date()): string {
-  return format(d, "EEEE d MMMM")
+const WEEKDAY_FULL_KEYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"]
+const MONTH_FULL_KEYS = [
+  "dateMonthFullJan",
+  "dateMonthFullFeb",
+  "dateMonthFullMar",
+  "dateMonthFullApr",
+  "dateMonthFullMay",
+  "dateMonthFullJun",
+  "dateMonthFullJul",
+  "dateMonthFullAug",
+  "dateMonthFullSep",
+  "dateMonthFullOct",
+  "dateMonthFullNov",
+  "dateMonthFullDec",
+]
+
+export function todayEyebrow(d: Date = new Date(), t?: (key: string, options?: { defaultValue?: string; value0?: string | number }) => string): string {
+  if (!t) return format(d, "EEEE d MMMM")
+  return t("dateWeekdayDayMonth", {
+    defaultValue: format(d, "EEEE d MMMM"),
+    value0: t(WEEKDAY_FULL_KEYS[d.getDay()]),
+    value1: d.getDate(),
+    value2: t(MONTH_FULL_KEYS[d.getMonth()]),
+  })
 }

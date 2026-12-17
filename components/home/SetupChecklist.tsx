@@ -320,7 +320,7 @@ const SetupChecklist: React.FC<Props> = ({ isAdmin }) => {
                 <div className="mt-2 flex flex-wrap gap-x-2 px-1">
                     {more > 0 && (
                         <Button variant="ghost" size="xs" onClick={() => setShowAll(true)}>
-                            {i18nT("show")}{" "}{more} more
+                            {i18nT("showMoreCount", { value0: more })}
                         </Button>
                     )}
                     {/* The way back. A list you can hide things from has to be a
@@ -328,7 +328,7 @@ const SetupChecklist: React.FC<Props> = ({ isAdmin }) => {
                         indistinguishable from losing the feature. */}
                     {skippedSteps.length > 0 && !showSkipped && (
                         <Button variant="ghost" size="xs" onClick={() => setShowSkipped(true)}>
-                            {i18nT("show")}{" "}{skippedSteps.length} {i18nT("setAside")}</Button>
+                            {i18nT("showSetAsideCount", { value0: skippedSteps.length })}</Button>
                     )}
                 </div>
             )}

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 /**
  * Home on the phone (design v3, hub.md H22), in this order:
@@ -48,6 +49,7 @@ const TodayStrip = dynamic(() => import("@/components/home/TodayAgenda").then((m
 const ProjectsStrip = dynamic(() => import("@/components/home/ProjectsStrip"), { ssr: false })
 
 export function MobileHome() {
+    const { t: i18nT } = useTranslation()
     const userSidebar = useSelector((state: RootState) => state.users.userSidebar)
     // Already fetched and deduped by the layout; a cache read, as on desktop.
     const sidenav = useSidenav()
@@ -71,7 +73,7 @@ export function MobileHome() {
             <div className="flex flex-col gap-6 px-4 pb-6 pt-4" data-home="phone">
                 <Greeting
                     phone
-                    eyebrow={todayEyebrow()}
+                    eyebrow={todayEyebrow(new Date(), i18nT)}
                     title={greetingLine}
                     rise={rise}
                     now={today.now}
@@ -87,7 +89,7 @@ export function MobileHome() {
                             counts={glance.counts}
                             unnamed={glance.unnamed}
                             failed={glance.failed}
-                            next={glanceNext(today.next, today.now)}
+                            next={glanceNext(today.next, today.now, { t: i18nT })}
                         />
                     }
                 />

@@ -4,6 +4,7 @@ import React from "react"
 import { useLatch } from "@/hooks/useLatch"
 import { lazyPart } from "@/lib/lazy/lazyPart"
 import { OverlayUnavailable, overlayCame } from "@/lib/lazy/overlayUnavailable"
+import { useTranslation } from "@/lib/utils/i18n"
 
 /**
  * A dialog told whether it's open, and how to close: drawn while it's closed
@@ -47,10 +48,17 @@ const NotYet = () => null
  * that toast down. warm() fetches it sooner (an opener's pointer or focus, an
  * idle page); it resolves, never rejects.
  */
-export function lazyDialog<P extends DialogProps>(load: () => Promise<React.ComponentType<P>>, what: string): React.FC<P> & { warm(): Promise<boolean> } {
+export function lazyDialog<P extends DialogProps>(load: () => Promise<React.ComponentType<P>>, what: string, whatKey?: string): React.FC<P> & { warm(): Promise<boolean> } {
   const title = `Couldn't open ${what}`
   function Unavailable(props: P & { retry: () => void }) {
-    return isOpen(props) ? <OverlayUnavailable title={title} onClose={() => close(props)} /> : null
+    const { t: i18nT } = useTranslation()
+    if (!isOpen(props)) return null
+    const shownWhat = whatKey ? i18nT(whatKey, { defaultValue: what }) : what
+    return <OverlayUnavailable
+      id={title}
+      title={i18nT("couldnTOpenOverlay", { defaultValue: title, value0: shownWhat })}
+      onClose={() => close(props)}
+    />
   }
   const part = lazyPart<P>(() => load().then((c) => (overlayCame(title), c)), { placeholder: NotYet, failed: Unavailable })
   function LazyDialog(props: P) {

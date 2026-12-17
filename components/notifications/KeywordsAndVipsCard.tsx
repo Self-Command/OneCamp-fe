@@ -57,9 +57,9 @@ type SaveEnd = { held: boolean; refusal?: string }
  * list meets again. None for no answer, a 5xx, a timeout (408) or too many
  * at once (429), where the same save may hold on Try again.
  */
-function refusalOf(err: unknown): string | undefined {
+function refusalOf(err: unknown, fallback: string): string | undefined {
   const status = (err as { response?: { status?: number } } | undefined)?.response?.status
-  return status && status >= 400 && status < 500 && status !== 408 && status !== 429 ? reasonOf(err) : undefined
+  return status && status >= 400 && status < 500 && status !== 408 && status !== 429 ? reasonOf(err, fallback) : undefined
 }
 
 /** A word a save didn't keep; a refused one carries the server's reason. */
@@ -72,13 +72,26 @@ type Unsaved = { word: string; refusal?: string }
 const OUTLIVES_THE_PAGE = { ...OWN_ERRORS, adapter: browserFetch, fetchOptions: { keepalive: true } } as const
 
 /** The toast's words for a list that gained or lost one item: "Keyword added: launch". */
-function listWords<T>(noun: string, was: T[], next: T[], name: (t: T) => string, key: (t: T) => string = name): string {
+function listWords<T>(
+  noun: "keywords" | "vips",
+  was: T[],
+  next: T[],
+  name: (t: T) => string,
+  key: (t: T) => string = name,
+  t?: (key: string, options?: { defaultValue?: string; value0?: string | number }) => string,
+): string {
   const had = new Set(was.map(key))
   const has = new Set(next.map(key))
   const added = next.filter((t) => !had.has(key(t)))
   const [one, ...more] = [...added, ...was.filter((t) => !has.has(key(t)))]
-  if (!one || more.length) return `${noun}s changed`
-  return `${noun} ${added.length ? "added" : "removed"}: ${name(one)}`
+  const isKeyword = noun === "keywords"
+  const changed = isKeyword ? "keywordsChanged" : "vipsChanged"
+  const changedEnglish = isKeyword ? "Keywords changed" : "VIPs changed"
+  if (!one || more.length) return t ? t(changed, { defaultValue: changedEnglish }) : changedEnglish
+  const addedKey = isKeyword ? "keywordAdded" : "vipAdded"
+  const removedKey = isKeyword ? "keywordRemoved" : "vipRemoved"
+  const english = `${isKeyword ? "Keyword" : "VIP"} ${added.length ? "added" : "removed"}: ${name(one)}`
+  return t ? t(added.length ? addedKey : removedKey, { defaultValue: english, value0: name(one) }) : english
 }
 
 export function KeywordsAndVipsCard() {
@@ -117,7 +130,7 @@ export function KeywordsAndVipsCard() {
           const res = await axiosInstance.put<List<T>>(path, bodyOf(next), OUTLIVES_THE_PAGE)
           kept = res?.data?.data ?? undefined
         } catch (err) {
-          refusal = refusalOf(err)
+          refusal = refusalOf(err, i18nT("tryAgainInAMoment"))
           throw err
         }
       },
@@ -136,7 +149,7 @@ export function KeywordsAndVipsCard() {
   const sendKeywords = async (kept: string[], next: string[]) => {
     const added = next.filter((k) => !kept.includes(k))
     setKwSaving((s) => [...s, ...added])
-    const end = await save(kw, PERSONAL_ALERT_PATHS.keywords, kept, next, (l) => ({ keywords: l }), kwSave.run, listWords("Keyword", kept, next, (k) => k))
+    const end = await save(kw, PERSONAL_ALERT_PATHS.keywords, kept, next, (l) => ({ keywords: l }), kwSave.run, listWords("keywords", kept, next, (k) => k, undefined, i18nT))
     setKwSaving((s) => s.filter((k) => !added.includes(k)))
     if (!end.held) setKwUnsaved((s) => [...s.filter((u) => !added.includes(u.word)), ...added.map((word) => ({ word, refusal: end.refusal }))])
   }
@@ -172,7 +185,7 @@ export function KeywordsAndVipsCard() {
     >
       {failed ? (
         <SettingsCardError
-          what="your keywords and VIPs"
+          whatKey="yourKeywordsAndVips"
           onRetry={() => {
             void kw.mutate()
             void vip.mutate()
@@ -219,7 +232,7 @@ export function KeywordsAndVipsCard() {
               placeholder={vips.length >= MAX_VIPS ? i18nT("youCanKeepUpTo", { value0: (MAX_VIPS) }) : i18nT("addAPersonByName")}
               onChange={(next) => {
                 const capped = next.slice(0, MAX_VIPS)
-                const words = listWords("VIP", vips, capped, (p) => p.name, (p) => p.uuid)
+                const words = listWords("vips", vips, capped, (p) => p.name, (p) => p.uuid, i18nT)
                 void save(vip, PERSONAL_ALERT_PATHS.vips, vips, capped, (l) => ({ vips: l.map((p) => p.uuid) }), vipSave.run, words)
               }}
             />

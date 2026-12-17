@@ -36,7 +36,7 @@ export const AGENT_MENTIONS_WAIT = false
  * Why a custom end can't be used, or undefined when it can: a minute ahead at
  * least, a week at most (the server's week, CheckPauseEnd). Pure.
  */
-type Words = (key: string, options?: { defaultValue?: string }) => string
+type Words = (key: string, options?: { defaultValue?: string; value0?: string | number; value1?: string | number }) => string
 export function pauseUntilProblem(at: Date | null, now: number, t?: Words): string | undefined {
   if (!at || Number.isNaN(at.getTime())) {
     return typeof t === "function"
@@ -57,9 +57,9 @@ export function pauseUntilProblem(at: Date | null, now: number, t?: Words): stri
 }
 
 /** When a pause picked now would end, as the row's right side says it: "3:30 PM", or "Tue 9:00 AM" on another day. */
-export function pauseEndLabel(at: Date, now: Date = new Date()): string {
+export function pauseEndLabel(at: Date, now: Date = new Date(), t?: Words): string {
   if (at.toDateString() === now.toDateString()) return clockTime(at)
-  return formatSendAt(at, now)
+  return formatSendAt(at, now, t)
 }
 
 export function PauseNotificationsDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
@@ -87,7 +87,7 @@ export function PauseNotificationsDialog({ open, onOpenChange }: { open: boolean
 
   const onPick = async (at: Date) => {
     if (await pause(at)) {
-      toast({ title: i18nT("notificationsPaused"), description: i18nT("until5", { value0: (formatSendAt(at)) }) })
+      toast({ title: i18nT("notificationsPaused"), description: i18nT("until5", { value0: (formatSendAt(at, new Date(), i18nT)) }) })
       onOpenChange(false)
     }
   }
@@ -106,10 +106,10 @@ export function PauseNotificationsDialog({ open, onOpenChange }: { open: boolean
   const contents = (
     <div data-pause-menu="" className="flex flex-col gap-1">
       <h2 className="px-2 pb-1 pt-0.5 text-heading font-semibold">{i18nT("pauseNotifications")}</h2>
-      {pausedUntil ? <p className="px-2 pb-1 text-ui-sm text-ink-2">{i18nT("pausedUntil", { value0: formatSendAt(pausedUntil) })}.</p> : null}
+      {pausedUntil ? <p className="px-2 pb-1 text-ui-sm text-ink-2">{i18nT("pausedUntil", { value0: formatSendAt(pausedUntil, new Date(), i18nT) })}.</p> : null}
       {focusUntil ? (
         <p className="mx-2 mb-1 rounded-md bg-sunken px-2.5 py-1.5 text-ui-sm text-ink-2">
-          {i18nT("focusTimeUntil")}{" "}{formatSendAt(focusUntil)}{i18nT("fromYourCalendarItEnds")}</p>
+          {i18nT("focusTimeUntil")}{" "}{formatSendAt(focusUntil, new Date(), i18nT)}{i18nT("fromYourCalendarItEnds")}</p>
       ) : null}
       {pausedUntil ? (
         <button type="button" data-pause-resume="" className={row} disabled={busy} onClick={onResume}>
@@ -121,7 +121,7 @@ export function PauseNotificationsDialog({ open, onOpenChange }: { open: boolean
           <button key={p.label} type="button" data-pause-row="" className={row} disabled={busy} onClick={() => void onPick(p.at)}>
             <span className="min-w-0 flex-1 truncate">{p.label}</span>
             {/* Its end beside a "For …" row only: an "Until …" row names its own, and was cut for the repeat. */}
-            {saysHowLong(p) ? <span className="shrink-0 text-meta tabular-nums text-ink-3">{pauseEndLabel(p.at, now)}</span> : null}
+            {saysHowLong(p) ? <span className="shrink-0 text-meta tabular-nums text-ink-3">{pauseEndLabel(p.at, now, i18nT)}</span> : null}
           </button>
         ))}
         <button type="button" data-pause-row="custom" className={row} aria-expanded={customOpen} onClick={() => setCustomOpen((o) => !o)}>

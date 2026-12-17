@@ -14,10 +14,12 @@ import { useFetch } from "@/hooks/useFetch"
 import axiosInstance, { OWN_ERRORS } from "@/lib/axiosInstance"
 import { GetEndpointUrl } from "@/services/endPoints"
 import { InboxPost } from "@/services/endpoints/inbox"
+import { useTranslation } from "@/lib/utils/i18n"
 
 type PreferenceAnswer = { data?: Record<string, unknown> }
 
 export function usePreferenceSwitch(key: string, label: string) {
+  const { t: i18nT } = useTranslation()
   const prefs = useFetch<PreferenceAnswer>(GetEndpointUrl.GetNotificationPreferences)
   const { status, run } = useSaveStatus()
   // The other cards change the same answer, and a toast's Undo or a late
@@ -31,7 +33,7 @@ export function usePreferenceSwitch(key: string, label: string) {
     // The row says what went wrong, so the global toast stays quiet.
     const held = await run(
       () => axiosInstance.post(InboxPost.UpdateNotificationPreferences, { [key]: next }, OWN_ERRORS),
-      switchOffer(label, next, change),
+      switchOffer(label, next, change, { on: i18nT("uiOn"), off: i18nT("uiOff") }),
     )
     if (!held) put(!next)
     return held

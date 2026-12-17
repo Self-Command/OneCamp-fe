@@ -239,7 +239,7 @@ export function NotificationPreferencesCard() {
         if (now) await mutate({ ...now, data: { ...now.data, ...patch } }, { revalidate: false })
         set(statusKey, "saved")
       } catch (e) {
-        set(statusKey, "error", reasonOf(e))
+        set(statusKey, "error", reasonOf(e, i18nT("tryAgainInAMoment")))
       } finally {
         setPending((prev) => {
           const next = { ...prev }
@@ -248,7 +248,7 @@ export function NotificationPreferencesCard() {
         })
       }
     },
-    [mutate, set],
+    [mutate, set, i18nT],
   )
 
   /** A switch, checkbox or choice: saved at once. */

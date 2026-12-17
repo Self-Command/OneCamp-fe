@@ -13,7 +13,7 @@ import { usePreferenceSwitch } from "./usePreferenceSwitch"
 export function DocViewsCard() {
     const { t: i18nT } = useTranslation();
   
-  const { data, value, status, change } = usePreferenceSwitch("record_views", "Record my views")
+  const { data, value, status, change } = usePreferenceSwitch("record_views", i18nT("recordMyViews"))
   if (!data || value === undefined) return null
   return (
     <SettingsSection

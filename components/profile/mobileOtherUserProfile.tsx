@@ -60,7 +60,7 @@ export function MobileOtherUserProfile({ userUUID }: { userUUID: string }) {
     // The server says it to a member alone; a day it can't read says nothing.
     const awayUntil = awayUntilWords(profileInfo.data?.data?.away_until);
     const handle = isBotProfile ? "" : handleOf(profileInfo.data?.data);
-    const userSeed = shownName || "User";
+    const userSeed = shownName || i18nT("user");
     const nameIntial = getNameInitials(userSeed);
 
     const userStatusState = useUserInfoState(userUUID)
@@ -73,7 +73,7 @@ export function MobileOtherUserProfile({ userUUID }: { userUUID: string }) {
     const isExternal = isExternalUser(profileInfo.data?.data);
     const isBot = profileInfo.data?.data?.is_bot === true;
     // Same classification as the desktop dialog; see lib/botCopy.ts.
-    const botCopy = botProfileCopy(profileInfo.data?.data?.user_bot_kind);
+    const botCopy = botProfileCopy(profileInfo.data?.data?.user_bot_kind, i18nT);
     // The address; without one the handle, unless the line above shows it.
     const contactLine = isBot ? botCopy.subtitle : addressOrHandleOf(profileInfo.data?.data);
     const showContactLine = !!contactLine && contactLine !== `@${handle}`;
@@ -114,7 +114,7 @@ export function MobileOtherUserProfile({ userUUID }: { userUUID: string }) {
                                 if (profileInfo.data?.data?.user_profile_object_key) {
                                     const media: AttachmentMediaReq = {
                                         attachment_uuid: profileInfo.data.data.user_profile_object_key,
-                                        attachment_file_name: profileInfo.data.data.user_name + " Profile Image",
+                                        attachment_file_name: `${profileInfo.data.data.user_name} ${i18nT("profileImage")}`,
                                         attachment_type: "image",
                                         attachment_size: 0,
                                         attachment_created_at: new Date().toISOString(),
@@ -154,7 +154,7 @@ export function MobileOtherUserProfile({ userUUID }: { userUUID: string }) {
                         ) : (
                         <div className="flex items-center gap-2">
                             <h2 className="text-xl font-semibold text-foreground text-center truncate max-w-[60vw]">
-                                {shownName || "Unnamed"}
+                                {shownName || i18nT("unnamed")}
                             </h2>
                             {isBot ? (
                                 <Badge variant="secondary" className="text-2xs h-5 shrink-0">{botCopy.badge}</Badge>

@@ -96,7 +96,7 @@ function ProjectCard({ p, draw }: { p: ProjectOverview; draw: boolean }) {
       <span className="min-w-0 flex-1">
         <span className="block truncate text-ui font-medium">{p.project_name}</span>
         <span className="block truncate text-meta text-ink-3">
-          {p.open} open
+          {i18nT("open4", { value0: p.open })}
           {p.overdue > 0 ? (
             <>
               {" · "}
@@ -154,16 +154,16 @@ export function ProjectsStrip({ draw = false, className }: { draw?: boolean; cla
           [0, 1, 2].map((i) => <div key={i} className="h-14 animate-shimmer rounded-lg bg-press" aria-hidden />)
         ) : none ? (
           <>
-            <TemplateCard title={i18nT("launch")} sub="Plan, build, ship" templateId="launch" />
-            <TemplateCard title={i18nT("clientProject")} sub="Brief to sign-off" templateId="client-project" />
-            <TemplateCard title={i18nT("onboarding")} sub="A new person's first weeks" templateId="onboarding" />
+            <TemplateCard title={i18nT("launch")} sub={i18nT("templateLaunchSub")} templateId="launch" />
+            <TemplateCard title={i18nT("clientProject")} sub={i18nT("templateClientProjectSub")} templateId="client-project" />
+            <TemplateCard title={i18nT("onboarding")} sub={i18nT("templateOnboardingSub")} templateId="onboarding" />
           </>
         ) : (
           <>
             {picked.map((p) => (
               <ProjectCard key={p.project_uuid} p={p} draw={draw} />
             ))}
-            <TemplateCard title={i18nT("startFromATemplate")} sub="Launch, client project, onboarding" />
+            <TemplateCard title={i18nT("startFromATemplate")} sub={i18nT("templateAllSub")} />
           </>
         )}
       </div>

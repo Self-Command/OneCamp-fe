@@ -3292,7 +3292,7 @@
   "alreadyHandled": "已经处理了",
   "thisRequestWasAlreadyResolved": "该请求已得到解决。",
   "couldNotProcessTheApproval": "无法处理批准。请再试一次。",
-  "dismissed": "被解雇",
+  "dismissed": "已忽略",
   "iWonTRunThat": "我不会运行那个。",
   "couldNotDismissPleaseTry": "无法驳回。请再试一次。",
   "canTBeUndoneApproval": "无法撤消 · 需要批准",
@@ -7004,7 +7004,7 @@
   "openWorkByProject": "按项目开放工作",
   "openWorkByPerson": "按人开放工作",
   "openWorkByPriority": "按优先级开放工作",
-  "open4": "{{value0}} 打开",
+  "open4": "{{value0}} 个未完成",
   "aVeryLargeProjectS": "一个非常大的项目，每类任务多达 5,000 个。",
   "noOpenThreadsFrom": "没有来自 {{value0}} 的开放主题",
   "nothingResolvedFrom": "{{value0}} 没有解决任何问题",
@@ -12744,9 +12744,9 @@
   "messageLower": "消息",
   "previewInChannel": "在 #{{value0}} 中",
   "dateShortNoYear": "{{value1}}{{value0}}日",
-  "dateShortWithYear": "{{value2}}年{{value1}}{{value0}}日",
+  "dateShortWithYear": "{{value2}}年{{value1}}月{{value0}}日",
   "dateDayLong": "{{value2}}{{value1}}日{{value0}}",
-  "dateFullLong": "{{value2}}年{{value1}}{{value0}}日 {{value3}}",
+  "dateFullLong": "{{value3}}年{{value2}}{{value1}}日 {{value0}}",
   "dateMonthFullJan": "1月",
   "dateMonthFullFeb": "2月",
   "dateMonthFullMar": "3月",
@@ -13034,5 +13034,77 @@
   "durationHours": "{{value0}} 小时",
   "durationHoursMinutes": "{{value0}} 小时 {{value1}} 分钟",
   "labelWithValue": "{{value0}}，{{value1}}",
-  "unsavedWorkChanges": "更改"
+  "unsavedWorkChanges": "更改",
+  "couldnTOpenOverlay": "无法打开{{value0}}",
+  "profileImage": "个人资料图片",
+  "passkeyOnDevice": "{{value0}} 上的通行密钥",
+  "thisDevice": "此设备",
+  "dailyNoteFromOneCampAi": "来自 OneCamp AI 的每日摘要",
+  "dailyNoteOpenOnce": "每天第一次打开 OneCamp 时。",
+  "theDailyNoteSetting": "每日摘要设置",
+  "pushDelayRightAway": "立即",
+  "pushDelayAfterMinute": "1 分钟后",
+  "pushDelayFiveMinutes": "5 分钟后",
+  "pushDelayTenMinutes": "10 分钟后",
+  "pushDelayAfterMinutes": "{{value0}} 分钟后",
+  "pushDelayToast": "推送到我的手机：{{value0}}",
+  "yourPushSetting": "你的推送设置",
+  "yourKeywordsAndVips": "你的关键词和 VIP",
+  "keywordAdded": "已添加关键词：{{value0}}",
+  "keywordRemoved": "已移除关键词：{{value0}}",
+  "keywordsChanged": "关键词已更改",
+  "vipAdded": "已添加 VIP：{{value0}}",
+  "vipRemoved": "已移除 VIP：{{value0}}",
+  "vipsChanged": "VIP 已更改",
+  "eventStartsIn": "{{value0}} 后开始",
+  "eventEndsIn": "{{value0}} 后结束",
+  "eventStartedAgo": "{{value0}} 前开始",
+  "eventSpanMinutes": "{{value0}} 分钟",
+  "eventSpanHours": "{{value0}} 小时",
+  "nounTaskOne": "任务",
+  "nounTaskMany": "任务",
+  "nounMentionOne": "提及",
+  "nounMentionMany": "提及",
+  "nounAgentRequestOne": "智能体请求",
+  "nounAgentRequestMany": "智能体请求",
+  "nounCommitmentOne": "承诺",
+  "nounCommitmentMany": "承诺",
+  "glanceWaiting": "等待中",
+  "dateWeekdayDayMonth": "{{value2}}{{value1}}日 {{value0}}",
+  "templateLaunchSub": "规划、构建、发布",
+  "templateClientProjectSub": "从简报到验收",
+  "templateOnboardingSub": "新成员的前几周",
+  "templateAllSub": "发布、客户项目、入职",
+  "relativeCompactDaysAgo": "{{value0}} 天前",
+  "nowLower": "现在",
+  "notificationsHeld": "通知已保留",
+  "eventInviteWith": "与 {{value0}}",
+  "eventsEarlier": "较早的 {{value0}} 个",
+  "moreTodayCount": "今天还有 {{value0}} 个",
+  "replied": "已回复",
+  "couldnTDismissReason": "无法忽略：{{value0}}",
+  "couldnTDoAction": "无法{{value0}}：{{value1}}",
+  "markItDone": "标记为完成",
+  "couldnTSendReply": "无法发送回复，请重试。",
+  "showMoreCount": "再显示 {{value0}} 个",
+  "somethingWentWrongLower": "出了点问题",
+  "showSetAsideCount": "显示 {{value0}} 个已搁置项",
+  "relativeWeeksAgo": "{{value0}} 周前"
+  ,"needsAgentRequests": "智能体请求"
+  ,"needsReplies": "回复"
+  ,"needsDue": "到期"
+  ,"needsMentionedInChannel": "{{value0}} 在 #{{value1}} 中提到了你"
+  ,"needsMentionedInMessage": "{{value0}} 在消息中提到了你"
+  ,"needsMentioned": "{{value0}} 提到了你"
+  ,"needsSeveralWroteYou": "{{value0}} 和其他 {{value1}} 人给你发了消息"
+  ,"needsWroteYou": "{{value0}} 给你发了消息"
+  ,"needsUnreadOne": "{{value0}} 条未读消息"
+  ,"needsUnreadMany": "{{value0}} 条未读消息"
+  ,"needsMoveTo": "移至 {{value0}}"
+  ,"needsOverdueOn": "已逾期 · {{value0}}"
+  ,"wasDueWithTime": "已于 {{value0}} 到期"
+  ,"wasDueOnDate": "已于 {{value0}} 到期"
+  ,"dueTodayWithTime": "今天到期，{{value0}}"
+  ,"dueTomorrowWithTime": "明天到期，{{value0}}"
+  ,"dueDateWithDate": "{{value0}} 到期"
 }

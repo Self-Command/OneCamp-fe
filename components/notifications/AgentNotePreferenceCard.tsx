@@ -15,13 +15,12 @@ import { AgentAvatar } from "@/components/ui/graphics/PrincipalAvatar"
 import { useAIAvailable } from "@/hooks/useClientConfig"
 import { getAgentNoteEnabled, setAgentNoteEnabled } from "@/services/agentNoteService"
 
-const TITLE = "Daily note from OneCamp AI"
-const LINE = "The first time you open OneCamp each day."
-
 export function AgentNotePreferenceCard() {
     const { t: i18nT } = useTranslation();
   
   const ai = useAIAvailable()
+  const title = i18nT("dailyNoteFromOneCampAi")
+  const line = i18nT("dailyNoteOpenOnce")
   // null while it loads; "failed" when it couldn't be read. A setting that
   // can't be read used to make the whole section vanish, so the person never
   // learned it was there.
@@ -43,7 +42,7 @@ export function AgentNotePreferenceCard() {
 
   if (enabled === null) {
     return (
-      <SettingsSection id="notifications-daily-note" title={TITLE} description={LINE}>
+      <SettingsSection id="notifications-daily-note" title={title} description={line}>
         <div role="status" aria-label={i18nT("loadingTheDailyNoteSetting")}>
           <SettingsList>
             <SettingsRowsSkeleton rows={1} />
@@ -55,9 +54,9 @@ export function AgentNotePreferenceCard() {
 
   if (enabled === "failed") {
     return (
-      <SettingsSection id="notifications-daily-note" title={TITLE} description={LINE}>
+      <SettingsSection id="notifications-daily-note" title={title} description={line}>
         <SettingsList>
-          <SettingsCardError what="the daily note setting" reason="Nothing has changed. This is usually a connection problem." onRetry={load} />
+          <SettingsCardError whatKey="theDailyNoteSetting" reason={i18nT("calendarLoadFailedReason")} onRetry={load} />
         </SettingsList>
       </SettingsSection>
     )
@@ -65,13 +64,13 @@ export function AgentNotePreferenceCard() {
 
   const change = async (next: boolean): Promise<boolean> => {
     setEnabled(next)
-    const held = await run(() => setAgentNoteEnabled(next), switchOffer("Daily note", next, change))
+    const held = await run(() => setAgentNoteEnabled(next), switchOffer(i18nT("dailyNote"), next, change, { on: i18nT("uiOn"), off: i18nT("uiOff") }))
     if (!held) setEnabled(!next)
     return held
   }
 
   return (
-    <SettingsSection id="notifications-daily-note" title={TITLE} description={LINE}>
+    <SettingsSection id="notifications-daily-note" title={title} description={line}>
       <SettingsList>
         <SwitchRow
           id="daily-note"

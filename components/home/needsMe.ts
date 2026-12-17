@@ -21,6 +21,12 @@ import type { WaitingApproval } from "@/lib/rules/approvals"
 import { collapseEchoes } from "@/lib/activity/feedPages"
 import { messageNoticeHref } from "@/lib/activity/messageNotice"
 import { dueLabel } from "@/lib/utils/dueLabel"
+import { shortDate } from "@/lib/utils/date/dateWords"
+
+type NeedsWord = (key: string, options?: { defaultValue?: string; value0?: string | number; value1?: string | number }) => string
+
+const say = (t: NeedsWord | undefined, key: string, english: string, values?: { value0?: string | number; value1?: string | number }) =>
+  t ? t(key, { defaultValue: english, ...values }) : english
 
 export type NeedsKind = "agent" | "approval" | "reply" | "due" | "email"
 
@@ -31,6 +37,13 @@ export const NEEDS_LABEL: Record<NeedsKind, string> = {
   reply: "Replies",
   due: "Due",
   email: "Email",
+}
+const NEEDS_LABEL_KEYS: Record<NeedsKind, string> = {
+  agent: "needsAgentRequests",
+  approval: "approvals",
+  reply: "needsReplies",
+  due: "needsDue",
+  email: "email",
 }
 /** Rows shown before "N more". */
 export const NEEDS_CAP = 6
@@ -74,7 +87,7 @@ export interface NeedsGroup {
 }
 
 /** Groups in the fixed order, capped at `cap` rows in all; `more` is what the cap left out. */
-export function groupNeeds(items: NeedsItem[], cap = NEEDS_CAP): { groups: NeedsGroup[]; more: number; total: number } {
+export function groupNeeds(items: NeedsItem[], cap = NEEDS_CAP, t?: NeedsWord): { groups: NeedsGroup[]; more: number; total: number } {
   let room = cap
   const groups: NeedsGroup[] = []
   for (const kind of NEEDS_ORDER) {
@@ -82,7 +95,7 @@ export function groupNeeds(items: NeedsItem[], cap = NEEDS_CAP): { groups: Needs
     if (all.length === 0 || room <= 0) continue
     const shown = all.slice(0, room)
     room -= shown.length
-    groups.push({ kind, label: NEEDS_LABEL[kind], items: shown })
+    groups.push({ kind, label: say(t, NEEDS_LABEL_KEYS[kind], NEEDS_LABEL[kind]), items: shown })
   }
   const shownCount = groups.reduce((n, g) => n + g.items.length, 0)
   return { groups, more: items.length - shownCount, total: items.length }
@@ -107,7 +120,7 @@ export function quoteOf(html: string, selfId?: string): string {
 const WEEK = 7 * 24 * 3600 * 1000
 
 /** Mentions still waiting: not demoted as seen, from the last week, one per thing said. */
-export function mentionsToNeeds(items: UnifiedActivityItem[], selfId: string | undefined, now: Date): NeedsItem[] {
+export function mentionsToNeeds(items: UnifiedActivityItem[], selfId: string | undefined, now: Date, t?: NeedsWord): NeedsItem[] {
   const waiting = collapseEchoes(
     items.filter(
       (a) => (isMessageMention(a) || (a.activity_type === "MENTION" && a.mention)) && a.priority !== "low" && now.getTime() - Date.parse(a.time) < WEEK,
@@ -132,7 +145,7 @@ export function mentionsToNeeds(items: UnifiedActivityItem[], selfId: string | u
       add({
         id: `mention:${message ?? n.id}`,
         kind: "reply",
-        ...mentionedYou(n.actor, open ? n.title : undefined, true),
+        ...mentionedYou(n.actor, open ? n.title : undefined, true, t),
         quote: "",
         href: messageNoticeHref(n, selfId) ?? undefined,
         postUuid: open ? n.data?.post_id : undefined,
@@ -148,7 +161,7 @@ export function mentionsToNeeds(items: UnifiedActivityItem[], selfId: string | u
     add({
       id: `mention:${post?.post_uuid ?? chat?.chat_uuid ?? a.time}`,
       kind: "reply",
-      ...mentionedYou(by, post?.post_channel?.ch_name, !!chat),
+      ...mentionedYou(by, post?.post_channel?.ch_name, !!chat, t),
       quote: quoteOf(post?.post_text ?? chat?.chat_body_text ?? "", selfId),
       href: post?.post_channel?.ch_uuid ? `/app/channel/${post.post_channel.ch_uuid}/${post.post_uuid}` : undefined,
       postUuid: post?.post_uuid,
@@ -164,28 +177,42 @@ function isMessageMention(a: UnifiedActivityItem): boolean {
 }
 
 /** A mention's row title and its person: "Jonas mentioned you in #engineering", or "in a message". */
-function mentionedYou(by: UserProfileDataInterface, channel: string | undefined, inMessage: boolean): Pick<NeedsItem, "title" | "person"> {
-  const name = displayNameOf(by) || "Someone"
-  const place = channel ? ` in #${channel}` : inMessage ? " in a message" : ""
-  return { title: `${name.split(/\s+/)[0]} mentioned you${place}`, person: { id: by.user_uuid, name, bot: !!by.is_bot } }
+function mentionedYou(by: UserProfileDataInterface, channel: string | undefined, inMessage: boolean, t?: NeedsWord): Pick<NeedsItem, "title" | "person"> {
+  const name = displayNameOf(by) || say(t, "someone", "Someone")
+  const first = name.split(/\s+/)[0]
+  const english = `${first} mentioned you${channel ? ` in #${channel}` : inMessage ? " in a message" : ""}`
+  const title = channel
+    ? say(t, "needsMentionedInChannel", english, { value0: first, value1: channel })
+    : inMessage
+      ? say(t, "needsMentionedInMessage", english, { value0: first })
+      : say(t, "needsMentioned", english, { value0: first })
+  return { title, person: { id: by.user_uuid, name, bot: !!by.is_bot } }
 }
 
 /** DMs with unread messages: someone is waiting on an answer. */
-export function dmsToNeeds(chats: UserDMInterface[], selfId: string | undefined): NeedsItem[] {
+export function dmsToNeeds(chats: UserDMInterface[], selfId: string | undefined, t?: NeedsWord): NeedsItem[] {
   const out: NeedsItem[] = []
   for (const c of chats) {
     if (!c.dm_unread) continue
     const others = (c.dm_participants || []).filter((p) => p.user_uuid !== selfId)
     const who = others[0]
     if (!who) continue
-    const name = displayNameOf(who) || "Someone"
+    const name = displayNameOf(who) || say(t, "someone", "Someone")
     const n = c.dm_unread
+    const first = name.split(/\s+/)[0]
+    const englishTitle = others.length > 1 ? `${first} and ${others.length - 1} more wrote to you` : `${name} wrote to you`
+    const title = others.length > 1
+      ? say(t, "needsSeveralWroteYou", englishTitle, { value0: first, value1: others.length - 1 })
+      : say(t, "needsWroteYou", englishTitle, { value0: name })
+    const quote = n === 1
+      ? say(t, "needsUnreadOne", "1 unread message", { value0: 1 })
+      : say(t, "needsUnreadMany", `${n} unread messages`, { value0: n })
     out.push({
       id: `dm:${c.dm_grouping_id}`,
       kind: "reply",
-      title: others.length > 1 ? `${name.split(/\s+/)[0]} and ${others.length - 1} more wrote to you` : `${name} wrote to you`,
+      title,
       person: { id: who.user_uuid, name, bot: !!who.is_bot },
-      quote: `${n} unread message${n === 1 ? "" : "s"}`,
+      quote,
       href: others.length > 1 ? `/app/chat/group/${c.dm_grouping_id}` : `/app/chat/${who.user_uuid}`,
     })
   }
@@ -197,15 +224,15 @@ export function dmsToNeeds(chats: UserDMInterface[], selfId: string | undefined)
  * them: the item, what is asked (or where a held move goes), who asked and
  * by when. The row links to the item, whose card takes the answer.
  */
-export function approvalsToNeeds(rows: WaitingApproval[], now: Date): (NeedsItem & { href: string })[] {
+export function approvalsToNeeds(rows: WaitingApproval[], now: Date, t?: NeedsWord): (NeedsItem & { href: string })[] {
   return rows.map((r) => {
-    const due = dueLabel(r.due_at, now)
+    const due = dueLabel(r.due_at, now, t)
     return {
       id: `approval:${r.approval_id}`,
       kind: "approval" as const,
       title: r.title,
-      quote: r.ask || (r.to_name ? `Move to ${r.to_name}` : undefined),
-      person: r.asker ? { id: r.asker.user_uuid, name: displayNameOf(r.asker) || "Someone", bot: !!r.asker.is_bot } : undefined,
+      quote: r.ask || (r.to_name ? say(t, "needsMoveTo", `Move to ${r.to_name}`, { value0: r.to_name }) : undefined),
+      person: r.asker ? { id: r.asker.user_uuid, name: displayNameOf(r.asker) || say(t, "someone", "Someone"), bot: !!r.asker.is_bot } : undefined,
       due: due || undefined,
       overdue: !!due && Date.parse(r.due_at!) < now.getTime(),
       when: r.due_at,
@@ -220,7 +247,7 @@ export function approvalsToNeeds(rows: WaitingApproval[], now: Date): (NeedsItem
 const OPEN = (s: string) => !/^(done|cancel)/i.test(s || "")
 
 /** Tasks overdue or due by the end of today, oldest first. */
-export function tasksToNeeds(tasks: TaskInfoInterface[], now: Date): NeedsItem[] {
+export function tasksToNeeds(tasks: TaskInfoInterface[], now: Date, t?: NeedsWord): NeedsItem[] {
   const endOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime()
   const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
   return tasks
@@ -235,7 +262,9 @@ export function tasksToNeeds(tasks: TaskInfoInterface[], now: Date): NeedsItem[]
         kind: "due" as const,
         title: t.task_name,
         status: statusOf(t.task_status),
-        due: overdue ? `Overdue · ${new Date(at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}` : "Due today",
+        due: overdue
+          ? say(t, "needsOverdueOn", `Overdue · ${new Date(at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}`, { value0: shortDate(new Date(at), now, t) })
+          : say(t, "dueTodayLabel", "Due today"),
         overdue,
         project: t.task_project?.project_uuid ? { id: t.task_project.project_uuid, name: t.task_project.project_name } : undefined,
         href: `/app/task/${t.task_uuid}`,

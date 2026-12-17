@@ -53,7 +53,7 @@ export function JumpBackIn({ className }: { className?: string }) {
                 data-hue={recentHue(item)}
                 lead={<RecentMark item={item} />}
                 title={item.title}
-                meta={relativeTime(new Date(item.timestamp).toISOString())}
+                meta={relativeTime(new Date(item.timestamp).toISOString(), Date.now(), i18nT)}
                 tools={
                   pane ? (
                     <HubToolButton

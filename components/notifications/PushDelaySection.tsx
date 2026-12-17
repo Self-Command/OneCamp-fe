@@ -28,13 +28,15 @@ const KEY = "notify.push_delay"
 /** The server's default, shown until the person chooses. */
 const DEFAULT_MINUTES = 1
 const CHOICES = [
-  { value: "0", words: "Right away" },
-  { value: "1", words: "After 1 minute" },
-  { value: "5", words: "After 5 minutes" },
-  { value: "10", words: "After 10 minutes" },
+  { value: "0", key: "pushDelayRightAway", words: "Right away" },
+  { value: "1", key: "pushDelayAfterMinute", words: "After 1 minute" },
+  { value: "5", key: "pushDelayFiveMinutes", words: "After 5 minutes" },
+  { value: "10", key: "pushDelayTenMinutes", words: "After 10 minutes" },
 ]
-const LABEL = "Push to my phone while I'm in OneCamp"
-const wordsOf = (minutes: number) => CHOICES.find((c) => c.value === String(minutes))?.words ?? `After ${minutes} minutes`
+const wordsOf = (minutes: number, t: (key: string, options?: { defaultValue?: string; value0?: string | number }) => string) => {
+  const choice = CHOICES.find((c) => c.value === String(minutes))
+  return choice ? t(choice.key, { defaultValue: choice.words }) : t("pushDelayAfterMinutes", { defaultValue: `After ${minutes} minutes`, value0: minutes })
+}
 
 export function PushDelaySection() {
     const { t: i18nT } = useTranslation();
@@ -46,16 +48,17 @@ export function PushDelaySection() {
   const read = useFetch<{ data?: Preferences }>(PREFERENCES)
   const state = read?.data?.data ? "read" : read?.isError ? "failed" : "loading"
   const { status, run } = useSaveStatus()
+  const label = i18nT("settingsFieldPushToPhone")
   const shown = typeof minutes === "number" ? minutes : DEFAULT_MINUTES
   const choose = (next: number, before: number): Promise<boolean> =>
-    run(() => set(next), { what: `Push to my phone: ${wordsOf(next)}`, undo: () => choose(before, next) })
+    run(() => set(next), { what: i18nT("pushDelayToast", { value0: wordsOf(next, i18nT) }), undo: () => choose(before, next) })
   let body: React.ReactNode
   if (state === "loading") body = <SettingsRowsSkeleton rows={1} control="button" />
-  else if (state === "failed") body = <SettingsCardError what="your push setting" onRetry={() => void read?.mutate()} />
+  else if (state === "failed") body = <SettingsCardError whatKey="yourPushSetting" onRetry={() => void read?.mutate()} />
   else
     body = (
       <SettingRow
-        label={LABEL}
+        label={label}
         description={i18nT("whileYouReInOneCamp")}
         controlId="push_delay"
         status={status}
@@ -64,13 +67,13 @@ export function PushDelaySection() {
           fallback={<Skeleton aria-hidden="true" className="h-11 w-44 rounded-md md:h-8 pointer-coarse:h-11" />}
           render={(m) => (
             <m.Select value={String(shown)} onValueChange={(v) => void choose(Number(v), shown)} disabled={status.state === "saving"}>
-              <m.SelectTrigger id="push_delay" aria-label={LABEL} aria-describedby="push_delay-desc" className="w-44">
+              <m.SelectTrigger id="push_delay" aria-label={label} aria-describedby="push_delay-desc" className="w-44">
                 <m.SelectValue />
               </m.SelectTrigger>
               <m.SelectContent>
                 {CHOICES.map((c) => (
                   <m.SelectItem key={c.value} value={c.value}>
-                    {c.words}
+                    {i18nT(c.key, { defaultValue: c.words })}
                   </m.SelectItem>
                 ))}
               </m.SelectContent>

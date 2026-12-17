@@ -14,7 +14,7 @@ import { usePreferenceSwitch } from "./usePreferenceSwitch"
 export function ReadReceiptsCard() {
     const { t: i18nT } = useTranslation();
   
-  const { data, value, status, change } = usePreferenceSwitch("read_receipts", "Read receipts")
+  const { data, value, status, change } = usePreferenceSwitch("read_receipts", i18nT("readReceipts"))
   // Nothing while the shared answer loads or failed: the email card above
   // reads the same request and says which.
   if (!data || value === undefined) return null

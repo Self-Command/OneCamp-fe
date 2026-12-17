@@ -142,7 +142,7 @@ export function DesktopDashboard() {
             <div className="h-full w-full overflow-y-auto" data-home="">
                 <div className="mx-auto w-full max-w-[944px] px-6 pb-16 pt-10">
                     <Greeting
-                        eyebrow={todayEyebrow()}
+                        eyebrow={todayEyebrow(new Date(), i18nT)}
                         title={greetingLine}
                         rise={rise}
                         now={today.now}
@@ -156,7 +156,7 @@ export function DesktopDashboard() {
                                 counts={glance.counts}
                                 unnamed={glance.unnamed}
                                 failed={glance.failed}
-                                next={glanceNext(today.next, today.now, { href: "/app/calendar" })}
+                                next={glanceNext(today.next, today.now, { href: "/app/calendar", t: i18nT })}
                             />
                         }
                     />

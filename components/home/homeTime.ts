@@ -14,6 +14,8 @@
 import type { CampHue } from "@/lib/campHue"
 import { linksAsHosts } from "@/lib/links/hostOf"
 
+type HomeTimeWord = (key: string, options?: { defaultValue?: string; value0?: string | number }) => string
+
 /** The arc, in the composition's 320 x 168 space: (24,150) to (300,150) through a control at (162,-110). */
 export const ARC = { x0: 24, y0: 150, cx: 162, cy: -110, x1: 300, y1: 150 } as const
 export const ARC_PATH = `M${ARC.x0} ${ARC.y0} Q${ARC.cx} ${ARC.cy} ${ARC.x1} ${ARC.y1}`
@@ -72,8 +74,12 @@ export const INNER_SLOTS = [60, 250, 170] as const
  * focus block without one is "Focus time" and any other "Untitled event",
  * never a blank in "Now: , until 3:30 PM".
  */
-export function eventTitleOf(ev: { event_title?: string; event_is_focus?: boolean }): string {
-  return linksAsHosts(ev.event_title).trim() || (ev.event_is_focus ? "Focus time" : "Untitled event")
+export function eventTitleOf(ev: { event_title?: string; event_is_focus?: boolean }, t?: HomeTimeWord): string {
+  const assigned = linksAsHosts(ev.event_title).trim()
+  if (assigned) return assigned
+  const key = ev.event_is_focus ? "focusTime" : "untitledEvent"
+  const english = ev.event_is_focus ? "Focus time" : "Untitled event"
+  return t ? t(key, { defaultValue: english }) : english
 }
 
 export interface TimedEvent {
@@ -126,19 +132,32 @@ export function joinState(ev: TimedEvent & { hasCall?: boolean; live?: boolean }
 export { callLinkOf } from "@/lib/calendar/joinLink"
 
 /** "starts in 12 min", "started 8 min ago", "ends in 22 min": the meta line's clause. */
-export function whenClause(ev: TimedEvent, now: Date): string {
+export function whenClause(ev: TimedEvent, now: Date, t?: HomeTimeWord): string {
   const start = Date.parse(ev.event_start_time)
   const end = Date.parse(ev.event_end_time)
-  const t = now.getTime()
+  const nowMs = now.getTime()
   const mins = (ms: number) => Math.max(1, Math.round(ms / 60000))
-  const span = (m: number) => (m >= 90 ? `${Math.round(m / 60)} h` : `${m} min`)
-  if (start > t) {
-    const m = mins(start - t)
-    return m <= 60 ? `starts in ${span(m)}` : ""
+  const span = (m: number) => {
+    if (m >= 90) {
+      const hours = Math.round(m / 60)
+      return t ? t("eventSpanHours", { defaultValue: `${hours} h`, value0: hours }) : `${hours} h`
+    }
+    return t ? t("eventSpanMinutes", { defaultValue: `${m} min`, value0: m }) : `${m} min`
   }
-  if (end > t) {
-    const left = mins(end - t)
-    return left <= 30 ? `ends in ${span(left)}` : `started ${span(mins(t - start))} ago`
+  if (start > nowMs) {
+    const m = mins(start - nowMs)
+    if (m > 60) return ""
+    const shown = span(m)
+    return t ? t("eventStartsIn", { defaultValue: `starts in ${shown}`, value0: shown }) : `starts in ${shown}`
+  }
+  if (end > nowMs) {
+    const left = mins(end - nowMs)
+    if (left <= 30) {
+      const shown = span(left)
+      return t ? t("eventEndsIn", { defaultValue: `ends in ${shown}`, value0: shown }) : `ends in ${shown}`
+    }
+    const shown = span(mins(nowMs - start))
+    return t ? t("eventStartedAgo", { defaultValue: `started ${shown} ago`, value0: shown }) : `started ${shown} ago`
   }
   return ""
 }

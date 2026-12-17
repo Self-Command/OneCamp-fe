@@ -107,12 +107,13 @@ function Bar({ ev, time, now }: { ev: CalendarEventInterface; time: EventTime; n
 }
 
 function NowLine({ now }: { now: Date }) {
+  const { t: i18nT } = useTranslation()
   return (
     <div className="relative h-0" data-now-line="" aria-hidden>
       <div className="pointer-events-none absolute left-[74px] right-3.5 top-[-0.5px] z-[1] h-px bg-[color-mix(in_oklab,var(--brand)_45%,transparent)]">
         <span className="absolute -left-[3px] -top-[2.5px] size-1.5 rounded-full bg-brand" />
         <span className="absolute -top-[15px] right-0 bg-sheet pl-1.5 text-micro font-semibold text-brand-text dark:bg-[#18191C]">
-          now {clockTime(now)}
+          {i18nT("nowLower")} {clockTime(now)}
         </span>
       </div>
     </div>
@@ -126,10 +127,10 @@ function Row({ ev, time, now, asking }: { ev: CalendarEventInterface; time: Even
   const link = call?.join
   const join = joinState({ ...ev, hasCall: Boolean(link) }, now)
   const people = (ev.event_participants ?? []).filter(Boolean)
-  const when = time === "past" ? "" : whenClause(ev, now)
+  const when = time === "past" ? "" : whenClause(ev, now, i18nT)
   const meta = ev.event_is_focus
-    ? ["Notifications held", when]
-    : [people.length > 1 ? `${people.length} people` : people.length === 1 ? `with ${displayNameOf(people[0])}` : "", when]
+    ? [i18nT("notificationsHeld"), when]
+    : [people.length > 1 ? i18nT("people2", { value0: people.length }) : people.length === 1 ? i18nT("eventInviteWith", { value0: displayNameOf(people[0]) }) : "", when]
   return (
     <div
       data-agenda-row={time}
@@ -146,7 +147,7 @@ function Row({ ev, time, now, asking }: { ev: CalendarEventInterface; time: Even
       <Bar ev={ev} time={time} now={now} />
       <span className="min-w-0">
         <span className={cn("block truncate text-ui font-medium", time === "past" && "text-ink-3")}>
-          {eventTitleOf(ev)}
+          {eventTitleOf(ev, i18nT)}
         </span>
         <span className="block truncate text-meta text-ink-3">{meta.filter(Boolean).join(" · ")}</span>
       </span>
@@ -195,7 +196,7 @@ export function TodayAgenda({ className }: { className?: string }) {
             return (
               <span key={ev.event_uuid} className="chip h-[22px]">
                 <span className={cn("size-1.5 rounded-full", className)} style={{ ...style, background: colour }} />
-                {eventTitleOf(ev)}
+                {eventTitleOf(ev, i18nT)}
               </span>
             )
           })}
@@ -234,7 +235,7 @@ export function TodayAgenda({ className }: { className?: string }) {
                 className="flex h-8 w-full items-center gap-1.5 border-b border-line px-3.5 text-meta text-ink-3 hover:bg-hover hover:text-foreground"
               >
                 <ChevronDown className="size-3.5" />
-                {plan.earlier.length} earlier
+                {i18nT("eventsEarlier", { value0: plan.earlier.length })}
               </button>
             ) : null}
             {lineAfter === -1 ? <NowLine now={now} /> : null}
@@ -246,7 +247,7 @@ export function TodayAgenda({ className }: { className?: string }) {
             ))}
             {plan.more > 0 ? (
               <Link href="/app/calendar" className="flex h-8 items-center px-3.5 text-meta text-ink-3 hover:bg-hover hover:text-foreground">
-                {plan.more} {i18nT("moreToday")}</Link>
+                {i18nT("moreTodayCount", { value0: plan.more })}</Link>
             ) : null}
           </>
         )}
@@ -297,8 +298,8 @@ export function TodayStrip({ className }: { className?: string }) {
                   {clockRange(ev.event_start_time, ev.event_end_time)}
                 </span>
               </span>
-              <span className="truncate text-ui font-medium">{eventTitleOf(ev)}</span>
-              <span className="truncate text-meta text-ink-3">{whenClause(ev, now)}</span>
+              <span className="truncate text-ui font-medium">{eventTitleOf(ev, i18nT)}</span>
+              <span className="truncate text-meta text-ink-3">{whenClause(ev, now, i18nT)}</span>
               {join !== "hidden" && link ? (
                 <Button asChild size="sm" variant={join === "secondary" ? "secondary" : "default"} className="mt-1 w-full pointer-coarse:h-11">
                   <a href={link} {...(call?.own ? {} : { target: "_blank", rel: "noopener noreferrer" })}>

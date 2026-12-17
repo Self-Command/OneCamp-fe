@@ -73,8 +73,8 @@ export function ProfileIdentityBand() {
   }
 
   const savedName = displayNameOf(profile)
-  const name = savedName || "You"
-  const shownName = savedName || i18nT("you")
+  const name = savedName || i18nT("you")
+  const shownName = name
   const hue = personHue(name)
   const handle = handleOf(profile)
   const contact = [handle && `@${handle}`, profile.user_email_id].filter(Boolean).join(" · ")
