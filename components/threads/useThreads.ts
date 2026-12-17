@@ -49,6 +49,7 @@ import { apiErrorMessage } from '@/lib/utils/apiError'
 import { onDocMeta } from '@/lib/docMeta/bus'
 import { onDocCommentEvent } from '@/lib/docComments/events'
 import { recountInbox } from '@/lib/activity/inboxRecount'
+import { useTranslation } from '@/lib/utils/i18n'
 import type { UserProfileDataInterface } from '@/types/user'
 import type { Thread, ThreadBody, ThreadResource, ThreadView } from './types'
 
@@ -78,7 +79,7 @@ const newest = new Map<string, number>()
 const askedAt = new Map<string, number>()
 
 /** Reads a resource's threads; only the newest read for it counts. */
-async function readList(res: ThreadResource, dispatch: Dispatch, getState: GetState): Promise<void> {
+async function readList(res: ThreadResource, dispatch: Dispatch, getState: GetState, fallback = THREADS_TROUBLE): Promise<void> {
   const key = resourceKey(res.kind, res.uuid)
   const mine = (newest.get(key) ?? 0) + 1
   newest.set(key, mine)
@@ -91,7 +92,7 @@ async function readList(res: ThreadResource, dispatch: Dispatch, getState: GetSt
     const list = await api.listThreads(res)
     if (newest.get(key) === mine) dispatch(threadsLoaded({ key, threads: list, requestedAt, changesSeen }))
   } catch (e) {
-    if (newest.get(key) === mine) dispatch(threadsFailed({ key, error: apiErrorMessage(e, THREADS_TROUBLE) }))
+    if (newest.get(key) === mine) dispatch(threadsFailed({ key, error: apiErrorMessage(e, fallback) }))
   }
 }
 
@@ -198,6 +199,8 @@ function holdLive(docId: string, dispatch: Dispatch, getState: GetState): () => 
 }
 
 export function useThreads(resource: ThreadResource | null) {
+  const { t: i18nT } = useTranslation()
+  const trouble = i18nT("threadsGenericTrouble", { defaultValue: THREADS_TROUBLE })
   const dispatch = useDispatch()
   const store = useStore<Root>()
   const key = resource ? resourceKey(resource.kind, resource.uuid) : ''
@@ -211,9 +214,9 @@ export function useThreads(resource: ThreadResource | null) {
   }, [entry, byId])
 
   const refresh = useCallback(async () => {
-    if (resource) await readList(resource, dispatch, store.getState)
+    if (resource) await readList(resource, dispatch, store.getState, trouble)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed by the resource's identity
-  }, [key, dispatch, store])
+  }, [key, dispatch, store, trouble])
 
   // Read when nobody has lately: the parts that mount together read once.
   useEffect(() => {
@@ -221,9 +224,9 @@ export function useThreads(resource: ThreadResource | null) {
     const s = store.getState().threads?.byResource[key]
     const recent = Date.now() - (askedAt.get(key) ?? 0) < FRESH_MS
     if (s && s.status !== 'error' && recent) return
-    void readList(resource, dispatch, store.getState)
+    void readList(resource, dispatch, store.getState, trouble)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed by the resource's identity
-  }, [key, dispatch, store])
+  }, [key, dispatch, store, trouble])
 
   const docId = resource?.kind === 'doc' ? resource.uuid : ''
   useEffect(() => {
@@ -235,20 +238,20 @@ export function useThreads(resource: ThreadResource | null) {
     try {
       return await write()
     } catch (e) {
-      throw new Error(apiErrorMessage(e, THREADS_TROUBLE))
+      throw new Error(apiErrorMessage(e, trouble))
     }
-  }, [])
+  }, [trouble])
 
   const create = useCallback(
     (anchor: Anchor, body: ThreadBody) =>
       run(async () => {
-        if (!resource) throw new Error('Nothing to comment on')
+        if (!resource) throw new Error(i18nT("nothingToCommentOn", { defaultValue: 'Nothing to comment on' }))
         const t = await api.createThread(resource, anchor, body)
         dispatch(threadUpserted({ thread: t, at: Date.now() }))
         return t
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed by the resource's identity
-    [key, dispatch, run],
+    [key, dispatch, run, i18nT],
   )
 
   const reply = useCallback(

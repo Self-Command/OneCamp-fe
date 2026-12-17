@@ -1,16 +1,23 @@
 "use client"
 
 import { useEffect, type RefObject } from "react"
+import { useTranslation } from "@/lib/utils/i18n"
 import { once } from "@/lib/lazy/once"
 import { whenPrimed } from "@/components/message/primeActions"
 import type { MessageKeys } from "@/components/conversation/messageFocusKeys"
 
 let keys: MessageKeys | undefined
+let translator: ((key: string, options?: { defaultValue?: string }) => string) | undefined
 
 /** The message keys' own chunk (components/conversation/messageFocusKeys), with the Go-to chord's state and the shortcuts list, which the layout hands it at run time (appMessageKeys, hooks/useAppKeys): a chat page that imported them re-cut the layout's chunks (MAIN 00:4x 3 Dec), and so did the chunk (MAIN 03:0x 3 Dec); the registered words come in that chunk (lib/conversation/messageWords), never on the first load. */
-export const loadMessageKeys = once(() =>
-    import("@/components/conversation/messageFocusKeys").then((m) => (keys = m.appMessageKeys())),
+const onceLoadKeys = once(() =>
+    import("@/components/conversation/messageFocusKeys").then((m) => (keys = m.appMessageKeys(translator))),
 )
+
+export function loadMessageKeys(t?: (key: string, options?: { defaultValue?: string }) => string) {
+    if (t) translator = t
+    return onceLoadKeys()
+}
 
 /**
  * A conversation's message keys (slack-11 H4) on its list (`ref`, once it shows: `on`). The list is one Tab
@@ -19,6 +26,7 @@ export const loadMessageKeys = once(() =>
  * components/message/primeActions), and bind at once once they've come.
  */
 export function useMessageFocus(ref: RefObject<HTMLElement | null>, on: boolean) {
+    const { t: i18nT } = useTranslation()
     useEffect(() => {
         const list = ref.current
         if (!list || !on) return
@@ -50,7 +58,7 @@ export function useMessageFocus(ref: RefObject<HTMLElement | null>, on: boolean)
             if (asking) return
             asking = true
             cancelIdle()
-            loadMessageKeys().then(
+            loadMessageKeys(i18nT).then(
                 (k) => void (gone || (quit(), (off = k.bind(list!, latest)))),
                 () => void (asking = false),
             )
@@ -63,5 +71,5 @@ export function useMessageFocus(ref: RefObject<HTMLElement | null>, on: boolean)
             off?.()
             list.removeAttribute("tabindex")
         }
-    }, [ref, on])
+    }, [ref, on, i18nT])
 }

@@ -19,6 +19,7 @@ import { resetUserChatUnread } from "@/store/slice/userSlice"
 import type { ChatInfo } from "@/types/chat"
 import type { UserProfileInterface } from "@/types/user"
 import type { RowMeta } from "@/types/virtual"
+import { useTranslation } from "@/lib/utils/i18n"
 
 /** What can be done from one message in a DM or a group (hooks/useRowActions). */
 export interface ChatMessageActions {
@@ -43,6 +44,7 @@ export function ChatRows({ draw, ...props }: ConversationRowsProps<ChatInfo> & {
     const dm = ref.kind === "dm" ? ref : null
     const { isMobile } = useMedia()
     const dispatch = useDispatch()
+    const { t: i18nT } = useTranslation()
     const act = useRowActions(ref)
     // Who a DM is with, for its name: the profile its header already fetched
     // (SWR answers it from cache).
@@ -72,14 +74,19 @@ export function ChatRows({ draw, ...props }: ConversationRowsProps<ChatInfo> & {
 
     // The newest message isn't marked seen until the count of what was unread is read (chat B27).
     const holdSeen = props.unreadOnOpen === undefined
+    const label = dm
+        ? otherName
+            ? i18nT("messagesWithName", { value0: otherName })
+            : i18nT("messages")
+        : i18nT("messagesInGroup")
     const parts = useMemo<RowsParts<ChatInfo>>(() => ({
         renderRow,
-        label: dm ? (otherName ? `Messages with ${otherName}` : "Messages") : "Messages in this group chat",
+        label,
         markRead,
         empty: dm ? <DmEmpty chatId={dm.other} /> : <GroupEmpty grpId={ref.id} />,
         start: dm ? <DmEmpty chatId={dm.other} start /> : <GroupEmpty grpId={ref.id} start />,
         last: (chat) => <SeenReceiptLine target={target} latest={chat} hold={holdSeen} />,
-    }), [renderRow, dm, otherName, markRead, ref.id, target, holdSeen])
+    }), [renderRow, dm, otherName, label, markRead, ref.id, target, holdSeen])
 
     return <ConversationRows {...props} parts={parts} />
 }

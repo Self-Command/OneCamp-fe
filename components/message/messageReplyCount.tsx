@@ -7,6 +7,7 @@ import { ThreadParticipants, ThreadParticipant } from "@/components/message/thre
 import { formatTimeForReplyCount } from "@/lib/utils/date/formatTimeForReplyCount"
 import { clockTime } from "@/lib/utils/date/clock"
 import { useTranslation } from "@/lib/utils/i18n"
+import type { DateWord } from "@/lib/utils/date/dateWords"
 
 interface MessageReplyCountProps {
     replyCount?: number
@@ -19,12 +20,16 @@ interface MessageReplyCountProps {
 }
 
 /** "09:14" today, "Yesterday", "3 days ago": when the last reply came. */
-function lastReplyLabel(at: string): string {
+function lastReplyLabel(at: string, t: DateWord): string {
     const d = new Date(at)
     if (isNaN(d.getTime())) return ""
     if (d.toDateString() === new Date().toDateString()) return clockTime(d)
-    const words = formatTimeForReplyCount(at)
-    return words.startsWith("Yesterday") ? "yesterday" : words
+    const yesterday = new Date()
+    yesterday.setDate(yesterday.getDate() - 1)
+    if (d.toDateString() === yesterday.toDateString()) {
+        return t("yesterdayLower", { defaultValue: "yesterday" })
+    }
+    return formatTimeForReplyCount(at, t)
 }
 
 /**
@@ -45,7 +50,7 @@ export const MessageReplyCount = ({
     const { isDesktop } = useMedia()
 
     if (!replyCount || !lastCommentCreatedAt) return null
-    const last = lastReplyLabel(lastCommentCreatedAt)
+    const last = lastReplyLabel(lastCommentCreatedAt, i18nT)
 
     const content = (
         <>

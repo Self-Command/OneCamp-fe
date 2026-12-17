@@ -50,3 +50,15 @@ export const NOT_SENT_TOAST = {
   description: "It's back in the message box. Check your connection and send it again.",
   variant: "destructive" as const,
 }
+
+type ToastTranslator = (key: string, options?: { defaultValue?: string }) => string
+
+/** The unsent-message notice, through the official translator when one is given. */
+export function notSentToast(t?: ToastTranslator) {
+  if (!t) return NOT_SENT_TOAST
+  return {
+    ...NOT_SENT_TOAST,
+    title: t("messageNotSent", { defaultValue: NOT_SENT_TOAST.title }),
+    description: t("messageNotSentDetail", { defaultValue: NOT_SENT_TOAST.description }),
+  }
+}

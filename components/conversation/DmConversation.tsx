@@ -11,7 +11,7 @@ import { useListPreviewFill } from "@/components/conversation/useListPreviewFill
 import { EmptyState } from "@/components/ui/empty-state"
 import { viewingLinkedMessage } from "@/components/views/usePendingSend"
 import { useFetchOnlyOnce } from "@/hooks/useFetch"
-import { useTranslation } from "@/lib/utils/i18n"
+import { useTranslation, useWord } from "@/lib/utils/i18n"
 import { useInSplitPane } from "@/hooks/useLinkTarget"
 import { useUnreadOnOpen } from "@/hooks/useUnreadOnOpen"
 import { dmHeld } from "@/lib/conversation/dmHeld"
@@ -55,14 +55,22 @@ function ExternalDmBlocked() {
 const EXTERNAL = <ExternalDmBlocked />
 
 /** A DM as the conversation body takes it (slack-23 W1): chatId is the other person, other their profile once it's read. */
-export function dmKind(chatId: string, other: UserProfileDataInterface | undefined): ChatKind {
+export function dmKind(
+    chatId: string,
+    other: UserProfileDataInterface | undefined,
+    words?: { backLabel?: string; goneDetail?: string },
+): ChatKind {
     return chatKind({
         kind: "dm",
         id: chatId,
         held: dmHeld,
         // Nobody by that id, on a computer and a phone: no message box for a
         // person who isn't there (QA F-09, F-10).
-        missing: { noun: "conversation", back: { label: "Back to messages", href: app_chat_path }, goneDetail: "We couldn't find that person. The link may be old or mistyped." },
+        missing: {
+            noun: "conversation",
+            back: { label: words?.backLabel ?? "Back to messages", href: app_chat_path },
+            goneDetail: words?.goneDetail ?? "We couldn't find that person. The link may be old or mistyped.",
+        },
         latestKey: chatId ? `${GetEndpointUrl.GetChatLatestMessage}/${chatId}` : "",
         linkParam: "messageId",
         endpoint: PostEndpointUrl.CreateChatMessage,
@@ -145,6 +153,11 @@ export function DmConversation({ chatId }: { chatId: string }) {
     }, [chatId, me, dispatch])
     // The count reaches only the list and the catch-up banner (components/
     // conversation/openCount): the body, made once per DM and profile, isn't redrawn when it lands.
-    const body = useMemo(() => <ConversationBody kind={dmKind(chatId, other)} />, [chatId, other])
+    const backLabel = useWord("backToMessages", "Back to messages")
+    const goneDetail = useWord("dmPersonNotFound", "We couldn't find that person. The link may be old or mistyped.")
+    const body = useMemo(
+        () => <ConversationBody kind={dmKind(chatId, other, { backLabel, goneDetail })} />,
+        [chatId, other, backLabel, goneDetail],
+    )
     return <OpenCount.Provider value={unreadOnOpen}>{body}</OpenCount.Provider>
 }

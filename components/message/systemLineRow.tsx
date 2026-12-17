@@ -11,6 +11,7 @@ import { displayNameOf } from "@/lib/personName"
 import { useComposerTarget } from "@/components/conversation/ComposerHost"
 import { isThread } from "@/lib/conversation/types"
 import type { UserProfileInterface } from "@/types/user"
+import { useTranslation } from "@/lib/utils/i18n"
 
 /**
  * A line the server wrote about the conversation ("Maya added Priya"), drawn
@@ -23,6 +24,7 @@ import type { UserProfileInterface } from "@/types/user"
  * they're back in the calendar's words.
  */
 export const SystemLineRow = memo(function SystemLineRow({ html, facts }: { html: string; facts?: string }) {
+    const { t: i18nT } = useTranslation()
     const me = useFetchOnlyOnce<UserProfileInterface>(GetEndpointUrl.SelfProfile).data?.data
     const self = me?.user_uuid
     const read = useMemo(() => readSystemLine(facts), [facts])
@@ -31,11 +33,11 @@ export const SystemLineRow = memo(function SystemLineRow({ html, facts }: { html
     const actor = away?.actor && away.actor !== self ? away.actor : ""
     const other = useFetchOnlyOnce<UserProfileInterface>(actor && self ? `${GetEndpointUrl.SelfProfile}/${actor}` : "").data?.data
     const name = away ? displayNameOf(away.actor === self ? me : other) : ""
-    const words = useMemo(() => (away ? awayWords(name, away.back) : htmlToPreviewText(html, 400)), [away, name, html])
+    const words = away ? awayWords(name, away.back, i18nT) : htmlToPreviewText(html, 400)
     // The conversation the line is in, for a line that leads into it (a pin).
     const target = useComposerTarget()
     const here = target && isThread(target) ? target.in : target
-    const link = useMemo(() => systemLineLink(read, self, here), [read, self, here])
+    const link = systemLineLink(read, self, here, i18nT)
     return (
         <div data-system-line="" className="flex justify-center px-5 py-2">
             <p className="max-w-[640px] text-center text-meta text-ink-2 [overflow-wrap:anywhere]">

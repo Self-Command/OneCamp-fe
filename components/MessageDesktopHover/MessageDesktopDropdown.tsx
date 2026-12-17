@@ -201,6 +201,7 @@ export default function MessageDesktopDropdown({
                     ref={trigger}
                     aria-label={i18nT("moreActions")}
                     data-tip={i18nT("moreActions")}
+                    data-more-actions=""
                     data-actions={MENU.filter(on).join(" ")}
                     variant="ghost"
                     size="icon"

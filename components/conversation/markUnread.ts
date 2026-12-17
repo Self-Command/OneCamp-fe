@@ -30,6 +30,8 @@ export type UnreadScope = { conversation: ConversationRef } | { thread: string }
 export interface UnreadKit {
   dispatch: Dispatch
   toast: (t: Toast) => unknown
+  /** The official translator for the reader's current language. */
+  t?: (key: string, options?: { defaultValue?: string }) => string
   /** lib/conversation/threadFollow: a thread's read, its lists, its standing's key. */
   threadFollow: typeof ThreadFollow
   /** lib/swrMutate's: a key's cached answer, read without a request. */
@@ -42,6 +44,9 @@ export interface UnreadKit {
   /** A toast's Try again (components/ui/toast ToastAction), as a doc's save offers it. */
   retry: (again: () => void) => Toast["action"]
 }
+
+const say = (kit: UnreadKit, key: string, fallback: string) =>
+  kit.t ? kit.t(key, { defaultValue: fallback }) : fallback
 
 /**
  * Marks it unread; a toast says so, for a thread where it waits, and when it
@@ -63,7 +68,10 @@ export async function markUnreadIn(kit: UnreadKit, scope: UnreadScope, messageId
     }
     await kit.threadFollow.setThreadRead(scope.thread, false)
     void kit.threadFollow.refreshFollowedLists()
-    kit.toast({ title: "Thread marked unread", description: "It waits in Threads until you open it again." })
+    kit.toast({
+      title: say(kit, "threadMarkedUnread", "Thread marked unread"),
+      description: say(kit, "threadMarkedUnreadDetail", "It waits in Threads until you open it again."),
+    })
   } catch (e) {
     const status = kit.status(e)
     kit.toast({ ...kit.failed, description: kit.said(e, kit.failed.description as string), action: status === 0 || status >= 500 ? again() : undefined })
@@ -86,7 +94,10 @@ export function unreadOnAltClick(kit: UnreadKit, scope: UnreadScope | null, mess
   if (window.getSelection()?.isCollapsed === false) return
   if (!scope || !messageId) return
   if ("thread" in scope && kit.cachedData<{ data: ThreadFollow.ThreadChoice }>(kit.threadFollow.threadFollowKey(scope.thread))?.data?.following !== true) {
-    kit.toast({ title: "Follow the thread to mark it unread", description: "Threads you follow wait in Threads until you read them." })
+    kit.toast({
+      title: say(kit, "followThreadToUnread", "Follow the thread to mark it unread"),
+      description: say(kit, "followThreadUnreadDetail", "Threads you follow wait in Threads until you read them."),
+    })
     return
   }
   void markUnreadIn(kit, scope, messageId)

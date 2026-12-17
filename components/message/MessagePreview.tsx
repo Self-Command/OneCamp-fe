@@ -92,7 +92,7 @@ export function MessagePreview (msgInfo : MsgPreviewProps) {
                 <span className="truncate text-ui-sm font-medium text-ink">{name}</span>
                 {relayed && <PrincipalTag kind={relayed.kind}/>}
                 <span className="min-w-0 shrink truncate text-meta tabular-nums text-ink-3">
-                    {[msgInfo.msgChannelName ? `in #${msgInfo.msgChannelName}` : null, msgInfo.msgCreatedAt ? formatTimeForPostOrComment(msgInfo.msgCreatedAt) : null].filter(Boolean).join(" · ")}
+                    {[msgInfo.msgChannelName ? i18nT("previewInChannel", { value0: msgInfo.msgChannelName }) : null, msgInfo.msgCreatedAt ? formatTimeForPostOrComment(msgInfo.msgCreatedAt, false, i18nT) : null].filter(Boolean).join(" · ")}
                 </span>
             </div>
 

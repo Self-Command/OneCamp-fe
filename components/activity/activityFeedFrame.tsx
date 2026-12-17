@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { HubRowSkeleton } from "@/components/ui/hubRow"
+import { useTranslation } from "@/lib/utils/i18n"
 
 /**
  * The one frame every Activity tab draws in.
@@ -30,9 +31,11 @@ export const FEED_SKELETON_ROWS = 6
  * The loading state, in the rows' own shape: the feed HubRow's skeleton, so
  * nothing moves when the data lands.
  */
-export function ActivityFeedSkeleton({ label = "Loading activity" }: { label?: string }) {
+export function ActivityFeedSkeleton({ label }: { label?: string }) {
+    const { t: i18nT } = useTranslation()
+    const text = label ?? i18nT("loadingActivity")
     return (
-        <div data-feed-skeleton="" role="status" aria-label={label}>
+        <div data-feed-skeleton="" role="status" aria-label={text}>
             {Array.from({ length: FEED_SKELETON_ROWS }).map((_, i) => (
                 <div key={i} data-feed-skeleton-row="" aria-hidden="true" className="pointer-events-none">
                     <HubRowSkeleton density="feed" />

@@ -87,6 +87,11 @@ export interface SystemLineLink {
   label: string
 }
 
+type SystemLineTranslator = (key: string, options?: { defaultValue?: string; value0?: string }) => string
+
+const say = (t: SystemLineTranslator | undefined, key: string, fallback: string, value0?: string) =>
+  t ? t(key, { defaultValue: fallback, ...(value0 === undefined ? {} : { value0 }) }) : fallback
+
 /**
  * Where a line leads the person reading it, or null when nowhere:
  *   - the conversation people were added from leads to the group it continues in;
@@ -96,27 +101,43 @@ export interface SystemLineLink {
  * A DM's id is both people's ids, so its link needs who is reading; until
  * that's known it leads nowhere rather than to the wrong person. Pure.
  */
-export function systemLineLink(facts: SystemLineFacts | null, viewerUUID: string | null | undefined, here?: ConversationRef | null): SystemLineLink | null {
+export function systemLineLink(
+  facts: SystemLineFacts | null,
+  viewerUUID: string | null | undefined,
+  here?: ConversationRef | null,
+  t?: SystemLineTranslator,
+): SystemLineLink | null {
   if (!facts) return null
   switch (facts.kind) {
     case "message.pinned":
       // The message pinned, in the conversation the line is in (chat B25).
-      return facts.to && here ? { href: route({ conversation: here, message: facts.to }), label: "See the message" } : null
+      return facts.to && here
+        ? { href: route({ conversation: here, message: facts.to }), label: say(t, "seeTheMessage", "See the message") }
+        : null
     case "tab.added":
       // The tab added, opened in the conversation the line is in (chat B16). A
       // reader who can't open its item finds it locked there, never named.
-      return facts.to && here && here.kind !== "dm" ? { href: `${route({ conversation: here })}?tab=${encodeURIComponent(facts.to)}`, label: "Open the tab" } : null
+      return facts.to && here && here.kind !== "dm"
+        ? { href: `${route({ conversation: here })}?tab=${encodeURIComponent(facts.to)}`, label: say(t, "openTheTab", "Open the tab") }
+        : null
     case "group.continued": {
       const href = facts.to ? chatPath(facts.to, viewerUUID) : null
-      return href ? { href, label: "Open the new conversation" } : null
+      return href ? { href, label: say(t, "openNewConversation", "Open the new conversation") } : null
     }
     case "group.started": {
       if (!facts.from || !viewerUUID || facts.targets?.includes(viewerUUID)) return null
       const href = chatPath(facts.from, viewerUUID)
-      return href ? { href, label: "See the earlier conversation" } : null
+      return href ? { href, label: say(t, "seeEarlierConversation", "See the earlier conversation") } : null
     }
     case "group.channel":
-      return facts.to ? { href: `${app_channel_path}/${facts.to}`, label: facts.name ? `Open #${facts.name}` : "Open the channel" } : null
+      return facts.to
+        ? {
+            href: `${app_channel_path}/${facts.to}`,
+            label: facts.name
+              ? say(t, "openNamedChannel", `Open #${facts.name}`, facts.name)
+              : say(t, "openChannel", "Open the channel"),
+          }
+        : null
     default:
       return null
   }

@@ -11,9 +11,9 @@ const loaders = {
     dm: () => import("@/components/rightPanel/chatComments"),
     group: () => import("@/components/rightPanel/groupChatComments"),
 }
-const ChannelComments = lazyPanel(() => loaders.channel().then((m) => m.ChannelComments), "the thread")
-const ChatComments = lazyPanel(() => loaders.dm().then((m) => m.ChatComments), "the thread")
-const GroupChatComments = lazyPanel(() => loaders.group().then((m) => m.GroupChatComments), "the thread")
+const ChannelComments = lazyPanel(() => loaders.channel().then((m) => m.ChannelComments), "the thread", undefined, "errorLoadTheThread")
+const ChatComments = lazyPanel(() => loaders.dm().then((m) => m.ChatComments), "the thread", undefined, "errorLoadTheThread")
+const GroupChatComments = lazyPanel(() => loaders.group().then((m) => m.GroupChatComments), "the thread", undefined, "errorLoadTheThread")
 
 /** Fetches the thread panels' code ahead of their first use (the right panel's idle preload). */
 export function preloadThreadPanels(): void {

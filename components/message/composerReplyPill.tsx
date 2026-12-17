@@ -24,7 +24,7 @@ export function ComposerReplyPill({ authorName, text, onCancel }: ComposerReplyP
   return (
     <div className={cn(quoteBarClass(authorName || ""), "mx-2 mb-1 flex items-center gap-2 rounded-md bg-muted/40 px-2 py-1 text-xs")}>
       <span className="text-muted-foreground">{i18nT("replyingTo")}</span>
-      <span className="font-medium text-foreground">{authorName || "message"}</span>
+      <span className="font-medium text-foreground">{authorName || i18nT("messageLower")}</span>
       <span className="min-w-0 flex-1 truncate text-muted-foreground">{text || ""}</span>
       <Button type="button" variant="ghost" size="icon-xs" onClick={onCancel} className="h-5 w-5 shrink-0" aria-label={i18nT("cancelReply")}>
         <X className="h-3.5 w-3.5" />

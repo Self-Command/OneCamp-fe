@@ -53,6 +53,44 @@ export const DEFAULT_NAME_PROBLEM_TEXT: NameProblemText = {
   fallback: (what) => `${what} can't be used`,
 }
 
+export type NameProblemTranslator = (
+  key: string,
+  options: { defaultValue: string; value0?: string | number; value1?: string | number },
+) => string
+
+/** The name-rule messages through the official translator, with English fallbacks. */
+export function translatedNameProblemText(t: NameProblemTranslator): NameProblemText {
+  const msg = (
+    key: string,
+    fallback: string,
+    values?: { value0?: string | number; value1?: string | number },
+  ) => t(key, { defaultValue: fallback, ...values })
+  return {
+    empty: (what) => msg("nameCanNotBeEmpty", `${what} can't be empty`, { value0: what }),
+    min: (what, min) => msg("nameNeedsAtLeast", `${what} needs at least ${min} characters`, { value0: what, value1: min }),
+    max: (what, max) => msg("nameCanBeAtMost", `${what} can be at most ${max} characters`, { value0: what, value1: max }),
+    allows: (what, allows, kind) =>
+      msg("nameCanUse", `${what} can use ${allows}`, {
+        value0: what,
+        value1:
+          kind === "person"
+            ? msg("nameAllowsPerson", "letters, spaces, apostrophes, hyphens and full stops")
+            : kind === "workspace"
+              ? msg("nameAllowsWorkspace", "letters, numbers, spaces, hyphens and underscores")
+              : allows,
+      }),
+    control: (what) => msg("nameCanNotContainControl", `${what} can't contain control characters`, { value0: what }),
+    letterOrNumber: (what) => msg("nameNeedsLetterOrNumber", `${what} needs at least one letter or number`, { value0: what }),
+    unseen: (what) =>
+      msg(
+        "nameHasUnseenCharacter",
+        `${what} has a character that can't be seen, or an accent on its own. Type it again without it.`,
+        { value0: what },
+      ),
+    fallback: (what) => msg("nameCanNotBeUsed", `${what} can't be used`, { value0: what }),
+  }
+}
+
 // Characters that can't be seen: format characters (a zero-width space or
 // joiner) and variation selectors.
 const UNSEEN = /[\p{Cf}\u{FE00}-\u{FE0F}\u{E0100}-\u{E01EF}]/u

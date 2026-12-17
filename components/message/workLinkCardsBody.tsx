@@ -6,7 +6,9 @@
 
 import { displayNameOf } from "@/lib/personName"
 import { useState } from "react"
-import { format, formatDistanceToNowStrict, isPast, parseISO } from "date-fns"
+import { isPast, parseISO } from "date-fns"
+import { useTranslation } from "@/lib/utils/i18n"
+import { agoWords, shortDate } from "@/lib/utils/date/dateWords"
 
 import { useFetch } from "@/hooks/useFetch"
 import { IntentLink } from "@/components/navigationBar/desktop/IntentLink"
@@ -75,6 +77,7 @@ function CardShell({ href, icon, hue, waited, ...body }: { href: string; icon: R
 const join = (parts: React.ReactNode[]) => parts.filter(Boolean).flatMap((part, i) => (i ? [" · ", part] : [part]))
 
 function TaskCard({ id, codeWaited }: { id: string; codeWaited: boolean }) {
+  const { t: i18nT } = useTranslation()
   const { data, isLoading } = useFetch<TaskInfoRawInterface>(`${GetEndpointUrl.GetTaskInfo}/${id}`, undefined, QUIET, OWN_ERRORS)
   const waited = useWaited(isLoading, codeWaited)
   const t = data?.data
@@ -94,9 +97,11 @@ function TaskCard({ id, codeWaited }: { id: string; codeWaited: boolean }) {
       lead={<StatusGlyph status={statusKindOf(t.task_status)} size={14} label={t.task_custom_status_name || taskStatusLabel(t.task_status)} className="shrink-0" />}
       title={t.task_name}
       detail={join([
-        "Task",
+        i18nT("task"),
         t.task_project?.project_name,
-        dueOk ? <span key="due" className={overdue ? "text-danger-ink" : undefined}>due {format(due, "d MMM")}</span> : null,
+        dueOk
+          ? <span key="due" className={overdue ? "text-danger-ink" : undefined}>{i18nT("workCardDue", { value0: shortDate(due, new Date(), i18nT) })}</span>
+          : null,
       ])}
       trailing={
         assignee ? (
@@ -108,13 +113,14 @@ function TaskCard({ id, codeWaited }: { id: string; codeWaited: boolean }) {
 }
 
 function DocCard({ id, codeWaited }: { id: string; codeWaited: boolean }) {
+  const { t: i18nT } = useTranslation()
   const { data, isLoading } = useFetch<DocInfoResponse>(`${GetEndpointUrl.GetDocInfo}/${id}`, undefined, QUIET, OWN_ERRORS)
   const waited = useWaited(isLoading, codeWaited)
   const d = data?.data
   if (!d?.doc_title) return isLoading ? <LinkCardSkeleton /> : null
   const list = checklistOf(d.doc_body)
   const edited = d.doc_updated_at ? parseISO(d.doc_updated_at) : null
-  const editedOk = edited && !Number.isNaN(edited.getTime()) && edited.getFullYear() > 1970
+  const editedAt = edited && !Number.isNaN(edited.getTime()) && edited.getFullYear() > 1970 ? edited : null
   return (
     <CardShell
       href={`/app/doc/${id}`}
@@ -122,13 +128,20 @@ function DocCard({ id, codeWaited }: { id: string; codeWaited: boolean }) {
       waited={waited}
       icon={<FileText />}
       title={d.doc_title}
-      detail={join(["Doc", editedOk ? `edited ${formatDistanceToNowStrict(edited, { addSuffix: true })}` : null, list.total ? `${list.total} checklist ${list.total === 1 ? "item" : "items"}` : null])}
+      detail={join([
+        i18nT("doc"),
+        editedAt ? i18nT("workCardEdited", { value0: agoWords(editedAt, i18nT) }) : null,
+        list.total
+          ? i18nT(list.total === 1 ? "workCardChecklistOne" : "workCardChecklistMany", { value0: list.total })
+          : null,
+      ])}
       footer={list.total > 1 ? <CardProgress done={list.done} total={list.total} /> : undefined}
     />
   )
 }
 
 function ProjectCard({ id, codeWaited }: { id: string; codeWaited: boolean }) {
+  const { t: i18nT } = useTranslation()
   const { data, isLoading } = useFetch<ProjectInfoRawInterface>(`${GetEndpointUrl.GetProjectInfo}/${id}`, undefined, QUIET, OWN_ERRORS)
   const waited = useWaited(isLoading, codeWaited)
   const p = data?.data
@@ -140,7 +153,9 @@ function ProjectCard({ id, codeWaited }: { id: string; codeWaited: boolean }) {
       waited={waited}
       icon={<ProjectTile id={id} size={36} />}
       title={p.project_name}
-      detail={p.project_team?.team_name ? `Project · ${p.project_team.team_name}` : "Project"}
+      detail={p.project_team?.team_name
+        ? i18nT("workCardProjectInTeam", { value0: p.project_team.team_name })
+        : i18nT("project")}
     />
   )
 }

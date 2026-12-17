@@ -32,7 +32,7 @@ export function unreadWork(
     variant: "destructive",
   }
   const run = () => void Promise.all([import("@/components/conversation/markUnread"), tryAgain()]).then(
-    ([m, retry]) => work(m, { dispatch, toast, threadFollow, cachedData, failed, said, status, retry }),
+    ([m, retry]) => work(m, { dispatch, toast, t: i18nT, threadFollow, cachedData, failed, said, status, retry }),
     () => void tryAgain().then((retry) => toast({ ...failed, action: retry(run) }), () => toast(failed)),
   )
   run()

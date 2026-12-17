@@ -11,7 +11,7 @@ import { useSearchPicks } from "@/hooks/useSearchPicks"
 import { OWN_ERRORS } from "@/lib/axiosInstance"
 import { hitRef } from "@/lib/search/hitRef"
 import { cn } from "@/lib/utils/helpers/cn"
-import { safeLink, TAB_NOUN, tabCalls, type ConversationTabs, type NewTab, type TabbedRef, type TabKind } from "@/lib/conversation/tabs"
+import { safeLink, tabCalls, tabNoun, type ConversationTabs, type NewTab, type TabbedRef, type TabKind } from "@/lib/conversation/tabs"
 import { GetEndpointUrl } from "@/services/endPoints"
 import type { DataTable } from "@/services/tableService"
 import { TabMark } from "./TabMark"
@@ -72,7 +72,7 @@ export function TabPicker({
   const add = async (tab: NewTab) => {
     setAdding(true)
     const before = new Set(tabs.tabs.map((t) => t.id))
-    const next = await run("add the tab", () => tabCalls.add(conversation, tab))
+    const next = await run("couldnTAddTheTab", () => tabCalls.add(conversation, tab))
     setAdding(false)
     if (!next) return
     const made = next.tabs.find((t) => !before.has(t.id))
@@ -122,7 +122,7 @@ export function TabPicker({
                     >
                       <TabMark tab={{ kind: p.kind }} />
                       <span className="min-w-0 flex-1 truncate">{p.title}</span>
-                      <span className="shrink-0 text-meta text-ink-3">{already ? i18nT("alreadyATab") : TAB_NOUN[p.kind]}</span>
+                      <span className="shrink-0 text-meta text-ink-3">{already ? i18nT("alreadyATab") : tabNoun(p.kind, i18nT)}</span>
                     </button>
                   </li>
                 )

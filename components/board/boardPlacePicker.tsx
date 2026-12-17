@@ -49,7 +49,7 @@ export default function BoardPlacePicker({
     const { t: i18nT } = useTranslation();
   
   const { projects } = reads
-  const groups = React.useMemo(() => groupByTeam(projects.list, teams), [projects.list, teams])
+  const groups = React.useMemo(() => groupByTeam(projects.list, teams, i18nT), [projects.list, teams, i18nT])
   const pick = (p: Place) => {
     onPick(p)
     onOpenChange(false)

@@ -56,8 +56,11 @@ function PinnedRow({ pin, self, canPin, onOpen, onUnpin }: { pin: PinItem; self?
     const { t: i18nT } = useTranslation();
   
   const author = pin.message.by
-  const name = displayNameOf(author) || "Someone"
-  const by = pin.pinned_by.user_uuid && pin.pinned_by.user_uuid === self ? "you" : displayNameOf(pin.pinned_by) || "someone"
+  const name = displayNameOf(author) || i18nT("someone")
+  const by =
+    pin.pinned_by.user_uuid && pin.pinned_by.user_uuid === self
+      ? i18nT("youLower")
+      : displayNameOf(pin.pinned_by) || i18nT("someoneLower")
   const text = htmlToPreviewText(pin.message.html)
   return (
     <div data-pin-row="" className="group/pin relative flex items-start gap-3 px-3 py-2.5">
@@ -71,7 +74,7 @@ function PinnedRow({ pin, self, canPin, onOpen, onUnpin }: { pin: PinItem; self?
       <div className="pointer-events-none relative min-w-0 flex-1">
         <div className="flex h-5 min-w-0 items-center gap-2">
           <span className="truncate text-ui font-semibold text-ink">{name}</span>
-          {pin.message.created_at && <span className="shrink-0 text-meta tabular-nums text-ink-3">{shortDateTime(new Date(pin.message.created_at))}</span>}
+          {pin.message.created_at && <span className="shrink-0 text-meta tabular-nums text-ink-3">{shortDateTime(new Date(pin.message.created_at), new Date(), i18nT)}</span>}
         </div>
         {text ? (
           <p className="line-clamp-2 text-ui text-ink-2 text-pretty">{text}</p>
@@ -89,7 +92,7 @@ function PinnedRow({ pin, self, canPin, onOpen, onUnpin }: { pin: PinItem; self?
           size="icon"
           onClick={onUnpin}
           aria-label={i18nT("unpin")}
-          data-tip="Unpin"
+          data-tip={i18nT("unpin")}
           className="relative size-8 shrink-0 text-ink-3 hover:text-ink pointer-coarse:size-11 [&_svg]:size-4"
         >
           <PinOff aria-hidden="true" />

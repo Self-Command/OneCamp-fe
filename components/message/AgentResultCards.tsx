@@ -23,6 +23,7 @@
 import React from "react"
 import { ArrowUpRight, GitBranch, GitPullRequest, GitMerge, ExternalLink } from "@/lib/icons"
 import { cn } from "@/lib/utils/helpers/cn"
+import { useTranslation } from "@/lib/utils/i18n"
 import { LinkCardBody, NEUTRAL_TILE, hueTileClass, linkCardClass } from "@/components/message/LinkCard"
 
 // ── Public model ────────────────────────────────────────────────────────────
@@ -48,7 +49,11 @@ interface ResultCard {
 // A provider inspects the raw (HTML or plain-text) message body and returns any
 // result cards it recognizes. MUST be pure, fast, and never throw for bad input
 // (extractResultCards guards, but providers should still be defensive).
-type ResultCardProvider = (raw: string) => ResultCard[]
+type ResultCardTranslator = (key: string, options?: { defaultValue?: string }) => string
+type ResultCardProvider = (raw: string, t?: ResultCardTranslator) => ResultCard[]
+
+const say = (t: ResultCardTranslator | undefined, key: string, fallback: string) =>
+  t ? t(key, { defaultValue: fallback }) : fallback
 
 // ── Registry (the single extension point) ─────────────────────────────────────
 
@@ -64,13 +69,13 @@ function registerResultProvider(p: ResultCardProvider): void {
 // extractResultCards runs every registered provider over the message, de-dupes
 // by key (first match wins), orders by priority, and caps the count. Bounded +
 // resilient (a throwing provider is skipped), so it's safe on every render.
-function extractResultCards(raw: string, max = 4): ResultCard[] {
+function extractResultCards(raw: string, max = 4, t?: ResultCardTranslator): ResultCard[] {
   if (!raw) return []
   const byKey = new Map<string, ResultCard>()
   for (const provider of providers) {
     let cards: ResultCard[]
     try {
-      cards = provider(raw) || []
+      cards = provider(raw, t) || []
     } catch {
       cards = []
     }
@@ -125,7 +130,8 @@ function ResultCardChrome({ card }: { card: ResultCard }) {
 // AgentResultCards renders one card per recognized result in the (bot) message,
 // or nothing when there's nothing to show.
 export function AgentResultCards({ text, max, className }: { text: string; max?: number; className?: string }) {
-  const cards = React.useMemo(() => extractResultCards(text || "", max), [text, max])
+  const { t: i18nT } = useTranslation()
+  const cards = extractResultCards(text || "", max, i18nT)
   if (cards.length === 0) return null
   return (
     <div data-result-cards="" className={"mt-2 flex flex-col gap-1.5 " + (className || "")}>
@@ -153,7 +159,7 @@ function cleanRef(ref: string): string {
 //   /owner/repo/compare/<…>        → open a PR
 //   /owner/repo/pull/new/<branch>  → open a PR
 //   /owner/repo/tree/<branch>      → branch
-function githubProvider(raw: string): ResultCard[] {
+function githubProvider(raw: string, t?: ResultCardTranslator): ResultCard[] {
   if (raw.indexOf("github") === -1) return []
   const host = "([\\w.-]*github[\\w.-]*)"
   const out: ResultCard[] = []
@@ -169,21 +175,48 @@ function githubProvider(raw: string): ResultCard[] {
   scan(new RegExp(`https:\\/\\/${host}\\/([\\w.-]+)\\/([\\w.-]+)\\/pull\\/(\\d+)`, "g"), (m) => {
     const repo = `${m[2]}/${m[3]}`
     reposWithPR.add(repo)
-    out.push({ key: m[0], href: m[0], icon: "pr", accent: "success", title: "Pull request", subtitle: `${repo}#${m[4]}`, cta: "View PR", priority: 0 })
+    out.push({
+      key: m[0],
+      href: m[0],
+      icon: "pr",
+      accent: "success",
+      title: say(t, "pullRequest", "Pull request"),
+      subtitle: `${repo}#${m[4]}`,
+      cta: say(t, "viewPR", "View PR"),
+      priority: 0,
+    })
   })
   const addOpen = (re: RegExp) =>
     scan(re, (m) => {
       const repo = `${m[2]}/${m[3]}`
       if (reposWithPR.has(repo) || seenOpenRepo.has(repo)) return
       seenOpenRepo.add(repo)
-      out.push({ key: m[0], href: m[0], icon: "pr", accent: "primary", title: "Open a pull request", subtitle: `${repo} · ${cleanRef(m[4])}`, cta: "Open PR", priority: 1 })
+      out.push({
+        key: m[0],
+        href: m[0],
+        icon: "pr",
+        accent: "primary",
+        title: say(t, "openAPullRequest", "Open a pull request"),
+        subtitle: `${repo} · ${cleanRef(m[4])}`,
+        cta: say(t, "openPR", "Open PR"),
+        priority: 1,
+      })
     })
   addOpen(new RegExp(`https:\\/\\/${host}\\/([\\w.-]+)\\/([\\w.-]+)\\/compare\\/([^\\s"'<>)]+)`, "g"))
   addOpen(new RegExp(`https:\\/\\/${host}\\/([\\w.-]+)\\/([\\w.-]+)\\/pull\\/new\\/([^\\s"'<>)]+)`, "g"))
   scan(new RegExp(`https:\\/\\/${host}\\/([\\w.-]+)\\/([\\w.-]+)\\/tree\\/([^\\s"'<>)]+)`, "g"), (m) => {
     const repo = `${m[2]}/${m[3]}`
     if (reposWithPR.has(repo) || seenOpenRepo.has(repo)) return
-    out.push({ key: m[0], href: m[0], icon: "branch", accent: "muted", title: "Branch", subtitle: `${repo} · ${cleanRef(m[4])}`, cta: "View branch", priority: 2 })
+    out.push({
+      key: m[0],
+      href: m[0],
+      icon: "branch",
+      accent: "muted",
+      title: say(t, "branch", "Branch"),
+      subtitle: `${repo} · ${cleanRef(m[4])}`,
+      cta: say(t, "viewBranch", "View branch"),
+      priority: 2,
+    })
   })
   return out
 }
@@ -194,7 +227,7 @@ function githubProvider(raw: string): ResultCard[] {
 //   /group/repo/-/merge_requests/new…   → open an MR
 //   /group/repo/-/compare/<…>           → open an MR
 //   /group/repo/-/tree/<branch>         → branch
-function gitlabProvider(raw: string): ResultCard[] {
+function gitlabProvider(raw: string, t?: ResultCardTranslator): ResultCard[] {
   if (raw.indexOf("/-/") === -1) return []
   const out: ResultCard[] = []
   const reposWithMR = new Set<string>()
@@ -207,19 +240,46 @@ function gitlabProvider(raw: string): ResultCard[] {
   // proj = host + project path (may contain subgroups), captured minimally.
   scan(/https:\/\/([^\s"'<>]+?)\/-\/merge_requests\/(\d+)/g, (m) => {
     reposWithMR.add(m[1])
-    out.push({ key: m[0], href: m[0], icon: "merge", accent: "success", title: "Merge request", subtitle: `${m[1].replace(/^[^/]+\//, "")}!${m[2]}`, cta: "View MR", priority: 0 })
+    out.push({
+      key: m[0],
+      href: m[0],
+      icon: "merge",
+      accent: "success",
+      title: say(t, "mergeRequest", "Merge request"),
+      subtitle: `${m[1].replace(/^[^/]+\//, "")}!${m[2]}`,
+      cta: say(t, "viewMR", "View MR"),
+      priority: 0,
+    })
   })
   const addOpen = (re: RegExp) =>
     scan(re, (m) => {
       if (reposWithMR.has(m[1]) || seenOpenRepo.has(m[1])) return
       seenOpenRepo.add(m[1])
-      out.push({ key: m[0], href: m[0], icon: "merge", accent: "primary", title: "Open a merge request", subtitle: m[1].replace(/^[^/]+\//, ""), cta: "Open MR", priority: 1 })
+      out.push({
+        key: m[0],
+        href: m[0],
+        icon: "merge",
+        accent: "primary",
+        title: say(t, "openAMergeRequest", "Open a merge request"),
+        subtitle: m[1].replace(/^[^/]+\//, ""),
+        cta: say(t, "openMR", "Open MR"),
+        priority: 1,
+      })
     })
   addOpen(/https:\/\/([^\s"'<>]+?)\/-\/merge_requests\/new[^\s"'<>)]*/g)
   addOpen(/https:\/\/([^\s"'<>]+?)\/-\/compare\/([^\s"'<>)]+)/g)
   scan(/https:\/\/([^\s"'<>]+?)\/-\/tree\/([^\s"'<>)]+)/g, (m) => {
     if (reposWithMR.has(m[1]) || seenOpenRepo.has(m[1])) return
-    out.push({ key: m[0], href: m[0], icon: "branch", accent: "muted", title: "Branch", subtitle: `${m[1].replace(/^[^/]+\//, "")} · ${cleanRef(m[2])}`, cta: "View branch", priority: 2 })
+    out.push({
+      key: m[0],
+      href: m[0],
+      icon: "branch",
+      accent: "muted",
+      title: say(t, "branch", "Branch"),
+      subtitle: `${m[1].replace(/^[^/]+\//, "")} · ${cleanRef(m[2])}`,
+      cta: say(t, "viewBranch", "View branch"),
+      priority: 2,
+    })
   })
   return out
 }

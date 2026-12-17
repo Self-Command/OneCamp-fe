@@ -24,7 +24,7 @@ import { appMutate } from "@/lib/swrMutate"
 import { fieldKeyDown } from "@/lib/keys/ime"
 import { apiErrorMessage } from "@/lib/utils/apiError"
 import { addressOrHandleOf, displayNameOf } from "@/lib/personName"
-import { channelSlug, nameProblem } from "@/lib/validation/names"
+import { channelSlug, nameProblem, translatedNameProblemText } from "@/lib/validation/names"
 import { chatPath } from "@/lib/routes/conversationRoute"
 import { chatRef } from "@/lib/conversation/route"
 import { leaveGroup, makePrivateChannel, renameGroup, setHidden, type ChatPlace, type Opened } from "@/lib/conversation/conversationApi"
@@ -380,7 +380,9 @@ function PrivateChannelRow({ place, people, open, onOpen, onCancel, onMade }: {
     const [busy, setBusy] = useState(false)
     const [error, setError] = useState("")
     const next = value.trim()
-    const problem = next ? nameProblem("workspace", "Channel name", value) : ""
+    const problem = next
+        ? nameProblem("workspace", i18nT("channelName"), value, translatedNameProblemText(i18nT))
+        : ""
     const { taken, free } = useChannelNameCheck(open && next && !problem ? next : "")
 
     if (!open) {

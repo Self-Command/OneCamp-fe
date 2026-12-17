@@ -20,7 +20,13 @@ import { levelWord, mentionVerb, noticeBadge, noticeHref, noticeWords, UNOPENED_
 
 type Words = (
   key: string,
-  options?: { defaultValue?: string; value0?: string | number; value1?: string | number },
+  options?: {
+    defaultValue?: string
+    value0?: string | number
+    value1?: string | number
+    value2?: string | number
+    value3?: string | number
+  },
 ) => string
 
 const say = (
@@ -278,15 +284,16 @@ export function sharesWords(entry: FeedEntry, t?: Words): { place: string; previ
   const names = all.flatMap((i) => (i.notice?.can_open ? [i.notice.title || say(t, "untitled", "Untitled")] : []))
   const shown = names.slice(0, 3)
   const rest = all.length - shown.length
+  const separator = t ? t("listSeparator", { defaultValue: ", " }) : ", "
   const preview =
     shown.length === 0
       ? ""
       : rest > 0
-        ? say(t, "noticeNamesMore", `${shown.join(", ")} and ${rest} more`, { value0: shown.join(t ? "、" : ", "), value1: rest })
+        ? say(t, "noticeNamesMore", `${shown.join(", ")} and ${rest} more`, { value0: shown.join(separator), value1: rest })
         : shown.length === 1
           ? shown[0]
           : say(t, "noticeNamesAnd", `${shown.slice(0, -1).join(", ")} and ${shown[shown.length - 1]}`, {
-              value0: shown.slice(0, -1).join(t ? "、" : ", "),
+              value0: shown.slice(0, -1).join(separator),
               value1: shown[shown.length - 1],
             })
   return {
@@ -328,13 +335,26 @@ export function dayGroupOf(at: string, now = new Date()): DayGroup {
  * Under "Yesterday" every row read "Yesterday"; it says "4:12 PM" now, a
  * weekday under "Earlier this week" and the date under "Older". Pure.
  */
-export function timeUnderDay(at: string, now = new Date()): string {
-  const t = new Date(at)
-  if (Number.isNaN(t.getTime())) return ""
+const WEEKDAY_SHORT_KEYS = [
+  "dateWeekdaySunShort",
+  "dateWeekdayMonShort",
+  "dateWeekdayTueShort",
+  "dateWeekdayWedShort",
+  "dateWeekdayThuShort",
+  "dateWeekdayFriShort",
+  "dateWeekdaySatShort",
+]
+
+export function timeUnderDay(at: string, now = new Date(), t?: Words): string {
+  const d = new Date(at)
+  if (Number.isNaN(d.getTime())) return ""
   const group = dayGroupOf(at, now)
-  if (group === "Today" || group === "Yesterday") return clockTime(t)
-  if (group === "Earlier this week") return format(t, "EEE")
-  return shortDate(t, now)
+  if (group === "Today" || group === "Yesterday") return clockTime(d)
+  if (group === "Earlier this week") {
+    const fallback = format(d, "EEE")
+    return t ? t(WEEKDAY_SHORT_KEYS[d.getDay()], { defaultValue: fallback }) : fallback
+  }
+  return shortDate(d, now, t)
 }
 
 export type PriorityGroup = "Needs a reply" | "Due soon" | "From agents"
@@ -365,7 +385,7 @@ export interface PreviewPart {
  * becomes "@You" (the brand-muted chip); anybody else's stays their name in a
  * neutral chip. The raw HTML is never rendered.
  */
-export function previewParts(html: string, meId: string | undefined): PreviewPart[] {
+export function previewParts(html: string, meId: string | undefined, t?: Words): PreviewPart[] {
   const parts: PreviewPart[] = []
   const re = /<span[^>]*data-type="mention"[^>]*>([\s\S]*?)<\/span>/g
   let last = 0
@@ -377,7 +397,11 @@ export function previewParts(html: string, meId: string | undefined): PreviewPar
     pushText(html.slice(last, m.index))
     const id = /data-id="([^"@]+)/.exec(m[0])?.[1]
     const label = decode(m[1].replace(/<[^>]*>/g, "")).trim()
-    parts.push(meId && id === meId ? { text: "@You", mention: "me" } : { text: label.startsWith("@") ? label : `@${label}`, mention: "other" })
+    parts.push(
+      meId && id === meId
+        ? { text: say(t, "you4", "@You"), mention: "me" }
+        : { text: label.startsWith("@") ? label : `@${label}`, mention: "other" },
+    )
     last = re.lastIndex
   }
   pushText(html.slice(last))

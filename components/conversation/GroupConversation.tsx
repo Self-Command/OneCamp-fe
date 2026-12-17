@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo } from "react"
 import { useDispatch, useSelector, useStore } from "react-redux"
+import { useWord } from "@/lib/utils/i18n"
 import { ConversationBody, type ConversationPageProps } from "@/components/conversation/ConversationBody"
 import { chatKind, type ChatKind } from "@/components/conversation/chatKind"
 import { OpenCount } from "@/components/conversation/openCount"
@@ -34,14 +35,23 @@ const Phone = ({ id, handleSend }: ConversationPageProps) => <GrpChatIdMobile gr
  * for a group made here whose first message hasn't gone: the server makes the
  * group with that message, from its participants, and it can't be scheduled yet.
  */
-export function groupKind(grpId: string, onServer: boolean, getState: () => RootState): ChatKind {
+export function groupKind(
+    grpId: string,
+    onServer: boolean,
+    getState: () => RootState,
+    words?: { backLabel?: string; noAccessDetail?: string },
+): ChatKind {
     return chatKind({
         kind: "group",
         id: grpId,
         held: groupHeld,
         // A group that isn't there, or that you're not in: one state on a
         // computer and a phone (QA F-10, F-11).
-        missing: { noun: "conversation", back: { label: "Back to messages", href: app_chat_path }, noAccessDetail: "You're not in this group. Ask someone in it to add you." },
+        missing: {
+            noun: "conversation",
+            back: { label: words?.backLabel ?? "Back to messages", href: app_chat_path },
+            noAccessDetail: words?.noAccessDetail ?? "You're not in this group. Ask someone in it to add you.",
+        },
         latestKey: grpId ? `${GetEndpointUrl.GetGroupChatLatestMessage}/${grpId}` : "",
         // A send from a linked message goes into the group's list as any other.
         linkParam: null,
@@ -103,6 +113,15 @@ export function GroupConversation({ grpId }: { grpId: string }) {
     }, [grpId, unreadKnown, dispatch])
     // The count reaches only the list and the catch-up banner (components/
     // conversation/openCount): the body, made once per group, isn't redrawn when it lands.
-    const body = useMemo(() => <ConversationBody kind={groupKind(grpId, onServer, store.getState)} />, [grpId, onServer, store])
+    const backLabel = useWord("backToMessages", "Back to messages")
+    const noAccessDetail = useWord("groupPrivateAsk", "You're not in this group. Ask someone in it to add you.")
+    const body = useMemo(
+        () => (
+            <ConversationBody
+                kind={groupKind(grpId, onServer, store.getState, { backLabel, noAccessDetail })}
+            />
+        ),
+        [grpId, onServer, store, backLabel, noAccessDetail],
+    )
     return <OpenCount.Provider value={unreadOnOpen}>{body}</OpenCount.Provider>
 }

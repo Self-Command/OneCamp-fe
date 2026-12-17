@@ -213,14 +213,17 @@ export function ThreadRow({
       const { t: i18nT } = useTranslation();
     
     const by = thread.message.by
-    const name = nameFor(by, me)
-    const place = placeOf(thread, me)
+    const name = nameFor(by, me, i18nT)
+    const place = placeOf(thread, me, i18nT)
     const href = threadHref(thread, me)
     const { src } = useUserAvatar(by?.user_profile_object_key)
-    const parts = useMemo<PreviewPart[]>(() => previewParts(thread.message.html || "", me), [thread.message.html, me])
-    const fresh = newWords(thread)
-    const time = thread.last_reply_at ? formatListTimestamp(thread.last_reply_at) : ""
-    const label = `${name} in ${place}. ${repliesWords(thread.replies)}${fresh ? `, ${fresh}` : ""}`
+    const parts: PreviewPart[] = previewParts(thread.message.html || "", me, i18nT)
+    const fresh = newWords(thread, i18nT)
+    const replies = repliesWords(thread.replies, i18nT)
+    const time = thread.last_reply_at ? formatListTimestamp(thread.last_reply_at, i18nT) : ""
+    const label = fresh
+        ? i18nT("threadRowLabelNew", { value0: name, value1: place, value2: replies, value3: fresh })
+        : i18nT("threadRowLabel", { value0: name, value1: place, value2: replies })
 
     const box = compact ? "block size-6" : "block size-8"
     const lead = by?.is_bot ? (
@@ -258,7 +261,7 @@ export function ThreadRow({
     const tail = (
         <>
             <span data-thread-replies="" className={cn("ml-1.5 text-meta text-ink-3", fresh && "max-sm:hidden")}>
-                {repliesWords(thread.replies)}
+                {replies}
             </span>
             {fresh ? (
                 <span data-thread-new="" className="ml-1.5 text-meta font-semibold text-brand-text">

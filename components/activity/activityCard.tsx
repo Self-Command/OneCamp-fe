@@ -136,10 +136,9 @@ export const ActivityCard = React.memo(function ActivityCard({
     const collapsed = entry?.collapsed
     // One person's shares, folded (STEP4 #6): "shared 6 docs with you", and their names under it.
     const shares = collapsed === "shares" && entry ? sharesWords(entry, i18nT) : null
-    const parts = useMemo<PreviewPart[]>(
-        () => (shares ? (shares.preview ? [{ text: shares.preview }] : []) : previewParts(s.preview, currentUserId)),
-        [shares, s.preview, currentUserId],
-    )
+    const parts: PreviewPart[] = shares
+        ? (shares.preview ? [{ text: shares.preview }] : [])
+        : previewParts(s.preview, currentUserId, i18nT)
     const href = activityHref(activity, currentUserId)
     const keys = useMemo(() => [activityKey(activity), ...(entry?.others ?? []).map(activityKey)], [activity, entry])
     // The server's own keys (none on an item that can't be Priority, or that
@@ -234,7 +233,9 @@ export const ActivityCard = React.memo(function ActivityCard({
     // An item about a chat message says why it reached you (A4 H3).
     const whyId = useMemo(() => whyMessageId(activity), [activity])
 
-    const time = s.at ? (underDay ? timeUnderDay(s.at) : formatListTimestamp(s.at)) : ""
+    const time = s.at
+        ? (underDay ? timeUnderDay(s.at, undefined, i18nT) : formatListTimestamp(s.at, i18nT))
+        : ""
     // A snooze takes the row out by the server's keys, every one a fold holds.
     const snooze = onSnooze && entry && priorityKeys.length > 0 ? () => onSnooze(entry) : undefined
     // `visible`: virtua draws a row hidden until it has measured it (its item's visibility), and a hidden control

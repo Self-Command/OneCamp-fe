@@ -17,6 +17,7 @@ import { MiddleName } from "@/components/ui/middleName";
 import { VoiceClipCard, isVoiceClip } from "@/components/clips/VoiceClipCard";
 import { viewableDocumentType } from "@/lib/utils/file/getAttachmentType";
 import { useMedia } from "@/context/MediaQueryContext";
+import { useTranslation } from "@/lib/utils/i18n";
 
 interface MessageAttachmentProps {
     attachments:  AttachmentMediaReq[];
@@ -43,6 +44,7 @@ export function clipDuration(seconds?: number): string | null {
  * material, one column for one or two, two columns from three.
  */
 export const MessageAttachments = ({attachmentSelected, attachments, mediaGetUrl, priority}:MessageAttachmentProps) => {
+    const { t: i18nT } = useTranslation()
     const [loadedUrls, setLoadedUrls] = useState<Record<string, string>>({})
 
     const { renderables, nonRenderables } = useMemo(() => {
@@ -91,7 +93,7 @@ export const MessageAttachments = ({attachmentSelected, attachments, mediaGetUrl
                                     e.preventDefault()
                                     attachmentSelected({ ...attachment, initial_url: loadedUrls[attachment.attachment_uuid] })
                                 }}
-                                aria-label={`Open ${attachment.attachment_file_name}`}
+                                aria-label={i18nT("open2", { value0: attachment.attachment_file_name })}
                                 className={cn(
                                     "group/media relative flex items-center justify-center overflow-hidden rounded-xl bg-sunken ring-1 ring-inset ring-line",
                                     "transition-[filter] duration-[140ms] ease-out hover:brightness-[.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
@@ -155,6 +157,7 @@ interface NonRenderableAttachmentProps {
  * keyboard reaches it in one stop.
  */
 function NonRenderableAttachment({ attachment, mediaGetUrl, onOpen }: NonRenderableAttachmentProps) {
+    const { t: i18nT } = useTranslation()
     const mediaReq = useMediaFetch<GetMediaURLRes>(attachment?.attachment_uuid ? mediaGetUrl +'/'+attachment.attachment_uuid : '')
     const { isMobile } = useMedia()
     const name = attachment.attachment_file_name
@@ -174,7 +177,7 @@ function NonRenderableAttachment({ attachment, mediaGetUrl, onOpen }: NonRendera
             icon={<FileTypeIcon name={name} fileType={attachment.attachment_raw_type} size={18}/>}
             iconClassName={hue ? hueTileClass(hue) : NEUTRAL_TILE}
             title={<MiddleName name={name}/>}
-            detail={`${getFriendlyFileExtension(attachment.attachment_raw_type, name)} · ${formatFileSizeForAttachment(attachment.attachment_size || 0)}`}
+            detail={`${getFriendlyFileExtension(attachment.attachment_raw_type, name)} · ${formatFileSizeForAttachment(attachment.attachment_size || 0, i18nT)}`}
             trailing={trailing}
         />
     )
@@ -190,7 +193,7 @@ function NonRenderableAttachment({ attachment, mediaGetUrl, onOpen }: NonRendera
                 data-no-ripple="true"
                 data-file-card=""
                 data-file-kind={fileKind(name, attachment.attachment_raw_type)}
-                aria-label={`Download ${name}`}
+                aria-label={i18nT("download2", { value0: name })}
                 title={name}
                 className={cn(linkCardClass, "group max-w-none")}
             >
@@ -219,7 +222,7 @@ function NonRenderableAttachment({ attachment, mediaGetUrl, onOpen }: NonRendera
                     onOpen(attachment)
                 }}
                 data-no-ripple="true"
-                aria-label={`Open ${name}`}
+                aria-label={i18nT("open2", { value0: name })}
                 className="flex min-w-0 flex-1 items-center gap-3 text-left outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-ring"
             >
                 {body(null)}
@@ -229,7 +232,7 @@ function NonRenderableAttachment({ attachment, mediaGetUrl, onOpen }: NonRendera
                 onClick={download}
                 data-no-ripple="true"
                 data-touch-target=""
-                aria-label={`Download ${name}`}
+                aria-label={i18nT("download2", { value0: name })}
                 className={cn(downloadGlyph, "relative z-[1] hover:bg-hover hover:text-ink focus-visible:opacity-100")}
             >
                 <Download className="size-4"/>

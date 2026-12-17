@@ -22,6 +22,7 @@ export function groupList(grpId: string): ConversationList<ChatInfo> {
     return {
         ref: { kind: "group", id: grpId },
         subject: "this conversation",
+        subjectKey: "conversationThisConversation",
         Rows: GroupRows,
         typing: <GroupChatTypingBar grpId={grpId} />,
     }

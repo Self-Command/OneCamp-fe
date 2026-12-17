@@ -42,9 +42,9 @@ export function TabMenu({
   const [renaming, setRenaming] = useState(false)
   const at = tabs.tabs.findIndex((t) => t.id === tab.id)
   const href = tabHref(tab)
-  const move = (by: number) => void run("move the tab", () => tabCalls.order(conversation, movedIds(tabs.tabs, tab.id, by)))
+  const move = (by: number) => void run("couldnTMoveTheTab", () => tabCalls.order(conversation, movedIds(tabs.tabs, tab.id, by)))
   const remove = async () => {
-    if (await run("remove the tab", () => tabCalls.remove(conversation, tab.id))) onRemoved?.()
+    if (await run("couldnTRemoveTheTab", () => tabCalls.remove(conversation, tab.id))) onRemoved?.()
   }
 
   return (
@@ -84,7 +84,7 @@ export function TabMenu({
           ) : null}
         </DropdownMenuContent>
       </DropdownMenu>
-      {renaming ? <RenameTab tab={tab} onClose={() => setRenaming(false)} onSave={(label) => run("rename the tab", () => tabCalls.rename(conversation, tab.id, label))} /> : null}
+      {renaming ? <RenameTab tab={tab} onClose={() => setRenaming(false)} onSave={(label) => run("couldnTRenameTheTab", () => tabCalls.rename(conversation, tab.id, label))} /> : null}
     </>
   )
 }
@@ -101,7 +101,7 @@ const cleanName = (name: string) => name.trim().replace(/\s+/g, " ")
 function RenameTab({ tab, onClose, onSave }: { tab: ConversationTab; onClose: () => void; onSave: (label: string) => Promise<unknown> }) {
     const { t: i18nT } = useTranslation();
   
-  const [start] = useState(() => tab.label ?? tabName(tab))
+  const [start] = useState(() => tab.label ?? tabName(tab, i18nT))
   const [label, setLabel] = useState(start)
   const [saving, setSaving] = useState(false)
   const changed = cleanName(label) !== cleanName(start)

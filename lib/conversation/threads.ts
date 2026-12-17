@@ -7,6 +7,26 @@ export { THREADS_UNREAD_KEY }
 import { panelTargetOf, type PanelTarget } from "@/lib/activity/panelTarget"
 import { displayNameOf } from "@/lib/personName"
 
+type ThreadsWord = (
+  key: string,
+  options?: { defaultValue?: string; value0?: string | number; value1?: string | number },
+) => string
+
+const say = (
+  t: ThreadsWord | undefined,
+  key: string,
+  fallback: string,
+  value0?: string | number,
+  value1?: string | number,
+) =>
+  t
+    ? t(key, {
+        defaultValue: fallback,
+        ...(value0 === undefined ? {} : { value0 }),
+        ...(value1 === undefined ? {} : { value1 }),
+      })
+    : fallback
+
 /**
  * Threads you follow (chat P2, business/ChatThread): a channel's, a DM's or a
  * group's thread is followed by everyone who takes part in it (wrote its root,
@@ -104,17 +124,29 @@ export function threadTarget(t: Pick<FollowedThread, "root" | "conversation">, v
 }
 
 /** "You" for the reader, else the person's name. Pure. */
-export function nameFor(p: ThreadPerson | undefined, viewer: string | null | undefined): string {
-  if (!p) return "Someone"
-  if (viewer && p.user_uuid === viewer) return "You"
-  return displayNameOf(p) || "Someone"
+export function nameFor(p: ThreadPerson | undefined, viewer: string | null | undefined, t?: ThreadsWord): string {
+  if (!p) return say(t, "someone", "Someone")
+  if (viewer && p.user_uuid === viewer) return say(t, "you", "You")
+  return displayNameOf(p) || say(t, "someone", "Someone")
 }
 
 /** "Ada and Ben", "Ada, Ben and Cy", "Ada, Ben and 3 others". Pure. */
-function people(names: string[], more: number): string {
-  if (more > 0) return `${names.join(", ")} and ${more} ${more === 1 ? "other" : "others"}`
+function people(names: string[], more: number, t?: ThreadsWord): string {
+  const separator = t ? t("listSeparator", { defaultValue: ", " }) : ", "
+  if (more > 0) {
+    const joined = names.join(separator)
+    return more === 1
+      ? say(t, "threadMoreOne", `${joined} and 1 other`, joined, 1)
+      : say(t, "threadMoreMany", `${joined} and ${more} others`, joined, more)
+  }
   if (names.length <= 1) return names[0] ?? ""
-  return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`
+  return say(
+    t,
+    "listAnd",
+    `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`,
+    names.slice(0, -1).join(separator),
+    names[names.length - 1],
+  )
 }
 
 /**
@@ -122,31 +154,39 @@ function people(names: string[], more: number): string {
  * "your DM" when the root's author is the person beside you, else "your DM
  * with Jonas Weber"; a group's name, or its people other than you. Pure.
  */
-export function placeOf(t: Pick<FollowedThread, "conversation" | "place" | "message">, viewer: string | null | undefined): string {
-  const { kind } = t.conversation
-  if (kind === "channel") return t.place.name ? `#${t.place.name}` : "a channel"
-  const others = (t.place.people ?? []).filter((p) => p.user_uuid !== viewer)
+export function placeOf(
+  thread: Pick<FollowedThread, "conversation" | "place" | "message">,
+  viewer: string | null | undefined,
+  words?: ThreadsWord,
+): string {
+  const { kind } = thread.conversation
+  if (kind === "channel") return thread.place.name ? `#${thread.place.name}` : say(words, "noticeAChannel", "a channel")
+  const others = (thread.place.people ?? []).filter((p) => p.user_uuid !== viewer)
   if (kind === "dm") {
     const other = others[0]
-    if (!other || other.user_uuid === t.message.by?.user_uuid) return "your DM"
-    return `your DM with ${displayNameOf(other) || "someone"}`
+    if (!other || other.user_uuid === thread.message.by?.user_uuid) return say(words, "threadYourDM", "your DM")
+    const name = displayNameOf(other) || say(words, "someoneLower", "someone")
+    return say(words, "threadYourDMWith", `your DM with ${name}`, name)
   }
-  if (t.place.name) return t.place.name
-  const names = others.map((p) => displayNameOf(p) || "someone")
+  if (thread.place.name) return thread.place.name
+  const names = others.map((p) => displayNameOf(p) || say(words, "someoneLower", "someone"))
   // The count includes the reader; the names shown don't.
-  const total = Math.max((t.place.count ?? 0) - 1, names.length)
-  return people(names, total - names.length) || "a group"
+  const total = Math.max((thread.place.count ?? 0) - 1, names.length)
+  return people(names, total - names.length, words) || say(words, "threadAGroup", "a group")
 }
 
 /** "1 reply", "12 replies". Pure. */
-export function repliesWords(n: number): string {
-  return n === 1 ? "1 reply" : `${n} replies`
+export function repliesWords(n: number, t?: ThreadsWord): string {
+  return n === 1
+    ? say(t, "replyCountOne", "1 reply", 1)
+    : say(t, "replyCountMany", `${n} replies`, n)
 }
 
 /** "3 new", "20+ new", or "" for none. Pure. */
-export function newWords(t: Pick<FollowedThread, "new" | "new_more">): string {
-  if (t.new <= 0) return ""
-  return `${t.new}${t.new_more ? "+" : ""} new`
+export function newWords(thread: Pick<FollowedThread, "new" | "new_more">, t?: ThreadsWord): string {
+  if (thread.new <= 0) return ""
+  const value = `${thread.new}${thread.new_more ? "+" : ""}`
+  return say(t, "threadNewReplies", `${value} new`, value)
 }
 
 /** A page with one thread read (or unread), as the server will answer it after. Pure. */

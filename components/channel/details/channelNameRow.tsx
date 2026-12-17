@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { DetailsRow as Row } from "@/components/channel/details/detailsParts"
 import { useChannelNameCheck } from "@/hooks/useChannelNameCheck"
-import { channelSlug, nameProblem } from "@/lib/validation/names"
+import { channelSlug, nameProblem, translatedNameProblemText } from "@/lib/validation/names"
 import { isComposingKey } from "@/lib/keys/ime"
 
 /**
@@ -34,7 +34,9 @@ export function ChannelNameRow({ name, canRename, onRename }: {
     const [saving, setSaving] = useState(false)
     const next = value.trim()
     const changed = next !== name
-    const problem = changed ? nameProblem("workspace", "Channel name", value) : ""
+    const problem = changed
+        ? nameProblem("workspace", i18nT("channelName"), value, translatedNameProblemText(i18nT))
+        : ""
 
     // Asked as New channel asks, and only for a new name that could be one.
     const { taken, free } = useChannelNameCheck(editing && changed && !problem ? next : "")
@@ -68,7 +70,15 @@ export function ChannelNameRow({ name, canRename, onRename }: {
         )
     }
 
-    const hint = problem || (taken ? `#${next} is taken. Try another name.` : free ? `#${next} is free.` : changed ? "Checking the name…" : "")
+    const hint =
+        problem ||
+        (taken
+            ? i18nT("channelNameTaken", { name: next })
+            : free
+                ? i18nT("channelNameFree", { name: next })
+                : changed
+                    ? i18nT("checkingTheName")
+                    : "")
     return (
         <div className="space-y-2 px-3 py-3">
             <Label htmlFor="channel-name" className="text-meta font-medium text-ink-2">{i18nT("name")}</Label>

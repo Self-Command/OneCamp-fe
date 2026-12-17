@@ -45,7 +45,7 @@ export function AddPeoplePanel({ place, present, onAdded, onCancel, onPrivateCha
     const [busy, setBusy] = useState(false)
     const [error, setError] = useState("")
     const choices = useFetch<{ data: ShareChoice[] }>(chosen.length ? shareChoicesKey(place) : "")
-    const options = useMemo(() => shareOptions(choices.data?.data), [choices.data])
+    const options = shareOptions(choices.data?.data, i18nT)
     const total = present.length + chosen.length
 
     const toggle = (user: UserProfileDataInterface) => {
@@ -67,7 +67,12 @@ export function AddPeoplePanel({ place, present, onAdded, onCancel, onPrivateCha
         }
     }
 
-    const addLabel = chosen.length === 0 ? "Add people" : chosen.length === 1 ? "Add 1 person" : `Add ${chosen.length} people`
+    const addLabel =
+      chosen.length === 0
+        ? i18nT("addPeople")
+        : chosen.length === 1
+          ? i18nT("addOnePerson")
+          : i18nT("addPeopleCount", { value0: chosen.length })
     return (
         <div data-add-people="" className="space-y-3 px-3 py-3">
             <PeoplePicker place={place} chosen={chosen} onToggle={toggle} />

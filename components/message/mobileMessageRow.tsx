@@ -261,7 +261,7 @@ export const MobileMessageRow = React.memo(function MobileMessageRow({
                 <div className="min-w-0">
                     {continued && !editing ? (
                         <>
-                            <span className="sr-only">{authorName}, {formatFullTimestamp(message.createdAt)}</span>
+                            <span className="sr-only">{authorName}, {formatFullTimestamp(message.createdAt, i18nT)}</span>
                             {/* A pinned message that continues a turn says so on its own line. */}
                             <PinnedMark messageId={message.uuid} line />
                         </>

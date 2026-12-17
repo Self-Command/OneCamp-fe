@@ -25,7 +25,10 @@ export const PinnedMark = memo(function PinnedMark({ messageId, line = false }: 
   const pin = usePins(conversation).byMessage.get(messageId ?? "")
   const self = useFetchOnlyOnce<UserProfileInterface>(GetEndpointUrl.SelfProfile).data?.data?.user_uuid
   if (!pin) return null
-  const by = pin.pinned_by.user_uuid && pin.pinned_by.user_uuid === self ? "you" : displayNameOf(pin.pinned_by) || "someone"
+  const by =
+    pin.pinned_by.user_uuid && pin.pinned_by.user_uuid === self
+      ? i18nT("youLower")
+      : displayNameOf(pin.pinned_by) || i18nT("someoneLower")
   return (
     <span
       data-pinned=""

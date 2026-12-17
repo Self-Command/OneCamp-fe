@@ -29,6 +29,7 @@ export function dmList(ref: Extract<ConversationRef, { kind: "dm" }>): Conversat
     return {
         ref,
         subject: "this conversation",
+        subjectKey: "conversationThisConversation",
         Rows: DmRows,
         typing: <ChatTypingBar chatId={ref.other} />,
     }

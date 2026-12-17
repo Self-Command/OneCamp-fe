@@ -3,6 +3,7 @@ import { FailedMark, SendingNote } from "@/components/message/sendStatus"
 import { formatFullTimestamp, isoTimestamp } from "@/lib/utils/date/formatTimeForPostOrComment"
 import { clockTime } from "@/lib/utils/date/clock"
 import { TIME_TIP } from "@/components/MessageDesktopHover/actionTip"
+import { useTranslation } from "@/lib/utils/i18n"
 
 /**
  * What sits in the avatar column of a message that continues the one above it
@@ -36,13 +37,14 @@ export function ContinuedGutter({
     /** Not sent: the alert shows where the time would. */
     failed?: boolean
 }) {
+    const { t: i18nT } = useTranslation()
     return (
         <div
             tabIndex={0}
             data-gutter=""
             className={cn("group/gutter relative h-5 w-9 shrink-0 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring", className)}
         >
-            <span className="sr-only">{authorName}, {formatFullTimestamp(createdAt)}</span>
+            <span className="sr-only">{authorName}, {formatFullTimestamp(createdAt, i18nT)}</span>
             {failed ? (
                 <FailedMark className="absolute right-0 top-[3px]" />
             ) : sending ? (
@@ -51,7 +53,7 @@ export function ContinuedGutter({
                 <time
                     aria-hidden="true"
                     dateTime={isoTimestamp(createdAt)}
-                    data-tip={formatFullTimestamp(createdAt)}
+                    data-tip={formatFullTimestamp(createdAt, i18nT)}
                     className={cn(
                         // Held to its left edge, so the date runs over the message, never off the row.
                         TIME_TIP,

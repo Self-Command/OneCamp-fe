@@ -12,7 +12,7 @@ import { PieceUnavailable } from "@/lib/lazy/pieceUnavailable"
 import { cn } from "@/lib/utils/helpers/cn"
 import { DocView, ProjectView } from "@/components/split/lazy"
 import { PanelErrorBoundary } from "@/components/error/PanelErrorBoundary"
-import { TAB_NOUN, tabCalls, tabHref, tabName, type ConversationTab, type TabbedRef, type TabKind } from "@/lib/conversation/tabs"
+import { tabCalls, tabHref, tabName, tabNoun, type ConversationTab, type TabbedRef, type TabKind } from "@/lib/conversation/tabs"
 import { TabMark } from "./TabMark"
 import { useTabs } from "./useTabs"
 
@@ -22,9 +22,15 @@ import { useTabs } from "./useTabs"
 // blocks import them too, and a module loaded lazily is never imported
 // statically as well (lib/lazy/lazyStaticGuard); each loads its own grid or
 // canvas lazily inside.
-const unavailable = (what: string) => ({ failed: ({ retry }: { retry: () => void }) => <PieceUnavailable what={what} retry={retry} /> })
 // A table comes through the doc's own blocks, TableEmbed's one way in (blocks/docOnly, chat B16-6).
-const TableEmbed = lazyPiece(() => import("@/components/minimal-tiptap/blocks/docOnly").then((m) => ({ default: m.TableEmbedCard })), unavailable("this table"))
+function TableUnavailable({ retry }: { retry: () => void }) {
+  const { t: i18nT } = useTranslation()
+  return <PieceUnavailable what={i18nT("thisTable")} retry={retry} />
+}
+const TableEmbed = lazyPiece(
+  () => import("@/components/minimal-tiptap/blocks/docOnly").then((m) => ({ default: m.TableEmbedCard })),
+  { failed: TableUnavailable },
+)
 
 /** The kinds whose view draws no head of its own: the panel draws theirs. */
 const HEADLESS = new Set<TabKind>(["doc", "project"])
@@ -47,13 +53,14 @@ export function TabPanel({ conversation, tabId, onClose, phone }: { conversation
   const tab = tabs?.tabs?.find((t) => t.id === tabId)
   if (!tab) return <div aria-busy="true" className="flex-1 animate-pulse bg-sunken/40 motion-reduce:animate-none" />
   const href = tabHref(tab)
+  const name = tabName(tab, i18nT)
 
   return (
-    <section data-tab-panel={tab.kind} aria-label={i18nT("tab", { value0: (tabName(tab)) })} className="flex min-h-0 flex-1 flex-col overflow-hidden bg-sheet">
+    <section data-tab-panel={tab.kind} aria-label={i18nT("tab", { value0: (name) })} className="flex min-h-0 flex-1 flex-col overflow-hidden bg-sheet">
       {!tab.locked && !tab.gone && HEADLESS.has(tab.kind) ? (
         <div className={cn("flex h-9 shrink-0 items-center gap-2 border-b border-line text-ui-sm", phone ? "px-3" : "px-5")}>
           <TabMark tab={tab} />
-          <span className="min-w-0 truncate text-ink-2">{tabName(tab)}</span>
+          <span className="min-w-0 truncate text-ink-2">{name}</span>
           <span className="flex-1" />
           {href ? (
             <Link href={href} className="inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-meta text-ink-2 hover:bg-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-ring">
@@ -65,8 +72,8 @@ export function TabPanel({ conversation, tabId, onClose, phone }: { conversation
       <div className="min-h-0 flex-1 overflow-y-auto">
         {/* A doc's or a project's view whose code didn't come (next/dynamic throws it) says so in the tab's place,
             with Try again and Close, as a split pane's does; the conversation carries on. */}
-        <PanelErrorBoundary resetKey={tab.id} onClose={onClose} closeLabel="Close this tab">
-          <TabBody tab={tab} phone={phone} onRemove={tab.can_change ? async () => void ((await run("remove the tab", () => tabCalls.remove(conversation, tab.id))) && onClose()) : undefined} />
+        <PanelErrorBoundary resetKey={tab.id} onClose={onClose} closeLabel={i18nT("closeThisTab")}>
+          <TabBody tab={tab} phone={phone} onRemove={tab.can_change ? async () => void ((await run("couldnTRemoveTheTab", () => tabCalls.remove(conversation, tab.id))) && onClose()) : undefined} />
         </PanelErrorBoundary>
       </div>
     </section>
@@ -76,7 +83,7 @@ export function TabPanel({ conversation, tabId, onClose, phone }: { conversation
 function TabBody({ tab, phone, onRemove }: { tab: ConversationTab; phone: boolean; onRemove?: () => Promise<void> }) {
     const { t: i18nT } = useTranslation();
   
-  const noun = TAB_NOUN[tab.kind].toLowerCase()
+  const noun = tabNoun(tab.kind, i18nT).toLowerCase()
   const href = tabHref(tab)
   if (tab.locked) {
     return (

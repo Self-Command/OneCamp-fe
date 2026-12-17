@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useMemo } from "react"
+import { useWord } from "@/lib/utils/i18n"
 import { useDispatch } from "react-redux"
 import { ChannelIdDesktop } from "@/components/channel/chanelIdDesktop"
 import { ChannelIdMobile } from "@/components/channel/channelIdMobile"
@@ -35,11 +36,18 @@ const Computer = ({ id, ...page }: ConversationPageProps) => <ChannelIdDesktop c
 const Phone = ({ id, ...page }: ConversationPageProps) => <ChannelIdMobile channelId={id} {...page} />
 
 /** A channel as the conversation body takes it (chat A1 step 2). */
-export function channelKind(channelId: string): ConversationKind<PostsRes, CreateOrUpdatePostsReq, CreatePostsRes> {
+export function channelKind(
+    channelId: string,
+    words?: { backLabel?: string; noAccessDetail?: string },
+): ConversationKind<PostsRes, CreateOrUpdatePostsReq, CreatePostsRes> {
     return {
         kind: "channel",
         id: channelId,
-        missing: { noun: "channel", back: { label: "Back to channels", href: app_channel_path }, noAccessDetail: "It's private. Ask someone in it to add you." },
+        missing: {
+            noun: "channel",
+            back: { label: words?.backLabel ?? "Back to channels", href: app_channel_path },
+            noAccessDetail: words?.noAccessDetail ?? "It's private. Ask someone in it to add you.",
+        },
         latestKey: `${GetEndpointUrl.GetChannelLatestPost}/${channelId}`,
         linkParam: "postId",
         pending: {
@@ -152,6 +160,15 @@ export function ChannelConversation({ channelId }: { channelId: string }) {
     // conversation/openCount): the body, made once per channel, isn't redrawn when it lands.
     // A new member lands here with the message box ready (lib/landing.ts): a channel's own, so the body takes it.
     const focusComposer = useComposeOnArrival(channelId)
-    const body = useMemo(() => <ConversationBody kind={channelKind(channelId)} focusComposer={focusComposer} />, [channelId, focusComposer])
+    const backLabel = useWord("backToChannels", "Back to channels")
+    const privateDetail = useWord("channelPrivateAsk", "It's private. Ask someone in it to add you.")
+    const body = useMemo(
+        () =>
+            <ConversationBody
+                kind={channelKind(channelId, { backLabel, noAccessDetail: privateDetail })}
+                focusComposer={focusComposer}
+            />,
+        [channelId, focusComposer, backLabel, privateDetail],
+    )
     return <OpenCount.Provider value={unreadOnOpen}>{body}</OpenCount.Provider>
 }

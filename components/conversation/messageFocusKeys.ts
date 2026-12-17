@@ -1,5 +1,5 @@
 import type { MessageActionId } from "@/lib/conversation/messageActions"
-import { MESSAGE_WORDS } from "@/lib/conversation/messageWords"
+import { MESSAGE_WORDS, MESSAGE_WORD_KEYS } from "@/lib/conversation/messageWords"
 import type { APP_KEYS_ASK } from "@/hooks/useAppKeys"
 
 /**
@@ -21,6 +21,7 @@ export interface MessageKeysDeps {
     goArmed: () => boolean
     /** lib/shortcuts/pageGroups: the shortcuts list's page groups. */
     showPageKeys: (group: { title: string; rows: Rows }) => () => void
+    t?: (key: string, options?: { defaultValue?: string }) => string
 }
 export type MessageKeys = ReturnType<typeof messageFocusKeys>
 
@@ -60,6 +61,16 @@ export const MESSAGE_FOCUS_ROWS: Readonly<Rows> = [
     { keys: "↑ in an empty composer", does: "Edit your last message" },
 ]
 
+function focusRows(t?: MessageKeysDeps["t"]): Rows {
+    if (typeof t !== "function") return [...MESSAGE_FOCUS_ROWS]
+    return [
+        { keys: t("keysUpDown", { defaultValue: "↑ or ↓" }), does: t("prevNextMessage", { defaultValue: "Previous or next message" }) },
+        { keys: t("keysHomeEnd", { defaultValue: "Home or End" }), does: t("firstLastMessage", { defaultValue: "First or last message" }) },
+        { keys: t("keysEnter", { defaultValue: "Enter" }), does: t("moreActionsForMessage", { defaultValue: "More actions for the message" }) },
+        { keys: t("keysUpEmptyComposer", { defaultValue: "↑ in an empty composer" }), does: t("editLastMessage", { defaultValue: "Edit your last message" }) },
+    ]
+}
+
 /** Keys are a computer's: a touch phone never hears them; its long-press sheet draws the same rows. */
 const fine = () => window.matchMedia?.("(hover: hover) and (pointer: fine)").matches ?? true
 
@@ -77,7 +88,7 @@ const toolbarOf = (row: HTMLElement) => {
     const bar = row.querySelector<HTMLElement>("[data-message-toolbar]")
     return bar && !bar.closest("[hidden]") ? bar : null
 }
-const moreOf = (row: HTMLElement) => toolbarOf(row)?.querySelector<HTMLElement>('[aria-label="More actions"]')
+const moreOf = (row: HTMLElement) => toolbarOf(row)?.querySelector<HTMLElement>('[data-more-actions], [aria-label="More actions"]')
 
 /** Presses a control, or the first one a slot's wrapper holds. */
 const press = (el: HTMLElement) => (el.matches('button,[role="menuitem"]') ? el : el.querySelector<HTMLElement>('button,[role="menuitem"]'))?.click()
@@ -105,7 +116,7 @@ function openMore(row: HTMLElement, then?: (menu: HTMLElement) => void) {
  * one more chunk group and re-cut them too: MAIN 03:0x 3 Dec). Asked when first used and kept; with no
  * layout listening (a phone's, which has no Go-to chord) G arms nothing and the list shows no group.
  */
-export function appMessageKeys() {
+export function appMessageKeys(t?: MessageKeysDeps["t"]) {
     const ASK: typeof APP_KEYS_ASK = "onecamp:app-keys"
     let handed: MessageKeysDeps | undefined
     const layout = () => {
@@ -115,18 +126,24 @@ export function appMessageKeys() {
     return messageFocusKeys({
         goArmed: () => layout()?.goArmed() ?? false,
         showPageKeys: (group) => layout()?.showPageKeys(group) ?? (() => {}),
+        t,
     })
 }
 
 /** The message keys, acting with what they are handed (appMessageKeys, or a test's own). */
-export function messageFocusKeys({ goArmed, showPageKeys }: MessageKeysDeps) {
+export function messageFocusKeys({ goArmed, showPageKeys, t }: MessageKeysDeps) {
     /** The action a key names (letters in either case, no modifier), if any. */
     const actionForKey = (e: KeyboardEvent) =>
         e.ctrlKey || e.metaKey || e.altKey ? undefined : KEYED.find(([, keys]) => keys.includes(e.key.length === 1 ? e.key.toLowerCase() : e.key))?.[0]
 
     /** The shortcuts list's Message group: each keyed action, by the menu's words. */
-    const messageKeyRows = (say: (key: string) => string = (k) => k): Rows =>
-        KEYED.map(([id, keys]) => ({ keys: keys.map((k) => KEY_WORDS[k] ?? say(k.toUpperCase())).join(" or "), does: MESSAGE_WORDS[id] }))
+    const messageKeyRows = (say: (key: string) => string = (k) => k): Rows => {
+        const or = typeof t === "function" ? t("orKeyHint", { defaultValue: "or" }) : "or"
+        return KEYED.map(([id, keys]) => ({
+            keys: keys.map((k) => KEY_WORDS[k] ?? say(k.toUpperCase())).join(` ${or} `),
+            does: typeof t === "function" ? t(MESSAGE_WORD_KEYS[id], { defaultValue: MESSAGE_WORDS[id] }) : MESSAGE_WORDS[id],
+        }))
+    }
 
     /**
      * Runs a registered action on a message through its own control: the toolbar's button, or the More
@@ -167,7 +184,10 @@ export function messageFocusKeys({ goArmed, showPageKeys }: MessageKeysDeps) {
     }
 
     // The Message group, a page's own while a conversation's list is up: one however many lists are up (split view).
-    const KEYS = { title: "Message", rows: [...MESSAGE_FOCUS_ROWS, ...messageKeyRows()] }
+    const KEYS = {
+        title: typeof t === "function" ? t("shortcutGroupMessage", { defaultValue: "Message" }) : "Message",
+        rows: [...focusRows(t), ...messageKeyRows()],
+    }
     let listsUp = 0
     let hideKeys = () => {}
     function showMessageKeys() {

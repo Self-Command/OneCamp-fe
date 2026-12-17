@@ -2,7 +2,7 @@
 import { useTranslation } from "@/lib/utils/i18n";
 
 import { memo } from "react"
-import { THREAD_COMPOSER_PLACEHOLDER } from "@/lib/utils/composerPlaceholders"
+import { threadComposerPlaceholder } from "@/lib/utils/composerPlaceholders"
 import MinimalTiptapTextInput from "@/components/textInput/textInput"
 import { Checkbox } from "@/components/ui/checkbox"
 import { ChannelCommentFileUpload } from "@/components/fileUpload/channelCommentFileUpload"
@@ -48,7 +48,7 @@ export const ThreadReplyBox = memo(function ThreadReplyBox({ kind, conversation,
                 variant="chat"
                 compact
                 output="html"
-                placeholder={THREAD_COMPOSER_PLACEHOLDER}
+                placeholder={threadComposerPlaceholder(i18nT)}
                 editable={true}
                 editorClassName="focus:outline-none"
                 onChange={onChange}

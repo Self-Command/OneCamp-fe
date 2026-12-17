@@ -14,6 +14,8 @@ export interface ConversationList<Row> {
     ref: ConversationRef
     /** What couldn't be loaded, in the error state: "this channel's messages". */
     subject: string
+    /** The official catalog key for `subject`, while `subject` stays the English fallback. */
+    subjectKey?: string
     /** The kind's rows: ConversationRows with its own parts (ChannelRows, ChatRows). */
     Rows: ComponentType<ConversationRowsProps<Row>>
     /** Who is typing, under the list. */
@@ -54,7 +56,7 @@ export const ConversationMessages = memo(function ConversationMessages<Row>({ li
             </div>
         )
     }
-    if (status === "error") return <ConversationLoadError subject={list.subject} retry={retry} />
+    if (status === "error") return <ConversationLoadError subject={list.subject} subjectKey={list.subjectKey} retry={retry} />
 
     const { Rows } = list
     return (

@@ -11,7 +11,15 @@ import { ErrorState } from "@/components/ui/error-state"
  * Shown only when nothing is on screen: a refresh that fails under messages
  * already shown leaves them where they are.
  */
-export function ConversationLoadError({ subject, retry }: { subject: string; retry: () => Promise<unknown> | unknown }) {
+export function ConversationLoadError({
+    subject,
+    subjectKey,
+    retry,
+}: {
+    subject: string
+    subjectKey?: string
+    retry: () => Promise<unknown> | unknown
+}) {
     const [retrying, setRetrying] = useState(false)
     const onRetry = () => {
         setRetrying(true)
@@ -21,7 +29,7 @@ export function ConversationLoadError({ subject, retry }: { subject: string; ret
     }
     return (
         <div data-conversation-error="" className="flex h-full w-full items-center justify-center px-5">
-            <ErrorState subject={subject} onRetry={onRetry} retrying={retrying} />
+            <ErrorState subject={subject} subjectKey={subjectKey} onRetry={onRetry} retrying={retrying} />
         </div>
     )
 }

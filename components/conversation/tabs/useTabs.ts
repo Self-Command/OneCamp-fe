@@ -5,6 +5,7 @@ import { useFetch } from "@/hooks/useFetch"
 import { useToast } from "@/hooks/use-toast"
 import { OWN_ERRORS } from "@/lib/axiosInstance"
 import { apiErrorMessage } from "@/lib/utils/apiError"
+import { useTranslation } from "@/lib/utils/i18n"
 import { tabsKey, type ConversationTabs, type TabbedRef } from "@/lib/conversation/tabs"
 
 /**
@@ -17,23 +18,28 @@ import { tabsKey, type ConversationTabs, type TabbedRef } from "@/lib/conversati
  * followSystemLine).
  */
 export function useTabs(ref: TabbedRef) {
+  const { t: i18nT } = useTranslation()
   const key = tabsKey(ref)
   const { data, isError, mutate } = useFetch<{ data: ConversationTabs }>(key, undefined, undefined, OWN_ERRORS)
   const { toast } = useToast()
 
   const run = useCallback(
-    async (what: string, call: () => Promise<ConversationTabs>): Promise<ConversationTabs | null> => {
+    async (titleKey: string, call: () => Promise<ConversationTabs>): Promise<ConversationTabs | null> => {
       try {
         const next = await call()
         void mutate({ data: next }, { revalidate: false })
         return next
       } catch (error) {
         void mutate()
-        toast({ title: `Couldn't ${what}`, description: apiErrorMessage(error, "Try again in a moment."), variant: "destructive" })
+        toast({
+          title: i18nT(titleKey),
+          description: apiErrorMessage(error, i18nT("tryAgainInAMoment")),
+          variant: "destructive",
+        })
         return null
       }
     },
-    [mutate, toast],
+    [mutate, toast, i18nT],
   )
 
   return { tabs: data?.data, failed: !!isError && !data, run, reload: mutate }

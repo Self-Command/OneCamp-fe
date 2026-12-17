@@ -1,7 +1,8 @@
 "use client"
 
 import { useState, type ReactNode } from "react"
-import { THREAD_COMPOSER_PLACEHOLDER } from "@/lib/utils/composerPlaceholders"
+import { threadComposerPlaceholder } from "@/lib/utils/composerPlaceholders"
+import { useTranslation } from "@/lib/utils/i18n"
 import MinimalTiptapTextInput from "@/components/textInput/textInput"
 import { PhoneComposerDrawer } from "@/components/textInput/phoneComposerDrawer"
 import { ThreadCommandSurface } from "@/components/command/ThreadCommandSurface"
@@ -17,6 +18,7 @@ import { useThreadReply, type ThreadKind } from "@/components/conversation/useTh
  * carries only its own kind's and not all three.
  */
 export function PhoneThreadReplyBox({ kind, conversation, thread, files }: { kind: ThreadKind; conversation: string; thread: string; files: ReactNode }) {
+    const { t: i18nT } = useTranslation()
     const [isExpanded, setIsExpanded] = useState(false)
     const { draft, revision, send, onChange, openUpload } = useThreadReply(kind, conversation, thread, false)
     return (
@@ -35,7 +37,7 @@ export function PhoneThreadReplyBox({ kind, conversation, thread, files }: { kin
                 output="html"
                 content={draft.body || null}
                 contentRevision={revision}
-                placeholder={THREAD_COMPOSER_PLACEHOLDER}
+                placeholder={threadComposerPlaceholder(i18nT)}
                 editable={true}
                 buttonOnclick={send}
                 ButtonIcon={SendHorizontal}

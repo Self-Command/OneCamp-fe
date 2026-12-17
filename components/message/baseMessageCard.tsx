@@ -540,7 +540,7 @@ export const BaseMessageCard = React.memo(({
               ) : (
                 <time
                   dateTime={isoTimestamp(message.createdAt)}
-                  data-tip={formatFullTimestamp(message.createdAt)}
+                  data-tip={formatFullTimestamp(message.createdAt, i18nT)}
                   className={cn("shrink-0 text-meta tabular-nums", TIME_TIP, forMe ? "text-brand-text" : "text-ink-3")}
                 >
                   {clockTime(message.createdAt)}
@@ -584,7 +584,7 @@ export const BaseMessageCard = React.memo(({
             {isMessageEditEnabled && (
               // Under the box (C29): how it ends, in kbd chips, then Cancel and Save.
               <div className="mb-1 mt-1.5 flex h-6 items-center gap-1.5 text-meta text-ink-3">
-                <kbd className="kbd">esc</kbd> {i18nT("cancel2")}{" "}<kbd className="kbd">⏎</kbd> save
+                <kbd className="kbd">esc</kbd> {i18nT("cancel2")}{" "}<kbd className="kbd">⏎</kbd> {i18nT("saveLower")}
                 <span className="ml-auto flex items-center gap-1.5">
                   <Button type="button" size="xs" variant="ghost" onClick={handleEditCancel}>{i18nT("cancel")}</Button>
                   <Button type="button" size="xs" onClick={handleEditComplete}>{i18nT("save")}</Button>

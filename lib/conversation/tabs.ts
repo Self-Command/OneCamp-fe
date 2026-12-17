@@ -68,11 +68,41 @@ export const TAB_NOUN: Record<TabKind, string> = {
   link: "Link",
 }
 
+type TabsTranslator = (
+  key: string,
+  options?: { defaultValue?: string; value0?: string },
+) => string
+
+const TAB_NOUN_KEY: Record<TabKind, string> = {
+  doc: "tabNounDoc",
+  board: "tabNounBoard",
+  table: "tabNounTable",
+  project: "tabNounProject",
+  link: "tabNounLink",
+}
+
+/** What a tab kind is called, through the official translator when one is given. Pure. */
+export function tabNoun(kind: TabKind, t?: TabsTranslator): string {
+  const fallback = TAB_NOUN[kind]
+  return t ? t(TAB_NOUN_KEY[kind], { defaultValue: fallback }) : fallback
+}
+
 /** The tab's name on its button: its title, or what it is when there's none to show. Pure. */
-export function tabName(tab: ConversationTab): string {
-  if (tab.locked) return `Private ${TAB_NOUN[tab.kind].toLowerCase()}`
-  if (tab.gone) return `Deleted ${TAB_NOUN[tab.kind].toLowerCase()}`
-  return tab.title?.trim() || TAB_NOUN[tab.kind]
+export function tabName(tab: ConversationTab, t?: TabsTranslator): string {
+  const noun = tabNoun(tab.kind, t)
+  if (tab.locked) {
+    const fallback = `Private ${noun.toLowerCase()}`
+    return t
+      ? t("tabPrivateName", { defaultValue: "Private {{value0}}", value0: noun.toLowerCase() })
+      : fallback
+  }
+  if (tab.gone) {
+    const fallback = `Deleted ${noun.toLowerCase()}`
+    return t
+      ? t("tabDeletedName", { defaultValue: "Deleted {{value0}}", value0: noun.toLowerCase() })
+      : fallback
+  }
+  return tab.title?.trim() || noun
 }
 
 /** Where "Open in full" goes: the item's own page, or the link. "" when there's nowhere. Pure. */

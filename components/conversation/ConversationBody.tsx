@@ -18,7 +18,8 @@ import { useConversationMissing } from "@/hooks/useConversationMissing"
 import { useOpeningPageAhead } from "@/hooks/useConversation"
 import { useWarmNext } from "@/lib/conversation/warmNextAtIdle"
 import { removeEmptyPTags } from "@/lib/utils/removeEmptyPTags"
-import { NOT_SENT_TOAST, type Draft } from "@/lib/chat/unsentMessage"
+import { notSentToast, type Draft } from "@/lib/chat/unsentMessage"
+import { useTranslation } from "@/lib/utils/i18n"
 import { newLocalId } from "@/lib/chat/pendingSend"
 import { claimFirstMessage, isFirstMessage } from "@/lib/chat/firstMessage"
 import { appMutate } from "@/lib/swrMutate"
@@ -96,6 +97,7 @@ const EMPTY: MessageInputState = { inputTextHTML: "", filesUploaded: [], filePre
  * takes the cursor (a channel a new member lands in, ChannelConversation).
  */
 export function ConversationBody<M, P extends object, R>({ kind, focusComposer = false }: { kind: ConversationKind<M, P, R>; focusComposer?: boolean }) {
+    const { t: i18nT } = useTranslation()
     const { id, latestKey } = kind
     const scheduleMessage = useScheduleMessage()
     const { toast } = useToast()
@@ -159,7 +161,7 @@ export function ConversationBody<M, P extends object, R>({ kind, focusComposer =
             const unsent: Draft = { html: body.html, files: body.files, previews: draft.filePreview, replyToUuid: body.replyToUuid, replyToAuthorName: draft.replyToAuthorName, replyToText: draft.replyToText }
             axiosInstance.post(kind.pending.endpoint, kind.bodyOf(body), SEND_QUIETLY).then(() => void appMutate(latestKey), () => {
                 dispatch(kind.pending.restore(unsent))
-                toast(NOT_SENT_TOAST)
+                toast(notSentToast(i18nT))
             })
             return false
         }

@@ -30,7 +30,7 @@ export const ReplyLine = memo(function ReplyLine({
       const { t: i18nT } = useTranslation();
     
     const relayed = useRelayedAuthor(by, text)
-    const name = relayed ? relayed.name : displayNameOf(by) || "Someone"
+    const name = relayed ? relayed.name : displayNameOf(by) || i18nT("someone")
     const body = relayed ? relayed.body : text
     return (
         <button

@@ -174,20 +174,26 @@ export function ActivityListTabs() {
     const threadCount = typeof threadsUnread?.data?.unread === "number" ? threadsUnread.data.unread : 0
 
     const aiAvailable = useAIAvailable()
+    const priorityLabel = i18nT("priority")
+    const allLabel = i18nT("all")
+    const mentionsLabel = i18nT("mentions")
+    const threadsLabel = i18nT("threads")
+    const agentsLabel = i18nT("agents")
+    const recordHasNoUnread = i18nT("agentsRecordNoReadState", { defaultValue: RECORD_HAS_NO_UNREAD })
 
     const tabs = useMemo<HubTab[]>(
         () => [
-            { value: "priority", label: i18nT("priority"), count: counts.priority },
-            { value: "all", label: i18nT("all"), count: counts.all },
+            { value: "priority", label: priorityLabel, count: counts.priority },
+            { value: "all", label: allLabel, count: counts.all },
             // A mention is you: its count is the brand badge.
-            { value: "mentions", label: i18nT("mentions"), count: counts.mentions, badge: true },
-            { value: "threads", label: i18nT("threads"), count: threadCount },
+            { value: "mentions", label: mentionsLabel, count: counts.mentions, badge: true },
+            { value: "threads", label: threadsLabel, count: threadCount },
             // Only when there is AI to account for. On the AI-free edition, and
             // on v2 with AI switched off, the tab would advertise a subsystem
             // this server does not have.
-            ...(aiAvailable ? [{ value: "ai", label: i18nT("agents") }] : []),
+            ...(aiAvailable ? [{ value: "ai", label: agentsLabel }] : []),
         ],
-        [counts, threadCount, aiAvailable],
+        [counts, threadCount, aiAvailable, priorityLabel, allLabel, mentionsLabel, threadsLabel, agentsLabel],
     )
 
     // A link can ask for a tab this edition does not have (?tab=ai on an AI-free
@@ -286,8 +292,10 @@ export function ActivityListTabs() {
                 payload: {
                     key: "confirmAlert",
                     data: {
-                        title: threadCount === 1 ? "Mark the thread read?" : `Mark all ${threadCount} threads read?`,
-                        description: "Their new replies stop showing as new, for you on every device. A thread's own menu marks it unread again.",
+                        title: threadCount === 1
+                            ? i18nT("markThreadReadQuestion")
+                            : i18nT("markThreadsReadQuestion", { value0: threadCount }),
+                        description: i18nT("markThreadsReadDetail"),
                         confirmText: i18nT("markAllRead"),
                         destructive: false,
                         onConfirm: () => void readAllThreads().catch(() => {}),
@@ -304,8 +312,12 @@ export function ActivityListTabs() {
         const n = keys.filter((k) => !loaded.has(k) || isUnread(loaded.get(k)!, k, read, markedUnread, counted)).length
         mark(keys, true)
         void seen()
-        offerUndo(n === 1 ? "Marked 1 item read" : `Marked ${n} items read`, async () => unmark(keys, was), "Only your Inbox changes.")
-    }, [threads, threadCount, dispatch, offerUndo, mark, unmark, unreadKeys, counted, read, markedUnread, items, seen])
+        offerUndo(
+            n === 1 ? i18nT("markedOneItemRead") : i18nT("markedItemsRead", { value0: n }),
+            async () => unmark(keys, was),
+            i18nT("onlyInboxChanges"),
+        )
+    }, [threads, threadCount, dispatch, offerUndo, mark, unmark, unreadKeys, counted, read, markedUnread, items, seen, i18nT])
 
     // Keys: 1-5 switch tabs, Shift+U marks all read (A1). Never while typing.
     useEffect(() => {
@@ -335,9 +347,9 @@ export function ActivityListTabs() {
             tabs={<HubTabs label={i18nT("inbox")} tabs={tabs} value={effectiveTab} onChange={handleChangeTab} />}
             controls={
                 <>
-                    <label className="hidden items-center gap-2 text-xs text-ink-2 @[46rem]/hubhead:flex" title={feed ? undefined : RECORD_HAS_NO_UNREAD}>
+                    <label className="hidden items-center gap-2 text-xs text-ink-2 @[46rem]/hubhead:flex" title={feed ? undefined : recordHasNoUnread}>
                         {i18nT("unreadOnly")}<Switch checked={feed && unreadOnly} onCheckedChange={setUnreadOnly} disabled={!feed} aria-label={i18nT("unreadOnly")} />
-                        {feed ? null : <span className="sr-only">{RECORD_HAS_NO_UNREAD}</span>}
+                        {feed ? null : <span className="sr-only">{recordHasNoUnread}</span>}
                     </label>
                     {canMarkAll ? (
                         <Button variant="ghost" size="sm" onClick={markAll} data-mark-all={effectiveTab} className="hidden @[46rem]/hubhead:inline-flex">
@@ -359,7 +371,7 @@ export function ActivityListTabs() {
                             <DropdownMenuContent {...onDemand} align="end" className="w-56">
                                 <DropdownMenuCheckboxItem checked={feed && unreadOnly} onCheckedChange={(on) => setUnreadOnly(on === true)} disabled={!feed}>
                                     {i18nT("unreadOnly")}</DropdownMenuCheckboxItem>
-                                {feed ? null : <p className="px-2 pb-1.5 text-meta text-ink-3">{RECORD_HAS_NO_UNREAD}</p>}
+                                {feed ? null : <p className="px-2 pb-1.5 text-meta text-ink-3">{recordHasNoUnread}</p>}
                                 {canMarkAll ? <DropdownMenuItem onSelect={markAll}>{i18nT("markAllRead")}</DropdownMenuItem> : null}
                                 <DropdownMenuSeparator />
                                 <DropdownMenuItem asChild>

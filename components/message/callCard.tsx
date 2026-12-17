@@ -52,10 +52,16 @@ export function huddleCardState(facts: HuddleFacts, read: CallSessionRead | unde
 const ACTION = "shrink-0 pointer-coarse:min-h-11"
 
 /** "Call Sam back", "Call the group back": Call back's name. Pure. */
-export function callBackLabel(caller: string | undefined, group: boolean): string {
-  if (group) return "Call the group back"
+type CallTranslator = (
+  key: string,
+  options?: { defaultValue?: string; value0?: string },
+) => string
+
+export function callBackLabel(caller: string | undefined, group: boolean, t?: CallTranslator): string {
+  if (group) return t ? t("callGroupBack", { defaultValue: "Call the group back" }) : "Call the group back"
   const name = firstNameOf(caller ?? "") || caller
-  return name ? `Call ${name} back` : "Call back"
+  if (!name) return t ? t("callBack", { defaultValue: "Call back" }) : "Call back"
+  return t ? t("callNamedBack", { defaultValue: "Call {{value0}} back", value0: name }) : `Call ${name} back`
 }
 
 export interface CallCardProps {
@@ -88,7 +94,13 @@ export function CallCard({ facts, read, inChannel, faces, href, caller, mine = f
   const live = state === "live"
   const now = useNow(live)
   const missed = state === "missed"
-  const title = live ? "Huddle on now" : missed ? (mine ? "No answer" : "Missed call") : state === "ended" ? "Huddle ended" : "Huddle"
+  const title = live
+    ? i18nT("huddleOnNow")
+    : missed
+      ? i18nT(mine ? "noAnswer" : "missedCall")
+      : state === "ended"
+        ? i18nT("huddleEnded")
+        : i18nT("huddle")
   const meta = live ? elapsed(facts.started, now) : state === "ended" && facts.seconds > 0 ? callLength(facts.seconds) : ""
   return (
     <div
@@ -124,7 +136,7 @@ export function CallCard({ facts, read, inChannel, faces, href, caller, mine = f
       {/* A missed call, in Join's place: the one called calls back, the one who called calls again (slack-06 H2). */}
       {missed && href && (
         <Button asChild size="sm" variant="outline" className={ACTION}>
-          <Link href={href} prefetch={false} onClick={(e) => e.stopPropagation()} aria-label={mine ? undefined : callBackLabel(caller, group)}>
+          <Link href={href} prefetch={false} onClick={(e) => e.stopPropagation()} aria-label={mine ? undefined : callBackLabel(caller, group, i18nT)}>
             <Phone aria-hidden="true" />
             {mine ? i18nT("callAgain") : i18nT("callBack")}
           </Link>

@@ -23,15 +23,26 @@ import type { UserProfileDataInterface, UserProfileInterface } from "@/types/use
 import type { RootState } from "@/store/store"
 import { shortDate } from "@/lib/utils/date/shortDate"
 
-const HELLO = "<p>Hi everyone 👋</p>"
-
 const faceOf = (u: UserProfileDataInterface): EmptyFace => ({ uuid: u.user_uuid, name: displayNameOf(u), profileKey: u.user_profile_object_key, isBot: !!u.is_bot })
 
 /** "You created this channel on 19 Sep": where a channel's history begins, when no topic says more. */
-export function channelOrigin(by: string | undefined, at: string | undefined, isMe: boolean): string {
-    const when = at && !Number.isNaN(Date.parse(at)) ? ` on ${shortDate(new Date(at))}` : ""
-    if (isMe) return `You created this channel${when}.`
-    return by ? `${by} created this channel${when}.` : "What you write below starts the conversation."
+export function channelOrigin(
+    by: string | undefined,
+    at: string | undefined,
+    isMe: boolean,
+    t?: (key: string, options?: { defaultValue?: string; value0?: string; value1?: string }) => string,
+): string {
+    const say = (key: string, english: string, values: { value0?: string; value1?: string } = {}) =>
+        typeof t === "function" ? t(key, { defaultValue: english, ...values }) : english
+    const when = at && !Number.isNaN(Date.parse(at)) ? shortDate(new Date(at), new Date(), t) : ""
+    if (isMe)
+        return when
+            ? say("channelCreatedOn", `You created this channel on ${when}.`, { value0: when })
+            : say("channelCreated", "You created this channel.")
+    if (!by) return say("whatYouWriteBelowStarts", "What you write below starts the conversation.")
+    return when
+        ? say("channelCreatedByOn", `${by} created this channel on ${when}.`, { value0: by, value1: when })
+        : say("channelCreatedBy", `${by} created this channel.`, { value0: by })
 }
 
 /**
@@ -54,20 +65,26 @@ export const ChannelEmpty = memo(function ChannelEmpty({ channelId, start = fals
     const agents = members.filter((m) => m.is_bot && isAIBot(kinds?.[m.user_uuid]))
     const faces = [...people.slice(0, 4), ...agents.slice(0, 1)].map(faceOf)
     const draft = (html: string) => dispatch(updateChannelInputText({ channelId, inputTextHTML: html }))
-    const chips: StarterChip[] = start ? [] : [{ label: i18nT("sayHello"), icon: <Hand />, onClick: () => draft(HELLO) }]
+    const hello = `<p>${i18nT("helloEveryoneMessage")}</p>`
+    const chips: StarterChip[] = start ? [] : [{ label: i18nT("sayHello"), icon: <Hand />, onClick: () => draft(hello) }]
     if (info?.ch_is_admin && !info?.ch_about) chips.push({ label: i18nT("addATopic"), icon: <Pencil />, onClick: () => dispatch(openChannelDetails(channelId)) })
     if (agents[0]) {
         const a = agents[0]
         chips.push({
             label: i18nT("askWhatItCanDo", { value0: (displayNameOf(a)) }),
             icon: <Spark size={14} />,
-            onClick: () => draft(`<p><span data-type="mention" data-id="${a.user_uuid}@${a.uid ?? ""}" data-label="${displayNameOf(a)}">@${displayNameOf(a)}</span> what can you do here?</p>`),
+            onClick: () => draft(`<p><span data-type="mention" data-id="${a.user_uuid}@${a.uid ?? ""}" data-label="${displayNameOf(a)}">@${displayNameOf(a)}</span> ${i18nT("agentIntroQuestion")}</p>`),
         })
     } else {
         chips.push({ label: i18nT("invitePeople"), icon: <UserPlus />, onClick: () => dispatch(openChannelDetails(channelId)) })
     }
     const createdBy = info?.ch_created_by
-    const origin = channelOrigin(createdBy ? displayNameOf(createdBy) : undefined, info?.ch_created_at, !!me && createdBy?.user_uuid === me)
+    const origin = channelOrigin(
+        createdBy ? displayNameOf(createdBy) : undefined,
+        info?.ch_created_at,
+        !!me && createdBy?.user_uuid === me,
+        i18nT,
+    )
     return (
         <ConversationEmpty
             kind="channel"
@@ -110,7 +127,17 @@ export const DmEmpty = memo(function DmEmpty({ chatId, start = false }: { chatId
     }
     const first = name.split(" ")[0]
     const chips: StarterChip[] = [
-        { label: first ? `Say hello to ${first}` : "Say hello", icon: <Hand />, onClick: () => dispatch(createOrUpdateChatBody({ chatUUID: chatId, body: "<p>Hi 👋</p>" })) },
+        {
+            label: first ? i18nT("sayHelloTo", { value0: first }) : i18nT("sayHello"),
+            icon: <Hand />,
+            onClick: () =>
+                dispatch(
+                    createOrUpdateChatBody({
+                        chatUUID: chatId,
+                        body: `<p>${i18nT("helloMessage")}</p>`,
+                    }),
+                ),
+        },
     ]
     if (calls && mayCallPeer(other)) chips.push({ label: i18nT("startAHuddle"), icon: <Headphones />, onClick: () => router.push(`${app_chat_call}/${chatId}`) })
     return (
@@ -133,7 +160,14 @@ export const GroupEmpty = memo(function GroupEmpty({ grpId, start = false }: { g
     const info = useFetchOnlyOnce<{ data?: { dm_participants?: UserProfileDataInterface[] } }>(`${GetEndpointUrl.GetDmGroupParticipants}/${grpId}`).data?.data
     const people = info?.dm_participants || []
     const names = people.map((p) => displayNameOf(p).split(" ")[0])
-    const list = names.length <= 1 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`
+    const list =
+        names.length <= 1
+            ? names.join("")
+            : i18nT("listAnd", {
+                  value0: names.slice(0, -1).join(i18nT("listSeparator")),
+                  value1: names[names.length - 1],
+              })
+    const hello = `<p>${i18nT("helloEveryoneMessage")}</p>`
     return (
         <ConversationEmpty
             kind="group"
@@ -141,7 +175,7 @@ export const GroupEmpty = memo(function GroupEmpty({ grpId, start = false }: { g
             faces={people.slice(0, 3).map(faceOf)}
             title={list ? i18nT("thisIsTheStartOf4", { value0: (list) }) : i18nT("noMessagesInThisGroup")}
             description={start ? i18nT("messagesHereAreBetweenThe") : i18nT("whatYouWriteBelowStarts")}
-            chips={start ? [] : [{ label: i18nT("sayHello"), icon: <Hand />, onClick: () => dispatch(createOrUpdateGroupChatBody({ grpID: grpId, body: HELLO })) }]}
+            chips={start ? [] : [{ label: i18nT("sayHello"), icon: <Hand />, onClick: () => dispatch(createOrUpdateGroupChatBody({ grpID: grpId, body: hello })) }]}
         />
     )
 })

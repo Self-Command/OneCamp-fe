@@ -7,6 +7,7 @@
 // as the 10th of September to half the world.
 import { fullDateTime, shortDate, shortDateTime } from "@/lib/utils/date/shortDate"
 import { clockTime } from "@/lib/utils/date/clock"
+import type { DateWord } from "@/lib/utils/date/dateWords"
 
 function toDate(dateString: string | number): Date {
     return new Date(typeof dateString === "number" ? dateString * 1000 : dateString)
@@ -16,7 +17,11 @@ export function formatClock(date: Date): string {
     return clockTime(date)
 }
 
-export function formatTimeForPostOrComment(dateString: string | number, onlyTime: boolean = false): string {
+export function formatTimeForPostOrComment(
+    dateString: string | number,
+    onlyTime: boolean = false,
+    t?: DateWord,
+): string {
     const dateObject = toDate(dateString)
     if (isNaN(dateObject.getTime())) {
         return ""
@@ -29,16 +34,17 @@ export function formatTimeForPostOrComment(dateString: string | number, onlyTime
         return formatClock(dateObject)
     }
     if (dateObject.toDateString() === yesterday.toDateString()) {
-        return "Yesterday " + formatClock(dateObject)
+        const clock = formatClock(dateObject)
+        return t ? t("yesterdayAt", { defaultValue: `Yesterday ${clock}`, value0: clock }) : "Yesterday " + clock
     }
-    return shortDateTime(dateObject, currentDate)
+    return shortDateTime(dateObject, currentDate, t)
 }
 
 /** The full date and time, for a timestamp's tooltip and its <time> element. */
-export function formatFullTimestamp(dateString: string | number): string {
+export function formatFullTimestamp(dateString: string | number, t?: DateWord): string {
     const dateObject = toDate(dateString)
     if (isNaN(dateObject.getTime())) return ""
-    return fullDateTime(dateObject)
+    return fullDateTime(dateObject, t)
 }
 
 /** ISO form for a <time dateTime>, or undefined when the date can't be read. */
@@ -52,15 +58,17 @@ export function isoTimestamp(dateString: string | number): string | undefined {
  * at a glance, and the conversation holds the exact time. "Yesterday 09:48 AM"
  * was wider than the name beside it.
  */
-export function formatListTimestamp(dateString: string | number): string {
+export function formatListTimestamp(dateString: string | number, t?: DateWord): string {
     const dateObject = toDate(dateString)
     if (isNaN(dateObject.getTime())) return ""
     const now = new Date()
     const yesterday = new Date()
     yesterday.setDate(now.getDate() - 1)
     if (dateObject.toDateString() === now.toDateString()) return formatClock(dateObject)
-    if (dateObject.toDateString() === yesterday.toDateString()) return "Yesterday"
-    return shortDate(dateObject, now)
+    if (dateObject.toDateString() === yesterday.toDateString()) {
+        return t ? t("yesterday", { defaultValue: "Yesterday" }) : "Yesterday"
+    }
+    return shortDate(dateObject, now, t)
 }
 
 /**

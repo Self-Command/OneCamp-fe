@@ -105,7 +105,7 @@ export function TabStrip({ conversation, open, onOpen, phone }: { conversation: 
           <MessageSquare className="size-3.5 shrink-0 text-brand" aria-hidden="true" />
           {i18nT("messages")}</button>
         {tabs.tabs.map((tab) => {
-          const name = tabName(tab)
+          const name = tabName(tab, i18nT)
           // Its menu, on the server's word for this reader (rename and remove: can_change; move: can_add).
           const managed = tab.can_change || tabs.can_add
           // The open tab's joins it as one pill; a link's (a link never opens here) stands beside it.
