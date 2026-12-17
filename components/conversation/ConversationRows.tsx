@@ -29,6 +29,7 @@ import { updateChatScrollPosition } from "@/store/slice/chatSlice"
 import type { RootState } from "@/store/store"
 import type { FlatItem, RowMeta } from "@/types/virtual"
 import type { UserProfileInterface } from "@/types/user"
+import { useTranslation } from "@/lib/utils/i18n"
 
 // Each row read once as the one message shape, while it stays the same row:
 // the store never changes a row in place.
@@ -75,7 +76,9 @@ export interface RowsParts<Row> {
  * rows (ChannelMessages, ChatMessages, GroupChatMessages).
  */
 export function ConversationRows<Row>({ conversation, rows, older, newer, toLatest, unreadOnOpen, anchor, parts }: ConversationRowsProps<Row> & { parts: RowsParts<Row> }) {
+    const { t: i18nT } = useTranslation()
     const adapter = adapterOf(conversation) as unknown as ConversationAdapter<Row>
+    const dateHeading = useCallback((date: string) => getGroupDateHeading(date, new Date(), i18nT), [i18nT])
     const msgOf = useCallback((row: Row): Message => {
         let m = read.get(row as object)
         if (!m) {
@@ -219,7 +222,7 @@ export function ConversationRows<Row>({ conversation, rows, older, newer, toLate
             idOf={idOf}
             onMarkRead={markRead}
             unreadKnown={unreadOnOpen !== undefined}
-            getDateHeading={getGroupDateHeading}
+            getDateHeading={dateHeading}
             fetchOlderMessage={older.ask}
             fetchNewMessage={newer.ask}
             hasNewMessage={newer.has}

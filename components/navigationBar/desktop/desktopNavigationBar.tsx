@@ -421,20 +421,20 @@ const Sidebar = memo(function SideNav() {
                         open={isProjectOpen}
                         setOpen={setIsProjectOpen}
                         onAdd={add.project}
-                        addLabel="New project"
+                        addLabel={i18nT("newProject")}
                         rows={projectRows}
                         cap={8}
-                        invite="Start a project"
+                        invite={i18nT("startAProject")}
                     />
                     <SidebarSection
                         title={i18nT("channels")}
                         open={isChannelOpen}
                         setOpen={setIsChannelOpen}
                         onAdd={add.channel}
-                        addLabel="New channel"
+                        addLabel={i18nT("newChannel")}
                         rows={laid?.channels ?? channelRows}
                         cap={10}
-                        invite="Create a channel"
+                        invite={i18nT("channelCreate")}
                         extras={sectionsCode?.listExtras("Channels", !!laid)}
                     />
                     <SidebarSection
@@ -442,10 +442,10 @@ const Sidebar = memo(function SideNav() {
                         open={isChatOpen}
                         setOpen={setIsChatOpen}
                         onAdd={add.chat}
-                        addLabel="New message"
+                        addLabel={i18nT("newMessage")}
                         rows={laid?.dms ?? dmRows}
                         cap={8}
-                        invite="Message someone"
+                        invite={i18nT("messageSomeone")}
                         extras={sectionsCode?.listExtras("Direct messages", !!laid)}
                     />
                     {/* The boards the person opened lately (miro-46), with the

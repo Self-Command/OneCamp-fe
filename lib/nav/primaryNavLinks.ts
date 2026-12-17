@@ -120,13 +120,13 @@ export function buildPrimaryNavLinks(
         { title: "Tables", titleKey: "tables", label: "", icon: TableIcon, variant: variantFor(path, "tables"), path: app_tables_path },
         { title: "Templates", titleKey: "templates", label: "", icon: LayoutTemplate, variant: variantFor(path, "templates"), path: app_templates_path },
         { title: "Docs", titleKey: "docs", label: "", icon: FileText, variant: view("doc", app_doc_path), path: app_doc_path },
-        { title: "Boards", label: "", icon: LayoutDashboard, variant: view("board", app_board_path), path: app_board_path },
+        { title: "Boards", titleKey: "whiteboardsNav", label: "", icon: LayoutDashboard, variant: view("board", app_board_path), path: app_board_path },
         // The person's own Gmail, which was "Inbox" before v3.
         { title: "Mail", titleKey: "mail", label: "", icon: Mail, variant: variantFor(path, "mail"), path: app_mail_path },
         { title: "Goals", titleKey: "goals", label: "", icon: Target, variant: variantFor(path, "goals"), path: "/app/goals" },
         { title: "Reports", titleKey: "reports", label: "", icon: BarChart3, variant: "ghost", path: "/app/project?view=reports" },
         { title: "Workload", titleKey: "workload", label: "", icon: Gauge, variant: "ghost", path: "/app/project?view=workload" },
-        { title: "Recordings", label: "", icon: Clapperboard, variant: variantFor(path, "recordings"), path: app_recording_activity },
+        { title: "Recordings", titleKey: "meetingNotesNav", label: "", icon: Clapperboard, variant: variantFor(path, "recordings"), path: app_recording_activity },
         { title: "Teams", titleKey: "teams", label: "", icon: Users, variant: variantFor(path, "team"), path: app_team_path },
     ]
 }

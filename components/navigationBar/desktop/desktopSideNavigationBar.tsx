@@ -156,6 +156,7 @@ export const SideNavLink = memo(({ ch, extra }: { ch: DesktopChildrenNavType; ex
   // Channels, chats, docs and projects can open beside the page (split view).
   const pane = splitOn ? paneFromHref(String(ch.path || "")) : null;
   const { glyph, hue } = placeLook(ch, botKinds);
+  const shownTitle = ch.titleKey ? i18nT(ch.titleKey, { defaultValue: ch.title }) : ch.title
 
   return (
     <div className="group/row relative">
@@ -171,7 +172,7 @@ export const SideNavLink = memo(({ ch, extra }: { ch: DesktopChildrenNavType; ex
       >
         {glyph}
         {/* A person's name keeps their own casing: never capitalised. */}
-        <span className="min-w-0 flex-1 truncate">{ch.title}</span>
+        <span className="min-w-0 flex-1 truncate">{shownTitle}</span>
         {/* An agent carries the Agent tag; a bot of another kind says Bot. */}
         {ch.userProfile?.is_bot && <BotTag userUUID={ch.userProfile.user_uuid} />}
         {ch.isCallActive && <span className="shell-call-dot" aria-label={i18nT("callInProgress")} role="img" />}
@@ -184,7 +185,7 @@ export const SideNavLink = memo(({ ch, extra }: { ch: DesktopChildrenNavType; ex
         <button
           type="button"
           onClick={() => dispatch(openInSplit(pane))}
-          aria-label={i18nT("openSideBySide", { value0: (ch.title) })}
+          aria-label={i18nT("openSideBySide", { value0: shownTitle })}
           title={i18nT("openSideBySideAlt")}
           {...ix("icon")}
           className="shell-split-btn"
