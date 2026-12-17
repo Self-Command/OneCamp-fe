@@ -19,6 +19,7 @@ import { BoardEmbedRow } from "@/components/guest/BoardEmbedRow";
 import { BoardGuestInvite } from "@/components/dialog/boardGuestInvite";
 import {
   AccessCard,
+  GENERAL_ACCESS_KEYS,
   GENERAL_ACCESS_LABEL,
   GeneralAccessMark,
   ShareFooter,
@@ -43,7 +44,6 @@ const ROLES: (ShareRole & { value: Role })[] = [
   { value: "viewer", label: ACCESS_LEVEL_LABEL.view },
 ]
 /** The roles below co-owner: what a co-owner gives, and what an editor invites at (up to Can edit). */
-const BELOW = ROLES.slice(1)
 type RoleList = "board_owning_users" | "board_editing_users" | "board_commenting_users" | "board_reading_users"
 const LIST_OF: Record<Role, RoleList> = { co_owner: "board_owning_users", editor: "board_editing_users", commenter: "board_commenting_users", viewer: "board_reading_users" }
 /** updateBoardPermissions's add_<key> and remove_<key>. */
@@ -60,13 +60,9 @@ interface BoardOffers {
   board_can_manage?: boolean
 }
 
-const ACCESS_OPTIONS: { value: GeneralAccess; label: string; description: string }[] = [
-  { value: "restricted", label: GENERAL_ACCESS_LABEL.restricted, description: "Only the people above can open it." },
-  { value: "public", label: GENERAL_ACCESS_LABEL.public, description: "Everyone signed in can find it and look." },
-]
-
 /** What didn't happen, and why in the server's words (a refusal's 403), never a bare "couldn't". */
-const failed = (title: string, e: unknown) => toast({ title, description: saidHere(e, "Try again in a moment."), variant: "destructive" })
+const failed = (title: string, e: unknown, fallback: string) =>
+  toast({ title, description: saidHere(e, fallback), variant: "destructive" })
 
 interface BoardShareDialogProps {
   dialogOpenState: boolean;
@@ -140,7 +136,7 @@ export function BoardShareDialog({ dialogOpenState, setOpenState, boardId }: Boa
       await send({ [`add_${KEY[to]}`]: [user.user_uuid] })
     } catch (e) {
       placeIn(user, from)
-      failed("Couldn't change their access", e)
+      failed(i18nT("couldnTChangeTheirAccess"), e, i18nT("tryAgainInAMoment"))
     }
   };
 
@@ -151,7 +147,7 @@ export function BoardShareDialog({ dialogOpenState, setOpenState, boardId }: Boa
       await send(role === "co_owner" ? { remove_co_owners: [user.user_uuid], remove_editors: [user.user_uuid] } : { [`remove_${KEY[role]}`]: [user.user_uuid] })
     } catch (e) {
       placeIn(user, role)
-      failed("Couldn't remove their access", e)
+      failed(i18nT("couldnTRemoveTheirAccess"), e, i18nT("tryAgainInAMoment"))
     }
   };
 
@@ -163,7 +159,7 @@ export function BoardShareDialog({ dialogOpenState, setOpenState, boardId }: Boa
       await updateBoard.makeRequest({ apiEndpoint: BoardsPost.UpdateBoard, payload: { board_uuid: boardId, ...change }, quiet: true });
     } catch (e) {
       setPermissions(before)
-      failed(what, e)
+      failed(what, e, i18nT("tryAgainInAMoment"))
     }
   };
 
@@ -194,6 +190,29 @@ export function BoardShareDialog({ dialogOpenState, setOpenState, boardId }: Boa
 
   const generalAccess: GeneralAccess = permissions?.board_private === false ? "public" : "restricted";
   const title = permissions?.board_title?.trim()
+  const roleKeys: Record<Role, string> = {
+    co_owner: "coOwner",
+    editor: "noticeLevelCanEdit",
+    commenter: "noticeLevelCanComment",
+    viewer: "noticeLevelCanView",
+  }
+  const roles = ROLES.map((r) => ({
+    ...r,
+    label: i18nT(roleKeys[r.value], { defaultValue: r.label }),
+  }))
+  const below = roles.slice(1)
+  const accessOptions = [
+    {
+      value: "restricted" as const,
+      label: i18nT(GENERAL_ACCESS_KEYS.restricted, { defaultValue: GENERAL_ACCESS_LABEL.restricted }),
+      description: i18nT("shareBoardRestrictedDesc"),
+    },
+    {
+      value: "public" as const,
+      label: i18nT(GENERAL_ACCESS_KEYS.public, { defaultValue: GENERAL_ACCESS_LABEL.public }),
+      description: i18nT("shareBoardPublicDesc"),
+    },
+  ]
 
   return (
     <Dialog open={dialogOpenState} onOpenChange={(open) => !open && setOpenState()}>
@@ -205,7 +224,7 @@ export function BoardShareDialog({ dialogOpenState, setOpenState, boardId }: Boa
 
         <div className="flex max-h-[min(70dvh,560px)] flex-col gap-5 overflow-y-auto px-5 pb-5 pt-4">
           {canShare && boardId ? (
-            <ShareTokenInvite search={search} roles={isOwner ? ROLES : BELOW} defaultRole="editor" existing={existing} onInvite={(picked, role) => handleInvite(usersOf(picked), role)} />
+            <ShareTokenInvite search={search} roles={isOwner ? roles : below} defaultRole="editor" existing={existing} onInvite={(picked, role) => handleInvite(usersOf(picked), role)} />
           ) : permissions && !editorsShare ? (
             <p className="text-ui-sm text-ink-2" data-share-off="">{i18nT("theBoardSOwnerHas")}</p>
           ) : null}
@@ -214,14 +233,14 @@ export function BoardShareDialog({ dialogOpenState, setOpenState, boardId }: Boa
             <ShareHeading>{i18nT("peopleWithAccess")}</ShareHeading>
             <div className="flex flex-col">
               {permissions?.board_created_by && (
-                <ShareUserRow user={permissions.board_created_by} role="owner" roles={ROLES} canEdit={false} />
+                <ShareUserRow user={permissions.board_created_by} role="owner" roles={roles} canEdit={false} />
               )}
               {people.map(({ user, role }) => (
                 <div key={user.user_uuid} className="content-row-in">
                   <ShareUserRow
                     user={user}
                     role={role}
-                    roles={mayChange(role) && !isOwner ? BELOW : ROLES}
+                    roles={mayChange(role) && !isOwner ? below : roles}
                     canEdit={mayChange(role)}
                     onRoleChange={(to) => void handleRoleChange(user, role, to as Role)}
                     onRemove={() => void handleRemove(user, role)}
@@ -235,11 +254,11 @@ export function BoardShareDialog({ dialogOpenState, setOpenState, boardId }: Boa
             <ShareHeading>{i18nT("generalAccess")}</ShareHeading>
             <AccessCard
               tile={<GeneralAccessMark value={generalAccess} />}
-              label={GENERAL_ACCESS_LABEL[generalAccess]}
-              description={generalAccessLine(generalAccess, "board")}
-              options={ACCESS_OPTIONS}
+              label={i18nT(GENERAL_ACCESS_KEYS[generalAccess], { defaultValue: GENERAL_ACCESS_LABEL[generalAccess] })}
+              description={generalAccessLine(generalAccess, "board", i18nT)}
+              options={accessOptions}
               value={generalAccess}
-              onChange={(v) => void setBoard({ board_private: v === "restricted" }, "Couldn't change who can open it")}
+              onChange={(v) => void setBoard({ board_private: v === "restricted" }, i18nT("couldnTChangeWhoCanOpen"))}
               disabled={!canManage}
             />
             {canManage ? (
@@ -248,7 +267,7 @@ export function BoardShareDialog({ dialogOpenState, setOpenState, boardId }: Boa
                   <span className="block text-ui-sm text-ink">{i18nT("editorsCanShare")}</span>
                   <span className="block text-meta text-ink-3">{i18nT("theyCanInvitePeopleUp")}</span>
                 </span>
-                <Switch checked={editorsShare} onCheckedChange={(on) => void setBoard({ board_editors_share: on }, "Couldn't change who can share it")} aria-label={i18nT("editorsCanShare")} />
+                <Switch checked={editorsShare} onCheckedChange={(on) => void setBoard({ board_editors_share: on }, i18nT("couldnTChangeWhoCanShare"))} aria-label={i18nT("editorsCanShare")} />
               </label>
             ) : null}
             {/* A board's links are its owner's and co-owners' alone (miro-33 M-4): the server refuses an editor's. */}

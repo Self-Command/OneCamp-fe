@@ -23,6 +23,8 @@ const NOUN_KEYS: Record<string, string> = {
   page: "nounPage",
   project: "nounProject",
   recording: "nounRecording",
+  room: "guestNounRoom",
+  "meeting link": "guestNounMeetingLink",
   "shared board": "nounSharedWhiteboard",
   table: "nounTable",
   task: "nounTask",

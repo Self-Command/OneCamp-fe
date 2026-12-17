@@ -49,17 +49,13 @@ type Action = "make" | "stop"
 /** Whether a link's read says the workspace has turned links off: the one place the dialog learns it. */
 const linksOff = (answer: { data?: FeedLink } | undefined) => answer?.data?.links_allowed === false
 
-const FAILED: Record<Action, string> = {
-  make: "The link couldn't be made. Try again.",
-  stop: "The link couldn't be stopped. Try again.",
-}
-
 /**
  * The person's link read from `url` ("" while it isn't known which), shown as
  * a make or a stop answered it until the read catches up, and the action
  * under way.
  */
 export function useFeedLink<L extends FeedLink>(url: string) {
+  const { t: i18nT } = useTranslation()
   const read = useFetch<{ data?: L }>(url, undefined, undefined, OWN_ERRORS)
   // An answer or a failure belongs to the link it was for: one dialog may show
   // another link (your calendar's, then everything you can see).
@@ -76,7 +72,7 @@ export function useFeedLink<L extends FeedLink>(url: string) {
       // A refused make (400) may be an admin turning links off while the dialog
       // was open: the link is read again, and the read says so, not the words.
       if (action === "make" && apiErrorStatus(err) === 400 && linksOff(await read.mutate())) return
-      setError({ url, text: apiErrorMessage(err, FAILED[action]) })
+      setError({ url, text: apiErrorMessage(err, action === "make" ? i18nT("feedLinkMakeFailed") : i18nT("feedLinkStopFailed")) })
     } finally {
       setRunning(null)
     }
@@ -181,11 +177,11 @@ export function FeedLinkDialog<L extends FeedLink>({
             </div>
           ) : live ? (
             <p className="text-ui-sm text-ink-2" data-feed-live="">
-              {i18nT("youHaveALink")}{link?.created_at ? i18nT("from5", { value0: (shortDate(new Date(link.created_at), new Date())) }) : ""}
+              {i18nT("youHaveALink")}{link?.created_at ? i18nT("from5", { value0: (shortDate(new Date(link.created_at), new Date(), i18nT)) }) : ""}
               {showing ? i18nT("showing2", { value0: (showing) }) : ""}{i18nT("itWasShownOnceMake")}</p>
           ) : known && link?.stopped_by ? (
             <p className="text-ui-sm text-ink-2" data-feed-stopped="">
-              {displayNameOf(link.stopped_by) || i18nT("aWorkspaceAdmin")} {i18nT("stoppedThisLink")}{link.stopped_at ? i18nT("on3", { value0: (shortDate(new Date(link.stopped_at), new Date())) }) : ""}{i18nT("makeANewOneTo")}</p>
+              {displayNameOf(link.stopped_by) || i18nT("aWorkspaceAdmin")} {i18nT("stoppedThisLink")}{link.stopped_at ? i18nT("on3", { value0: (shortDate(new Date(link.stopped_at), new Date(), i18nT)) }) : ""}{i18nT("makeANewOneTo")}</p>
           ) : known ? (
             <p className="text-ui-sm text-ink-2" data-feed-none="">
               {i18nT("noLinkYet")}</p>

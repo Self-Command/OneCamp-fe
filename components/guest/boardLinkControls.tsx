@@ -108,11 +108,14 @@ export function LinkChange({ link, roles, options, onSave, onCancel }: {
   const ends = options.find((o) => o.hours === ttl)
   return (
     <div data-link-change="" className="content-rise mb-1 flex flex-wrap items-center gap-1 rounded-lg bg-sunken p-2">
-      <GhostMenu label={roles.find((r) => r.value === role)?.label ?? ""} name="Permission" options={roles} onSelect={(v) => setRole(v as GuestCapability)} />
+      <GhostMenu label={roles.find((r) => r.value === role)?.label ?? ""} name={i18nT("permission")} options={roles} onSelect={(v) => setRole(v as GuestCapability)} />
       <GhostMenu
         label={!ends ? i18nT("keepsItsEnd") : ends.hours === NEVER ? ends.label : i18nT("expiresIn", { value0: (ends.label) })}
-        name="Link expires"
-        options={options.map((o) => ({ value: String(o.hours), label: o.hours === NEVER ? o.label : `Expires in ${o.label}` }))}
+        name={i18nT("linkExpires")}
+        options={options.map((o) => ({
+          value: String(o.hours),
+          label: o.hours === NEVER ? o.label : i18nT("expiresIn", { value0: o.label }),
+        }))}
         onSelect={(v) => setTtl(Number(v))}
       />
       <PasswordField value={password} onChange={typePassword} problem={problem} has={!!link.has_password} />

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n"
 
 /**
  * GuestBoardViewer — a LIVE view of a shared board for someone outside the
@@ -176,6 +177,7 @@ export type GuestBoardSide = { provider: HocuspocusProvider; api: ExcalidrawImpe
 const NO_ONE = { id: "", name: "" }
 
 export function GuestBoardViewer({ documentName, token, imageURL, tokenFetcher, canDraw = false, user, theme: given, opensAt, onApiReady, quiet = false, link, fit, onUnavailable }: GuestBoardViewerProps) {
+  const { t: i18nT } = useTranslation()
   const followed = useBoardTheme()
   const theme = given ?? followed
   const sheetMode = useSheetMode()
@@ -183,7 +185,7 @@ export function GuestBoardViewer({ documentName, token, imageURL, tokenFetcher, 
     enabled: true,
     documentId: documentName,
     tokenFetcher,
-    username: user?.name ?? "Guest",
+    username: user?.name ?? i18nT("guestLower"),
     userId: user?.id ?? "guest",
   })
   // A board that doesn't open, for a viewer that says so (a call's recording): the server's refusal, heard from the
@@ -243,7 +245,7 @@ export function GuestBoardViewer({ documentName, token, imageURL, tokenFetcher, 
     if (!live || quiet) return null
     // They say who they are on their first act; the collaboration server names them by their link.
     const sayWho = () => {
-      if (!live.getLocalState()?.user) live.setLocalStateField("user", { id: "guest", name: "Guest" })
+      if (!live.getLocalState()?.user) live.setLocalStateField("user", { id: "guest", name: i18nT("guestLower") })
     }
     return {
       jump: () => false,
@@ -261,7 +263,7 @@ export function GuestBoardViewer({ documentName, token, imageURL, tokenFetcher, 
         },
       },
     }
-  }, [live, quiet, react, hand])
+  }, [live, quiet, react, hand, i18nT])
   React.useEffect(() => {
     if (!control) return
     setPresenceControl(hereKey, control)
@@ -270,8 +272,12 @@ export function GuestBoardViewer({ documentName, token, imageURL, tokenFetcher, 
   // Esc stops following, while there is someone to stop following (not again on each of their moves).
   const followingSomeone = presenter !== null
   React.useEffect(() => (followingSomeone && !held ? onEscape("page", stopFollowing) : undefined), [followingSomeone, held, stopFollowing])
-  const who = presenter?.name || "them"
-  const followSaid = presenter ? (held ? `Following ${who}, held on their view` : `Following ${who}. Press Esc to stop.`) : ""
+  const who = presenter?.name || i18nT("themLower")
+  const followSaid = presenter
+    ? held
+      ? i18nT("followingUserHeld", { value0: who })
+      : i18nT("followingUserEsc", { value0: who })
+    : ""
   // Following a presenter on a slide: "Slide 2 of 3", and the outline, which closes when they leave the slides.
   const followedSlide = presenter?.slide ?? ""
   const [outline, setOutline] = React.useState(false)
@@ -368,7 +374,7 @@ export function GuestBoardViewer({ documentName, token, imageURL, tokenFetcher, 
     // A note new to the shared board goes with its maker: this guest, by their name as a guest.
     doc.transact(() => {
       const shared = doc.getMap<Record<string, unknown>>("elements")
-      stampNewNotes(doc.getMap<unknown>(NOTE_AUTHORS), scene as never, shared, { id: user?.id ?? "", name: user?.name ?? "Guest" })
+      stampNewNotes(doc.getMap<unknown>(NOTE_AUTHORS), scene as never, shared, { id: user?.id ?? "", name: user?.name ?? i18nT("guestLower") })
       storeScene(shared as never, scene, guardOf(api))
     }, LOCAL_ORIGIN)
   }, [api, provider, user?.id, user?.name])

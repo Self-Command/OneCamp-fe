@@ -34,6 +34,8 @@ import { LabelHeldNote } from "@/components/labels/labelHeldNote"
 import { ShareHeading } from "@/components/dialog/shareParts"
 import { ChangeRow, type InsightEvent } from "@/components/dialog/changeRow"
 
+type Words = (key: string, options?: { defaultValue?: string; value0?: string | number }) => string
+
 // This dialog's two calls alone, so here and not among the shared endpoints.
 const INVITE_PATH = "/board/inviteGuest"
 const HISTORY_PATH = "/board/guestLinkHistory"
@@ -48,15 +50,21 @@ const DAY = 24 * 60 * 60 * 1000
 type GuestInvite = ResourceGuestLink & { invitee_email?: string }
 
 /** The ends an invite may take under the workspace's cap (the link card's options, cut to an invite's). Pure. */
-const inviteEnds = (maxDays: number | undefined) => expiryOptions(maxDays).filter((o) => o.hours !== NEVER && INVITE_DAYS.includes(o.hours / 24))
+const inviteEnds = (maxDays: number | undefined, t?: Words) =>
+  expiryOptions(maxDays, t).filter((o) => o.hours !== NEVER && INVITE_DAYS.includes(o.hours / 24))
 
-const labelOf = (c: GuestCapability) => ROLES.find((r) => r.value === c)?.label ?? c
+const labelOf = (c: GuestCapability, t?: Words) => {
+  const key = c === "edit" ? "noticeLevelCanEdit" : c === "comment" ? "noticeLevelCanComment" : "noticeLevelCanView"
+  const english = ROLES.find((r) => r.value === c)?.label ?? c
+  return t ? t(key, { defaultValue: english }) : english
+}
 const statusOf = (e: unknown) => (e as { response?: { status?: number } })?.response?.status
 /** "ends in 3 days" (a day at least while it lasts). Pure. */
-const endsIn = (at: string | null, now: number) => {
+const endsIn = (at: string | null, now: number, t?: Words) => {
   if (!at) return null
   const n = Math.max(1, Math.ceil((new Date(at).getTime() - now) / DAY))
-  return `ends in ${n} ${n === 1 ? "day" : "days"}`
+  const english = `ends in ${n} ${n === 1 ? "day" : "days"}`
+  return t ? t(n === 1 ? "guestInviteEndsOne" : "guestInviteEndsMany", { defaultValue: english, value0: n }) : english
 }
 // A 44 px box under a finger (the phone's sheet), 28 or 36 px under a pointer.
 const TOUCH = "pointer-coarse:h-11"
@@ -134,7 +142,8 @@ function GuestInvites({ boardId, canManage }: GuestInviteProps) {
   const [rowSaid, setRowSaid] = React.useState("")
 
   const maxDays = invites.data?.max_days
-  const ends = inviteEnds(maxDays)
+  const ends = inviteEnds(maxDays, i18nT)
+  const roleOptions = ROLES.map((r) => ({ ...r, label: labelOf(r.value, i18nT) }))
   const end = ends.length ? ends.find((o) => o.hours === offered(hours, ends)) : undefined
   // A server that ignores kind answers links: only a row with its guest's address is an invite. An
   // answer that isn't a list has none.
@@ -163,13 +172,13 @@ function GuestInvites({ boardId, canManage }: GuestInviteProps) {
     setSending(true)
     try {
       const res = await axiosInstance.post(INVITE_PATH, { board_uuid: boardId, email: to, role, days: end.hours / 24, ...(password ? { password } : {}) })
-      setDone((res?.data as { msg?: string } | undefined)?.msg || `Invited ${to}.`)
+      setDone((res?.data as { msg?: string } | undefined)?.msg || i18nT("guestInviteSent", { value0: to }))
       setEmail("")
       setPassword(null)
       reread()
     } catch (e: unknown) {
       // Nothing was shown before the answer, so nothing comes back off; the form keeps what was typed.
-      setSaid(saidHere(e, "Couldn't invite the guest. Try again."))
+      setSaid(saidHere(e, i18nT("guestInviteFailed")))
       const s = statusOf(e)
       if (s === 409 || s === 503) reread()
     } finally {
@@ -183,7 +192,7 @@ function GuestInvites({ boardId, canManage }: GuestInviteProps) {
     try {
       await turnOffGuestLink(id)
     } catch (e: unknown) {
-      setRowSaid(saidHere(e, "Couldn't turn the invite off. Try again."))
+      setRowSaid(saidHere(e, i18nT("guestInviteTurnOffFailed")))
     } finally {
       setTurningOff(null)
     }
@@ -198,7 +207,7 @@ function GuestInvites({ boardId, canManage }: GuestInviteProps) {
     try {
       await changeGuestLink(id, change)
     } catch (e: unknown) {
-      setRowSaid(saidHere(e, "Couldn't change the invite. Try again."))
+      setRowSaid(saidHere(e, i18nT("guestInviteChangeFailed")))
       const s = statusOf(e)
       close = s === 409 || s === 404 || s === 403
       if (!close && s !== 503) return
@@ -236,16 +245,16 @@ function GuestInvites({ boardId, canManage }: GuestInviteProps) {
             className={`h-9 w-full ${TOUCH}`}
           />
           <div className="flex flex-wrap items-center gap-1">
-            <GhostMenu name="Guest permission" label={labelOf(role)} options={ROLES} onSelect={(v) => setRole(v as GuestCapability)} className={TOUCH} />
+            <GhostMenu name={i18nT("guestPermission")} label={labelOf(role, i18nT)} options={roleOptions} onSelect={(v) => setRole(v as GuestCapability)} className={TOUCH} />
             {end ? (
-              <GhostMenu name="Ends" label={end.label} options={ends.map((o) => ({ value: String(o.hours), label: o.label }))} onSelect={(v) => setHours(Number(v))} className={TOUCH} />
+              <GhostMenu name={i18nT("ends")} label={end.label} options={ends.map((o) => ({ value: String(o.hours), label: o.label }))} onSelect={(v) => setHours(Number(v))} className={TOUCH} />
             ) : null}
           </div>
           <PasswordField value={password} onChange={typePassword} problem={problem} />
           {password !== null ? <p className="text-meta text-ink-3">{i18nT("thePasswordIsnTIn")}</p> : null}
-          {capLine(maxDays) ? (
+          {capLine(maxDays, i18nT) ? (
             <p className="text-meta text-ink-3" data-link-cap="">
-              {capLine(maxDays)}
+              {capLine(maxDays, i18nT)}
             </p>
           ) : null}
           <Button variant="secondary" size="sm" className={`h-8 w-full gap-1.5 sm:w-auto sm:justify-self-end ${TOUCH}`} onClick={() => void invite()} disabled={sending || !email.trim() || !end}>
@@ -307,10 +316,17 @@ function GuestInvites({ boardId, canManage }: GuestInviteProps) {
                   ) : null}
                 </div>
                 <p className="text-meta text-ink-3" data-link-facts="">
-                  {[labelOf(r.capability), endsIn(r.expires_at, now), r.has_password ? "Password set" : "No password", r.mine ? "yours" : null].filter(Boolean).join(" · ")}
+                  {[
+                    labelOf(r.capability, i18nT),
+                    endsIn(r.expires_at, now, i18nT),
+                    r.has_password ? i18nT("passwordSet") : i18nT("noPassword"),
+                    r.mine ? i18nT("yoursLower") : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
                 </p>
               </div>
-              {changing === r.id ? <LinkChange link={r} roles={ROLES} options={ends} onSave={(c) => saveChange(r.id, c)} onCancel={() => setChanging(null)} /> : null}
+              {changing === r.id ? <LinkChange link={r} roles={roleOptions} options={ends} onSave={(c) => saveChange(r.id, c)} onCancel={() => setChanging(null)} /> : null}
             </li>
           ))}
         </ul>

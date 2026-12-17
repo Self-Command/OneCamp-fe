@@ -100,7 +100,7 @@ export function PublishSection({ links, publishAllowed = true, onChanged }: {
         name="publish"
         icon={<Globe aria-hidden="true" />}
         label={i18nT("publishAsAWebPage")}
-        help={published ? "A fast, read-only page at its own address, with this link's expiry." : "Give this link a readable address, as a fast, read-only page."}
+        help={published ? i18nT("publishHelpOn") : i18nT("publishHelpOff")}
         checked={!!published}
         disabled={busy}
         onChange={(on) => void (on ? save({ indexable: false, allow_copies: false }) : run(() => unpublishLink(view.id)))}
@@ -146,7 +146,7 @@ export function PublishSection({ links, publishAllowed = true, onChanged }: {
             name="indexable"
             icon={<Globe aria-hidden="true" />}
             label={i18nT("letSearchEnginesFindThis")}
-            help="Google and others may list it in their results."
+            help={i18nT("publishIndexableHelp")}
             checked={!!published.indexable}
             disabled={busy}
             onChange={(on) => void save(settingsOf(published, { indexable: on }))}
@@ -155,7 +155,7 @@ export function PublishSection({ links, publishAllowed = true, onChanged }: {
             name="copies"
             icon={<Copy aria-hidden="true" />}
             label={i18nT("membersCanCopyIt")}
-            help="People in this workspace can copy the page into their own docs."
+            help={i18nT("publishCopiesHelp")}
             checked={!!published.allow_copies}
             disabled={busy}
             onChange={(on) => void save(settingsOf(published, { allow_copies: on }))}
@@ -164,7 +164,7 @@ export function PublishSection({ links, publishAllowed = true, onChanged }: {
             name="password"
             icon={<KeyRound aria-hidden="true" />}
             label={i18nT("requireAPassword")}
-            help={published.has_password ? "Readers enter it once on each device. A new one ends every unlock before it." : "Readers enter it once on each device."}
+            help={published.has_password ? i18nT("publishPasswordChangeHelp") : i18nT("publishPasswordHelp")}
             checked={!!published.has_password || passwordOpen}
             disabled={busy}
             onChange={(on) => {

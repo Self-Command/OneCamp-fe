@@ -16,12 +16,10 @@ import { ROOM_GONE } from "@/components/guest/doorGone"
 import { LockTile, PublicCard, SecretForm } from "@/components/guest/SecretCard"
 import { dropUnlock, keepUnlock, keptUnlock } from "@/components/guest/roomUnlock"
 import { roomDoor } from "@/services/guestDoor"
-import { publicTrouble, sendFailedText } from "@/services/publicApi"
+import { publicTrouble, sendFailedWords } from "@/services/publicApi"
 import { unlockRoom } from "@/services/roomService"
 import { roomDoorPath } from "@/lib/calls/roomDoor"
 import { invitationIn } from "@/lib/calls/invitationKey"
-
-const gone = <PublicGone surface="guest-meeting" {...ROOM_GONE} />
 
 /** A room's passcode, asked once per tab while its unlock lasts. */
 function RoomPasscode({ slug, again, onUnlocked }: { slug: string; again: boolean; onUnlocked: (k: string, seconds: number) => void }) {
@@ -33,11 +31,11 @@ function RoomPasscode({ slug, again, onUnlocked }: { slug: string; again: boolea
       high
       tile={<LockTile />}
       title={i18nT("thisRoomNeedsAPasscode")}
-      line={again ? "Its passcode has changed. Whoever invited you has the new one." : "Whoever invited you has it."}
+      line={again ? i18nT("roomPasscodeChanged") : i18nT("roomPasscodeInviterHas")}
     >
       <SecretForm
         label={i18nT("passcode")}
-        action="Continue"
+        action={i18nT("continue")}
         autoComplete="off"
         onSubmit={async (passcode) => {
           const res = await unlockRoom(slug, passcode)
@@ -45,8 +43,8 @@ function RoomPasscode({ slug, again, onUnlocked }: { slug: string; again: boolea
             onUnlocked(res.data.token, res.data.expires_in)
             return undefined
           }
-          if (res.status === 401) return "That passcode doesn't open this room."
-          return publicTrouble(res.status) === "gone" ? "This room isn't open any more. Ask whoever invited you for its link." : sendFailedText(res)
+          if (res.status === 401) return i18nT("roomPasscodeWrong")
+          return publicTrouble(res.status) === "gone" ? i18nT("roomNotOpen") : sendFailedWords(res, i18nT)
         }}
       />
     </PublicCard>
@@ -54,6 +52,8 @@ function RoomPasscode({ slug, again, onUnlocked }: { slug: string; again: boolea
 }
 
 export function RoomDoorway({ slug }: { slug: string }) {
+  const { t: i18nT } = useTranslation()
+  const gone = <PublicGone surface="guest-meeting" noun={ROOM_GONE.noun} detail={i18nT(ROOM_GONE.detailKey, { defaultValue: ROOM_GONE.detail })} />
   const [k, setK] = useState<string | undefined>(() => keptUnlock(slug))
   // Asked for its passcode: first, or again once the one typed stopped working.
   const [asking, setAsking] = useState<"first" | "again" | null>(null)

@@ -72,6 +72,17 @@ export function sendFailedText(res: { status: number; msg: string }): string {
   }
 }
 
+export const sendFailedWords = (res: { status: number; msg: string }, t?: RetryWord): string => {
+  switch (publicTrouble(res.status)) {
+    case "busy":
+      return t ? t("publicSendBusy", { defaultValue: "Too many requests, wait a minute and try again." }) : "Too many requests, wait a minute and try again."
+    case "unreachable":
+      return t ? t("publicSendUnreachable", { defaultValue: "Couldn't reach the server. Try again in a moment." }) : "Couldn't reach the server. Try again in a moment."
+    default:
+      return res.msg
+  }
+}
+
 const RETRY_MIN_MS = 5_000
 const RETRY_MAX_MS = 60_000
 

@@ -60,6 +60,12 @@ const REASON_META: Record<BoardSnapshot["reason"], { label: string; warning: boo
   },
 }
 
+const REASON_KEYS: Record<BoardSnapshot["reason"], string> = {
+  mass_delete: "boardHistoryBeforeDelete",
+  manual: "boardHistoryBeforeRestore",
+  interval: "boardHistoryAutoSaved",
+}
+
 export function BoardVersionHistoryDialog({ open, onOpenChange, boardId }: BoardVersionHistoryDialogProps) {
     const { t: i18nT } = useTranslation();
   
@@ -113,18 +119,18 @@ export function BoardVersionHistoryDialog({ open, onOpenChange, boardId }: Board
       })
         .then((made) => {
           if (!made?.board_uuid) return
-          toast({ title: "Copy made", description: "It's a new board, private to you. The board you copied is as it was." })
+          toast({ title: i18nT("boardCopyMade"), description: i18nT("boardCopyMadeDescription") })
           onOpenChange(false)
           router.push(`/app/board/${made.board_uuid}`)
         })
         .catch((e: unknown) => {
           // A server without the copy's route yet is news, not a failure; any other refusal says why.
-          const notHere = notOnThisServerYet(apiErrorStatus(e), e, "Restoring into a copy")
-          toast(notHere ? { title: notHere } : { variant: "destructive", title: "Couldn't make the copy", description: apiErrorMessage(e, i18nT("tryAgainInAMoment")) })
+          const notHere = notOnThisServerYet(apiErrorStatus(e), e, i18nT("restoringIntoACopy"))
+          toast(notHere ? { title: notHere } : { variant: "destructive", title: i18nT("couldnTMakeTheCopy"), description: apiErrorMessage(e, i18nT("tryAgainInAMoment")) })
         })
         .finally(() => setCopying(false))
     },
-    [boardId, isSubmitting, makeRequest, onOpenChange, router, toast],
+    [boardId, isSubmitting, makeRequest, onOpenChange, router, toast, i18nT],
   )
 
   return (
@@ -200,8 +206,7 @@ function SnapshotRow({ snapshot, onPreview }: { snapshot: BoardSnapshot; onPrevi
   const relative = useRelativeTime(snapshot.created_at)
   const meta = REASON_META[snapshot.reason] ?? REASON_META.interval
   const contributors = snapshot.contributors ?? []
-  const contributorName = (c: BoardSnapshotContributor) =>
-    displayNameOf(c) || "Someone"
+  const contributorName = (c: BoardSnapshotContributor) => displayNameOf(c) || i18nT("someone")
   const namesSummary =
     contributors.length === 0
       ? ""
@@ -214,7 +219,7 @@ function SnapshotRow({ snapshot, onPreview }: { snapshot: BoardSnapshot; onPrevi
       <div className="min-w-0">
         <div className="flex items-center gap-2">
           <span className="truncate text-sm font-medium">{relative || i18nT("justNow2")}</span>
-          <VersionReason label={meta.label} warning={meta.warning} />
+          <VersionReason label={i18nT(REASON_KEYS[snapshot.reason] ?? REASON_KEYS.interval, { defaultValue: meta.label })} warning={meta.warning} />
         </div>
         <div className="mt-0.5 flex items-center gap-1.5">
           <Faces people={contributors.map((c) => ({ user_uuid: c.user_uuid, name: contributorName(c) }))} size={16} />

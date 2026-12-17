@@ -20,7 +20,7 @@ import { cn } from "@/lib/utils/helpers/cn"
 import type { GuestChannelMessage } from "@/services/guestService"
 import { format } from "date-fns"
 import { fullDateTime, shortDateTime } from "@/lib/utils/date/shortDate"
-import { publicTrouble, retryDelayMs, retryingText, type PublicResult, type PublicTrouble } from "@/services/publicApi"
+import { publicTrouble, retryDelayMs, retryingWords, sendFailedWords, type PublicResult, type PublicTrouble } from "@/services/publicApi"
 import { clockTime } from "@/lib/utils/date/clock"
 
 export { GUEST_POLL_MS, pollOutcome, useGuestPoll, type GuestPollOutcome } from "./guestPoll"
@@ -301,7 +301,7 @@ export function GuestPageSkeleton({ label, shape = "page" }: { label: string; sh
 export function GuestNotYet({
   trouble,
   shape = "page",
-  label = "Opening the link…",
+  label,
   loading,
   gone,
 }: {
@@ -312,9 +312,10 @@ export function GuestNotYet({
   /** The page's dead link: PublicGone, naming what the link opened. */
   gone: React.ReactNode
 }) {
+  const { t: i18nT } = useTranslation()
   if (trouble === "gone") return <>{gone}</>
-  if (trouble) return <GuestPageSkeleton label={retryingText[trouble]} shape={shape} />
-  return <>{loading ?? <GuestPageSkeleton label={label} shape={shape} />}</>
+  if (trouble) return <GuestPageSkeleton label={retryingWords(trouble, i18nT)} shape={shape} />
+  return <>{loading ?? <GuestPageSkeleton label={label ?? i18nT("openingTheLink")} shape={shape} />}</>
 }
 
 /**
@@ -328,7 +329,7 @@ export function GuestPanelPending({ trouble }: { trouble: PublicTrouble | null }
   return (
     <div aria-busy="true" className="grid gap-3">
       {trouble && trouble !== "gone" ? (
-        <p role="status" className="text-sm text-muted-foreground">{retryingText[trouble]}</p>
+        <p role="status" className="text-sm text-muted-foreground">{retryingWords(trouble, i18nT)}</p>
       ) : (
         <p role="status" className="sr-only">{i18nT("loading")}</p>
       )}
@@ -344,6 +345,7 @@ export function GuestPanelPending({ trouble }: { trouble: PublicTrouble | null }
 
 /** Above a page still showing what it last had, while it can't refresh. */
 export function GuestTroubleNote({ trouble }: { trouble: PublicTrouble | null }) {
+  const { t: i18nT } = useTranslation()
   if (!trouble || trouble === "gone") return null
-  return <p role="status" className="border-b bg-muted px-4 py-1.5 text-center text-xs text-muted-foreground">{retryingText[trouble]}</p>
+  return <p role="status" className="border-b bg-muted px-4 py-1.5 text-center text-xs text-muted-foreground">{retryingWords(trouble, i18nT)}</p>
 }

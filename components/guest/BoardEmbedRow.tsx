@@ -39,7 +39,7 @@ export function BoardEmbedRow({ link, name, password = false }: { link: string; 
   }
   return (
     <>
-      <EmbedCodeCopy code={embedCode(link, name?.trim() || "Shared board")} />
+      <EmbedCodeCopy code={embedCode(link, name?.trim() || i18nT("sharedBoard"))} />
       <p className="text-meta text-ink-3">{i18nT("copyTheLinkOrThe")}</p>
     </>
   )

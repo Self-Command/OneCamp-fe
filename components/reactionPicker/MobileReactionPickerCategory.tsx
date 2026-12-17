@@ -1,5 +1,6 @@
 "use client"
 
+import {useTranslation} from "@/lib/utils/i18n";
 import {getReactionCategoryLabel, StandardReaction, SyncCustomReaction} from "@/types/reaction";
 import {MobileReactionPickerProps} from "@/components/drawers/emojiPickerDrawer";
 import {isStandardReaction} from "@/lib/utils/reaction/checker";
@@ -23,7 +24,8 @@ interface MobileReactionPickerCategoryProps {
  * front.
  */
 export const MobileReactionPickerCategory = React.memo(function MobileReactionPickerCategory({ id, reactions, onReactionSelect, foot }: MobileReactionPickerCategoryProps) {
-    const label = getReactionCategoryLabel(id)
+    const {t: i18nT} = useTranslation()
+    const label = getReactionCategoryLabel(id, i18nT)
     return (
         <section data-emoji-group={id} aria-label={label} className="[contain-intrinsic-size:auto_360px] [content-visibility:auto]">
             <h3 className="px-1.5 pb-1 pt-3 text-meta font-medium text-ink-3">{label}</h3>

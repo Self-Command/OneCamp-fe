@@ -77,6 +77,16 @@ const DEFAULT_STATUSES: UserEmojiStatus[] = [
   }
 ]
 
+const DEFAULT_STATUS_KEYS: Record<string, string> = {
+  sandwich: "statusLunch",
+  spiral_calendar_pad: "statusMeeting",
+  brain: "statusDeepWork",
+  telephone_receiver: "statusCall",
+  headphones: "statusFocus",
+  mask: "statusSick",
+  palm_tree: "statusVacation",
+}
+
 // When a status clears, in words. The menu said "30m", "this week" and "This
 // Week" for the same choices in two places.
 const EXPIRY_WORDS: Record<string, string> = {
@@ -88,26 +98,43 @@ const EXPIRY_WORDS: Record<string, string> = {
   custom: 'Pick a time…',
 }
 
+const EXPIRY_KEYS: Record<string, string> = {
+  "30m": "expiry30Minutes",
+  "1h": "expiry1Hour",
+  "4h": "expiry4Hours",
+  today: "expiryToday",
+  this_week: "expiryThisWeek",
+  custom: "expiryPickTime",
+}
+
 // The "Clear after" chips (hub.md P3), shorter than the words above.
-const CLEAR_CHIPS: { code: StatusTime | 'custom'; label: string }[] = [
-  { code: '30m', label: '30 min' },
-  { code: '1h', label: '1 h' },
-  { code: '4h', label: '4 h' },
-  { code: 'today', label: 'Today' },
-  { code: 'this_week', label: 'This week' },
-  { code: 'custom', label: 'Custom' },
+const CLEAR_CHIPS: { code: StatusTime | 'custom'; label: string; labelKey: string }[] = [
+  { code: '30m', label: '30 min', labelKey: 'clear30Min' },
+  { code: '1h', label: '1 h', labelKey: 'clear1HourShort' },
+  { code: '4h', label: '4 h', labelKey: 'clear4HoursShort' },
+  { code: 'today', label: 'Today', labelKey: 'clearToday' },
+  { code: 'this_week', label: 'This week', labelKey: 'clearThisWeek' },
+  { code: 'custom', label: 'Custom', labelKey: 'clearCustom' },
 ]
 
 /** A custom end's day and time, each as its picker on a phone is titled. */
-const CLEARS = ['Clears on', 'Clears at'] as const
-
 /** A custom end's first offer: an hour from now, on the next quarter hour (the time list's steps). */
 const anHourOn = (now = new Date()) => quarterUp(new Date(now.getTime() + 3_600_000))
 
 /** When a status clears, as a person says it: "30 minutes", "This week", "Until 12 Oct, 5:00 PM". Pure. */
-export function expiryWords(code: string | null | undefined, at?: Date): string {
-  if (code === 'custom' && at && !Number.isNaN(at.getTime())) return `Until ${shortDateTime(at)}`
-  return EXPIRY_WORDS[code ?? ''] ?? ''
+type StatusWord = (
+  key: string,
+  options?: { defaultValue?: string; value0?: string | number; value1?: string | number; value2?: string | number; value3?: string | number },
+) => string
+
+export function expiryWords(code: string | null | undefined, at?: Date, t?: StatusWord): string {
+  if (code === 'custom' && at && !Number.isNaN(at.getTime())) {
+    const when = shortDateTime(at, new Date(), t)
+    return t ? t("statusUntil", { defaultValue: `Until ${when}`, value0: when }) : `Until ${when}`
+  }
+  const english = EXPIRY_WORDS[code ?? ''] ?? ''
+  const key = EXPIRY_KEYS[code ?? '']
+  return t && key ? t(key, { defaultValue: english }) : english
 }
 
 interface updateUserStatusDialogProps {
@@ -192,9 +219,13 @@ const UpdateUserStatusDialog: React.FC<updateUserStatusDialogProps> = ({
   const [finePointer] = useState(() => typeof window !== "undefined" && !!window.matchMedia?.("(pointer: fine)").matches)
 
   const suggestedStatuses = useMemo(() => {
+    const defaults = DEFAULT_STATUSES.map((status) => ({
+      ...status,
+      status_user_emoji_desc: i18nT(DEFAULT_STATUS_KEYS[status.status_user_emoji_id], { defaultValue: status.status_user_emoji_desc }),
+    }))
     const presets = [
       ...(recentStatusesResp.data?.data?.filter((status) => status.status_user_emoji_expiry_in !== 'custom') ?? []),
-      ...DEFAULT_STATUSES
+      ...defaults
     ]
     const filteredStatuses = Array.from(
         new Map(
@@ -204,7 +235,7 @@ const UpdateUserStatusDialog: React.FC<updateUserStatusDialogProps> = ({
             ])
         ).values());
     return uniqueBy(filteredStatuses, (s) => s).slice(0, 7)
-  }, [recentStatusesResp.data])
+  }, [recentStatusesResp.data, i18nT])
 
   const closeModal = useCallback(() => {
     setOpenState(false)
@@ -298,7 +329,7 @@ const UpdateUserStatusDialog: React.FC<updateUserStatusDialogProps> = ({
         {focusUntil ? (
             <div data-status-automatic="" className="flex h-9 items-center gap-2.5 rounded-md px-2 text-ui">
               <span className="relative size-4 shrink-0"><PresenceDot presence="focus" className="!static !size-2.5 !min-h-2.5 !min-w-2.5 m-[3px]" /></span>
-              <span className="min-w-0 flex-1 truncate">{i18nT("inFocusUntil")}{" "}{shortDateTime(focusUntil)}</span>
+              <span className="min-w-0 flex-1 truncate">{i18nT("inFocusUntil")}{" "}{shortDateTime(focusUntil, new Date(), i18nT)}</span>
               <span className="shrink-0 rounded-[5px] bg-sunken px-1.5 text-micro font-medium text-ink-3">{i18nT("automatic")}</span>
             </div>
         ) : null}
@@ -329,7 +360,7 @@ const UpdateUserStatusDialog: React.FC<updateUserStatusDialogProps> = ({
                     {emojiFound?.skins[0].native}
                   </span>
                   <span className="min-w-0 flex-1 truncate">{preset.status_user_emoji_desc}</span>
-                  <span className="shrink-0 text-meta text-ink-3">{expiryWords(preset.status_user_emoji_expiry_in)}</span>
+                  <span className="shrink-0 text-meta text-ink-3">{expiryWords(preset.status_user_emoji_expiry_in, undefined, i18nT)}</span>
                 </button>
             )
           })}
@@ -363,7 +394,7 @@ const UpdateUserStatusDialog: React.FC<updateUserStatusDialogProps> = ({
                           on ? "bg-raised text-foreground shadow-sel" : "hub-chip-rest text-ink-2 hover:text-foreground",
                       )}
                   >
-                    {c.label}
+                    {i18nT(c.labelKey, { defaultValue: c.label })}
                   </button>
               )
             })}
@@ -377,7 +408,7 @@ const UpdateUserStatusDialog: React.FC<updateUserStatusDialogProps> = ({
               <div ref={customRow} data-status-custom="" className="mt-2">
                 <DateTimeField
                     aria-labelledby="status-clears-label"
-                    labels={CLEARS}
+                    labels={[i18nT("clearsOn"), i18nT("clearsAt")] as const}
                     value={expiresAt ? toLocalInputValue(expiresAt) : ''}
                     min={toLocalInputValue(new Date())}
                     aria-invalid={customPassed || undefined}

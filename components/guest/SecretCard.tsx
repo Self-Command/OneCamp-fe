@@ -1,3 +1,4 @@
+import { useTranslation } from "@/lib/utils/i18n"
 import { useId, useState, type ReactNode } from "react"
 
 import { Button } from "@/components/ui/button"
@@ -32,6 +33,7 @@ export const LockTile = () => (
 
 /** onSubmit answers what to say, or nothing once it opened. */
 export function SecretForm({ label, action, autoComplete, onSubmit }: { label: string; action: string; autoComplete: string; onSubmit: (secret: string) => Promise<string | undefined> }) {
+  const { t: i18nT } = useTranslation()
   const [secret, setSecret] = useState("")
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -70,7 +72,7 @@ export function SecretForm({ label, action, autoComplete, onSubmit }: { label: s
           <button
             type="button"
             onClick={() => setShown((v) => !v)}
-            aria-label={`${shown ? "Hide" : "Show"} the ${label.toLowerCase()}`}
+            aria-label={i18nT(shown ? "hideTheNamed" : "showTheNamed", { value0: label.toLowerCase() })}
             aria-pressed={shown}
             className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-md text-ink-3 outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-brand"
           >

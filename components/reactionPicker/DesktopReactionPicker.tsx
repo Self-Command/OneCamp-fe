@@ -344,7 +344,7 @@ export function DesktopReactionPicker({ showCustomReactions, customFrom, onReact
                     height: `${virtualRow.size}px`
                   }}
                 >
-                  {getReactionCategoryLabel(rowData.id)}
+                  {getReactionCategoryLabel(rowData.id, i18nT)}
                 </h2>
               )
             }

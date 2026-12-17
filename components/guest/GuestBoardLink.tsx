@@ -19,7 +19,7 @@ import dynamic from "next/dynamic"
 import { lazyPiece } from "@/lib/lazy/lazyPiece"
 import { getGuestCollabSession, type GuestCollabSession } from "@/services/guestService"
 import { askGuestBoardComment } from "@/services/guestBoardLinks"
-import { sendFailedText, type PublicResult } from "@/services/publicApi"
+import { sendFailedWords, type PublicResult } from "@/services/publicApi"
 import { GuestNameForm, GuestNotYet, useGuestAnswer, useGuestName } from "@/components/guest/guestUi"
 import { CanvasPending } from "@/components/guest/canvasPending"
 import { PublicGone } from "@/components/guest/publicStates"
@@ -39,8 +39,6 @@ const GuestBoardViewer = dynamic(() => import("@/components/guest/GuestBoardView
 // never loads them, and nothing else that shows a board (a doc's embed, a
 // call's stage) carries them.
 const GuestComments = lazyPiece(() => import("@/components/guest/guestBoardComments"))
-
-const gone = <PublicGone surface="guest-board" noun="shared board" detail="The link may have expired or been turned off. Ask the person who shared it for a new one." />
 
 /** Who the server's live token says the guest is: their id on the board and their name under the guest marker. Pure. */
 export function guestTokenWho(jwt: string): { id: string; name: string } | null {
@@ -79,7 +77,7 @@ type Answer = PublicResult<Session>
 // Turbopack batches modules by the chunk groups that hold them, so in this
 // page's first load (or in a piece of its own, a new group) they split the
 // task route's batches anew (app/guestBoardIcons.test.ts).
-const ROLE_TAG = { view: "Can view", comment: "Can comment", edit: "Can edit" } as const
+const ROLE_TAG_KEY = { view: "noticeLevelCanView", comment: "noticeLevelCanComment", edit: "noticeLevelCanEdit" } as const
 
 /** Under a foot bar, the room the pill (8px, 36px, 8px) and a two-line toast need. */
 const FOOT_ROOM = 120
@@ -144,6 +142,7 @@ function NameFoot({ children }: { children: React.ReactNode }) {
 
 export function GuestBoardLink({ token }: { token: string }) {
     const { t: i18nT } = useTranslation();
+  const gone = <PublicGone surface="guest-board" noun="shared board" detail={i18nT("guestLinkExpiredOrOff")} />
   
   const [name, saveName] = useGuestName(token)
   const unlock = React.useRef<string | null>(null)
@@ -199,8 +198,8 @@ export function GuestBoardLink({ token }: { token: string }) {
         if (fresh) res = await send(fresh, now.resource_id)
       }
       if (res.ok) return { id: res.data?.comment?.id }
-      const title = c.action === "delete" ? "Your message wasn't deleted" : "Your comment wasn't posted"
-      toast({ variant: "destructive", title, description: sendFailedText(res) })
+      const title = c.action === "delete" ? i18nT("messageNotDeleted") : i18nT("commentNotPosted")
+      toast({ variant: "destructive", title, description: sendFailedWords(res, i18nT) })
       // Nothing, as a member's writer answers (CommentWrites.ask): a throw left Comment spinning, a second press blocked.
       return undefined
     },
@@ -209,10 +208,10 @@ export function GuestBoardLink({ token }: { token: string }) {
 
   if (answer && !answer.ok && answer.code === "password_needed") {
     return (
-      <PublicCard surface="guest-board" high band={false} tile={<LockTile />} title={answer.msg} line="Whoever shared the board with you has its password.">
+      <PublicCard surface="guest-board" high band={false} tile={<LockTile />} title={answer.msg} line={i18nT("guestBoardPasswordShared")}>
         <SecretForm
           label={i18nT("password")}
-          action="Open the board"
+          action={i18nT("openTheBoard")}
           autoComplete="current-password"
           onSubmit={async (password) => {
             const res = await ask(password)
@@ -221,7 +220,7 @@ export function GuestBoardLink({ token }: { token: string }) {
               return undefined
             }
             // The server's words: "That password doesn't open this link." (401), "Too many tries…" (429).
-            return res.status === 401 || res.status === 429 ? res.msg : sendFailedText(res)
+            return res.status === 401 || res.status === 429 ? res.msg : sendFailedWords(res, i18nT)
           }}
         />
       </PublicCard>
@@ -246,7 +245,7 @@ export function GuestBoardLink({ token }: { token: string }) {
       title={session.title || i18nT("sharedBoard")}
       actions={
         <span className="inline-flex items-center rounded-sm bg-muted px-1.5 py-0.5 text-2xs font-medium text-muted-foreground" data-link-role={role}>
-          {ROLE_TAG[role]}
+          {i18nT(ROLE_TAG_KEY[role])}
         </span>
       }
     >

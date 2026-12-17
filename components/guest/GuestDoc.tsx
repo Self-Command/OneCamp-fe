@@ -8,7 +8,7 @@ import { GuestDocViewer } from "@/components/guest/GuestDocViewer";
 import { useGuestAnswer } from "@/components/guest/guestUi";
 import { PaperCard, PublicFrame } from "@/components/guest/PublicFrame";
 import { PublicGone, PublicPaperSkeleton } from "@/components/guest/publicStates";
-import { retryingText } from "@/services/publicApi";
+import { retryingWords } from "@/services/publicApi";
 import { Eye, MessageSquare } from "@/lib/icons";
 import { cn } from "@/lib/utils/helpers/cn";
 import { go } from "@/components/publish/publishCards";
@@ -64,17 +64,17 @@ function SharedDoc({ token }: { token: string }) {
     }
 
     if (trouble === "gone" || (session && (session.resource_type !== "doc" || !session.document_name))) {
-        return <PublicGone surface="guest-doc" noun="shared doc" detail="The link may have expired or been turned off. Ask the person who shared it for a new one." />
+        return <PublicGone surface="guest-doc" noun="shared doc" detail={i18nT("guestLinkExpiredOrOff")} />
     }
     if (!session) {
         return (
             <PublicFrame surface="guest-doc" mainClassName="sm:px-6 sm:pt-12">
-                <PublicPaperSkeleton label={trouble ? retryingText[trouble] : i18nT("openingTheSharedDocument")} />
+                <PublicPaperSkeleton label={trouble ? retryingWords(trouble, i18nT) : i18nT("openingTheSharedDocument")} />
             </PublicFrame>
         )
     }
     const canComment = session.capability === "comment";
-    const title = session.title || "Shared document"
+    const title = session.title || i18nT("sharedDocument")
 
     return (
         <PublicFrame

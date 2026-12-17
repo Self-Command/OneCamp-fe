@@ -40,7 +40,7 @@ export function awaitsReview(t: Pick<GuestTaskCard, "status" | "review" | "waiti
 export function GuestAskNote({ ask, compact = false }: { ask: GuestAsk; compact?: boolean }) {
     const { t: i18nT } = useTranslation();
   
-  const words = ask.ask || (ask.to_label ? `Approving moves it to ${ask.to_label}.` : "")
+  const words = ask.ask || (ask.to_label ? i18nT("approvingMovesItTo", { value0: ask.to_label }) : "")
   const due = dueDateOf(ask.due_at)
   return (
     <div data-guest-ask="" className={cn("grid gap-1", !compact && "rounded-md border p-3")}>

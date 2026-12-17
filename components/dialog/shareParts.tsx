@@ -64,7 +64,7 @@ export function ShareUserRow({
   roles,
   onRoleChange,
   onRemove,
-  removeLabel = "Remove access",
+  removeLabel,
   canEdit,
 }: {
   user: UserProfileDataInterface
@@ -76,11 +76,12 @@ export function ShareUserRow({
   removeLabel?: string
   canEdit: boolean
 }) {
+  const { t: i18nT } = useTranslation()
   const { src } = useUserAvatar(user.user_profile_object_key)
-  const name = displayNameOf(user) || "Someone"
+  const name = displayNameOf(user) || i18nT("someone")
   const secondLine = addressOrHandleOf(user)
   const [flash, setFlash] = React.useState(0)
-  const label = role === "owner" ? "Owner" : roles.find((r) => r.value === role)?.label ?? role
+  const label = role === "owner" ? i18nT("owner") : roles.find((r) => r.value === role)?.label ?? role
   return (
     <div
       key={flash}
@@ -124,7 +125,7 @@ export function ShareUserRow({
               <>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onSelect={onRemove} className="text-danger-ink focus:text-danger-ink">
-                  {removeLabel}
+                  {removeLabel ?? i18nT("removeAccess")}
                 </DropdownMenuItem>
               </>
             ) : null}
@@ -174,16 +175,32 @@ export function LinkAccessTile() {
  * restricted is open to everyone in the workspace, signed in. "Anyone on the
  * internet with the link" is what a guest link is for, not this setting.
  */
-export function generalAccessLine(value: GeneralAccess, noun: "doc" | "board"): string {
-  if (value === "restricted") return `Only the people above can open this ${noun}.`
-  if (value === "public_comment") return `Everyone in the workspace can find it, read it and comment.`
-  return `Everyone in the workspace can find it and read it.`
+type ShareWord = (key: string, options?: { defaultValue?: string; value0?: string | number }) => string
+
+export function generalAccessLine(value: GeneralAccess, noun: "doc" | "board", t?: ShareWord): string {
+  const nounWord = t ? t(noun === "board" ? "nounBoard" : "nounDoc", { defaultValue: noun }) : noun
+  const english =
+    value === "restricted"
+      ? `Only the people above can open this ${noun}.`
+      : value === "public_comment"
+        ? "Everyone in the workspace can find it, read it and comment."
+        : "Everyone in the workspace can find it and read it."
+  if (!t) return english
+  if (value === "restricted") return t("shareOnlyPeopleAbove", { defaultValue: english, value0: nounWord })
+  if (value === "public_comment") return t("shareEveryoneReadComment", { defaultValue: english })
+  return t("shareEveryoneRead", { defaultValue: english })
 }
 
 export const GENERAL_ACCESS_LABEL: Record<GeneralAccess, string> = {
   restricted: "Only people added",
   public: "Everyone in the workspace",
   public_comment: "Everyone in the workspace can comment",
+}
+
+export const GENERAL_ACCESS_KEYS: Record<GeneralAccess, string> = {
+  restricted: "onlyPeopleAdded",
+  public: "everyoneInWorkspace",
+  public_comment: "everyoneInWorkspaceComment",
 }
 
 /**
@@ -256,7 +273,7 @@ export function AccessCard({
  */
 export function CopyLinkButton({
   href,
-  label = "Copy link",
+  label,
   className,
   icon: Icon = Link,
 }: {
@@ -285,7 +302,7 @@ export function CopyLinkButton({
       ) : (
         <Icon key="link" className="size-3.5" aria-hidden="true" />
       )}
-      {copied ? i18nT("copied") : label}
+      {copied ? i18nT("copied") : label ?? i18nT("copyLink")}
     </Button>
   )
 }
@@ -323,6 +340,21 @@ export const LEVEL_HINT: Record<GrantLevel, string> = {
   view: "Read it",
 }
 
+export const LEVEL_HINT_KEYS: Record<GrantLevel, string> = {
+  full: "shareLevelHintFull",
+  edit: "shareLevelHintEdit",
+  comment: "shareLevelHintComment",
+  view: "shareLevelHintView",
+}
+
+export const ACCESS_LABEL_KEYS: Record<AccessLevel, string> = {
+  none: "noAccess",
+  view: "noticeLevelCanView",
+  comment: "noticeLevelCanComment",
+  edit: "noticeLevelCanEdit",
+  full: "shareFullAccess",
+}
+
 /** When a grant ends, in days from now; 0 is for good. */
 export const UNTIL_CHOICES: { label: string; days: number }[] = [
   { label: "For good", days: 0 },
@@ -331,6 +363,13 @@ export const UNTIL_CHOICES: { label: string; days: number }[] = [
   { label: "30 days", days: 30 },
   { label: "90 days", days: 90 },
 ]
+
+const UNTIL_KEYS = ["untilForGood", "untilOneDay", "untilSevenDays", "untilThirtyDays", "untilNinetyDays"]
+export const untilChoices = (t?: ShareWord) =>
+  UNTIL_CHOICES.map((choice, i) => ({
+    ...choice,
+    label: t ? t(UNTIL_KEYS[i], { defaultValue: choice.label }) : choice.label,
+  }))
 
 /** RFC 3339 for days from now, or null for good. */
 export const untilIn = (days: number, now = Date.now()): string | null => (days > 0 ? new Date(now + days * 86_400_000).toISOString() : null)
@@ -373,7 +412,7 @@ export function LevelMenu<L extends GrantLevel>({
 }) {
     const { t: i18nT } = useTranslation();
   
-  const label = ACCESS_LEVEL_LABEL[value]
+  const label = i18nT(ACCESS_LABEL_KEYS[value], { defaultValue: ACCESS_LEVEL_LABEL[value] })
   if (!canEdit)
     return (
       <span className="shrink-0 pr-2 text-ui-sm text-ink-3" data-share-role="">
@@ -393,8 +432,8 @@ export function LevelMenu<L extends GrantLevel>({
           <DropdownMenuItem key={l} onSelect={() => l !== value && onChange?.(l)} aria-current={l === value ? "true" : undefined} className="items-start gap-2 py-2" data-level={l}>
             <MenuCheck checked={l === value} className="mt-0.5" />
             <span className="flex min-w-0 flex-col">
-              <span className="text-ui-sm font-medium text-ink">{ACCESS_LEVEL_LABEL[l]}</span>
-              <span className="text-meta text-ink-3">{LEVEL_HINT[l]}</span>
+              <span className="text-ui-sm font-medium text-ink">{i18nT(ACCESS_LABEL_KEYS[l], { defaultValue: ACCESS_LEVEL_LABEL[l] })}</span>
+              <span className="text-meta text-ink-3">{i18nT(LEVEL_HINT_KEYS[l], { defaultValue: LEVEL_HINT[l] })}</span>
             </span>
           </DropdownMenuItem>
         ))}
@@ -406,9 +445,9 @@ export function LevelMenu<L extends GrantLevel>({
                 <Clock className="size-3.5 text-ink-3" aria-hidden="true" />
                 {i18nT("accessEnds")}</DropdownMenuSubTrigger>
               <DropdownMenuSubContent>
-                {UNTIL_CHOICES.map((c) => (
-                  <DropdownMenuItem key={c.label} onSelect={() => onUntil(untilIn(c.days))}>
-                    {c.days ? i18nT("in5", { value0: (c.label) }) : c.label}
+                {untilChoices(i18nT).map((c) => (
+                  <DropdownMenuItem key={c.days} onSelect={() => onUntil(untilIn(c.days))}>
+                    {c.days ? i18nT("in5", { value0: c.label }) : c.label}
                   </DropdownMenuItem>
                 ))}
               </DropdownMenuSubContent>
@@ -457,8 +496,13 @@ export type InvitePick = { kind: "user"; id: string; name: string; user: UserPro
 export const usersOf = (picked: InvitePick[]): UserProfileDataInterface[] => picked.flatMap((p) => (p.kind === "user" ? [p.user] : []))
 
 /** A doc's levels as the invite input's roles: each with what it lets someone do; a team is at most an editor. */
-export const levelRoles = (levels: GrantLevel[]): ShareRole[] =>
-  levels.map((l) => ({ value: l, label: ACCESS_LEVEL_LABEL[l], hint: LEVEL_HINT[l], peopleOnly: l === "full" }))
+export const levelRoles = (levels: GrantLevel[], t?: ShareWord): ShareRole[] =>
+  levels.map((l) => ({
+    value: l,
+    label: t ? t(ACCESS_LABEL_KEYS[l], { defaultValue: ACCESS_LEVEL_LABEL[l] }) : ACCESS_LEVEL_LABEL[l],
+    hint: t ? t(LEVEL_HINT_KEYS[l], { defaultValue: LEVEL_HINT[l] }) : LEVEL_HINT[l],
+    peopleOnly: l === "full",
+  }))
 
 /**
  * The Invite row (V-1461) is a part of its own (V-1515): the nine share dialogs
@@ -720,9 +764,9 @@ export function ShareTokenInvite({
                         {until ? i18nT("until3", { value0: (shortDate(new Date(until))) }) : i18nT("accessEnds")}
                       </DropdownMenuSubTrigger>
                       <DropdownMenuSubContent>
-                        {UNTIL_CHOICES.map((c) => (
-                          <DropdownMenuItem key={c.label} onSelect={() => setUntil(untilIn(c.days))}>
-                            {c.days ? i18nT("in5", { value0: (c.label) }) : c.label}
+                        {untilChoices(i18nT).map((c) => (
+                          <DropdownMenuItem key={c.days} onSelect={() => setUntil(untilIn(c.days))}>
+                            {c.days ? i18nT("in5", { value0: c.label }) : c.label}
                           </DropdownMenuItem>
                         ))}
                       </DropdownMenuSubContent>

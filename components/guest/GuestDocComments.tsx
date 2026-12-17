@@ -36,7 +36,7 @@ import {
   createGuestDocComment,
   type GuestDocComment,
 } from "@/services/guestService"
-import { retryingText, sendFailedText } from "@/services/publicApi"
+import { retryingWords, sendFailedWords } from "@/services/publicApi"
 import { GUEST_NAME_MAX, guestWhen, useGuestAnswer, useGuestName } from "@/components/guest/guestUi"
 import { cn } from "@/lib/utils/helpers/cn"
 import { threadsOf } from "@/lib/guestThread/threadsOf"
@@ -97,7 +97,7 @@ export function GuestDocComments({ token }: GuestDocCommentsProps) {
     }
     // The server's words for a view-only link or an empty comment; why to
     // wait for a busy or unreachable server. The draft stays.
-    setSendError(sendFailedText(res))
+    setSendError(sendFailedWords(res, i18nT))
   }
 
   if (!data) {
@@ -106,7 +106,7 @@ export function GuestDocComments({ token }: GuestDocCommentsProps) {
     return (
       <PaperCard elevation="e1" className="max-w-[816px] p-5 sm:p-6" aria-busy="true">
         {trouble ? (
-          <p role="status" className="text-ui-sm text-ink-3">{retryingText[trouble]}</p>
+          <p role="status" className="text-ui-sm text-ink-3">{retryingWords(trouble, i18nT)}</p>
         ) : (
           <p role="status" className="sr-only">{i18nT("loadingComments")}</p>
         )}
