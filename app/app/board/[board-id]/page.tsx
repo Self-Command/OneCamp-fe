@@ -75,11 +75,11 @@ import { NoBoardCallsYet } from "@/components/board/noBoardCalls";
 
 // In the cluster, and in a phone's menu.
 const TOOLS = [
-  ["templates", "Templates", LayoutGrid],
-  ["frames", "Frames", Layers],
-  ["mindMap", "Mind map", Network],
-  ["addWork", "Add from OneCamp", ListTodo],
-  ["code", "Code block", Code],
+  ["templates", "Templates", "templates", LayoutGrid],
+  ["frames", "Frames", "frames", Layers],
+  ["mindMap", "Mind map", "mindMap", Network],
+  ["addWork", "Add from OneCamp", "addFromOneCamp", ListTodo],
+  ["code", "Code block", "codeBlock", Code],
 ] as const;
 
 // "board:" namespace prefix shared with the collaboration service so a single
@@ -148,8 +148,8 @@ export default function BoardPage() {
   // Who's here, as the facilitation bar and the notes bar's Vote name them.
   const me = React.useMemo(() => {
     const p = userProfile.data?.data;
-    return p ? { id: p.user_uuid, name: displayNameOf(p) || "Someone" } : undefined;
-  }, [userProfile.data]);
+    return p ? { id: p.user_uuid, name: displayNameOf(p) || i18nT("someone") } : undefined;
+  }, [userProfile.data, i18nT]);
   // The page says what went wrong itself (gone, or Try again), so no toast.
   const { data: boardInfoHelper, isLoading: isBoardLoading, isError: boardError, mutate: reloadBoard } = useFetch<BoardInfoResponse>(
     boardId ? `${GetEndpointUrl.GetBoardInfo}/${boardId}` : "",
@@ -184,12 +184,12 @@ export default function BoardPage() {
       enabled: true,
       documentId: `${BOARD_DOC_PREFIX}${boardId}`,
       username:
-        displayNameOf(userProfile.data.data) || "Anonymous",
+        displayNameOf(userProfile.data.data) || i18nT("anonymousName"),
       userId: userProfile.data.data.user_uuid,
       color: generateColorFromUUID(userProfile.data?.data?.user_uuid || "default"),
       profileKey: userProfile.data.data.user_profile_object_key,
     };
-  }, [boardId, userProfile.data?.data]);
+  }, [boardId, userProfile.data?.data, i18nT]);
 
   // Ask for the collaboration token while the board's details load, so the
   // websocket finds it ready instead of waiting another round trip.
@@ -272,7 +272,7 @@ export default function BoardPage() {
 
   const saveTitle = React.useCallback(
     (newTitle: string) => {
-      const finalTitle = newTitle.trim() || "Untitled board";
+      const finalTitle = newTitle.trim() || i18nT("untitledBoard");
       if (!boardId || !boardInfo || finalTitle === boardInfo.board_title) return;
       updateBoard({
         apiEndpoint: BoardsPost.UpdateBoard,
@@ -280,7 +280,7 @@ export default function BoardPage() {
       });
       dispatch(updateUserBoardTitle({ board_uuid: boardId, board_title: finalTitle }));
     },
-    [boardId, boardInfo, updateBoard, dispatch],
+    [boardId, boardInfo, updateBoard, dispatch, i18nT],
   );
 
 
@@ -301,15 +301,15 @@ export default function BoardPage() {
       openUI({
         key: "confirmAlert",
         data: {
-          title: "Delete this board?",
-          description: "It's removed for everyone, with everything drawn on it. This can't be undone.",
+          title: i18nT("deleteThisBoardQuestion"),
+          description: i18nT("deleteBoardWarning"),
           confirmText: i18nT("deleteBoard"),
           destructive: true,
           onConfirm: performDelete,
         },
       }),
     );
-  }, [dispatch, performDelete]);
+  }, [dispatch, performDelete, i18nT]);
 
   if (!boardId) return null;
 
@@ -353,10 +353,10 @@ export default function BoardPage() {
         {/* A computer has these at the top; a phone's cluster has no room. */}
         {isMobile && hasEditAccess && (
           <>
-            {TOOLS.map(([kind, label, Icon]) => (
+            {TOOLS.map(([kind, label, labelKey, Icon]) => (
               <DropdownMenuItem key={kind} onClick={handOff.to(() => run(kind))}>
                 <Icon className="mr-2 size-4" />
-                {label}
+                {i18nT(labelKey, { defaultValue: label })}
               </DropdownMenuItem>
             ))}
             <DropdownMenuSeparator />
@@ -473,7 +473,7 @@ export default function BoardPage() {
             user={{
               id: userProfile.data!.data!.user_uuid,
               name:
-                displayNameOf(userProfile.data!.data!) || "Anonymous",
+                displayNameOf(userProfile.data!.data!) || i18nT("anonymousName"),
               profileKey: userProfile.data!.data!.user_profile_object_key,
             }}
             theme={canvasTheme}
@@ -516,7 +516,7 @@ export default function BoardPage() {
             user={{
               id: userProfile.data!.data!.user_uuid,
               name:
-                displayNameOf(userProfile.data!.data!) || "Anonymous",
+                displayNameOf(userProfile.data!.data!) || i18nT("anonymousName"),
             }}
           />
         )}
@@ -578,8 +578,8 @@ export default function BoardPage() {
               {callButton()}
               {hasEditAccess && (
                 <>
-                  {TOOLS.map(([kind, label, Icon]) => (
-                    <ClusterButton key={kind} label={label} onClick={() => run(kind)}>
+                  {TOOLS.map(([kind, label, labelKey, Icon]) => (
+                    <ClusterButton key={kind} label={i18nT(labelKey, { defaultValue: label })} onClick={() => run(kind)}>
                       <Icon />
                     </ClusterButton>
                   ))}

@@ -45,7 +45,7 @@ const BoardPlacePicker = dynamic(loadPicker, { ssr: false });
 // The list past its first page: loaded the first time Show more is pressed (UX review A28b).
 const BoardsMore = dynamic(() => import("@/components/board/boardsMore"), { ssr: false, loading: () => <ShowMore busy /> });
 
-const OWNERS: [BoardOwner | null, string][] = [[null, "All"], ["mine", "Mine"], ["shared", "Shared"]];
+const OWNERS: [BoardOwner | null, string, string][] = [[null, "All", "all"], ["mine", "Mine", "mine"], ["shared", "Shared", "shared"]];
 // The filter row's controls: 32 px with a mouse, a finger's 44 px through data-touch-target (app/phone.css F3).
 const CHIP = "inline-flex h-8 min-w-11 items-center justify-center gap-1.5 rounded-sm px-3 text-ui-sm font-medium text-ink-2 transition-colors hover:text-ink";
 
@@ -113,9 +113,9 @@ function BoardsPage() {
   // A filter's place by name: the sidebar holds the viewer's projects and teams.
   const sidebar = useSelector((s: RootState) => s.users.userSidebar);
   const placeName = filter.project
-    ? sidebar.userProjects?.find((p) => p?.project_uuid === filter.project)?.project_name || "A project"
+    ? sidebar.userProjects?.find((p) => p?.project_uuid === filter.project)?.project_name || i18nT("boardPlaceAProject")
     : filter.team
-      ? sidebar.userTeams?.find((t) => t?.team_uuid === filter.team)?.team_name || "A team"
+      ? sidebar.userTeams?.find((t) => t?.team_uuid === filter.team)?.team_name || i18nT("boardPlaceATeam")
       : "";
   const [picking, setPicking] = React.useState(false);
   const [pickerWanted, setPickerWanted] = React.useState(false);
@@ -144,9 +144,9 @@ function BoardsPage() {
   const placeGone = !!(filter.project || filter.team) && !!isError && loadFailure(isError) === "gone";
   React.useEffect(() => {
     if (!placeGone) return;
-    setNotice(unavailableLine(filter));
+    setNotice(unavailableLine(filter, i18nT));
     router.replace(boardsHref({ ...filter, project: null, team: null }, address), { scroll: false });
-  }, [placeGone, filter, address, router]);
+  }, [placeGone, filter, address, router, i18nT]);
 
   // A new board, blank or from a template. The template is laid on the canvas
   // once the board opens (the board page reads ?template=).
@@ -155,18 +155,18 @@ function BoardsPage() {
       if (isSubmitting || creating) return;
       setCreating(template?.id ?? "blank");
       makeRequest<{ board_title: string; board_private: boolean }, BoardInfoInterface>({
-        payload: { board_title: template ? template.name : "Untitled board", board_private: true },
+        payload: { board_title: template ? template.name : i18nT("untitledBoard"), board_private: true },
         apiEndpoint: PostEndpointUrl.CreateBoard,
       })
         .then((res) => {
           if (res?.board_uuid) {
-            dispatch(addUserBoard({ board: { board_uuid: res.board_uuid, board_title: res.board_title || "Untitled board" } }));
+            dispatch(addUserBoard({ board: { board_uuid: res.board_uuid, board_title: res.board_title || i18nT("untitledBoard") } }));
             router.push(`${app_board_path}/${res.board_uuid}${template ? `?template=${template.id}` : ""}`);
           } else setCreating(null);
         })
         .catch(() => setCreating(null));
     },
-    [makeRequest, isSubmitting, creating, dispatch, router],
+    [makeRequest, isSubmitting, creating, dispatch, router, i18nT],
   );
 
   // B makes a board, as the button's hint says, when nothing else has focus.
@@ -184,17 +184,17 @@ function BoardsPage() {
 
   const showEmpty = !isLoading && !isError && boards.length === 0;
   const firstRun = showEmpty && !debouncedSearch && !filtered;
-  const empty = emptyCopy(filter, placeName);
+  const empty = emptyCopy(filter, placeName, i18nT);
 
   return (
     <div className="h-full w-full overflow-y-auto">
       <div className="mx-auto w-full max-w-[1040px] px-4 pb-10 pt-5 sm:px-8 sm:pt-8">
         <div className="mb-6 flex flex-wrap items-center gap-3 sm:min-h-14">
           <div className="min-w-0 flex-1">
-            <h1 className="text-title-1 text-ink">Boards</h1>
+            <h1 className="text-title-1 text-ink">{i18nT("whiteboardsNav")}</h1>
             {!isLoading && !isError && boards.length > 0 ? (
               <p className="mt-0.5 text-ui text-ink-2">
-                {count} {count === 1 ? "board" : "boards"}
+                {count === 1 ? i18nT("boardCountOne") : i18nT("boardCountMany", { value0: count })}
               </p>
             ) : null}
           </div>
@@ -211,7 +211,7 @@ function BoardsPage() {
 
         {!firstRun ? (
           <div role="group" aria-label={i18nT("filterBoards")} data-board-filters="" data-touch-group="32" className="mb-5 flex flex-wrap items-center gap-2">
-            {OWNERS.map(([value, label]) => (
+            {OWNERS.map(([value, label, labelKey]) => (
               <button
                 key={label}
                 type="button"
@@ -221,7 +221,7 @@ function BoardsPage() {
                 {...ix("toggle", { tone: "neutral" })}
                 className={cn(CHIP, filter.owner === value && "bg-press text-ink")}
               >
-                {label}
+                {i18nT(labelKey, { defaultValue: label })}
               </button>
             ))}
             <span aria-hidden="true" className="mx-1 h-5 w-px bg-line" />
@@ -343,13 +343,14 @@ function BoardCard({
   const thumbUrl = thumbnailKey ? `${baseUrl}${BoardsGet.GetBoardAttachment}/${uuid}/${thumbnailKey}` : "";
   const [thumbFailed, setThumbFailed] = React.useState(false);
   const picture = !!thumbUrl && !thumbFailed;
+  const shownTitle = !title || title === "Untitled board" ? i18nT("untitledBoard") : title
   return (
     // A link, so a board opens from the keyboard and in a new tab, and is
     // fetched ahead.
     <Link
       href={href}
       data-board-uuid={uuid}
-      aria-label={`${title}${relative ? `, edited ${relative}` : ""}`}
+      aria-label={`${shownTitle}${relative ? `, ${i18nT("edited", { value0: relative })}` : ""}`}
       className="content-rise group/card hover-lift flex h-[188px] flex-col overflow-hidden rounded-xl bg-raised text-left shadow-e1 outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-sheet sm:h-[212px]"
       style={{ ["--i" as string]: index }}
     >
@@ -372,7 +373,7 @@ function BoardCard({
         </div>
       </div>
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-0.5 px-3.5">
-        <span className="truncate text-ui font-medium text-ink">{title}</span>
+        <span className="truncate text-ui font-medium text-ink">{shownTitle}</span>
         <span className="flex items-center gap-1.5 text-meta text-ink-3">
           <span className="min-w-0 flex-1 truncate">{relative ? i18nT("edited", { value0: (relative) }) : isPrivate ? i18nT("private") : i18nT("shared")}</span>
           {isPrivate ? <Lock className="size-3.5 shrink-0" aria-label={i18nT("private")} /> : <Users className="size-3.5 shrink-0" aria-label={i18nT("shared")} />}

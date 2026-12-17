@@ -107,7 +107,7 @@ export function MobileTopNavigationBarSecond() {
                 return i18nT("yourPosts")
 
             case "recordings":
-                return "Recordings"
+                return i18nT("meetingNotesNav")
             case "search":
                 return i18nT("search");
             case "project": {
@@ -126,7 +126,7 @@ export function MobileTopNavigationBarSecond() {
                 if (path.length < 6) {
 
                     if(path[4] == "recording") {
-                        return "Recordings"
+                        return i18nT("meetingNotesNav")
                     }
 
                     return i18nT("thread")
@@ -159,7 +159,7 @@ export function MobileTopNavigationBarSecond() {
                 break;
             case "board":
                 if (path.length < 4)
-                    return "Boards";
+                    return i18nT("whiteboardsNav");
                 if (path.length < 5)
                     return <MobileTopNavigationBarSecondBoard boardId={path[3]}/>;
                 break;
@@ -183,7 +183,7 @@ export function MobileTopNavigationBarSecond() {
                         return <PhoneConversationTitle kind="group" id={path[4]}/>
                     if (path.length < 7){
                         if(path[5] == "recording") {
-                            return "Recordings"
+                            return i18nT("meetingNotesNav")
                         }
                         return i18nT("thread")
 
@@ -194,7 +194,7 @@ export function MobileTopNavigationBarSecond() {
                 if (path.length < 6) {
 
                     if(path[4] == "recording") {
-                        return "Recordings"
+                        return i18nT("meetingNotesNav")
                     }
                     return i18nT("thread")
                 }

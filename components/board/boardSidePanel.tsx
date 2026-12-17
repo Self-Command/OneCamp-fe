@@ -17,6 +17,7 @@ import { useSheetMode } from "@/components/ui/overlayMode"
 import { Button } from "@/components/ui/button"
 import { X } from "@/lib/icons"
 import { cn } from "@/lib/utils/helpers/cn"
+import { useTranslation } from "@/lib/utils/i18n"
 
 /** What a panel marks itself with (data-frames-panel, data-tag-filter): on the sheet, or on the panel. */
 type Marks = { [mark: `data-${string}`]: string }
@@ -25,8 +26,12 @@ type Marks = { [mark: `data-${string}`]: string }
 export type SideWords = {
   /** Its heading, and its name to a screen reader. */
   name: string
+  /** The catalog key for `name`. */
+  nameKey?: string
   /** The computer's close button's name ("Close frames"). A sheet closes by its grabber, its scrim or Escape. */
   closeLabel: string
+  /** The catalog key for `closeLabel`. */
+  closeKey?: string
   /** The sheet's height: half for a long list, medium to fit what it holds. */
   detent?: SheetDetent
 } & Marks
@@ -34,13 +39,20 @@ export type SideWords = {
 /** The board's side panels, as one place says them: each panel's own words and its frame's (boardWorkbench). */
 export const SIDE_PANELS: Record<"find" | "frames" | "tagFilter" | "addWork" | "slides" | "layers", (editable?: boolean) => SideWords> = {
   // A board's layers (miro-03, components/board/layersPanel): a read-only list for those who can't edit.
-  layers: () => ({ name: "Layers", closeLabel: "Close layers", detent: "half", "data-layers-panel": "" }),
-  find: (editable) => ({ name: editable ? "Find and replace" : "Find on board", closeLabel: "Close find", detent: "half", "data-board-find": "" }),
-  frames: () => ({ name: "Frames", closeLabel: "Close frames", "data-frames-panel": "" }),
-  tagFilter: () => ({ name: "Filter by tag", closeLabel: "Close Filter by tag", detent: "medium", "data-tag-filter": "" }),
-  addWork: () => ({ name: "Add from OneCamp", closeLabel: "Close Add from OneCamp", detent: "half", "data-add-work": "" }),
+  layers: () => ({ name: "Layers", nameKey: "layers", closeLabel: "Close layers", closeKey: "panelCloseLayers", detent: "half", "data-layers-panel": "" }),
+  find: (editable) => ({
+    name: editable ? "Find and replace" : "Find on board",
+    nameKey: editable ? "findAndReplace" : "findOnBoard",
+    closeLabel: "Close find",
+    closeKey: "closeFind",
+    detent: "half",
+    "data-board-find": "",
+  }),
+  frames: () => ({ name: "Frames", nameKey: "frames", closeLabel: "Close frames", closeKey: "panelCloseFrames", "data-frames-panel": "" }),
+  tagFilter: () => ({ name: "Filter by tag", nameKey: "filterByTag", closeLabel: "Close Filter by tag", closeKey: "panelCloseFilterByTag", detent: "medium", "data-tag-filter": "" }),
+  addWork: () => ({ name: "Add from OneCamp", nameKey: "addFromOneCamp", closeLabel: "Close Add from OneCamp", closeKey: "panelCloseAddFromOneCamp", detent: "half", "data-add-work": "" }),
   // A board's frames as slides, while presenting or following (components/board/boardSlides).
-  slides: () => ({ name: "Slides", closeLabel: "Close slides", detent: "half", "data-slides-outline": "" }),
+  slides: () => ({ name: "Slides", nameKey: "slides", closeLabel: "Close slides", closeKey: "panelCloseSlides", detent: "half", "data-slides-outline": "" }),
 }
 
 /**
@@ -62,13 +74,16 @@ type Shell = SideWords & {
 }
 
 /** The side panel's shell: a panel's own (BoardSidePanel) or the frame its code comes into (BoardSideFrame). */
-export function SideShell({ name, closeLabel, count, foot, detent = "half", onClose, children, ...marks }: Shell) {
+export function SideShell({ name, nameKey, closeLabel, closeKey, count, foot, detent = "half", onClose, children, ...marks }: Shell) {
+  const { t: i18nT } = useTranslation()
+  const shownName = nameKey ? i18nT(nameKey, { defaultValue: name }) : name
+  const shownClose = closeKey ? i18nT(closeKey, { defaultValue: closeLabel }) : closeLabel
   const sheet = useSheetMode()
 
   if (sheet) {
     return (
       <Drawer open onOpenChange={(o) => !o && onClose()} detent={detent}>
-        <DrawerContent {...marks} header={<DrawerTitle asChild><p className="text-heading text-ink">{name}</p></DrawerTitle>} footer={foot || undefined}>
+        <DrawerContent {...marks} header={<DrawerTitle asChild><p className="text-heading text-ink">{shownName}</p></DrawerTitle>} footer={foot || undefined}>
           <div className={cn("px-2", foot ? "pb-2" : "pb-6")}>{children}</div>
         </DrawerContent>
       </Drawer>
@@ -77,7 +92,7 @@ export function SideShell({ name, closeLabel, count, foot, detent = "half", onCl
 
   return (
     <aside
-      aria-label={name}
+      aria-label={shownName}
       {...marks}
       data-board-chrome=""
       // Over the canvas's right: a slide shown on the board moves beside it (presentFrame's BOARD_SIDES).
@@ -85,9 +100,9 @@ export function SideShell({ name, closeLabel, count, foot, detent = "half", onCl
       className="content-float pointer-events-auto absolute right-3 top-16 z-30 flex max-h-[calc(100%-9rem)] w-[300px] flex-col rounded-xl bg-pop shadow-e3"
     >
       <header className="flex h-11 shrink-0 items-center gap-2 border-b border-line pl-3.5 pr-1.5">
-        <p className="flex-1 text-heading text-ink">{name}</p>
+        <p className="flex-1 text-heading text-ink">{shownName}</p>
         {count !== undefined && count > 0 && <span className="text-meta tabular-nums text-ink-3">{count}</span>}
-        <Button variant="ghost" size="icon" aria-label={closeLabel} onClick={onClose}>
+        <Button variant="ghost" size="icon" aria-label={shownClose} onClick={onClose}>
           <X />
         </Button>
       </header>

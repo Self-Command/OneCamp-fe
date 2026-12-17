@@ -24,11 +24,11 @@ export function MobileBoardCreateButton() {
     const createBoard = () => {
         if (isSubmitting) return;
         makeRequest<{ board_title: string; board_private: boolean }, BoardInfoInterface>({
-            payload: { board_title: "Untitled board", board_private: true },
+            payload: { board_title: i18nT("untitledBoard"), board_private: true },
             apiEndpoint: PostEndpointUrl.CreateBoard,
         }).then((res) => {
             if (res?.board_uuid) {
-                dispatch(addUserBoard({ board: { board_uuid: res.board_uuid, board_title: res.board_title || "Untitled board" } }));
+                dispatch(addUserBoard({ board: { board_uuid: res.board_uuid, board_title: res.board_title || i18nT("untitledBoard") } }));
                 router.push(`${app_board_path}/${res.board_uuid}`);
             }
         });

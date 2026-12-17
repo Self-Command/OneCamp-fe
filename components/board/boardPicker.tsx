@@ -32,24 +32,50 @@ import type { BoardListItem, BoardListResponse } from "@/types/board"
 
 export type BoardPurpose = "present" | "show"
 
-const PURPOSES: Record<BoardPurpose, { title: string; description: string; editable: boolean; search: string; none: string; noneMatch: string; noneHint: string }> = {
+const PURPOSES: Record<
+  BoardPurpose,
+  {
+    title: string
+    titleKey: string
+    description: string
+    descriptionKey: string
+    editable: boolean
+    search: string
+    searchKey: string
+    none: string
+    noneKey: string
+    noneMatchForKey: string
+    noneHint: string
+    noneHintKey: string
+  }
+> = {
   present: {
     title: "Present a board",
+    titleKey: "boardPickerPresentTitle",
     description: "Everyone in the call sees it on the stage.",
+    descriptionKey: "boardPickerPresentDesc",
     editable: true,
     search: "Search boards you can edit",
+    searchKey: "boardPickerPresentSearch",
     none: "No boards you can edit yet",
-    noneMatch: "No boards you can edit match",
+    noneKey: "boardPickerPresentNone",
+    noneMatchForKey: "boardPickerPresentNoneMatchFor",
     noneHint: "Make a new one to draw on together.",
+    noneHintKey: "boardPickerPresentNoneHint",
   },
   show: {
     title: "Show a whiteboard",
+    titleKey: "boardPickerShowTitle",
     description: "It stays live in the doc, for whoever can open the board.",
+    descriptionKey: "boardPickerShowDesc",
     editable: false,
     search: "Search boards",
+    searchKey: "boardPickerShowSearch",
     none: "No boards yet",
-    noneMatch: "No boards match",
+    noneKey: "boardPickerShowNone",
+    noneMatchForKey: "boardPickerShowNoneMatchFor",
     noneHint: "Boards you make or are added to show here.",
+    noneHintKey: "boardPickerShowNoneHint",
   },
 }
 
@@ -58,11 +84,12 @@ function BoardRow({ board, onPick }: { board: BoardListItem; onPick: (board: str
     const { t: i18nT } = useTranslation();
   
   const edited = useRelativeTime(board.board_updated_at ?? null)
+  const title = !board.board_title || board.board_title === "Untitled board" ? i18nT("untitledBoard") : board.board_title
   return (
-    <button type="button" onClick={() => onPick(board.board_uuid, board.board_title || "Untitled board")} {...ix("row")} className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-left">
+    <button type="button" onClick={() => onPick(board.board_uuid, title)} {...ix("row")} className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-left">
       <Presentation className="size-4 shrink-0 text-ink-3" aria-hidden />
       <span className="flex min-w-0 flex-col">
-        <span className="truncate text-ui font-medium text-ink">{board.board_title || i18nT("untitledBoard")}</span>
+        <span className="truncate text-ui font-medium text-ink">{title}</span>
         {edited ? <span className="text-meta text-ink-3">{i18nT("edited2")}{" "}{edited}</span> : null}
       </span>
     </button>
@@ -84,6 +111,14 @@ export default function BoardPicker({
     const { t: i18nT } = useTranslation();
   
   const words = PURPOSES[purpose]
+  const title = i18nT(words.titleKey, { defaultValue: words.title })
+  const description = i18nT(words.descriptionKey, { defaultValue: words.description })
+  const searchWords = i18nT(words.searchKey, { defaultValue: words.search })
+  const none = i18nT(words.noneKey, { defaultValue: words.none })
+  const noneHint = i18nT(words.noneHintKey, { defaultValue: words.noneHint })
+  const emptyTitle = term
+    ? i18nT(words.noneMatchForKey, { defaultValue: `${words.noneMatch} “${term}”`, value0: term })
+    : none
   const [search, setSearch] = React.useState("")
   const term = useDebounce(search, 350)
   const { data, isLoading, isError, mutate } = useFetch<BoardListResponse>(
@@ -104,8 +139,8 @@ export default function BoardPicker({
   }
   return (
     <ResponsiveDialog
-      title={words.title}
-      description={words.description}
+      title={title}
+      description={description}
       onClose={onClose}
       footer={
         <>
@@ -119,7 +154,7 @@ export default function BoardPicker({
         </>
       }
     >
-      <SearchInput value={search} onValueChange={setSearch} aria-label={words.search} placeholder={words.search} />
+      <SearchInput value={search} onValueChange={setSearch} aria-label={searchWords} placeholder={searchWords} />
       <div className="mt-3 flex max-h-[min(50vh,420px)] flex-col gap-0.5 overflow-y-auto">
         {isError ? (
           <ErrorState subject="your boards" subjectKey="errorLoadYourBoards" onRetry={() => void mutate()} compact />
@@ -127,8 +162,8 @@ export default function BoardPicker({
           <ListSkeleton rows={4} showAvatar={false} />
         ) : boards.length === 0 ? (
           <EmptyState
-            title={term ? `${words.noneMatch} “${term}”` : words.none}
-            description={words.noneHint}
+            title={emptyTitle}
+            description={noneHint}
             headingLevel={3}
           />
         ) : (

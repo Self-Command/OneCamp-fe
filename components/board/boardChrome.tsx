@@ -45,6 +45,7 @@ export function BoardName({
   const [editing, setEditing] = React.useState(false)
   const [draft, setDraft] = React.useState(title)
   const input = React.useRef<HTMLInputElement>(null)
+  const shownTitle = !title || title === "Untitled board" ? i18nT("untitledBoard") : title
   React.useEffect(() => {
     if (!editing) setDraft(title)
   }, [title, editing])
@@ -54,12 +55,12 @@ export function BoardName({
 
   const commit = () => {
     setEditing(false)
-    const next = draft.trim() || "Untitled board"
+    const next = draft.trim() || i18nT("untitledBoard")
     if (next !== title) onRename(next)
   }
 
   if (!editable) {
-    return <span className="max-w-[240px] truncate px-1.5 text-ui font-medium">{title || i18nT("untitledBoard")}</span>
+    return <span className="max-w-[240px] truncate px-1.5 text-ui font-medium">{shownTitle}</span>
   }
   if (editing) {
     return (
@@ -86,10 +87,10 @@ export function BoardName({
       type="button"
       onClick={() => setEditing(true)}
       title={i18nT("rename")}
-      aria-label={i18nT("rename2", { value0: (title || i18nT("rename2UntitledBoard")) })}
+      aria-label={i18nT("rename2", { value0: shownTitle })}
       className="h-7 max-w-[240px] truncate rounded-lg px-1.5 text-ui font-medium text-ink outline-none transition-colors hover:bg-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand"
     >
-      {title || i18nT("untitledBoard")}
+      {shownTitle}
     </button>
   )
 }

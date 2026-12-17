@@ -48,19 +48,41 @@ export function boardsHref(f: BoardFilter, current = ""): string {
 
 export const isFiltered = (f: BoardFilter) => !!(f.owner || f.project || f.team)
 
+type Word = (key: string, options?: { defaultValue?: string; value0?: string | number }) => string
+const say = (translate: Word | undefined, key: string, english: string, value0?: string | number) =>
+  translate ? translate(key, { defaultValue: english, value0 }) : english
+
 /** What an empty list says under `f`; `place` names its project or team. */
-export function emptyCopy(f: BoardFilter, place = ""): { title: string; description: string } {
+export function emptyCopy(f: BoardFilter, place = "", translate?: Word): { title: string; description: string } {
   if (f.project || f.team) {
-    const where = f.project ? place || "this project" : `${place || "this team"}'s projects`
+    const where = f.project
+      ? place || say(translate, "boardThisProject", "this project")
+      : say(translate, "boardTeamProjects", `${place || "this team"}'s projects`, place || say(translate, "boardThisTeam", "this team"))
     return {
-      title: f.owner === "mine" ? `None of your boards are linked to ${where} yet.` : f.owner === "shared" ? `Nothing shared with you is linked to ${where} yet.` : `No boards linked to ${where} yet.`,
-      description: `To link one, open ${f.project ? "the project's" : "a project's"} Attachments tab and choose Link a doc or board.`,
+      title:
+        f.owner === "mine"
+          ? say(translate, "boardEmptyLinkedMine", `None of your boards are linked to ${where} yet.`, where)
+          : f.owner === "shared"
+            ? say(translate, "boardEmptyLinkedShared", `Nothing shared with you is linked to ${where} yet.`, where)
+            : say(translate, "boardEmptyLinkedAny", `No boards linked to ${where} yet.`, where),
+      description: f.project
+        ? say(translate, "boardEmptyLinkHintProject", "To link one, open the project's Attachments tab and choose Link a doc or board.")
+        : say(translate, "boardEmptyLinkHintTeam", "To link one, open a project's Attachments tab and choose Link a doc or board."),
     }
   }
   return f.owner === "shared"
-    ? { title: "Nothing shared with you yet.", description: "Boards someone shares with you, or with the whole workspace, show here." }
-    : { title: "No boards of yours yet.", description: "Boards you make show here." }
+    ? {
+        title: say(translate, "boardEmptySharedTitle", "Nothing shared with you yet."),
+        description: say(translate, "boardEmptySharedDesc", "Boards someone shares with you, or with the whole workspace, show here."),
+      }
+    : {
+        title: say(translate, "boardEmptyMineTitle", "No boards of yours yet."),
+        description: say(translate, "boardEmptyMineDesc", "Boards you make show here."),
+      }
 }
 
 /** Why a filter was let go: its project or team isn't there, or isn't the viewer's. */
-export const unavailableLine = (f: BoardFilter) => (f.team ? "That team isn't available." : "That project isn't available.")
+export const unavailableLine = (f: BoardFilter, translate?: Word) =>
+  f.team
+    ? say(translate, "boardFilterTeamUnavailable", "That team isn't available.")
+    : say(translate, "boardFilterProjectUnavailable", "That project isn't available.")

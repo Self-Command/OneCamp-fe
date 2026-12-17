@@ -5,8 +5,10 @@
 
 import * as React from 'react'
 import { shortDate } from '@/lib/utils/date/shortDate'
+import { useTranslation } from '@/lib/utils/i18n'
 
 export function useRelativeTime(date: Date | string | null) {
+  const { t: i18nT } = useTranslation()
   const [relative, setRelative] = React.useState<string>('')
 
   const compute = React.useCallback((d: Date | string | null) => {
@@ -19,17 +21,17 @@ export function useRelativeTime(date: Date | string | null) {
     const diffHour = Math.floor(diffMin / 60)
     const diffDay = Math.floor(diffHour / 24)
 
-    if (diffSec < 10) return 'Just now'
-    if (diffSec < 60) return `${diffSec}s ago`
-    if (diffMin < 2) return '1 min ago'
-    if (diffMin < 60) return `${diffMin} min ago`
-    if (diffHour < 2) return '1 hour ago'
-    if (diffHour < 24) return `${diffHour} hours ago`
-    if (diffDay < 2) return 'Yesterday'
-    if (diffDay < 7) return `${diffDay} days ago`
+    if (diffSec < 10) return i18nT('justNow2', { defaultValue: 'Just now' })
+    if (diffSec < 60) return i18nT('relativeSecondsAgo', { defaultValue: `${diffSec}s ago`, value0: diffSec })
+    if (diffMin < 2) return i18nT('relativeOneMinuteAgo', { defaultValue: '1 min ago' })
+    if (diffMin < 60) return i18nT('relativeMinutesAgo', { defaultValue: `${diffMin} min ago`, value0: diffMin })
+    if (diffHour < 2) return i18nT('relativeOneHourAgo', { defaultValue: '1 hour ago' })
+    if (diffHour < 24) return i18nT('relativeHoursAgo', { defaultValue: `${diffHour} hours ago`, value0: diffHour })
+    if (diffDay < 2) return i18nT('yesterday', { defaultValue: 'Yesterday' })
+    if (diffDay < 7) return i18nT('relativeDaysAgo', { defaultValue: `${diffDay} days ago`, value0: diffDay })
 
     return shortDate(then, now)
-  }, [])
+  }, [i18nT])
 
   React.useEffect(() => {
     setRelative(compute(date))

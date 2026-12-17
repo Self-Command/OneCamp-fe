@@ -29,13 +29,21 @@ export function placeRows(places: readonly (Place | null | undefined)[], path: r
     const page = p && PAGES[p.resource_kind]
     if (page === undefined || !p || (!page && !p.href)) continue
     const doc = p.resource_kind === "doc"
-    const fallback = p.title
-      ? undefined
-      : doc
-        ? { title: "Untitled", titleKey: "untitled" }
-        : page
-          ? { title: "Untitled board", titleKey: "untitledBoard" }
-          : { title: "Saved view", titleKey: "savedView" }
+    const board = p.resource_kind === "board"
+    const defaultTitleKey =
+      doc && (!p.title || p.title === "Untitled")
+        ? "untitled"
+        : board && (!p.title || p.title === "Untitled board")
+          ? "untitledBoard"
+          : !page && (!p.title || p.title === "Saved view")
+            ? "savedView"
+            : undefined
+    const fallback = defaultTitleKey
+      ? {
+          title: p.title || (doc ? "Untitled" : page ? "Untitled board" : "Saved view"),
+          titleKey: defaultTitleKey,
+        }
+      : undefined
     // A doc's icon, for the lists that name a doc without it (lib/docLook).
     if (doc) rememberDocIcon(p.resource_uuid, p.icon)
     rows.push({

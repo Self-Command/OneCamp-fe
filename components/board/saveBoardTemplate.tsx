@@ -29,7 +29,7 @@ export default function SaveBoardTemplate({ api, title, onClose }: { api: Excali
     const { t: i18nT } = useTranslation();
   
   const { toast } = useToast()
-  const [name, setName] = React.useState(title.trim() || "Untitled board")
+  const [name, setName] = React.useState(title.trim() || i18nT("untitledBoard"))
   const [description, setDescription] = React.useState("")
   const [busy, setBusy] = React.useState(false)
   const [error, setError] = React.useState("")
@@ -38,13 +38,18 @@ export default function SaveBoardTemplate({ api, title, onClose }: { api: Excali
   const [scene, setScene] = React.useState(() => outwardNow<CopyableElement>(api))
   React.useEffect(() => {
     if (scene) return
-    outwardScene<CopyableElement>(api).then(setScene, () => setError("The board couldn't be read just now. Try again in a moment."))
+    outwardScene<CopyableElement>(api).then(setScene, () => setError(i18nT("boardCouldntBeRead")))
   }, [api, scene])
   const elements = React.useMemo(() => templateElements(scene ?? []), [scene])
   const pictures = !!scene?.some((e) => e.type === "image" && !e.isDeleted)
   // Held notes stay out of the template; the count says so, as Make tasks does.
   const held = scene ? heldNoteCount(scene) : 0
-  const heldLine = held > 0 ? ` ${held.toLocaleString()} private ${held === 1 ? "note stays" : "notes stay"} out until the round ends.` : ""
+  const heldLine = held > 0
+    ? i18nT(held === 1 ? "boardPrivateNoteStays" : "boardPrivateNotesStay", {
+        defaultValue: ` ${held.toLocaleString()} private ${held === 1 ? "note stays" : "notes stay"} out until the round ends.`,
+        value0: held.toLocaleString(),
+      })
+    : ""
   // What the board weighs is read once; a name typed adds only its own bytes
   // (the payload with an empty title, its two quotes taken back).
   const boardBytes = React.useMemo(() => boardTemplatePayload("", elements).bytes - 2, [elements])

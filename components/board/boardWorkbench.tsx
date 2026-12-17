@@ -66,6 +66,7 @@ const BoardExport = dynamic(() => import("@/components/board/boardExport"), { ss
 // shape while its code comes, at 10 s the slow line with Try again, or a failure (lib/lazy/lazyPanel). Board options
 // warms the chunks it lists as it opens (lib/loadChunk), so a panel drawn after finds its code in, or on its way.
 const PANEL = "this panel"
+const PANEL_KEY = "boardSidePanel"
 const SIDE_CODE = {
   frames: () => import("@/components/board/framesPanel").then((m) => m.default),
   tagFilter: () => import("@/components/board/tagFilterPanel").then((m) => m.default),
@@ -73,11 +74,11 @@ const SIDE_CODE = {
   find: () => import("@/components/board/findPanel").then((m) => m.default),
   layers: () => import("@/components/board/layersPanel").then((m) => m.default),
 }
-const FramesPanel = lazyPanel(SIDE_CODE.frames, PANEL, SidePanelShape)
-const TagFilterPanel = lazyPanel(SIDE_CODE.tagFilter, PANEL, SidePanelShape)
-const AddWorkPanel = lazyPanel(SIDE_CODE.addWork, PANEL, SidePanelShape)
-const FindPanel = lazyPanel(SIDE_CODE.find, PANEL, SidePanelShape)
-const LayersPanel = lazyPanel(SIDE_CODE.layers, PANEL, SidePanelShape)
+const FramesPanel = lazyPanel(SIDE_CODE.frames, PANEL, SidePanelShape, PANEL_KEY)
+const TagFilterPanel = lazyPanel(SIDE_CODE.tagFilter, PANEL, SidePanelShape, PANEL_KEY)
+const AddWorkPanel = lazyPanel(SIDE_CODE.addWork, PANEL, SidePanelShape, PANEL_KEY)
+const FindPanel = lazyPanel(SIDE_CODE.find, PANEL, SidePanelShape, PANEL_KEY)
+const LayersPanel = lazyPanel(SIDE_CODE.layers, PANEL, SidePanelShape, PANEL_KEY)
 // Protected objects (miro-44): their badges, and Protect in a selection's bar, one chunk for a board that has a
 // protected object or a reader who may protect.
 const ProtectedLayer = lazyPiece(() => import("@/components/board/protectedLayer"))
@@ -453,10 +454,10 @@ export default function BoardWorkbench({
   React.useEffect(() => {
     if ((command?.kind !== "star" && command?.kind !== "unstar") || !dispatch) return
     const name = title.trim()
-    const place = starOf("board", boardId, name || "Untitled board", `${app_board_path}/${boardId}`)
-    const named = name ? `“${name}”` : "this board"
-    if (command.kind === "star") void star(dispatch, place, `Couldn't star ${named}`)
-    else void unstar(dispatch, boardId, place, `Couldn't remove ${named} from starred`)
+    const place = starOf("board", boardId, name || i18nT("untitledBoard"), `${app_board_path}/${boardId}`)
+    const named = name ? `“${name}”` : i18nT("boardThisBoard")
+    if (command.kind === "star") void star(dispatch, place, i18nT("boardCantStar", { defaultValue: `Couldn't star ${named}`, value0: named }))
+    else void unstar(dispatch, boardId, place, i18nT("boardCantRemoveStarred", { defaultValue: `Couldn't remove ${named} from starred`, value0: named }))
     // Once a press: the name and board then, not each change of them after.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [command])
@@ -516,7 +517,7 @@ export default function BoardWorkbench({
       if (team) {
         // The workspace's own (the Templates page, or the boards list's picker).
         layTeamTemplate(api, team).catch(() =>
-          toast({ variant: "destructive", title: "The template couldn't be laid on the board", description: "It may have been removed. Choose another from Templates." }),
+          toast({ variant: "destructive", title: i18nT("boardTemplateCantBeLaid"), description: i18nT("boardTemplateCantBeLaidDesc") }),
         )
       } else {
         // One of the five, or any of the library (loaded for it).
@@ -543,7 +544,7 @@ export default function BoardWorkbench({
             return
           }
           // News, not a success: without a tone the toaster drew a green check for something gone.
-          toast({ title: "That's no longer on the board", description: "It may have been deleted.", tone: "info" })
+          toast({ title: i18nT("boardPlaceNoLonger"), description: i18nT("boardPlaceDeleted"), tone: "info" })
           // Never empty canvas: frame the drawing, as a visit without the link would.
           if (firstVisit) frameDrawing(api)
         },

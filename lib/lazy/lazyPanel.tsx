@@ -21,17 +21,22 @@ import { SLOW_LINE } from "@/lib/http/slowLine"
  * Its host's PanelFrame draws around all three (the right panel's header,
  * with Close live), so the placeholder is only what goes under it.
  */
-export function lazyPanel<P extends object>(load: () => Promise<React.ComponentType<P>>, subject: string, placeholder: React.ComponentType<P> = Nothing): React.FC<P> {
+export function lazyPanel<P extends object>(
+  load: () => Promise<React.ComponentType<P>>,
+  subject: string,
+  placeholder: React.ComponentType<P> = Nothing,
+  subjectKey?: string,
+): React.FC<P> {
   const Placeholder = placeholder
   // lazyPart draws this only while the code comes, so its count is the wait's. The slow wait lives here, not in
   // lazyPart, which guest and public pages share: only the shell's panels say it.
   function Coming(props: P) {
     const [slow, again] = useSlowAfter(true)
-    return <Framed busy={!slow}>{slow ? <ErrorState className="h-full" subject={subject} onRetry={again} detail={SLOW_LINE} /> : <Placeholder {...props} />}</Framed>
+    return <Framed busy={!slow}>{slow ? <ErrorState className="h-full" subject={subject} subjectKey={subjectKey} onRetry={again} detail={SLOW_LINE} /> : <Placeholder {...props} />}</Framed>
   }
   return lazyPart<P>(load, {
     placeholder: Coming,
-    failed: ({ retry }) => <Framed busy={false}><ErrorState className="h-full" subject={subject} onRetry={retry} /></Framed>,
+    failed: ({ retry }) => <Framed busy={false}><ErrorState className="h-full" subject={subject} subjectKey={subjectKey} onRetry={retry} /></Framed>,
   }).Part
 }
 
