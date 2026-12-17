@@ -17,6 +17,15 @@ import { cn } from "@/lib/utils/helpers/cn"
 
 /** What a card's kind is called, as the chips call it (boardCard.test holds them to lib/liveEntity's nouns). */
 export const CARD_NOUNS: Readonly<Record<string, string>> = { task: "task", doc: "page", project: "project" }
+const CARD_NOUN_KEYS: Readonly<Record<string, string>> = {
+  board: "nounBoard",
+  doc: "nounPage",
+  task: "nounTask",
+  project: "nounProject",
+  person: "nounPerson",
+  date: "nounDate",
+  item: "nounItem",
+}
 
 /**
  * Where the pointer is with a card, as Excalidraw keeps it: over its middle ("hover": a click there lets the card's
@@ -93,7 +102,7 @@ export function EmbedFrame({ embed }: { embed: Extract<NonNullable<BoardEmbed>, 
 export function ShutCard({ kind }: { kind: string }) {
     const { t: i18nT } = useTranslation();
   
-  const noun = CARD_NOUNS[kind] ?? "item"
+  const noun = i18nT(CARD_NOUN_KEYS[kind] ?? "nounItem", { defaultValue: CARD_NOUNS[kind] ?? "item" })
   return (
     <CardShell kind={kind} state="shut" label={i18nT("aOneCamp", { value0: (noun) })}>
       <span className="flex items-center gap-1.5 text-meta text-ink-3">

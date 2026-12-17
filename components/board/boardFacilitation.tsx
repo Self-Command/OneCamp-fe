@@ -320,14 +320,17 @@ export default function BoardFacilitation({ provider, api, user, editable, hereK
   const stopTimer = () => setShared(TIMER_KEY, null)
   const paused = timer?.pausedLeftMs !== undefined
   const timerChoices = TIMER_MINUTES.map((m) => ({ label: i18nT("min2", { value0: (m) }), onPick: () => startTimer(m) }))
-  const voteChoices = VOTES_EACH.map((n) => ({ label: `${n} ${n === 1 ? "vote" : "votes"}`, onPick: () => startVoting(n) }))
+  const voteChoices = VOTES_EACH.map((n) => ({
+    label: n === 1 ? i18nT("voteCountOne") : i18nT("voteCountMany", { value0: n }),
+    onPick: () => startVoting(n),
+  }))
   const textOf = (id: string) => notes.find((n) => n.id === id)?.text ?? ""
 
   if (presenting) {
     segments.push(
       <Segment key="presenting" tone="about-you" fit={compact}>
         <Presentation className="size-4 shrink-0" aria-hidden />
-        <span className="shrink-0">{compact ? "Presenting" : i18nT("youRePresenting")}</span>
+        <span className="shrink-0">{compact ? i18nT("presentingCompact") : i18nT("youRePresenting")}</span>
         {!compact && (
           <SegmentButton aria-expanded={outline} onClick={() => setOutline((o) => !o)}>
             {i18nT("slides")}</SegmentButton>
@@ -350,9 +353,9 @@ export default function BoardFacilitation({ provider, api, user, editable, hereK
             <span className="sr-only">{i18nT("isPresenting2")}</span>
           </>
         ) : presenter ? (
-          <NamedState before="Following" name={name} />
+          <NamedState before={i18nT("following2")} name={name} />
         ) : (
-          <NamedState name={name} after="is presenting" />
+          <NamedState name={name} after={i18nT("isPresenting2")} />
         )}
         {held && <span className={forms.presenter === "icon" || forms.presenter === "name" ? "sr-only" : "shrink-0 text-ink-3"}>{i18nT("held2")}</span>}
         {!compact &&
@@ -371,7 +374,7 @@ export default function BoardFacilitation({ provider, api, user, editable, hereK
         {compact && <Vote className="size-4 shrink-0 text-ink-3" aria-hidden />}
         {!editable ? (
           forms.voting === "full" ? (
-            <NamedState name={voting.byName} after="started voting" className="text-ink-2" />
+            <NamedState name={voting.byName} after={i18nT("startedVotingSuffix")} className="text-ink-2" />
           ) : (
             <>
               {forms.voting === "word" && (
@@ -418,14 +421,14 @@ export default function BoardFacilitation({ provider, api, user, editable, hereK
   const tie = results.length > 1 && results[0].count === results[1].count
   const leader = !compact && !tie && results.length > 0 ? textOf(results[0].id) : null
   const resultsLabel = compact ? (
-    "Results"
+    i18nT("results3")
   ) : tie ? (
-    "Results: a tie at the top"
+    i18nT("resultsTie")
   ) : leader !== null ? (
     <>
       {i18nT("results2")}<BarName name={leader} className="max-w-[12rem]" />{i18nT("leads")}</>
   ) : (
-    "Results"
+    i18nT("results3")
   )
   if (voting?.closedAt) {
     const closed = voting.id
@@ -506,7 +509,7 @@ export default function BoardFacilitation({ provider, api, user, editable, hereK
   }
 
   if (privateRound) {
-    const by = privateRound.byId === user.id ? "you" : privateRound.byName
+    const by = privateRound.byId === user.id ? i18nT("youLower") : privateRound.byName
     segments.push(
       <Segment key="private" fit={compact}>
         <EyeOff className="size-4 shrink-0" aria-hidden />
@@ -515,7 +518,7 @@ export default function BoardFacilitation({ provider, api, user, editable, hereK
             {i18nT("private")}<span className="sr-only">{i18nT("modeStartedBy", { value0: (by) })}</span>
           </span>
         ) : (
-          <NamedState before="Private mode · started by" name={by} />
+          <NamedState before={i18nT("privateModeStartedBy")} name={by} />
         )}
         {!compact && editable && <SegmentButton onClick={endPrivate}>{i18nT("end")}</SegmentButton>}
       </Segment>,
@@ -543,7 +546,7 @@ export default function BoardFacilitation({ provider, api, user, editable, hereK
         {bring && (
           <SegmentButton onClick={bring} aria-label={isMobile ? i18nT("bringEveryoneHere") : undefined}>
             <Users className="size-3.5" aria-hidden />
-            {startIcon("bring") ? null : isMobile ? "Bring" : i18nT("bringEveryoneHere")}
+            {startIcon("bring") ? null : isMobile ? i18nT("bringShort") : i18nT("bringEveryoneHere")}
           </SegmentButton>
         )}
       </Segment>,
@@ -724,7 +727,7 @@ export default function BoardFacilitation({ provider, api, user, editable, hereK
                 // A finger's 44 px around the 22 px chip (app/phone.css F3).
                 data-touch-target=""
                 aria-pressed={mine}
-                aria-label={`${mine ? "Take back your vote for" : "Vote for"} ${n.text}`}
+                aria-label={mine ? i18nT("takeBackVoteFor", { value0: n.text }) : i18nT("voteFor", { value0: n.text })}
                 title={mine ? i18nT("takeYourVoteBack") : i18nT("vote")}
                 className={cn(
                   "pointer-events-auto absolute flex size-[22px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-[11px] shadow-e2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand",

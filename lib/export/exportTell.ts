@@ -14,9 +14,13 @@ export const EXPORT_NOT_RECORDED = "The export couldn't be recorded, so no file 
  * says why, such as too many exports in a few minutes), or EXPORT_NOT_RECORDED
  * for no answer or a server fault. Pure.
  */
-export function tellRefusal(error: unknown): string {
+export function tellRefusal(
+  error: unknown,
+  t?: (key: string, options?: { defaultValue?: string }) => string,
+): string {
   const res = (error as { response?: { status?: number; data?: { msg?: unknown } } } | null)?.response
   const status = res?.status ?? 0
   const msg = res?.data?.msg
-  return status >= 400 && status < 500 && typeof msg === "string" && saysWhy(msg, status) ? msg.trim() : EXPORT_NOT_RECORDED
+  if (status >= 400 && status < 500 && typeof msg === "string" && saysWhy(msg, status)) return msg.trim()
+  return typeof t === "function" ? t("exportNotRecorded", { defaultValue: EXPORT_NOT_RECORDED }) : EXPORT_NOT_RECORDED
 }

@@ -538,7 +538,12 @@ function BoardCanvas({
           if (exceedsUploadLimit(approxBytes, clientConfig.upload_limit_bytes)) {
             toast({
               title: i18nT("imageTooLarge"),
-              description: uploadLimitMessage(approxBytes, clientConfig.upload_limit_mb),
+              description: uploadLimitMessage(approxBytes, clientConfig.upload_limit_mb, undefined, {
+                named: (label, size, limitMb) =>
+                  i18nT("uploadLimitNamed", { value0: label, value1: size, value2: limitMb }),
+                unnamed: (size, limitMb) =>
+                  i18nT("uploadLimitUnnamed", { value0: size, value1: limitMb }),
+              }),
               variant: "destructive",
             })
             // Keep it marked seen so we don't retry on every change.

@@ -14,8 +14,17 @@ import { EXPORT_FAILED, EXPORT_REFUSED_TITLE, recordBoardExport, type BoardExpor
  * The board as an .excalidraw file named after it ("Board" when no name is
  * known), its pictures read into it so it opens anywhere. What's said of it.
  */
-export async function saveBoardFile(api: ExcalidrawImperativeAPI, title: string): Promise<string> {
-  const name = exportFileName(title || "Board")
+export async function saveBoardFile(
+  api: ExcalidrawImperativeAPI,
+  title: string,
+  t?: (key: string, options?: { defaultValue?: string; value0?: string | number; value1?: string | number }) => string,
+): Promise<string> {
+  const say = (
+    key: string,
+    english: string,
+    values: { value0?: string | number; value1?: string | number } = {},
+  ) => (typeof t === "function" ? t(key, { defaultValue: english, ...values }) : english)
+  const name = exportFileName(title || say("board", "Board"))
   const elements = api.getSceneElements() as unknown as ExportElement[]
   const excalidraw = await import("@excalidraw/excalidraw")
   const files: Record<string, unknown> = {}
@@ -29,7 +38,17 @@ export async function saveBoardFile(api: ExcalidrawImperativeAPI, title: string)
   }
   const json = excalidraw.serializeAsJSON(api.getSceneElements(), api.getAppState(), files as never, "local")
   downloadFile(`${name}.excalidraw`, json, "application/vnd.excalidraw+json")
-  return missing > 0 ? `Saved as ${name}.excalidraw, without ${missing} ${missing === 1 ? "picture" : "pictures"} that couldn't be read` : `Saved as ${name}.excalidraw`
+  const file = `${name}.excalidraw`
+  if (missing > 0) {
+    return missing === 1
+      ? say("exportSavedFileMissingOne", "Saved as {{value0}}, without 1 picture that couldn't be read", { value0: file })
+      : say(
+          "exportSavedFileMissingMany",
+          `Saved as ${file}, without ${missing} pictures that couldn't be read`,
+          { value0: file, value1: missing },
+        )
+  }
+  return say("exportSavedFile", "Saved as {{value0}}", { value0: file })
 }
 
 /**
@@ -47,18 +66,21 @@ export async function runBoardExport({
   boardId,
   toast,
   made,
+  t,
 }: {
   format: BoardExportFormat
   make: () => Promise<string | null>
   boardId: string
   toast: ReturnType<typeof useToast>["toast"]
   made?: () => void
+  t?: (key: string, options?: { defaultValue?: string }) => string
 }): Promise<boolean> {
+  const say = (key: string, english: string) => (typeof t === "function" ? t(key, { defaultValue: english }) : english)
   if (format !== "picture") {
     try {
-      await recordBoardExport(boardId, format)
+      await recordBoardExport(boardId, format, t)
     } catch (err) {
-      toast({ variant: "destructive", title: EXPORT_REFUSED_TITLE, description: (err as Error).message })
+      toast({ variant: "destructive", title: say("boardExportRefusedTitle", EXPORT_REFUSED_TITLE), description: (err as Error).message })
       return false
     }
   }
@@ -68,7 +90,11 @@ export async function runBoardExport({
     if (said) toast({ title: said })
     return true
   } catch {
-    toast({ variant: "destructive", ...EXPORT_FAILED })
+    toast({
+      variant: "destructive",
+      title: say("boardExportFailedTitle", EXPORT_FAILED.title),
+      description: say("boardExportFailedDesc", EXPORT_FAILED.description),
+    })
     return false
   }
 }

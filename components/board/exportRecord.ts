@@ -4,6 +4,7 @@ import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types"
 // already (boardExcalidraw -> adminHosts -> unfurlService), so they add no module to it (main's ruling, 2 Nov).
 import axiosInstance from "@/lib/axiosInstance"
 import { toast } from "@/hooks/use-toast"
+import { useTranslation } from "@/lib/utils/i18n"
 import { BoardExportRoutes } from "@/services/endpoints/boards.exports"
 import { tellRefusal } from "@/lib/export/exportTell"
 
@@ -21,12 +22,16 @@ export const EXPORT_REFUSED_TITLE = "The board wasn't exported"
  * log can't record isn't made (V-363), as a doc's isn't (lib/export/exportDoc). A refusal throws its words: the
  * server's for too many exports in a few minutes (429), or that the export couldn't be recorded.
  */
-export async function recordBoardExport(boardId: string, format: BoardExportFormat): Promise<void> {
+export async function recordBoardExport(
+  boardId: string,
+  format: BoardExportFormat,
+  t?: (key: string, options?: { defaultValue?: string }) => string,
+): Promise<void> {
   if (!boardId) return
   try {
     await axiosInstance.post(BoardExportRoutes.RecordBoardExport, { board_uuid: boardId, format }, { suppressErrorToast: true })
   } catch (err) {
-    throw new Error(tellRefusal(err))
+    throw new Error(tellRefusal(err, t))
   }
 }
 
@@ -72,6 +77,7 @@ const imageDialogOpen = (state: { openDialog?: { name?: string } | null }) => st
  * board's page and a call's stage). A guest's viewer has no account to tell the log with.
  */
 export function useBoardExportTrail(api: ExcalidrawImperativeAPI | null, boardId: string): void {
+  const { t: i18nT } = useTranslation()
   // Read at each export, so a canvas that comes to show another board tells that one.
   const board = React.useRef(boardId)
   board.current = boardId
@@ -93,14 +99,14 @@ export function useBoardExportTrail(api: ExcalidrawImperativeAPI | null, boardId
       }
       e.preventDefault()
       e.stopImmediatePropagation()
-      recordBoardExport(board.current, "picture").then(
+      recordBoardExport(board.current, "picture", i18nT).then(
         () => {
           if (!button.isConnected) return
           passing = button
           button.click()
           passing = null
         },
-        (err: Error) => toast({ variant: "destructive", title: EXPORT_REFUSED_TITLE, description: err.message }),
+        (err: Error) => toast({ variant: "destructive", title: i18nT("boardExportRefusedTitle"), description: err.message }),
       )
     }
     // Excalidraw portals its dialogs to the body, so the presses are heard on the document, and only while this
@@ -122,8 +128,22 @@ export function useBoardExportTrail(api: ExcalidrawImperativeAPI | null, boardId
     const save = () => {
       const boardId = board.current
       import("@/components/board/exportRun")
-        .then((m) => m.runBoardExport({ format: "file", make: () => m.saveBoardFile(api, tabBoardName(boardId)), boardId, toast }))
-        .catch(() => toast({ variant: "destructive", ...EXPORT_FAILED }))
+        .then((m) =>
+          m.runBoardExport({
+            format: "file",
+            make: () => m.saveBoardFile(api, tabBoardName(boardId), i18nT),
+            boardId,
+            toast,
+            t: i18nT,
+          }),
+        )
+        .catch(() =>
+          toast({
+            variant: "destructive",
+            title: i18nT("boardExportFailedTitle"),
+            description: i18nT("boardExportFailedDesc"),
+          }),
+        )
       return false as const
     }
     for (const [name, keyTest] of Object.entries(SAVES)) {
@@ -133,5 +153,5 @@ export function useBoardExportTrail(api: ExcalidrawImperativeAPI | null, boardId
       stop()
       watch(false)
     }
-  }, [api])
+  }, [api, i18nT])
 }

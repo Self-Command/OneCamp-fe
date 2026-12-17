@@ -180,7 +180,11 @@ export default function AddWorkPanel({ api, onClose, reads }: { api: ExcalidrawI
   } else {
     const name = project.project_name || i18nT("thisProject")
     const open = COLUMNS.filter((c) => OPEN.has(c.status))
-      .map((c) => ({ label: c.label, picks: tasksIn(tasks.board, c.key).flatMap((t) => workOfTask(t, origin) ?? []) }))
+      .map((c) => ({
+        status: c.status,
+        label: c.label,
+        picks: tasksIn(tasks.board, c.key).flatMap((t) => workOfTask(t, origin) ?? []),
+      }))
       .filter((c) => c.picks.length > 0)
     body = (
       <section aria-label={i18nT("sOpenTasks2", { value0: (name) })}>

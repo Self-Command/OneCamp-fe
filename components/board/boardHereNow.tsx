@@ -21,6 +21,7 @@
 // Here now's queue, and rise in a layer drawn here.
 
 import * as React from "react"
+import { useTranslation } from "@/lib/utils/i18n"
 import type { HocuspocusProvider } from "@hocuspocus/provider"
 import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types"
 import { setPresenceControl } from "@/components/docEditor/presence/control"
@@ -40,7 +41,8 @@ import { useToast } from "@/hooks/use-toast"
 
 type Change = { added: number[]; updated: number[]; removed: number[] }
 
-const nameOf = (leader: FollowLeader) => leader.name || "them"
+const nameOf = (leader: FollowLeader, t?: (key: string, options?: { defaultValue?: string }) => string) =>
+  leader.name || (typeof t === "function" ? t("them", { defaultValue: "them" }) : "them")
 
 /**
  * Here now's Jump to and Follow for everyone on a board, and the following
@@ -49,6 +51,7 @@ const nameOf = (leader: FollowLeader) => leader.name || "them"
  * the collaboration's sync; what was there at the first one is never news.
  */
 export function BoardHereNow({ provider, api, boardId, host, editable = false, synced }: { provider: HocuspocusProvider; api: ExcalidrawImperativeAPI | null; boardId: string; host: HTMLElement | null; editable?: boolean; synced: boolean }) {
+  const { t: i18nT } = useTranslation()
   const awareness = provider.awareness
   const key = boardBusOf(boardId).key
 
@@ -94,12 +97,12 @@ export function BoardHereNow({ provider, api, boardId, host, editable = false, s
     if (!followed || !awareness) return
     const { client, leader } = followed
     const onChange = ({ updated, removed }: Change) => {
-      if (removed.includes(client)) stop(`${nameOf(leader)} left the board, so you're no longer following them`)
+      if (removed.includes(client)) stop(i18nT("followedLeftBoard", { value0: nameOf(leader, i18nT) }))
       else if (updated.includes(client)) show(client, true)
     }
     awareness.on("change", onChange)
     // This person moving the board themselves ends it: a press or a scroll on its canvas.
-    const stopped = () => stop(`Stopped following ${nameOf(leader)}`)
+    const stopped = () => stop(i18nT("stoppedFollowingUser", { value0: nameOf(leader, i18nT) }))
     const board = host?.querySelector(".excalidraw") ?? null
     board?.addEventListener("wheel", stopped, { passive: true })
     board?.addEventListener("pointerdown", stopped)
@@ -111,7 +114,7 @@ export function BoardHereNow({ provider, api, boardId, host, editable = false, s
       board?.removeEventListener("pointerdown", stopped)
       stopEscape()
     }
-  }, [followed, awareness, show, host, stop])
+  }, [followed, awareness, show, host, stop, i18nT])
 
   // This tab says whom it follows, so that tab says what it shows (presence/people); and says it no more after.
   React.useEffect(() => {
@@ -151,15 +154,15 @@ export function BoardHereNow({ provider, api, boardId, host, editable = false, s
   const follow = React.useCallback(
     (client: number | null) => {
       if (client === null) {
-        if (followed) stop(`Stopped following ${nameOf(followed.leader)}`)
+        if (followed) stop(i18nT("stoppedFollowingUser", { value0: nameOf(followed.leader, i18nT) }))
         return
       }
       const leader = (awareness?.getStates().get(client) as { user?: FollowLeader | null } | undefined)?.user ?? {}
       show(client)
       setFollowed({ client, leader })
-      setSaid(`Following ${nameOf(leader)}. Press Esc to stop.`)
+      setSaid(i18nT("followingUserEsc", { value0: nameOf(leader, i18nT) }))
     },
-    [awareness, followed, show, stop],
+    [awareness, followed, show, stop, i18nT],
   )
 
   // Bring everyone here (miro-21 1): an editor's tab says where it looks, under a new id; every other tab on the
@@ -170,8 +173,8 @@ export function BoardHereNow({ provider, api, boardId, host, editable = false, s
     const s = api.getAppState()
     const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
     awareness.setLocalStateField(BRING_FIELD, { id, view: viewOf(s) })
-    toast({ title: "Everyone here now sees what you see" })
-  }, [awareness, api, toast])
+    toast({ title: i18nT("everyoneNowSees") })
+  }, [awareness, api, toast, i18nT])
   // Another tab's bring (components/board/useBringReceiver): a follow here would take this screen straight back, so it ends.
   const unfollow = React.useCallback(() => setFollowed(null), [])
   useBringReceiver(awareness, api, synced, unfollow)

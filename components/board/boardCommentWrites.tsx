@@ -7,6 +7,7 @@
 // The server's part is a chunk of its own (lib/board/commentServer), fetched once comment mode or a thread opens.
 
 import * as React from "react"
+import { useTranslation } from "@/lib/utils/i18n"
 import { usePost } from "@/hooks/usePost"
 import { toast } from "@/hooks/use-toast"
 import { lazyChunk } from "@/lib/loadChunk"
@@ -20,6 +21,7 @@ const server = lazyChunk(() => import("@/lib/board/commentServer"))
 
 /** A member's writes for the board `boardId`: the server's answer, or nothing once it wasn't taken, said here. */
 export function useMemberCommentWrites(boardId: string): CommentWrites {
+  const { t: i18nT } = useTranslation()
   const { makeRequest } = usePost()
   return React.useMemo(() => {
     const serve = <R,>(said: (cause: unknown) => void, go: (m: CommentServer) => Promise<R> | undefined) =>
@@ -28,15 +30,15 @@ export function useMemberCommentWrites(boardId: string): CommentWrites {
       syncComment: (c, mentioned) => serve(console.warn, (m) => m.mirrorComment(makeRequest, boardId, c, mentioned)),
       deleteCommentMirror: (id) => serve(console.warn, (m) => m.unmirrorComment(makeRequest, boardId, id)),
       ask: (c: CommentAsk) => {
-        const title = c.action === "delete" ? "Your message wasn't deleted" : "Your comment wasn't posted"
-        const said = () => toast({ variant: "destructive", title, description: "Check your connection and try again." })
+        const title = c.action === "delete" ? i18nT("messageNotDeleted") : i18nT("commentNotPosted")
+        const said = () => toast({ variant: "destructive", title, description: i18nT("checkTheConnectionAndTry") })
         return serve(said, (m) => m.askComment(makeRequest, boardId, c, title).then((id) => ({ id })))
       },
       findPeople: (searchText) =>
         makeRequest<{ searchText: string }, UserProfileDataInterface[]>({ apiEndpoint: BoardsPost.SearchUserForBoard, payload: { searchText } }),
       warm: () => server.warm(),
     }
-  }, [boardId, makeRequest])
+  }, [boardId, makeRequest, i18nT])
 }
 
 /** The board page's comments: BoardComments with the member's writes for `boardId` (used to mirror @mentions into activity). */

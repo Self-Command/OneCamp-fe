@@ -38,6 +38,13 @@ import { cn } from "@/lib/utils/helpers/cn"
 import { FileSpreadsheet, FileText, ImageIcon, Layers } from "@/lib/icons"
 
 type Format = BoardExportFormat
+type Words = (key: string, options?: { defaultValue?: string; value0?: string | number; value1?: string | number }) => string
+const say = (
+  t: Words | undefined,
+  key: string,
+  english: string,
+  values: { value0?: string | number; value1?: string | number } = {},
+) => (typeof t === "function" ? t(key, { defaultValue: english, ...values }) : english)
 
 /** The board's own order and votes, from its shared document. */
 function shared(provider: HocuspocusProvider) {
@@ -73,9 +80,11 @@ export async function exportBoard(
   api: ExcalidrawImperativeAPI,
   provider: HocuspocusProvider,
   title: string,
+  t?: Words,
 ): Promise<string | null> {
   const elements = api.getSceneElements() as unknown as ExportElement[]
-  const name = exportFileName(title || "Board")
+  const defaultTitle = say(t, "board", "Board")
+  const name = exportFileName(title || defaultTitle)
   const { frameOrder, voting, votes, authors } = shared(provider)
   if (format === "picture") {
     api.updateScene({ appState: { openDialog: { name: "imageExport" } } as never })
@@ -86,9 +95,11 @@ export async function exportBoard(
     const counts = closedVotes(voting, votes, live)
     const rows = noteRows(elements, frameOrder, counts, window.location.origin, authors)
     downloadFile(`${name}.csv`, notesCsv(rows, counts !== null), "text/csv;charset=utf-8")
-    return `${rows.length} ${rows.length === 1 ? "note" : "notes"} saved as ${name}.csv`
+    return rows.length === 1
+      ? say(t, "exportCsvSavedOne", "1 note saved as {{value0}}", { value0: `${name}.csv` })
+      : say(t, "exportCsvSavedMany", "{{value0}} notes saved as {{value1}}", { value0: rows.length, value1: `${name}.csv` })
   }
-  if (format === "file") return saveBoardFile(api, title)
+  if (format === "file") return saveBoardFile(api, title, t)
   const excalidraw = await import("@excalidraw/excalidraw")
   // A PDF: each frame a page, in the Frames panel's order.
   const frames = pdfFrames(elements, frameOrder)
@@ -105,7 +116,7 @@ export async function exportBoard(
       }),
     )
   }
-  printPages(svgs, title || "Board")
+  printPages(svgs, title || defaultTitle)
   return null
 }
 
@@ -119,16 +130,56 @@ export async function openBoardFile(api: ExcalidrawImperativeAPI, file: File): P
   return addCopies(api, elements, `file-${Date.now().toString(36)}`, { animate: !prefersReducedMotion() }).length
 }
 
-const OPTIONS: { id: Format; label: string; says: (frames: number, notes: number) => string; icon: React.ComponentType<{ className?: string }> }[] = [
+const OPTIONS: {
+  id: Format
+  label: string
+  labelKey?: string
+  says: (frames: number, notes: number, t?: Words) => string
+  icon: React.ComponentType<{ className?: string }>
+}[] = [
   {
     id: "pdf",
     label: "PDF",
-    says: (frames) => (frames === 0 ? "The whole board on one page." : `Each frame on a page, in the Frames panel's order (${frames} ${frames === 1 ? "page" : "pages"}).`),
+    says: (frames, _notes, t) =>
+      frames === 0
+        ? say(t, "exportPdfWhole", "The whole board on one page.")
+        : frames === 1
+          ? say(t, "exportPdfOneFrame", "Each frame on a page, in the Frames panel's order (1 page).")
+          : say(t, "exportPdfManyFrames", `Each frame on a page, in the Frames panel's order (${frames} pages).`, { value0: frames }),
     icon: FileText,
   },
-  { id: "csv", label: "Notes as CSV", says: (_, notes) => (notes === 0 ? "No notes on this board yet." : `Words, who wrote them, colours, tags, frames, tasks and closed votes of ${notes} ${notes === 1 ? "note" : "notes"}, for a spreadsheet.`), icon: FileSpreadsheet },
-  { id: "file", label: "Board file (.excalidraw)", says: () => "Everything on the board with its pictures, to open here or in Excalidraw.", icon: Layers },
-  { id: "picture", label: "Picture", says: () => "PNG or SVG of the board, or of what is selected.", icon: ImageIcon },
+  {
+    id: "csv",
+    label: "Notes as CSV",
+    labelKey: "exportNotesCsv",
+    says: (_, notes, t) =>
+      notes === 0
+        ? say(t, "exportCsvNone", "No notes on this board yet.")
+        : notes === 1
+          ? say(t, "exportCsvOneNote", "Words, who wrote them, colours, tags, frames, tasks and closed votes of 1 note, for a spreadsheet.")
+          : say(
+              t,
+              "exportCsvManyNotes",
+              `Words, who wrote them, colours, tags, frames, tasks and closed votes of ${notes} notes, for a spreadsheet.`,
+              { value0: notes },
+            ),
+    icon: FileSpreadsheet,
+  },
+  {
+    id: "file",
+    label: "Board file (.excalidraw)",
+    labelKey: "exportBoardFile",
+    says: (_frames, _notes, t) =>
+      say(t, "exportFileDesc", "Everything on the board with its pictures, to open here or in Excalidraw."),
+    icon: Layers,
+  },
+  {
+    id: "picture",
+    label: "Picture",
+    labelKey: "exportPicture",
+    says: (_frames, _notes, t) => say(t, "exportPictureDesc", "PNG or SVG of the board, or of what is selected."),
+    icon: ImageIcon,
+  },
 ]
 
 export default function BoardExport({
@@ -168,7 +219,14 @@ export default function BoardExport({
   const run = async () => {
     setBusy(true)
     try {
-      await runBoardExport({ format, make: () => exportBoard(format, api, provider, title), boardId, toast, made: onClose })
+      await runBoardExport({
+        format,
+        make: () => exportBoard(format, api, provider, title, i18nT),
+        boardId,
+        toast,
+        made: onClose,
+        t: i18nT,
+      })
     } finally {
       setBusy(false)
     }
@@ -207,8 +265,10 @@ export default function BoardExport({
             >
               <Icon className={cn("mt-0.5 size-4 shrink-0", on ? "text-brand-text" : "text-ink-3")} />
               <span className="grid gap-0.5">
-                <span className="text-ui-sm font-medium text-ink">{o.label}</span>
-                <span className="text-meta text-ink-3">{o.says(counts.frames, counts.notes)}</span>
+                <span className="text-ui-sm font-medium text-ink">
+                  {o.labelKey ? i18nT(o.labelKey, { defaultValue: o.label }) : o.label}
+                </span>
+                <span className="text-meta text-ink-3">{o.says(counts.frames, counts.notes, i18nT)}</span>
               </span>
             </button>
           )

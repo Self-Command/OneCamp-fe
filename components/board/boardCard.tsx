@@ -39,6 +39,14 @@ export function BoardEmbedView({ embed, pointer = null }: { embed: NonNullable<B
 }
 
 const NOUN_CAP = (noun: string) => noun.charAt(0).toUpperCase() + noun.slice(1)
+const NOUN_KEYS: Record<string, string> = {
+  board: "nounBoard",
+  doc: "nounPage",
+  task: "nounTask",
+  project: "nounProject",
+  person: "nounPerson",
+  date: "nounDate",
+}
 
 function LiveCard({ kind, id, pointer }: { kind: string; id: string; pointer: CardPointer }) {
     const { t: i18nT } = useTranslation();
@@ -47,7 +55,7 @@ function LiveCard({ kind, id, pointer }: { kind: string; id: string; pointer: Ca
   const live = useLiveEntity<unknown>(kind, id)
   const today = useToday()
   const router = useAppRouter()
-  const noun = spec?.noun ?? "item"
+  const noun = i18nT(NOUN_KEYS[kind] ?? "nounItem", { defaultValue: spec?.noun ?? "item" })
 
   const open = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault()
@@ -75,7 +83,12 @@ function LiveCard({ kind, id, pointer }: { kind: string; id: string; pointer: Ca
     )
   }
   if (live.state !== "ok" || live.data === undefined || !spec) {
-    const words = live.state === "none" ? "No access" : live.state === "gone" ? `This ${noun} was deleted` : `Couldn't load this ${noun}`
+    const words =
+      live.state === "none"
+        ? i18nT("noAccess")
+        : live.state === "gone"
+          ? i18nT("thisWasDeleted", { value0: noun })
+          : i18nT("couldnTLoadThis", { value0: noun })
     return (
       <CardShell kind={kind} state={live.state} label={words} pointer={pointer}>
         <span className="flex items-center gap-1.5 text-ui-sm text-ink-3">
@@ -120,7 +133,7 @@ function TaskFace({ id, task, today, openButton, pointer }: { id: string; task: 
   const post = usePost()
   const [ticking, setTicking] = React.useState(false)
   const done = isClosedStatus(task.status)
-  const name = task.name || "Untitled task"
+  const name = task.name || i18nT("untitledTask")
 
   // Done or open again, as the project's own list ticks it: the same request, through the shared poster.
   const tick = async () => {
