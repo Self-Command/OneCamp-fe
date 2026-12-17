@@ -47,6 +47,27 @@ export interface BoardTemplate {
   build: (prefix: string) => Skeleton[]
 }
 
+const TEMPLATE_COPY_KEYS: Record<string, { name: string; description: string }> = {
+  retro: { name: "templateRetroName", description: "templateRetroDesc" },
+  brainstorm: { name: "templateBrainstormName", description: "templateBrainstormDesc" },
+  kanban: { name: "templateKanbanName", description: "templateKanbanDesc" },
+  journey: { name: "templateJourneyName", description: "templateJourneyDesc" },
+  swot: { name: "templateSwotName", description: "templateSwotDesc" },
+}
+
+/** A template's display name and description in the reader's language, with English fallback. */
+export function templateWords(
+  template: Pick<BoardTemplate, "id" | "name" | "description">,
+  t?: (key: string, options?: { defaultValue?: string }) => string,
+): { name: string; description: string } {
+  const keys = TEMPLATE_COPY_KEYS[template.id]
+  if (typeof t !== "function" || !keys) return { name: template.name, description: template.description }
+  return {
+    name: t(keys.name, { defaultValue: template.name }),
+    description: t(keys.description, { defaultValue: template.description }),
+  }
+}
+
 export const STICKY = 180
 export const GAP = 24
 export const INK = "#14161A" // the app's own text colour (--foreground, light)

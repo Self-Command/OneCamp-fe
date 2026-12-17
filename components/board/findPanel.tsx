@@ -39,13 +39,24 @@ const LISTED = 200
 const SETTLE_MS = 350
 
 const KIND: Record<FindKind, string> = { frame: "Frame", note: "Note", shape: "Shape", arrow: "Arrow", text: "Text" }
+const KIND_KEYS: Record<FindKind, string> = { frame: "frame", note: "note", shape: "shape", arrow: "arrowShape", text: "text" }
 
 const FIELD = "h-8 min-w-0 flex-1 rounded-md bg-raised px-2 text-ui text-ink shadow-e1 outline-none placeholder:text-ink-3 focus:focus-halo max-sm:h-10 max-sm:text-base"
 
 type Element = FindElement & { locked?: boolean }
 
 // What Replace all's Undo says when every word it wrote has changed since (rewordElements counts what it put back).
-const undoneNote = (n: unknown) => (n === 0 ? { title: "Nothing to put back", description: "Those words have changed since." } : undefined)
+const undoneNote = (
+  n: unknown,
+  t?: (key: string, options?: { defaultValue?: string }) => string,
+) =>
+  n === 0
+    ? {
+        title: typeof t === "function" ? t("nothingToPutBack", { defaultValue: "Nothing to put back" }) : "Nothing to put back",
+        description:
+          typeof t === "function" ? t("thoseWordsChangedSince", { defaultValue: "Those words have changed since." }) : "Those words have changed since.",
+      }
+    : undefined
 
 export default function FindPanel({
   api,
@@ -78,7 +89,7 @@ export default function FindPanel({
     const { t: i18nT } = useTranslation();
   
   const { toast } = useToast()
-  const offerUndo = useUndoToast(undefined, undoneNote)
+  const offerUndo = useUndoToast(undefined, (n) => undoneNote(n, i18nT))
   const sheet = useSheetMode()
   const [query, setQuery] = React.useState(asked)
   const [caseSensitive, setCaseSensitive] = React.useState(false)
@@ -233,18 +244,30 @@ export default function FindPanel({
     const before = new Map(elements.filter((e) => wrote.has(e.id)).map((e) => [e.id, wordsOf(e)]))
     const changed = rewordElements(api, convert, wrote)
     if (which.length < 2) return
-    const locked = mine.length < which.length ? "Locked things keep their words." : undefined
+    const locked = mine.length < which.length ? i18nT("lockedThingsKeepWords") : undefined
     if (!changed) {
       toast({ title: i18nT("nothingWasReplaced"), description: locked })
       return
     }
     // Its Undo writes the old words back as one more step, wherever they are still the ones Replace wrote.
     const undo = () => rewordElements(api, convert, unreplaceOnBoard(api.getSceneElements() as readonly Element[], wrote, before))
-    offerUndo(`Replaced ${mine.length.toLocaleString()} ${mine.length === 1 ? "match" : "matches"}`, undo, locked)
+    offerUndo(
+      mine.length === 1
+        ? i18nT("replacedOneMatch")
+        : i18nT("replacedManyMatches", { value0: mine.length.toLocaleString() }),
+      undo,
+      locked,
+    )
   }
 
   const n = matches.length
-  const count = !query ? "" : n === 0 ? "No results" : `${(at0 + 1).toLocaleString()} of ${n.toLocaleString()}${n >= MAX_MATCHES ? "+" : ""}`
+  const count = !query
+    ? ""
+    : n === 0
+      ? i18nT("noResults")
+      : n >= MAX_MATCHES
+        ? i18nT("matchPositionPlus", { value0: (at0 + 1).toLocaleString(), value1: n.toLocaleString() })
+        : i18nT("matchPosition", { value0: (at0 + 1).toLocaleString(), value1: n.toLocaleString() })
 
   const keys = (e: React.KeyboardEvent, which: "find" | "replace") => {
     const mod = e.metaKey || e.ctrlKey
@@ -344,7 +367,11 @@ export default function FindPanel({
                     <mark className="rounded-[3px] bg-[color-mix(in_oklab,var(--brand)_22%,transparent)] px-px text-ink">{m.preview.hit}</mark>
                     {m.preview.after}
                   </span>
-                  <span className="block truncate text-meta text-ink-3">{frame ? `${KIND[m.kind]} · ${frame}` : KIND[m.kind]}</span>
+                  <span className="block truncate text-meta text-ink-3">
+                    {frame
+                      ? `${i18nT(KIND_KEYS[m.kind], { defaultValue: KIND[m.kind] })} · ${frame}`
+                      : i18nT(KIND_KEYS[m.kind], { defaultValue: KIND[m.kind] })}
+                  </span>
                 </button>
               </li>
             )

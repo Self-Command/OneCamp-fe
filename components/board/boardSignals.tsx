@@ -80,10 +80,10 @@ export function useBoardSignals(awareness: Live | null | undefined, editable: bo
   const react = React.useCallback(
     (emoji: Reaction) => {
       // One person's reactions closer together than the queue allows count once, here and on every screen.
-      if (!awareness || !add(emoji, "self", "You", true, risePoint(null))) return
+      if (!awareness || !add(emoji, "self", i18nT("you"), true, risePoint(null))) return
       awareness.setLocalStateField(REACT_FIELD, nextReactions(awareness.getLocalState()?.[REACT_FIELD], emoji, newId()))
     },
-    [awareness, add],
+    [awareness, add, i18nT],
   )
 
   const heard = React.useRef({ editable, lower })
@@ -96,15 +96,16 @@ export function useBoardSignals(awareness: Live | null | undefined, editable: bo
     lowersFor(awareness.getStates(), self, seen.lowers)
     const onChange = () => {
       const now = awareness.getStates()
-      for (const r of reactionsIn(now, self, seen.reactions)) add(r.value, `tab:${r.client}`, r.name || "Someone", false, risePoint(r.client))
+      for (const r of reactionsIn(now, self, seen.reactions))
+        add(r.value, `tab:${r.client}`, r.name || i18nT("someone"), false, risePoint(r.client))
       for (const h of handsRaised(now, self, seen.hands)) {
         if (!heard.current.editable) continue
-        const name = h.name || "Someone"
+        const name = h.name || i18nT("someone")
         toast({
-          title: `${name} raised a hand`,
+          title: i18nT("raisedAHand", { value0: name }),
           action: (
-            <ToastAction altText={`Lower ${name}'s hand`} onClick={() => heard.current.lower(h.client)}>
-              {i18nT("lower")}</ToastAction>
+            <ToastAction altText={i18nT("lowerUsersHand", { value0: name })} onClick={() => heard.current.lower(h.client)}>
+              {i18nT("lowerAction")}</ToastAction>
           ),
         })
       }
@@ -118,7 +119,7 @@ export function useBoardSignals(awareness: Live | null | undefined, editable: bo
     onChange()
     awareness.on("change", onChange)
     return () => awareness.off("change", onChange)
-  }, [awareness, add, toast, opened])
+  }, [awareness, add, toast, opened, i18nT])
 
   const hand = React.useMemo(() => ({ up, set: setHand }), [up, setHand])
   const layer = (

@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button"
 import { Spark } from "@/components/ui/graphics"
 import { Loader2 } from "@/lib/icons"
 import { cn } from "@/lib/utils/helpers/cn"
-import { BOARD_TEMPLATES, type BoardTemplate } from "@/lib/board/templates"
+import { BOARD_TEMPLATES, templateWords, type BoardTemplate } from "@/lib/board/templates"
 import { TemplatePreview } from "@/components/board/templatePreview"
 import { NotesFallback } from "@/components/board/notesFallback"
 
@@ -39,6 +39,7 @@ export default function BoardsWelcome({ onPick, creating }: { onPick: (t?: Pick<
       >
         {BOARD_TEMPLATES.map((t, i) => {
           const busy = creating === t.id;
+          const words = templateWords(t, i18nT);
           return (
             <li key={t.id} className="content-rise shrink-0 snap-start" style={{ ["--i" as string]: i }}>
               <button
@@ -59,8 +60,8 @@ export default function BoardsWelcome({ onPick, creating }: { onPick: (t?: Pick<
                   </span>
                 ) : null}
                 <span className="flex flex-1 flex-col justify-center px-3">
-                  <span className="truncate text-ui-sm font-medium text-ink">{t.name}</span>
-                  <span className="line-clamp-2 text-meta text-ink-3">{t.description}</span>
+                  <span className="truncate text-ui-sm font-medium text-ink">{words.name}</span>
+                  <span className="line-clamp-2 text-meta text-ink-3">{words.description}</span>
                 </span>
               </button>
             </li>

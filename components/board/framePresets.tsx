@@ -9,6 +9,20 @@ import * as React from "react"
 import { FRAME_PRESETS } from "@/lib/board/frames"
 import { cn } from "@/lib/utils/helpers/cn"
 
+const PRESET_LABEL_KEYS: Record<string, string> = {
+  letter: "presetLetter",
+  desktop: "presetDesktop",
+  tablet: "presetTablet",
+  phone: "presetPhone",
+}
+const PRESET_HINT_KEYS: Record<string, string> = {
+  "16:9": "presetSlide",
+  "4:3": "presetSlide",
+  "1:1": "presetSquare",
+  a4: "presetPaper",
+  letter: "presetPaper",
+}
+
 /** A frame's glyph: corners only, the way Excalidraw draws a frame's edge. */
 export function FrameGlyph() {
   return (
@@ -30,6 +44,8 @@ export function FramePresetList({ onPick, sheet = false, ref }: { onPick: (prese
       {FRAME_PRESETS.map((p) => {
         const w = 18
         const h = Math.round((p.height / p.width) * w)
+        const label = PRESET_LABEL_KEYS[p.id] ? i18nT(PRESET_LABEL_KEYS[p.id], { defaultValue: p.label }) : p.label
+        const hint = PRESET_HINT_KEYS[p.id] ? i18nT(PRESET_HINT_KEYS[p.id], { defaultValue: p.hint }) : p.hint
         return (
           <li key={p.id}>
             <button
@@ -44,8 +60,8 @@ export function FramePresetList({ onPick, sheet = false, ref }: { onPick: (prese
               <span aria-hidden="true" className="flex w-6 justify-center">
                 <span className="block rounded-[2px] border border-line-3 bg-sunken" style={{ width: h > 22 ? Math.round((w * 22) / h) : w, height: Math.min(h, 22) }} />
               </span>
-              <span className="flex-1">{p.label}</span>
-              <span className="text-meta text-ink-3">{p.hint}</span>
+              <span className="flex-1">{label}</span>
+              <span className="text-meta text-ink-3">{hint}</span>
             </button>
           </li>
         )

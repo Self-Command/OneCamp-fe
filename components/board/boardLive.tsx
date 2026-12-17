@@ -508,7 +508,16 @@ export default function BoardLive({ api, awareness, view, size, cursors, named, 
 
   const phone = usePhone()
   const canChat = publish && named && !phone
-  React.useEffect(() => showPageKeys(liveKeys(canChat)), [canChat])
+  React.useEffect(() => {
+    const keys = liveKeys(canChat)
+    showPageKeys({
+      title: i18nT("cursors", { defaultValue: keys.title }),
+      rows: keys.rows.map((row, index) => ({
+        ...row,
+        does: i18nT(index === 0 ? "hideOrShowCursors" : "sayAFewWordsBesideCursor", { defaultValue: row.does }),
+      })),
+    })
+  }, [canChat, i18nT])
   // The keys: on the board only, never while typing, in a dialog or a menu.
   const keys = React.useRef({ hidden, setHidden, chat })
   keys.current = { hidden, setHidden, chat }

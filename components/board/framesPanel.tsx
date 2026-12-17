@@ -37,19 +37,27 @@ interface FrameRow {
   frame: SceneElement
   /** What's in it, scaled into the frame's small picture. */
   notes: ThumbPart[]
-  /** What's in it, in words: its notes by name, the rest as things. */
-  holds: string
+  /** How many things it holds, and how many of them are sticky notes. */
+  total: number
+  noteCount: number
 }
 
 /** What a frame holds, in words: its notes by name, anything else as things. Pure. */
-function holdings(total: number, notes: number): string {
+function holdings(
+  total: number,
+  notes: number,
+  t?: (key: string, options?: { defaultValue?: string; value0?: string | number; value1?: string }) => string,
+): string {
+  const say = (key: string, english: string, values: { value0?: string | number; value1?: string } = {}) =>
+    typeof t === "function" ? t(key, { defaultValue: english, ...values }) : english
   const others = total - notes
-  if (total === 0) return "Empty"
-  if (notes === 0) return others === 1 ? "1 thing" : `${others} things`
+  if (total === 0) return say("frameHoldsEmpty", "Empty")
+  if (notes === 0) return others === 1 ? say("frameOneThing", "1 thing") : say("frameManyThings", `${others} things`, { value0: others })
   // Sticky notes, said so: beside a row's Notes (its presenter notes) "1 note" read as the same kind (DB-133 F1).
-  const named = notes === 1 ? "1 sticky note" : `${notes} sticky notes`
+  const named = notes === 1 ? say("frameOneStickyNote", "1 sticky note") : say("frameManyStickyNotes", `${notes} sticky notes`, { value0: notes })
   if (others === 0) return named
-  return `${named}, ${others === 1 ? "1 other thing" : `${others} other things`}`
+  const other = others === 1 ? say("frameOneOtherThing", "1 other thing") : say("frameManyOtherThings", `${others} other things`, { value0: others })
+  return say("frameHoldsWithOthers", "{{value0}}, {{value1}}", { value0: named, value1: other })
 }
 
 /** The board's frames as the panel lists them, in the kept order. Pure apart from reading the scene. */
@@ -60,7 +68,8 @@ function readFrames(elements: readonly SceneElement[], order: readonly string[] 
     const inside = byFrame.get(frame.id) ?? []
     return {
       frame,
-      holds: holdings(inside.length, inside.filter((e) => isStickyNote(e as never)).length),
+      total: inside.length,
+      noteCount: inside.filter((e) => isStickyNote(e as never)).length,
       notes: thumbParts(frame, inside),
     }
   })
@@ -252,7 +261,7 @@ export default function FramesPanel({
                     title={i18nT("goToThisFrameDouble")}
                   >
                     <span className="block truncate text-ui font-[450] text-ink">{row.frame.name || i18nT("untitledFrame")}</span>
-                    <span className="block text-meta text-ink-3 tabular-nums">{row.holds}</span>
+                    <span className="block text-meta text-ink-3 tabular-nums">{holdings(row.total, row.noteCount, i18nT)}</span>
                   </button>
                 )}
                 <button
@@ -264,7 +273,9 @@ export default function FramesPanel({
                 >
                   <Link2 />
                 </button>
-                {editable && notes && <FrameNotesButton frame={row.frame.id} name={row.frame.name || "Untitled frame"} reads={notes} />}
+                {editable && notes && (
+                  <FrameNotesButton frame={row.frame.id} name={row.frame.name || i18nT("untitledFrame")} reads={notes} />
+                )}
               </li>
             )
           })}

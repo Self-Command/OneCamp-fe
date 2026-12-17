@@ -179,13 +179,15 @@ function useSlideCamera(api: SlidesApi, slide: string, on: boolean) {
 function NoFrames({ editable }: { editable: boolean }) {
     const { t: i18nT } = useTranslation();
   
-  const how = isTouchScreen() ? "Add a frame from the Frames panel: each" : "Add a frame from the Frames panel, or draw one with F: each"
+  const how = isTouchScreen()
+    ? i18nT("addFrameFromPanelTouch")
+    : i18nT("addFrameFromPanelWithF")
   return (
     <div className="flex flex-col items-center gap-1.5 px-4 py-8 text-center">
       <ListOrdered className="mb-1 size-6 text-ink-3" aria-hidden />
       <p className="text-ui font-medium text-ink">{i18nT("noFramesYet")}</p>
       <p className="text-ui-sm text-ink-3">
-        {editable ? how : i18nT("each")} {i18nT("framePresentsAsASlide")}</p>
+        {editable ? `${how} ${i18nT("eachLower")}` : i18nT("each")} {i18nT("framePresentsAsASlide")}</p>
     </div>
   )
 }
@@ -295,8 +297,8 @@ function Grid({ api, deck, slide, jump }: { api: SlidesApi; deck: readonly Slide
 
 /** The outline's two views of the deck. */
 const VIEWS = [
-  { value: "list", label: "List", icon: ListOrdered },
-  { value: "grid", label: "Grid", icon: LayoutGrid },
+  { value: "list", label: "List", labelKey: "list", icon: ListOrdered },
+  { value: "grid", label: "Grid", labelKey: "gridView", icon: LayoutGrid },
 ] as const
 
 export default function BoardSlides({
@@ -395,7 +397,13 @@ export default function BoardSlides({
   const waiting = away ? slidePlace(deck, waits) : null
   // On a phone the slide has the board to itself while it's up: the presenter's, and an editor's following it.
   useSlidesMark(isMobile && (on || (!presenting && !!place)))
-  const said = place ? `Slide ${place.at} of ${place.of}${place.name ? `, ${place.name}` : ""}` : waiting ? `On the canvas: the slides wait on slide ${waiting.at}` : ""
+  const said = place
+    ? place.name
+      ? i18nT("slideNumberNamed", { value0: place.at, value1: place.of, value2: place.name })
+      : i18nT("slideNumberOnly", { value0: place.at, value1: place.of })
+    : waiting
+      ? i18nT("onCanvasWaitingSlide", { value0: waiting.at })
+      : ""
   const jump = (id: string) => {
     onSlide?.(id)
     // On a phone the sheet goes, to show the slide.
@@ -447,7 +455,7 @@ export default function BoardSlides({
         {/* On a phone the words alone: at 390 "2 of 3 · Q4 numbers" (119 px of Inter) needs the icon's 22 px too (DB-133 F2),
             and, beside Add a poll, the padding, the slide group's gaps (its arrows' touch spacing too) and the divider (presenterBar). */}
         {!isMobile && <ListOrdered aria-hidden />}
-        <span className="truncate">{slideWords(deck, slide)}</span>
+        <span className="truncate">{slideWords(deck, slide, i18nT)}</span>
       </button>
     </SlideBar>
   )
@@ -524,7 +532,16 @@ export default function BoardSlides({
             ) : (
               <span />
             )}
-            <SegmentedControl aria-label={i18nT("showTheSlidesAs")} value={view} onValueChange={setView} options={VIEWS} />
+            <SegmentedControl
+              aria-label={i18nT("showTheSlidesAs")}
+              value={view}
+              onValueChange={setView}
+              options={VIEWS.map(({ value, icon, label, labelKey }) => ({
+                value,
+                icon,
+                label: i18nT(labelKey, { defaultValue: label }),
+              }))}
+            />
           </div>
           {view === "grid" ? (
             <Grid api={api} deck={deck} slide={waiting ? waits : slide} jump={presenting ? jump : undefined} />
@@ -565,7 +582,7 @@ export default function BoardSlides({
         poll={slidePoll}
         board={polls && "board" in polls ? polls.board : ""}
         frame={frameUp}
-        frameName={place?.name || `slide ${place?.at ?? 1}`}
+        frameName={place?.name || i18nT("slideNameFallback", { value0: place?.at ?? 1 })}
         http={pollHttp}
         read={pollsRead}
         put={pollsRead.put}
@@ -597,7 +614,14 @@ export default function BoardSlides({
       {sheet &&
         on &&
         withNotes(slide, (reads) => (
-          <SlideNotesDrawer key={slide} frame={slide} name={place?.name || `slide ${place?.at ?? 1}`} reads={reads} open={notesOpen} onOpenChange={(o) => onNotesOpen?.(o)} />
+          <SlideNotesDrawer
+            key={slide}
+            frame={slide}
+            name={place?.name || i18nT("slideNameFallback", { value0: place?.at ?? 1 })}
+            reads={reads}
+            open={notesOpen}
+            onOpenChange={(o) => onNotesOpen?.(o)}
+          />
         ))}
       <span className="sr-only" aria-live="polite">
         {said}

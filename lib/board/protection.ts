@@ -73,26 +73,60 @@ export function protectionPlan(selected: readonly Selected[], record: Protection
   return held.length > 0 ? { protect: false, ids: held.map((e) => e.id) } : { protect: true, ids: own.map((e) => e.id) }
 }
 
-const objects = (n: number) => (n === 1 ? "1 object" : `${n.toLocaleString()} objects`)
+type Words = (key: string, options?: { defaultValue?: string; value0?: string | number }) => string
+const say = (t: Words | undefined, key: string, english: string, values: { value0?: string | number } = {}) =>
+  typeof t === "function" ? t(key, { defaultValue: english, ...values }) : english
+
+const objects = (n: number, t?: Words) =>
+  n === 1
+    ? say(t, "oneObject", "1 object")
+    : say(t, "manyObjects", `${n.toLocaleString()} objects`, { value0: n.toLocaleString() })
 
 /** A press's name, with what it acts on: "Protect 3 objects", "Lift protection from 1 object". */
-export function protectionLabel(protect: boolean, n: number): string {
-  return protect ? `Protect ${objects(n)}` : `Lift protection from ${objects(n)}`
+export function protectionLabel(protect: boolean, n: number, t?: Words): string {
+  return protect
+    ? n === 1
+      ? say(t, "protectionLabelProtectOne", "Protect 1 object")
+      : say(t, "protectionLabelProtectMany", `Protect ${objects(n)}`, { value0: n.toLocaleString() })
+    : n === 1
+      ? say(t, "protectionLabelLiftOne", "Lift protection from 1 object")
+      : say(t, "protectionLabelLiftMany", `Lift protection from ${objects(n)}`, { value0: n.toLocaleString() })
 }
 
 /** Who protected these, for the bar and a badge: "Protected by Ann", "Protected by Ann and others". */
-export function protectedBy(ids: readonly string[], record: ProtectionRecord): string {
-  const names = Array.from(new Set(ids.flatMap((id) => (record.has(id) ? [record.get(id)!.name.trim() || "the board's owner"] : []))))
+export function protectedBy(ids: readonly string[], record: ProtectionRecord, t?: Words): string {
+  const owner = say(t, "boardOwnerLower", "the board's owner")
+  const names = Array.from(new Set(ids.flatMap((id) => (record.has(id) ? [record.get(id)!.name.trim() || owner] : []))))
   if (names.length === 0) return ""
-  return names.length === 1 ? `Protected by ${names[0]}` : `Protected by ${names[0]} and others`
+  return names.length === 1
+    ? say(t, "protectedByNameOne", `Protected by ${names[0]}`, { value0: names[0] })
+    : say(t, "protectedByNameMany", `Protected by ${names[0]} and others`, { value0: names[0] })
 }
 
 /** The toast once a press has worked: `changed` is how many the server changed. */
-export function protectionDone(protect: boolean, changed: number): { title: string; description: string } {
-  if (changed === 0) return { title: protect ? "Already protected" : "Already unprotected", description: "Nothing changed." }
+export function protectionDone(protect: boolean, changed: number, t?: Words): { title: string; description: string } {
+  if (changed === 0)
+    return {
+      title: protect ? say(t, "alreadyProtected", "Already protected") : say(t, "alreadyUnprotected", "Already unprotected"),
+      description: say(t, "nothingChanged", "Nothing changed."),
+    }
   return protect
-    ? { title: `Protected ${objects(changed)}`, description: "Only the board's owner and admins can change or lift it now." }
-    : { title: `Lifted protection from ${objects(changed)}`, description: "Anyone who can edit the board can change it again." }
+    ? {
+        title:
+          changed === 1
+            ? say(t, "protectedOneObject", "Protected 1 object")
+            : say(t, "protectedManyObjects", `Protected ${objects(changed)}`, { value0: changed.toLocaleString() }),
+        description: say(t, "protectionOnlyOwnersChange", "Only the board's owner and admins can change or lift it now."),
+      }
+    : {
+        title:
+          changed === 1
+            ? say(t, "liftedProtectionOneObject", "Lifted protection from 1 object")
+            : say(t, "liftedProtectionManyObjects", `Lifted protection from ${objects(changed)}`, {
+                value0: changed.toLocaleString(),
+              }),
+        description: say(t, "protectionAnyoneCanEdit", "Anyone who can edit the board can change it again."),
+      }
 }
 
 /** The first of these ids that is protected, or null: a change this tab made to one is put back by the server. */
@@ -103,9 +137,21 @@ export function firstProtected(ids: Iterable<string>, record: ProtectionRecord):
 }
 
 /** What a tab is told when the server puts back its change to a protected element. */
-export function putBackCopy(p: Protection | undefined, canProtect: boolean): { title: string; description: string } {
-  const who = p?.name.trim() ? ` ${p.name.trim()} protected it.` : ""
+export function putBackCopy(p: Protection | undefined, canProtect: boolean, t?: Words): { title: string; description: string } {
+  const who = p?.name.trim()
+    ? say(t, "protectedByNameSentence", ` ${p.name.trim()} protected it.`, { value0: p.name.trim() })
+    : ""
   return canProtect
-    ? { title: "This is protected", description: `Lift its protection first, then change it.${who}` }
-    : { title: "This is protected", description: `Only the board's owner and admins can change it or lift its protection.${who}` }
+    ? {
+        title: say(t, "thisIsProtected", "This is protected"),
+        description: `${say(t, "protectedLiftFirst", "Lift its protection first, then change it.")}${who}`,
+      }
+    : {
+        title: say(t, "thisIsProtected", "This is protected"),
+        description: `${say(
+          t,
+          "protectedOnlyOwnersChange",
+          "Only the board's owner and admins can change it or lift its protection.",
+        )}${who}`,
+      }
 }

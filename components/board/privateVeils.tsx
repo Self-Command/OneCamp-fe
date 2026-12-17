@@ -10,6 +10,7 @@
 // canvas's own filter, as the note under it does, read from the board (a call's stage is dark in a light app).
 
 import * as React from "react"
+import { useTranslation } from "@/lib/utils/i18n"
 import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types"
 import { EyeOff } from "@/lib/icons"
 import { useBoardView } from "@/hooks/useBoardView"
@@ -21,14 +22,27 @@ import { BOARD_DARK_FILTER, noteFace } from "@/components/board/noteTagChips"
 import type { SceneElement } from "@/components/board/boardOps"
 
 /** The veil's words for a held note: whose it is while the round runs, when it shows after; `mine` on its author's other tab or device. */
-export const veilWords = (name: string, running: boolean, mine = false) =>
+export const veilWords = (
+  name: string,
+  running: boolean,
+  mine = false,
+  t?: (key: string, options?: { defaultValue?: string; value0?: string }) => string,
+) =>
   mine
     ? running
-      ? "Private · you, in another tab or device"
-      : "Shows when your other tab or device opens the board"
+      ? typeof t === "function"
+        ? t("privateVeilMineRunning", { defaultValue: "Private · you, in another tab or device" })
+        : "Private · you, in another tab or device"
+      : typeof t === "function"
+        ? t("privateVeilMineAfter", { defaultValue: "Shows when your other tab or device opens the board" })
+        : "Shows when your other tab or device opens the board"
     : running
-      ? `Private · ${name}`
-      : `Shows when ${name} opens the board`
+      ? typeof t === "function"
+        ? t("privateVeilRunningBy", { defaultValue: `Private · ${name}`, value0: name })
+        : `Private · ${name}`
+      : typeof t === "function"
+        ? t("privateVeilShowsWhen", { defaultValue: `Shows when ${name} opens the board`, value0: name })
+        : `Shows when ${name} opens the board`
 
 type Note = SceneElement & { backgroundColor?: string; strokeColor?: string; strokeWidth?: number; roundness?: { type: number; value?: number } | null }
 
@@ -57,6 +71,7 @@ export function PrivateVeils({
   /** Whether this tab keeps a held element's words (it was written here): its own notes get no veil. */
   holds: (id: string) => boolean
 }) {
+  const { t: i18nT } = useTranslation()
   const dark = useBoardDark(api)
   const all = useSceneElements<Note>(api)
   const held = React.useMemo(
@@ -78,7 +93,7 @@ export function PrivateVeils({
         if (!face.inView) return null
         const angle = typeof n.angle === "number" ? n.angle : 0
         const by = veiledBy(n)
-        const words = veilWords(by?.name || "someone", running, by?.id === me)
+        const words = veilWords(by?.name || i18nT("someoneLower"), running, by?.id === me, i18nT)
         const c = NOTE_COLOURS[noteColourOf(n) ?? "yellow"]
         return (
           <div

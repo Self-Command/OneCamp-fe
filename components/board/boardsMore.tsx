@@ -7,6 +7,7 @@
 // more are drawn, so this chunk carries none of the page's own code.
 
 import * as React from "react";
+import { useTranslation } from "@/lib/utils/i18n";
 import { PagedListFooter, usePagedList, type ListPage } from "@/components/doc/usePagedList";
 import type { BoardListItem, BoardListResponse } from "@/types/board";
 
@@ -34,6 +35,7 @@ export interface BoardsMoreProps {
 }
 
 export default function BoardsMore({ pageUrl, pageSize, first, cards, ShowMore }: BoardsMoreProps) {
+  const { t: i18nT } = useTranslation();
   const keyOf = React.useCallback((cursor?: string) => pageUrl(Number(cursor ?? 1)), [pageUrl]);
   const read = React.useMemo(() => boardPage(pageSize), [pageSize]);
   const list = usePagedList(keyOf, read, boardId);
@@ -46,7 +48,7 @@ export default function BoardsMore({ pageUrl, pageSize, first, cards, ShowMore }
       {list.loaders}
       {later.length > 0 ? cards(later, first.length) : null}
       {failed ? (
-        <PagedListFooter what="boards" failed loading={false} onRetry={list.isError ? list.retry : list.retryMore} />
+        <PagedListFooter what={i18nT("boardsLower")} failed loading={false} onRetry={list.isError ? list.retry : list.retryMore} />
       ) : list.hasMore || list.isLoading ? (
         <ShowMore onClick={list.loadMore} busy={list.isLoading} />
       ) : null}

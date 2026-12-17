@@ -11,6 +11,7 @@
 // can fail (a private window): the notes then live in this tab until the reveal.
 
 import * as React from "react"
+import { useTranslation } from "@/lib/utils/i18n"
 import type { Doc as YDoc } from "yjs"
 import { LOCAL_ORIGIN, CAPTURE, guardOf, type BoardElement, type Guarded, type SceneApi, type SharedElements } from "@/lib/board/binding"
 import { storeWithMakers } from "@/lib/board/authors"
@@ -80,6 +81,7 @@ export interface PrivateNotesOptions {
 }
 
 export function usePrivateNotes(opts: PrivateNotesOptions): PrivateNotesHandle {
+  const { t: i18nT } = useTranslation()
   const { yDoc, boardId, who, api, yElements, yAuthors, ready } = opts
   const key = privateNotesKey(boardId, who.id)
   const facilitation = React.useMemo(() => yDoc.getMap<unknown>("facilitation"), [yDoc])
@@ -154,10 +156,10 @@ export function usePrivateNotes(opts: PrivateNotesOptions): PrivateNotesHandle {
     warned.current = round.id
     toast({
       tone: "warning",
-      title: "This browser can't keep your private notes",
-      description: "They're in this tab only until the round ends. Keep it open, or what you wrote in private is lost.",
+      title: i18nT("privateNotesCantKeepTitle"),
+      description: i18nT("privateNotesCantKeepDesc"),
     })
-  }, [kept, round, toast])
+  }, [kept, round, toast, i18nT])
 
   return React.useMemo<PrivateNotesHandle>(() => {
     const writer: PrivateNotesHandle["writer"] = (shared, scene) => {

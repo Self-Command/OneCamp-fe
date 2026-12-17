@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useTranslation } from "@/lib/utils/i18n"
 import { useMedia } from "@/context/MediaQueryContext"
 import { BAR_SURFACE } from "@/components/board/facilitationDock"
 import { PHONE_DOCK } from "@/components/board/phoneDock"
@@ -38,10 +39,11 @@ export function SlidesDock({ lifted = false, children }: { lifted?: boolean; chi
  * go on. One copy for a member's board (boardFacilitation) and a share link's guest (GuestBoardViewer).
  */
 export function SlidesFailed({ retry }: { retry: () => void }) {
+  const { t: i18nT } = useTranslation()
   return (
     <SlidesDock>
       <div className={BAR_SURFACE}>
-        <PartRetry what="the slides" retry={retry} className="rounded-[18px]" />
+        <PartRetry what={i18nT("slidesLower")} retry={retry} className="rounded-[18px]" />
       </div>
     </SlidesDock>
   )

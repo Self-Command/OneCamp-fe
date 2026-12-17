@@ -33,7 +33,10 @@ export default function TeamTemplateDrawing({
       <ShapesPreview shapes={shapes} id={template.id} height={height} pad={pad} className={className} />
       {count && (
         <p className="mt-2 text-ui-sm tabular-nums text-ink-3">
-          {listed.count.toLocaleString()} {listed.count === 1 ? "thing" : "things"} {i18nT("onIt")}</p>
+          {listed.count === 1
+            ? i18nT("oneThingOnIt")
+            : i18nT("manyThingsOnIt", { value0: listed.count.toLocaleString() })}
+        </p>
       )}
     </>
   )

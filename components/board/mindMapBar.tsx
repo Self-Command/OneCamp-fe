@@ -49,7 +49,13 @@ const wordsIn = (all: readonly El[], id: string) => all.find((e) => e.containerI
 const excalidrawContainer = () => document.querySelector("[data-board-canvas] .excalidraw")
 /** Gives the keys back to the board after a bar press, so Ctrl+Z, Delete and the arrows work on it again. */
 const backToBoard = () => requestAnimationFrame(() => (excalidrawContainer() as HTMLElement | null)?.focus({ preventScroll: true }))
-const OFFLINE = (what: string) => `You're offline: ${what} needs a connection.`
+const offlineWords = (what: string, t?: (key: string, options?: { defaultValue?: string; value0?: string }) => string) =>
+  typeof t === "function"
+    ? t("offlineNeedsConnection", {
+        defaultValue: `You're offline: ${what} needs a connection.`,
+        value0: what,
+      })
+    : `You're offline: ${what} needs a connection.`
 
 /** A scene with the map laid out again, as one write: the moved copies bumped, everything else as it was. */
 function laidOut(all: readonly El[], map: string): El[] {
@@ -295,7 +301,7 @@ export function MindMapActions({
   const offer: MindMapNodeOffer = {
     boardId,
     held: busy !== null,
-    ready: (title) => !isAppOffline() || (refuse(title, OFFLINE(title)), false),
+    ready: (title) => !isAppOffline() || (refuse(title, offlineWords(title, i18nT)), false),
     refuse,
     words: async () => {
       // The words as they may leave this tab (private mode's held words never do).
@@ -303,7 +309,10 @@ export function MindMapActions({
       const own = live(out, node)
       const tag = own && mindTag(own)
       const root = tag ? mapOf(out, tag.map).find((n) => n.parent === null) : undefined
-      return { node: wordsIn(out, node).trim() || "this idea", root: root && root.id !== node ? wordsIn(out, root.id).trim() : null }
+      return {
+        node: wordsIn(out, node).trim() || i18nT("thisIdeaLower"),
+        root: root && root.id !== node ? wordsIn(out, root.id).trim() : null,
+      }
     },
     grow: async (answer, words) => {
       const labels = answer && Array.isArray((answer as { nodes?: unknown }).nodes) ? expandLabels(answer as never, words) : null
@@ -327,20 +336,23 @@ export function MindMapActions({
   const add = (as: "child" | "sibling") => addAndEdit(api, node, as)
 
   const tasks = () => {
-    if (isAppOffline()) return refuse("Make tasks", OFFLINE("Making tasks"))
+    if (isAppOffline()) return refuse(i18nT("makeTasksAction"), offlineWords(i18nT("makingTasks"), i18nT))
     setMore(false)
     onTasks(ideas)
   }
 
   const doc = async () => {
-    if (isAppOffline()) return refuse("Make a doc", OFFLINE("Making a doc"))
+    if (isAppOffline()) return refuse(i18nT("makeADoc"), offlineWords(i18nT("makingADoc"), i18nT))
     setBusy("doc")
     let made: string | null = null
     try {
       const out = await outwardScene<El>(api)
       // Every step asks with ownErrors and only reports here: the refusal below is the one place Make a doc's failure
       // is said, so no shared write toast can race it (V-1455, mindMapMakeDoc.test.tsx).
-      const page = await createDoc({ doc_title: wordsIn(out, node).trim() || "Mind map", doc_private: true }, { ownErrors: true })
+      const page = await createDoc(
+        { doc_title: wordsIn(out, node).trim() || i18nT("mindMap"), doc_private: true },
+        { ownErrors: true },
+      )
       made = page.doc_uuid
       await axiosInstance.post(PostEndpointUrl.UpdateDoc, { doc_uuid: made, doc_body: outlineHtml(nodes, (id) => wordsIn(out, id), node) }, OWN_ERRORS)
       setMore(false)
@@ -349,7 +361,7 @@ export function MindMapActions({
       // A doc without its outline is no use: it goes to the trash, and nothing else changed. The trash's own failure
       // (the same store down) is the same failure, said here once, in the server's words.
       if (made) void deleteDoc(made, { ownErrors: true }).catch(() => {})
-      refuse("Make a doc", saidHere(e, "The doc couldn't be made. Try again in a moment."))
+      refuse(i18nT("makeADoc"), saidHere(e, i18nT("mindMapDocFailed")))
     } finally {
       setBusy(null)
     }
@@ -363,7 +375,11 @@ export function MindMapActions({
       <FloatingBarButton label={i18nT("addSibling")} onClick={() => add("sibling")}>
         <Plus className="rotate-90" />
       </FloatingBarButton>
-      <FloatingBarButton label={tag.folded ? "Unfold" : "Fold"} active={!!tag.folded} onClick={() => (toggleFold(api, node), backToBoard())}>
+      <FloatingBarButton
+        label={tag.folded ? i18nT("unfoldBranch") : i18nT("foldBranch")}
+        active={!!tag.folded}
+        onClick={() => (toggleFold(api, node), backToBoard())}
+      >
         <ChevronDown className={tag.folded ? "-rotate-90" : undefined} />
       </FloatingBarButton>
       <FloatingBarDivider />

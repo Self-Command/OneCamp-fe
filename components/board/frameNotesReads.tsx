@@ -61,15 +61,15 @@ function useFrameNotesReads(board: string, may: boolean): FrameNotesReads {
           keep(frame, stale.current)
           return { stale: stale.current }
         }
-        return apiErrorStatus(e) === 0 ? { offline: true } : { refused: refusalReason(e) ?? "Try again in a moment." }
+        return apiErrorStatus(e) === 0 ? { offline: true } : { refused: refusalReason(e) ?? i18nT("tryAgainMoment") }
       }
     },
-    [board, makeRequest, keep],
+    [board, makeRequest, keep, i18nT],
   )
   const waiting = notes ? null : offline ? (
     <p className="px-1 py-2 text-ui-sm text-ink-3">{i18nT("youReOfflineTheNotes")}</p>
   ) : res.isError ? (
-    <ErrorRow subject="the notes" subjectKey="errorLoadTheNotes" detail={refusalReason(res.isError)} onRetry={() => void mutate()} />
+    <ErrorRow subject={i18nT("notesLower")} subjectKey="errorLoadTheNotes" detail={refusalReason(res.isError)} onRetry={() => void mutate()} />
   ) : (
     <div role="status" aria-label={i18nT("loadingTheNotes")} className="py-1">
       <SkeletonRows rows={2} />

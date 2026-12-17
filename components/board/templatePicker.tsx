@@ -29,7 +29,7 @@ function Drawing({ t, height, pad, className }: { t: BoardPick; height: number; 
 
 export default function TemplatePicker({
   onUse,
-  description = "It goes on the board where you're looking, as notes and frames you can change.",
+  description,
   onClose,
 }: {
   /** What using a template does: lays it on the board, or makes a board from it. */
@@ -41,6 +41,7 @@ export default function TemplatePicker({
   
   const [busy, setBusy] = React.useState<string | null>(null)
   const [error, setError] = React.useState("")
+  const descriptionText = description ?? i18nT("templatePickerDefaultDescription")
   // The workspace's own come first; the library is there at once, and they join it when they arrive.
   const { data } = useFetch<{ data: MarketplaceTemplate[] }>(boardTemplatesKey)
   const items = React.useMemo<BoardPick[]>(() => [...teamBoardItems(data?.data), ...ALL_BOARD_TEMPLATES], [data])
@@ -63,7 +64,7 @@ export default function TemplatePicker({
     <TemplateGallery
       items={items}
       title={i18nT("startFromATemplate")}
-      description={description}
+      description={descriptionText}
       tile={(t, o) => (
         <span className="relative block h-9 w-12 shrink-0 overflow-hidden rounded-md bg-sunken shadow-e1" aria-hidden="true">
           {o.busy ? (

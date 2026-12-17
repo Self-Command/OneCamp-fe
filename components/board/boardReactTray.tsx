@@ -10,7 +10,7 @@ import * as React from "react"
 import { usePresenceControl } from "@/components/docEditor/presence/control"
 import { HandQueue } from "@/components/docEditor/presence/HandQueue"
 import { REACTIONS } from "@/lib/reactions/set"
-import { REACTION_NAMES } from "@/lib/reactions/names"
+import { reactionName } from "@/lib/reactions/names"
 
 export default function BoardReactTray({ hereKey, onDone }: { hereKey: string; onDone: () => void }) {
     const { t: i18nT } = useTranslation();
@@ -20,12 +20,14 @@ export default function BoardReactTray({ hereKey, onDone }: { hereKey: string; o
   return (
     <>
       <div role="group" aria-label={i18nT("reactions")} className="flex items-center justify-between gap-0.5">
-        {REACTIONS.map((emoji) => (
+        {REACTIONS.map((emoji) => {
+          const label = reactionName(emoji, i18nT)
+          return (
           <button
             key={emoji}
             type="button"
-            aria-label={REACTION_NAMES[emoji]}
-            title={REACTION_NAMES[emoji]}
+            aria-label={label}
+            title={label}
             onClick={() => {
               // Closed first, so the reaction rises from the button in view.
               onDone()
@@ -35,7 +37,8 @@ export default function BoardReactTray({ hereKey, onDone }: { hereKey: string; o
           >
             {emoji}
           </button>
-        ))}
+          )
+        })}
       </div>
       <div role="separator" className="shell-menu-sep" />
       <button

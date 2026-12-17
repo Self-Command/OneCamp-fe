@@ -43,7 +43,10 @@ interface BoardMentionInputProps {
   findPeople?: (text: string) => Promise<UserProfileDataInterface[] | null | undefined>
 }
 
-const displayName = (u: UserProfileDataInterface) => displayNameOf(u) || "user"
+const displayName = (
+  u: UserProfileDataInterface,
+  t?: (key: string, options?: { defaultValue?: string }) => string,
+) => displayNameOf(u) || (typeof t === "function" ? t("userLower", { defaultValue: "user" }) : "user")
 
 export function BoardMentionInput({
   value,
@@ -129,7 +132,7 @@ export function BoardMentionInput({
   }
 
   const pickUser = (u: UserProfileDataInterface) => {
-    const name = displayName(u)
+    const name = displayName(u, i18nT)
     const queryLen = (query?.length ?? 0) + 1 // include the "@"
     const before = value.slice(0, mentionStart)
     const after = value.slice(mentionStart + queryLen)
@@ -214,10 +217,10 @@ export function BoardMentionInput({
             >
               <Avatar className="h-5 w-5 shrink-0">
                 <AvatarFallback className="text-3xs">
-                  {displayName(u).charAt(0).toUpperCase()}
+                  {displayName(u, i18nT).charAt(0).toUpperCase()}
                 </AvatarFallback>
               </Avatar>
-              <span className="truncate">{displayName(u)}</span>
+              <span className="truncate">{displayName(u, i18nT)}</span>
               {handleOf(u) && (
                 <span className="truncate text-2xs text-muted-foreground">@{handleOf(u)}</span>
               )}

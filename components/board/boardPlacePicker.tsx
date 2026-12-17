@@ -57,14 +57,14 @@ export default function BoardPlacePicker({
   return (
     <BarPicker anchor={anchor} side="bottom" title={i18nT("showBoardsFrom")} open={open} onOpenChange={onOpenChange}>
       {projects.waiting ? (
-        reads.waiting("Loading your projects")
+        reads.waiting(i18nT("loadingYourProjects"))
       ) : projects.failed ? (
-        reads.failed("your projects", projects.retry)
+        reads.failed(i18nT("yourProjectsLower"), projects.retry)
       ) : (
         <div role="menu" aria-label={i18nT("showBoardsFrom")} data-board-places="" className="flex w-full flex-col gap-0.5 sm:w-64">
           <Row chosen={!place.project && !place.team} onPick={() => pick({ project: null, team: null })}>
             {i18nT("allProjects")}</Row>
-          {groups.length === 0 ? reads.empty("No projects yet", "When you're in a project, its boards can be found here.") : null}
+          {groups.length === 0 ? reads.empty(i18nT("noProjectsYet"), i18nT("projectsBoardsHint")) : null}
           {groups.map((g) => (
             <div key={g.team?.uuid ?? "none"} role="group" aria-label={g.team?.name ?? i18nT("otherProjects")} className="mt-1.5 flex flex-col gap-0.5">
               {g.team?.pickable ? (

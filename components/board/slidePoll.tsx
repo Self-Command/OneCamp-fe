@@ -127,6 +127,7 @@ export default function SlidePoll(props: SlidePollProps) {
 
 /** What a screen reader hears: "Poll started: <question>" when a poll comes up open, "Poll closed" when it closes. */
 function useSaid(poll: BoardPoll | undefined): string {
+  const { t: i18nT } = useTranslation()
   const [said, setSaid] = React.useState("")
   const seen = React.useRef<{ id: string; closed: boolean } | null>(null)
   const [id, closed, question] = [poll?.id ?? "", !!poll?.closed, poll?.question ?? ""]
@@ -136,9 +137,9 @@ function useSaid(poll: BoardPoll | undefined): string {
     if (!id) return
     // Said after the region is drawn, so a reader that only hears changes hears it.
     if (was?.id !== id) {
-      if (!closed) setSaid(`Poll started: ${question}`)
-    } else if (!was.closed && closed) setSaid("Poll closed")
-  }, [id, closed, question])
+      if (!closed) setSaid(i18nT("pollStartedSaid", { value0: question }))
+    } else if (!was.closed && closed) setSaid(i18nT("pollClosedSaid"))
+  }, [id, closed, question, i18nT])
   return said
 }
 
@@ -146,6 +147,7 @@ type PollActs = ReturnType<typeof usePollActs>
 
 /** A vote and a close, each refused with words offline (never kept to send), a refusal in the server's words. */
 function usePollActs(poll: BoardPoll | undefined, http: PollClient | undefined, put: (p: BoardPoll) => void, onClosed?: () => void) {
+  const { t: i18nT } = useTranslation()
   const [busy, setBusy] = React.useState<string | null>(null)
   const [problem, setProblem] = React.useState("")
   const act = async (key: string, offlineWords: string, run: (http: PollClient) => Promise<BoardPoll>) => {
@@ -157,7 +159,7 @@ function usePollActs(poll: BoardPoll | undefined, http: PollClient | undefined, 
     try {
       put(await run(http))
     } catch (e) {
-      setProblem(apiErrorMessage(e, "The poll didn't update. Try again."))
+      setProblem(apiErrorMessage(e, i18nT("pollDidn'tUpdate")))
     } finally {
       setBusy(null)
     }
@@ -166,9 +168,13 @@ function usePollActs(poll: BoardPoll | undefined, http: PollClient | undefined, 
   return {
     busy,
     problem,
-    vote: http && poll ? (next: string[], option: string) => void act(option, "You're offline: your vote wasn't sent.", (c) => sendVote<BoardPoll>(c, id, next)) : undefined,
+    vote:
+      http && poll
+        ? (next: string[], option: string) =>
+            void act(option, i18nT("pollOfflineVote"), (c) => sendVote<BoardPoll>(c, id, next))
+        : undefined,
     close: () =>
-      void act("close", "You're offline: the poll wasn't closed.", async (c) => {
+      void act("close", i18nT("pollOfflineClose"), async (c) => {
         const closedPoll = await sendClose<BoardPoll>(c, id)
         onClosed?.()
         return closedPoll
@@ -191,10 +197,28 @@ function ReadFailed({ read }: { read: SlidePollProps["read"] }) {
 }
 
 /** How a poll stands, in a few words: closed, how many voted, and whether the tally may be behind. */
-function standing(poll: BoardPoll, read: SlidePollProps["read"]): string {
+function standing(
+  poll: BoardPoll,
+  read: SlidePollProps["read"],
+  t?: (key: string, options?: { defaultValue?: string; value0?: string | number; value1?: string }) => string,
+): string {
+  const say = (key: string, english: string, values: { value0?: string | number; value1?: string } = {}) =>
+    typeof t === "function" ? t(key, { defaultValue: english, ...values }) : english
   const n = poll.voters
   const behind = read.state === "failed" || read.state === "offline"
-  return [poll.closed && "Closed", n === 0 ? "No votes yet" : `${n} voted`, behind && "may be behind"].filter(Boolean).join(" · ")
+  return [
+    poll.closed && say("closedStatus", "Closed"),
+    n === 0
+      ? say("noVotesYet", "No votes yet")
+      : say("voted", `${n} voted`, {
+          value0: n,
+          value1: say(n === 1 ? "votedPerson" : "votedPeople", n === 1 ? "person" : "people"),
+        }),
+    behind && say("pollMayBeBehind", "may be behind"),
+  ]
+    .filter(Boolean)
+    .join(" · ")
+}
 }
 
 /** A phone's poll at rest: a 44 px bar in the slides' dock, the question and how it stands, opening the card in a drawer. */
@@ -202,7 +226,7 @@ function PollBar({ poll, acts, read, landing }: { poll: BoardPoll; acts: PollAct
     const { t: i18nT } = useTranslation();
   
   const [open, setOpen] = React.useState(false)
-  const stands = standing(poll, read)
+  const stands = standing(poll, read, i18nT)
   return (
     <>
       <button

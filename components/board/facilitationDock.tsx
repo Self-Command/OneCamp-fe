@@ -1,6 +1,7 @@
 "use client"
 
 import React from "react"
+import { useTranslation } from "@/lib/utils/i18n"
 import type { HocuspocusProvider } from "@hocuspocus/provider"
 import type { Doc as YDoc, Map as YMap } from "yjs"
 import { PartRetry } from "@/components/ui/part-retry"
@@ -108,11 +109,22 @@ export function useFacilitationOn(provider: HocuspocusProvider): FacilitationOn 
  * tools. A viewer's bar only shows what's on, so a viewer misses what's on, in the bar's order, and nothing
  * while nothing is (main and design review, 29 Oct).
  */
-export function missingFromBar(on: FacilitationOn, editable: boolean): string | null {
-  if (editable) return "Timer, Vote, Present and Private mode"
-  const parts = [on.presenting && "who's presenting", on.voting && "the vote", on.timer && "the timer", on.private && "private mode"].filter((part): part is string => !!part)
+type Words = (key: string, options?: { defaultValue?: string; value0?: string; value1?: string }) => string
+const say = (t: Words | undefined, key: string, english: string, values: { value0?: string; value1?: string } = {}) =>
+  typeof t === "function" ? t(key, { defaultValue: english, ...values }) : english
+
+export function missingFromBar(on: FacilitationOn, editable: boolean, t?: Words): string | null {
+  if (editable) return say(t, "facilitationMissingEditor", "Timer, Vote, Present and Private mode")
+  const parts = [
+    on.presenting && say(t, "facilitationMissingWhoPresenting", "who's presenting"),
+    on.voting && say(t, "facilitationMissingVote", "the vote"),
+    on.timer && say(t, "facilitationMissingTimer", "the timer"),
+    on.private && say(t, "facilitationMissingPrivate", "private mode"),
+  ].filter((part): part is string => !!part)
   if (parts.length === 0) return null
-  return parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`
+  if (parts.length === 1) return parts[0]
+  const rest = parts.slice(0, -1).join(say(t, "listSeparator", ", "))
+  return say(t, "listAnd", "{{value0}} and {{value1}}", { value0: rest, value1: parts[parts.length - 1] })
 }
 
 /**
@@ -121,7 +133,8 @@ export function missingFromBar(on: FacilitationOn, editable: boolean): string | 
  * online. It reads shared state only, so it changes nothing anyone can do.
  */
 export function FacilitationFailed({ provider, editable, retry }: { provider: HocuspocusProvider; editable: boolean; retry: () => void }) {
-  const what = missingFromBar(useFacilitationOn(provider), editable)
+  const { t: i18nT } = useTranslation()
+  const what = missingFromBar(useFacilitationOn(provider), editable, i18nT)
   if (!what) return null
   return (
     <FacilitationDock role="alert">

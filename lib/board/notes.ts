@@ -34,9 +34,14 @@ export interface SelectedNote {
  * and the dialog's alike ("Make a task", "Make 3 tasks"; "Make tasks" while
  * none is ticked). One rule, as two copies drifted ("Make task").
  */
-export function makeTasksLabel(n: number): string {
-  if (n === 1) return "Make a task"
-  return n === 0 ? "Make tasks" : `Make ${n} tasks`
+export function makeTasksLabel(
+  n: number,
+  t?: (key: string, options?: { defaultValue?: string; value0?: string | number }) => string,
+): string {
+  const say = (key: string, english: string, values: { value0?: string | number } = {}) =>
+    typeof t === "function" ? t(key, { defaultValue: english, ...values }) : english
+  if (n === 1) return say("makeATask", "Make a task")
+  return n === 0 ? say("makeTasksAction", "Make tasks") : say("makeTasks", `Make ${n} tasks`, { value0: n })
 }
 
 /**
@@ -131,6 +136,33 @@ export const CAMP_NOTE_COLOURS: NoteColourId[] = ["yellow", "green", "red", "blu
 
 /** Every note colour, the camp six first. */
 export const ALL_NOTE_COLOURS = Object.keys(NOTE_COLOURS) as NoteColourId[]
+
+const NOTE_COLOUR_KEYS: Record<NoteColourId, string> = {
+  yellow: "noteColourYellow",
+  green: "noteColourGreen",
+  red: "noteColourPink",
+  blue: "noteColourBlue",
+  purple: "noteColourPurple",
+  grey: "noteColourGrey",
+  teal: "noteColourTeal",
+  cream: "noteColourCream",
+  orange: "noteColourOrange",
+  mint: "noteColourMint",
+  forest: "noteColourForest",
+  blush: "noteColourBlush",
+  tomato: "noteColourRed",
+  ice: "noteColourIce",
+  navy: "noteColourNavy",
+  charcoal: "noteColourCharcoal",
+}
+
+export function noteColourLabel(
+  colour: NoteColourId,
+  t?: (key: string, options?: { defaultValue?: string }) => string,
+): string {
+  const english = NOTE_COLOURS[colour].label
+  return typeof t === "function" ? t(NOTE_COLOUR_KEYS[colour], { defaultValue: english }) : english
+}
 
 const BY_FILL = new Map(ALL_NOTE_COLOURS.map((id) => [NOTE_COLOURS[id].fill.toLowerCase(), id]))
 const BY_MIRO = new Map<string, NoteColourId>(ALL_NOTE_COLOURS.map((id) => [NOTE_COLOURS[id].miro, id]))

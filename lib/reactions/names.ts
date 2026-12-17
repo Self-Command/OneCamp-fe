@@ -11,3 +11,21 @@ export const REACTION_NAMES: Record<Reaction, string> = {
   "👏": "Clapping",
   "😮": "Surprised",
 }
+
+const REACTION_KEYS: Record<Reaction, string> = {
+  "👍": "reactionThumbsUp",
+  "❤️": "reactionHeart",
+  "😂": "reactionLaughing",
+  "🎉": "reactionCelebrate",
+  "👏": "reactionClapping",
+  "😮": "reactionSurprised",
+}
+
+/** A reaction's name in the reader's language, with the English constant as fallback. */
+export function reactionName(
+  reaction: Reaction,
+  t?: (key: string, options?: { defaultValue?: string }) => string,
+): string {
+  const english = REACTION_NAMES[reaction]
+  return typeof t === "function" ? t(REACTION_KEYS[reaction], { defaultValue: english }) : english
+}

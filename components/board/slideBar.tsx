@@ -82,9 +82,17 @@ export function useSlideSteps(api: SlideScene, stage: React.RefObject<HTMLElemen
 }
 
 /** Where the deck is, in the bar's words: "2 of 8 · Plan", or "Whole board". Pure. */
-export function slideWords(deck: readonly Slide[], slide: string): string {
+export function slideWords(
+  deck: readonly Slide[],
+  slide: string,
+  t?: (key: string, options?: { defaultValue?: string; value0?: string | number; value1?: string | number }) => string,
+): string {
   const place = slidePlace(deck, slide)
-  return place ? `${place.at} of ${place.of}${place.name ? ` · ${place.name}` : ""}` : "Whole board"
+  if (!place) return typeof t === "function" ? t("wholeBoard", { defaultValue: "Whole board" }) : "Whole board"
+  const at = typeof t === "function"
+    ? t("slidePosition", { defaultValue: `${place.at} of ${place.of}`, value0: place.at, value1: place.of })
+    : `${place.at} of ${place.of}`
+  return `${at}${place.name ? ` · ${place.name}` : ""}`
 }
 
 /**

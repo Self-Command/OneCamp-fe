@@ -27,7 +27,7 @@ import { useTaskUpdate } from "@/hooks/useTaskUpdate"
 import { useToast } from "@/hooks/use-toast"
 import { useProjectsForNewTask } from "@/hooks/useProjectsForNewTask"
 import { ProjectsForNewTaskNote } from "@/components/task/ProjectsForNewTaskNote"
-import { BOARD_TEMPLATES, centreAt, lockedBackground, type BoardTemplate } from "@/lib/board/templates"
+import { BOARD_TEMPLATES, centreAt, lockedBackground, templateWords, type BoardTemplate } from "@/lib/board/templates"
 import { loadConvert, stampLaidOut, type SceneElement } from "@/components/board/boardOps"
 import { STYLE_FONT, makeTasksLabel, type BoardElementLike, type BoardStyle, type SelectedNote } from "@/lib/board/notes"
 import { CAPTURE, bumped } from "@/lib/board/binding"
@@ -144,21 +144,24 @@ export default function BoardTools({ api, editable, synced = true, quiet = false
       >
         <p className="text-heading text-ink">{i18nT("startWithATemplate")}</p>
         <ul className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5" aria-label={i18nT("templates")}>
-          {BOARD_TEMPLATES.map((t) => (
+          {BOARD_TEMPLATES.map((t) => {
+            const words = templateWords(t, i18nT)
+            return (
             <li key={t.id}>
               <button
                 type="button"
                 onClick={() => void insertBoardTemplate(api, t, style)}
                 className="group/tpl flex w-full flex-col items-center gap-1.5 rounded-lg p-0.5 text-center outline-none focus-visible:ring-2 focus-visible:ring-brand"
-                title={t.description}
+                title={words.description}
               >
                 <span className="block w-full overflow-hidden rounded-lg shadow-e1 transition-transform duration-[140ms] group-hover/tpl:-translate-y-px">
                   <TemplatePreview template={t} height={64} pad={8} />
                 </span>
-                <span className="w-full truncate text-meta font-medium text-ink-2 group-hover/tpl:text-ink">{t.name}</span>
+                <span className="w-full truncate text-meta font-medium text-ink-2 group-hover/tpl:text-ink">{words.name}</span>
               </button>
             </li>
-          ))}
+            )
+          })}
         </ul>
         <div className="mt-3 flex items-center justify-center gap-3 text-meta text-ink-3">
           {onMoreTemplates && (
@@ -209,6 +212,7 @@ export function NotesToTasksDialog({
   const already = notes.filter((n) => n.taskUuid).length
   const fresh = notes.filter((n) => !n.taskUuid && !held.has(n.noteId))
   const waiting = notes.length - already - fresh.length
+  const whatWords = i18nT(what === "idea" ? "ideaLower" : "noteLower", { defaultValue: what })
   // Each note is ticked when the dialog opens; one unticked (a template's
   // prompt, a duplicate) is left a note.
   const [left, setLeft] = React.useState<ReadonlySet<string>>(new Set())
@@ -247,7 +251,10 @@ export function NotesToTasksDialog({
     }
     setBusy(false)
     if (made.size === chosen.length) {
-      toast({ title: made.size === 1 ? i18nT("madeATask") : i18nT("madeTasks", { value0: (made.size) }), description: i18nT("eachNowLinksToIts", { value0: (what) }) })
+      toast({
+        title: made.size === 1 ? i18nT("madeATask") : i18nT("madeTasks", { value0: made.size }),
+        description: i18nT("eachNowLinksToIts", { value0: whatWords }),
+      })
       onOpenChange(false)
     } else {
       toast({
@@ -263,9 +270,21 @@ export function NotesToTasksDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           {/* No count here: the ticks change it, and the button says it (DB-27). */}
-          <DialogTitle>{fresh.length === 1 ? i18nT("makeThisATask", { value0: (what) }) : i18nT("makeSIntoTasks", { value0: (what) })}</DialogTitle>
+          <DialogTitle>
+            {fresh.length === 1
+              ? i18nT("makeThisATask", { value0: whatWords })
+              : i18nT("makeSIntoTasks", { value0: whatWords })}
+          </DialogTitle>
           <DialogDescription>
-            {i18nT("each")}{" "}{what} {i18nT("becomesATaskInThe")}{already > 0 && i18nT("selectedAlreadyATaskAnd", { value0: (already), value1: ((already === 1 ? i18nT("selectedAlreadyATaskAndIs", { value0: (what) }) : i18nT("selectedAlreadyATaskAndSAre", { value0: (what) }))) })}
+            {i18nT("each")}{" "}{whatWords} {i18nT("becomesATaskInThe")}
+            {already > 0 &&
+              i18nT("selectedAlreadyATaskAnd", {
+                value0: already,
+                value1:
+                  already === 1
+                    ? i18nT("selectedAlreadyATaskAndIs", { value0: whatWords })
+                    : i18nT("selectedAlreadyATaskAndSAre", { value0: whatWords }),
+              })}
             {waiting > 0 && i18nT("privateForTheRoundTo", { count: waiting })}
           </DialogDescription>
         </DialogHeader>
@@ -299,7 +318,7 @@ export function NotesToTasksDialog({
           <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={busy}>
             {i18nT("cancel")}</Button>
           <Button onClick={create} disabled={!project || chosen.length === 0} busy={busy}>
-            {makeTasksLabel(chosen.length)}
+            {makeTasksLabel(chosen.length, i18nT)}
           </Button>
         </DialogFooter>
       </DialogContent>

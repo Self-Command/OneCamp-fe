@@ -62,7 +62,7 @@ export function ProtectControl({
   const all = useSceneElements<SceneElement>(api)
   const plan = React.useMemo(() => protectionPlan(selectedIn(all, [...ids]), record), [all, ids, record])
   const [busy, setBusy] = React.useState(false)
-  const who = protectedBy(plan.protect ? [] : plan.ids, record)
+  const who = protectedBy(plan.protect ? [] : plan.ids, record, i18nT)
   if (plan.ids.length === 0 || (!canProtect && !who)) return null
 
   const press = async () => {
@@ -74,7 +74,7 @@ export function ProtectControl({
     setBusy(true)
     try {
       const res = await axiosInstance.post<{ changed?: number }>(BoardProtectRoutes.Protect, { board_uuid: boardId, element_ids: plan.ids, protect: plan.protect })
-      toast(protectionDone(plan.protect, Number(res.data?.changed ?? 0)))
+      toast(protectionDone(plan.protect, Number(res.data?.changed ?? 0), i18nT))
     } catch {
       // The app's error toast has said why, in the server's words (403: only the owner and admins).
     } finally {
@@ -94,9 +94,9 @@ export function ProtectControl({
       {canProtect && (
         <>
           {who && <FloatingBarDivider />}
-          <FloatingBarButton label={protectionLabel(plan.protect, plan.ids.length)} disabled={busy} aria-busy={busy || undefined} onClick={() => void press()} className="px-2 text-ink" data-protect-action={plan.protect ? "protect" : "lift"}>
+          <FloatingBarButton label={protectionLabel(plan.protect, plan.ids.length, i18nT)} disabled={busy} aria-busy={busy || undefined} onClick={() => void press()} className="px-2 text-ink" data-protect-action={plan.protect ? "protect" : "lift"}>
             {!who && <Lock />}
-            <span>{plan.protect ? "Protect" : i18nT("liftProtection")}</span>
+            <span>{plan.protect ? i18nT("protectAction") : i18nT("liftProtection")}</span>
           </FloatingBarButton>
         </>
       )}
@@ -106,6 +106,7 @@ export function ProtectControl({
 
 /** Tells this tab when the server will put back its change to a protected object: any write of this tab's to one. */
 function usePutBackTold(doc: Y.Doc, record: ProtectionRecord, canProtect: boolean) {
+  const { t: i18nT } = useTranslation()
   const { toast } = useToast()
   const latest = React.useRef({ record, canProtect })
   latest.current = { record, canProtect }
@@ -119,14 +120,15 @@ function usePutBackTold(doc: Y.Doc, record: ProtectionRecord, canProtect: boolea
       const id = firstProtected(event.keysChanged, record)
       if (!id || Date.now() - told < 4000) return
       told = Date.now()
-      toast(putBackCopy(record.get(id), canProtect))
+      toast(putBackCopy(record.get(id), canProtect, i18nT))
     }
     elements.observe(heard)
     return () => elements.unobserve(heard)
-  }, [doc, toast])
+  }, [doc, toast, i18nT])
 }
 
 export default function ProtectedLayer({ api, doc, record, canProtect }: { api: ExcalidrawImperativeAPI; doc: Y.Doc; record: ProtectionRecord; canProtect: boolean }) {
+  const { t: i18nT } = useTranslation()
   usePutBackTold(doc, record, canProtect)
   const all = useSceneElements<SceneElement>(api, record.size > 0)
   // A shape's words are protected with it: the shape wears the one badge.
@@ -141,7 +143,7 @@ export default function ProtectedLayer({ api, doc, record, canProtect }: { api: 
         const height = e.height * view.zoom
         if (!boxInView(view, at.left, at.top, at.left + width, at.top + height)) return null
         const angle = typeof e.angle === "number" ? e.angle : 0
-        const named = protectedBy([e.id], record)
+        const named = protectedBy([e.id], record, i18nT)
         return (
           // The object's own box, turned as it is, so the badge keeps to its corner however it's turned.
           <div key={e.id} data-protected-of={e.id} className="absolute" style={{ left: at.left, top: at.top, width, height, transform: angle ? `rotate(${angle}rad)` : undefined }}>

@@ -14,6 +14,7 @@ import { NoteChips } from "@/components/board/boardCites"
 import type { BoardWriteUp, Cite } from "@/components/board/useBoardWriteUp"
 
 const SCOPE_WORDS = { board: "the whole board", frame: "this frame", selection: "the selection" } as const
+const SCOPE_KEYS = { board: "scopeTheWholeBoard", frame: "scopeThisFrame", selection: "scopeTheSelection" } as const
 const EMPTY = "Nothing to write up here yet. Add a few notes or text first, or choose Whole board."
 
 function Section({ name, children }: { name: string; children: React.ReactNode }) {
@@ -46,10 +47,10 @@ export function WriteUpBody({ w, show }: { w: BoardWriteUp; show: (id: string) =
     return (
       <p role="status" className="mb-3 flex items-center gap-2 text-meta text-ink-2">
         <Loader2 className="size-3.5 animate-spin text-agent" aria-hidden="true" />
-        {i18nT("writingUp")}{" "}{SCOPE_WORDS[w.kind]}…
+        {i18nT("writingUp")}{" "}{i18nT(SCOPE_KEYS[w.kind], { defaultValue: SCOPE_WORDS[w.kind] })}…
       </p>
     )
-  if (s.kind === "empty") return <p className="mb-3 text-meta text-ink-2">{EMPTY}</p>
+  if (s.kind === "empty") return <p className="mb-3 text-meta text-ink-2">{i18nT("writeUpEmpty", { defaultValue: EMPTY })}</p>
   // A refusal in the server's own words is an alert; an older server without the route is calm news, as Ask says it.
   if (s.kind === "refused")
     return (
@@ -69,11 +70,11 @@ export function WriteUpBody({ w, show }: { w: BoardWriteUp; show: (id: string) =
   return (
     <div data-board-writeup="" className="mb-3 space-y-3">
       <div className="space-y-0.5">
-        <h3 className="text-ui font-semibold text-ink">{outline.title || "Write-up"}</h3>
+        <h3 className="text-ui font-semibold text-ink">{outline.title || i18nT("writeUpTitleFallback")}</h3>
         {destination && <p className="text-2xs text-ink-3">{i18nT("goesTo", { value0: (destination.name) })}</p>}
       </div>
       {outline.themes.length > 0 && (
-        <Section name="Themes">
+        <Section name={i18nT("themesSection")}>
           {outline.themes.map((t, i) => (
             <Row key={i} cites={cites.themes[i] ?? []} show={show}>
               <p className="font-medium">{t.title}</p>
@@ -89,7 +90,7 @@ export function WriteUpBody({ w, show }: { w: BoardWriteUp; show: (id: string) =
         </Section>
       )}
       {outline.decisions.length > 0 && (
-        <Section name="Decisions">
+        <Section name={i18nT("decisionsSection")}>
           {outline.decisions.map((d, i) => (
             <Row key={i} cites={cites.decisions[i] ?? []} show={show}>
               <p>{d.text}</p>
@@ -98,11 +99,15 @@ export function WriteUpBody({ w, show }: { w: BoardWriteUp; show: (id: string) =
         </Section>
       )}
       {outline.actions.length > 0 && (
-        <Section name="Actions">
+        <Section name={i18nT("actions")}>
           {outline.actions.map((a, i) => (
             <Row key={i} cites={cites.actions[i] ?? []} show={show}>
               <p>{a.text}</p>
-              {(a.owner || a.due) && <p className="text-2xs text-ink-3">{[a.owner?.name, a.due && `due ${a.due}`].filter(Boolean).join(" · ")}</p>}
+              {(a.owner || a.due) && (
+                <p className="text-2xs text-ink-3">
+                  {[a.owner?.name, a.due && i18nT("dueOnDate", { value0: a.due })].filter(Boolean).join(" · ")}
+                </p>
+              )}
             </Row>
           ))}
         </Section>

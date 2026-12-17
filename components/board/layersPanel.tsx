@@ -89,13 +89,22 @@ export default function LayersPanel({
   }
 
   const lock = (l: Layer) => {
-    if (refused(l.hidden ? "Show the layer to lock or unlock it." : null)) return
+    if (refused(l.hidden ? i18nT("layerShowToLock") : null)) return
     draw(lockLayer(scene(), l.id, !l.locked, readLayers(map), protection))
     change(() => markLocked(map, l.id, !l.locked))
   }
   const moveHere = () => {
     const ids = Object.keys(api.getAppState().selectedElementIds ?? {})
-    if (refused(ids.length === 0 ? "Select something on the board first, then move it here." : chosen.hidden ? "Show the layer to move work onto it." : null)) return
+    if (
+      refused(
+        ids.length === 0
+          ? i18nT("layerSelectFirst")
+          : chosen.hidden
+            ? i18nT("layerShowToMove")
+            : null,
+      )
+    )
+      return
     draw(assignLayer(scene(), ids, chosen, protection))
     restackScene(api, readLayers(map))
   }
@@ -186,7 +195,9 @@ export default function LayersPanel({
                   <span className="min-w-0 flex-1 truncate px-2 py-2 text-sm font-medium">{l.name}</span>
                 )}
                 {!editable && (l.hidden || l.locked) && (
-                  <span className="shrink-0 px-2 text-xs text-muted-foreground">{[l.hidden && "Hidden", l.locked && "Locked"].filter(Boolean).join(", ")}</span>
+                  <span className="shrink-0 px-2 text-xs text-muted-foreground">
+                    {[l.hidden && i18nT("hiddenLayer"), l.locked && i18nT("lockedLayer")].filter(Boolean).join(", ")}
+                  </span>
                 )}
                 {editable && (
                   <>
@@ -195,7 +206,7 @@ export default function LayersPanel({
                       variant="ghost"
                       size="icon"
                       className={ICON}
-                      aria-label={`${l.hidden ? "Show" : "Hide"} ${l.name}`}
+                      aria-label={i18nT(l.hidden ? "showLayerNamed" : "hideLayerNamed", { value0: l.name })}
                       aria-pressed={l.hidden}
                       disabled={l.id === HOME_LAYER}
                       title={l.id === HOME_LAYER ? i18nT("layer1HoldsNewWork") : undefined}
@@ -211,7 +222,7 @@ export default function LayersPanel({
                       variant="ghost"
                       size="icon"
                       className={cn(ICON, l.locked && "text-primary")}
-                      aria-label={`${l.locked ? "Unlock" : "Lock"} ${l.name}`}
+                      aria-label={i18nT(l.locked ? "unlockLayerNamed" : "lockLayerNamed", { value0: l.name })}
                       aria-pressed={l.locked}
                       onClick={() => lock(l)}
                     >

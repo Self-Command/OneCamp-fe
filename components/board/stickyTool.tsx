@@ -31,6 +31,7 @@ import {
   NOTE_SIZES,
   isStickyNote,
   noteColourOf,
+  noteColourLabel,
   noteSizeOf,
   noteSkeleton,
   type BoardStyle,
@@ -79,13 +80,15 @@ export function NoteSwatches({ value, onPick, keyed }: { value: NoteColourId | n
   
   // The notes bar's swatches say their keys (Alt+1 to Alt+6, components/board/boardKeys).
   const chord = (c: NoteColourId) => (keyed && CAMP_NOTE_COLOURS.includes(c) ? `Alt-${CAMP_NOTE_COLOURS.indexOf(c) + 1}` : null)
-  const swatch = (c: NoteColourId) => (
+  const swatch = (c: NoteColourId) => {
+    const label = noteColourLabel(c, i18nT)
+    return (
     <button
       key={c}
       type="button"
-      aria-label={NOTE_COLOURS[c].label}
+      aria-label={label}
       aria-pressed={value === c}
-      title={chord(c) ? withKey(NOTE_COLOURS[c].label, chord(c)!) : NOTE_COLOURS[c].label}
+      title={chord(c) ? withKey(label, chord(c)!) : label}
       aria-keyshortcuts={chord(c) ? ariaKeys(chord(c)!) : undefined}
       onClick={() => onPick(c)}
       className={cn(
@@ -96,7 +99,8 @@ export function NoteSwatches({ value, onPick, keyed }: { value: NoteColourId | n
     >
       {value === c && <span aria-hidden="true" className="absolute inset-0 m-auto size-1.5 rounded-full" style={{ background: NOTE_COLOURS[c].ink }} />}
     </button>
-  )
+    )
+  }
   return (
     <div className="grid gap-2">
       <div className="flex flex-wrap gap-1.5" role="group" aria-label={i18nT("colours")}>
