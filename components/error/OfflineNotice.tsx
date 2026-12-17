@@ -127,7 +127,12 @@ function useConnectionPill(): { pill: ConnectionPill; retry: () => void; reload:
   // A change kept after a failed send, before the server counts as unreachable
   // (two misses, lib/connectivity): an idle page asks nothing more, so the
   // change would wait unseen (DESIGN-BUILD-21 M2). Kept means said.
-  else if (waiting > 0) pill = { kind: "waiting", title: `${changes(waiting)} waiting` }
+  else if (waiting > 0) {
+    pill = {
+      kind: "waiting",
+      title: waiting === 1 ? i18nT("offlineWaitingOne") : i18nT("offlineWaitingMany", { value0: waiting }),
+    }
+  }
   else if (schemaOutdated) pill = { kind: "update", title: i18nT("newVersionReloadKeepEditing") }
   else if (wasLive && connectionState && !connectionState.isConnected) {
     // Past the fast tries the waits are 30 s long: say so, and offer to try now.

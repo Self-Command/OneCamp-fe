@@ -94,7 +94,7 @@ const COPY = {
   },
 } as const
 
-type Choice = { value: Health | Ending; label: string; dot: string; pill: string }
+type Choice = { value: Health | Ending; label: string; labelKey: string; dot: string; pill: string }
 
 const isEnding = (h: string) => ENDINGS.some((e) => e.value === h)
 

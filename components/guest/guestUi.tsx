@@ -164,6 +164,7 @@ export function GuestNameForm({ onName }: { onName: (name: string) => void }) {
 }
 
 export function GuestMessageView({ m }: { m: Pick<GuestChannelMessage, "author" | "text" | "created_at"> }) {
+  const { t: i18nT } = useTranslation()
   return (
     <article>
       <p className="flex items-baseline gap-2 text-sm">

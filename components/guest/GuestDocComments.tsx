@@ -213,7 +213,7 @@ export function GuestDocComments({ token }: GuestDocCommentsProps) {
           </form>
         ) : null}
         {canComment ? (
-          <GuestDocVerdict token={token} name={name} onNoName={() => { setNameError(NO_NAME); nameRef.current?.focus() }} />
+          <GuestDocVerdict token={token} name={name} onNoName={() => { setNameError(i18nT("guestCommentNeedsName")); nameRef.current?.focus() }} />
         ) : (
           <p className="mt-4 inline-flex items-center gap-1.5 text-meta text-ink-3">
             <Eye className="size-3.5" aria-hidden="true" /> {i18nT("thisLinkIsViewOnly")}</p>

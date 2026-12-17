@@ -109,7 +109,9 @@ export function GuestMeeting({ door, gone, onLocked, memberHref }: { door: Guest
                             res.data.ticket,
                             language,
                             stop.signal,
-                            i18nT("guestDenied", { defaultValue: GUEST_DENIED }),
+                            i18nT("guestDenied", {
+                                defaultValue: "Someone running the meeting didn't let you in. Ask the host if you think that's a mistake.",
+                            }),
                         );
                         if (typeof got === "object") return got.token;
                         if (got === "locked" && onLocked) onLocked();
