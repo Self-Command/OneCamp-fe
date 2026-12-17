@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 import { ChevronLeft, ChevronRight } from "@/lib/icons";
@@ -19,12 +20,40 @@ import { DAY_CELL_BASE, DAY_CELL_SELECTED, DAY_CELL_TODAY } from "@/components/u
 
 type CalendarProps = React.ComponentProps<typeof DayPicker>
 
+const MONTH_FULL_KEYS = [
+  "dateMonthFullJan",
+  "dateMonthFullFeb",
+  "dateMonthFullMar",
+  "dateMonthFullApr",
+  "dateMonthFullMay",
+  "dateMonthFullJun",
+  "dateMonthFullJul",
+  "dateMonthFullAug",
+  "dateMonthFullSep",
+  "dateMonthFullOct",
+  "dateMonthFullNov",
+  "dateMonthFullDec",
+]
+const WEEKDAY_SHORT_KEYS = [
+  "calendarWeekdaySun",
+  "calendarWeekdayMon",
+  "calendarWeekdayTue",
+  "calendarWeekdayWed",
+  "calendarWeekdayThu",
+  "calendarWeekdayFri",
+  "calendarWeekdaySat",
+]
+const WEEKDAY_FULL_KEYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"]
+
 function Calendar({
   className,
   classNames,
   showOutsideDays = true,
+  formatters,
+  labels,
   ...props
 }: CalendarProps) {
+  const { t: i18nT } = useTranslation()
   return (
     <DayPicker
       showOutsideDays={showOutsideDays}
@@ -98,6 +127,25 @@ function Calendar({
             </Select>
           )
         },
+      }}
+      formatters={{
+        formatCaption: (month) =>
+          i18nT("calendarMonthYear", {
+            value0: i18nT(MONTH_FULL_KEYS[month.getMonth()]),
+            value1: month.getFullYear(),
+          }),
+        formatMonthCaption: (month) => i18nT(MONTH_FULL_KEYS[month.getMonth()]),
+        formatWeekdayName: (weekday) => i18nT(WEEKDAY_SHORT_KEYS[weekday.getDay()]),
+        ...formatters,
+      }}
+      labels={{
+        labelPrevious: () => i18nT("calendarPreviousMonth"),
+        labelNext: () => i18nT("calendarNextMonth"),
+        labelWeekday: (day) => i18nT(WEEKDAY_FULL_KEYS[day.getDay()]),
+        labelMonthDropdown: () => i18nT("calendarMonthDropdownLabel"),
+        labelYearDropdown: () => i18nT("calendarYearDropdownLabel"),
+        labelWeekNumber: (n) => i18nT("calendarWeekNumberLabel", { value0: n }),
+        ...labels,
       }}
       {...props}
     />

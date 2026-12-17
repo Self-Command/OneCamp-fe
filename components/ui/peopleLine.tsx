@@ -1,5 +1,7 @@
+"use client"
 import { cn } from "@/lib/utils/helpers/cn"
 import { nameList, nameParts } from "@/lib/utils/format/nameList"
+import { useTranslation } from "@/lib/utils/i18n"
 
 /**
  * Who is in something, as one line beside their faces, in nameList's words
@@ -10,7 +12,8 @@ import { nameList, nameParts } from "@/lib/utils/format/nameList"
  * measures that room, not its words.
  */
 export function PeopleLine({ names, count, className }: { names: string[]; count: number; className?: string }) {
-  const words = nameList(names, 2, count)
+  const { t: i18nT } = useTranslation()
+  const words = nameList(names, 2, count, i18nT)
   const [shown, rest] = nameParts(names, 2, count)
   if (!words) return null
   if (!rest || !shown.length) return <span data-people-line="" className={cn("min-w-0 truncate", className)}>{words}</span>

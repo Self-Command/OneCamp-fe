@@ -2,7 +2,6 @@
 import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
-import { format } from "date-fns"
 import { Calendar as CalendarIcon } from "@/lib/icons"
 
 import { cn } from "@/lib/utils/helpers/cn"
@@ -52,12 +51,44 @@ export function typedKeys(minutes: number, label: string): string[] {
 /** How far a key moves the time list's cursor. */
 const STEPS = { ArrowDown: 1, ArrowUp: -1, PageDown: 4, PageUp: -4 }
 
-function durationText(minutes: number): string {
+const WEEKDAY_SHORT_KEYS = [
+  "dateWeekdaySunShort",
+  "dateWeekdayMonShort",
+  "dateWeekdayTueShort",
+  "dateWeekdayWedShort",
+  "dateWeekdayThuShort",
+  "dateWeekdayFriShort",
+  "dateWeekdaySatShort",
+]
+const MONTH_SHORT_KEYS = [
+  "dateMonthJan",
+  "dateMonthFeb",
+  "dateMonthMar",
+  "dateMonthApr",
+  "dateMonthMay",
+  "dateMonthJun",
+  "dateMonthJul",
+  "dateMonthAug",
+  "dateMonthSep",
+  "dateMonthOct",
+  "dateMonthNov",
+  "dateMonthDec",
+]
+
+type DurationWord = (key: string, options?: { defaultValue?: string; value0?: string | number; value1?: string | number }) => string
+
+function durationText(minutes: number, translate?: DurationWord): string {
   if (minutes <= 0) return ""
-  if (minutes < 60) return `${minutes} min`
+  if (minutes < 60) return translate ? translate("durationMinutes", { defaultValue: `${minutes} min`, value0: minutes }) : `${minutes} min`
   const h = Math.floor(minutes / 60)
   const m = minutes % 60
-  return m ? `${h} h ${m}` : `${h} h`
+  return m
+    ? translate
+      ? translate("durationHoursMinutes", { defaultValue: `${h} h ${m}`, value0: h, value1: m })
+      : `${h} h ${m}`
+    : translate
+      ? translate("durationHours", { defaultValue: `${h} h`, value0: h })
+      : `${h} h`
 }
 
 /**
@@ -161,7 +192,7 @@ export function TimeList({
           >
             <span>{clockTime(d)}</span>
             <span className="flex items-center gap-2">
-              {since !== undefined ? <span className="text-meta text-ink-3">{durationText(m - since)}</span> : null}
+              {since !== undefined ? <span className="text-meta text-ink-3">{durationText(m - since, i18nT)}</span> : null}
               <MenuCheck checked={selected} />
             </span>
           </button>
@@ -190,7 +221,13 @@ export function DateTimePicker({ value, onChange, disabled, id, since, zone, nam
   const wall = wallOf(value ?? new Date(), zone)
   const shown = onDeviceClock(wall)
   const minutes = value ? wall.minutes : null
-  const said = value ? `${format(shown, "EEE d MMM")} · ${clockTime(value, { timeZone: zone })}` : ""
+  const dateWords = (date: Date) =>
+    i18nT("dateWithWeekdayNoYear", {
+      value0: i18nT(WEEKDAY_SHORT_KEYS[date.getDay()]),
+      value1: date.getDate(),
+      value2: i18nT(MONTH_SHORT_KEYS[date.getMonth()]),
+    })
+  const said = value ? `${dateWords(shown)} · ${clockTime(value, { timeZone: zone })}` : ""
   // Its zone as its clock reads on that day ("EDT", "Eastern Daylight Time"); its name says its value, which an aria-label hides.
   const short = named && zone ? zoneName(zone, "short", true, value) : ""
   const long = named && zone ? zoneName(zone, "long", true, value) : ""
@@ -267,7 +304,7 @@ export function DateTimePicker({ value, onChange, disabled, id, since, zone, nam
           />
           {typed ? (
             <p className="mt-1 text-meta text-ink-3">
-              {format(typed, "EEE d MMM")} · {clockTime(typed)} {i18nT("pressEnter2")}</p>
+              {dateWords(typed)} · {clockTime(typed)} {i18nT("pressEnter2")}</p>
           ) : null}
         </div>
         <Calendar mode="single" selected={value ? shown : undefined} onSelect={handleDateSelect} weekStartsOn={1} initialFocus className="p-3 pb-2" classNames={sheet ? SHEET_MONTH : undefined} />

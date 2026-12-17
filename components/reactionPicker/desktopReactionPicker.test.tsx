@@ -54,7 +54,7 @@ describe("the emoji picker", () => {
   })
 
   it("names its groups in sentence case, with words for “&”", () => {
-    expect(["search", "frequent", "people", "nature", "foods", "places"].map(getReactionCategoryLabel)).toEqual([
+    expect(["search", "frequent", "people", "nature", "foods", "places"].map((id) => getReactionCategoryLabel(id))).toEqual([
       "Search results",
       "Frequently used",
       "Smileys and people",

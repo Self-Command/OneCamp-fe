@@ -2,7 +2,7 @@
 import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
-import { format, isValid, parse } from "date-fns"
+import { isValid, parse } from "date-fns"
 
 import { clockTime } from "@/lib/utils/date/clock"
 import { parseEventText } from "@/lib/calendar/parseEventText"
@@ -23,9 +23,35 @@ import { fieldKeyDown } from "@/lib/keys/ime"
 
 /** The days the picker offers first (work.md W29): the dates people pick most. */
 const QUICK_DAYS = [
-  { label: "Today", days: 0 },
-  { label: "Tomorrow", days: 1 },
-  { label: "Next week", days: 7 },
+  { key: "today", label: "Today", days: 0 },
+  { key: "tomorrow", label: "Tomorrow", days: 1 },
+  { key: "nextWeek", label: "Next week", days: 7 },
+]
+
+type DatePanelWord = (key: string, options?: { defaultValue?: string }) => string
+
+const WEEKDAY_SHORT_KEYS = [
+  "dateWeekdaySunShort",
+  "dateWeekdayMonShort",
+  "dateWeekdayTueShort",
+  "dateWeekdayWedShort",
+  "dateWeekdayThuShort",
+  "dateWeekdayFriShort",
+  "dateWeekdaySatShort",
+]
+const MONTH_SHORT_KEYS = [
+  "dateMonthJan",
+  "dateMonthFeb",
+  "dateMonthMar",
+  "dateMonthApr",
+  "dateMonthMay",
+  "dateMonthJun",
+  "dateMonthJul",
+  "dateMonthAug",
+  "dateMonthSep",
+  "dateMonthOct",
+  "dateMonthNov",
+  "dateMonthDec",
 ]
 
 /**
@@ -33,12 +59,12 @@ const QUICK_DAYS = [
  * and the palette's due date for a selection (linear-28 H1b), so the two
  * offer the same days.
  */
-export function quickDays(now: Date = new Date()): { label: string; day: Date }[] {
+export function quickDays(now: Date = new Date(), translate?: DatePanelWord): { label: string; day: Date }[] {
   return QUICK_DAYS.map((q) => {
     const day = new Date(now)
     day.setHours(0, 0, 0, 0)
     day.setDate(day.getDate() + q.days)
-    return { label: q.label, day }
+    return { label: translate ? translate(q.key, { defaultValue: q.label }) : q.label, day }
   })
 }
 
@@ -100,7 +126,7 @@ export function DatePanel({ day, from, to, clearable, sheet, onPick, onClear }: 
     // Once, as the picker opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
-  const quick = quickDays(today).filter((q) => inRange(q.day))
+  const quick = quickDays(today, i18nT).filter((q) => inRange(q.day))
   return (
     <div ref={root} data-date-panel="" className={cn("flex flex-col", sheet && "w-full")}>
       <div className={sheet ? "px-4 pt-2" : "px-3 pt-3"}>
@@ -120,7 +146,12 @@ export function DatePanel({ day, from, to, clearable, sheet, onPick, onClear }: 
         />
         {typed ? (
           <p className="mt-1 px-0.5 text-meta tabular-nums text-ink-3" aria-live="polite">
-            {format(typed, "EEE d MMM yyyy")} · {inRange(typed) ? i18nT("pressEnter") : i18nT("outOfRange")}
+            {i18nT("dateWithWeekday", {
+              value0: i18nT(WEEKDAY_SHORT_KEYS[typed.getDay()]),
+              value1: typed.getDate(),
+              value2: i18nT(MONTH_SHORT_KEYS[typed.getMonth()]),
+              value3: typed.getFullYear(),
+            })} · {inRange(typed) ? i18nT("pressEnter") : i18nT("outOfRange")}
           </p>
         ) : null}
       </div>

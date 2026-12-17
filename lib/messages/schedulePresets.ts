@@ -15,8 +15,8 @@ export interface SchedulePreset {
   forDuration?: boolean
 }
 
-type Words = (key: string, options?: { defaultValue?: string; value0?: string | number }) => string
-const say = (t: Words | undefined, key: string, english: string, values?: { value0?: string | number }) =>
+type Words = (key: string, options?: { defaultValue?: string; value0?: string | number; value1?: string | number }) => string
+const say = (t: Words | undefined, key: string, english: string, values?: { value0?: string | number; value1?: string | number }) =>
   typeof t === "function" ? t(key, { defaultValue: english, ...values }) : english
 
 /** The day `days` on from `base`, at `hour`:00. */

@@ -1,3 +1,5 @@
+"use client"
+import { useTranslation } from "@/lib/utils/i18n"
 import { isAIBot } from "@/lib/botCopy"
 import { Spark } from "@/components/ui/graphics/motifs"
 import { ArrowLeftRight } from "@/lib/icons"
@@ -37,13 +39,16 @@ export type PrincipalKind = "ai" | "guest" | "bridge" | "bot"
 interface PrincipalKindSpec {
   /** Short form, what the eye reads. */
   label: string
+  labelKey: string
   /**
    * What a screen reader hears in place of the short form. Not merely the label
    * expanded — it has to answer the trust question on its own, out of context.
    */
   spoken: string
+  spokenKey: string
   /** Mouse-hover explanation. */
   title: string
+  titleKey: string
   /** `secondary` stays neutral; colour comes from `tone`. */
   variant: "soft" | "secondary"
   /** Extra classes for a kind with a colour of its own. */
@@ -60,21 +65,21 @@ const PRINCIPAL_KINDS: Record<PrincipalKind, PrincipalKindSpec> = {
   // accent also marks selection and links, and "Agent" is not either. "Agent"
   // rather than "AI", which also reads as "written by AI" about the text.
   ai: {
-    label: "Agent", spoken: "AI agent", title: "AI agent: acts for the person who set it up", variant: "secondary",
+    label: "Agent", labelKey: "agent2", spoken: "AI agent", spokenKey: "principalAiSpoken", title: "AI agent: acts for the person who set it up", titleKey: "principalAiTitle", variant: "secondary",
     tone: "bg-agent-muted text-agent-ink",
   },
   // Neutral, because "outside the company" is a fact about scope rather than a
   // problem; colouring it as a warning would editorialise every guest's name.
   // Sun (design v3, §3.10): a guest is outside the company, which a member
   // needs to see at a glance; a person's avatar stays a circle.
-  guest: { label: "Guest", spoken: "Guest user", title: "Guest: outside this workspace", variant: "secondary", tone: "bg-camp-sun-tint text-camp-sun-ink" },
+  guest: { label: "Guest", labelKey: "guest", spoken: "Guest user", spokenKey: "principalGuestSpoken", title: "Guest: outside this workspace", titleKey: "principalGuestTitle", variant: "secondary", tone: "bg-camp-sun-tint text-camp-sun-ink" },
   // A person in a linked Slack channel, named as the author of what the Slack
   // bridge carried across. Neutral for the same reason as a guest.
-  bridge: { label: "Slack", spoken: "Person in Slack", title: "Slack: written in the linked Slack channel", variant: "secondary", tone: NEUTRAL },
+  bridge: { label: "Slack", labelKey: "principalSlackLabel", spoken: "Person in Slack", spokenKey: "principalBridgeSpoken", title: "Slack: written in the linked Slack channel", titleKey: "principalBridgeTitle", variant: "secondary", tone: NEUTRAL },
   // Every other bot: the Check-in, Slack and channel-guest relays, workflows'
   // automation account, and any kind this build doesn't know. Neutral, and it
   // claims nothing about AI, because none of them has one behind it.
-  bot: { label: "Bot", spoken: "Automated account", title: "Bot: an automated account, not a person", variant: "secondary", tone: NEUTRAL },
+  bot: { label: "Bot", labelKey: "botBadge", spoken: "Automated account", spokenKey: "botGenericSubtitle", title: "Bot: an automated account, not a person", titleKey: "principalBotTitle", variant: "secondary", tone: NEUTRAL },
 }
 
 /**
@@ -94,11 +99,12 @@ export function PrincipalTag({
   kind: PrincipalKind
   className?: string
 }) {
+  const { t: i18nT } = useTranslation()
   const spec = PRINCIPAL_KINDS[kind]
   if (!spec) return null
   return (
     <span
-      title={spec.title}
+      title={i18nT(spec.titleKey, { defaultValue: spec.title })}
       data-principal-tag={kind}
       // Design v3's tag: 18px, r5, 11/510, sentence case ("Agent", "Guest",
       // "Bot"). In capitals with wide tracking it outshouted the name beside
@@ -109,8 +115,8 @@ export function PrincipalTag({
           (design v3 chat, C10): the kind reads before the word is read. */}
       {kind === "ai" && <Spark size={10} className="shrink-0" />}
       {kind === "bridge" && <ArrowLeftRight className="size-2.5 shrink-0" aria-hidden="true" />}
-      <span aria-hidden="true" data-tag-label="">{spec.label}</span>
-      <span className="sr-only">{spec.spoken}</span>
+      <span aria-hidden="true" data-tag-label="">{i18nT(spec.labelKey, { defaultValue: spec.label })}</span>
+      <span className="sr-only">{i18nT(spec.spokenKey, { defaultValue: spec.spoken })}</span>
     </span>
   )
 }

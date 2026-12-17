@@ -520,7 +520,7 @@ export function SaveBar({
   saving,
   onSave,
   onDiscard,
-  what = "changes",
+  what,
 }: {
   dirty: boolean
   saving: boolean
@@ -532,13 +532,14 @@ export function SaveBar({
     const { t: i18nT } = useTranslation();
   
   const id = useId()
+  const whatWords = what ?? i18nT("unsavedWorkChanges")
   // Nudged in this stretch of changes: the dock shakes once as it says so (app/styles/admin/core.css [data-told]).
   const [told, setTold] = useState(false)
   useEffect(() => {
     if (!dirty) return
-    markUnsaved(id, what)
+    markUnsaved(id, whatWords)
     return () => clearUnsaved(id)
-  }, [dirty, what, id])
+  }, [dirty, whatWords, id])
 
   useEffect(() => {
     if (!dirty) return
@@ -574,7 +575,7 @@ export function SaveBar({
       <span className="set-dock-dot" aria-hidden="true" />
       <p className="min-w-0 flex-1 text-xs font-medium text-foreground" aria-live="polite">
         {saving ? i18nT("saving") : told ? i18nT("saveOrDiscardToLeave") : i18nT("unsavedChanges")}
-        <span className="sr-only">: {what}</span>
+        <span className="sr-only">: {whatWords}</span>
       </p>
       <div className="flex shrink-0 items-center gap-1.5">
         <Button type="button" variant="ghost" size="sm" onClick={onDiscard} disabled={saving}>

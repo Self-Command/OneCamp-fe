@@ -40,7 +40,7 @@ export function WhenField({
   onPick,
   within = {},
   messageId,
-  fieldsLabel = "Pick a date and time",
+  fieldsLabel,
   className,
 }: {
   value: string
@@ -57,6 +57,7 @@ export function WhenField({
     const { t: i18nT } = useTranslation();
   
   const auto = React.useId()
+  const fieldsText = fieldsLabel ?? i18nT("pickADateAndTime")
   const lineId = messageId ?? `${auto}-line`
   const box = React.useRef<HTMLInputElement>(null)
   const [text, setText] = React.useState("")
@@ -107,7 +108,7 @@ export function WhenField({
         {picked ? <span className="rounded-sm bg-camp-sky-tint px-1.5 py-0.5 font-medium tabular-nums text-camp-sky-ink first-letter:uppercase">{picked.words}</span> : line}
       </p>
       <span id={`${auto}-fields`} className="pt-0.5 text-meta text-ink-3">
-        {fieldsLabel}
+        {fieldsText}
       </span>
       <DateTimeField
         aria-labelledby={`${auto}-fields`}

@@ -1,4 +1,5 @@
 "use client"
+import { useTranslation } from "@/lib/utils/i18n";
 
 import * as React from "react"
 
@@ -35,8 +36,6 @@ export function dateTimeValueOf(d: Date): string {
   return joinDateTime(localDay(d), timeValueOf(d))
 }
 
-const HALVES = ["Date", "Time"] as const
-
 /**
  * A DATE AND A TIME, in place of the browser's datetime-local box (D14): the
  * shared DateField and TimeField (components/ui/date-field), nothing of its
@@ -58,7 +57,7 @@ export function DateTimeField({
   onChange,
   min,
   max,
-  labels = HALVES,
+  labels,
   dense,
   disabled,
   className,
@@ -78,6 +77,8 @@ export function DateTimeField({
   "aria-describedby"?: string
   "aria-invalid"?: boolean
 }) {
+  const { t: i18nT } = useTranslation()
+  const halves = labels ?? [i18nT("date"), i18nT("time")] as const
   const [day, time] = splitDateTime(value)
   // A half picked before the other waits here until both are set.
   const [held, setHeld] = React.useState<[string, string]>([day, time])
@@ -100,8 +101,8 @@ export function DateTimeField({
       className={cn("@container/dt min-w-0", className)}
     >
       <div className="grid gap-2 @[18rem]/dt:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-        <DateField {...half} aria-label={labels[0]} value={d} min={minDay || undefined} max={splitDateTime(max)[0] || undefined} onChange={(nd) => pick(nd, t, min)} />
-        <TimeField {...half} aria-label={labels[1]} value={t} after={d && d === minDay ? minTime : undefined} onChange={(nt) => pick(d, nt)} />
+        <DateField {...half} aria-label={halves[0]} value={d} min={minDay || undefined} max={splitDateTime(max)[0] || undefined} onChange={(nd) => pick(nd, t, min)} />
+        <TimeField {...half} aria-label={halves[1]} value={t} after={d && d === minDay ? minTime : undefined} onChange={(nt) => pick(d, nt)} />
       </div>
     </div>
   )

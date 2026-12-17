@@ -1,3 +1,4 @@
+"use client"
 /**
  * The presence dot (design v3 §3.9, hub.md P4): a disc for online, a hollow
  * sun ring for away, a dusk disc with a bar for focus, a moss disc for a call,
@@ -5,6 +6,7 @@
  * never says it alone, and the words go beside it where there is room.
  */
 import { cn } from "@/lib/utils/helpers/cn"
+import { useTranslation } from "@/lib/utils/i18n"
 
 export type Presence = "online" | "away" | "focus" | "call" | "offline"
 
@@ -14,6 +16,14 @@ export const PRESENCE_LABEL: Record<Presence, string> = {
   focus: "In focus",
   call: "In a call",
   offline: "Offline",
+}
+
+const PRESENCE_KEY: Record<Presence, string> = {
+  online: "presenceOnline",
+  away: "away",
+  focus: "inFocus",
+  call: "presenceInACall",
+  offline: "offline",
 }
 
 /**
@@ -30,10 +40,11 @@ export function presenceOf({ status, devices, inCall, inFocus }: { status?: stri
 }
 
 export function PresenceDot({ presence, className, ring }: { presence: Presence; className?: string; ring?: string }) {
+  const { t: i18nT } = useTranslation()
   return (
     <span
       role="img"
-      aria-label={PRESENCE_LABEL[presence]}
+      aria-label={i18nT(PRESENCE_KEY[presence])}
       data-presence={presence}
       className={cn("presence-dot", className)}
       style={ring ? ({ ["--presence-ring" as string]: ring } as React.CSSProperties) : undefined}

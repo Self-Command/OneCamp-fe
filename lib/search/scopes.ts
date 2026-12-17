@@ -54,7 +54,7 @@ const SCOPE_PLURAL_KEYS: Record<SearchScope, string> = {
   files: "searchPluralFiles",
 }
 
-const scopeWords = (scope: { id: SearchScope; label: string; plural: string }, t?: SearchWord) => ({
+const scopeWords = (scope: { id: SearchScope; label: string; singular: string; plural: string }, t?: SearchWord) => ({
   ...scope,
   label: say(t, SCOPE_LABEL_KEYS[scope.id], scope.label),
   plural: say(t, SCOPE_PLURAL_KEYS[scope.id], scope.plural),

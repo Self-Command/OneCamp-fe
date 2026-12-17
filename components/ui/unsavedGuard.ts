@@ -62,7 +62,10 @@ function ask(go: () => void) {
   const all = unsavedAll()
   if (pressing && document.querySelectorAll("[data-save-dock]").length === all.length && document.querySelector("[data-save-dock]:not([data-told])"))
     window.dispatchEvent(new Event(SAVE_NUDGE_EVENT))
-  else if (leaving.confirm) leaving.confirm(discardAsk(new Intl.ListFormat("en").format(new Set(all)), go))
+  else if (leaving.confirm) {
+    const lang = document.documentElement.lang || "en"
+    leaving.confirm(discardAsk(new Intl.ListFormat(lang).format(new Set(all)), go))
+  }
   else go()
 }
 

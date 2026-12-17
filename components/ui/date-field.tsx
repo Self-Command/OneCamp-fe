@@ -274,6 +274,30 @@ export const timeValueOf = (d: Date) => hhmm(d.getHours() * 60 + d.getMinutes())
 
 const TRIGGER = "field-surface flex w-full min-w-0 items-center gap-2 rounded-md px-2.5 text-left text-sm tabular-nums text-ink disabled:cursor-not-allowed"
 
+const WEEKDAY_SHORT_KEYS = [
+  "dateWeekdaySunShort",
+  "dateWeekdayMonShort",
+  "dateWeekdayTueShort",
+  "dateWeekdayWedShort",
+  "dateWeekdayThuShort",
+  "dateWeekdayFriShort",
+  "dateWeekdaySatShort",
+]
+const MONTH_SHORT_KEYS = [
+  "dateMonthJan",
+  "dateMonthFeb",
+  "dateMonthMar",
+  "dateMonthApr",
+  "dateMonthMay",
+  "dateMonthJun",
+  "dateMonthJul",
+  "dateMonthAug",
+  "dateMonthSep",
+  "dateMonthOct",
+  "dateMonthNov",
+  "dateMonthDec",
+]
+
 /**
  * Whether a field's box is the first of its form's that fails: the browser
  * fires `invalid` at each of them on a submit, and puts its bubble on the
@@ -338,7 +362,8 @@ function Field({
   const trigger = React.useRef<HTMLButtonElement>(null)
   const valueId = React.useId()
   const labelId = useLabelFor(id, !!label)
-  const named = label ? { "aria-label": empty ? label : `${label}, ${shown}` } : labelId && !empty ? { "aria-labelledby": `${labelId} ${valueId}` } : {}
+  const { t: i18nT } = useTranslation()
+  const named = label ? { "aria-label": empty ? label : i18nT("labelWithValue", { value0: label, value1: shown }) } : labelId && !empty ? { "aria-labelledby": `${labelId} ${valueId}` } : {}
   const button = (
     <button
       ref={trigger}
@@ -385,10 +410,18 @@ export function DateField({ min, max, ...props }: FieldProps & { min?: string; m
     const { t: i18nT } = useTranslation();
   
   const day = dayDate(props.value)
+  const shown = day
+    ? i18nT("dateWithWeekday", {
+        value0: i18nT(WEEKDAY_SHORT_KEYS[day.getDay()]),
+        value1: day.getDate(),
+        value2: i18nT(MONTH_SHORT_KEYS[day.getMonth()]),
+        value3: day.getFullYear(),
+      })
+    : ""
   return (
     <Field
       icon={CalendarIcon}
-      shown={day ? format(day, "EEE d MMM yyyy") : ""}
+      shown={shown}
       empty={!day}
       props={{ placeholder: i18nT("pickADate"), ...props }}
       picker={(trigger, open, setOpen) => (

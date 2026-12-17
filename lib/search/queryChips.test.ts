@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 import { topModifierList } from "@/lib/search/query"
 import { DATE_FIELDS, DATE_PRESETS, hasDate, modifierLabel } from "@/lib/search/queryChips"
 
-const labels = (text: string) => topModifierList(text).map(modifierLabel)
+const labels = (text: string) => topModifierList(text).map((m) => modifierLabel(m))
 
 describe("what a filter chip says", () => {
   it("reads each modifier as a person would say it", () => {

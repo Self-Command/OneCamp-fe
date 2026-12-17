@@ -41,6 +41,7 @@ export function QueryFilters({ text, onChange, inConversation = false }: {
   /** Searching one conversation already: In isn't offered. */
   inConversation?: boolean
 }) {
+  const { t: i18nT } = useTranslation()
   const mods = useMemo(() => topModifierList(text), [text])
   const groups = useMemo(() => topGroupList(text), [text])
   const has = (field: string) => mods.some((m) => m.field.toLowerCase() === field)

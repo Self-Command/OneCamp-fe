@@ -201,7 +201,7 @@ export function PullIndicator({ state, distance, ringRef }: { state: PullState; 
       data-state={state}
       data-pull-indicator=""
       role={state === "refreshing" ? "status" : undefined}
-      aria-label={state === "refreshing" ? "Refreshing" : undefined}
+      aria-label={state === "refreshing" ? i18nT("refreshing") : undefined}
       style={{ transform: `translateY(${top}px)` }}
     >
       <svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true">

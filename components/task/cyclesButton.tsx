@@ -69,7 +69,7 @@ export function CyclesButton({
             ref={triggerRef}
             variant={active ? "secondary" : "ghost"}
             size="sm"
-            aria-label={chip ? i18nT("cycles", { value0: (cycleLabel(chip)), value1: (timeLeft(chip)), value2: ((also.length ? i18nT("cyclesAlsoRunning", { value0: (also.map(cycleLabel).join(", ")) }) : "")) }) : i18nT("cycles2")}
+            aria-label={chip ? i18nT("cycles", { value0: (cycleLabel(chip, i18nT)), value1: (timeLeft(chip, Date.now(), i18nT)), value2: ((also.length ? i18nT("cyclesAlsoRunning", { value0: (also.map((c) => cycleLabel(c, i18nT)).join(", ")) }) : "")) }) : i18nT("cycles2")}
             className={cn("gap-1.5", active && "ring-1 ring-inset ring-brand/40")}
             // The switcher's chunk starts loading as the pointer or the focus
             // reaches the chip, so it is in by the click.
@@ -79,8 +79,8 @@ export function CyclesButton({
             {chip ? (
               <>
                 <ProgressRing value={percentDone(chip.progress)} size={16} weight={2.5} label={i18nT("done3", { value0: (percentDone(chip.progress)) })} />
-                <span className="max-w-40 truncate">{cycleLabel(chip)}</span>
-                <span className="text-ink-3">· {timeLeft(chip)}</span>
+                <span className="max-w-40 truncate">{cycleLabel(chip, i18nT)}</span>
+                <span className="text-ink-3">· {timeLeft(chip, Date.now(), i18nT)}</span>
                 {also.length > 0 && <span className="text-ink-3 tabular-nums">+{also.length}</span>}
               </>
             ) : (
@@ -114,7 +114,7 @@ export function CyclesButton({
       </Popover>
       {active && (
         <>
-          <Button variant="ghost" size="icon-sm" aria-label={i18nT("burndown3", { value0: (cycleLabel(active)) })} title={i18nT("burndown")} onClick={() => setChartFor(active)}>
+          <Button variant="ghost" size="icon-sm" aria-label={i18nT("burndown3", { value0: (cycleLabel(active, i18nT)) })} title={i18nT("burndown")} onClick={() => setChartFor(active)}>
             <TrendingDown className="size-3.5" />
           </Button>
           <Button variant="ghost" size="icon-sm" aria-label={i18nT("showAllTasks")} onClick={() => onShow(null)}>
