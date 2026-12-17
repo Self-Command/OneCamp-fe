@@ -89,7 +89,7 @@ export function DocCommentMessageLongPressDrawer({ drawerOpenState, deleteMessag
                                 preSelectedEmojis.map(( e) => {
                                     return (
 
-                                        <Button variant="ghost" size="icon" className="rounded-full h-12 w-12 transition-colors" key={e.emojiId} aria-label={i18nT("reactWith", { value0: (e.emojiName) })} onClick={()=>{emojiClick(e.emojiId)}}>
+                                        <Button variant="ghost" size="icon" className="rounded-full h-12 w-12 transition-colors" key={e.emojiId} aria-label={i18nT("reactWith", { value0: i18nT(e.emojiNameKey, { defaultValue: e.emojiName }) })} onClick={()=>{emojiClick(e.emojiId)}}>
                                             <span className="text-2xl">{e.emojiString}</span>
                                         </Button>
                                     )

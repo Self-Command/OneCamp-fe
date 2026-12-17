@@ -42,17 +42,29 @@ export function schedulePresets(now: Date, t?: Words): SchedulePreset[] {
   return out
 }
 
+const WEEKDAY_SHORT_KEYS = [
+  "dateWeekdaySunShort",
+  "dateWeekdayMonShort",
+  "dateWeekdayTueShort",
+  "dateWeekdayWedShort",
+  "dateWeekdayThuShort",
+  "dateWeekdayFriShort",
+  "dateWeekdaySatShort",
+]
+
 /** "Tue at 9:00 AM", or "14 Oct at 9:00 AM" beyond a week: how the time is shown back, in the app's one format. */
-export function formatSendAt(d: Date, now: Date = new Date()): string {
+export function formatSendAt(d: Date, now: Date = new Date(), t?: Words): string {
   const time = clockTime(d)
   const sameDay = d.toDateString() === now.toDateString()
-  if (sameDay) return `today at ${time}`
+  if (sameDay) return say(t, "scheduleTodayAt", `today at ${time}`, { value0: time })
   const tomorrow = new Date(now)
   tomorrow.setDate(tomorrow.getDate() + 1)
-  if (d.toDateString() === tomorrow.toDateString()) return `tomorrow at ${time}`
+  if (d.toDateString() === tomorrow.toDateString()) return say(t, "scheduleTomorrowAt", `tomorrow at ${time}`, { value0: time })
   const days = (d.getTime() - now.getTime()) / 86_400_000
-  const day = days < 6.5 ? format(d, "EEE") : shortDate(d, now)
-  return `${day} at ${time}`
+  const day = days < 6.5
+    ? (t ? t(WEEKDAY_SHORT_KEYS[d.getDay()], { defaultValue: format(d, "EEE") }) : format(d, "EEE"))
+    : shortDate(d, now, t)
+  return say(t, "scheduleDayAt", `${day} at ${time}`, { value0: day, value1: time })
 }
 
 /** The value a datetime-local input needs for a Date, in local time. */
@@ -72,9 +84,15 @@ export const SEND_LATER_MAX_LEAD_MS = 120 * 24 * 60 * 60 * 1000
  * undefined when it can: the button used to grey out with no reason, and
  * wanted a minute where the server takes 30 seconds (MC-41). Pure.
  */
-export function sendLaterProblem(at: Date | null, now: number): string | undefined {
-  if (!at || Number.isNaN(at.getTime())) return "Pick a date and time."
-  if (at.getTime() < now + SEND_LATER_MIN_LEAD_MS) return `Pick a time at least ${SEND_LATER_MIN_LEAD_MS / 1000} seconds from now.`
-  if (at.getTime() > now + SEND_LATER_MAX_LEAD_MS) return "Pick a time within the next 120 days."
+export function sendLaterProblem(at: Date | null, now: number, t?: Words): string | undefined {
+  if (!at || Number.isNaN(at.getTime())) return say(t, "pickDateTime", "Pick a date and time.")
+  if (at.getTime() < now + SEND_LATER_MIN_LEAD_MS) {
+    return say(t, "pickAfterSeconds", `Pick a time at least ${SEND_LATER_MIN_LEAD_MS / 1000} seconds from now.`, {
+      value0: SEND_LATER_MIN_LEAD_MS / 1000,
+    })
+  }
+  if (at.getTime() > now + SEND_LATER_MAX_LEAD_MS) {
+    return say(t, "pickWithinDays", "Pick a time within the next 120 days.", { value0: 120 })
+  }
   return undefined
 }

@@ -28,7 +28,7 @@ import { OWN_ERRORS } from "@/lib/axiosInstance"
 import { ix } from "@/lib/ui/interactive"
 import { cn } from "@/lib/utils/helpers/cn"
 import { addToGroup, removeSpan, replaceModifiers, setModifier, topGroupList, topModifierList, type Sym, type TopGroup } from "@/lib/search/query"
-import { DATE_FIELDS, DATE_PRESETS, hasDate, modifierLabel, PRIORITY_CHOICES, STATUS_CHOICES, TASK_IS_CHOICES } from "@/lib/search/queryChips"
+import { DATE_FIELDS, datePresets, hasDate, localizedChoices, modifierLabel, PRIORITY_CHOICES, STATUS_CHOICES, TASK_IS_CHOICES } from "@/lib/search/queryChips"
 import { GetEndpointUrl, PostEndpointUrl } from "@/services/endPoints"
 import type { ChannelAndUserListInterfaceResp } from "@/types/user"
 import type { ProjectInfoInterface } from "@/types/project"
@@ -58,9 +58,9 @@ export function QueryFilters({ text, onChange, inConversation = false }: {
     // Its chips join the row the page draws (display: contents), after the conversation's chip.
     <div data-query-filters="" className="contents">
       {mods.map((m) => {
-        const label = modifierLabel(m)
+        const label = modifierLabel(m, i18nT)
         return (
-          <Chip key={`${m.span[0]}-${label}`} title={label} onRemove={() => onChange(removeSpan(text, m.span))} removeLabel={`Remove ${label}`}>
+          <Chip key={`${m.span[0]}-${label}`} title={label} onRemove={() => onChange(removeSpan(text, m.span))} removeLabel={i18nT("remove2", { value0: label })}>
             {label}
           </Chip>
         )
@@ -84,7 +84,7 @@ function FieldPicker({ field, onPick }: { field: string; onPick: Pick }): ReactN
   const { t: i18nT } = useTranslation()
   switch (field) {
     case "status":
-      return <Choices choices={STATUS_CHOICES} onPick={onPick} />
+      return <Choices choices={localizedChoices(STATUS_CHOICES, i18nT)} onPick={onPick} />
     case "priority":
       return <PriorityChoices onPick={onPick} />
     case "assignee":
@@ -113,7 +113,7 @@ const GroupChip = memo(function GroupChipView({ group, onRemove, edit, at }: {
 }) {
     const { t: i18nT } = useTranslation();
   
-  const label = i18nT("queryAnyOf", { value0: group.members.map((m) => (m.mod ? modifierLabel(m.mod) : m.text)).join(", ") })
+  const label = i18nT("queryAnyOf", { value0: group.members.map((m) => (m.mod ? modifierLabel(m.mod, i18nT) : m.text)).join(", ") })
   const field = group.field
   const picker = field ? (
     <FieldPicker
@@ -148,6 +148,12 @@ const TASK_STEPS = [
   { field: "assignee", label: "Assignee" },
   { field: "project", label: "Project" },
 ]
+const TASK_STEP_KEYS: Record<string, string> = {
+  status: "status",
+  priority: "priority",
+  assignee: "assignee",
+  project: "project",
+}
 
 /**
  * The Task chip's menu: a task field, then its value (a person or a project
@@ -157,8 +163,10 @@ function TaskFields({ edit, close }: { edit: (change: (text: string) => string) 
     const { t: i18nT } = useTranslation();
   
   const [step, setStep] = useState<string | null>(null)
+  const taskIs = localizedChoices(TASK_IS_CHOICES, i18nT)
   if (step) {
-    const label = TASK_STEPS.find((s) => s.field === step)?.label ?? step
+    const found = TASK_STEPS.find((s) => s.field === step)
+    const label = found ? i18nT(TASK_STEP_KEYS[found.field] ?? found.field, { defaultValue: found.label }) : step
     return (
       <>
         <button
@@ -187,7 +195,7 @@ function TaskFields({ edit, close }: { edit: (change: (text: string) => string) 
         ))}
       </ComboboxGroup>
       <ComboboxGroup heading={i18nT("show")}>
-        {TASK_IS_CHOICES.map((c) => (
+        {taskIs.map((c) => (
           <ComboboxItem key={c.value} value={`is-${c.value}`} onSelect={() => edit((text) => setModifier(text, "is", c.value))}>
             {c.label}
           </ComboboxItem>
@@ -213,18 +221,19 @@ function Choices({ choices, onPick }: { choices: { value: string; label: string 
 /** Priority: one, or one and those above it (priority:>=high). */
 function PriorityChoices({ onPick }: { onPick: Pick }) {
     const { t: i18nT } = useTranslation();
+  const choices = localizedChoices(PRIORITY_CHOICES, i18nT)
   
   return (
     <ComboboxList>
       <ComboboxGroup>
-        {PRIORITY_CHOICES.map((c) => (
+        {choices.map((c) => (
           <ComboboxItem key={c.value} value={c.value} onSelect={() => onPick(c.value)}>
             {c.label}
           </ComboboxItem>
         ))}
       </ComboboxGroup>
       <ComboboxGroup heading={i18nT("atLeast")}>
-        {PRIORITY_CHOICES.slice(1, 3).map((c) => (
+        {choices.slice(1, 3).map((c) => (
           <ComboboxItem key={c.value} value={`at-least-${c.value}`} onSelect={() => onPick(c.value, ">=")}>
             {c.label} {i18nT("orHigher")}</ComboboxItem>
         ))}
@@ -259,7 +268,7 @@ const AddFilters = memo(function AddFilterButtons({ from, place, date, task, edi
       {date ? (
         <FilterButton label={i18nT("date")} icon={<Calendar className="size-3.5" />}>
           <ComboboxList>
-            {DATE_PRESETS.map((p) => (
+            {datePresets(i18nT).map((p) => (
               <ComboboxItem key={p.label} value={p.label} onSelect={() => edit((text) => replaceModifiers(text, DATE_FIELDS, p.field, p.value))}>
                 {p.label}
               </ComboboxItem>
@@ -364,7 +373,7 @@ function PeopleAndPlaces({ placeholder, people = false, places = false, projects
     // eslint-disable-next-line react-hooks/exhaustive-deps -- searched again on the typed words only
   }, [typed])
 
-  const options = useMemo(() => {
+  const options = (() => {
     const out: { heading: string; rows: Option[] }[] = []
     const words = typed.toLowerCase()
     if (me && (!words || "me".startsWith(words))) out.push({ heading: "", rows: [{ key: "me", label: i18nT("me"), token: "me" }] })
@@ -396,7 +405,7 @@ function PeopleAndPlaces({ placeholder, people = false, places = false, projects
       if (teamRows.length) out.push({ heading: i18nT("teams"), rows: teamRows })
     }
     return out
-  }, [typed, found, me, people, places, projectsOnly, projects.data, teams.data])
+  })()
 
   return (
     <>

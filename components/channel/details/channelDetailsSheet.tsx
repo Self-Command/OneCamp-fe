@@ -90,7 +90,7 @@ function PrivacyRow({ name, isPrivate, workspaceAdmin, disabled, busy, onChange 
         return <Row icon={<Lock />} label={i18nT("privateChannel")} description={i18nT("onlyInvitedMembersCanFind")} />
     }
     if (asking) {
-        const question = `Make #${name} public?`
+        const question = i18nT("makeChannelPublicQuestion", { value0: name })
         return (
             <div role="group" aria-label={question} className="space-y-2 px-3 py-3 animate-fade-in">
                 <p className="text-ui font-medium text-ink">{question}</p>
@@ -109,10 +109,28 @@ function PrivacyRow({ name, isPrivate, workspaceAdmin, disabled, busy, onChange 
     )
 }
 
-const NOTIFY: { value: string; label: string; description: string }[] = [
-    { value: NotificationType.NotificationAll, label: "Everything", description: "Every new message in this channel." },
-    { value: NotificationType.NotificationMention, label: "Mentions and threads you're in", description: "Only when someone needs you." },
-    { value: NotificationType.NotificationBlock, label: "Nothing", description: "Muted. It still shows unread in the sidebar." },
+const NOTIFY: { value: string; label: string; labelKey: string; description: string; descriptionKey: string }[] = [
+    {
+        value: NotificationType.NotificationAll,
+        label: "Everything",
+        labelKey: "everything",
+        description: "Every new message in this channel.",
+        descriptionKey: "notifyEverythingChannelDetail",
+    },
+    {
+        value: NotificationType.NotificationMention,
+        label: "Mentions and threads you're in",
+        labelKey: "notificationMentionsThreads",
+        description: "Only when someone needs you.",
+        descriptionKey: "notifyMentionsChannelDetail",
+    },
+    {
+        value: NotificationType.NotificationBlock,
+        label: "Nothing",
+        labelKey: "nothing",
+        description: "Muted. It still shows unread in the sidebar.",
+        descriptionKey: "notifyNothingChannelDetail",
+    },
 ]
 
 /**
@@ -147,6 +165,12 @@ export default function ChannelDetailsSheet({ channelId, open, onOpenChange, ...
     const [restoring, setRestoring] = useState(false)
     const announcement = info?.ch_post_policy === "admins_only"
     const name = info?.ch_name ?? ""
+    const memberTotal = members.length || info?.ch_member_count || 0
+    const notificationOptions = NOTIFY.map((n) => ({
+        ...n,
+        shownLabel: i18nT(n.labelKey, { defaultValue: n.label }),
+        shownDescription: i18nT(n.descriptionKey, { defaultValue: n.description }),
+    }))
 
     const [query, setQuery] = useState("")
     const q = useDebounce(query, 200).toLowerCase().replace(/\s+/g, "")
@@ -196,7 +220,7 @@ export default function ChannelDetailsSheet({ channelId, open, onOpenChange, ...
         setRestoring(true)
         try {
             await restoreChannel(channelId)
-            toast({ title: `#${name} is back`, description: i18nT("itsMembersCanPostIn") })
+            toast({ title: i18nT("channelIsBack", { value0: name }), description: i18nT("itsMembersCanPostIn") })
             basic.mutate()
         } catch (e) {
             toast({ title: i18nT("couldnTRestore", { value0: (name) }), description: apiErrorMessage(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
@@ -213,8 +237,8 @@ export default function ChannelDetailsSheet({ channelId, open, onOpenChange, ...
         // Saved empty, the description is removed: the server takes it away
         // and the channel's history says "<name> removed the topic.".
         if (await save({ channel_about: next }, next
-            ? { failed: "Couldn't save the description", done: "Description saved" }
-            : { failed: "Couldn't remove the description", done: "Description removed" })) setEditingTopic(false)
+            ? { failed: i18nT("descriptionSaveFailed"), done: i18nT("descriptionSaved") }
+            : { failed: i18nT("descriptionRemoveFailed"), done: i18nT("descriptionRemoved") })) setEditingTopic(false)
     }
 
     const leaveChannel = async () => {
@@ -224,7 +248,7 @@ export default function ChannelDetailsSheet({ channelId, open, onOpenChange, ...
                 apiEndpoint: PostEndpointUrl.RemoveChannelMember,
                 payload: { channel_id: channelId, user_id: selfId },
                 showErrorToast: true,
-                failureTitle: `Couldn't leave #${name}`,
+                failureTitle: i18nT("couldnTLeaveChannel", { value0: name }),
             })
             dispatch(removeUserChannelName({ channelUUID: channelId }))
             onOpenChange(false)
@@ -237,13 +261,13 @@ export default function ChannelDetailsSheet({ channelId, open, onOpenChange, ...
     // Archived says so in its own words, with the way back: it said "Channel
     // updated" (QA F-36).
     const archive = async () => {
-        if (await save({ channel_archived: true }, { failed: `Couldn't archive #${name}` })) {
+        if (await save({ channel_archived: true }, { failed: i18nT("couldnTArchiveChannel", { value0: name }) })) {
             onOpenChange(false)
             router.push(app_channel_path)
             toast({
-                title: `#${name} archived`,
+                title: i18nT("channelArchivedToast", { value0: name }),
                 description: i18nT("nobodyCanPostInIt"),
-                action: <ToastAction altText={`Restore #${name}`} onClick={() => void restore()}>{i18nT("restore")}</ToastAction>,
+                action: <ToastAction altText={i18nT("restoreChannelAlt", { value0: name })} onClick={() => void restore()}>{i18nT("restore")}</ToastAction>,
             })
         }
     }
@@ -272,7 +296,7 @@ export default function ChannelDetailsSheet({ channelId, open, onOpenChange, ...
                         <div className="min-w-0 flex-1">
                             <DialogPrimitive.Title className="truncate text-heading text-ink">{name || i18nT("channel")}</DialogPrimitive.Title>
                             <p className="text-meta text-ink-3">
-                                {members.length || info?.ch_member_count || 0} {(members.length || info?.ch_member_count) === 1 ? "member" : "members"}
+                                {i18nT(memberTotal === 1 ? "channelMemberCountOne" : "channelMemberCountMany", { value0: memberTotal })}
                                 {archived ? i18nT("archived3") : ""}
                             </p>
                         </div>
@@ -300,7 +324,19 @@ export default function ChannelDetailsSheet({ channelId, open, onOpenChange, ...
                         )}
 
                         <Section title={i18nT("about2")}>
-                            <ChannelNameRow name={name} canRename={isAdmin && !archived} onRename={async (next) => (await save({ channel_name: next }, { failed: `Couldn't rename #${name}`, done: `Renamed to #${next}` })) === true} />
+                            <ChannelNameRow
+                                name={name}
+                                canRename={isAdmin && !archived}
+                                onRename={async (next) =>
+                                    (await save(
+                                        { channel_name: next },
+                                        {
+                                            failed: i18nT("couldnTRenameChannel", { value0: name }),
+                                            done: i18nT("channelRenamedTo", { value0: next }),
+                                        },
+                                    )) === true
+                                }
+                            />
                             {editingTopic ? (
                                 <div className="space-y-2 px-3 py-3">
                                     <Label htmlFor="channel-topic" className="text-meta font-medium text-ink-2">{i18nT("description")}</Label>
@@ -343,7 +379,15 @@ export default function ChannelDetailsSheet({ channelId, open, onOpenChange, ...
                                 <Button variant="ghost" size="sm" aria-label={i18nT("openChannelCalendar")} busy={calendar.busy} onClick={() => void calendar.open()}>{i18nT("open")}</Button>
                             </Row>
                             {createdBy && (
-                                <Row label={i18nT("createdBy")} description={`${createdBy}${info?.ch_created_at ? ` on ${shortDate(new Date(info.ch_created_at))}` : ""}`} />
+                                <Row
+                                    label={i18nT("createdBy")}
+                                    description={info?.ch_created_at
+                                        ? i18nT("createdByOnDate", {
+                                            value0: createdBy,
+                                            value1: shortDate(new Date(info.ch_created_at), new Date(), i18nT),
+                                        })
+                                        : createdBy}
+                                />
                             )}
                         </Section>
 
@@ -419,12 +463,12 @@ export default function ChannelDetailsSheet({ channelId, open, onOpenChange, ...
                         {isMember && (
                             <Section title={i18nT("notifications")}>
                                 <RadioGroup value={notification.level} onValueChange={notification.choose} aria-label={i18nT("notifyMeAbout")} className="gap-0 divide-y divide-line">
-                                    {NOTIFY.map((n) => (
+                                    {notificationOptions.map((n) => (
                                         <label key={n.value} className="flex min-h-14 cursor-pointer items-center gap-3 px-3 py-2.5 hover:bg-hover">
-                                            <RadioGroupItem value={n.value} aria-label={n.label} />
+                                            <RadioGroupItem value={n.value} aria-label={n.shownLabel} />
                                             <span className="min-w-0">
-                                                <span className="block text-ui font-medium text-ink">{n.label}</span>
-                                                <span className="block text-meta text-ink-3">{n.description}</span>
+                                                <span className="block text-ui font-medium text-ink">{n.shownLabel}</span>
+                                                <span className="block text-meta text-ink-3">{n.shownDescription}</span>
                                             </span>
                                         </label>
                                     ))}
@@ -444,8 +488,14 @@ export default function ChannelDetailsSheet({ channelId, open, onOpenChange, ...
                                     onChange={(makePrivate) => save(
                                         { channel_private: makePrivate },
                                         makePrivate
-                                            ? { failed: `Couldn't make #${name} private`, done: `#${name} is private now` }
-                                            : { failed: `Couldn't make #${name} public`, done: `#${name} is public now` },
+                                            ? {
+                                                failed: i18nT("couldnTMakeChannelPrivate", { value0: name }),
+                                                done: i18nT("channelIsPrivateNow", { value0: name }),
+                                            }
+                                            : {
+                                                failed: i18nT("couldnTMakeChannelPublic", { value0: name }),
+                                                done: i18nT("channelIsPublicNow", { value0: name }),
+                                            },
                                     )}
                                 />
                                 <Row icon={<Megaphone />} label={i18nT("announcementChannel")} description={i18nT("onlyAdminsPostEveryoneCan")} controlId="details-announcement">
@@ -455,7 +505,12 @@ export default function ChannelDetailsSheet({ channelId, open, onOpenChange, ...
                                         disabled={!info}
                                         onCheckedChange={(v) => save(
                                             { post_policy: v ? "admins_only" : "everyone" },
-                                            { failed: `Couldn't change who can post in #${name}`, done: v ? `Only admins post in #${name} now` : `Everyone can post in #${name} again` },
+                                            {
+                                                failed: i18nT("couldnTChangeChannelPosting", { value0: name }),
+                                                done: v
+                                                    ? i18nT("onlyAdminsPostInChannelNow", { value0: name })
+                                                    : i18nT("everyoneCanPostInChannelAgain", { value0: name }),
+                                            },
                                         )}
                                     />
                                 </Row>
@@ -480,9 +535,9 @@ export default function ChannelDetailsSheet({ channelId, open, onOpenChange, ...
                                     label={i18nT("leaveChannel")}
                                     description={creatorStays ? i18nT("youMadeThisChannelMake") : undefined}
                                     disabled={creatorStays}
-                                    question={`Leave #${name}?`}
-                                    warning={info?.ch_private ? "You'll need an invite to come back." : undefined}
-                                    confirmLabel="Leave"
+                                    question={i18nT("leaveChannelQuestion", { value0: name })}
+                                    warning={info?.ch_private ? i18nT("privateLeaveWarning") : undefined}
+                                    confirmLabel={i18nT("leave")}
                                     busy={leave.isSubmitting}
                                     onConfirm={leaveChannel}
                                 />
@@ -490,9 +545,9 @@ export default function ChannelDetailsSheet({ channelId, open, onOpenChange, ...
                                     <InlineConfirm
                                         label={i18nT("archiveChannel")}
                                         description={i18nT("stopsNewMessagesAndMoves")}
-                                        question={`Archive #${name}?`}
-                                        warning="Nobody can post in it until it is restored."
-                                        confirmLabel="Archive"
+                                        question={i18nT("archiveChannelQuestion", { value0: name })}
+                                        warning={i18nT("nobodyCanPostInIt")}
+                                        confirmLabel={i18nT("archive")}
                                         busy={update.isSubmitting}
                                         onConfirm={archive}
                                     />

@@ -23,8 +23,11 @@ export interface BackendCommandEntry {
 
 export type BackendCommandProvider = (query: string) => BackendCommandEntry[]
 
+type CommandWord = (key: string, options?: { defaultValue?: string; value0?: string }) => string
+
 /** Map a backend catalog entry to a SlashCommandItem that dispatches an event. */
-function toBackendItem(entry: BackendCommandEntry): SlashCommandItem {
+function toBackendItem(entry: BackendCommandEntry, t?: CommandWord): SlashCommandItem {
+  const section = t ? t("commands", { defaultValue: "Commands" }) : "Commands"
   if (entry.setup) {
     // An admin's row for an app that isn't set up yet (members don't see the
     // command): it opens the app in Admin › Apps rather than answering "an
@@ -32,11 +35,16 @@ function toBackendItem(entry: BackendCommandEntry): SlashCommandItem {
     const { slug, name } = entry.setup
     return {
       id: `cmd-${entry.command}`,
-      title: `Set up ${name}`,
+      title: t ? t("setUpNamed", { defaultValue: `Set up ${name}`, value0: name }) : `Set up ${name}`,
       aliases: [entry.command],
-      description: `/${entry.command} · members see it once it's set up`,
+      description: t
+        ? t("commandSetupHint", {
+            defaultValue: `/${entry.command} · members see it once it's set up`,
+            value0: entry.command,
+          })
+        : `/${entry.command} · members see it once it's set up`,
       icon: Zap,
-      section: "Commands",
+      section,
       command: ({ editor, range }) => {
         editor.chain().focus().deleteRange(range).run()
         window.dispatchEvent(new CustomEvent("open-apps", { detail: { slug } }))
@@ -52,7 +60,7 @@ function toBackendItem(entry: BackendCommandEntry): SlashCommandItem {
     aliases: [entry.command],
     description: entry.app_name ? `${entry.description} · ${entry.app_name}` : entry.description,
     icon: Zap,
-    section: "Commands",
+    section,
     command: ({ editor, range }) => {
       // Slack/Notion-grade UX:
       //  • A command that needs arguments → insert "/command " into the
@@ -103,11 +111,11 @@ function ranked(items: SlashCommandItem[], q: string): SlashCommandItem[] {
 }
 
 /** Registers a surface's catalog (null removes it) as finished menu rows; returns its removal. */
-export function setBackendCommandProvider(provider: BackendCommandProvider | null, surface = "") {
+export function setBackendCommandProvider(provider: BackendCommandProvider | null, surface = "", t?: CommandWord) {
   return setBackendCommands(
     provider && {
       items: (q) => {
-        const items = provider(q).map(toBackendItem)
+        const items = provider(q).map((entry) => toBackendItem(entry, t))
         return (q ? ranked(items, q) : items).slice(0, BACKEND_LIMIT)
       },
       names: provider,

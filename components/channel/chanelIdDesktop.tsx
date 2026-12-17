@@ -170,7 +170,7 @@ export const ChannelIdDesktop = ({channelId, handleSend: send, focusComposer}: {
         return (
             <Composer
                 handleSend={handleSend}
-                placeholder={channelComposerPlaceholder(channelDisplayName, channelAgents.map((a) => a.name))}
+                placeholder={channelComposerPlaceholder(shownChannelName, channelAgents.map((a) => a.name), {}, i18nT)}
                 autoFocus={focusComposer}
                 agents={composerAgents}
                 sendThrough={sendThrough}
@@ -222,7 +222,7 @@ export const ChannelIdDesktop = ({channelId, handleSend: send, focusComposer}: {
                             <HuddleButton href={channelCallHref} live={channelCallActive} onOpen={(e) => openBeside({ kind: "call-channel", id: channelId }, e)} />
                         </span>
                     </FeatureGate>
-                    <ConnectedTrigger kind="channel" id={channelId} title={channelDisplayName === "channel" ? "" : channelDisplayName} tip="Connected" className="size-7 rounded-md" />
+                    <ConnectedTrigger kind="channel" id={channelId} title={channelDisplayName === "channel" ? "" : channelDisplayName} tip={i18nT("connected")} className="size-7 rounded-md" />
                     {/* Search in this channel, said and removable on the search page (QA F-15). */}
                     <WithTooltip label={i18nT("channelSearchTitle")}>
                         <Button asChild size='icon' variant='ghost' className={HEADER_ICON}>
@@ -255,11 +255,11 @@ export const ChannelIdDesktop = ({channelId, handleSend: send, focusComposer}: {
                                 <Star className={isFavorite ? "fill-camp-sun text-camp-sun" : "text-ink-3"} aria-hidden="true" /> {isFavorite ? i18nT("removeFromFavourites") : i18nT("channelFavourite")}
                             </DropdownMenuItem>
                             <DropdownMenuItem onClick={() => dispatch(openUI({ key: 'channelCheckIns', data: { channelUUID: channelId } }))}>
-                                <MessageSquare className="text-ink-3" aria-hidden="true" /> Check-ins
+                                <MessageSquare className="text-ink-3" aria-hidden="true" /> {i18nT("botCheckinTitle")}
                             </DropdownMenuItem>
                             <DropdownMenuItem asChild>
                                 <Link href={channelRecordingHref}>
-                                    <Clapperboard className="text-ink-3" aria-hidden="true" /> Recordings
+                                    <Clapperboard className="text-ink-3" aria-hidden="true" /> {i18nT("recordingsMenu")}
                                 </Link>
                             </DropdownMenuItem>
                             <PinnedMenuItem conversation={{ kind: "channel", id: channelId }} onOpen={openDetails} />

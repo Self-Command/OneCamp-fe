@@ -22,8 +22,8 @@ import { Button } from "@/components/ui/button"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Label } from "@/components/ui/label"
 import { Checkbox } from "@/components/ui/checkbox"
-import { taskPriorityOptions, taskStatusOptions } from "@/types/taskScale"
-import { DATE_SORTS } from "@/lib/tasks/sortChoices"
+import { localizedTaskPriorityOptions, localizedTaskStatusOptions } from "@/types/taskScale"
+import { dateSortOptions } from "@/lib/tasks/sortChoices"
 import {useFetchOnlyOnce} from "@/hooks/useFetch";
 import {UserProfileInterface} from "@/types/user";
 import {GetEndpointUrl} from "@/services/endPoints";
@@ -104,7 +104,7 @@ export function TaskFilterDrawer({ drawerOpenState, setOpenState }: DocOptionsDr
         { id: "project", label: i18nT("project") },
     ]
 
-    const sortOptions = DATE_SORTS
+    const sortOptions = dateSortOptions(i18nT)
 
 
 
@@ -218,8 +218,8 @@ export function TaskFilterDrawer({ drawerOpenState, setOpenState }: DocOptionsDr
 
 
         const optionsMap = {
-            priority: taskPriorityOptions,
-            status: taskStatusOptions,
+            priority: localizedTaskPriorityOptions(i18nT),
+            status: localizedTaskStatusOptions(i18nT),
         }
 
         const currentOptions = optionsMap[activeTab as keyof typeof optionsMap] || []

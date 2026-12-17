@@ -5,6 +5,7 @@ import { PageContainer } from "@/components/ui/pageContainer"
 import { ListRow } from "@/components/ui/listRow"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils/helpers/cn"
+import { useTranslation } from "@/lib/utils/i18n"
 
 /**
  * The frame every tab of the channel list draws in (Active, Archived,
@@ -23,9 +24,10 @@ import { cn } from "@/lib/utils/helpers/cn"
 /** A first screen of rows: enough to fill a laptop's list without scrolling. */
 export const CHANNEL_SKELETON_ROWS = 8
 
-export function ChannelListSkeleton({ label = "Loading channels" }: { label?: string }) {
+export function ChannelListSkeleton({ label }: { label?: string }) {
+    const { t: i18nT } = useTranslation()
     return (
-        <PageContainer data-channel-skeleton="" role="status" aria-label={label} className="overflow-hidden py-2">
+        <PageContainer data-channel-skeleton="" role="status" aria-label={label ?? i18nT("loadingChannelsLabel")} className="overflow-hidden py-2">
             {Array.from({ length: CHANNEL_SKELETON_ROWS }).map((_, i) => (
                 <ListRow
                     key={i}

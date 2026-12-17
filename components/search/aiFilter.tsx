@@ -24,9 +24,9 @@ import { toast } from "@/hooks/use-toast"
 export const AI_FILTER_PATH = "/ai/query/from-words"
 
 /** The server's own words for a refusal (AI off, asked too often), else a plain line. */
-function failure(e: unknown): string {
+function failure(e: unknown, fallback: string): string {
   const msg = (e as { response?: { data?: { msg?: unknown } } })?.response?.data?.msg
-  return typeof msg === "string" && msg ? msg : "OneCamp AI couldn't be reached. Try again in a moment."
+  return typeof msg === "string" && msg ? msg : fallback
 }
 
 export function AIFilter({ runs, textNow, onText }: {
@@ -52,7 +52,7 @@ export function AIFilter({ runs, textNow, onText }: {
       if (used === true && typeof text === "string" && text.trim()) onText(text.trim())
       else toast({ title: i18nT("noFiltersInThoseWords"), description: i18nT("theyReSearchedAsYou") })
     } catch (e) {
-      toast({ variant: "destructive", title: failure(e) })
+      toast({ variant: "destructive", title: failure(e, i18nT("aiFilterUnreachable", { defaultValue: "OneCamp AI couldn't be reached. Try again in a moment." })) })
     } finally {
       setBusy(false)
     }

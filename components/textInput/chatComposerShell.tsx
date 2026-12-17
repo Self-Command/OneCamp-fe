@@ -46,14 +46,14 @@ function readFormatOpen(): boolean {
 }
 
 /** The first agent the draft mentions, by name: the composer is then "asking" it (C45). */
-function askedAgent(editor: Editor | null, kinds: Record<string, string> | undefined): string | null {
+function askedAgent(editor: Editor | null, kinds: Record<string, string> | undefined, unnamed: string): string | null {
     if (!editor || !kinds) return null
     let found: string | null = null
     editor.state.doc.descendants((node) => {
         if (found) return false
         if (node.type.name === "mention") {
             const id = String(node.attrs.id || "").split("@")[0]
-            if (isAIBot(kinds[id])) found = String(node.attrs.label || "the agent")
+            if (isAIBot(kinds[id])) found = String(node.attrs.label || unnamed)
         }
         return true
     })
@@ -124,7 +124,9 @@ export const ChatComposerShell = React.forwardRef<HTMLDivElement, ChatComposerSh
     const dictation = useComposerDictation(editor, (m) => toast({ title: m, variant: "destructive" }))
 
     const kinds = useBotKindMap()
-    const asking = useEditorState({ editor, selector: ({ editor: e }) => askedAgent(e, kinds) }) ?? null
+    const theAgent = i18nT("theAgent", { defaultValue: "the agent" })
+    const asking = useEditorState({ editor, selector: ({ editor: e }) => askedAgent(e, kinds, theAgent) }) ?? null
+    const willAnswerHere = i18nT("willAnswerHereActsFor")
     // A boolean, not the length: the card re-renders only when it crosses
     // the limit, never on every keystroke (the fluidity budget).
     const overLimit = useEditorState({ editor, selector: ({ editor: e }) => (e ? e.getText().length > MESSAGE_LIMIT : false) }) ?? false
@@ -192,7 +194,7 @@ export const ChatComposerShell = React.forwardRef<HTMLDivElement, ChatComposerSh
                             ) : asking ? (
                                 <span data-asking-hint="" className="mr-2 flex min-w-0 animate-fade-in items-center gap-1.5 truncate text-meta text-agent-ink">
                                     <ShieldCheck className="size-3 shrink-0" aria-hidden="true" />
-                                    <span className="truncate">{asking} {i18nT("willAnswerHereActsFor")}</span>
+                                    <span className="truncate">{asking} {willAnswerHere}</span>
                                 </span>
                             ) : (
                                 !compact && <SendHint />
@@ -201,7 +203,7 @@ export const ChatComposerShell = React.forwardRef<HTMLDivElement, ChatComposerSh
                     )}
                     <SendSplit nothingToSend={nothingToSend} disabled={overLimit} label={buttonLabel} onSend={send} onSchedule={schedule} focusAfter={focusBox} />
                 </div>
-    ), [compact, showStrip, dictation, editor, onUpload, onFiles, openClip, agents, onDraftWithAI, formatOpen, toggleFormat, overLimit, asking, nothingToSend, buttonLabel, send, schedule, focusBox])
+    ), [compact, showStrip, dictation, editor, onUpload, onFiles, openClip, agents, onDraftWithAI, formatOpen, toggleFormat, overLimit, asking, willAnswerHere, nothingToSend, buttonLabel, send, schedule, focusBox])
 
     // Which conversation or thread this box writes to (its ComposerHost): what
     // reaches a composer reaches the one on the surface it was typed in.

@@ -10,6 +10,21 @@ import { GetEndpointUrl } from "@/services/endPoints"
 import { format } from "date-fns"
 import { clockTime } from "@/lib/utils/date/clock"
 
+type SeenWord = (
+  key: string,
+  options?: { defaultValue?: string; value0?: string | number },
+) => string
+
+const WEEKDAY_SHORT_KEYS = [
+  "dateWeekdaySunShort",
+  "dateWeekdayMonShort",
+  "dateWeekdayTueShort",
+  "dateWeekdayWedShort",
+  "dateWeekdayThuShort",
+  "dateWeekdayFriShort",
+  "dateWeekdaySatShort",
+]
+
 export interface SeenBy {
   user_uuid: string
   /** The conversation is seen up to this moment. */
@@ -42,7 +57,12 @@ export function withSeen(r: Receipts, userUUID: string, at: string): Receipts {
 }
 
 // "Fri 3:10 PM", in the app's one format.
-const time = (iso: string) => `${format(new Date(iso), "EEE")} ${clockTime(new Date(iso))}`
+const time = (iso: string, t?: SeenWord) => {
+  const d = new Date(iso)
+  const fallback = format(d, "EEE")
+  const weekday = t ? t(WEEKDAY_SHORT_KEYS[d.getDay()], { defaultValue: fallback }) : fallback
+  return `${weekday} ${clockTime(d)}`
+}
 
 /**
  * The line under your latest message, or null when there's none to show:
@@ -54,6 +74,7 @@ export function seenLine(
   r: Receipts | undefined,
   latest: { mine: boolean; createdAt: string } | undefined,
   opts: { dm: boolean; others: number; nameOf: (uuid: string) => string },
+  t?: SeenWord,
 ): { text: string; title: string } | null {
   if (!r?.on || !latest?.mine) return null
   const sent = Date.parse(latest.createdAt)
@@ -61,10 +82,25 @@ export function seenLine(
     .filter((s) => Date.parse(s.seen_at) > sent)
     .sort((a, b) => Date.parse(a.seen_at) - Date.parse(b.seen_at))
   if (who.length === 0) return null
-  const title = who.map((s) => `${opts.nameOf(s.user_uuid)} · ${time(s.seen_at)}`).join("\n")
-  if (opts.dm) return { text: "Seen", title: `Seen ${time(who[0].seen_at)}` }
-  if (opts.others > 1 && who.length >= opts.others) return { text: "Seen by everyone", title }
-  return { text: `Seen by ${nameList(who.map((s) => opts.nameOf(s.user_uuid)))}`, title }
+  const title = who.map((s) => `${opts.nameOf(s.user_uuid)} · ${time(s.seen_at, t)}`).join("\n")
+  if (opts.dm) {
+    const at = time(who[0].seen_at, t)
+    return {
+      text: t ? t("seenLabel", { defaultValue: "Seen" }) : "Seen",
+      title: t ? t("seenAtTime", { defaultValue: `Seen ${at}`, value0: at }) : `Seen ${at}`,
+    }
+  }
+  if (opts.others > 1 && who.length >= opts.others) {
+    return {
+      text: t ? t("seenByEveryone", { defaultValue: "Seen by everyone" }) : "Seen by everyone",
+      title,
+    }
+  }
+  const names = nameList(who.map((s) => opts.nameOf(s.user_uuid)), 2, 0, t)
+  return {
+    text: t ? t("seenByNames", { defaultValue: `Seen by ${names}`, value0: names }) : `Seen by ${names}`,
+    title,
+  }
 }
 
 /**

@@ -45,7 +45,11 @@ export function IdleExemptRow({ channelId, name, exempt, onSaved }: {
     try {
       await axiosInstance.post(idleExemptPath(channelId), { exempt: next }, OWN_ERRORS)
       await onSaved(next)
-      toast({ title: next ? `#${name} is kept active` : `#${name} follows the workspace's rule again` })
+      toast({
+        title: next
+          ? i18nT("channelKeptActive", { value0: name })
+          : i18nT("channelFollowsWorkspaceRule", { value0: name }),
+      })
     } catch (e) {
       toast({ title: i18nT("theSettingWasnTSaved"), description: apiErrorMessage(e, i18nT("tryAgainInAMoment")), variant: "destructive" })
     } finally {

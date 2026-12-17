@@ -13,11 +13,16 @@ export function channelComposerPlaceholder(
   // a name broken in half. There it is the plain prompt; the phone's bar says
   // "1 agent" and "+" offers "Ask Release Captain…".
   { compact = false }: { compact?: boolean } = {},
+  t?: (key: string, options?: { defaultValue?: string; value0?: string; value1?: string }) => string,
 ): string {
-  const base = `Message #${channelName}`
+  const base = t
+    ? t("messageChannelPlaceholder", { defaultValue: `Message #${channelName}`, value0: channelName })
+    : `Message #${channelName}`
   const agent = agentNames.find((n) => n.trim() !== "")?.trim()
   if (!agent || compact) return base
-  return `${base}, or ask @${agent}`
+  return t
+    ? t("messageChannelOrAsk", { defaultValue: `Message #${channelName}, or ask @${agent}`, value0: channelName, value1: agent })
+    : `${base}, or ask @${agent}`
 }
 
 // The other composers' placeholders, which every edition has, are in

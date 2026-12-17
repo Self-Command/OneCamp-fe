@@ -17,6 +17,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import { getVoiceInputAvailable, transcribeAudio } from "@/services/aiService"
+import { useTranslation } from "@/lib/utils/i18n"
 import {
   desktopDictation,
   desktopDictationStatus,
@@ -45,6 +46,7 @@ export interface DictationSetup {
 const POLL_MS = 700
 
 export function useVoiceDictation({ onText, onError }: UseVoiceDictationOptions) {
+  const { t: i18nT } = useTranslation()
   const [engine, setEngine] = useState<DictationEngine | null>(null)
   const [desktop, setDesktop] = useState<DesktopDictationStatus | null>(null)
   const [recording, setRecording] = useState(false)
@@ -114,8 +116,8 @@ export function useVoiceDictation({ onText, onError }: UseVoiceDictationOptions)
   const deliver = useCallback((text: string) => {
     const t = text.trim()
     if (t) onTextRef.current(t)
-    else onErrorRef.current?.("Didn't catch that. Try again.")
-  }, [])
+    else onErrorRef.current?.(i18nT("dictationNoSpeech"))
+  }, [i18nT])
 
   const startServer = useCallback(async () => {
     try {
@@ -134,7 +136,7 @@ export function useVoiceDictation({ onText, onError }: UseVoiceDictationOptions)
         try {
           deliver(await transcribeAudio(blob, "clip.webm"))
         } catch {
-          onErrorRef.current?.("Transcription failed.")
+          onErrorRef.current?.(i18nT("dictationFailed"))
         } finally {
           setTranscribing(false)
         }
@@ -143,9 +145,9 @@ export function useVoiceDictation({ onText, onError }: UseVoiceDictationOptions)
       rec.start()
       setRecording(true)
     } catch {
-      onErrorRef.current?.("Microphone unavailable. Allow mic access to dictate.")
+      onErrorRef.current?.(i18nT("dictationMicUnavailable"))
     }
-  }, [deliver])
+  }, [deliver, i18nT])
 
   const start = useCallback(async () => {
     if (engine === "server") return startServer()
@@ -201,13 +203,33 @@ export function useVoiceDictation({ onText, onError }: UseVoiceDictationOptions)
   return { available: engine !== null, engine, setup, recording, transcribing, start, stop, toggle }
 }
 
+type DictationWord = (key: string, options?: { defaultValue?: string; value0?: string | number }) => string
+
 /** What a dictation control says right now. Shared so every surface agrees. */
-export function dictationLabel(d: { recording: boolean; transcribing: boolean; setup: DictationSetup }): string {
-  if (d.transcribing) return "Transcribing…"
-  if (d.recording) return "Stop & insert"
-  if (d.setup.progress !== null) return `Downloading speech model… ${d.setup.progress}%`
-  if (d.setup.needed) {
-    return d.setup.sizeMb ? `Set up dictation (${d.setup.sizeMb} MB, runs on this computer)` : "Set up dictation"
+export function dictationLabel(
+  d: { recording: boolean; transcribing: boolean; setup: DictationSetup },
+  t?: DictationWord,
+): string {
+  if (d.transcribing) return t ? t("dictationTranscribing", { defaultValue: "Transcribing…" }) : "Transcribing…"
+  if (d.recording) return t ? t("dictationStopInsert", { defaultValue: "Stop & insert" }) : "Stop & insert"
+  if (d.setup.progress !== null) {
+    return t
+      ? t("dictationDownloading", {
+          defaultValue: `Downloading speech model… ${d.setup.progress}%`,
+          value0: d.setup.progress,
+        })
+      : `Downloading speech model… ${d.setup.progress}%`
   }
-  return "Dictate"
+  if (d.setup.needed) {
+    if (d.setup.sizeMb) {
+      return t
+        ? t("dictationSetupSize", {
+            defaultValue: `Set up dictation (${d.setup.sizeMb} MB, runs on this computer)`,
+            value0: d.setup.sizeMb,
+          })
+        : `Set up dictation (${d.setup.sizeMb} MB, runs on this computer)`
+    }
+    return t ? t("dictationSetup", { defaultValue: "Set up dictation" }) : "Set up dictation"
+  }
+  return t ? t("dictationLabel", { defaultValue: "Dictate" }) : "Dictate"
 }

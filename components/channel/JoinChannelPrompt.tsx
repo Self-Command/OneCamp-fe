@@ -20,7 +20,7 @@ interface Props {
 export function JoinChannelPrompt({ channelName, onJoin, joining = false, className }: Props) {
     const { t: i18nT } = useTranslation();
   
-  const name = channelName ? `#${channelName}` : "this channel"
+  const name = channelName ? `#${channelName}` : i18nT("thisChannel")
   return (
     <div className={cn("flex w-full flex-col items-center justify-center gap-2 text-center", className)}>
       <p className="text-sm text-muted-foreground">

@@ -9,7 +9,7 @@
 // to the typing indicator.
 
 import { displayNameOf } from "@/lib/personName"
-import { memo, useEffect, useMemo, useState } from "react"
+import { memo, useEffect, useState } from "react"
 import { useSelector } from "react-redux"
 import { useChatReceipts, useMarkChatSeen } from "@/hooks/useChatReceipts"
 import { useFetchOnlyOnce } from "@/hooks/useFetch"
@@ -21,6 +21,7 @@ import { GetEndpointUrl } from "@/services/endPoints"
 import type { ChatInfo } from "@/types/chat"
 import type { RootState } from "@/store/store"
 import type { RawUserDMInterface, UserProfileInterface } from "@/types/user"
+import { useTranslation } from "@/lib/utils/i18n"
 
 export const SeenReceiptLine = memo(function SeenReceiptLine({
   target,
@@ -33,6 +34,7 @@ export const SeenReceiptLine = memo(function SeenReceiptLine({
   /** Not marked seen until the unread count is read. */
   hold?: boolean
 }) {
+  const { t: i18nT } = useTranslation()
   const typing = useSelector((state: RootState) =>
     target.kind === "dm" ? (state.typing.chatTyping[target.otherUUID]?.length ?? 0) > 0 : (state.typing.groupChatTyping[target.grpId]?.length ?? 0) > 0,
   )
@@ -50,18 +52,16 @@ export const SeenReceiptLine = memo(function SeenReceiptLine({
   const group = target.kind === "group" ? target.grpId : ""
   const people = useFetchOnlyOnce<RawUserDMInterface>(group ? `${GetEndpointUrl.GetDmGroupParticipants}/${group}` : "")
 
-  const line = useMemo(() => {
-    const others = (people.data?.data.dm_participants ?? []).filter((p) => p.user_uuid !== me && !p.is_bot)
-    const nameOf = (uuid: string) => {
-      const p = others.find((o) => o.user_uuid === uuid)
-      return displayNameOf(p) || "Someone"
-    }
-    return seenLine(receipts.data?.data, latest ? { mine, createdAt: latest.chat_created_at } : undefined, {
+  const others = (people.data?.data.dm_participants ?? []).filter((p) => p.user_uuid !== me && !p.is_bot)
+  const nameOf = (uuid: string) => {
+    const p = others.find((o) => o.user_uuid === uuid)
+    return displayNameOf(p) || i18nT("someone")
+  }
+  const line = seenLine(receipts.data?.data, latest ? { mine, createdAt: latest.chat_created_at } : undefined, {
       dm: target.kind === "dm",
       others: others.length,
       nameOf,
-    })
-  }, [receipts.data, people.data, latest, mine, me, target.kind])
+    }, i18nT)
 
   const other = useFetchOnlyOnce<UserProfileInterface>(target.kind === "dm" ? `${GetEndpointUrl.SelfProfile}/${target.otherUUID}` : "").data?.data
   if (!line || typing) return null

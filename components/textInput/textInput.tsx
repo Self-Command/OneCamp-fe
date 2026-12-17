@@ -331,10 +331,10 @@ const LiveTextInput = React.forwardRef<HTMLDivElement, MinimalTiptapProps>(
           editable,
           children,
             attachmentOnclick,
-            attachmentLabel = "Attach file",
-            primaryButtonLabel = "Save changes",
-            buttonLabel = "Send",
-            secondaryButtonLabel = "Cancel",
+            attachmentLabel,
+            primaryButtonLabel,
+            buttonLabel,
+            secondaryButtonLabel,
             aiSlot,
             editorContentClassName,
           content,
@@ -359,6 +359,10 @@ const LiveTextInput = React.forwardRef<HTMLDivElement, MinimalTiptapProps>(
         ref
     ) => {
           const { t: i18nT } = useTranslation();
+          const resolvedAttachmentLabel = attachmentLabel ?? i18nT("attachFileLabel", { defaultValue: "Attach file" });
+          const resolvedPrimaryButtonLabel = primaryButtonLabel ?? i18nT("saveChanges");
+          const resolvedButtonLabel = buttonLabel ?? i18nT("send");
+          const resolvedSecondaryButtonLabel = secondaryButtonLabel ?? i18nT("cancel");
         
         const {isMobile} = useMedia()
 
@@ -645,7 +649,7 @@ const LiveTextInput = React.forwardRef<HTMLDivElement, MinimalTiptapProps>(
               ref={ref}
               editor={editor}
               nothingToSend={nothingToSend}
-              buttonLabel={buttonLabel}
+              buttonLabel={resolvedButtonLabel}
               onSend={sendNow}
               onSchedule={wrappedOnSchedule}
               chipSchedule={chipSchedule}
@@ -690,7 +694,7 @@ const LiveTextInput = React.forwardRef<HTMLDivElement, MinimalTiptapProps>(
               className={className}
               editorContentClassName={editorContentClassName}
               nothingToSend={nothingToSend}
-              buttonLabel={buttonLabel}
+              buttonLabel={resolvedButtonLabel}
               onSend={sendNow}
               onSchedule={wrappedOnSchedule}
               chipSchedule={chipSchedule}
@@ -744,18 +748,18 @@ const LiveTextInput = React.forwardRef<HTMLDivElement, MinimalTiptapProps>(
                     <ComposerActions
                         aiSlot={aiSlot}
                         attachmentOnclick={attachmentOnclick && !(isMobile && toggledTextEditor) ? attachNow : undefined}
-                        attachmentLabel={attachmentLabel}
+                        attachmentLabel={resolvedAttachmentLabel}
                         onActionFiles={onActionFiles ? filesNow : undefined}
                         SecondaryButtonIcon={SecondaryButtonIcon}
                         onSecondary={wrappedSecondaryButtonOnclick}
-                        secondaryButtonLabel={secondaryButtonLabel}
+                        secondaryButtonLabel={resolvedSecondaryButtonLabel}
                         PrimaryButtonIcon={PrimaryButtonIcon}
                         onPrimary={wrappedButtonOnclick}
-                        primaryButtonLabel={primaryButtonLabel}
+                        primaryButtonLabel={resolvedPrimaryButtonLabel}
                         ButtonIcon={ButtonIcon}
                         onSend={wrappedButtonOnclick}
                         onSchedule={wrappedOnSchedule}
-                        buttonLabel={buttonLabel}
+                        buttonLabel={resolvedButtonLabel}
                         nothingToSend={nothingToSend}
                     />
                   </div>

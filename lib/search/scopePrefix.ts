@@ -1,5 +1,5 @@
 import { SCOPE_KINDS } from "@/lib/search/queryApi"
-import { SCOPES, scopeOf, type SearchScope } from "@/lib/search/scopes"
+import { scopeOf, scopeWordsOf, type SearchScope } from "@/lib/search/scopes"
 import type { SearchResult } from "@/services/searchService"
 
 /**
@@ -28,10 +28,7 @@ export function typedScope(text: string): PaletteScope | null {
 }
 
 /** A scope as its chip says it ("Tasks") and as words say it ("tasks"): the search page's names. */
-export function scopeWords(scope: SearchScope): { label: string; plural: string } {
-  const s = SCOPES.find((x) => x.id === scope) ?? SCOPES[0]
-  return { label: s.label, plural: s.plural }
-}
+export const scopeWords = scopeWordsOf
 
 /**
  * The text the server reads for words searched in a scope: a type: for each of

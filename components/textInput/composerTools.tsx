@@ -248,6 +248,7 @@ export interface Dictation {
  * the draft. Cancel stops and drops it.
  */
 export function useComposerDictation(editor: Editor | null, onError?: (m: string) => void): Dictation {
+    const { t: i18nT } = useTranslation()
     const dropNext = React.useRef(false)
     const d = useVoiceDictation({
         onText: (text) => {
@@ -266,7 +267,7 @@ export function useComposerDictation(editor: Editor | null, onError?: (m: string
         dropNext.current = true
         void stop()
     }, [stop])
-    const label = dictationLabel(d)
+    const label = dictationLabel(d, i18nT)
     const busy = d.transcribing || d.setup.progress !== null
     // One object for as long as nothing in it changes, so the memoised tools
     // that take it do not re-render on every keystroke.
@@ -340,7 +341,7 @@ export const RecordTool = React.memo(function RecordTool({ onRecordClip, dictati
                     <DropdownMenuItem onSelect={dictation.toggle} disabled={dictation.busy} className="h-auto py-1.5">
                         <MenuTile hue="lake"><Mic /></MenuTile>
                         <span>
-                            <span className="block text-ui-sm text-ink">{dictation.label === "Dictate" ? i18nT("dictateIntoTheMessage") : dictation.label}</span>
+                            <span className="block text-ui-sm text-ink">{dictation.label === i18nT("dictationLabel", { defaultValue: "Dictate" }) ? i18nT("dictateIntoTheMessage") : dictation.label}</span>
                             <span className="block text-meta text-ink-3">{i18nT("orHoldTheButtonTo")}</span>
                         </span>
                     </DropdownMenuItem>
@@ -407,6 +408,21 @@ interface LaterChoice {
     at: Date
 }
 
+type LaterWord = (key: string, options?: { defaultValue?: string; value0?: string }) => string
+
+const sayLater = (t: LaterWord | undefined, key: string, fallback: string) =>
+    t ? t(key, { defaultValue: fallback }) : fallback
+
+const WEEKDAY_SHORT_KEYS = [
+    "dateWeekdaySunShort",
+    "dateWeekdayMonShort",
+    "dateWeekdayTueShort",
+    "dateWeekdayWedShort",
+    "dateWeekdayThuShort",
+    "dateWeekdayFriShort",
+    "dateWeekdaySatShort",
+]
+
 const atHour = (base: Date, days: number, hour: number) => {
     const d = new Date(base)
     d.setDate(d.getDate() + days)
@@ -415,19 +431,19 @@ const atHour = (base: Date, days: number, hour: number) => {
 }
 
 /** Send later's presets (C44), in the reader's own time. Pure, for tests. */
-export function sendLaterChoices(now: Date): LaterChoice[] {
+export function sendLaterChoices(now: Date, t?: LaterWord): LaterChoice[] {
     const out: LaterChoice[] = []
     const hour = new Date(now.getTime() + 60 * 60 * 1000)
     hour.setSeconds(0, 0)
-    out.push({ key: "hour", label: "In 1 hour", at: hour })
-    if (now.getHours() < 16) out.push({ key: "evening", label: "This evening", at: atHour(now, 0, 17) })
-    out.push({ key: "tomorrow", label: "Tomorrow morning", at: atHour(now, 1, 9) })
+    out.push({ key: "hour", label: sayLater(t, "in1Hour", "In 1 hour"), at: hour })
+    if (now.getHours() < 16) out.push({ key: "evening", label: sayLater(t, "thisEvening", "This evening"), at: atHour(now, 0, 17) })
+    out.push({ key: "tomorrow", label: sayLater(t, "tomorrowMorning", "Tomorrow morning"), at: atHour(now, 1, 9) })
     const day = now.getDay()
     // Friday to Sunday: Monday morning too.
     // Friday and Saturday: Monday morning too (on a Sunday it is tomorrow).
     if (day === 5 || day === 6) {
         const toMonday = (8 - day) % 7 || 7
-        out.push({ key: "monday", label: "Monday", at: atHour(now, toMonday, 9) })
+        out.push({ key: "monday", label: sayLater(t, "monday", "Monday"), at: atHour(now, toMonday, 9) })
     }
     return out
 }
@@ -438,17 +454,21 @@ export function sendLaterChoices(now: Date): LaterChoice[] {
  * said "Tomorrow morning · Tomorrow · 9:00 AM", which wrapped the row onto two
  * lines. "In 1 hour" says the day only when that hour is tomorrow. Pure.
  */
-export function laterTimeLabel(choice: Pick<LaterChoice, "key" | "at">, now: Date): string {
-    return choice.key === "hour" ? whenLabel(choice.at, now) : clockTime(choice.at)
+export function laterTimeLabel(choice: Pick<LaterChoice, "key" | "at">, now: Date, t?: LaterWord): string {
+    return choice.key === "hour" ? whenLabel(choice.at, now, t) : clockTime(choice.at)
 }
 
 /** "Tomorrow · 09:00", "Mon · 09:00": a time with its day when that is not today. */
-function whenLabel(at: Date, now: Date): string {
+function whenLabel(at: Date, now: Date, t?: LaterWord): string {
     const sameDay = at.toDateString() === now.toDateString()
     if (sameDay) return clockTime(at)
     const tomorrow = new Date(now)
     tomorrow.setDate(now.getDate() + 1)
-    const day = at.toDateString() === tomorrow.toDateString() ? "Tomorrow" : at.toLocaleDateString(undefined, { weekday: "short" })
+    const day = at.toDateString() === tomorrow.toDateString()
+        ? sayLater(t, "tomorrow", "Tomorrow")
+        : t
+            ? t(WEEKDAY_SHORT_KEYS[at.getDay()], { defaultValue: at.toLocaleDateString(undefined, { weekday: "short" }) })
+            : at.toLocaleDateString(undefined, { weekday: "short" })
     return `${day} · ${clockTime(at)}`
 }
 
@@ -514,10 +534,10 @@ export function SendLaterMenu({
                 <DropdownMenuLabel id={labelId} className="px-2 pb-1 pt-1.5 text-meta font-medium text-ink-3">{i18nT("sendLater")}</DropdownMenuLabel>
                 {!custom ? (
                     <>
-                        {sendLaterChoices(now).map((c) => (
+                        {sendLaterChoices(now, i18nT).map((c) => (
                             <DropdownMenuItem key={c.key} onSelect={() => pick(c.at)}>
                                 {c.label}
-                                <DropdownMenuShortcut className="whitespace-nowrap tabular-nums">{laterTimeLabel(c, now)}</DropdownMenuShortcut>
+                                <DropdownMenuShortcut className="whitespace-nowrap tabular-nums">{laterTimeLabel(c, now, i18nT)}</DropdownMenuShortcut>
                             </DropdownMenuItem>
                         ))}
                         <DropdownMenuSeparator />
@@ -656,7 +676,7 @@ export function ScheduledChip({ at, schedule, onDone }: { at: Date; schedule?: C
     return (
         <div role="status" data-scheduled-chip="" className="mb-2 inline-flex h-6 items-center gap-1.5 rounded-xl bg-sunken px-2.5 text-meta text-ink-2 animate-pill-in">
             <Clock className="size-3 motion-safe:animate-clock-once" aria-hidden="true" />
-            {i18nT("scheduledFor")}{" "}{formatSendAt(at)}
+            {i18nT("scheduledFor")}{" "}{formatSendAt(at, new Date(), i18nT)}
             {schedule && (
                 <>
                     <span aria-hidden="true">·</span>

@@ -35,6 +35,7 @@ export const ChannelIdMobile = ({channelId, handleSend: send, focusComposer}: {c
     const channelInfo  = useFetch<ChannelInfoInterfaceResp>(`${GetEndpointUrl.ChannelBasicInfo}/${channelId}`)
 
     const channelDisplayName = channelInSidebar?.ch_name || channelInfo.data?.channel_info?.ch_name || "";
+    const shownChannelName = channelDisplayName || i18nT("channel");
     // A refused join is said, never left unhandled (hooks/useJoinChannel).
     const joining = useJoinChannel(channelId, () => { void channelInfo.mutate() }, channelDisplayName);
     const channelAgents = useChannelAgents(channelId, !!channelInfo.data?.channel_info?.ch_is_member);
@@ -91,7 +92,7 @@ export const ChannelIdMobile = ({channelId, handleSend: send, focusComposer}: {c
             <Composer
                 phone
                 handleSend={handleSend}
-                placeholder={channelComposerPlaceholder(channelDisplayName || "channel", channelAgents.map((a) => a.name), { compact: true })}
+                placeholder={channelComposerPlaceholder(shownChannelName, channelAgents.map((a) => a.name), { compact: true }, i18nT)}
                 autoFocus={focusComposer}
                 agents={composerAgents}
                 sendThrough={sendThrough}

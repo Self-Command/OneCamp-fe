@@ -12,8 +12,10 @@ import { dmComposerPlaceholder } from "@/lib/utils/composerPlaceholders";
 import { displayNameOf } from "@/lib/personName";
 import { userDisplayName } from "@/lib/utils/userDisplayName"
 import type { ConversationRef } from "@/lib/conversation/types";
+import { useTranslation } from "@/lib/utils/i18n";
 
 export const ChatIdMobile = ({chatId, handleSend}: {chatId: string, handleSend: (latestContent?: string) => boolean | void }) => {
+    const { t: i18nT } = useTranslation();
     const list = useDmList(chatId);
     const otherUserInfo = useFetchOnlyOnce<UserProfileInterface>(chatId ? `${GetEndpointUrl.SelfProfile}/${chatId}` : '');
     const peerName = userDisplayName(otherUserInfo.data?.data);
@@ -36,7 +38,7 @@ export const ChatIdMobile = ({chatId, handleSend}: {chatId: string, handleSend: 
                 {list && <ConversationMessages list={list} />}
             </div>
             <div>
-                <Composer phone handleSend={handleSend} placeholder={dmComposerPlaceholder(displayNameOf(otherUserInfo.data?.data))} above={extras} />
+                <Composer phone handleSend={handleSend} placeholder={dmComposerPlaceholder(displayNameOf(otherUserInfo.data?.data), i18nT)} above={extras} />
             </div>
 
         </div>

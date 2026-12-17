@@ -12,6 +12,7 @@ import { statusColors } from "@/lib/colors";
 import { ListRow, UnreadBadge } from "@/components/ui/listRow";
 import { AttachmentMediaReq } from "@/types/attachment";
 import { userDisplayName } from "@/lib/utils/userDisplayName"
+import { useTranslation } from "@/lib/utils/i18n"
 
 interface DmItemProps {
     lastUsername: string;
@@ -40,6 +41,7 @@ const ChatUserListUser: React.FC<DmItemProps> = ({
     selfProfile,
     isCallActive,
 }) => {
+    const { t: i18nT } = useTranslation()
     const isSelfDm = useMemo(() => dmParticipants.length === 0, [dmParticipants.length]);
     const isGroupChat = useMemo(() => dmParticipants.length > 1, [dmParticipants.length]);
 
@@ -78,21 +80,15 @@ const ChatUserListUser: React.FC<DmItemProps> = ({
         return currentStatus === USER_STATUS_ONLINE && currentDeviceCount > 0;
     }, [otherParticipant, userStatusState]);
 
-    const formattedTime = useMemo(
-        () => (lastMessageTime ? formatListTimestamp(lastMessageTime) : ""),
-        [lastMessageTime],
-    );
+    const formattedTime = lastMessageTime ? formatListTimestamp(lastMessageTime, i18nT) : "";
 
-    const displayName = useMemo(
-        () => (isSelfDm ? `${UName} (You)` : UName),
-        [isSelfDm, UName],
-    );
+    const displayName = isSelfDm ? i18nT("nameWithYou", { value0: UName }) : UName;
 
     const hasUnread = unseenMessageCount > 0;
     const previewAuthor = !lastUsername
         ? ""
         : lastUsername === displayNameOf(selfProfile)
-            ? "You"
+            ? i18nT("you")
             : isGroupChat
                 ? lastUsername
                 : "";
@@ -158,7 +154,7 @@ const ChatUserListUser: React.FC<DmItemProps> = ({
         </>
     ) : (
         <span className="text-muted-foreground/70">
-            {isSelfDm ? "Jot down notes, ideas, or reminders" : "No messages yet"}
+            {isSelfDm ? i18nT("selfDmEmptyHint") : i18nT("noMessagesYetShort")}
         </span>
     );
 

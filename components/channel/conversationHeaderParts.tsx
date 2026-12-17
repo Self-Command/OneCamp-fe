@@ -39,7 +39,7 @@ export function NotificationSubmenu({ value, onChange, busy }: { value: string; 
                 <DropdownMenuRadioGroup value={value} onValueChange={(v) => !busy && v !== value && onChange(v)}>
                     {NOTIFICATION_CHOICES.map((c) => (
                         <DropdownMenuRadioItem key={c.value} value={c.value}>
-                            {c.label}
+                            {i18nT(c.labelKey, { defaultValue: c.label })}
                         </DropdownMenuRadioItem>
                     ))}
                 </DropdownMenuRadioGroup>

@@ -55,7 +55,7 @@ export function TabPicker({
   const [adding, setAdding] = useState(false)
 
   const found = useSearchPicks(query, (r) => {
-    const hit = hitRef(r)
+    const hit = hitRef(r, i18nT)
     return hit && (SEARCHED as readonly string[]).includes(hit.kind) ? ({ kind: hit.kind, id: hit.id, title: hit.title } as Pick) : null
   })
   // The reader's own tables (the workspace search holds none), read once the picker opens.

@@ -33,7 +33,7 @@ export function NotificationChoiceRows({ level, busy, onChoose }: { level: strin
                     <DrawerItem
                         key={c.value}
                         icon={ICONS[c.value]}
-                        label={c.label}
+                        label={i18nT(c.labelKey, { defaultValue: c.label })}
                         current={c.value === level}
                         onClick={() => {
                             if (!busy && c.value !== level) onChoose(c.value)

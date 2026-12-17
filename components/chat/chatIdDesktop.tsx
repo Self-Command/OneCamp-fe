@@ -4,7 +4,7 @@ import { useOpenBeside } from "@/hooks/useOpenBeside";
 import { dmComposerPlaceholder } from "@/lib/utils/composerPlaceholders";
 import { PinnedMenuItem } from "@/components/conversation/pins/PinnedMenuItem";
 import { dmWith } from "@/lib/conversation/route";
-import { PRESENCE_WORDS, presenceOf } from "@/lib/presence";
+import { presenceOf, presenceWord } from "@/lib/presence";
 import { searchWithinHref } from "@/lib/search/within";
 import { displayNameOf } from "@/lib/personName";
 import { useFetchOnlyOnce } from "@/hooks/useFetch";
@@ -41,7 +41,7 @@ import {getGroupingId} from "@/lib/utils/getGroupingId";
 import { FeatureGate } from "@/components/common/withFeature"
 import { FEATURE_AI, FEATURE_CALLS } from "@/hooks/useClientConfig"
 import { userDisplayName } from "@/lib/utils/userDisplayName"
-import { AGENT_PEER_LINE, isAgentPeer, mayCallPeer } from "@/lib/botCopy"
+import { agentPeerLine, isAgentPeer, mayCallPeer } from "@/lib/botCopy"
 import { useTranslation } from "@/lib/utils/i18n"
 
 export const ChatIdDesktop = ({chatId, handleSend}: {chatId: string, handleSend: (latestContent?: string) => boolean | void}) => {
@@ -115,11 +115,11 @@ export const ChatIdDesktop = ({chatId, handleSend}: {chatId: string, handleSend:
                 <span data-header-title='' className='min-w-[4ch] max-w-[60%] shrink-0 truncate text-heading text-ink'>{userDisplayName(otherUserInfo.data?.data)}</span>
                 {isBotPeer ? (
                     <span data-header-meta='' className='inline-flex h-[22px] min-w-0 items-center gap-1.5 rounded-sm bg-agent-muted px-2 text-meta text-agent-ink'>
-                        <ShieldCheck className='size-3 shrink-0' aria-hidden='true' /> <span className='truncate'>{AGENT_PEER_LINE}</span>
+                        <ShieldCheck className='size-3 shrink-0' aria-hidden='true' /> <span className='truncate'>{agentPeerLine(i18nT)}</span>
                     </span>
                 ) : (
                     <span data-header-meta='' className='flex min-w-0 items-center gap-1.5 truncate border-l border-line-2 pl-2.5 text-ui-sm text-ink-3'>
-                        {PRESENCE_WORDS[presence]}
+                        {presenceWord(presence, i18nT)}
                         <ChatUserEmojiStatus userUUID={chatId}/>
                     </span>
                 )}
@@ -173,7 +173,7 @@ export const ChatIdDesktop = ({chatId, handleSend}: {chatId: string, handleSend:
                                 onOpen={() => dispatch(openUI({ key: 'editDmMember', data: { grpId: getGroupingId(selfProfile.data!.data.user_uuid, chatId), kind: 'dm' } }))}
                             />
                             <DropdownMenuItem asChild>
-                                <Link href={chatRecordingHref}><Clapperboard className="text-ink-3" aria-hidden="true" /> Recordings</Link>
+                                <Link href={chatRecordingHref}><Clapperboard className="text-ink-3" aria-hidden="true" /> {i18nT("recordingsMenu")}</Link>
                             </DropdownMenuItem>
                         </DropdownMenuContent>
                     </DropdownMenu>
@@ -196,7 +196,7 @@ export const ChatIdDesktop = ({chatId, handleSend}: {chatId: string, handleSend:
 
             <div className="sticky bottom-0 left-0 right-0 z-[var(--z-fixed)] bg-sheet px-5 pb-[18px]">
                 <div className="w-full max-w-[800px]">
-                    <Composer handleSend={handleSend} placeholder={dmComposerPlaceholder(displayNameOf(otherUserInfo.data?.data))} above={extras} />
+                    <Composer handleSend={handleSend} placeholder={dmComposerPlaceholder(displayNameOf(otherUserInfo.data?.data), i18nT)} above={extras} />
                 </div>
             </div>
 

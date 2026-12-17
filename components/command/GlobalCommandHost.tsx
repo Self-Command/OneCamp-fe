@@ -59,9 +59,12 @@ interface HostedCard {
  * titled "Reminder", an app's answer too (MC-BUG-8); one that doesn't say has
  * no title.
  */
-function lateAnswerTitle(kind: CommandResponse["kind"]): string | undefined {
-    if (kind === "reminder") return "Reminder"
-    if (kind === "app") return "Reply from an app"
+function lateAnswerTitle(
+    kind: CommandResponse["kind"],
+    t?: (key: string, options?: { defaultValue?: string }) => string,
+): string | undefined {
+    if (kind === "reminder") return t ? t("reminderTitle", { defaultValue: "Reminder" }) : "Reminder"
+    if (kind === "app") return t ? t("replyFromAnApp", { defaultValue: "Reply from an app" }) : "Reply from an app"
     return undefined
 }
 
@@ -94,7 +97,7 @@ const GlobalCommandHost: React.FC = () => {
             if (!resp) return
 
             // Said once, as it lands: the card is the answer, there is no toast beside it.
-            const title = lateAnswerTitle(resp.kind)
+            const title = lateAnswerTitle(resp.kind, i18nT)
             const words = answerWords(resp)
             if (title || words) announce([title, words].filter(Boolean).join(": "))
 
@@ -123,7 +126,7 @@ const GlobalCommandHost: React.FC = () => {
         }
         window.addEventListener("command-ephemeral", handler)
         return () => window.removeEventListener("command-ephemeral", handler)
-    }, [])
+    }, [i18nT])
 
     const replace = useCallback((id: string, next: CommandResponse) => {
         setCards((prev) => prev.map((c) => (c.id === id ? { id, response: next } : c)))
@@ -147,9 +150,9 @@ const GlobalCommandHost: React.FC = () => {
                                     {card.response.kind === "reminder" ? <Bell className="h-3 w-3" /> : <Zap className="h-3 w-3" />}
                                 </span>
                                 <div className="min-w-0 flex-1">
-                                    {lateAnswerTitle(card.response.kind) ? (
+                                    {lateAnswerTitle(card.response.kind, i18nT) ? (
                                         <p data-late-answer-title="" className="text-meta font-medium text-ink-2">
-                                            {lateAnswerTitle(card.response.kind)}
+                                            {lateAnswerTitle(card.response.kind, i18nT)}
                                         </p>
                                     ) : null}
                                     {card.response.blocks && card.response.blocks.length > 0 ? (

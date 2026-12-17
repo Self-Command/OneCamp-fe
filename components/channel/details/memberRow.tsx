@@ -47,7 +47,7 @@ export function MemberRow({ user, canManage, isSelf, isCreator, onMakeAdmin, onR
                 <div className="flex min-w-0 items-center gap-1.5">
                     <span className="truncate text-ui font-medium text-ink">{name}</span>
                     {user.is_bot && <BotTag userUUID={user.user_uuid} />}
-                    {isSelf && <span className="text-meta text-ink-3">you</span>}
+                    {isSelf && <span className="text-meta text-ink-3">{i18nT("youLower")}</span>}
                 </div>
                 {second && <p className="truncate text-meta text-ink-3">{second}</p>}
             </div>

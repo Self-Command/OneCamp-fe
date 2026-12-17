@@ -23,29 +23,59 @@ export interface Cycle {
   capacity_points?: number
 }
 
-export const cycleLabel = (c: Pick<Cycle, "number" | "name">) => c.name || `Cycle ${c.number}`
+type CycleWord = (
+  key: string,
+  options?: { defaultValue?: string; value0?: string | number; value1?: string | number },
+) => string
+
+const say = (
+  t: CycleWord | undefined,
+  key: string,
+  english: string,
+  value0?: string | number,
+  value1?: string | number,
+) =>
+  t
+    ? t(key, {
+        defaultValue: english,
+        ...(value0 === undefined ? {} : { value0 }),
+        ...(value1 === undefined ? {} : { value1 }),
+      })
+    : english
+
+export const cycleLabel = (c: Pick<Cycle, "number" | "name">, t?: CycleWord) =>
+  c.name || say(t, "cycleNumber", `Cycle ${c.number}`, c.number)
 
 /** "5 Oct to 18 Oct": the last day shown is the day before it ends at midnight.
  * Day first, as every date in the task lists, and words rather than an en dash. */
-export function cycleDates(c: Pick<Cycle, "starts_at" | "ends_at">): string {
+export function cycleDates(c: Pick<Cycle, "starts_at" | "ends_at">, t?: CycleWord): string {
   const last = new Date(new Date(c.ends_at).getTime() - 1)
-  return `${shortDate(new Date(c.starts_at))} to ${shortDate(last)}`
+  const start = shortDate(new Date(c.starts_at), new Date(), t)
+  const end = shortDate(last, new Date(), t)
+  return say(t, "cycleDateTo", `${start} to ${end}`, start, end)
 }
 
 /** Share done, 0–100. */
 export const percentDone = (p?: { total: number; done: number }) => (p && p.total > 0 ? Math.round((p.done / p.total) * 100) : 0)
 
 /** "3 d left", "Ends today", "Starts in 2 d", or "Ended": how the cycle stands in time. Pure. */
-export function timeLeft(c: Pick<Cycle, "starts_at" | "ends_at" | "completed_at">, now = Date.now()): string {
-  if (c.completed_at) return "Completed"
+export function timeLeft(
+  c: Pick<Cycle, "starts_at" | "ends_at" | "completed_at">,
+  now = Date.now(),
+  t?: CycleWord,
+): string {
+  if (c.completed_at) return say(t, "completed", "Completed")
   const day = 86_400_000
   const start = Date.parse(c.starts_at)
   const end = Date.parse(c.ends_at)
-  if (now < start) return `Starts in ${Math.max(1, Math.ceil((start - now) / day))} d`
+  if (now < start) {
+    const days = Math.max(1, Math.ceil((start - now) / day))
+    return say(t, "cycleStartsInDays", `Starts in ${days} d`, days)
+  }
   const left = Math.ceil((end - now) / day)
-  if (left < 0) return "Ended"
-  if (left === 0) return "Ends today"
-  return `${left} d left`
+  if (left < 0) return say(t, "ended", "Ended")
+  if (left === 0) return say(t, "cycleEndsToday", "Ends today")
+  return say(t, "cycleDaysLeft", `${left} d left`, left)
 }
 
 /** Cycles a task can join: not completed, the current one first. */

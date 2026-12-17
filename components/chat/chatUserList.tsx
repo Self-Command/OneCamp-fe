@@ -145,8 +145,8 @@ export const ChatUserList = ({ chatId }: { chatId: string }) => {
                 channel row does, 8px in, its face at 20. It was 4px in. */}
             <div data-list-frame="" className="flex-1 overflow-y-auto px-2 py-2" {...holdOrder}>
                 <LocalizedErrorBoundary
-                    fallbackTitle="Your conversations didn't load"
-                    fallbackDescription="The rest of OneCamp still works. Try again."
+                    fallbackTitle={i18nT("conversationsLoadFailedTitle")}
+                    fallbackDescription={i18nT("conversationsLoadFailedDescription")}
                 >
                     {latestChats.isLoading && !sortedDmList && <ListSkeleton rows={10} />}
                     {/* LocalizedErrorBoundary above catches render errors, not fetch

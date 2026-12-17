@@ -11,7 +11,11 @@ import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import type { QuerySort } from "@/lib/search/queryApi"
 
-const SORT_LABELS: Record<QuerySort, string> = { best: "best match", newest: "newest", oldest: "oldest" }
+const SORT_LABELS: Record<QuerySort, { key: string; fallback: string }> = {
+    best: { key: "sortBestLower", fallback: "best match" },
+    newest: { key: "sortNewestLower", fallback: "newest" },
+    oldest: { key: "sortOldestLower", fallback: "oldest" },
+}
 
 /** The order the results are in: a key or an answer leaves it as it is. */
 export function SortMenu({ sort, onSort }: { sort: QuerySort; onSort: (sort: QuerySort) => void }) {
@@ -21,7 +25,7 @@ export function SortMenu({ sort, onSort }: { sort: QuerySort; onSort: (sort: Que
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="xs" className="-ml-1 shrink-0 gap-0.5 text-ink-3">
-                    {i18nT("sortedBy")}{" "}{SORT_LABELS[sort]}
+                    {i18nT("sortedBy")}{" "}{i18nT(SORT_LABELS[sort].key, { defaultValue: SORT_LABELS[sort].fallback })}
                     <ChevronDown className="size-3" />
                 </Button>
             </DropdownMenuTrigger>

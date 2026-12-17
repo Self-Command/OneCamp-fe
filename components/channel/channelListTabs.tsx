@@ -14,9 +14,9 @@ const VALID_TABS = ["active", "archived", "join"] as const
 type TabValue = (typeof VALID_TABS)[number]
 
 const TABS = [
-    { value: "active", label: "Active" },
-    { value: "archived", label: "Archived" },
-    { value: "join", label: "Discover" },
+    { value: "active", label: "Active", labelKey: "channelTabActive" },
+    { value: "archived", label: "Archived", labelKey: "channelTabArchived" },
+    { value: "join", label: "Discover", labelKey: "channelTabDiscover" },
 ] as const
 
 export function ChannelListTabs() {
@@ -53,7 +53,7 @@ export function ChannelListTabs() {
 
     return (
         <SectionTabs
-            tabs={[...TABS]}
+            tabs={TABS.map((tab) => ({ value: tab.value, label: i18nT(tab.labelKey, { defaultValue: tab.label }) }))}
             value={selectedTab}
             onValueChange={handleTabChange}
             icon={Hash}

@@ -118,7 +118,7 @@ function SearchMeta({ result, place, speakerId }: { result: SearchResult; place?
   const push = (n: React.ReactNode) => n && parts.push(n)
   switch (result.type) {
     case "project":
-      push("Project")
+      push(i18nT("project"))
       push(result.project?.project_team_name)
       break
     case "task": {
@@ -140,23 +140,25 @@ function SearchMeta({ result, place, speakerId }: { result: SearchResult; place?
       break
     }
     case "doc":
-      push("Doc")
+      push(i18nT("doc"))
       push(result.doc?.doc_created_by_user_full_name)
       break
     case "board":
-      push("Board")
+      push(i18nT("board"))
       push(result.board?.board_created_by_user_full_name)
       break
     case "post":
-      push(result.post?.post_ch_name ? `#${result.post.post_ch_name}` : "Message")
+      push(result.post?.post_ch_name ? `#${result.post.post_ch_name}` : i18nT("message2"))
       push(result.post?.post_by_user_full_name)
       break
     case "chat":
-      push("Direct message")
+      push(i18nT("directMessage"))
       push(result.chat?.chat_by_user_full_name)
       break
     case "comment":
-      push(result.comment?.comment_doc_title ? `Comment on ${result.comment.comment_doc_title}` : "Reply")
+      push(result.comment?.comment_doc_title
+        ? i18nT("searchCommentOn", { value0: result.comment.comment_doc_title })
+        : i18nT("reply"))
       push(result.comment?.comment_by_user_full_name)
       break
     case "user":
@@ -164,37 +166,43 @@ function SearchMeta({ result, place, speakerId }: { result: SearchResult; place?
       if (result.user?.user_is_guest) push(<PrincipalTag kind="guest" />)
       break
     case "channel":
-      push("Channel")
+      push(i18nT("channel"))
       break
     case "team":
-      push("Team")
+      push(i18nT("team"))
       break
     case "attachment":
-      push(result.attachment?.attachment_channel_name ? `File in #${result.attachment.attachment_channel_name}` : result.attachment?.attachment_doc_title ? `File in ${result.attachment.attachment_doc_title}` : "File")
+      push(result.attachment?.attachment_channel_name
+        ? i18nT("searchFileInChannel", { value0: result.attachment.attachment_channel_name })
+        : result.attachment?.attachment_doc_title
+          ? i18nT("searchFileInDoc", { value0: result.attachment.attachment_doc_title })
+          : i18nT("file"))
       break
     case "event":
-      push(result.event?.event_repeats ? "Repeating event" : "Event")
-      push(eventWhen(result.event))
+      push(result.event?.event_repeats ? i18nT("searchRepeatingEvent") : i18nT("event"))
+      push(eventWhen(result.event, i18nT))
       push(result.event?.event_location)
       break
     case "table":
-      push("Table")
+      push(i18nT("table"))
       push(result.table?.table_description?.trim())
       break
     case "row":
       // A row's context is its table, named as it is now (the server names it on each page).
-      push(result.row?.row_table_name?.trim() ? `Row in ${result.row.row_table_name.trim()}` : "Row")
+      push(result.row?.row_table_name?.trim()
+        ? i18nT("searchRowIn", { value0: result.row.row_table_name.trim() })
+        : i18nT("searchRow"))
       break
     case "transcript": {
       // A line said in a call: where the call was and the day it started. Its moment is the row's end (meta).
       const t = result.transcript
-      push("Call")
+      push(i18nT("searchCallNoun"))
       push(place)
       // Who said it, as a message row names its author; the link's name reads it too (speakerId).
       const speaker = t?.transcript_by_user_full_name
       if (speaker) push(<span id={speakerId}>{speaker}</span>)
       const started = Number(t?.transcript_call_started_at)
-      if (started > 0) push(formatListTimestamp(new Date(started * 1000).toISOString()))
+      if (started > 0) push(formatListTimestamp(new Date(started * 1000).toISOString(), i18nT))
       break
     }
   }
@@ -260,9 +268,9 @@ export function SearchResultRow({ result, onOpen, onPreview, href, place }: Sear
   // A call's line ends in its moment: the row's end never cuts off, where its line would at 390 (CR-330 G1).
   const meta =
     result.type === "transcript"
-      ? `at ${momentLabel(result.transcript?.transcript_offset_ms ?? 0)}`
+      ? i18nT("searchAtMoment", { value0: momentLabel(result.transcript?.transcript_offset_ms ?? 0) })
       : at
-        ? formatListTimestamp(new Date(at).toISOString())
+        ? formatListTimestamp(new Date(at).toISOString(), i18nT)
         : undefined
   // A call's line is named by its words and who said them (the initials in the lead are aria-hidden).
   const titleId = `${rowId}-title`

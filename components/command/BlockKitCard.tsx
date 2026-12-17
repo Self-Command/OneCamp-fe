@@ -68,12 +68,10 @@ function renderText(t?: BlockText): React.ReactNode {
     return <span className="whitespace-pre-wrap">{t.text}</span>
 }
 
-/** Why a card's control can't be used, where nothing can press it. */
-const NOT_PRESSABLE = "This card can't be used here. Run the command again for a fresh one."
-const SENT = "Sent. The answer takes this card's place."
-
 const BlockKitCard: React.FC<BlockKitCardProps> = ({ blocks, onAction, busyActionId, sent, className }) => {
       const { t: i18nT } = useTranslation();
+    const notPressable = i18nT("blockKitNotPressable", { defaultValue: "This card can't be used here. Run the command again for a fresh one." })
+    const sentWords = i18nT("blockKitSent", { defaultValue: "Sent. The answer takes this card's place." })
     
     if (!blocks || blocks.length === 0) return null
 
@@ -121,7 +119,7 @@ const BlockKitCard: React.FC<BlockKitCardProps> = ({ blocks, onAction, busyActio
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
                                 <img
                                     src={block.image_url}
-                                    alt={block.alt_text || "image"}
+                                    alt={block.alt_text || i18nT("imageLabel", { defaultValue: "image" })}
                                     className="block h-auto max-h-[200px] w-auto max-w-full transition-opacity duration-150 md:max-h-80 md:max-w-[400px]"
                                     loading="eager"
                                 />
@@ -134,7 +132,7 @@ const BlockKitCard: React.FC<BlockKitCardProps> = ({ blocks, onAction, busyActio
                                     // The pressed button while its press is on its way: busy, and still focused.
                                     const waiting = !sent && busyActionId === el.action_id
                                     const locked = !onAction || (busyActionId != null && !waiting)
-                                    const why = onAction ? (sent ? SENT : undefined) : NOT_PRESSABLE
+                                    const why = onAction ? (sent ? sentWords : undefined) : notPressable
                                     if (el.type === "button") {
                                         const variant: "default" | "destructive" | "outline" =
                                             el.style === "primary" ? "default"

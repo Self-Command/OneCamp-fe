@@ -59,7 +59,7 @@ export function OrgDrawer({ drawerOpenState, setOpenState }: OrgDrawerProps) {
     // The invite dialog is the sheet's own: the sheet hands over to it rather
     // than closing with it (components/drawers/sheetHandoff).
     const { handoff, handTo, handBack, sheetOpen, onSheetOpenChange } = useSheetHandoff<"invite">(() => setOpenState(false))
-    const orgName = useNamedWorkspace() || "Your workspace"
+    const orgName = useNamedWorkspace() || i18nT("yourWorkspace")
     const host = typeof window === "undefined" ? "" : window.location.host
     const help = helpUrl()
 

@@ -22,6 +22,7 @@ import type { ChannelInfoInterfaceResp } from "@/types/channel"
 import type { UserProfileDataInterface, UserProfileInterface } from "@/types/user"
 import type { RootState } from "@/store/store"
 import { shortDate } from "@/lib/utils/date/shortDate"
+import type { DateWord } from "@/lib/utils/date/dateWords"
 
 const faceOf = (u: UserProfileDataInterface): EmptyFace => ({ uuid: u.user_uuid, name: displayNameOf(u), profileKey: u.user_profile_object_key, isBot: !!u.is_bot })
 
@@ -30,7 +31,7 @@ export function channelOrigin(
     by: string | undefined,
     at: string | undefined,
     isMe: boolean,
-    t?: (key: string, options?: { defaultValue?: string; value0?: string; value1?: string }) => string,
+    t?: DateWord,
 ): string {
     const say = (key: string, english: string, values: { value0?: string; value1?: string } = {}) =>
         typeof t === "function" ? t(key, { defaultValue: english, ...values }) : english

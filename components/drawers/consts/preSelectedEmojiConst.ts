@@ -11,32 +11,39 @@ interface preSelectedEmojiInterface {
      * invent a name, or skip it.
      */
     emojiName: string
+    /** The official i18n key for `emojiName`. */
+    emojiNameKey: string
 }
 
 export const preSelectedEmojis: preSelectedEmojiInterface[] = [
     {
         emojiId: 'confetti_ball',
         emojiString: '🎊',
-        emojiName: 'celebrate'
+        emojiName: 'celebrate',
+        emojiNameKey: 'celebrate'
     },
     {
         emojiId: '+1',
         emojiString: '👍',
-        emojiName: 'thumbs up'
+        emojiName: 'thumbs up',
+        emojiNameKey: 'reactionThumbsUp'
     },
     {
         emojiId: 'clap',
         emojiString: '👏',
-        emojiName: 'clap'
+        emojiName: 'clap',
+        emojiNameKey: 'reactionClap'
     },
     {
         emojiId: 'smile',
         emojiString: '😄',
-        emojiName: 'smile'
+        emojiName: 'smile',
+        emojiNameKey: 'reactionSmile'
     },
     {
         emojiId: 'joy',
         emojiString: '😂',
-        emojiName: 'laugh'
+        emojiName: 'laugh',
+        emojiNameKey: 'reactionLaugh'
     }
 ]

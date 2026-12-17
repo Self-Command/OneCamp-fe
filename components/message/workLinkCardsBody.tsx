@@ -94,7 +94,7 @@ function TaskCard({ id, codeWaited }: { id: string; codeWaited: boolean }) {
       hue={t.task_project?.project_uuid ? taskProjectHue : undefined}
       waited={waited}
       icon={<CheckSquare />}
-      lead={<StatusGlyph status={statusKindOf(t.task_status)} size={14} label={t.task_custom_status_name || taskStatusLabel(t.task_status)} className="shrink-0" />}
+      lead={<StatusGlyph status={statusKindOf(t.task_status)} size={14} label={t.task_custom_status_name || taskStatusLabel(t.task_status, i18nT)} className="shrink-0" />}
       title={t.task_name}
       detail={join([
         i18nT("task"),

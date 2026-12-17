@@ -22,7 +22,7 @@ interface AddMemberComboboxProps {
 }
 
 /** Add someone to a project, a team or a channel: choose them, then Add member. */
-export function AddMemberCombobox({ url, onAdd, searchPlaceholder = "Find someone…", empty = "Nobody by that name.", portalled = true }: AddMemberComboboxProps) {
+export function AddMemberCombobox({ url, onAdd, searchPlaceholder, empty, portalled = true }: AddMemberComboboxProps) {
       const { t: i18nT } = useTranslation();
     
     const [chosen, setChosen] = React.useState("")
@@ -44,9 +44,9 @@ export function AddMemberCombobox({ url, onAdd, searchPlaceholder = "Find someon
                     {person ? displayNameOf(person) : undefined}
                 </ComboboxField>
                 <ComboboxContent label={i18nT("peopleToAdd")} portalled={portalled} selected={chosen || undefined}>
-                    <ComboboxInput placeholder={searchPlaceholder} />
+                    <ComboboxInput placeholder={searchPlaceholder ?? i18nT("findSomeone")} />
                     <ComboboxList>
-                        <ComboboxEmpty>{people.isLoading ? i18nT("loadingPeople") : empty}</ComboboxEmpty>
+                        <ComboboxEmpty>{people.isLoading ? i18nT("loadingPeople") : empty ?? i18nT("nobodyByThatName")}</ComboboxEmpty>
                         {users.map((user) => (
                             <UserComboboxItem
                                 key={user.user_uuid}

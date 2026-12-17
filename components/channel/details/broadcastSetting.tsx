@@ -51,7 +51,7 @@ export function BroadcastSetting({ channelId }: { channelId: string }) {
       label={i18nT("allowHereAndChannel")}
       controlId="details-broadcasts"
       description={r.own
-        ? <>{i18nT("members")}{" "}{r.members_may ? "can" : "can't"} {i18nT("notifyEveryoneHere")}{" "}<Button variant="link" size="sm" className="h-auto p-0" disabled={saving} onClick={() => void save(null)}>{i18nT("useTheWorkspaceS")}</Button></>
+        ? <>{r.members_may ? i18nT("membersCanNotifyEveryoneHere") : i18nT("membersCanTNotifyEveryoneHere")}{" "}<Button variant="link" size="sm" className="h-auto p-0" disabled={saving} onClick={() => void save(null)}>{i18nT("useTheWorkspaceS")}</Button></>
         : i18nT("theWorkspaceSSettingMembers", { value0: ((r.members_may ? i18nT("theWorkspaceSSettingMembersCan") : i18nT("theWorkspaceSSettingMembersCanT"))) })}
     >
       <Switch id="details-broadcasts" checked={r.members_may} disabled={saving} onCheckedChange={(v) => void save(v)} />

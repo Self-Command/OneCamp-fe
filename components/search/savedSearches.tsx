@@ -117,7 +117,7 @@ export function SavedSearchTools({ runs, textNow, viewId, within, onOpened, api 
     let alive = true
     void openSavedSearch(api, seed, viewId, within).then((text) => {
       if (!alive) return
-      if (text === null) toast({ title: "That saved search was deleted, or isn’t shared with you." })
+      if (text === null) toast({ title: i18nT("searchSavedDeleted", { defaultValue: "That saved search was deleted, or isn’t shared with you." }) })
       onOpened(viewId, text ?? "")
     })
     return () => {
@@ -292,7 +292,9 @@ function SavedRow({ view, mine, share, update, remove }: {
   const named = `“${view.name}”`
 
   const toggleStar = () => {
-    const failure = starred ? `Couldn't take ${named} from starred` : `Couldn't star ${named}`
+    const failure = starred
+      ? i18nT("searchSavedUnstarFailed", { defaultValue: `Couldn't take ${named} from starred`, value0: named })
+      : i18nT("searchSavedStarFailed", { defaultValue: `Couldn't star ${named}`, value0: named })
     void starring
       .use(() => toast({ variant: "destructive", title: failure, description: i18nT("tryAgainInAMoment") }))
       .then((s) => s && s.toggleViewStar(dispatch, { id: view.id, name: view.name, href: savedSearchHref(view.id) }, starred, failure))

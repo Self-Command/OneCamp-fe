@@ -109,33 +109,26 @@ const ALL_REACTION_CATEGORIES: Readonly<ReactionCategoryType[]> = [
     'flags'
 ]
 
-function getReactionCategoryLabel(id: string) {
-    switch (id) {
-        case 'search':
-            return 'Search results'
-        case 'frequent':
-            return 'Frequently used'
-        case 'custom':
-            return 'Custom'
-        case 'people':
-            return 'Smileys and people'
-        case 'nature':
-            return 'Animals and nature'
-        case 'foods':
-            return 'Food and drink'
-        case 'activity':
-            return 'Activity'
-        case 'places':
-            return 'Travel and places'
-        case 'objects':
-            return 'Objects'
-        case 'symbols':
-            return 'Symbols'
-        case 'flags':
-            return 'Flags'
-        default:
-            return id
-    }
+type ReactionCategoryWord = (key: string, options?: { defaultValue?: string }) => string
+
+const REACTION_CATEGORY_LABELS: Record<string, [string, string]> = {
+    search: ['reactionCatSearch', 'Search results'],
+    frequent: ['reactionCatFrequent', 'Frequently used'],
+    custom: ['reactionCatCustom', 'Custom'],
+    people: ['reactionCatPeople', 'Smileys and people'],
+    nature: ['reactionCatNature', 'Animals and nature'],
+    foods: ['reactionCatFoods', 'Food and drink'],
+    activity: ['reactionCatActivity', 'Activity'],
+    places: ['reactionCatPlaces', 'Travel and places'],
+    objects: ['reactionCatObjects', 'Objects'],
+    symbols: ['reactionCatSymbols', 'Symbols'],
+    flags: ['reactionCatFlags', 'Flags'],
+}
+
+function getReactionCategoryLabel(id: string, t?: ReactionCategoryWord) {
+    const known = REACTION_CATEGORY_LABELS[id]
+    if (!known) return id
+    return t ? t(known[0], { defaultValue: known[1] }) : known[1]
 }
 
 export interface StandardReaction {

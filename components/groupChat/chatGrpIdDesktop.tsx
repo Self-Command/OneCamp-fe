@@ -1,7 +1,7 @@
 "use client";
 
 import { displayNameOf } from "@/lib/personName"
-import { GROUP_COMPOSER_PLACEHOLDER } from "@/lib/utils/composerPlaceholders";
+import { groupComposerPlaceholder } from "@/lib/utils/composerPlaceholders";
 import { Composer } from "@/components/conversation/Composer";
 import { PinnedMenuItem } from "@/components/conversation/pins/PinnedMenuItem";
 import { searchWithinHref } from "@/lib/search/within";
@@ -118,7 +118,7 @@ export const ChatGrpIdDesktop = ({grpId, handleSend}: {grpId: string, handleSend
                     ))}
                 </span>
                 <span data-header-title='' className='truncate text-heading text-ink' title={participants.map((u) => displayNameOf(u)).join(', ')}>
-                    {dmParticipantsInfo.data?.data?.dm_name || groupTitle(participants.map((u) => displayNameOf(u)))}
+                    {dmParticipantsInfo.data?.data?.dm_name || groupTitle(participants.map((u) => displayNameOf(u)), i18nT)}
                 </span>
                 <div className='min-w-0 flex-1' />
                 <div className='flex shrink-0 items-center gap-1'>
@@ -148,7 +148,7 @@ export const ChatGrpIdDesktop = ({grpId, handleSend}: {grpId: string, handleSend
                             )}
                             <PinnedMenuItem conversation={{ kind: "group", id: grpId }} onOpen={() => dispatch(openUI({ key: 'editDmMember', data: { grpId, kind: 'group' } }))} />
                             <DropdownMenuItem onClick={() => router.push(`/app/chat/group/${grpId}/recording`)}>
-                                <Clapperboard className="text-ink-3" aria-hidden="true" /> Recordings
+                                <Clapperboard className="text-ink-3" aria-hidden="true" /> {i18nT("recordingsMenu")}
                             </DropdownMenuItem>
                         </DropdownMenuContent>
                     </DropdownMenu>
@@ -173,7 +173,7 @@ export const ChatGrpIdDesktop = ({grpId, handleSend}: {grpId: string, handleSend
 
             <div className="sticky bottom-0 left-0 right-0 z-[var(--z-fixed)] bg-sheet px-5 pb-[18px]">
                 <div className="w-full max-w-[800px]">
-                    <Composer handleSend={handleSend} placeholder={GROUP_COMPOSER_PLACEHOLDER} />
+                    <Composer handleSend={handleSend} placeholder={groupComposerPlaceholder(i18nT)} />
                 </div>
             </div>
 
@@ -182,8 +182,14 @@ export const ChatGrpIdDesktop = ({grpId, handleSend}: {grpId: string, handleSend
 }
 
 /** "Maya, Jonas and Priya", or "Maya, Jonas +2" when there are more (C02). */
-function groupTitle(names: string[]): string {
+function groupTitle(names: string[], t?: (key: string, options?: { defaultValue?: string; value0?: string; value1?: string }) => string): string {
     const first = names.map((n) => n.split(" ")[0])
-    if (first.length <= 3) return first.length < 2 ? first.join("") : `${first.slice(0, -1).join(", ")} and ${first[first.length - 1]}`
+    if (first.length <= 3) {
+        if (first.length < 2) return first.join("")
+        const joined = first.slice(0, -1).join(t ? t("listSeparator", { defaultValue: ", " }) : ", ")
+        return t
+            ? t("listAnd", { defaultValue: `${first.slice(0, -1).join(", ")} and ${first[first.length - 1]}`, value0: joined, value1: first[first.length - 1] })
+            : `${joined} and ${first[first.length - 1]}`
+    }
     return `${first.slice(0, 2).join(", ")} +${first.length - 2}`
 }

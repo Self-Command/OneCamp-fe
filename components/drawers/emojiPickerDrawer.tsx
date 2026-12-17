@@ -182,7 +182,7 @@ export function EmojiPickerDrawer({ showCustomReactions, customFrom, onReactionS
                                     <button
                                         key={id}
                                         type="button"
-                                        aria-label={getReactionCategoryLabel(id)}
+                                        aria-label={getReactionCategoryLabel(id, i18nT)}
                                         aria-current={on || undefined}
                                         {...ix("icon", { selected: on })}
                                         onClick={() => goTo(id)}

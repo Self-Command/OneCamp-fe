@@ -82,7 +82,7 @@ export const ChannelListChannel: React.FC<DmItemProps> = React.memo(
                 emphasize={hasUnread}
                 leading={leading}
                 title={titleNode}
-                meta={lastMessageTime ? formatListTimestamp(lastMessageTime) : undefined}
+                meta={lastMessageTime ? formatListTimestamp(lastMessageTime, i18nT) : undefined}
                 trailing={hasUnread ? <UnreadBadge count={unseenMessageCount} /> : undefined}
                 subtitle={subtitle}
             />

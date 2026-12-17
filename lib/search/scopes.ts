@@ -6,6 +6,60 @@ import type { SearchResult } from "@/services/searchService"
  */
 export type SearchScope = "all" | "messages" | "tasks" | "docs" | "tables" | "events" | "projects" | "people" | "channels" | "files" | "calls"
 
+type SearchWord = (
+  key: string,
+  options?: { defaultValue?: string; value0?: string | number; value1?: string | number },
+) => string
+
+const say = (
+  t: SearchWord | undefined,
+  key: string,
+  fallback: string,
+  value0?: string | number,
+  value1?: string | number,
+) =>
+  t
+    ? t(key, {
+        defaultValue: fallback,
+        ...(value0 === undefined ? {} : { value0 }),
+        ...(value1 === undefined ? {} : { value1 }),
+      })
+    : fallback
+
+const SCOPE_LABEL_KEYS: Record<SearchScope, string> = {
+  all: "all",
+  messages: "messages",
+  tasks: "tasks",
+  docs: "docs",
+  tables: "tables",
+  events: "events",
+  calls: "calls",
+  projects: "projects",
+  people: "people",
+  channels: "channels",
+  files: "files",
+}
+
+const SCOPE_PLURAL_KEYS: Record<SearchScope, string> = {
+  all: "searchPluralResults",
+  messages: "searchPluralMessages",
+  tasks: "searchPluralTasks",
+  docs: "searchPluralDocs",
+  tables: "searchPluralTables",
+  events: "searchPluralEvents",
+  calls: "searchPluralCalls",
+  projects: "searchPluralProjects",
+  people: "searchPluralPeople",
+  channels: "searchPluralChannels",
+  files: "searchPluralFiles",
+}
+
+const scopeWords = (scope: { id: SearchScope; label: string; plural: string }, t?: SearchWord) => ({
+  ...scope,
+  label: say(t, SCOPE_LABEL_KEYS[scope.id], scope.label),
+  plural: say(t, SCOPE_PLURAL_KEYS[scope.id], scope.plural),
+})
+
 export const SCOPES: { id: SearchScope; label: string; singular: string; plural: string }[] = [
   { id: "all", label: "All", singular: "result", plural: "results" },
   { id: "messages", label: "Messages", singular: "message", plural: "messages" },
@@ -46,6 +100,13 @@ export function isScope(value: string | null | undefined): value is SearchScope 
   return SCOPES.some((s) => s.id === value)
 }
 
+/** A scope's localized label and plural noun, for callers outside the chips. */
+export function scopeWordsOf(scope: SearchScope, t?: SearchWord): { label: string; plural: string } {
+  const found = SCOPES.find((s) => s.id === scope) ?? SCOPES[0]
+  const words = scopeWords(found, t)
+  return { label: words.label, plural: words.plural }
+}
+
 /** How many results each scope holds, All included. */
 export function scopeCounts(results: SearchResult[]): Record<SearchScope, number> {
   const counts = Object.fromEntries(SCOPES.map((s) => [s.id, 0])) as Record<SearchScope, number>
@@ -60,10 +121,17 @@ export function scopeCounts(results: SearchResult[]): Record<SearchScope, number
  * and boards 4"). What a chip holds is counts' when given (the server's, for
  * kinds no page has listed yet), else the results'.
  */
-export function visibleScopes(results: SearchResult[], counts: Record<SearchScope, number> = scopeCounts(results)): typeof SCOPES {
-  return SCOPES.filter((s) => s.id === "all" || counts[s.id] > 0).map((s) =>
-    s.id === "all" ? s : { ...s, label: groupLabel(s.id, s.label, results.filter((r) => scopeOf(r) === s.id)) },
-  )
+export function visibleScopes(
+  results: SearchResult[],
+  counts: Record<SearchScope, number> = scopeCounts(results),
+  t?: SearchWord,
+): typeof SCOPES {
+  return SCOPES.filter((s) => s.id === "all" || counts[s.id] > 0).map((s) => {
+    const words = scopeWords(s, t)
+    return s.id === "all"
+      ? words
+      : { ...words, label: groupLabel(s.id, words.label, results.filter((r) => scopeOf(r) === s.id), t) }
+  })
 }
 
 export interface ResultGroup {
@@ -84,26 +152,39 @@ export const ALL_PER_GROUP = 3
  * Channels to keep the chips few, but a group of one team was headed
  * "Channels", and a board sat under "Docs". Pure.
  */
-const KINDS_OF: Partial<Record<Exclude<SearchScope, "all">, [SearchResult["type"], string][]>> = {
+const KINDS_OF: Partial<Record<Exclude<SearchScope, "all">, [SearchResult["type"], string, string][]>> = {
   docs: [
-    ["doc", "Docs"],
-    ["board", "Boards"],
+    ["doc", "docs", "Docs"],
+    ["board", "boards", "Boards"],
   ],
   channels: [
-    ["channel", "Channels"],
-    ["team", "Teams"],
+    ["channel", "channels", "Channels"],
+    ["team", "teams", "Teams"],
   ],
   tables: [
-    ["table", "Tables"],
-    ["row", "Rows"],
+    ["table", "tables", "Tables"],
+    ["row", "searchRows", "Rows"],
   ],
 }
-function groupLabel(scope: Exclude<SearchScope, "all">, label: string, rows: SearchResult[]): string {
+const COMBINED_LABEL_KEYS: Partial<Record<Exclude<SearchScope, "all">, string>> = {
+  docs: "searchDocsAndBoards",
+  channels: "searchChannelsAndTeams",
+  tables: "searchTablesAndRows",
+}
+function groupLabel(
+  scope: Exclude<SearchScope, "all">,
+  label: string,
+  rows: SearchResult[],
+  t?: SearchWord,
+): string {
   const kinds = KINDS_OF[scope]
   if (!kinds) return label
-  const held = kinds.filter(([type]) => rows.some((r) => r.type === type)).map(([, name]) => name)
+  const held = kinds.filter(([type]) => rows.some((r) => r.type === type))
   if (held.length === 0) return label
-  return held.length === 1 ? held[0] : `${held[0]} and ${held.slice(1).join(" and ").toLowerCase()}`
+  if (held.length === 1) return say(t, held[0][1], held[0][2])
+  const combined = COMBINED_LABEL_KEYS[scope]
+  if (combined) return say(t, combined, `${held[0][2]} and ${held[1][2].toLowerCase()}`)
+  return held.map(([, key, fallback]) => say(t, key, fallback)).join(" and ")
 }
 
 /**
@@ -112,7 +193,12 @@ function groupLabel(scope: Exclude<SearchScope, "all">, label: string, rows: Sea
  * pages not yet fetched are in), never fewer than its rows; under All it
  * offers "Show all" whenever it holds more than it shows.
  */
-export function groupResults(results: SearchResult[], scope: SearchScope, counts?: Record<SearchScope, number>): ResultGroup[] {
+export function groupResults(
+  results: SearchResult[],
+  scope: SearchScope,
+  counts?: Record<SearchScope, number>,
+  t?: SearchWord,
+): ResultGroup[] {
   const groups: ResultGroup[] = []
   for (const s of SCOPES) {
     if (s.id === "all" || (scope !== "all" && s.id !== scope)) continue
@@ -121,12 +207,13 @@ export function groupResults(results: SearchResult[], scope: SearchScope, counts
     const total = Math.max(counts?.[s.id] ?? 0, rows.length)
     const shown = scope === "all" ? rows.slice(0, ALL_PER_GROUP) : rows
     const capped = scope === "all" && total > shown.length
+    const words = scopeWords(s, t)
     groups.push({
       scope: s.id,
-      label: groupLabel(s.id, s.label, rows),
+      label: groupLabel(s.id, words.label, rows, t),
       total,
       rows: shown,
-      more: capped ? `Show all ${total} ${s.plural}` : null,
+      more: capped ? say(t, "showAllCount", `Show all ${total} ${words.plural}`, total, words.plural) : null,
     })
   }
   return groups

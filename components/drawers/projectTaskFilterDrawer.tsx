@@ -27,8 +27,8 @@ import { Button } from "@/components/ui/button"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Label } from "@/components/ui/label"
 import { Checkbox } from "@/components/ui/checkbox"
-import { taskPriorityOptions } from "@/types/taskScale"
-import { DATE_SORTS } from "@/lib/tasks/sortChoices"
+import { localizedTaskPriorityOptions } from "@/types/taskScale"
+import { dateSortOptions } from "@/lib/tasks/sortChoices"
 import { useProjectStatuses } from "@/hooks/useProjectStatuses"
 import { useProjectTypes } from "@/hooks/useProjectTypes"
 import { useReleaseList } from "@/components/task/releaseFacet"
@@ -161,7 +161,7 @@ export function ProjectTaskFilterDrawer({ drawerOpenState, setOpenState, project
     ]
 
     // As the computer's Display menu has it: the order tasks are dragged into, then the dates.
-    const sortOptions = [{ ...MANUAL, label: i18nT("manual") }, ...DATE_SORTS, ...(sla.shows ? [SLA_SORT] : [])]
+    const sortOptions = [{ ...MANUAL, label: i18nT("manual") }, ...dateSortOptions(i18nT), ...(sla.shows ? [SLA_SORT] : [])]
 
 
 
@@ -225,8 +225,10 @@ export function ProjectTaskFilterDrawer({ drawerOpenState, setOpenState, project
                     {cycles.length === 0 && <p className="px-3 py-2 text-sm text-muted-foreground">{i18nT("thisProjectHasNoCycles")}</p>}
                     {[...cycles].sort((a, b) => b.number - a.number).map((c) => (
                         <button key={c.id} type="button" onClick={() => pick(c.id)} className={cn("rounded-md px-3 py-2.5 text-left text-sm", current === c.id && "bg-secondary")}>
-                            <span className="block font-medium">{cycleLabel(c)}</span>
-                            <span className="block text-xs text-muted-foreground">{cycleDates(c)} · {c.progress?.done ?? 0} {i18nT("of")}{" "}{c.progress?.total ?? 0} done</span>
+                            <span className="block font-medium">{cycleLabel(c, i18nT)}</span>
+                            <span className="block text-xs text-muted-foreground">
+                                {cycleDates(c, i18nT)} · {i18nT("ofDone", { value0: c.progress?.done ?? 0, value1: c.progress?.total ?? 0 })}
+                            </span>
                         </button>
                     ))}
                 </div>
@@ -312,7 +314,7 @@ export function ProjectTaskFilterDrawer({ drawerOpenState, setOpenState, project
 
 
         const optionsMap = {
-            priority: taskPriorityOptions,
+            priority: localizedTaskPriorityOptions(i18nT),
             // The project's own statuses too, beside the built-in ones.
             status: statusOpts.map((o) => ({ id: o.value, label: o.label })),
             type: types.map((t) => ({ id: t.id, label: t.name })),

@@ -34,6 +34,7 @@ import { escapeText } from "@/lib/codec/htmlEscape"
 import { useCommandCatalog } from "@/components/command/useCommandCatalog"
 import { saysWriteFailure } from "@/lib/http/writeSaid"
 import { apiErrorMessage } from "@/lib/utils/apiError"
+import { useTranslation } from "@/lib/utils/i18n"
 
 /** How a press on a card went: answered at once, to be answered later (an app's, over MQTT), or refused. */
 export type PressOutcome = "answered" | "later" | "refused"
@@ -46,6 +47,7 @@ export interface CommandSurfaceContext {
 }
 
 export function useCommandRunner(ctx: CommandSurfaceContext) {
+    const { t: i18nT } = useTranslation()
     const dispatch = useDispatch()
     // A way that goes anywhere from anywhere: its moves ask as a link's press does, even within the page.
     const router = useAwayRouter()
@@ -71,8 +73,8 @@ export function useCommandRunner(ctx: CommandSurfaceContext) {
         const appsFirst = [...apps, ...all.filter((c) => c.is_builtin)]
         const provider = (query: string): BackendCommandEntry[] =>
             query ? appsFirst : appsFirst.slice(0, Math.max(10, apps.length))
-        return setBackendCommandProvider(provider, ctx.surfaceKey)
-    }, [catalog, ctx.surfaceKey])
+        return setBackendCommandProvider(provider, ctx.surfaceKey, i18nT)
+    }, [catalog, ctx.surfaceKey, i18nT])
 
     // Mentions captured from the composer at command time, keyed by lowercased
     // label → user UUID. Lets /dm @Akash use the EXACT user the picker chose
@@ -140,7 +142,11 @@ export function useCommandRunner(ctx: CommandSurfaceContext) {
                     const post: CommandPost = { surface: ctx.surfaceKey, html, taken: false }
                     window.dispatchEvent(new CustomEvent(COMMAND_POST, { detail: post }))
                     if (!post.taken) {
-                        toast({ variant: "destructive", title: "Couldn't post that", description: "Open the conversation's message box, then try again." })
+                        toast({
+                            variant: "destructive",
+                            title: i18nT("couldnTPostThat", { defaultValue: "Couldn't post that" }),
+                            description: i18nT("couldnTPostThatDetail", { defaultValue: "Open the conversation's message box, then try again." }),
+                        })
                     }
                     break
                 }
@@ -151,7 +157,7 @@ export function useCommandRunner(ctx: CommandSurfaceContext) {
                     break
             }
         },
-        [router, toast, ctx],
+        [router, toast, ctx, i18nT],
     )
 
     // route a response: client action, ephemeral/interactive card, or toast.
@@ -208,12 +214,12 @@ export function useCommandRunner(ctx: CommandSurfaceContext) {
                 saysWriteFailure(error)
                 toast({
                     variant: "destructive",
-                    title: "Command failed",
-                    description: `Couldn't run /${command}.`,
+                    title: i18nT("commandFailed", { defaultValue: "Command failed" }),
+                    description: i18nT("couldnTRunCommand", { defaultValue: `Couldn't run /${command}.`, value0: command }),
                 })
             }
         },
-        [ctx, routeResponse, toast],
+        [ctx, routeResponse, toast, i18nT],
     )
 
     // Listen for the menu's dispatched event.
@@ -254,11 +260,15 @@ export function useCommandRunner(ctx: CommandSurfaceContext) {
             } catch (error) {
                 saysWriteFailure(error)
                 // Why, in the server's words: an expired card says to run the command again.
-                toast({ variant: "destructive", title: "Action failed", description: apiErrorMessage(error) || undefined })
+                toast({
+                    variant: "destructive",
+                    title: i18nT("actionFailed", { defaultValue: "Action failed" }),
+                    description: apiErrorMessage(error) || undefined,
+                })
                 return "refused"
             }
         },
-        [routeResponse, toast],
+        [routeResponse, toast, i18nT],
     )
 
     const dismiss = useCallback(

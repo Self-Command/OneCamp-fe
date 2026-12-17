@@ -15,13 +15,14 @@ import type { UserProfileInterface } from "@/types/user"
  * the channel seen.
  */
 export function useWithinName(within: SearchWithin | null): string {
+  const { t: i18nT } = useTranslation()
   const sidebar = useFetchOnlyOnce<UserProfileInterface>(within?.kind === "channel" ? GetEndpointUrl.SelfProfileSideNav : "")
   const channel = within?.kind === "channel" ? sidebar.data?.data?.user_channels?.find((c) => c.ch_uuid === within.id)?.ch_name : undefined
   const person = useFetchOnlyOnce<UserProfileInterface>(within?.kind === "dm" ? `${GetEndpointUrl.SelfProfile}/${within.id}` : "")
   if (!within) return ""
-  if (within.kind === "channel") return channel ? `#${channel}` : "this channel"
-  if (within.kind === "dm") return userDisplayName(person.data?.data) || "this conversation"
-  return "this group"
+  if (within.kind === "channel") return channel ? `#${channel}` : i18nT("thisChannel")
+  if (within.kind === "dm") return userDisplayName(person.data?.data) || i18nT("searchThisConversation")
+  return i18nT("searchThisGroup")
 }
 
 /**

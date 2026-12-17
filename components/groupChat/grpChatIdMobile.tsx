@@ -3,15 +3,17 @@ import { useMemo } from "react";
 import { ConversationMessages } from "@/components/conversation/ConversationMessages";
 import { groupList } from "@/components/conversation/GroupRows";
 import { Composer } from "@/components/conversation/Composer";
-import { GROUP_COMPOSER_PLACEHOLDER } from "@/lib/utils/composerPlaceholders";
+import { groupComposerPlaceholder } from "@/lib/utils/composerPlaceholders";
 import CatchMeUpBanner from "@/components/ai/CatchMeUpBanner";
 import { useFetchOnlyOnce } from "@/hooks/useFetch";
 import { RawUserDMInterface } from "@/types/user";
 import { GetEndpointUrl } from "@/services/endPoints";
 import { ChatSkeleton } from "@/components/ui/AppSkeleton";
 import { TabbedBody } from "@/components/conversation/tabs/TabbedBody";
+import { useTranslation } from "@/lib/utils/i18n";
 
 export const GrpChatIdMobile = ({grpId, handleSend}: {grpId: string, handleSend: (latestContent?: string) => boolean | void }) => {
+    const { t: i18nT } = useTranslation();
     const list = useMemo(() => groupList(grpId), [grpId])
     const dmParticipantsInfo  = useFetchOnlyOnce<RawUserDMInterface>(`${GetEndpointUrl.GetDmGroupParticipants}/${grpId}`)
     const participants = dmParticipantsInfo.data?.data?.dm_participants || []
@@ -32,7 +34,7 @@ export const GrpChatIdMobile = ({grpId, handleSend}: {grpId: string, handleSend:
                 <ConversationMessages list={list} />
             </div>
             <div>
-                <Composer phone handleSend={handleSend} placeholder={GROUP_COMPOSER_PLACEHOLDER} />
+                <Composer phone handleSend={handleSend} placeholder={groupComposerPlaceholder(i18nT)} />
             </div>
 
         </div>

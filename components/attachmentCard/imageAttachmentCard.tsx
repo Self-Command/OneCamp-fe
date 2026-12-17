@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import {AttachmentMediaReq} from "@/types/attachment";
 import {cn} from "@/lib/utils/helpers/cn";
+import {useTranslation} from "@/lib/utils/i18n";
 
 
 interface Props {
@@ -14,6 +15,7 @@ interface Props {
 }
 
 export function ImageAttachmentCard({ url, attachment, selfSize, cover = false,  maxHeight, className, priority }: Props) {
+    const { t: i18nT } = useTranslation()
 
 
     // A file with no stored size draws at the fallback below (E1: it drew nothing, and a lone tile collapsed to 0).
@@ -28,7 +30,7 @@ export function ImageAttachmentCard({ url, attachment, selfSize, cover = false, 
     return (
         <div className={cn('flex h-full w-full items-center justify-center overflow-hidden', className)}>
             <Image
-                alt={attachment.attachment_file_name ?? 'Image attachment'}
+                alt={attachment.attachment_file_name ?? i18nT("imageAttachment")}
                 src={url || "/placeholder.svg"}
                 width={width}
                 height={height}

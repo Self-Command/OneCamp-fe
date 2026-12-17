@@ -100,7 +100,10 @@ export const ChannelListTabAllActive = ({ searchQuery }: { searchQuery: string }
     return (
         <div className="flex h-full flex-col">
             <div className="flex flex-1 flex-col overflow-hidden">
-                <LocalizedErrorBoundary fallbackTitle="Couldn't show the channels" fallbackDescription="We couldn't load the list of channels you could join.">
+                <LocalizedErrorBoundary
+                    fallbackTitle={i18nT("channelsLoadFailedTitle")}
+                    fallbackDescription={i18nT("channelsLoadFailedDescription")}
+                >
                     {rows.length > 0 ? (
                         <ChannelListResult channelList={rows} onLoadMore={onLoadMore} hasMore={hasMore} isLoading={isLoading} />
                     ) : isLoading ? (

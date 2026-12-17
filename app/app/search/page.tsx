@@ -362,8 +362,8 @@ const SearchPageAnswer = memo(function SearchPageAnswerPart({
     const listLoading = isLoading || shownWords === undefined || opening
 
     // The server sorts, and counts every chip, pages not fetched yet included.
-    const chips = useMemo(() => visibleScopes(results, counts), [results, counts])
-    const groups = useMemo(() => groupResults(results, scope, counts), [results, scope, counts])
+    const chips = visibleScopes(results, counts, i18nT)
+    const groups = groupResults(results, scope, counts, i18nT)
     const question = aiAvailable && looksLikeQuestion(words)
 
     return (
@@ -417,7 +417,13 @@ const SearchPageAnswer = memo(function SearchPageAnswerPart({
             ) : isError ? (
                 // In place of the results, never under an earlier query's (QA DSA-04).
                 <div data-search-error="">
-                    <ErrorState subject={`results for “${shown}”`} onRetry={retry} retrying={isRetrying} />
+                    <ErrorState
+                        subject={`results for “${shown}”`}
+                        subjectKey="searchResultsFor"
+                        subjectParams={{ value0: shown }}
+                        onRetry={retry}
+                        retrying={isRetrying}
+                    />
                 </div>
             ) : results.length > 0 ? (
                 <div

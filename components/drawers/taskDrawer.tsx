@@ -60,7 +60,7 @@ export function TaskDrawer({ drawerOpenState, setOpenState, taskId }: TaskDrawer
         const protocol = window.location.protocol
         const baseUrl = `${protocol}//${host}`
         const newPath = `${app_task_path}/${taskId}`
-        copyToClipboard.copy(`${baseUrl}${newPath}`, "Link copied")
+        copyToClipboard.copy(`${baseUrl}${newPath}`, i18nT("linkCopied"))
         closeDrawer()
     }, [taskId, copyToClipboard])
 
