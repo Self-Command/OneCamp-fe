@@ -424,9 +424,9 @@ function ClusterChoice({ title, hint, onPick }: { title: string; hint: string; o
 
 /** "Make tasks" on a bar, for the notes not yet a task, after a divider; nothing when every one is. */
 function MakeTasks({ notes, onOpen }: { notes: readonly SelectedNote[]; onOpen: () => void }) {
+  const { t: i18nT } = useTranslation()
   const fresh = notes.filter((n) => !n.taskUuid).length
   if (fresh === 0) return null
-  const { t: i18nT } = useTranslation()
   const label = makeTasksLabel(fresh, i18nT)
   return (
     <>

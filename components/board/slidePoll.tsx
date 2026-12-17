@@ -219,7 +219,6 @@ function standing(
     .filter(Boolean)
     .join(" · ")
 }
-}
 
 /** A phone's poll at rest: a 44 px bar in the slides' dock, the question and how it stands, opening the card in a drawer. */
 function PollBar({ poll, acts, read, landing }: { poll: BoardPoll; acts: PollActs; read: SlidePollProps["read"]; landing: React.RefObject<HTMLElement | null> }) {
