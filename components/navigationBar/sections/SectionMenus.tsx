@@ -56,6 +56,18 @@ import {
 
 /** The rules a person turns on and off (Starred is always there). */
 const OPTIONAL_RULES = ["unread", "external", "agents"] as const
+const RULE_LABEL_KEYS: Record<"unread" | "external" | "agents" | "starred", string> = {
+  unread: "unreadSection",
+  external: "external",
+  agents: "agents",
+  starred: "starred",
+}
+const LIST_TITLE_KEYS: Record<string, string> = {
+  Starred: "starred",
+  Channels: "channels",
+  "Direct messages": "directMessages",
+}
+type Words = (key: string, options?: { defaultValue?: string }) => string
 
 type Conv = { kind: "channel" | "dm"; id: string }
 
@@ -126,7 +138,7 @@ const dragOut: Zone = {
  * section's uuid, "starred", or "" (back to Channels or Direct messages).
  * While one is over it, it carries data-drop (app/globals.css).
  */
-const dropZone = (to: Target): Zone =>
+const dropZone = (to: Target, t?: Words): Zone =>
   once(zones, to, () => ({
     ...dragOut,
     onDragOver: (e) => {
@@ -142,12 +154,12 @@ const dropZone = (to: Target): Zone =>
       const conv = convOf(e.dataTransfer.getData(CONV_DRAG))
       if (!conv) return
       e.preventDefault()
-      void dropConversation(to, conv)
+      void dropConversation(to, conv, t)
     },
   }))
 
 /** A custom section's fold, saved on its node. */
-const foldOf = (uuid: string) => once(folds, uuid, () => (open: boolean) => void foldFromSidebar(uuid, !open))
+const foldOf = (uuid: string, t?: Words) => once(folds, uuid, () => (open: boolean) => void foldFromSidebar(uuid, !open, t))
 
 type Trigger = ReactElement<{ onClick?: () => void }>
 
@@ -158,12 +170,13 @@ function Armed({ button, menu }: { button: Trigger; menu: (trigger: Trigger) => 
 }
 
 /** A conversation row's "..." (left of its split button, if any): Move to section. */
-function MoveToSectionButton({ title, second }: { title: string; second: boolean }) {
+function MoveToSectionButton({ title, titleKey, second }: { title: string; titleKey?: string; second: boolean }) {
   const { t: i18nT } = useTranslation()
+  const shownTitle = titleKey ? i18nT(titleKey, { defaultValue: title }) : title
   return (
     <button
       type="button"
-      aria-label={i18nT("moreFor", { value0: title })}
+      aria-label={i18nT("moreFor", { value0: shownTitle })}
       title={i18nT("moveToSection")}
       {...ix("icon")}
       className="shell-split-btn"
@@ -178,26 +191,27 @@ const rowMore: RowExtra = (ch, second) => {
   const conv = aboutOf(ch)?.conv
   return conv ? (
     <Armed
-      button={<MoveToSectionButton title={ch.title} second={second} />}
-      menu={(trigger) => <RowSectionMenu conv={conv} title={ch.title} trigger={trigger} />}
+      button={<MoveToSectionButton title={ch.title} titleKey={ch.titleKey} second={second} />}
+      menu={(trigger) => <RowSectionMenu conv={conv} title={ch.title} titleKey={ch.titleKey} trigger={trigger} />}
     />
   ) : null
 }
 
-function HeadingMoreButton({ title, ...props }: { title: string; onClick?: () => void }) {
+function HeadingMoreButton({ title, titleKey, ...props }: { title: string; titleKey?: string; onClick?: () => void }) {
   const { t: i18nT } = useTranslation()
+  const shownTitle = titleKey ? i18nT(titleKey, { defaultValue: title }) : title
   return (
-    <button type="button" aria-label={i18nT("options2", { value0: title })} {...ix("icon")} className="shell-icon-btn shell-sect-plus" data-size="24" {...props}>
+    <button type="button" aria-label={i18nT("options2", { value0: shownTitle })} {...ix("icon")} className="shell-icon-btn shell-sect-plus" data-size="24" {...props}>
       <MoreHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
     </button>
   )
 }
 
 /** A section heading's "...": its own options (section, else a list's: Channels, Direct messages), a new section, the rule sections. */
-const headingMore = (title: string, section?: ChatSection) => (
+const headingMore = (title: string, section?: ChatSection, titleKey?: string) => (
   <Armed
-    button={<HeadingMoreButton title={title} />}
-    menu={(trigger) => <SectionHeaderMenu section={section} title={title} trigger={trigger} />}
+    button={<HeadingMoreButton title={title} titleKey={titleKey} />}
+    menu={(trigger) => <SectionHeaderMenu section={section} title={title} titleKey={titleKey} trigger={trigger} />}
   />
 )
 
@@ -206,12 +220,16 @@ const headingMore = (title: string, section?: ChatSection) => (
  * and Direct messages' when it is (drops: the drop back to them): each row's
  * "...", and the heading's, but Starred's (it has none while it has no node, which nothing makes yet).
  */
-export const listExtras = (title: string, drops: boolean): SectionExtras =>
-  once(extrasOf, `${title} ${drops}`, () => ({ heading: title === "Starred" ? undefined : headingMore(title), row: rowMore, zone: drops ? dropZone("") : undefined }))
+export const listExtras = (title: string, drops: boolean, t?: Words): SectionExtras =>
+  once(extrasOf, `${title} ${drops}`, () => ({
+    heading: title === "Starred" ? undefined : headingMore(title, undefined, LIST_TITLE_KEYS[title]),
+    row: rowMore,
+    zone: drops ? dropZone("", t) : undefined,
+  }))
 
 // A section's extras, made again only when the section changed (a new node from the store).
 const sectionExtras = new WeakMap<ChatSection, SectionExtras>()
-const extrasFor = (s: ChatSection, title: string) => {
+const extrasFor = (s: ChatSection, title: string, t?: Words) => {
   let x = sectionExtras.get(s)
   if (!x) {
     const starred = s.chat_section_rule === "starred"
@@ -219,10 +237,13 @@ const extrasFor = (s: ChatSection, title: string) => {
       // Starred has no "..." while it has no node of its own, and nothing in the web makes one yet: it is
       // the stars alone, first, its fold the sidebar's cookie. A node of rule "starred" (the API can keep
       // one) would bring its "...".
-      heading: !starred || s.chat_section_uuid ? headingMore(title, s) : undefined,
+      heading:
+        !starred || s.chat_section_uuid
+          ? headingMore(title, s, s.chat_section_rule ? RULE_LABEL_KEYS[s.chat_section_rule] : undefined)
+          : undefined,
       row: rowMore,
       // A rule section's rows drag out of it; nothing is filed into one.
-      zone: starred ? dropZone("starred") : s.chat_section_rule ? dragOut : dropZone(s.chat_section_uuid),
+      zone: starred ? dropZone("starred", t) : s.chat_section_rule ? dragOut : dropZone(s.chat_section_uuid, t),
     }
     sectionExtras.set(s, x)
   }
@@ -292,13 +313,22 @@ export const LaidSections = memo(function LaidSections({ laid, Section, open, se
   setOpen(open: boolean): void
 }) {
   const { t: i18nT } = useTranslation()
-  return laid.sections.map(({ section: s, title, rows }) =>
-    s.chat_section_rule === "starred" ? (
-      <Section key="starred" title={i18nT("starred")} open={open} setOpen={setOpen} rows={rows} cap={5} extras={extrasFor(s, title)} />
+  return laid.sections.map(({ section: s, title, rows }) => {
+    const shownTitle = s.chat_section_rule ? i18nT(RULE_LABEL_KEYS[s.chat_section_rule], { defaultValue: title }) : title
+    return s.chat_section_rule === "starred" ? (
+      <Section key="starred" title={shownTitle} open={open} setOpen={setOpen} rows={rows} cap={5} extras={extrasFor(s, shownTitle, i18nT)} />
     ) : (
-      <Section key={s.chat_section_uuid} title={title} open={!s.chat_section_collapsed} setOpen={foldOf(s.chat_section_uuid)} rows={rows} cap={10} extras={extrasFor(s, title)} />
-    ),
-  )
+      <Section
+        key={s.chat_section_uuid}
+        title={shownTitle}
+        open={!s.chat_section_collapsed}
+        setOpen={foldOf(s.chat_section_uuid, i18nT)}
+        rows={rows}
+        cap={10}
+        extras={extrasFor(s, shownTitle, i18nT)}
+      />
+    )
+  })
 })
 
 /** Where a conversation can go: Starred (channels), the person's own sections, back to its list. */
@@ -392,7 +422,17 @@ export function NamePrompt({ title, initial = "", action, onDone, onClose }: { t
 }
 
 /** A conversation row's menu (its "..." button): move it to a section, or to a new one. */
-export function RowSectionMenu({ conv: key, title, trigger }: { conv: string; title: string; trigger: ReactElement<{ onClick?: () => void }> }) {
+export function RowSectionMenu({
+  conv: key,
+  title,
+  titleKey,
+  trigger,
+}: {
+  conv: string
+  title: string
+  titleKey?: string
+  trigger: ReactElement<{ onClick?: () => void }>
+}) {
     const { t: i18nT } = useTranslation();
   
   const kit = useSectionKit()
@@ -400,12 +440,13 @@ export function RowSectionMenu({ conv: key, title, trigger }: { conv: string; ti
   const conv = convOf(key)
   if (!conv) return trigger
   const here = placeOf(kit, conv)
-  const move = (to: Target) => void moveConversation(kit, kit.sections, conv, to, kit.starred.has(conv.id))
+  const shownTitle = titleKey ? i18nT(titleKey, { defaultValue: title }) : title
+  const move = (to: Target) => void moveConversation(kit, kit.sections, conv, to, kit.starred.has(conv.id), i18nT)
   return (
     <>
       <DropdownMenu defaultOpen modal={false}>
         <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
-        <DropdownMenuContent side="right" align="start" aria-label={i18nT("move2", { value0: (title) })} className="shell-menu shell-pop w-56">
+        <DropdownMenuContent side="right" align="start" aria-label={i18nT("move2", { value0: shownTitle })} className="shell-menu shell-pop w-56">
           <DropdownMenuLabel className="text-2xs font-medium text-ink-3">{i18nT("moveToSection")}</DropdownMenuLabel>
           {places(kit, conv, { starred: i18nT("starred"), channels: i18nT("channels"), directMessages: i18nT("directMessages") }).map((p) => (
             <DropdownMenuCheckboxItem key={p.to || "home"} checked={p.to === here} disabled={p.to === here} onSelect={() => move(p.to)} className="shell-menu-item">
@@ -422,8 +463,8 @@ export function RowSectionMenu({ conv: key, title, trigger }: { conv: string; ti
           action={i18nT("createAndMoveSection")}
           onClose={() => setNaming(false)}
           onDone={async (name) => {
-            const made = await createSection(kit, kit.sections, { name })
-            if (made) void moveConversation(kit, [...kit.sections, { ...made, chat_section_channels: [], chat_section_dms: [] }], conv, made.chat_section_uuid, kit.starred.has(conv.id))
+            const made = await createSection(kit, kit.sections, { name }, i18nT)
+            if (made) void moveConversation(kit, [...kit.sections, { ...made, chat_section_channels: [], chat_section_dms: [] }], conv, made.chat_section_uuid, kit.starred.has(conv.id), i18nT)
           }}
         />
       )}
@@ -436,10 +477,11 @@ export function RowSectionMenu({ conv: key, title, trigger }: { conv: string; ti
  * section), hide or delete it; and on every heading, a new section and the
  * rule sections to show.
  */
-export function SectionHeaderMenu({ section, title, trigger }: {
+export function SectionHeaderMenu({ section, title, titleKey, trigger }: {
   section?: ChatSection
   /** The heading's title. */
   title: string
+  titleKey?: string
   trigger: ReactElement<{ onClick?: () => void }>
 }) {
     const { t: i18nT } = useTranslation();
@@ -448,6 +490,7 @@ export function SectionHeaderMenu({ section, title, trigger }: {
   const [naming, setNaming] = useState<"new" | "rename" | null>(null)
   const list = kit.sections
   const confirm = useConfirm()
+  const shownTitle = titleKey ? i18nT(titleKey, { defaultValue: title }) : title
   // One tap took a section away (UX review A20): it asks, saying where its
   // conversations go (business/ChatSection Delete). Sections are the person's own.
   const askDelete = (s: ChatSection) =>
@@ -456,7 +499,7 @@ export function SectionHeaderMenu({ section, title, trigger }: {
       description: i18nT("itsConversationsGoBackTo"),
       confirmText: i18nT("deleteSection"),
       destructive: true,
-      onConfirm: () => void deleteSection(kit, list, s.chat_section_uuid),
+      onConfirm: () => void deleteSection(kit, list, s.chat_section_uuid, i18nT),
     })
   const at = section ? list.findIndex((s) => s.chat_section_uuid === section.chat_section_uuid) : -1
   const rule = section?.chat_section_rule
@@ -464,12 +507,12 @@ export function SectionHeaderMenu({ section, title, trigger }: {
     <>
       <DropdownMenu defaultOpen modal={false}>
         <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
-        <DropdownMenuContent side="right" align="start" aria-label={section ? i18nT("options2", { value0: (title) }) : i18nT("sectionOptions")} className="shell-menu shell-pop w-56">
+        <DropdownMenuContent side="right" align="start" aria-label={section ? i18nT("options2", { value0: shownTitle }) : i18nT("sectionOptions")} className="shell-menu shell-pop w-56">
           {section && !rule && <DropdownMenuItem onSelect={() => setNaming("rename")} className="shell-menu-item">{i18nT("rename3")}</DropdownMenuItem>}
-          {at > 0 && <DropdownMenuItem onSelect={() => void stepSection(kit, list, section!.chat_section_uuid, -1)} className="shell-menu-item">{i18nT("moveUp2")}</DropdownMenuItem>}
-          {at >= 0 && at < list.length - 1 && <DropdownMenuItem onSelect={() => void stepSection(kit, list, section!.chat_section_uuid, 1)} className="shell-menu-item">{i18nT("moveDown2")}</DropdownMenuItem>}
+          {at > 0 && <DropdownMenuItem onSelect={() => void stepSection(kit, list, section!.chat_section_uuid, -1, i18nT)} className="shell-menu-item">{i18nT("moveUp2")}</DropdownMenuItem>}
+          {at >= 0 && at < list.length - 1 && <DropdownMenuItem onSelect={() => void stepSection(kit, list, section!.chat_section_uuid, 1, i18nT)} className="shell-menu-item">{i18nT("moveDown2")}</DropdownMenuItem>}
           {section && rule && rule !== "starred" && (
-            <DropdownMenuCheckboxItem checked={section.chat_section_only_here} onSelect={() => void onlyShowHere(kit, list, section.chat_section_uuid, !section.chat_section_only_here)} className="shell-menu-item">
+            <DropdownMenuCheckboxItem checked={section.chat_section_only_here} onSelect={() => void onlyShowHere(kit, list, section.chat_section_uuid, !section.chat_section_only_here, i18nT)} className="shell-menu-item">
               {i18nT("onlyShowHere")}</DropdownMenuCheckboxItem>
           )}
           {section && !rule && (
@@ -482,8 +525,8 @@ export function SectionHeaderMenu({ section, title, trigger }: {
           {OPTIONAL_RULES.map((r) => {
             const on = list.some((s) => s.chat_section_rule === r)
             return (
-              <DropdownMenuCheckboxItem key={r} checked={on} onSelect={() => void toggleRule(kit, list, r, !on)} className="shell-menu-item">
-                {RULE_TITLES[r]}
+              <DropdownMenuCheckboxItem key={r} checked={on} onSelect={() => void toggleRule(kit, list, r, !on, i18nT)} className="shell-menu-item">
+                {i18nT(RULE_LABEL_KEYS[r], { defaultValue: RULE_TITLES[r] })}
               </DropdownMenuCheckboxItem>
             )
           })}
@@ -495,7 +538,7 @@ export function SectionHeaderMenu({ section, title, trigger }: {
           initial={naming === "rename" ? section?.chat_section_name : ""}
           action={naming === "new" ? i18nT("create") : i18nT("rename")}
           onClose={() => setNaming(null)}
-          onDone={(name) => void (naming === "new" ? createSection(kit, list, { name }) : renameSection(kit, list, section!.chat_section_uuid, name))}
+          onDone={(name) => void (naming === "new" ? createSection(kit, list, { name }, i18nT) : renameSection(kit, list, section!.chat_section_uuid, name, i18nT))}
         />
       )}
     </>
@@ -565,7 +608,7 @@ function MoveToSectionSheet({ conv: key, title, onClose }: { conv: string; title
   if (!conv) return null
   const here = placeOf(kit, conv)
   const move = (to: Target) => {
-    void moveConversation(kit, kit.sections, conv, to, kit.starred.has(conv.id))
+    void moveConversation(kit, kit.sections, conv, to, kit.starred.has(conv.id), i18nT)
     onClose()
   }
   if (naming) {
@@ -575,8 +618,8 @@ function MoveToSectionSheet({ conv: key, title, onClose }: { conv: string; title
         action={i18nT("createAndMoveSection")}
         onClose={onClose}
         onDone={async (name) => {
-          const made = await createSection(kit, kit.sections, { name })
-          if (made) void moveConversation(kit, [...kit.sections, { ...made, chat_section_channels: [], chat_section_dms: [] }], conv, made.chat_section_uuid, kit.starred.has(conv.id))
+          const made = await createSection(kit, kit.sections, { name }, i18nT)
+          if (made) void moveConversation(kit, [...kit.sections, { ...made, chat_section_channels: [], chat_section_dms: [] }], conv, made.chat_section_uuid, kit.starred.has(conv.id), i18nT)
         }}
       />
     )

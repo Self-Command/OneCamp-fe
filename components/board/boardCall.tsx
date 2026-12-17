@@ -128,7 +128,7 @@ export default function BoardCall({ board, selfUUID, http, onPlay, empty, hasEdi
 
   const body =
     state === "failed" || (state === "missed" && !calls) ? (
-      <HubError text="Couldn't load this board's calls." onRetry={read} />
+      <HubError text={i18nT("boardCallsLoadFailed")} onRetry={read} />
     ) : !calls && (state === "loading" || state === "idle") ? (
       <div aria-busy="true" data-board-calls-loading="" className="flex flex-col gap-2">
         <span className="sr-only">{i18nT("loadingCalls")}</span>
@@ -137,7 +137,7 @@ export default function BoardCall({ board, selfUUID, http, onPlay, empty, hasEdi
         ))}
       </div>
     ) : !calls ? (
-      <HubError text="You're offline. This board's calls show once you're back." onRetry={read} />
+      <HubError text={i18nT("boardCallsOffline")} onRetry={read} />
     ) : (
       <div className="flex flex-col gap-4">
         {offline && (
@@ -156,10 +156,12 @@ export default function BoardCall({ board, selfUUID, http, onPlay, empty, hasEdi
                   <li key={call.session} data-board-call-live={call.session} className="flex items-center gap-3 rounded-lg border border-border/60 px-3 py-2.5">
                     <StatusDot tone="success" className="size-2" />
                     <span className="flex min-w-0 flex-1 flex-col">
-                      <span className="truncate text-sm text-foreground">{whereOf(call.ref)}</span>
+                      <span className="truncate text-sm text-foreground">{whereOf(call.ref, i18nT)}</span>
                       <span className="truncate text-xs text-muted-foreground">
                         {call.shownBy ? (call.onStage ? i18nT("putItUp", { value0: (call.shownBy) }) : i18nT("showedItEarlier", { value0: (call.shownBy) })) : call.onStage ? i18nT("onItsStageNow") : i18nT("showedItEarlier2")}
-                        {call.people ? ` · ${call.people} ${call.people === 1 ? "person" : "people"}` : ""}
+                        {call.people
+                          ? ` · ${call.people === 1 ? i18nT("personCountOne") : i18nT("personCountMany", { value0: call.people })}`
+                          : ""}
                       </span>
                     </span>
                     {join && (
@@ -186,14 +188,16 @@ export default function BoardCall({ board, selfUUID, http, onPlay, empty, hasEdi
             ) : (
               <ul className="flex flex-col gap-3">
                 {calls.past.map((call) => {
-                  const length = lengthOf(call)
+                  const length = lengthOf(call, i18nT)
                   const chat = chatOf(call, selfUUID)
                   return (
                     <li key={call.session} data-board-call-past={call.session} className="flex flex-col gap-2">
                       <div className="flex items-start gap-2">
                         <span className="flex min-w-0 flex-1 flex-col">
                           <span className="text-sm font-medium text-foreground">{`${shortDateTime(new Date(call.startedAt))}${length ? ` · ${length}` : ""}`}</span>
-                          <span className="text-xs text-muted-foreground">{`${whereOf(call.ref)}${call.shownBy ? ` · shown by ${call.shownBy}` : ""}`}</span>
+                          <span className="text-xs text-muted-foreground">
+                            {`${whereOf(call.ref, i18nT)}${call.shownBy ? ` · ${i18nT("shownByUser", { value0: call.shownBy })}` : ""}`}
+                          </span>
                         </span>
                         {chat && (
                           <Button asChild size="sm" variant="ghost">

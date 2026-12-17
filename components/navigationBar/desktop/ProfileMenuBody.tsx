@@ -75,7 +75,7 @@ export function ProfileMenuBody() {
     void post.makeRequest({ apiEndpoint: PostEndpointUrl.ClearEmojiStatus, showErrorToast: true })
   }
 
-  const left = focus.focusUntil ? minutesLeft(focus.focusUntil, Date.now()) : ""
+  const left = focus.focusUntil ? minutesLeft(focus.focusUntil, Date.now(), i18nT) : ""
 
   return (
     <>

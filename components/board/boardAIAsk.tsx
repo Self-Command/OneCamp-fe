@@ -17,7 +17,7 @@ import { Check, HelpCircle, Loader2, Workflow, X } from "@/lib/icons"
 import { isAppOffline } from "@/lib/connectivity"
 import { notOnThisServerYet } from "@/lib/utils/notOnThisServerYet"
 import { fieldKeyDown } from "@/lib/keys/ime"
-import { AI_NO_RESULT, themeText, type BoardTheme } from "@/lib/board/boardAI"
+import { aiNoResult, themeText, type BoardTheme } from "@/lib/board/boardAI"
 import type { DraftStep } from "@/lib/board/aiDraw"
 import { flowOf, outwardFlow, outwardNow, outwardTexts, type Scope } from "@/lib/board/sceneOut"
 import { centreInView, roomBeside } from "@/lib/board/panelView"
@@ -34,14 +34,19 @@ const MAX_STEPS = 6
 
 export type ScopeKind = "selection" | "frame" | "board"
 const SCOPE_LABEL: Record<ScopeKind, string> = { selection: "Selection", frame: "This frame", board: "Whole board" }
+const SCOPE_KEYS: Record<ScopeKind, string> = { selection: "scopeSelection", frame: "scopeFrame", board: "scopeBoard" }
 const EMPTY: Record<ScopeKind, string> = {
   selection: "The selection has no words to read. Select notes or text, or choose Whole board.",
   frame: "This frame has no words to read yet.",
   board: "Add a few notes or text to the board first.",
 }
+const EMPTY_KEYS: Record<ScopeKind, string> = { selection: "askEmptySelection", frame: "askEmptyFrame", board: "askEmptyBoard" }
 const NO_FLOW = "Join two or more notes with an arrow to make a flow first."
 const OFFLINE = "You're offline. Connect, then ask again."
 const GONE = "That note is no longer on the board."
+type Words = (key: string, options?: { defaultValue?: string; value0?: string | number; value1?: string | number }) => string
+const say = (t: Words | undefined, key: string, english: string, values: { value0?: string | number } = {}) =>
+  typeof t === "function" ? t(key, { defaultValue: english, ...values }) : english
 
 type Selected = Record<string, boolean> | undefined
 type Placed = { id: string; type: string; frameId?: string | null; containerId?: string | null; isDeleted?: boolean }
@@ -142,7 +147,12 @@ export function ScopeChips({ scope, action }: { scope: BoardScope; action?: Reac
   return (
     <div data-touch-group="24" className="mb-3 mt-[var(--touch-gap,6px)] flex flex-wrap items-center gap-2">
       <span className="shrink-0 text-meta text-ink-3">{i18nT("reads")}</span>
-      <ChipChoice label={i18nT("whatTheAIReads")} value={scope.kind} onValueChange={scope.choose} options={scope.options.map((k) => ({ value: k, label: SCOPE_LABEL[k] }))} />
+      <ChipChoice
+        label={i18nT("whatTheAIReads")}
+        value={scope.kind}
+        onValueChange={scope.choose}
+        options={scope.options.map((k) => ({ value: k, label: i18nT(SCOPE_KEYS[k], { defaultValue: SCOPE_LABEL[k] }) }))}
+      />
       {/* What acts on the scope as a whole (Write this up), at the row's end; it wraps under the chips when they fill it. */}
       {action ? <div className="ml-auto shrink-0">{action}</div> : null}
     </div>
@@ -160,7 +170,8 @@ export function ScopeRead({ kind, read }: { kind: ScopeKind; read: number }) {
   
   return (
     <p data-board-ai-read="" className="mb-1.5 text-2xs text-muted-foreground">
-      {i18nT("from")}{" "}<span className="font-medium text-foreground/80">{SCOPE_LABEL[kind]}</span> · {read} {read === 1 ? "note" : "notes"}
+      {i18nT("from")}{" "}<span className="font-medium text-foreground/80">{i18nT(SCOPE_KEYS[kind], { defaultValue: SCOPE_LABEL[kind] })}</span> ·{" "}
+      {read === 1 ? i18nT("noteCountOne") : i18nT("noteCountMany", { value0: read })}
     </p>
   )
 }
@@ -177,13 +188,24 @@ type Note = { id: string; text: string }
  * again): the server's own words for a refusal, that this server has no such endpoint yet (notOnThisServerYet, the
  * one reader Write this up uses too), or that nothing answered.
  */
-function refusal(e: unknown, what: string): Said {
+function refusal(e: unknown, what: string, t?: Words): Said {
   const res = (e as { response?: { status?: number; data?: { msg?: unknown } } } | null)?.response
-  if (!res) return { text: isAppOffline() ? OFFLINE : "Couldn't reach the server. Try again in a moment." }
-  const here = notOnThisServerYet(res.status ?? 0, e, what)
+  if (!res) {
+    return {
+      text: isAppOffline()
+        ? say(t, "askOffline", OFFLINE)
+        : say(t, "couldnTReachServer", "Couldn't reach the server. Try again in a moment."),
+    }
+  }
+  const here = notOnThisServerYet(res.status ?? 0, e, what, t)
   if (here) return { text: here, calm: true }
   const msg = typeof res.data?.msg === "string" ? res.data.msg : ""
-  return { text: (res.status ?? 500) < 500 && msg ? msg : "The AI couldn't answer just now. Try again in a moment." }
+  return {
+    text:
+      (res.status ?? 500) < 500 && msg
+        ? msg
+        : say(t, "aiCouldnTAnswer", "The AI couldn't answer just now. Try again in a moment."),
+  }
 }
 
 /** A line under the ask: an alert, or calm (an older server, nothing missing), which reads as news, not a failure. */
@@ -193,6 +215,7 @@ export type AskBoard = ReturnType<typeof useAskBoard>
 
 /** "Ask about this" and "What's missing?" over the scope; drafts stay here until `keep` takes them onto the board. */
 export function useAskBoard({ api, boardId, makeRequest, scope, keep, open }: { api: AskSource | null; boardId: string; makeRequest: BoardAIHands["post"]["makeRequest"]; scope: BoardScope; keep: (steps: DraftStep[]) => Promise<boolean>; open: boolean }) {
+  const { t: i18nT } = useTranslation()
   const [question, setQuestion] = React.useState("")
   const [busy, setBusy] = React.useState<"ask" | "missing" | null>(null)
   const [answer, setAnswer] = React.useState<{ text: string; cites: Note[]; checked: Note[] } | null>(null)
@@ -202,7 +225,9 @@ export function useAskBoard({ api, boardId, makeRequest, scope, keep, open }: { 
   // code still coming) counts as one, and the ask itself says so.
   const flowReason = React.useMemo(() => {
     const now = open && api ? outwardNow<Placed>(api) : null
-    return now && !flowOf(now, ASK_MAX_ITEMS, scope.ids).links.length ? NO_FLOW : null
+    return now && !flowOf(now, ASK_MAX_ITEMS, scope.ids).links.length
+      ? say(i18nT, "askNoFlow", NO_FLOW)
+      : null
     // scope.scene: an arrow drawn with the panel open makes the flow.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [api, open, scope.ids, scope.scene])
@@ -211,21 +236,21 @@ export function useAskBoard({ api, boardId, makeRequest, scope, keep, open }: { 
     async (mode: "ask" | "missing", what: string, payload: () => Promise<AskBody | string>, done: (reply: AskReply, body: AskBody) => void) => {
       if (!api || busy) return
       setError(null)
-      if (isAppOffline()) return setError({ text: OFFLINE })
+      if (isAppOffline()) return setError({ text: say(i18nT, "askOffline", OFFLINE) })
       setBusy(mode)
       try {
         const body = await payload()
         if (typeof body === "string") return setError({ text: body })
         const reply = await makeRequest<AskBody, AskReply>({ apiEndpoint: BoardAskRoutes.AskBoardContent, payload: body, quiet: true })
         if (reply) done(reply, body)
-        else setError({ text: AI_NO_RESULT })
+        else setError({ text: aiNoResult(i18nT) })
       } catch (e) {
-        setError(refusal(e, what))
+        setError(refusal(e, what, i18nT))
       } finally {
         setBusy(null)
       }
     },
-    [api, busy, makeRequest],
+    [api, busy, makeRequest, i18nT],
   )
 
   const ask = React.useCallback(() => {
@@ -234,13 +259,13 @@ export function useAskBoard({ api, boardId, makeRequest, scope, keep, open }: { 
     setAnswer(null)
     void send(
       "ask",
-      "Ask about this",
+      i18nT("askAboutThis"),
       async () => {
         const items = await outwardTexts(api, ASK_MAX_ITEMS, scope.ids)
-        return items.length ? { board_uuid: boardId, mode: "ask", question: q, items } : EMPTY[scope.kind]
+        return items.length ? { board_uuid: boardId, mode: "ask", question: q, items } : say(i18nT, EMPTY_KEYS[scope.kind], EMPTY[scope.kind])
       },
       (reply, body) => {
-        if (!reply.answer?.trim()) return setError({ text: AI_NO_RESULT })
+        if (!reply.answer?.trim()) return setError({ text: aiNoResult(i18nT) })
         // A note by an id it sent, in the words it sent, once each: an id it did not send (a held note's) never.
         const words = new Map(body.items.map((i) => [i.id, i.text]))
         const named = (ids: Iterable<string>) => [...new Set(ids)].filter((id) => words.has(id)).map((id) => ({ id, text: words.get(id) as string }))
@@ -251,31 +276,33 @@ export function useAskBoard({ api, boardId, makeRequest, scope, keep, open }: { 
         setAnswer({ text: reply.answer.trim(), cites, checked })
       },
     )
-  }, [api, boardId, question, scope, send])
+  }, [api, boardId, question, scope, send, i18nT])
 
   const missing = React.useCallback(() => {
     if (!api) return
     setDrafts([])
     void send(
       "missing",
-      "What's missing?",
+      i18nT("whatSMissing"),
       async () => {
         const flow = await outwardFlow(api, ASK_MAX_ITEMS, scope.ids)
-        if (!flow.items.length) return EMPTY[scope.kind]
-        return flow.links.length ? { board_uuid: boardId, mode: "missing", items: flow.items, links: flow.links } : NO_FLOW
+        if (!flow.items.length) return say(i18nT, EMPTY_KEYS[scope.kind], EMPTY[scope.kind])
+        return flow.links.length
+          ? { board_uuid: boardId, mode: "missing", items: flow.items, links: flow.links }
+          : say(i18nT, "askNoFlow", NO_FLOW)
       },
       (reply, body) => {
         const ids = new Set(body.items.map((i) => i.id))
         const at = (id?: string) => (id && ids.has(id) ? id : undefined)
         const steps = (reply.steps ?? []).filter((s) => typeof s?.text === "string" && s.text.trim()).slice(0, MAX_STEPS)
-        if (!steps.length) return setError({ text: "Nothing seems to be missing from this flow.", calm: true })
+        if (!steps.length) return setError({ text: say(i18nT, "nothingMissingFromFlow", "Nothing seems to be missing from this flow."), calm: true })
         const stamp = Date.now()
         // A frame's flow: its kept steps land in that frame (V-1527).
         const frame = scope.kind === "frame" ? [...(scope.ids ?? [])][0] : undefined
         setDrafts(steps.map((s, i) => ({ key: `${stamp}-${i}`, text: s.text.trim(), after_id: at(s.after_id), before_id: at(s.before_id), frame })))
       },
     )
-  }, [api, boardId, scope, send])
+  }, [api, boardId, scope, send, i18nT])
 
   // One keep at a time: Keep and Keep all are off while one is going onto the board, so a double press adds one step.
   const keeping = React.useRef(false)
@@ -307,8 +334,9 @@ export function useAskBoard({ api, boardId, makeRequest, scope, keep, open }: { 
       const els = (api.getSceneElements() as Placed[]).filter((e) => !e.isDeleted)
       const t = els.find((e) => e.id === textId)
       const target = (t?.containerId && els.find((e) => e.id === t.containerId)) || t
-      if (!target) return setError({ text: GONE, calm: true })
-      setError((said) => (said?.text === GONE ? null : said))
+      const gone = say(i18nT, "askNoteGone", GONE)
+      if (!target) return setError({ text: gone, calm: true })
+      setError((said) => (said?.text === gone ? null : said))
       const s = api.getAppState() as unknown as ViewState
       api.updateScene({ appState: { selectedElementIds: { [target.id]: true } } })
       try {
@@ -319,7 +347,7 @@ export function useAskBoard({ api, boardId, makeRequest, scope, keep, open }: { 
         // Non-fatal: it is selected.
       }
     },
-    [api],
+    [api, i18nT],
   )
 
   return { question, setQuestion, busy, answer, drafts, error, flowReason, ask, missing, keepDrafts, keeping: kept, drop, show }

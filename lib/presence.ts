@@ -31,3 +31,11 @@ export function presenceOf(live: LiveState | null | undefined, profile: ProfileS
 
 /** How a presence is said, the same on a computer and a phone. */
 export const PRESENCE_WORDS: Record<Presence, string> = { active: "Active", away: "Away", offline: "Offline" }
+
+type Words = (key: string, options?: { defaultValue?: string }) => string
+const PRESENCE_KEYS: Record<Presence, string> = { active: "uiActive", away: "away", offline: "offline" }
+/** How a presence is said, read through the official translator when one is given. */
+export function presenceWord(presence: Presence, t?: Words): string {
+  const english = PRESENCE_WORDS[presence]
+  return typeof t === "function" ? t(PRESENCE_KEYS[presence], { defaultValue: english }) : english
+}

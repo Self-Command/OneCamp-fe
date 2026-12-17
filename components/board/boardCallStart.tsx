@@ -48,15 +48,16 @@ export interface BoardCallStartProps {
 
 const LABEL = "Search people, channels or groups"
 const KIND_WORD: Record<SearchPlace["type"], string> = { user: "Person", channel: "Channel", groupChat: "Group chat" }
+const KIND_KEY: Record<SearchPlace["type"], string> = { user: "person", channel: "channel", groupChat: "groupChat" }
 const KIND_ICON: Record<SearchPlace["type"], typeof User> = { user: User, channel: Hash, groupChat: Users }
 
-function placeRow(item: SearchPlace) {
+function placeRow(item: SearchPlace, t: (key: string, options?: { defaultValue?: string }) => string) {
   const Icon = KIND_ICON[item.type]
   return (
     <span className="flex min-w-0 items-center gap-2">
       <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
       <span className="truncate text-sm font-medium">{item.name}</span>
-      <span className="shrink-0 text-xs text-muted-foreground">{KIND_WORD[item.type]}</span>
+      <span className="shrink-0 text-xs text-muted-foreground">{t(KIND_KEY[item.type], { defaultValue: KIND_WORD[item.type] })}</span>
     </span>
   )
 }
@@ -114,7 +115,7 @@ export function BoardCallStart({ board, selfUUID, http, calls, hasEditAccess, of
       if (opened?.kind !== "group" || typeof opened.id !== "string" || !opened.id) throw new Error("no group")
       go({ kind: "group", id: opened.id })
     } catch (e) {
-      setFailure(apiErrorMessage(e, "Couldn't start the group's call. Try again."))
+      setFailure(apiErrorMessage(e, i18nT("boardGroupCallFailed")))
     } finally {
       setBusy(false)
     }
@@ -154,7 +155,7 @@ export function BoardCallStart({ board, selfUUID, http, calls, hasEditAccess, of
                         className="flex w-full items-center gap-3 rounded-lg border border-border/60 px-3 py-2 text-left hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60 [@media(pointer:coarse)]:min-h-11"
                       >
                         <span className="flex min-w-0 flex-1 flex-col">
-                          <span className="truncate text-sm text-foreground">{whereOf(p.ref)}</span>
+                          <span className="truncate text-sm text-foreground">{whereOf(p.ref, i18nT)}</span>
                           <span className="truncate text-xs text-muted-foreground">{i18nT("lastCalled", { value0: (shortDateTime(new Date(p.at))) })}</span>
                         </span>
                         <Video className="size-4 shrink-0 text-muted-foreground" aria-hidden />
@@ -163,7 +164,13 @@ export function BoardCallStart({ board, selfUUID, http, calls, hasEditAccess, of
                   ))}
                 </ul>
               )}
-              <MultiSelectSearch onSearch={search} onSelect={setPicked} renderItem={placeRow} placeholder={`${LABEL}…`} inputLabel={LABEL} />
+              <MultiSelectSearch
+                onSearch={search}
+                onSelect={setPicked}
+                renderItem={(item) => placeRow(item, i18nT)}
+                placeholder={i18nT("boardCallSearchPlaceholder", { defaultValue: `${LABEL}…` })}
+                inputLabel={i18nT("boardCallSearchLabel", { defaultValue: LABEL })}
+              />
               {searchFailed && (
                 <p role="alert" className="text-xs text-danger-ink">
                   {i18nT("searchDidnTAnswerCheck")}

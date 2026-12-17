@@ -44,6 +44,7 @@ const PURPOSES: Record<
     searchKey: string
     none: string
     noneKey: string
+    noneMatch: string
     noneMatchForKey: string
     noneHint: string
     noneHintKey: string
@@ -59,6 +60,7 @@ const PURPOSES: Record<
     searchKey: "boardPickerPresentSearch",
     none: "No boards you can edit yet",
     noneKey: "boardPickerPresentNone",
+    noneMatch: "No boards you can edit match",
     noneMatchForKey: "boardPickerPresentNoneMatchFor",
     noneHint: "Make a new one to draw on together.",
     noneHintKey: "boardPickerPresentNoneHint",
@@ -73,6 +75,7 @@ const PURPOSES: Record<
     searchKey: "boardPickerShowSearch",
     none: "No boards yet",
     noneKey: "boardPickerShowNone",
+    noneMatch: "No boards match",
     noneMatchForKey: "boardPickerShowNoneMatchFor",
     noneHint: "Boards you make or are added to show here.",
     noneHintKey: "boardPickerShowNoneHint",
@@ -116,11 +119,11 @@ export default function BoardPicker({
   const searchWords = i18nT(words.searchKey, { defaultValue: words.search })
   const none = i18nT(words.noneKey, { defaultValue: words.none })
   const noneHint = i18nT(words.noneHintKey, { defaultValue: words.noneHint })
+  const [search, setSearch] = React.useState("")
+  const term = useDebounce(search, 350)
   const emptyTitle = term
     ? i18nT(words.noneMatchForKey, { defaultValue: `${words.noneMatch} “${term}”`, value0: term })
     : none
-  const [search, setSearch] = React.useState("")
-  const term = useDebounce(search, 350)
   const { data, isLoading, isError, mutate } = useFetch<BoardListResponse>(
     `${BoardsGet.GetBoardList}?${words.editable ? "editable=1&" : ""}pageSize=30&pageIndex=0${term ? `&search=${encodeURIComponent(term)}` : ""}`,
     undefined,

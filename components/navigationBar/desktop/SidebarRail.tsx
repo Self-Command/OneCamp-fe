@@ -224,8 +224,9 @@ export function SidebarRail({
           {places.slice(0, 6).map((p) => {
             const signal = rowSignal(p)
             const look = placeLook(p)
+            const shown = p.titleKey ? i18nT(p.titleKey, { defaultValue: p.title }) : p.title
             return (
-              <RailItem key={p.path} href={p.path} title={p.title} active={p.variant === "sidebarActive"} badge={signal.badge} spoken={signal.spoken} dot={signal.unread} hue={look.hue}>
+              <RailItem key={p.path} href={p.path} title={shown} active={p.variant === "sidebarActive"} badge={signal.badge} spoken={signal.spoken} dot={signal.unread} hue={look.hue}>
                 {look.glyph}
               </RailItem>
             )

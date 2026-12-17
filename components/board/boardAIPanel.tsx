@@ -22,7 +22,6 @@ import { cn } from "@/lib/utils/helpers/cn"
 import AiModelPicker from "@/components/ai/AiModelPicker"
 import BoardUIStudio, { type BoardAIHands } from "@/components/board/boardUIStudio"
 import { newElementId } from "@/lib/board/ids"
-import { AI_NO_RESULT } from "@/lib/board/boardAI"
 import { plural } from "@/lib/board/plural"
 import { DIAGRAM_FONT, edgeSkeleton, nodeSkeleton, stepSkeletons, type DraftStep } from "@/lib/board/aiDraw"
 import { joinExisting } from "@/lib/board/joinArrow"
@@ -151,7 +150,10 @@ const UI_INDIGO = "#4263eb"
 const UI_INDIGO_SOFT = "#edf2ff"
 const UI_INDIGO_LINE = "#bac8ff"
 
-function uiComponentSkeleton(c: BoardLaidComponent): Record<string, unknown> | null {
+function uiComponentSkeleton(
+  c: BoardLaidComponent,
+  t?: (key: string, options?: { defaultValue?: string }) => string,
+): Record<string, unknown> | null {
   const base = { x: c.x, y: c.y, width: c.w, height: c.h, roughness: 0 as const }
   switch (c.role) {
     case "navbar":
@@ -165,7 +167,12 @@ function uiComponentSkeleton(c: BoardLaidComponent): Record<string, unknown> | n
     case "image":
       return {
         ...base, type: "rectangle", backgroundColor: "#d0ebff", strokeColor: "#a5d8ff", fillStyle: "solid", roundness: { type: 3 },
-        label: { text: c.text || "Image", fontSize: 16, fontFamily: DIAGRAM_FONT, strokeColor: "#1971c2" },
+        label: {
+          text: c.text || (typeof t === "function" ? t("boardSkeletonImage", { defaultValue: "Image" }) : "Image"),
+          fontSize: 16,
+          fontFamily: DIAGRAM_FONT,
+          strokeColor: "#1971c2",
+        },
       }
     case "avatar":
       return { ...base, type: "ellipse", backgroundColor: "#d0bfff", strokeColor: "#b197fc", fillStyle: "solid" }
@@ -178,7 +185,12 @@ function uiComponentSkeleton(c: BoardLaidComponent): Record<string, unknown> | n
         backgroundColor: primary ? UI_INDIGO : "transparent",
         strokeColor: UI_INDIGO,
         fillStyle: "solid", roundness: { type: 3 },
-        label: { text: c.text || "Button", fontSize: 16, fontFamily: DIAGRAM_FONT, strokeColor: primary ? "#ffffff" : UI_INDIGO },
+        label: {
+          text: c.text || (typeof t === "function" ? t("boardSkeletonButton", { defaultValue: "Button" }) : "Button"),
+          fontSize: 16,
+          fontFamily: DIAGRAM_FONT,
+          strokeColor: primary ? "#ffffff" : UI_INDIGO,
+        },
       }
     }
     case "text": {
@@ -353,7 +365,7 @@ function BoardAIPanel({ boardId, api, disabled, open: openProp, onOpenChange, ha
           })
         }
         for (const c of graph.components || []) {
-          const sk = uiComponentSkeleton({ ...c, x: c.x + offsetX })
+          const sk = uiComponentSkeleton({ ...c, x: c.x + offsetX }, i18nT)
           if (sk) skeletons.push(sk)
         }
       } else {
@@ -491,7 +503,7 @@ function BoardAIPanel({ boardId, api, disabled, open: openProp, onOpenChange, ha
         }
       } catch (e) {
         if (e instanceof DOMException && e.name === "AbortError") return
-        streamErr = "Generation failed. Please try again in a moment."
+        streamErr = i18nT("boardGenerationFailed")
       } finally {
         setIsStreaming(false)
         setStage(null)
@@ -506,7 +518,7 @@ function BoardAIPanel({ boardId, api, disabled, open: openProp, onOpenChange, ha
       if (finalResult && (hasGraph || hasUI)) {
         void renderGraph(finalResult)
       } else {
-        setError(i18nT("boardAINoResult", { defaultValue: AI_NO_RESULT }))
+        setError(i18nT("boardAINoResult"))
       }
     })()
   }, [prompt, type, detailed, isStreaming, isSubmitting, api, boardId, renderGraph, setOpen, stream, i18nT])
@@ -689,22 +701,22 @@ function BoardAIPanel({ boardId, api, disabled, open: openProp, onOpenChange, ha
           if (res && Array.isArray(res.nodes) && res.nodes.length > 0) {
             void renderGraph(res, { replaceGenId: lg.genId, offsetX: lg.offsetX })
           } else {
-            setRefineError("The AI could not apply that change. Try rephrasing.")
+            setRefineError(i18nT("boardRefineNoApply"))
           }
         })
-        .catch(() => setRefineError("Refine failed. Please try again in a moment."))
+        .catch(() => setRefineError(i18nT("boardRefineFailed")))
     },
-    [api, boardId, makeRequest, renderGraph, isSubmitting],
+    [api, boardId, makeRequest, renderGraph, isSubmitting, i18nT],
   )
 
   const handleRefine = React.useCallback(() => {
     const trimmed = refinePrompt.trim()
     if (!trimmed) {
-      setRefineError("Describe the change you want.")
+      setRefineError(i18nT("boardDescribeChange"))
       return
     }
     runRefine(trimmed)
-  }, [refinePrompt, runRefine])
+  }, [refinePrompt, runRefine, i18nT])
 
   // One-click "go deeper": expand every node into concrete sub-steps and add
   // missing decisions / edge cases. This is the step-by-step depth-building loop.
@@ -875,7 +887,7 @@ function BoardAIPanel({ boardId, api, disabled, open: openProp, onOpenChange, ha
               title={i18nT("clusterAndSummariseTheNotes")}
             >
               {clustering ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
-              {clustering ? i18nT("clustering") : "Cluster"}
+              {clustering ? i18nT("clustering") : i18nT("clusterAction")}
             </Button>
           </div>
 
@@ -883,7 +895,9 @@ function BoardAIPanel({ boardId, api, disabled, open: openProp, onOpenChange, ha
             <div data-board-ai-themes="" className="mb-2 relative rounded-lg bg-agent-muted/50 p-2.5 pl-3.5 before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:rounded-l-lg before:bg-agent before:content-['']">
               <div className="mb-1.5 flex items-center gap-1.5 text-meta font-medium text-agent-ink">
                 <Network className="h-3.5 w-3.5" />
-                {plural(synthesis.clusters.length, "theme")}
+                {synthesis.clusters.length === 1
+                  ? i18nT("themeCountOne")
+                  : i18nT("themeCountMany", { value0: synthesis.clusters.length })}
               </div>
               <ScopeRead kind={synthesis.from} read={synthesis.read} />
               {synthesis.synthesis && (

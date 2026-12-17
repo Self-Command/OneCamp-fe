@@ -79,12 +79,20 @@ export function readBoardCalls(body: unknown): BoardCalls {
 }
 
 /** Where a call was, in words: its conversation's kind. Pure. */
-export function whereOf(ref: ConversationCallRef): string {
-  return ref.kind === "channel" ? "In a channel" : ref.kind === "dm" ? "In a direct message" : "In a group chat"
+export function whereOf(
+  ref: ConversationCallRef,
+  t?: (key: string, options?: { defaultValue?: string }) => string,
+): string {
+  const english = ref.kind === "channel" ? "In a channel" : ref.kind === "dm" ? "In a direct message" : "In a group chat"
+  const key = ref.kind === "channel" ? "callInChannel" : ref.kind === "dm" ? "callInDirectMessage" : "callInGroupChat"
+  return typeof t === "function" ? t(key, { defaultValue: english }) : english
 }
 
 /** How long a call that ended ran ("42 min", "1 h 5 min"), or "" when it didn't say. Pure. */
-export function lengthOf(call: Pick<BoardCall, "startedAt" | "endedAt">): string {
+export function lengthOf(
+  call: Pick<BoardCall, "startedAt" | "endedAt">,
+  t?: (key: string, options?: { defaultValue?: string; value0?: string | number; value1?: string | number }) => string,
+): string {
   const seconds = call.endedAt ? (Date.parse(call.endedAt) - Date.parse(call.startedAt)) / 1000 : NaN
-  return seconds >= 0 ? callLength(seconds) : ""
+  return seconds >= 0 ? callLength(seconds, t) : ""
 }

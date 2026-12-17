@@ -36,6 +36,10 @@ interface BotProfileCopy {
     defaultName: string
 }
 
+type Words = (key: string, options?: { defaultValue?: string }) => string
+const say = (t: Words | undefined, key: string, english: string) =>
+    typeof t === "function" ? t(key, { defaultValue: english }) : english
+
 /** The kind assumed when the server sends nothing, or a kind this build predates. */
 const FALLBACK_KIND: BotKind = "bot"
 
@@ -97,6 +101,57 @@ export const BOT_PROFILE_COPY: Record<BotKind, BotProfileCopy> = {
     },
 }
 
+const BOT_COPY_KEYS: Record<
+    BotKind,
+    { title: string; badge?: string; subtitle: string; bio: string; invite?: string; action: string; defaultName?: string }
+> = {
+    assistant: {
+        title: "botAssistantTitle",
+        subtitle: "botAssistantSubtitle",
+        bio: "botAssistantBio",
+        invite: "botAssistantInvite",
+        action: "botAssistantAction",
+    },
+    agent: {
+        title: "botAgentTitle",
+        badge: "botAgentTitle",
+        subtitle: "botAgentSubtitle",
+        bio: "botAgentBio",
+        action: "botMessageAction",
+        defaultName: "botAgentTitle",
+    },
+    automation: {
+        title: "botAutomationTitle",
+        badge: "botBadge",
+        subtitle: "botAutomationSubtitle",
+        bio: "botAutomationBio",
+        action: "botMessageAction",
+        defaultName: "botAutomationDefaultName",
+    },
+    bridge: {
+        title: "botBridgeTitle",
+        subtitle: "botBridgeSubtitle",
+        bio: "botBridgeBio",
+        action: "botMessageAction",
+    },
+    checkin: {
+        title: "botCheckinTitle",
+        badge: "botBadge",
+        subtitle: "botCheckinSubtitle",
+        bio: "botCheckinBio",
+        action: "botMessageAction",
+        defaultName: "botCheckinDefaultName",
+    },
+    bot: {
+        title: "botGenericTitle",
+        badge: "botBadge",
+        subtitle: "botGenericSubtitle",
+        bio: "botGenericBio",
+        action: "botMessageAction",
+        defaultName: "botGenericTitle",
+    },
+}
+
 /**
  * Whether an AI is behind a bot of this kind: the assistant and agents. The
  * rest relay people (Slack, channel guests) or ask what someone set up
@@ -107,8 +162,8 @@ export function isAIBot(kind: string | null | undefined): boolean {
 }
 
 /** The line under a bot's name in member lists and pickers. */
-export function botSubtitle(kind: string | null | undefined): string {
-    return isAIBot(kind) ? "AI teammate" : botProfileCopy(kind).subtitle
+export function botSubtitle(kind: string | null | undefined, t?: Words): string {
+    return isAIBot(kind) ? say(t, "botAiTeammate", "AI teammate") : botProfileCopy(kind, t).subtitle
 }
 
 function isBotKind(kind: string): kind is BotKind {
@@ -122,13 +177,28 @@ function isBotKind(kind: string): kind is BotKind {
  * automated account, never as the assistant, or a server that learns a new kind
  * before the client does reintroduces the overclaim.
  */
-export function botProfileCopy(kind: string | null | undefined): BotProfileCopy {
-    return kind && isBotKind(kind) ? BOT_PROFILE_COPY[kind] : BOT_PROFILE_COPY[FALLBACK_KIND]
+export function botProfileCopy(kind: string | null | undefined, t?: Words): BotProfileCopy {
+    const key = kind && isBotKind(kind) ? kind : FALLBACK_KIND
+    const copy = BOT_PROFILE_COPY[key]
+    if (typeof t !== "function") return copy
+    const keys = BOT_COPY_KEYS[key]
+    return {
+        title: say(t, keys.title, copy.title),
+        badge: keys.badge ? say(t, keys.badge, copy.badge) : copy.badge,
+        subtitle: say(t, keys.subtitle, copy.subtitle),
+        bio: say(t, keys.bio, copy.bio),
+        invite: keys.invite ? say(t, keys.invite, copy.invite ?? "") : copy.invite,
+        action: say(t, keys.action, copy.action),
+        defaultName: keys.defaultName ? say(t, keys.defaultName, copy.defaultName) : copy.defaultName,
+    }
 }
 
 // One rule for a DM's other on both widths (V-126): a bot, by class, is an agent: its role, never presence, never a call.
 export const AGENT_ROLE = "Acts for you"
 export const AGENT_PEER_LINE = `${AGENT_ROLE} · can do only what you can`
+/** The role line for an agent peer, in the reader's language. */
+export const agentRole = (t?: Words) => say(t, "agentRole", AGENT_ROLE)
+export const agentPeerLine = (t?: Words) => say(t, "agentPeerLine", AGENT_PEER_LINE)
 type Peer = { is_bot?: boolean } | null | undefined
 export const isAgentPeer = (p: Peer) => p?.is_bot === true
 /** A huddle or call only with a known person. */

@@ -2,6 +2,8 @@
 
 /** What a person reads when the AI answered with nothing usable. */
 export const AI_NO_RESULT = "The AI could not produce a result. Try rephrasing."
+export const aiNoResult = (t?: (key: string, options?: { defaultValue?: string }) => string) =>
+  typeof t === "function" ? t("aiNoResult", { defaultValue: AI_NO_RESULT }) : AI_NO_RESULT
 
 /** A theme Cluster found, by the ids of the texts it groups. */
 export type BoardTheme = { theme: string; item_ids: readonly string[] }

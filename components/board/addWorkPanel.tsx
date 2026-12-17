@@ -97,9 +97,6 @@ function WorkRow({ pick, lead, onBoard, drags, onPress }: { pick: WorkPick; lead
   )
 }
 
-/** Where else to look, when a list is empty. */
-const ELSEWHERE = "Search finds the tasks, docs and projects you can open."
-
 export default function AddWorkPanel({ api, onClose, reads }: { api: ExcalidrawImperativeAPI; onClose: () => void; reads: AddWorkReads }) {
     const { t: i18nT } = useTranslation();
   
@@ -142,7 +139,7 @@ export default function AddWorkPanel({ api, onClose, reads }: { api: ExcalidrawI
     if (card) {
       api.updateScene({ appState: { selectedElementIds: { [card.id]: true } } as never, captureUpdate: CAPTURE.NEVER as never })
       jumpToContent(api, card, { animate: true })
-      setSaid(`Went to ${pick.title} on the board`)
+      setSaid(i18nT("wentToItemOnBoard", { value0: pick.title }))
       return
     }
     const s = api.getAppState()
@@ -156,7 +153,7 @@ export default function AddWorkPanel({ api, onClose, reads }: { api: ExcalidrawI
     layCards(api, [{ link: pick.link, kind: pick.kind }], spot)
     // Nothing in view was free: the view goes to the card.
     if (!spot.shown) jumpToCamera(api, scrollToCentre(open, spot))
-    setSaid(`${pick.title} is on the board`)
+    setSaid(i18nT("itemOnBoard", { value0: pick.title }))
   }
 
   const rows = (picks: WorkPick[]) => (
@@ -168,19 +165,20 @@ export default function AddWorkPanel({ api, onClose, reads }: { api: ExcalidrawI
   )
 
   let body: React.ReactNode
+  const elsewhere = i18nT("addWorkSearchHint")
   if (searching) {
-    if (found.failed) body = failed("tasks, docs and projects", found.retry)
-    else if (found.searching) body = waiting("Searching…")
-    else if (found.items.length === 0) body = empty(`Nothing found for “${query.trim()}”`, "Try other words, or pick from a project's open tasks.")
+    if (found.failed) body = failed(i18nT("addWorkSearchSubjects"), found.retry)
+    else if (found.searching) body = waiting(i18nT("searching"))
+    else if (found.items.length === 0) body = empty(i18nT("nothingFoundFor", { value0: query.trim() }), i18nT("addWorkSearchTryOtherWords"))
     else body = rows(found.items)
   } else if (projects.failed) {
-    body = failed("your projects", projects.retry)
+    body = failed(i18nT("yourProjectsLower"), projects.retry)
   } else if (projects.waiting) {
-    body = waiting("Loading your projects…")
+    body = waiting(i18nT("loadingProjectsList"))
   } else if (!project) {
-    body = empty("You aren't in a project yet", ELSEWHERE)
+    body = empty(i18nT("notInProjectYet"), elsewhere)
   } else {
-    const name = project.project_name || "This project"
+    const name = project.project_name || i18nT("thisProject")
     const open = COLUMNS.filter((c) => OPEN.has(c.status))
       .map((c) => ({ label: c.label, picks: tasksIn(tasks.board, c.key).flatMap((t) => workOfTask(t, origin) ?? []) }))
       .filter((c) => c.picks.length > 0)
@@ -204,15 +202,15 @@ export default function AddWorkPanel({ api, onClose, reads }: { api: ExcalidrawI
           </Select>
         </div>
         {tasks.failed ? (
-          failed(`${name}'s tasks`, tasks.retry)
+          failed(i18nT("projectTasksError", { value0: name }), tasks.retry)
         ) : tasks.loading || !tasks.board ? (
-          waiting("Loading tasks…")
+          waiting(i18nT("loadingTasksList"))
         ) : open.length === 0 ? (
-          empty(`${name} has no open tasks`, ELSEWHERE)
+          empty(i18nT("projectHasNoOpenTasks", { value0: name }), elsewhere)
         ) : (
           open.map((c) => (
             <div key={c.label}>
-              <h3 className="px-2.5 pb-1 pt-2.5 text-meta font-[510] text-ink-3">{c.label}</h3>
+              <h3 className="px-2.5 pb-1 pt-2.5 text-meta font-[510] text-ink-3">{i18nT(c.status, { defaultValue: c.label })}</h3>
               {rows(c.picks)}
             </div>
           ))

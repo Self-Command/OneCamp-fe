@@ -67,7 +67,7 @@ export function MobileTopNavigationBarSecond() {
                     }
                     const createKey = createKeys[path[3]]
                     // Sentence case: "New task", not "Create Task".
-                    return createKey ? i18nT(createKey) : `New ${path[3]}`
+                    return createKey ? i18nT(createKey) : i18nT("newNamedItem", { value0: path[3] })
                 }
                 break
             case "meet":

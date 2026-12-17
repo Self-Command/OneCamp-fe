@@ -1,7 +1,7 @@
 "use client"
 import { useTranslation } from "@/lib/utils/i18n";
 
-import { PRESENCE_WORDS, presenceOf } from "@/lib/presence"
+import { presenceOf, presenceWord } from "@/lib/presence"
 import { useDispatch, useSelector } from "react-redux"
 
 import { useFetch, useFetchOnlyOnce } from "@/hooks/useFetch"
@@ -10,7 +10,7 @@ import { useChannelAgents } from "@/components/ai/ChannelAgents"
 import { openChannelDetails } from "@/components/channel/details/openChannelDetails"
 import { GroupedAvatar } from "@/components/groupedAvatar/groupedAvatar"
 import { ShieldCheck } from "@/lib/icons"
-import { AGENT_ROLE, isAgentPeer, mayCallPeer } from "@/lib/botCopy"
+import { agentRole, isAgentPeer, mayCallPeer } from "@/lib/botCopy"
 import { FEATURE_CALLS, useFeature } from "@/hooks/useClientConfig"
 import { lazyPart } from "@/lib/lazy/lazyPart"
 import { userDisplayName } from "@/lib/utils/userDisplayName"
@@ -35,7 +35,13 @@ import type { ConversationKind } from "@/lib/mqtt/conversationAccess"
  * (52px on the sheet, its hairline once the list scrolls).
  */
 
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
+type Words = (key: string, options?: { defaultValue?: string; value0?: string | number }) => string
+
+const say = (t: Words | undefined, key: string, english: string, values: { value0?: string | number } = {}) =>
+    typeof t === "function" ? t(key, { defaultValue: english, ...values }) : english
+
+const countWords = (n: number, oneKey: string, manyKey: string, one: string, many: string, t?: Words) =>
+    n === 1 ? say(t, oneKey, `1 ${one}`, { value0: n }) : say(t, manyKey, `${n} ${many}`, { value0: n })
 
 function TitleButton({ title, subtitle, onClick, label }: { title: React.ReactNode; subtitle?: React.ReactNode; onClick: () => void; label: string }) {
     return (
@@ -63,7 +69,12 @@ function ChannelTitle({ id }: { id: string }) {
     const agents = useChannelAgents(id, !!ch?.ch_is_member)
     const name = sidebarName || ch?.ch_name || ""
     const members = ch?.ch_member_count ?? 0
-    const subtitle = ch ? [plural(members, "member"), agents.length ? plural(agents.length, "agent") : ""].filter(Boolean).join(" · ") : undefined
+    const subtitle = ch
+        ? [
+              countWords(members, "memberCountOne", "memberCountMany", "member", "members", i18nT),
+              agents.length ? countWords(agents.length, "agentCountOne", "agentCountMany", "agent", "agents", i18nT) : "",
+          ].filter(Boolean).join(" · ")
+        : undefined
     return (
         <TitleButton
             label={i18nT("details2", { value0: (name || i18nT("details2Channel")) })}
@@ -94,9 +105,9 @@ function DmTitle({ id }: { id: string }) {
     const subtitle = isAgentPeer(person) ? (
         <span className="inline-flex items-center gap-1 text-agent-ink">
             <ShieldCheck className="size-3 shrink-0" aria-hidden="true" />
-            {AGENT_ROLE}
+            {agentRole(i18nT)}
         </span>
-    ) : said || (person || loaded ? PRESENCE_WORDS[presenceOf(state, person)] : undefined)
+    ) : said || (person || loaded ? presenceWord(presenceOf(state, person), i18nT) : undefined)
     return (
         <TitleButton
             label={i18nT("profile2", { value0: (name || i18nT("profile2Person")) })}
@@ -127,7 +138,7 @@ function GroupTitle({ id }: { id: string }) {
                     <span className="truncate">{names}</span>
                 </>
             }
-            subtitle={people.length ? plural(people.length, "person", "people") : undefined}
+            subtitle={people.length ? countWords(people.length, "personCountOne", "personCountMany", "person", "people", i18nT) : undefined}
         />
     )
 }

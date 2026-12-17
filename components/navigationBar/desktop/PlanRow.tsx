@@ -40,18 +40,22 @@ function usePlanRow(): null | "waiting" | { label: string; go: () => void; body:
   if (p.failed || (p.known && !p.plan)) return null
   if (!p.known || !p.plan) return "waiting"
   const limited = p.limit > 0
-  const { words, near, ratio } = seatWords(p.used, p.limit)
-  const seats = !limited ? "unlimited people" : near ? words : `${words} people`
+  const { words, near, ratio } = seatWords(p.used, p.limit, i18nT)
+  const seats = !limited
+    ? i18nT("unlimitedPeople")
+    : near
+      ? words
+      : i18nT("peopleCount", { value0: words })
   const tone = seatTone(p.used, p.limit)
   const url = limited ? p.upgradeUrl : undefined
-  const cta = url ? removeLimit(p.limit) : ""
+  const cta = url ? removeLimit(p.limit, i18nT) : ""
   return {
-    label: i18nT("plan", { value0: (planName(p.plan)), value1: (seats), value2: (cta ? ` ${cta}` : "") }),
+    label: i18nT("plan", { value0: planName(p.plan, i18nT), value1: seats, value2: cta ? ` ${cta}` : "" }),
     go: () => (url ? window.open(url, "_blank", "noopener,noreferrer") : router.push("/app/admin?tab=users")),
     body: (
       <>
         <span className="text-ui-sm font-medium tabular-nums">
-          {planName(p.plan)} · {seats}
+          {planName(p.plan, i18nT)} · {seats}
         </span>
         {limited && (
           <span data-plan-track="" data-tone={tone} className="relative block h-1 overflow-hidden rounded-full bg-press" aria-hidden="true">

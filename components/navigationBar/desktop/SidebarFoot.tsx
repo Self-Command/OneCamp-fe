@@ -41,13 +41,22 @@ export function useOwnStatus(userUUID: string | undefined) {
   return active ? { emoji: native, text: active.status_user_emoji_desc || "" } : null
 }
 
+type FocusWords = (
+  key: string,
+  options?: { defaultValue?: string; value0?: string | number; value1?: string | number },
+) => string
+
 /** Minutes left as a person says it: "38 min", "1 h 20 min". Pure. */
-export function minutesLeft(until: Date, now: number): string {
+export function minutesLeft(until: Date, now: number, t?: FocusWords): string {
   const m = Math.max(0, Math.round((until.getTime() - now) / 60_000))
-  if (m < 60) return `${m} min`
+  const say = (key: string, english: string, values: { value0: number; value1?: number }) =>
+    typeof t === "function" ? t(key, { defaultValue: english, ...values }) : english
+  if (m < 60) return say("focusMinutesLeft", `${m} min`, { value0: m })
   const h = Math.floor(m / 60)
   const r = m % 60
-  return r ? `${h} h ${r} min` : `${h} h`
+  return r
+    ? say("focusHoursMinutesLeft", `${h} h ${r} min`, { value0: h, value1: r })
+    : say("focusHoursLeft", `${h} h`, { value0: h })
 }
 
 
@@ -144,7 +153,7 @@ export const SidebarFoot = memo(function SidebarFoot() {
 
   const inFocus = !!focus.focusUntil
   const fraction = focusProgress(focus.focusStart, focus.focusUntil, now)
-  const left = focus.focusUntil ? minutesLeft(focus.focusUntil, now) : ""
+  const left = focus.focusUntil ? minutesLeft(focus.focusUntil, now, i18nT) : ""
   const pctLeft = Math.round((1 - fraction) * 100)
   const away = info?.status === "away"
 

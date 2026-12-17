@@ -115,7 +115,15 @@ export default function BoardCamera({ api, host, guest = false, cursors }: { api
   const { canGoBack, back } = useCameraBack(api)
   const drawn = useDrawn(api)
 
-  React.useEffect(() => showPageKeys(CAMERA_KEYS), [])
+  React.useEffect(() => {
+    showPageKeys({
+      title: i18nT("whiteboard", { defaultValue: CAMERA_KEYS.title }),
+      rows: CAMERA_KEYS.rows.map((row, index) => ({
+        ...row,
+        does: i18nT(index === 0 ? "fitBoard" : "fitSelection", { defaultValue: row.does }),
+      })),
+    })
+  }, [i18nT])
 
   React.useEffect(() => {
     if (!host) return

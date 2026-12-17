@@ -413,7 +413,7 @@ const Sidebar = memo(function SideNav() {
                     {laid && sectionsCode ? (
                         <sectionsCode.LaidSections laid={laid} Section={SidebarSection} open={isFavOpen} setOpen={setIsFavOpen} />
                     ) : (
-                        <SidebarSection title={i18nT("starred")} open={isFavOpen} setOpen={setIsFavOpen} rows={starredRows} cap={5} extras={sectionsCode?.listExtras("Starred", false)} />
+                        <SidebarSection title={i18nT("starred")} open={isFavOpen} setOpen={setIsFavOpen} rows={starredRows} cap={5} extras={sectionsCode?.listExtras("Starred", false, i18nT)} />
                     )}
                     <SidebarSection
                         title={i18nT("projects")}
@@ -435,7 +435,7 @@ const Sidebar = memo(function SideNav() {
                         rows={laid?.channels ?? channelRows}
                         cap={10}
                         invite={i18nT("channelCreate")}
-                        extras={sectionsCode?.listExtras("Channels", !!laid)}
+                        extras={sectionsCode?.listExtras("Channels", !!laid, i18nT)}
                     />
                     <SidebarSection
                         title={i18nT("directMessages")}
@@ -446,7 +446,7 @@ const Sidebar = memo(function SideNav() {
                         rows={laid?.dms ?? dmRows}
                         cap={8}
                         invite={i18nT("messageSomeone")}
-                        extras={sectionsCode?.listExtras("Direct messages", !!laid)}
+                        extras={sectionsCode?.listExtras("Direct messages", !!laid, i18nT)}
                     />
                     {/* The boards the person opened lately (miro-46), with the
                         docs after the conversations, so Starred keeps the top. */}
