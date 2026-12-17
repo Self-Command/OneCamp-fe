@@ -98,7 +98,7 @@ const OtherProfileDialog: React.FC<OtherProfileDialogProps> = ({ dialogOpenState
 
     const isBot = p?.is_bot === true
     const isExternal = isExternalUser(p)
-    const botCopy = botProfileCopy(p?.user_bot_kind)
+    const botCopy = botProfileCopy(p?.user_bot_kind, i18nT)
     const kind: ProfileKind = profileKindOf(p, userUUID, self.data?.data?.user_uuid)
     // By the one name rule; a bot made before bots took their name as
     // user_name has its login handle there, and goes by its full name.
@@ -119,7 +119,7 @@ const OtherProfileDialog: React.FC<OtherProfileDialogProps> = ({ dialogOpenState
         ? () => {
               const media = {
                   attachment_uuid: p.user_profile_object_key,
-                  attachment_file_name: `${name} profile image`,
+                  attachment_file_name: `${name} ${i18nT("profileImageLower")}`,
                   attachment_type: "image",
                   attachment_size: 0,
                   attachment_created_at: new Date().toISOString(),

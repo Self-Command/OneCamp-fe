@@ -103,13 +103,13 @@ const CreateChatMessageDialog: React.FC<updateUserStatusDialogProps> = ({
   // "Create group" for several (it said "Send Message" and "Create Group").
   const renderButtonText = () => {
 
-    if(selectedUser.length > 2) return 'Create group'
+    if(selectedUser.length > 2) return i18nT("createGroup")
 
-    if(selectedUser.length > 1 && !isSelfSelected.current)  return 'Create group'
+    if(selectedUser.length > 1 && !isSelfSelected.current) return i18nT("createGroup")
 
     const one = selectedUser.find((u) => u.user_uuid !== selfProfile.data?.data.user_uuid)
     const first = greetingNameOf(one)
-    return first ? `Message ${first}` : 'Message'
+    return first ? i18nT("messageNamed", { value0: first }) : i18nT("message2")
   }
 
   function closeModal() {

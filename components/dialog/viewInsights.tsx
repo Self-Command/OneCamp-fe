@@ -30,7 +30,11 @@ export type Insights = {
 
 export type InsightsLoad = { state: "loading" } | { state: "ready"; insights: Insights } | { state: "failed"; retry(): void }
 
-const plural = (n: number, one: string, many: string) => `${n.toLocaleString()} ${n === 1 ? one : many}`
+const viewsWords = (n: number, t: (key: string, options?: { defaultValue?: string; value0?: string | number }) => string) =>
+  t(n === 1 ? "viewCountOne" : "viewCountMany", {
+    defaultValue: `${n.toLocaleString()} ${n === 1 ? "view" : "views"}`,
+    value0: n.toLocaleString(),
+  })
 
 const QUIET_LINK = "rounded-sm text-xs font-[510] text-ink-2 underline decoration-line-3 underline-offset-2 hover:text-ink hover:decoration-current focus-visible:focus-halo"
 
@@ -80,13 +84,13 @@ export function InsightsStrip({ load, hue }: { load: InsightsLoad; hue?: CampHue
           <div>
             <dt className="text-xs text-ink-2">{i18nT("members")}</dt>
             <dd className="text-title-3 font-semibold tabular-nums text-foreground">{i.members.toLocaleString()}</dd>
-            <dd className="text-xs text-ink-3">{plural(i.member_views, "view", "views")}</dd>
+            <dd className="text-xs text-ink-3">{viewsWords(i.member_views, i18nT)}</dd>
           </div>
           {i.page_views > 0 && (
             <div>
               <dt className="text-xs text-ink-2">{i18nT("pageVisitors")}</dt>
               <dd className="text-title-3 font-semibold tabular-nums text-foreground">{i.visitor_days.toLocaleString()}</dd>
-              <dd className="text-xs text-ink-3">{plural(i.page_views, "view", "views")}</dd>
+              <dd className="text-xs text-ink-3">{viewsWords(i.page_views, i18nT)}</dd>
             </div>
           )}
         </dl>

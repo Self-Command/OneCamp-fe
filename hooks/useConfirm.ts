@@ -16,6 +16,11 @@ import type { ConfirmIcon } from "@/components/dialog/confirmAlertDialog"
 interface ConfirmOptions {
   title: string
   description: string
+  titleKey?: string
+  titleParams?: Record<string, string | number>
+  descriptionKey?: string
+  confirmTextKey?: string
+  cancelTextKey?: string
   confirmText?: string
   /**
    * The safe button's words, when "Cancel" would be ambiguous: a confirm whose
@@ -51,6 +56,11 @@ export function confirmAction(opts: ConfirmOptions) {
     data: {
       title: opts.title,
       description: opts.description,
+      titleKey: opts.titleKey,
+      titleParams: opts.titleParams,
+      descriptionKey: opts.descriptionKey,
+      confirmTextKey: opts.confirmTextKey,
+      cancelTextKey: opts.cancelTextKey,
       confirmText: opts.confirmText || "Confirm",
       cancelText: opts.cancelText,
       destructive: opts.destructive === true,

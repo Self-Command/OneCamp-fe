@@ -17,7 +17,8 @@ import {Label} from "@/components/ui/label";
 import {Input} from "@/components/ui/input";
 import {usePost} from "@/hooks/usePost";
 import {GetEndpointUrl, PostEndpointUrl} from "@/services/endPoints";
-import {useEffect, useState} from "react";
+import {useEffect, useMemo, useState} from "react";
+import type {Resolver} from "react-hook-form";
 import {useFetch} from "@/hooks/useFetch";
 import { useTeamNameCheck } from "@/components/dialog/useTeamNameCheck";
 import { TeamNameStatus } from "@/components/dialog/teamNameStatus";
@@ -25,14 +26,9 @@ import { TeamNameStatus } from "@/components/dialog/teamNameStatus";
 import {TeamInfoRawInterface} from "@/types/team";
 import {useDispatch} from "react-redux";
 import {updateUserTeamList} from "@/store/slice/userSlice";
-import { nameSchema } from "@/lib/validation/names";
+import { nameSchema, translatedNameProblemText } from "@/lib/validation/names";
 
-const createTeamFormSchema = z.object({
-    team_name: nameSchema("workspace", "Team name"),
-    team_uuid: z.string(),
-});
-
-type UpdateTeamFormValues = z.infer<typeof createTeamFormSchema>;
+type UpdateTeamFormValues = { team_name: string; team_uuid: string };
 
 interface EditTeamDialogProps {
     dialogOpenState: boolean;
@@ -48,6 +44,13 @@ const EditTeamNameDialog: React.FC<EditTeamDialogProps> = ({
       const { t: i18nT } = useTranslation();
     
     const teamInfo = useFetch<TeamInfoRawInterface>(`${teamId ? GetEndpointUrl.GetTeamInfo+'/'+teamId : ''}`);
+    const resolver = useMemo<Resolver<UpdateTeamFormValues>>(
+        () => zodResolver(z.object({
+            team_name: nameSchema("workspace", i18nT("teamName2"), translatedNameProblemText(i18nT)),
+            team_uuid: z.string(),
+        })),
+        [i18nT],
+    );
     const [originalTeamName, setOriginalTeamName] = useState(''); // Track original name
 
     const {
@@ -57,7 +60,7 @@ const EditTeamNameDialog: React.FC<EditTeamDialogProps> = ({
         watch,
         formState: { isValid },
     } = useForm<UpdateTeamFormValues>({
-        resolver: zodResolver(createTeamFormSchema),
+        resolver,
         mode: "onChange",
         defaultValues: {
             team_name: "",

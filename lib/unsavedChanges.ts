@@ -104,7 +104,19 @@ export const unsavedAll = () => [...unsaved.values()]
  * components/ui/unsavedGuard; DESIGN-REVIEWER-4, 9 Dec 2026).
  */
 export function discardAsk(what: string, onConfirm: () => void) {
-  return { title: `Discard your unsaved ${what}?`, description: "There's no other copy.", confirmText: "Discard", cancelText: "Keep editing", destructive: true, onConfirm }
+  return {
+    title: `Discard your unsaved ${what}?`,
+    titleKey: "discardUnsavedTitle",
+    titleParams: { value0: what },
+    description: "There's no other copy.",
+    descriptionKey: "discardUnsavedDescription",
+    confirmText: "Discard",
+    confirmTextKey: "discard",
+    cancelText: "Keep editing",
+    cancelTextKey: "keepEditing",
+    destructive: true,
+    onConfirm,
+  }
 }
 
 /**

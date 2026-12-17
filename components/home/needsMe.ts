@@ -255,22 +255,22 @@ export function tasksToNeeds(tasks: TaskInfoInterface[], now: Date, t?: NeedsWor
     .map((t) => ({ t, at: Date.parse(t.task_due_date) }))
     .filter(({ at }) => Number.isFinite(at) && at < endOfDay)
     .sort((a, b) => a.at - b.at)
-    .map(({ t, at }) => {
+    .map(({ t: task, at }) => {
       const overdue = at < startOfDay
       return {
-        id: `task:${t.task_uuid}`,
+        id: `task:${task.task_uuid}`,
         kind: "due" as const,
-        title: t.task_name,
-        status: statusOf(t.task_status),
+        title: task.task_name,
+        status: statusOf(task.task_status),
         due: overdue
           ? say(t, "needsOverdueOn", `Overdue · ${new Date(at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}`, { value0: shortDate(new Date(at), now, t) })
           : say(t, "dueTodayLabel", "Due today"),
         overdue,
-        project: t.task_project?.project_uuid ? { id: t.task_project.project_uuid, name: t.task_project.project_name } : undefined,
-        href: `/app/task/${t.task_uuid}`,
-        taskUuid: t.task_uuid,
-        projectUuid: t.task_project?.project_uuid,
-        statusValue: t.task_custom_status || t.task_status,
+        project: task.task_project?.project_uuid ? { id: task.task_project.project_uuid, name: task.task_project.project_name } : undefined,
+        href: `/app/task/${task.task_uuid}`,
+        taskUuid: task.task_uuid,
+        projectUuid: task.task_project?.project_uuid,
+        statusValue: task.task_custom_status || task.task_status,
       }
     })
 }

@@ -29,6 +29,8 @@ import type { PlanLinks } from "@/types/plan"
 
 const EMAIL = /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]{2,}$/
 
+type InviteWord = (key: string, options?: { defaultValue?: string; value0?: string | number }) => string
+
 export type ChipKind = "ok" | "invalid" | "known"
 export interface InviteChip {
   email: string
@@ -41,24 +43,35 @@ export interface InviteChip {
  * Addresses from whatever was typed or pasted: split on commas, semicolons,
  * spaces and newlines, lower-cased, each once, with its kind. Pure.
  */
-export function parseAddresses(text: string, known: ReadonlySet<string> = new Set(), already: readonly string[] = []): InviteChip[] {
+export function parseAddresses(text: string, known: ReadonlySet<string> = new Set(), already: readonly string[] = [], t?: InviteWord): InviteChip[] {
   const seen = new Set(already.map((a) => a.toLowerCase()))
   const out: InviteChip[] = []
   for (const raw of text.split(/[\s,;]+/)) {
     const email = raw.trim().replace(/^<|>$/g, "").toLowerCase()
     if (!email || seen.has(email)) continue
     seen.add(email)
-    if (!EMAIL.test(email)) out.push({ email, kind: "invalid", reason: "That isn't an email address." })
-    else if (known.has(email)) out.push({ email, kind: "known", reason: "Already invited. Resend it from Admin, Invitations." })
+    if (!EMAIL.test(email)) {
+      out.push({ email, kind: "invalid", reason: t ? t("inviteNotEmail", { defaultValue: "That isn't an email address." }) : "That isn't an email address." })
+    } else if (known.has(email)) {
+      out.push({
+        email,
+        kind: "known",
+        reason: t ? t("inviteAlreadyKnown", { defaultValue: "Already invited. Resend it from Admin, Invitations." }) : "Already invited. Resend it from Admin, Invitations.",
+      })
+    }
     else out.push({ email, kind: "ok" })
   }
   return out
 }
 
 /** What is wrong with the addresses that aren't email addresses, and what to do. Pure. */
-function invalidLine(emails: string[]): string {
-  if (emails.length === 1) return `“${emails[0]}” isn't an email address, so it won't be sent. Fix it or remove it.`
-  return `${emails.length} of these aren't email addresses, so they won't be sent. Fix or remove them.`
+function invalidLine(emails: string[], t?: InviteWord): string {
+  if (emails.length === 1) {
+    const english = `“${emails[0]}” isn't an email address, so it won't be sent. Fix it or remove it.`
+    return t ? t("inviteInvalidOne", { defaultValue: english, value0: emails[0] }) : english
+  }
+  const english = `${emails.length} of these aren't email addresses, so they won't be sent. Fix or remove them.`
+  return t ? t("inviteInvalidMany", { defaultValue: english, value0: emails.length }) : english
 }
 
 function Face({ email }: { email: string }) {
@@ -102,10 +115,11 @@ export interface InviteFormProps {
   doneLabel?: string
 }
 
-export function InviteForm({ asAdmin, emailOn = true, seats, known, name = "email", onCreated, onClose, header, again, noCancel, footerTo, doneLabel = "Done" }: InviteFormProps) {
+export function InviteForm({ asAdmin, emailOn = true, seats, known, name = "email", onCreated, onClose, header, again, noCancel, footerTo, doneLabel }: InviteFormProps) {
     const { t: i18nT } = useTranslation();
   
   const formId = useId()
+  const doneText = doneLabel ?? i18nT("done")
   // The actions sit in a DialogFooter either way. Given an overlay's footer,
   // it goes there without a box of its own (`contents`), so its buttons join
   // that footer's row; else it is the form's own footer.
@@ -133,7 +147,7 @@ export function InviteForm({ asAdmin, emailOn = true, seats, known, name = "emai
   const knownSet = useMemo(() => known ?? new Set<string>(), [known])
 
   const add = (text: string) => {
-    const next = parseAddresses(text, knownSet, chips.map((c) => c.email))
+    const next = parseAddresses(text, knownSet, chips.map((c) => c.email), i18nT)
     if (next.length) setChips((prev) => [...prev, ...next])
     setRefusal("")
     setSelected(false)
@@ -141,8 +155,8 @@ export function InviteForm({ asAdmin, emailOn = true, seats, known, name = "emai
 
   // What Send would send: the chips, and whatever is still in the field.
   const pending = useMemo(
-    () => [...chips, ...parseAddresses(draft, knownSet, chips.map((c) => c.email))],
-    [chips, draft, knownSet],
+    () => [...chips, ...parseAddresses(draft, knownSet, chips.map((c) => c.email), i18nT)],
+    [chips, draft, knownSet, i18nT],
   )
   const sendable = pending.filter((c) => c.kind === "ok")
   const invalid = pending.filter((c) => c.kind === "invalid")
@@ -230,7 +244,7 @@ export function InviteForm({ asAdmin, emailOn = true, seats, known, name = "emai
                 {i18nT("inviteAnother")}</Button>
             )}
             <Button type="button" onClick={onClose}>
-              {doneLabel}
+              {doneText}
             </Button>
           </DialogFooter>,
         )}
@@ -241,8 +255,8 @@ export function InviteForm({ asAdmin, emailOn = true, seats, known, name = "emai
   if (results) {
     return (
       <>
-        {header({ done: !sending, summary: resultSummary(results) })}
-        {!emailOn && results.some((r) => r.state === "created") && <p className="text-sm text-ink-2">{unsentLine(false, { admin: asAdmin })}</p>}
+        {header({ done: !sending, summary: resultSummary(results, i18nT) })}
+        {!emailOn && results.some((r) => r.state === "created") && <p className="text-sm text-ink-2">{unsentLine(false, { admin: asAdmin }, i18nT)}</p>}
         <InviteResults results={results} emailOn={emailOn} />
         {/* Once, under the rows, however many met the limit. */}
         {full ? limitNote : null}
@@ -253,7 +267,7 @@ export function InviteForm({ asAdmin, emailOn = true, seats, known, name = "emai
                 {i18nT("inviteMore")}</Button>
             )}
             <Button type="button" onClick={onClose} busy={sending}>
-              {doneLabel}
+              {doneText}
             </Button>
           </DialogFooter>,
         )}
@@ -263,8 +277,8 @@ export function InviteForm({ asAdmin, emailOn = true, seats, known, name = "emai
 
   const count = sendable.length
   const sendLabel = sending
-    ? "Inviting…"
-    : `${inviteVerb(emailOn)} ${count > 1 ? `${count} invitations` : "invitation"}`
+    ? i18nT("invitingShort")
+    : `${inviteVerb(emailOn, i18nT)} ${count > 1 ? i18nT("invitationMany", { value0: count }) : i18nT("invitationOne")}`
 
   return (
     <form id={formId} onSubmit={submit} noValidate>
@@ -329,7 +343,7 @@ export function InviteForm({ asAdmin, emailOn = true, seats, known, name = "emai
           {invalid.length > 0 && (
             <p id={`invite-${name}-invalid`} data-invalid-line="" className="flex items-center gap-1.5 text-xs text-danger-ink">
               <AlertCircle className="size-3.5 shrink-0" aria-hidden="true" />
-              {invalidLine(invalid.map((c) => c.email))}
+              {invalidLine(invalid.map((c) => c.email), i18nT)}
             </p>
           )}
           {seatNote && limitNote}

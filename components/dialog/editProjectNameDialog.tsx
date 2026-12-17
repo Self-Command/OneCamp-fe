@@ -17,20 +17,16 @@ import {Label} from "@/components/ui/label";
 import {Input} from "@/components/ui/input";
 import {usePost} from "@/hooks/usePost";
 import {GetEndpointUrl, PostEndpointUrl} from "@/services/endPoints";
-import {useEffect, useState} from "react";
+import {useEffect, useMemo, useState} from "react";
+import type {Resolver} from "react-hook-form";
 import {useFetch} from "@/hooks/useFetch";
 
 import {ProjectInfoRawInterface} from "@/types/project";
 import {useDispatch} from "react-redux";
 import {updateUserProjectList} from "@/store/slice/userSlice";
-import { nameSchema } from "@/lib/validation/names";
+import { nameSchema, translatedNameProblemText } from "@/lib/validation/names";
 
-const createTeamFormSchema = z.object({
-    project_name: nameSchema("workspace", "Project name"),
-    project_uuid: z.string(),
-});
-
-type UpdateTeamFormValues = z.infer<typeof createTeamFormSchema>;
+type UpdateTeamFormValues = { project_name: string; project_uuid: string };
 
 interface EditTeamDialogProps {
     dialogOpenState: boolean;
@@ -46,6 +42,13 @@ const EditTeamNameDialog: React.FC<EditTeamDialogProps> = ({
       const { t: i18nT } = useTranslation();
     
     const dispatch = useDispatch();
+    const resolver = useMemo<Resolver<UpdateTeamFormValues>>(
+        () => zodResolver(z.object({
+            project_name: nameSchema("workspace", i18nT("projectName2"), translatedNameProblemText(i18nT)),
+            project_uuid: z.string(),
+        })),
+        [i18nT],
+    );
     const projectInfo = useFetch<ProjectInfoRawInterface>(`${projectId ? GetEndpointUrl.GetProjectInfo+'/'+ projectId : ''}`);
     const [originalTeamName, setOriginalTeamName] = useState(''); // Track original name
 
@@ -56,7 +59,7 @@ const EditTeamNameDialog: React.FC<EditTeamDialogProps> = ({
         watch,
         formState: { isValid },
     } = useForm<UpdateTeamFormValues>({
-        resolver: zodResolver(createTeamFormSchema),
+        resolver,
         mode: "onChange",
         defaultValues: {
             project_name: "",

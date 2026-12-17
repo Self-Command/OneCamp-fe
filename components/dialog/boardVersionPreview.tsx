@@ -68,7 +68,7 @@ export function BoardVersionPreview({ boardId, snapshotId }: { boardId: string; 
         svg.removeAttribute("width")
         svg.removeAttribute("height")
         svg.setAttribute("role", "img")
-        svg.setAttribute("aria-label", "The board as it was in this version")
+        svg.setAttribute("aria-label", i18nT("boardVersionPreviewLabel"))
         // Placed by its own classes over the whole frame (its padding keeps it off the edge) and fitted inside it both
         // ways by its viewBox (preserveAspectRatio's default, xMidYMid meet), so a tall version is drawn whole. Fitted
         // to the width alone ("h-auto max-h-full w-full", nothing definite to stop its height), it lost its foot.
@@ -85,7 +85,7 @@ export function BoardVersionPreview({ boardId, snapshotId }: { boardId: string; 
   if (isLoading) return <Skeleton className="aspect-[4/3] w-full rounded-lg" aria-label={i18nT("loadingThisVersion")} />
   // A server without the preview's route yet (a web deployed before its server): news, not a failure, and
   // trying again won't add the route.
-  const notHere = isError && !version ? notOnThisServerYet(apiErrorStatus(isError), isError, "Previewing a version") : undefined
+  const notHere = isError && !version ? notOnThisServerYet(apiErrorStatus(isError), isError, i18nT("previewingAVersion"), i18nT) : undefined
   if (notHere) return <p className={CALM_LINE}>{notHere}</p>
   if ((isError && !version) || drawn === "failed") {
     return <ErrorState compact subject="this version" subjectKey="errorLoadThisVersion" detail={drawn === "failed" ? undefined : refusalReason(isError)} onRetry={() => (drawn === "failed" ? setAttempt((n) => n + 1) : void mutate())} />

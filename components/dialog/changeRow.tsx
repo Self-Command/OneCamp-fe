@@ -15,7 +15,12 @@ export function ChangeRow({ event }: { event: InsightEvent }) {
     const { t: i18nT } = useTranslation();
   
   const when = useRelativeTime(event.at)
-  const who = event.actor_kind === "system" ? "OneCamp" : event.actor_kind === "agent" ? `An agent for ${event.actor || "someone"}` : event.actor || "Someone"
+  const who =
+    event.actor_kind === "system"
+      ? "OneCamp"
+      : event.actor_kind === "agent"
+        ? i18nT("agentForUser", { value0: event.actor || i18nT("someone") })
+        : event.actor || i18nT("someone")
   return (
     <li className="flex flex-col gap-0.5 rounded-md px-2 py-1.5">
       <span className="text-sm text-foreground">{event.summary}</span>

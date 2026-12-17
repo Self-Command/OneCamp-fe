@@ -20,82 +20,82 @@ import axiosInstance from "@/lib/axiosInstance";
 // "Couldn't open …" in a toast and closes the overlay, where next/dynamic threw
 // to the shell's error boundary and took the whole app to its crash screen
 // (lib/lazy/overlayRegistryGuard).
-const CreateChannelDialog = lazyDialog(() => import("@/components/dialog/createChannelDialog").then((m) => m.default), "the new channel form");
-const CreateProjectDialog = lazyDialog(() => import("@/components/dialog/createProjectDialog").then((m) => m.default), "the new project form");
-const CreateTeamDialog = lazyDialog(() => import("@/components/dialog/createTeamDialog").then((m) => m.default), "the new team form");
-const CreateTaskDialog = lazyDialog(() => import("@/components/dialog/createTaskDialog").then((m) => m.default), "the new task form");
-const CreateDocDialog = lazyDialog(() => import("@/components/dialog/createDocDialog").then((m) => m.default), "the new doc form");
-const AskApprovalSheet = lazyDialog(() => import("@/components/work/approvals/AskApprovalSheet").then((m) => m.default), "the approval request");
-const EditProfileDialog = lazyDialog(() => import("@/components/dialog/editProfileDailog").then((m) => m.default), "your profile");
-const OtherProfileDialog = lazyDialog(() => import("@/components/dialog/otherUserProfileDialog").then((m) => m.default), "the profile");
-const UpdateStatusDialog = lazyDialog(() => import("@/components/dialog/updateUserStatusDialog").then((m) => m.default), "your status");
+const CreateChannelDialog = lazyDialog(() => import("@/components/dialog/createChannelDialog").then((m) => m.default), "the new channel form", "overlayNewChannelForm");
+const CreateProjectDialog = lazyDialog(() => import("@/components/dialog/createProjectDialog").then((m) => m.default), "the new project form", "overlayNewProjectForm");
+const CreateTeamDialog = lazyDialog(() => import("@/components/dialog/createTeamDialog").then((m) => m.default), "the new team form", "overlayNewTeamForm");
+const CreateTaskDialog = lazyDialog(() => import("@/components/dialog/createTaskDialog").then((m) => m.default), "the new task form", "overlayNewTaskForm");
+const CreateDocDialog = lazyDialog(() => import("@/components/dialog/createDocDialog").then((m) => m.default), "the new doc form", "overlayNewDocForm");
+const AskApprovalSheet = lazyDialog(() => import("@/components/work/approvals/AskApprovalSheet").then((m) => m.default), "the approval request", "overlayApprovalRequest");
+const EditProfileDialog = lazyDialog(() => import("@/components/dialog/editProfileDailog").then((m) => m.default), "your profile", "overlayYourProfile");
+const OtherProfileDialog = lazyDialog(() => import("@/components/dialog/otherUserProfileDialog").then((m) => m.default), "the profile", "overlayProfile");
+const UpdateStatusDialog = lazyDialog(() => import("@/components/dialog/updateUserStatusDialog").then((m) => m.default), "your status", "overlayYourStatus");
 // V-978: "Couldn't open the confirmation" names it whatever it confirms; warmed when idle.
-const ConfirmAlertDialog = lazyDialog(() => import("@/components/dialog/confirmAlertDialog").then(mod => mod.ConfirmAlertDialog), "the confirmation");
-const DocShareDialog = lazyDialog(() => import("@/components/dialog/docShareDialog").then(mod => mod.DocShareDialog), "the doc's sharing");
-const CreateChatMessageDialog = lazyDialog(() => import("@/components/dialog/createChatMessageDialog").then((m) => m.default), "the new message form");
-const ChannelDetailsSheet = lazyDialog(() => import("@/components/channel/details/channelDetailsSheet").then((m) => m.default), "the channel's details");
-const ChannelCheckInsDialog = lazyDialog(() => import("@/components/dialog/channelCheckInsDialog").then((m) => m.default), "the check-ins");
-const ConversationDetailsSheet = lazyDialog(() => import("@/components/conversation/details/conversationDetailsSheet").then((m) => m.default), "the conversation's details");
-const MediaLightboxDialog = lazyDialog(() => import("@/components/dialog/attachmentLightboxDialog").then(mod => mod.MediaLightboxDialog), "the preview");
-const ForwardMessage = lazyDialog(() => import("@/components/dialog/forwardMessage").then(mod => mod.ForwardMessage), "the forward form");
+const ConfirmAlertDialog = lazyDialog(() => import("@/components/dialog/confirmAlertDialog").then(mod => mod.ConfirmAlertDialog), "the confirmation", "overlayConfirmation");
+const DocShareDialog = lazyDialog(() => import("@/components/dialog/docShareDialog").then(mod => mod.DocShareDialog), "the doc's sharing", "overlayDocSharing");
+const CreateChatMessageDialog = lazyDialog(() => import("@/components/dialog/createChatMessageDialog").then((m) => m.default), "the new message form", "overlayNewMessageForm");
+const ChannelDetailsSheet = lazyDialog(() => import("@/components/channel/details/channelDetailsSheet").then((m) => m.default), "the channel's details", "overlayChannelDetails");
+const ChannelCheckInsDialog = lazyDialog(() => import("@/components/dialog/channelCheckInsDialog").then((m) => m.default), "the check-ins", "overlayCheckIns");
+const ConversationDetailsSheet = lazyDialog(() => import("@/components/conversation/details/conversationDetailsSheet").then((m) => m.default), "the conversation's details", "overlayConversationDetails");
+const MediaLightboxDialog = lazyDialog(() => import("@/components/dialog/attachmentLightboxDialog").then(mod => mod.MediaLightboxDialog), "the preview", "overlayPreview");
+const ForwardMessage = lazyDialog(() => import("@/components/dialog/forwardMessage").then(mod => mod.ForwardMessage), "the forward form", "overlayForwardForm");
 // "Add as a request" (linear-25): every entry point opens this one dialog, loaded with its first opening.
-const AddRequestDialog = lazyDialog(() => import("@/components/customers/AddRequestDialog").then((m) => m.default), "the request form");
-const EditTeamNameDialog = lazyDialog(() => import("@/components/dialog/editTeamNameDialog").then((m) => m.default), "the team's name");
-const EditProjectMemberDialog = lazyDialog(() => import("@/components/dialog/editProjectMembers").then((m) => m.default), "the project's members");
-const EditProjectNameDialog = lazyDialog(() => import("@/components/dialog/editProjectNameDialog").then((m) => m.default), "the project's name");
+const AddRequestDialog = lazyDialog(() => import("@/components/customers/AddRequestDialog").then((m) => m.default), "the request form", "overlayRequestForm");
+const EditTeamNameDialog = lazyDialog(() => import("@/components/dialog/editTeamNameDialog").then((m) => m.default), "the team's name", "overlayTeamName");
+const EditProjectMemberDialog = lazyDialog(() => import("@/components/dialog/editProjectMembers").then((m) => m.default), "the project's members", "overlayProjectMembers");
+const EditProjectNameDialog = lazyDialog(() => import("@/components/dialog/editProjectNameDialog").then((m) => m.default), "the project's name", "overlayProjectName");
 // It reads its own state from the slice; onClose is for when its code can't come.
-const RecordingPlayerDialog = lazyDialog<{ onClose: () => void }>(() => import("@/components/dialog/RecordingPlayerDialog").then(mod => mod.RecordingPlayerDialog), "the recording");
-const UpdateDocTitleDialog = lazyDialog(() => import("@/components/dialog/updateDocTitleDialog").then((m) => m.default), "the doc's title");
-const AdminTeamMembersDialog = lazyDialog(() => import("@/components/dialog/adminTeamMembersDialog").then((m) => m.default), "the team's members");
-const AddInvitationDialog = lazyDialog(() => import("@/components/admin/AddInvitationDialog").then(mod => mod.AddInvitationDialog), "the invitation form");
-const CreateCalendarEventDialog = lazyDialog(() => import("@/components/calendar/createCalendarEventDialog").then(mod => mod.CreateCalendarEventDialog), "the new event form");
-const BoardVersionHistoryDialog = lazyDialog(() => import("@/components/dialog/boardVersionHistoryDialog").then((m) => m.default), "the board's history");
-const BoardShareDialog = lazyDialog(() => import("@/components/dialog/boardShareDialog").then(mod => mod.BoardShareDialog), "the board's sharing");
-const BoardViewersDialog = lazyDialog(() => import("@/components/dialog/boardViewersDialog").then((m) => m.default), "the board's viewers");
-const DocViewersDialog = lazyDialog(() => import("@/components/dialog/docViewersDialog").then((m) => m.default), "the doc's viewers");
+const RecordingPlayerDialog = lazyDialog<{ onClose: () => void }>(() => import("@/components/dialog/RecordingPlayerDialog").then(mod => mod.RecordingPlayerDialog), "the recording", "overlayRecording");
+const UpdateDocTitleDialog = lazyDialog(() => import("@/components/dialog/updateDocTitleDialog").then((m) => m.default), "the doc's title", "overlayDocTitle");
+const AdminTeamMembersDialog = lazyDialog(() => import("@/components/dialog/adminTeamMembersDialog").then((m) => m.default), "the team's members", "overlayTeamMembers");
+const AddInvitationDialog = lazyDialog(() => import("@/components/admin/AddInvitationDialog").then(mod => mod.AddInvitationDialog), "the invitation form", "overlayInvitationForm");
+const CreateCalendarEventDialog = lazyDialog(() => import("@/components/calendar/createCalendarEventDialog").then(mod => mod.CreateCalendarEventDialog), "the new event form", "overlayNewEventForm");
+const BoardVersionHistoryDialog = lazyDialog(() => import("@/components/dialog/boardVersionHistoryDialog").then((m) => m.default), "the board's history", "overlayBoardHistory");
+const BoardShareDialog = lazyDialog(() => import("@/components/dialog/boardShareDialog").then(mod => mod.BoardShareDialog), "the board's sharing", "overlayBoardSharing");
+const BoardViewersDialog = lazyDialog(() => import("@/components/dialog/boardViewersDialog").then((m) => m.default), "the board's viewers", "overlayBoardViewers");
+const DocViewersDialog = lazyDialog(() => import("@/components/dialog/docViewersDialog").then((m) => m.default), "the doc's viewers", "overlayDocViewers");
 // A hint inside the new task form, not an overlay: a lazy part, which draws nothing when its code can't come.
 const TaskNameSuggestion = lazyPart(() => import("@/components/ai/TaskNameSuggestion").then((m) => m.TaskNameSuggestion)).Part;
-const ExtractTasksDialog = lazyDialog(() => import("@/components/ai/ExtractTasksDialog").then((m) => m.default), "the task finder");
+const ExtractTasksDialog = lazyDialog(() => import("@/components/ai/ExtractTasksDialog").then((m) => m.default), "the task finder", "overlayTaskFinder");
 
 // Admin card dialogs
-const WebhookCreateDialog = lazyDialog(() => import("@/components/admin/WebhookCreateDialog").then((m) => m.default), "the new webhook form");
-const WebhookEditDialog = lazyDialog(() => import("@/components/admin/WebhookEditDialog").then((m) => m.default), "the webhook");
-const WebhookDeleteDialog = lazyDialog(() => import("@/components/admin/WebhookDeleteDialog").then((m) => m.default), "the webhook's delete confirmation");
-const GitHubDisconnectDialog = lazyDialog(() => import("@/components/admin/GitHubDisconnectDialog").then((m) => m.default), "the disconnect confirmation");
-const GitHubUnlinkDialog = lazyDialog(() => import("@/components/admin/GitHubUnlinkDialog").then((m) => m.default), "the unlink confirmation");
-const ArchiveEditPolicyDialog = lazyDialog(() => import("@/components/admin/ArchiveEditPolicyDialog").then((m) => m.default), "the archive rule");
-const ArchiveRunJobDialog = lazyDialog(() => import("@/components/admin/ArchiveRunJobDialog").then((m) => m.default), "the archive run");
-const ArchiveRestoreDialog = lazyDialog(() => import("@/components/admin/ArchiveRestoreDialog").then((m) => m.default), "the restore form");
-const GitHubIssueSearchDialog = lazyDialog(() => import("@/components/task/GitHubIssueSearchDialog").then((m) => m.default), "the GitHub issue search");
-const CreateBranchDialog = lazyDialog(() => import("@/components/task/CreateBranchDialog").then((m) => m.default), "the new branch form");
+const WebhookCreateDialog = lazyDialog(() => import("@/components/admin/WebhookCreateDialog").then((m) => m.default), "the new webhook form", "overlayNewWebhookForm");
+const WebhookEditDialog = lazyDialog(() => import("@/components/admin/WebhookEditDialog").then((m) => m.default), "the webhook", "overlayWebhook");
+const WebhookDeleteDialog = lazyDialog(() => import("@/components/admin/WebhookDeleteDialog").then((m) => m.default), "the webhook's delete confirmation", "overlayWebhookDeleteConfirmation");
+const GitHubDisconnectDialog = lazyDialog(() => import("@/components/admin/GitHubDisconnectDialog").then((m) => m.default), "the disconnect confirmation", "overlayDisconnectConfirmation");
+const GitHubUnlinkDialog = lazyDialog(() => import("@/components/admin/GitHubUnlinkDialog").then((m) => m.default), "the unlink confirmation", "overlayUnlinkConfirmation");
+const ArchiveEditPolicyDialog = lazyDialog(() => import("@/components/admin/ArchiveEditPolicyDialog").then((m) => m.default), "the archive rule", "overlayArchiveRule");
+const ArchiveRunJobDialog = lazyDialog(() => import("@/components/admin/ArchiveRunJobDialog").then((m) => m.default), "the archive run", "overlayArchiveRun");
+const ArchiveRestoreDialog = lazyDialog(() => import("@/components/admin/ArchiveRestoreDialog").then((m) => m.default), "the restore form", "overlayRestoreForm");
+const GitHubIssueSearchDialog = lazyDialog(() => import("@/components/task/GitHubIssueSearchDialog").then((m) => m.default), "the GitHub issue search", "overlayGitHubIssueSearch");
+const CreateBranchDialog = lazyDialog(() => import("@/components/task/CreateBranchDialog").then((m) => m.default), "the new branch form", "overlayNewBranchForm");
 
 
 // Drawers
-const OrgDrawer = lazyDialog(() => import("@/components/drawers/orgDrawer").then(mod => mod.OrgDrawer), "the workspace menu");
-const TaskDrawer = lazyDialog(() => import("@/components/drawers/taskDrawer").then(mod => mod.TaskDrawer), "the task's options");
-const ChannelOptionsDrawer = lazyDialog(() => import("@/components/drawers/channelOptionsDrawer").then(mod => mod.ChannelOptionsDrawer), "the channel's options");
-const ChatOptionsDrawer = lazyDialog(() => import("@/components/drawers/chatOptionsDrawer").then(mod => mod.ChatOptionsDrawer), "the chat's options");
-const GroupChatOptionsDrawer = lazyDialog(() => import("@/components/drawers/groupChatOptionsDrawer").then(mod => mod.GroupChatOptionsDrawer), "the group's options");
-const DocOptionsDrawer = lazyDialog(() => import("@/components/drawers/docOptionsDrawer").then(mod => mod.DocOptionsDrawer), "the doc's options");
-const EmojiPickerDrawer = lazyDialog(() => import("@/components/drawers/emojiPickerDrawer").then(mod => mod.EmojiPickerDrawer), "the emoji picker");
-const TaskFilterDrawer = lazyDialog(() => import("@/components/drawers/taskFilterDrawer").then(mod => mod.TaskFilterDrawer), "the task filters");
-const ProjectTaskFilterDrawer = lazyDialog(() => import("@/components/drawers/projectTaskFilterDrawer").then(mod => mod.ProjectTaskFilterDrawer), "the project's filters");
-const TeamOptionsDrawer = lazyDialog(() => import("@/components/drawers/teamOptionsDrawer").then(mod => mod.TeamOptionsDrawer), "the team's options");
-const MyTaskOptionsDrawer = lazyDialog(() => import("@/components/drawers/myTaskOptionsDrawer").then(mod => mod.MyTaskOptionsDrawer), "your tasks' options");
-const CalendarOptionsDrawer = lazyDialog(() => import("@/components/drawers/calendarOptionsDrawer").then(mod => mod.CalendarOptionsDrawer), "the calendar's options");
+const OrgDrawer = lazyDialog(() => import("@/components/drawers/orgDrawer").then(mod => mod.OrgDrawer), "the workspace menu", "overlayWorkspaceMenu");
+const TaskDrawer = lazyDialog(() => import("@/components/drawers/taskDrawer").then(mod => mod.TaskDrawer), "the task's options", "overlayTaskOptions");
+const ChannelOptionsDrawer = lazyDialog(() => import("@/components/drawers/channelOptionsDrawer").then(mod => mod.ChannelOptionsDrawer), "the channel's options", "overlayChannelOptions");
+const ChatOptionsDrawer = lazyDialog(() => import("@/components/drawers/chatOptionsDrawer").then(mod => mod.ChatOptionsDrawer), "the chat's options", "overlayChatOptions");
+const GroupChatOptionsDrawer = lazyDialog(() => import("@/components/drawers/groupChatOptionsDrawer").then(mod => mod.GroupChatOptionsDrawer), "the group's options", "overlayGroupOptions");
+const DocOptionsDrawer = lazyDialog(() => import("@/components/drawers/docOptionsDrawer").then(mod => mod.DocOptionsDrawer), "the doc's options", "overlayDocOptions");
+const EmojiPickerDrawer = lazyDialog(() => import("@/components/drawers/emojiPickerDrawer").then(mod => mod.EmojiPickerDrawer), "the emoji picker", "overlayEmojiPicker");
+const TaskFilterDrawer = lazyDialog(() => import("@/components/drawers/taskFilterDrawer").then(mod => mod.TaskFilterDrawer), "the task filters", "overlayTaskFilters");
+const ProjectTaskFilterDrawer = lazyDialog(() => import("@/components/drawers/projectTaskFilterDrawer").then(mod => mod.ProjectTaskFilterDrawer), "the project's filters", "overlayProjectFilters");
+const TeamOptionsDrawer = lazyDialog(() => import("@/components/drawers/teamOptionsDrawer").then(mod => mod.TeamOptionsDrawer), "the team's options", "overlayTeamOptions");
+const MyTaskOptionsDrawer = lazyDialog(() => import("@/components/drawers/myTaskOptionsDrawer").then(mod => mod.MyTaskOptionsDrawer), "your tasks' options", "overlayYourTaskOptions");
+const CalendarOptionsDrawer = lazyDialog(() => import("@/components/drawers/calendarOptionsDrawer").then(mod => mod.CalendarOptionsDrawer), "the calendar's options", "overlayCalendarOptions");
 
 
 // Mobile Long Press Drawers
-const ChannelMessageLongPressDrawer = lazyDialog(() => import("@/components/drawers/channelMessageLongPressDrawer").then(mod => mod.ChannelMessageLongPressDrawer), "the message's actions");
-const ChatMessageLongPressDrawer = lazyDialog(() => import("@/components/drawers/chatMessageLongPressDrawer").then(mod => mod.ChatMessageLongPressDrawer), "the message's actions");
-const GroupChatMessageLongPressDrawer = lazyDialog(() => import("@/components/drawers/groupChatMessageLongPressDrawer").then(mod => mod.GroupChatMessageLongPressDrawer), "the message's actions");
-const PostMessageLongPressDrawer = lazyDialog(() => import("@/components/drawers/postMessageLongPressDrawer").then(mod => mod.PostMessageLongPressDrawer), "the post's actions");
-const DmChatMessageLongPressDrawer = lazyDialog(() => import("@/components/drawers/dmChatMessageLongPressDrawer").then(mod => mod.DmChatMessageLongPressDrawer), "the message's actions");
-const DmGroupChatMessageLongPressDrawer = lazyDialog(() => import("@/components/drawers/dmGroupChatMessageLongPressDrawer").then(mod => mod.DmGroupChatMessageLongPressDrawer), "the message's actions");
-const PostCommentLongPressDrawer = lazyDialog(() => import("@/components/drawers/postCommentMessageLongPressDrawer").then(mod => mod.PostCommentMessageLongPressDrawer), "the comment's actions");
-const DmChatCommentLongPressDrawer = lazyDialog(() => import("@/components/drawers/dmChatCommentMessageLongPressDrawer").then(mod => mod.DmChatCommentMessageLongPressDrawer), "the comment's actions");
-const DocCommentLongPressDrawer = lazyDialog(() => import("@/components/drawers/docCommentMessageLongPressDrawer").then(mod => mod.DocCommentMessageLongPressDrawer), "the comment's actions");
-const ProjectLongPressDrawer = lazyDialog(() => import("@/components/drawers/projectLongPressDrawer").then(mod => mod.ProjectLongPressDrawer), "the project's actions");
+const ChannelMessageLongPressDrawer = lazyDialog(() => import("@/components/drawers/channelMessageLongPressDrawer").then(mod => mod.ChannelMessageLongPressDrawer), "the message's actions", "overlayMessageActions");
+const ChatMessageLongPressDrawer = lazyDialog(() => import("@/components/drawers/chatMessageLongPressDrawer").then(mod => mod.ChatMessageLongPressDrawer), "the message's actions", "overlayMessageActions");
+const GroupChatMessageLongPressDrawer = lazyDialog(() => import("@/components/drawers/groupChatMessageLongPressDrawer").then(mod => mod.GroupChatMessageLongPressDrawer), "the message's actions", "overlayMessageActions");
+const PostMessageLongPressDrawer = lazyDialog(() => import("@/components/drawers/postMessageLongPressDrawer").then(mod => mod.PostMessageLongPressDrawer), "the post's actions", "overlayPostActions");
+const DmChatMessageLongPressDrawer = lazyDialog(() => import("@/components/drawers/dmChatMessageLongPressDrawer").then(mod => mod.DmChatMessageLongPressDrawer), "the message's actions", "overlayMessageActions");
+const DmGroupChatMessageLongPressDrawer = lazyDialog(() => import("@/components/drawers/dmGroupChatMessageLongPressDrawer").then(mod => mod.DmGroupChatMessageLongPressDrawer), "the message's actions", "overlayMessageActions");
+const PostCommentLongPressDrawer = lazyDialog(() => import("@/components/drawers/postCommentMessageLongPressDrawer").then(mod => mod.PostCommentMessageLongPressDrawer), "the comment's actions", "overlayCommentActions");
+const DmChatCommentLongPressDrawer = lazyDialog(() => import("@/components/drawers/dmChatCommentMessageLongPressDrawer").then(mod => mod.DmChatCommentMessageLongPressDrawer), "the comment's actions", "overlayCommentActions");
+const DocCommentLongPressDrawer = lazyDialog(() => import("@/components/drawers/docCommentMessageLongPressDrawer").then(mod => mod.DocCommentMessageLongPressDrawer), "the comment's actions", "overlayCommentActions");
+const ProjectLongPressDrawer = lazyDialog(() => import("@/components/drawers/projectLongPressDrawer").then(mod => mod.ProjectLongPressDrawer), "the project's actions", "overlayProjectActions");
 
 export function UnifiedUIManager() {
   const dispatch = useDispatch();
@@ -185,8 +185,13 @@ export function UnifiedUIManager() {
         <ConfirmAlertDialog
           title={slot.data.title}
           description={slot.data.description}
+          titleKey={slot.data.titleKey}
+          titleParams={slot.data.titleParams}
+          descriptionKey={slot.data.descriptionKey}
           confirmText={slot.data.confirmText}
+          confirmTextKey={slot.data.confirmTextKey}
           cancelText={slot.data.cancelText}
+          cancelTextKey={slot.data.cancelTextKey}
           // useConfirm({ destructive: true }) puts this on the data; it was
           // dropped here, so every "Delete…" confirm drew an orange button.
           destructive={slot.data.destructive === true}

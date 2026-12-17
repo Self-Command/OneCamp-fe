@@ -269,7 +269,7 @@ const MONTH_FULL_KEYS = [
   "dateMonthFullDec",
 ]
 
-export function todayEyebrow(d: Date = new Date(), t?: (key: string, options?: { defaultValue?: string; value0?: string | number }) => string): string {
+export function todayEyebrow(d: Date = new Date(), t?: (key: string, options?: { defaultValue?: string; value0?: string | number; value1?: string | number; value2?: string | number }) => string): string {
   if (!t) return format(d, "EEEE d MMMM")
   return t("dateWeekdayDayMonth", {
     defaultValue: format(d, "EEEE d MMMM"),

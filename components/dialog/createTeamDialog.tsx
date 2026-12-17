@@ -5,6 +5,8 @@ import {Button} from "@/components/ui/button";
 import {Controller, useForm} from "react-hook-form";
 import {z} from "zod";
 import {zodResolver} from "@hookform/resolvers/zod";
+import {useMemo} from "react";
+import type {Resolver} from "react-hook-form";
 import {
   Dialog,
   DialogContent,
@@ -24,14 +26,10 @@ import {addUserTeamList} from "@/store/slice/userSlice";
 import {useDispatch, useSelector} from "react-redux";
 import {RootState} from "@/store/store";
 import {openUI} from "@/store/slice/uiSlice";
-import { nameSchema } from "@/lib/validation/names";
+import { nameSchema, translatedNameProblemText } from "@/lib/validation/names";
 
 
-const createTeamFormSchema = z.object({
-  team_name: nameSchema("workspace", "Team name"),
-});
-
-type CreateTeamFormValues = z.infer<typeof createTeamFormSchema>;
+type CreateTeamFormValues = { team_name: string };
 
 interface CreateTeamDialogProps {
   dialogOpenState: boolean;
@@ -44,6 +42,12 @@ const CreateTeamDialog: React.FC<CreateTeamDialogProps> = ({
                                                            }) => {
     const { t: i18nT } = useTranslation();
   
+  const resolver = useMemo<Resolver<CreateTeamFormValues>>(
+    () => zodResolver(z.object({
+      team_name: nameSchema("workspace", i18nT("teamName2"), translatedNameProblemText(i18nT)),
+    })),
+    [i18nT],
+  );
 
   const {
     control,
@@ -52,7 +56,7 @@ const CreateTeamDialog: React.FC<CreateTeamDialogProps> = ({
     watch,
     formState: { isValid },
   } = useForm<CreateTeamFormValues>({
-    resolver: zodResolver(createTeamFormSchema),
+    resolver,
     mode: "onChange",
     defaultValues: {
       team_name: "",

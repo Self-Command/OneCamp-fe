@@ -31,7 +31,7 @@ export function InvitationOutcome({ answer, email }: Props) {
   
   const { copied, copy } = useCopyToClipboard()
   const link = answer.invite_link || ""
-  const { sent, message } = describeInvitation(answer, email)
+  const { sent, message } = describeInvitation(answer, email, i18nT)
 
   return (
     <div className="grid gap-2 py-2">
@@ -48,7 +48,7 @@ export function InvitationOutcome({ answer, email }: Props) {
             <Button
               type="button"
               variant="outline"
-              onClick={() => void copy(link, "Invitation link copied")}
+              onClick={() => void copy(link, i18nT("invitationLinkCopied"))}
               aria-label={i18nT("copyInvitationLink")}
               className="shrink-0"
             >

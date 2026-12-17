@@ -15,7 +15,7 @@ import { AlertCircle, Check, Copy, Link2, Loader2 } from "@/lib/icons"
 import { invite, type InvitationAnswer } from "@/services/invitationService"
 import { useCopyToClipboard } from "@/hooks/useCopyToClipboard"
 import { couldntEmail } from "@/components/invite/invitationWords"
-import { COPY_LINKS, linksCopied, linksText } from "@/lib/invite/inviteCopy"
+import { copyLinks, linksCopied, linksText } from "@/lib/invite/inviteCopy"
 
 export type InviteResult =
   | { email: string; state: "waiting" }
@@ -33,12 +33,15 @@ export function seatLimitOf(results: InviteResult[] | null): number {
 }
 
 /** "4 sent · 1 to share by link · 1 refused". Pure. */
-export function resultSummary(results: Pick<InviteResult, "state">[]): string {
+type InviteRoundWord = (key: string, options?: { defaultValue?: string; value0?: string | number }) => string
+
+export function resultSummary(results: Pick<InviteResult, "state">[], t?: InviteRoundWord): string {
   const n = (s: InviteResult["state"]) => results.filter((r) => r.state === s).length
+  const said = (key: string, english: string, count: number) => (t ? t(key, { defaultValue: english, value0: count }) : english)
   return [
-    n("sent") && `${n("sent")} sent`,
-    n("created") && `${n("created")} to share by link`,
-    n("refused") && `${n("refused")} refused`,
+    n("sent") && said("inviteResultSent", `${n("sent")} sent`, n("sent")),
+    n("created") && said("inviteResultShare", `${n("created")} to share by link`, n("created")),
+    n("refused") && said("inviteResultRefused", `${n("refused")} refused`, n("refused")),
   ]
     .filter(Boolean)
     .join(" · ")
@@ -50,6 +53,7 @@ export function resultSummary(results: Pick<InviteResult, "state">[]): string {
  * rows once every one has; null results until a round starts.
  */
 export function useInviteRound(asAdmin: boolean) {
+  const { t: i18nT } = useTranslation()
   const [results, setResults] = useState<InviteResult[] | null>(null)
   const [sending, setSending] = useState(false)
 
@@ -64,14 +68,14 @@ export function useInviteRound(asAdmin: boolean) {
         rows[i] = outcome.ok
           ? { email: rows[i].email, state: outcome.answer.email_sent ? "sent" : "created", answer: outcome.answer }
           : limit
-            ? { email: rows[i].email, state: "refused", msg: NO_PLACE, limit }
+            ? { email: rows[i].email, state: "refused", msg: i18nT("noPlaceLeftFreePlan", { defaultValue: NO_PLACE }), limit }
             : { email: rows[i].email, state: "refused", msg: outcome.msg }
         setResults([...rows])
       }
       setSending(false)
       return rows
     },
-    [asAdmin],
+    [asAdmin, i18nT],
   )
 
   const reset = useCallback(() => setResults(null), [])
@@ -98,9 +102,9 @@ export function InviteResults({ results, emailOn = true }: { results: InviteResu
       </ul>
       {done && links.length > 1 && (
         <div>
-          <Button type="button" size="sm" variant="secondary" onClick={() => void copy(linksText(links), linksCopied(links.length))}>
+          <Button type="button" size="sm" variant="secondary" onClick={() => void copy(linksText(links), linksCopied(links.length, i18nT))}>
             {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-            {COPY_LINKS}
+            {copyLinks(i18nT)}
           </Button>
         </div>
       )}
@@ -132,9 +136,9 @@ function ResultRow({ result, index, emailOn }: { result: InviteResult; index: nu
       {result.state === "sent" && <span className="text-xs text-ink-3">{i18nT("sent")}</span>}
       {/* The reason whole, under the address: it is the row's answer, a phone has no hover for a title, and
           beside the address it cut the address short. Read before Copy link; order-last draws it under. */}
-      {result.state === "created" && emailOn && <span className="order-last basis-full pb-1 pl-8 text-xs text-camp-sun-ink">{couldntEmail(result.answer)}</span>}
+      {result.state === "created" && emailOn && <span className="order-last basis-full pb-1 pl-8 text-xs text-camp-sun-ink">{couldntEmail(result.answer, i18nT)}</span>}
       {result.state === "created" && link && (
-        <Button type="button" size="xs" variant="secondary" onClick={() => void copy(link, "Invitation link copied")} aria-label={i18nT("copyTheLinkFor", { value0: (result.email) })}>
+        <Button type="button" size="xs" variant="secondary" onClick={() => void copy(link, i18nT("invitationLinkCopied"))} aria-label={i18nT("copyTheLinkFor", { value0: (result.email) })}>
           {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
           {i18nT("copyLink")}</Button>
       )}

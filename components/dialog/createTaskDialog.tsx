@@ -16,6 +16,7 @@ import type { TaskDraft, TaskSource } from "@/lib/task/messageToTask";
 import { useTaskAddress } from "@/hooks/useTaskAddress";
 import { useSelector } from "react-redux";
 import type { RootState } from "@/store/store";
+import { useTranslation } from "@/lib/utils/i18n";
 
 interface createTaskDialogProps {
   dialogOpenState: boolean;
@@ -44,6 +45,7 @@ const CreateTaskDialog: React.FC<createTaskDialogProps> = ({
   address,
   onLinked,
 }) => {
+  const { t: i18nT } = useTranslation();
   const post = usePost();
   // A link's fields are placed before the dialog opens, so the form starts from them.
   const { ready, address: named } = useTaskAddress(address ?? "");
@@ -54,8 +56,8 @@ const CreateTaskDialog: React.FC<createTaskDialogProps> = ({
   const fromLine = !fromMessage
     ? undefined
     : fromMessage.source.threadID
-      ? "The task links back to the comment. Resolving either one resolves both."
-      : "The task links back to the message, and a reply under it links to the task.";
+      ? i18nT("taskLinksComment")
+      : i18nT("taskLinksMessage");
 
   // Once the task exists, say so under the message it came from, as the person
   // who made it, so the thread shows the ask was picked up. The comment goes
@@ -71,7 +73,7 @@ const CreateTaskDialog: React.FC<createTaskDialogProps> = ({
         .post(`/threads/${encodeURIComponent(source.threadID)}/task`, { task_uuid: taskUUID }, OWN_ERRORS)
         .then(() => onLinked?.(taskUUID))
         .catch(() =>
-          toast({ title: "The task isn't tied to the comment", description: "The task was made, but resolving one won't resolve the other.", variant: "destructive" }),
+          toast({ title: i18nT("taskNotTiedComment"), description: i18nT("taskMadeNotTied"), variant: "destructive" }),
         );
       return;
     }
@@ -93,12 +95,12 @@ const CreateTaskDialog: React.FC<createTaskDialogProps> = ({
           foot, so the dialog has no padding and its title is for readers. */}
       <DialogContent className="gap-0 overflow-hidden p-0 sm:max-w-[640px]">
         <DialogHeader className="sr-only">
-          <DialogTitle>{fromMessage ? "Make a task" : "New task"}</DialogTitle>
-          <DialogDescription>{fromLine ?? "Name it and pick its project. The rest can wait."}</DialogDescription>
+          <DialogTitle>{fromMessage ? i18nT("makeATask") : i18nT("newTask")}</DialogTitle>
+          <DialogDescription>{fromLine ?? i18nT("taskDialogDescription")}</DialogDescription>
         </DialogHeader>
         {fromLine && <p className="px-4 pt-3 text-ui-sm text-ink-3">{fromLine}</p>}
         <TaskCreateForm
-          submitLabel="Create task"
+          submitLabel={i18nT("createTask")}
           prefill={fromMessage?.draft}
           address={named}
           assignToMe={assignToMe}

@@ -2,7 +2,7 @@
 import { useTranslation } from "@/lib/utils/i18n";
 
 import {Button} from "@/components/ui/button";
-import {Controller, useForm} from "react-hook-form";
+import {Controller, useForm, type Resolver} from "react-hook-form";
 import {z} from "zod";
 import {zodResolver} from "@hookform/resolvers/zod";
 import {
@@ -30,7 +30,7 @@ import { NO_PROJECT_TEAM, useProjectTeams } from "@/hooks/useProjectTeams";
 import {useDispatch} from "react-redux";
 import {addUserProjectList} from "@/store/slice/userSlice";
 import {ProjectInfoInterface} from "@/types/project";
-import { nameSchema } from "@/lib/validation/names";
+import { nameSchema, translatedNameProblemText } from "@/lib/validation/names";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { TemplatePicker } from "@/components/projectTemplates/TemplatePicker";
@@ -38,15 +38,7 @@ import { ANY_TEMPLATE } from "@/lib/projectTemplateStart";
 import { AI_DRAFT, appliedNotice, BLANK, taskCount, type AppliedTemplate, type ProjectTemplate, type TemplateSummary } from "@/lib/projectTemplates";
 import { browserTZ, localDay } from "@/lib/utils/timeZone";
 
-const createProjectFormSchema = z.object({
-  project_name: nameSchema("workspace", "Project name"),
-  project_team_uuid: z
-      .string()
-      .min(1, "Pick a team")
-});
-
-// Infer the type for the form values
-type CreateTeamFormValues = z.infer<typeof createProjectFormSchema>;
+type CreateTeamFormValues = { project_name: string; project_team_uuid: string };
 
 interface CreateProjectDialogProps {
   dialogOpenState: boolean;
@@ -72,6 +64,13 @@ const CreateProjectDialog: React.FC<CreateProjectDialogProps> = ({
                                                            }) => {
     const { t: i18nT } = useTranslation();
   
+  const resolver = useMemo<Resolver<CreateTeamFormValues>>(
+    () => zodResolver(z.object({
+      project_name: nameSchema("workspace", i18nT("projectName2"), translatedNameProblemText(i18nT)),
+      project_team_uuid: z.string().min(1, i18nT("pickATeam")),
+    })),
+    [i18nT],
+  );
 
   const {
     control,
@@ -81,7 +80,7 @@ const CreateProjectDialog: React.FC<CreateProjectDialogProps> = ({
     getValues,
     formState: { isValid },
   } = useForm<CreateTeamFormValues>({
-    resolver: zodResolver(createProjectFormSchema),
+    resolver,
     mode: "onChange",
     defaultValues: {
       project_team_uuid: "",
@@ -190,7 +189,7 @@ const CreateProjectDialog: React.FC<CreateProjectDialogProps> = ({
 
               {noTeams && (
                   <div className="rounded-md border border-dashed p-3 text-sm">
-                    <p>{NO_PROJECT_TEAM}</p>
+                    <p>{i18nT("noProjectTeam", { defaultValue: NO_PROJECT_TEAM })}</p>
                     {mayMakeTeam ? (
                       <Button
                           type="button"
@@ -213,7 +212,7 @@ const CreateProjectDialog: React.FC<CreateProjectDialogProps> = ({
                   <div className="flex items-center gap-4">
                     <Label>{i18nT("team")}</Label>
                     {teamsStatus === "failed"
-                      ? <PartRetry what="your teams" retry={retryTeams} />
+                      ? <PartRetry what={i18nT("yourTeams")} retry={retryTeams} />
                       : teamsStatus === "offline"
                         ? <PartLater>{i18nT("yourTeamsLoadWhenYou")}</PartLater>
                         : <span role="status" className="inline-flex min-h-8 items-center text-meta text-ink-3">{i18nT("loadingYourTeams")}</span>}

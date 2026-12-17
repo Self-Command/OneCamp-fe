@@ -37,6 +37,8 @@ import type { CampHue } from "@/lib/campHue"
 
 const PAGE_SIZE = 50
 
+const NOUN_KEYS: Record<string, string> = { board: "board", doc: "doc", document: "doc", item: "item" }
+
 interface ResourceViewersDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -71,6 +73,7 @@ function ResourceViewersDialog({
   // A failed read is said as one (N46): it used to leave the list empty, and
   // the dialog said "No views yet" about a doc read by twelve people.
   const [load, setLoad] = React.useState<Load>({ state: "loading" })
+  const nounWords = i18nT(NOUN_KEYS[noun] ?? "", { defaultValue: noun })
   const pageIndexRef = React.useRef(0)
   // Only the newest read counts: a slow first page never lands over a resource opened since.
   const readRef = React.useRef(0)
@@ -127,18 +130,18 @@ function ResourceViewersDialog({
             <Eye className="h-4 w-4" />
             {i18nT("viewedBy")}{" "}{total > 0 ? total : ""}
           </DialogTitle>
-          <DialogDescription>{i18nT("everyoneWhoHasOpenedThis")}{" "}{noun}{i18nT("mostRecentFirst")}</DialogDescription>
+          <DialogDescription>{i18nT("everyoneWhoHasOpenedThis")}{" "}{nounWords}{i18nT("mostRecentFirst")}</DialogDescription>
         </DialogHeader>
 
         {insights && <InsightsStrip load={insights} hue={hue} />}
 
         <div className="max-h-[60vh] overflow-y-auto">
           {failedFirst ? (
-            <ErrorState compact subject={`who viewed this ${noun}`} detail={refusalReason(load.error)} onRetry={() => void fetchPage(0)} />
+            <ErrorState compact subject={i18nT("whoViewedThis", { value0: nounWords })} detail={refusalReason(load.error)} onRetry={() => void fetchPage(0)} />
           ) : load.state === "loading" && viewers.length === 0 ? (
             <ResourceListSkeleton label={i18nT("loadingViewers")} />
           ) : viewers.length === 0 ? (
-            <ResourceListEmpty icon={Eye} title={i18nT("noViewsYet")} description={i18nT("peopleWhoOpenThisShow", { value0: (noun) })} />
+            <ResourceListEmpty icon={Eye} title={i18nT("noViewsYet")} description={i18nT("peopleWhoOpenThisShow", { value0: (nounWords) })} />
           ) : (
             <>
               {viewers.map((v) => (
@@ -180,7 +183,7 @@ function ViewerRow({ viewer, isSelf }: { viewer: ResourceViewer; isSelf: boolean
   
   const relative = useRelativeTime(viewer.last_viewed_at)
   const { src } = useUserAvatar(viewer.user_profile_object_key)
-  const name = displayNameOf(viewer) || "Someone"
+  const name = displayNameOf(viewer) || i18nT("someone")
 
   return (
     <div className={RESOURCE_ROW}>

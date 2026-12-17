@@ -1,6 +1,8 @@
 "use client"
 import { useTranslation } from "@/lib/utils/i18n";
 
+import {useMemo} from "react";
+import type {Resolver} from "react-hook-form";
 import {Button} from "@/components/ui/button";
 import {Controller, useForm} from "react-hook-form";
 import {z} from "zod";
@@ -19,14 +21,10 @@ import {usePost} from "@/hooks/usePost";
 import {PostEndpointUrl} from "@/services/endPoints";
 import { useDispatch } from "react-redux";
 import { docRenamed } from "@/lib/docCache";
-import { nameSchema } from "@/lib/validation/names";
+import { nameSchema, translatedNameProblemText } from "@/lib/validation/names";
 
 
-const updateDocFormSchema = z.object({
-    doc_title: nameSchema("title", "Doc title"),
-});
-
-type UpdateDocFormValues = z.infer<typeof updateDocFormSchema>;
+type UpdateDocFormValues = { doc_title: string };
 
 interface UpdateDocDialogProps {
     dialogOpenState: boolean;
@@ -43,13 +41,19 @@ const UpdateDocTitleDialog: React.FC<UpdateDocDialogProps> = ({
                                                               }) => {
       const { t: i18nT } = useTranslation();
     
+    const resolver = useMemo<Resolver<UpdateDocFormValues>>(
+        () => zodResolver(z.object({
+            doc_title: nameSchema("title", i18nT("docTitle"), translatedNameProblemText(i18nT)),
+        })),
+        [i18nT],
+    );
     const {
         control,
         handleSubmit,
         reset,
         formState: { isValid },
     } = useForm<UpdateDocFormValues>({
-        resolver: zodResolver(updateDocFormSchema),
+        resolver,
         mode: "onChange",
         defaultValues: {
             doc_title: currentDocTitle,

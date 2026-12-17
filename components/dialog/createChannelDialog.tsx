@@ -24,16 +24,11 @@ import {useMemo} from "react";
 import { useChannelNameCheck } from "@/hooks/useChannelNameCheck";
 import {ChannelInfoInterface} from "@/types/channel";
 import {app_channel_path} from "@/types/paths";
-import { channelSlug, isValidName, nameSchema } from "@/lib/validation/names";
+import { channelSlug, isValidName, nameSchema, translatedNameProblemText } from "@/lib/validation/names";
+import type {Resolver} from "react-hook-form";
 import {useRouter} from "next/navigation";
 
-const createChannelFormSchema = z.object({
-    channel_name: nameSchema("workspace", "Channel name"),
-    channel_private: z.boolean(),
-});
-
-// Infer the type for the form values
-type CreateChannelFormValues = z.infer<typeof createChannelFormSchema>;
+type CreateChannelFormValues = { channel_name: string; channel_private: boolean };
 
 interface CreateTeamDialogProps {
     dialogOpenState: boolean;
@@ -61,6 +56,13 @@ const CreateChannelDialog: React.FC<CreateTeamDialogProps> = ({
                                                               }) => {
       const { t: i18nT } = useTranslation();
     
+    const resolver = useMemo<Resolver<CreateChannelFormValues>>(
+        () => zodResolver(z.object({
+            channel_name: nameSchema("workspace", i18nT("channelName"), translatedNameProblemText(i18nT)),
+            channel_private: z.boolean(),
+        })),
+        [i18nT],
+    );
     const {
         control,
         handleSubmit,
@@ -68,7 +70,7 @@ const CreateChannelDialog: React.FC<CreateTeamDialogProps> = ({
         watch,
         formState: { isValid, errors },
     } = useForm<CreateChannelFormValues>({
-        resolver: zodResolver(createChannelFormSchema),
+        resolver,
         mode: "onChange",
         defaultValues: {
             channel_name: "",

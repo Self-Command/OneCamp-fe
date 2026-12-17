@@ -20,7 +20,7 @@ export default function ChannelCheckInsDialog({
     <Dialog onOpenChange={() => setOpenState(false)} open={dialogOpenState}>
       <DialogContent className="max-h-[85dvh] max-w-[95vw] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Check-ins</DialogTitle>
+          <DialogTitle>{i18nT("checkInsTitle")}</DialogTitle>
           <DialogDescription>{i18nT("aQuestionTheChannelIs")}</DialogDescription>
         </DialogHeader>
         <ChannelCheckIns channelId={channelId} />

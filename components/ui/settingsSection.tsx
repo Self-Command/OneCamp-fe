@@ -421,17 +421,23 @@ export function SettingsCardError({
       /** "workspace settings" reads "Couldn't load workspace settings." */
       what: string
       title?: never
+      whatKey?: string
     }
   | {
       /** Said whole, for a read that checks: "Couldn't check your password". */
       title: string
       what?: never
+      whatKey?: string
+    }
+  | {
+      what?: never
+      title?: never
+      whatKey: string
     }
 ) & {
   reason?: React.ReactNode
   onRetry?: () => void
   retrying?: boolean
-  whatKey?: string
 }) {
     const { t: i18nT } = useTranslation();
   

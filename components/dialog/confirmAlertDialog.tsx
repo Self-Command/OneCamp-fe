@@ -47,6 +47,11 @@ interface ConfirmAlertDialogProps {
     title: string
     /** The consequence, in a sentence or two. */
     description: string
+    titleKey?: string
+    titleParams?: Record<string, string | number>
+    descriptionKey?: string
+    confirmTextKey?: string
+    cancelTextKey?: string
     /**
      * Runs on confirm. When it returns a promise the dialog stays open with a
      * spinner in the action until it settles: it closes when it resolves, and
@@ -74,12 +79,17 @@ export const requireTextMatches = (typed: string, phrase: string) => typed.trim(
 
 export function ConfirmAlertDialog({
     title,
+    titleKey,
+    titleParams,
     open,
     onOpenChange,
     description,
+    descriptionKey,
     onConfirm,
     confirmText,
+    confirmTextKey,
     cancelText,
+    cancelTextKey,
     destructive = false,
     icon,
     requireText,
@@ -91,12 +101,14 @@ export function ConfirmAlertDialog({
     const [shake, setShake] = useState(false)
     const [typed, setTyped] = useState("")
     const [fieldShake, setFieldShake] = useState(false)
-    const confirmLabel = confirmText ?? i18nT("confirmActionLabel")
-    const cancelLabel = cancelText ?? i18nT("cancel")
+    const shownTitle = titleKey ? i18nT(titleKey, { defaultValue: title, ...(titleParams ?? {}) }) : title
+    const shownDescription = descriptionKey ? i18nT(descriptionKey, { defaultValue: description }) : description
+    const confirmLabel = confirmTextKey ? i18nT(confirmTextKey, { defaultValue: confirmText ?? "" }) : confirmText ?? i18nT("confirmActionLabel")
+    const cancelLabel = cancelTextKey ? i18nT(cancelTextKey, { defaultValue: cancelText ?? "" }) : cancelText ?? i18nT("cancel")
     const action = useRef<HTMLButtonElement>(null)
     const fieldId = useId()
     const matches = !requireText || requireTextMatches(typed, requireText)
-    const Icon = icon ?? confirmIconFor({ title, confirmText, destructive })
+    const Icon = icon ?? confirmIconFor({ title: shownTitle, confirmText: confirmLabel, destructive })
 
     // Restarts a one-shot animation: off, then on next frame, then off again.
     const pulse = (set: (v: boolean) => void, ms: number) => {
@@ -161,8 +173,8 @@ export function ConfirmAlertDialog({
                     <AlertDialogTile tone={destructive ? "danger" : "neutral"} className="mb-2">
                         <Icon />
                     </AlertDialogTile>
-                    <AlertDialogTitle>{title}</AlertDialogTitle>
-                    {description && <AlertDialogDescription>{description}</AlertDialogDescription>}
+                    <AlertDialogTitle>{shownTitle}</AlertDialogTitle>
+                    {shownDescription && <AlertDialogDescription>{shownDescription}</AlertDialogDescription>}
                 </AlertDialogHeader>
                 {requireText && (
                     <div className="grid gap-1.5">

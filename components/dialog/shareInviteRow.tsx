@@ -143,7 +143,7 @@ export function ShareInviteRow({ shown, text, listId, frame, onOffer, onLinkCard
 function NotEmailed({ answer, email, CopyLink }: { answer: InvitationAnswer; email: string; CopyLink: ShareInviteRowProps["CopyLink"] }) {
     const { t: i18nT } = useTranslation();
   
-  const { title, message } = describeInvitation(answer, email)
+  const { title, message } = describeInvitation(answer, email, i18nT)
   return (
     <div className="grid justify-items-start gap-1.5 px-2 py-1.5">
       <p role="alert" className="text-ui-sm text-warning-ink [overflow-wrap:anywhere]">{`${title}. ${message}`}</p>

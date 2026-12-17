@@ -6,4 +6,5 @@ import { lazyDialog } from "@/lib/lazy/lazyDialog"
 export const LazyMemberInviteDialog = lazyDialog(
   () => import("@/components/invite/MemberInviteDialog").then((m) => m.MemberInviteDialog),
   "the invite form",
+  "overlayInviteForm",
 )

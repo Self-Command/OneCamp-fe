@@ -49,12 +49,12 @@ export const MemberInviteDialog: React.FC<Props> = ({ open, onOpenChange }) => {
                                 <Tile hue={ADMIN_GROUP_HUE.people} size="sm">
                                     {single ? <Link2 /> : <UserPlus />}
                                 </Tile>
-                                {single ? describeInvitation(single.answer, single.email).title : done ? i18nT("invitations") : i18nT("invitePeople")}
+                                {single ? describeInvitation(single.answer, single.email, i18nT).title : done ? i18nT("invitations") : i18nT("invitePeople")}
                             </DialogTitle>
                             <DialogDescription>
                                 {single
                                     ? i18nT("anInvitationFor2", { value0: (single.email) })
-                                    : summary || invitePromise(email_enabled)}
+                                    : summary || invitePromise(email_enabled, i18nT)}
                             </DialogDescription>
                         </DialogHeader>
                     )}
